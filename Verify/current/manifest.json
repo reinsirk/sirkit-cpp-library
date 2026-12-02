@@ -2231,31 +2231,33 @@
           "output": "5\n1 2 3 5 10\n",
           "source": "https://judge.yosupo.jp/problem/enumerate_quotients",
           "origin": "Library Checker公式入力例1。"
+        },
+        {
+          "input": "10000\n",
+          "output": "199\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 111 112 113 114 116 117 119 120 121 123 125 126 128 129 131 133 135 136 138 140 142 144 147 149 151 153 156 158 161 163 166 169 172 175 178 181 185 188 192 196 200 204 208 212 217 222 227 232 238 243 250 256 263 270 277 285 294 303 312 322 333 344 357 370 384 400 416 434 454 476 500 526 555 588 625 666 714 769 833 909 1000 1111 1250 1428 1666 2000 2500 3333 5000 10000\n",
+          "origin": "自作。5桁の商が初めて現れる入力。固定幅の出力と表の添字を検査する。"
         }
       ],
       "acl_required": false,
       "submission_urls": [
         "https://judge.yosupo.jp/submission/419644",
-        "https://judge.yosupo.jp/submission/421261"
+        "https://judge.yosupo.jp/submission/421261",
+        "https://judge.yosupo.jp/submission/421262"
       ],
       "group": "algorithm_expansion_20261126",
       "judge_record": {
         "id": "enumerate_quotients",
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/421261",
-        "submission_sha256": "c1a208f474e8b60599d7fe160a80af2232a3bb95b71859e5cf2023cddc842f07",
-        "uploaded_source_sha256": "5c73fcae7de6141338483b8d9fe75bf3e64debed09db3777626b8187f4926720",
+        "url": "https://judge.yosupo.jp/submission/421262",
+        "submission_sha256": "035f2f74da063fce948a569a8294a4aa03e3d5e6c0bc5d0e626617c36d51265c",
+        "uploaded_source_sha256": "2a5b1fbe635396ed501930d46eaa0ccf62febe82e5e19f31f0f68370eed2d4b0",
         "source_hashes": {
-          "Math/Floor_Quotients.cpp": "c72787fd54f6e2cd5d229c74143cd07acc41497946e4f0b44c651a963239ae07"
+          "Math/Floor_Quotients.cpp": "c74587384293d99a5e7ccd43ee66cd273cd19d6fc4f88476707e9a8fa17b5c4f"
         },
-        "driver_sha256": "97ed97e38bb1a7de8ec643918391b28c34c750e33b682ec38613f59ef55c7c28",
-        "support_source_hashes": {
-          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-        },
-        "io_source_hashes": {
-          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-        },
-        "io_mode": "shared_fast_io",
+        "driver_sha256": "da48f7fde906f17e17778e23e61c7212210a7e7ad2d69aab16a5cd4e2990bbe0",
+        "support_source_hashes": {},
+        "io_source_hashes": {},
+        "io_mode": "custom_online_io",
         "source_match_method": "line_endings",
         "source_match": "CRLF/LFのみ正規化後、提出全文と現行生成コードが一致。",
         "matched_current_generation": true,
@@ -2263,216 +2265,216 @@
         "needs_performance_resubmission": false,
         "needs_source_confirmation": false,
         "language": "cpp",
-        "submission_time": "2026-12-02T18:28:48.529867Z",
-        "checked_at_utc": "2026-12-02T18:32:31.422107+00:00",
+        "submission_time": "2026-12-02T18:49:09.583152Z",
+        "checked_at_utc": "2026-12-02T18:50:42.196913+00:00",
         "evidence_kind": "public_judge_api",
-        "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421261",
-        "response_sha256": "0e2a116bfdfb4c2acd6f3909aef6316fd746862bdda1793ddf84a15639ef9462",
+        "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421262",
+        "response_sha256": "5bc1479792d6e2b052349b55b44003050ff6452d64f12966d57bf9a52e9b2e31",
         "case_results": [
           {
             "case": "example_00",
             "checker_out": "b2sgNiB0b2tlbnMK",
-            "memory": 565248,
-            "status": "AC",
-            "time": 0
-          },
-          {
-            "case": "min_00",
-            "checker_out": "b2sgMiB0b2tlbnMK",
-            "memory": 794624,
+            "memory": 798720,
             "status": "AC",
             "time": 0.001
           },
           {
+            "case": "min_00",
+            "checker_out": "b2sgMiB0b2tlbnMK",
+            "memory": 565248,
+            "status": "AC",
+            "time": 0.009
+          },
+          {
             "case": "min_01",
             "checker_out": "b2sgMyB0b2tlbnMK",
-            "memory": 827392,
+            "memory": 835584,
             "status": "AC",
             "time": 0.001
           },
           {
             "case": "min_02",
             "checker_out": "b2sgMyB0b2tlbnMK",
-            "memory": 565248,
-            "status": "AC",
-            "time": 0.011
-          },
-          {
-            "case": "min_03",
-            "checker_out": "b2sgNCB0b2tlbnMK",
-            "memory": 806912,
+            "memory": 811008,
             "status": "AC",
             "time": 0.001
           },
           {
-            "case": "min_04",
+            "case": "min_03",
             "checker_out": "b2sgNCB0b2tlbnMK",
-            "memory": 548864,
+            "memory": 589824,
             "status": "AC",
             "time": 0
           },
           {
+            "case": "min_04",
+            "checker_out": "b2sgNCB0b2tlbnMK",
+            "memory": 794624,
+            "status": "AC",
+            "time": 0.001
+          },
+          {
             "case": "min_05",
             "checker_out": "b2sgNSB0b2tlbnMK",
-            "memory": 569344,
+            "memory": 827392,
             "status": "AC",
             "time": 0.001
           },
           {
             "case": "min_06",
             "checker_out": "b2sgNSB0b2tlbnMK",
-            "memory": 823296,
+            "memory": 798720,
             "status": "AC",
-            "time": 0.009
+            "time": 0.001
           },
           {
             "case": "min_07",
             "checker_out": "b2sgNSB0b2tlbnMK",
-            "memory": 536576,
+            "memory": 577536,
             "status": "AC",
             "time": 0
           },
           {
             "case": "min_08",
             "checker_out": "b2sgNiB0b2tlbnMK",
-            "memory": 544768,
+            "memory": 811008,
             "status": "AC",
-            "time": 0
+            "time": 0.001
           },
           {
             "case": "random_00",
             "checker_out": "b2sgOTcwMjQwIHRva2Vucwo=",
-            "memory": 15511552,
+            "memory": 7118848,
             "status": "AC",
-            "time": 0.015
+            "time": 0.005
           },
           {
             "case": "random_01",
             "checker_out": "b2sgMTM2ODgxOCB0b2tlbnMK",
-            "memory": 21876736,
+            "memory": 10493952,
             "status": "AC",
-            "time": 0.022
+            "time": 0.01
           },
           {
             "case": "random_small_00",
             "checker_out": "b2sgMTI0OCB0b2tlbnMK",
-            "memory": 622592,
+            "memory": 544768,
             "status": "AC",
             "time": 0
           },
           {
             "case": "random_small_01",
             "checker_out": "b2sgMTM2MCB0b2tlbnMK",
+            "memory": 831488,
+            "status": "AC",
+            "time": 0.001
+          },
+          {
+            "case": "random_small_02",
+            "checker_out": "b2sgMTUyMCB0b2tlbnMK",
+            "memory": 827392,
+            "status": "AC",
+            "time": 0.001
+          },
+          {
+            "case": "random_small_03",
+            "checker_out": "b2sgMTMxMCB0b2tlbnMK",
             "memory": 565248,
             "status": "AC",
             "time": 0
           },
           {
-            "case": "random_small_02",
-            "checker_out": "b2sgMTUyMCB0b2tlbnMK",
-            "memory": 618496,
-            "status": "AC",
-            "time": 0
-          },
-          {
-            "case": "random_small_03",
-            "checker_out": "b2sgMTMxMCB0b2tlbnMK",
-            "memory": 577536,
-            "status": "AC",
-            "time": 0.001
-          },
-          {
             "case": "random_small_04",
             "checker_out": "b2sgMTc5MCB0b2tlbnMK",
-            "memory": 798720,
+            "memory": 561152,
             "status": "AC",
             "time": 0
           },
           {
             "case": "square_00",
             "checker_out": "b2sgNzc5NjI2IHRva2Vucwo=",
-            "memory": 12627968,
+            "memory": 5812224,
             "status": "AC",
-            "time": 0.012
+            "time": 0.014
           },
           {
             "case": "square_01",
             "checker_out": "b2sgOTI2MDkyIHRva2Vucwo=",
-            "memory": 14700544,
+            "memory": 6811648,
             "status": "AC",
-            "time": 0.014
+            "time": 0.005
           },
           {
             "case": "max_00",
             "checker_out": "b2sgMjAwMDAwMCB0b2tlbnMK",
-            "memory": 31985664,
-            "status": "AC",
-            "time": 0.04
-          },
-          {
-            "case": "polynom_p1p1m1_00",
-            "checker_out": "b2sgMTk5OTk5OCB0b2tlbnMK",
-            "memory": 31760384,
-            "status": "AC",
-            "time": 0.032
-          },
-          {
-            "case": "polynom_p1p1m1_01",
-            "checker_out": "b2sgOTI2MTEwIHRva2Vucwo=",
-            "memory": 14987264,
+            "memory": 15740928,
             "status": "AC",
             "time": 0.014
           },
           {
+            "case": "polynom_p1p1m1_00",
+            "checker_out": "b2sgMTk5OTk5OCB0b2tlbnMK",
+            "memory": 15736832,
+            "status": "AC",
+            "time": 0.014
+          },
+          {
+            "case": "polynom_p1p1m1_01",
+            "checker_out": "b2sgOTI2MTEwIHRva2Vucwo=",
+            "memory": 7397376,
+            "status": "AC",
+            "time": 0.017
+          },
+          {
             "case": "polynom_p1p1z_00",
             "checker_out": "b2sgMTk5OTk5OSB0b2tlbnMK",
-            "memory": 31502336,
+            "memory": 15519744,
             "status": "AC",
-            "time": 0.032
+            "time": 0.016
           },
           {
             "case": "polynom_p1p1z_01",
             "checker_out": "b2sgOTI2MTExIHRva2Vucwo=",
-            "memory": 14471168,
+            "memory": 6787072,
             "status": "AC",
             "time": 0.014
           },
           {
             "case": "polynom_p1zm1_00",
             "checker_out": "b2sgMTk5OTk5OSB0b2tlbnMK",
-            "memory": 31735808,
+            "memory": 16031744,
             "status": "AC",
-            "time": 0.032
+            "time": 0.014
           },
           {
             "case": "polynom_p1zm1_01",
             "checker_out": "b2sgOTI2MTA5IHRva2Vucwo=",
-            "memory": 14426112,
+            "memory": 7118848,
             "status": "AC",
-            "time": 0.015
+            "time": 0.005
           }
         ],
-        "time_ms": 40.0,
-        "memory_bytes": 31985664,
+        "time_ms": 17.0,
+        "memory_bytes": 16031744,
         "is_latest": true,
         "source_normalization": "submission-metadata-v1",
-        "normalized_source_sha256": "6dc0f4d0e5914e9326447f5fd806484ff9f6a0bd8b68b3a19aecaf3688cd516c",
+        "normalized_source_sha256": "03caf7ae5807ec9f1656a61e96ec9dd7f325fa0204281489e2503979032248cf",
         "source_normalization_proofs": [
           {
             "normalization": "generated-preamble-metadata-v2",
-            "uploaded_source_sha256": "5c73fcae7de6141338483b8d9fe75bf3e64debed09db3777626b8187f4926720",
-            "normalized_source_sha256": "6a0d62bff80ca1e63bdee2f35f608437c45456b82f01172c17ee36aee4cb553e"
+            "uploaded_source_sha256": "2a5b1fbe635396ed501930d46eaa0ccf62febe82e5e19f31f0f68370eed2d4b0",
+            "normalized_source_sha256": "4860ac6642ec90bf369c65b80d245b304111e4cef21c52225bb7c6062308c5db"
           }
         ],
         "history": [
           {
             "id": "enumerate_quotients",
             "status": "AC",
-            "url": "https://judge.yosupo.jp/submission/419644",
-            "submission_sha256": "7dbee6dc52eeacacc56fcede2cb921cce31b0b2cd586d3c6e77891283e1f8ef0",
-            "uploaded_source_sha256": "0c3db07da8db83159178f054be9a5245da00ed6c219f64ecabc2d820c76e65db",
+            "url": "https://judge.yosupo.jp/submission/421261",
+            "submission_sha256": "c1a208f474e8b60599d7fe160a80af2232a3bb95b71859e5cf2023cddc842f07",
+            "uploaded_source_sha256": "5c73fcae7de6141338483b8d9fe75bf3e64debed09db3777626b8187f4926720",
             "source_hashes": {
-              "Math/Floor_Quotients.cpp": "d5a92a98b8c2e04f01015ac9ad61367426ca7121b1726605a4a141f45513dc81"
+              "Math/Floor_Quotients.cpp": "c72787fd54f6e2cd5d229c74143cd07acc41497946e4f0b44c651a963239ae07"
             },
             "driver_sha256": "97ed97e38bb1a7de8ec643918391b28c34c750e33b682ec38613f59ef55c7c28",
             "support_source_hashes": {
@@ -2482,107 +2484,107 @@
               "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
             },
             "io_mode": "shared_fast_io",
-            "source_match_method": "generated_preamble_metadata_normalized",
-            "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+            "source_match_method": "line_endings",
+            "source_match": "CRLF/LFのみ正規化後、提出全文と現行生成コードが一致。",
             "matched_current_generation": true,
             "needs_resubmission": false,
             "needs_performance_resubmission": false,
             "needs_source_confirmation": false,
             "language": "cpp",
-            "submission_time": "2026-11-26T15:28:34.344166Z",
-            "checked_at_utc": "2026-11-27T05:50:26.378846+00:00",
+            "submission_time": "2026-12-02T18:28:48.529867Z",
+            "checked_at_utc": "2026-12-02T18:32:31.422107+00:00",
             "evidence_kind": "public_judge_api",
-            "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/419644",
-            "response_sha256": "728e9f9d0f3d08b5bcd40456fb5faee6cd3ff1c0135ed9b5887a446525a223db",
+            "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421261",
+            "response_sha256": "0e2a116bfdfb4c2acd6f3909aef6316fd746862bdda1793ddf84a15639ef9462",
             "case_results": [
               {
                 "case": "example_00",
-                "checker_out": "b2sgNiB0b2tlbnMK",
-                "memory": 794624,
-                "status": "AC",
-                "time": 0.001
-              },
-              {
-                "case": "min_00",
-                "checker_out": "b2sgMiB0b2tlbnMK",
-                "memory": 655360,
-                "status": "AC",
-                "time": 0.001
-              },
-              {
-                "case": "min_01",
-                "checker_out": "b2sgMyB0b2tlbnMK",
-                "memory": 536576,
-                "status": "AC",
-                "time": 0.009
-              },
-              {
-                "case": "min_02",
-                "checker_out": "b2sgMyB0b2tlbnMK",
-                "memory": 802816,
-                "status": "AC",
-                "time": 0.001
-              },
-              {
-                "case": "min_03",
-                "checker_out": "b2sgNCB0b2tlbnMK",
-                "memory": 651264,
-                "status": "AC",
-                "time": 0.001
-              },
-              {
-                "case": "min_04",
-                "checker_out": "b2sgNCB0b2tlbnMK",
-                "memory": 593920,
-                "status": "AC",
-                "time": 0.001
-              },
-              {
-                "case": "min_05",
-                "checker_out": "b2sgNSB0b2tlbnMK",
-                "memory": 561152,
-                "status": "AC",
-                "time": 0
-              },
-              {
-                "case": "min_06",
-                "checker_out": "b2sgNSB0b2tlbnMK",
-                "memory": 806912,
-                "status": "AC",
-                "time": 0.001
-              },
-              {
-                "case": "min_07",
-                "checker_out": "b2sgNSB0b2tlbnMK",
-                "memory": 827392,
-                "status": "AC",
-                "time": 0.001
-              },
-              {
-                "case": "min_08",
                 "checker_out": "b2sgNiB0b2tlbnMK",
                 "memory": 565248,
                 "status": "AC",
                 "time": 0
               },
               {
+                "case": "min_00",
+                "checker_out": "b2sgMiB0b2tlbnMK",
+                "memory": 794624,
+                "status": "AC",
+                "time": 0.001
+              },
+              {
+                "case": "min_01",
+                "checker_out": "b2sgMyB0b2tlbnMK",
+                "memory": 827392,
+                "status": "AC",
+                "time": 0.001
+              },
+              {
+                "case": "min_02",
+                "checker_out": "b2sgMyB0b2tlbnMK",
+                "memory": 565248,
+                "status": "AC",
+                "time": 0.011
+              },
+              {
+                "case": "min_03",
+                "checker_out": "b2sgNCB0b2tlbnMK",
+                "memory": 806912,
+                "status": "AC",
+                "time": 0.001
+              },
+              {
+                "case": "min_04",
+                "checker_out": "b2sgNCB0b2tlbnMK",
+                "memory": 548864,
+                "status": "AC",
+                "time": 0
+              },
+              {
+                "case": "min_05",
+                "checker_out": "b2sgNSB0b2tlbnMK",
+                "memory": 569344,
+                "status": "AC",
+                "time": 0.001
+              },
+              {
+                "case": "min_06",
+                "checker_out": "b2sgNSB0b2tlbnMK",
+                "memory": 823296,
+                "status": "AC",
+                "time": 0.009
+              },
+              {
+                "case": "min_07",
+                "checker_out": "b2sgNSB0b2tlbnMK",
+                "memory": 536576,
+                "status": "AC",
+                "time": 0
+              },
+              {
+                "case": "min_08",
+                "checker_out": "b2sgNiB0b2tlbnMK",
+                "memory": 544768,
+                "status": "AC",
+                "time": 0
+              },
+              {
                 "case": "random_00",
                 "checker_out": "b2sgOTcwMjQwIHRva2Vucwo=",
-                "memory": 15314944,
+                "memory": 15511552,
                 "status": "AC",
-                "time": 0.023
+                "time": 0.015
               },
               {
                 "case": "random_01",
                 "checker_out": "b2sgMTM2ODgxOCB0b2tlbnMK",
-                "memory": 21585920,
+                "memory": 21876736,
                 "status": "AC",
-                "time": 0.035
+                "time": 0.022
               },
               {
                 "case": "random_small_00",
                 "checker_out": "b2sgMTI0OCB0b2tlbnMK",
-                "memory": 561152,
+                "memory": 622592,
                 "status": "AC",
                 "time": 0
               },
@@ -2591,118 +2593,346 @@
                 "checker_out": "b2sgMTM2MCB0b2tlbnMK",
                 "memory": 565248,
                 "status": "AC",
-                "time": 0.001
+                "time": 0
               },
               {
                 "case": "random_small_02",
                 "checker_out": "b2sgMTUyMCB0b2tlbnMK",
-                "memory": 536576,
+                "memory": 618496,
                 "status": "AC",
-                "time": 0.001
+                "time": 0
               },
               {
                 "case": "random_small_03",
                 "checker_out": "b2sgMTMxMCB0b2tlbnMK",
-                "memory": 573440,
+                "memory": 577536,
                 "status": "AC",
                 "time": 0.001
               },
               {
                 "case": "random_small_04",
                 "checker_out": "b2sgMTc5MCB0b2tlbnMK",
-                "memory": 561152,
+                "memory": 798720,
                 "status": "AC",
-                "time": 0.001
+                "time": 0
               },
               {
                 "case": "square_00",
                 "checker_out": "b2sgNzc5NjI2IHRva2Vucwo=",
-                "memory": 12673024,
+                "memory": 12627968,
                 "status": "AC",
-                "time": 0.019
+                "time": 0.012
               },
               {
                 "case": "square_01",
                 "checker_out": "b2sgOTI2MDkyIHRva2Vucwo=",
-                "memory": 14815232,
+                "memory": 14700544,
                 "status": "AC",
-                "time": 0.031
+                "time": 0.014
               },
               {
                 "case": "max_00",
                 "checker_out": "b2sgMjAwMDAwMCB0b2tlbnMK",
-                "memory": 32108544,
+                "memory": 31985664,
                 "status": "AC",
-                "time": 0.048
+                "time": 0.04
               },
               {
                 "case": "polynom_p1p1m1_00",
                 "checker_out": "b2sgMTk5OTk5OCB0b2tlbnMK",
-                "memory": 32088064,
+                "memory": 31760384,
                 "status": "AC",
-                "time": 0.047
+                "time": 0.032
               },
               {
                 "case": "polynom_p1p1m1_01",
                 "checker_out": "b2sgOTI2MTEwIHRva2Vucwo=",
-                "memory": 14815232,
+                "memory": 14987264,
                 "status": "AC",
-                "time": 0.021
+                "time": 0.014
               },
               {
                 "case": "polynom_p1p1z_00",
                 "checker_out": "b2sgMTk5OTk5OSB0b2tlbnMK",
-                "memory": 32104448,
+                "memory": 31502336,
                 "status": "AC",
-                "time": 0.047
+                "time": 0.032
               },
               {
                 "case": "polynom_p1p1z_01",
                 "checker_out": "b2sgOTI2MTExIHRva2Vucwo=",
-                "memory": 15003648,
+                "memory": 14471168,
                 "status": "AC",
-                "time": 0.021
+                "time": 0.014
               },
               {
                 "case": "polynom_p1zm1_00",
                 "checker_out": "b2sgMTk5OTk5OSB0b2tlbnMK",
-                "memory": 31854592,
+                "memory": 31735808,
                 "status": "AC",
-                "time": 0.046
+                "time": 0.032
               },
               {
                 "case": "polynom_p1zm1_01",
                 "checker_out": "b2sgOTI2MTA5IHRva2Vucwo=",
-                "memory": 14786560,
+                "memory": 14426112,
                 "status": "AC",
-                "time": 0.021
+                "time": 0.015
               }
             ],
-            "time_ms": 48.0,
-            "memory_bytes": 32108544,
+            "time_ms": 40.0,
+            "memory_bytes": 31985664,
             "is_latest": true,
             "source_normalization": "submission-metadata-v1",
-            "normalized_source_sha256": "651a1f3a114c9343d6214801edf8a3e3f6c2f442b2eae5d7588a386662863fba",
+            "normalized_source_sha256": "6dc0f4d0e5914e9326447f5fd806484ff9f6a0bd8b68b3a19aecaf3688cd516c",
             "source_normalization_proofs": [
               {
                 "normalization": "generated-preamble-metadata-v2",
+                "uploaded_source_sha256": "5c73fcae7de6141338483b8d9fe75bf3e64debed09db3777626b8187f4926720",
+                "normalized_source_sha256": "6a0d62bff80ca1e63bdee2f35f608437c45456b82f01172c17ee36aee4cb553e"
+              }
+            ],
+            "history": [
+              {
+                "id": "enumerate_quotients",
+                "status": "AC",
+                "url": "https://judge.yosupo.jp/submission/419644",
+                "submission_sha256": "7dbee6dc52eeacacc56fcede2cb921cce31b0b2cd586d3c6e77891283e1f8ef0",
                 "uploaded_source_sha256": "0c3db07da8db83159178f054be9a5245da00ed6c219f64ecabc2d820c76e65db",
-                "normalized_source_sha256": "ca4145990f7003f95178bbb3bd5c488d1405a8638bbd5414e977012e656c3ee0"
+                "source_hashes": {
+                  "Math/Floor_Quotients.cpp": "d5a92a98b8c2e04f01015ac9ad61367426ca7121b1726605a4a141f45513dc81"
+                },
+                "driver_sha256": "97ed97e38bb1a7de8ec643918391b28c34c750e33b682ec38613f59ef55c7c28",
+                "support_source_hashes": {
+                  "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                },
+                "io_source_hashes": {
+                  "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                },
+                "io_mode": "shared_fast_io",
+                "source_match_method": "generated_preamble_metadata_normalized",
+                "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+                "matched_current_generation": true,
+                "needs_resubmission": false,
+                "needs_performance_resubmission": false,
+                "needs_source_confirmation": false,
+                "language": "cpp",
+                "submission_time": "2026-11-26T15:28:34.344166Z",
+                "checked_at_utc": "2026-11-27T05:50:26.378846+00:00",
+                "evidence_kind": "public_judge_api",
+                "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/419644",
+                "response_sha256": "728e9f9d0f3d08b5bcd40456fb5faee6cd3ff1c0135ed9b5887a446525a223db",
+                "case_results": [
+                  {
+                    "case": "example_00",
+                    "checker_out": "b2sgNiB0b2tlbnMK",
+                    "memory": 794624,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "min_00",
+                    "checker_out": "b2sgMiB0b2tlbnMK",
+                    "memory": 655360,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "min_01",
+                    "checker_out": "b2sgMyB0b2tlbnMK",
+                    "memory": 536576,
+                    "status": "AC",
+                    "time": 0.009
+                  },
+                  {
+                    "case": "min_02",
+                    "checker_out": "b2sgMyB0b2tlbnMK",
+                    "memory": 802816,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "min_03",
+                    "checker_out": "b2sgNCB0b2tlbnMK",
+                    "memory": 651264,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "min_04",
+                    "checker_out": "b2sgNCB0b2tlbnMK",
+                    "memory": 593920,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "min_05",
+                    "checker_out": "b2sgNSB0b2tlbnMK",
+                    "memory": 561152,
+                    "status": "AC",
+                    "time": 0
+                  },
+                  {
+                    "case": "min_06",
+                    "checker_out": "b2sgNSB0b2tlbnMK",
+                    "memory": 806912,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "min_07",
+                    "checker_out": "b2sgNSB0b2tlbnMK",
+                    "memory": 827392,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "min_08",
+                    "checker_out": "b2sgNiB0b2tlbnMK",
+                    "memory": 565248,
+                    "status": "AC",
+                    "time": 0
+                  },
+                  {
+                    "case": "random_00",
+                    "checker_out": "b2sgOTcwMjQwIHRva2Vucwo=",
+                    "memory": 15314944,
+                    "status": "AC",
+                    "time": 0.023
+                  },
+                  {
+                    "case": "random_01",
+                    "checker_out": "b2sgMTM2ODgxOCB0b2tlbnMK",
+                    "memory": 21585920,
+                    "status": "AC",
+                    "time": 0.035
+                  },
+                  {
+                    "case": "random_small_00",
+                    "checker_out": "b2sgMTI0OCB0b2tlbnMK",
+                    "memory": 561152,
+                    "status": "AC",
+                    "time": 0
+                  },
+                  {
+                    "case": "random_small_01",
+                    "checker_out": "b2sgMTM2MCB0b2tlbnMK",
+                    "memory": 565248,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "random_small_02",
+                    "checker_out": "b2sgMTUyMCB0b2tlbnMK",
+                    "memory": 536576,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "random_small_03",
+                    "checker_out": "b2sgMTMxMCB0b2tlbnMK",
+                    "memory": 573440,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "random_small_04",
+                    "checker_out": "b2sgMTc5MCB0b2tlbnMK",
+                    "memory": 561152,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "square_00",
+                    "checker_out": "b2sgNzc5NjI2IHRva2Vucwo=",
+                    "memory": 12673024,
+                    "status": "AC",
+                    "time": 0.019
+                  },
+                  {
+                    "case": "square_01",
+                    "checker_out": "b2sgOTI2MDkyIHRva2Vucwo=",
+                    "memory": 14815232,
+                    "status": "AC",
+                    "time": 0.031
+                  },
+                  {
+                    "case": "max_00",
+                    "checker_out": "b2sgMjAwMDAwMCB0b2tlbnMK",
+                    "memory": 32108544,
+                    "status": "AC",
+                    "time": 0.048
+                  },
+                  {
+                    "case": "polynom_p1p1m1_00",
+                    "checker_out": "b2sgMTk5OTk5OCB0b2tlbnMK",
+                    "memory": 32088064,
+                    "status": "AC",
+                    "time": 0.047
+                  },
+                  {
+                    "case": "polynom_p1p1m1_01",
+                    "checker_out": "b2sgOTI2MTEwIHRva2Vucwo=",
+                    "memory": 14815232,
+                    "status": "AC",
+                    "time": 0.021
+                  },
+                  {
+                    "case": "polynom_p1p1z_00",
+                    "checker_out": "b2sgMTk5OTk5OSB0b2tlbnMK",
+                    "memory": 32104448,
+                    "status": "AC",
+                    "time": 0.047
+                  },
+                  {
+                    "case": "polynom_p1p1z_01",
+                    "checker_out": "b2sgOTI2MTExIHRva2Vucwo=",
+                    "memory": 15003648,
+                    "status": "AC",
+                    "time": 0.021
+                  },
+                  {
+                    "case": "polynom_p1zm1_00",
+                    "checker_out": "b2sgMTk5OTk5OSB0b2tlbnMK",
+                    "memory": 31854592,
+                    "status": "AC",
+                    "time": 0.046
+                  },
+                  {
+                    "case": "polynom_p1zm1_01",
+                    "checker_out": "b2sgOTI2MTA5IHRva2Vucwo=",
+                    "memory": 14786560,
+                    "status": "AC",
+                    "time": 0.021
+                  }
+                ],
+                "time_ms": 48.0,
+                "memory_bytes": 32108544,
+                "is_latest": true,
+                "source_normalization": "submission-metadata-v1",
+                "normalized_source_sha256": "651a1f3a114c9343d6214801edf8a3e3f6c2f442b2eae5d7588a386662863fba",
+                "source_normalization_proofs": [
+                  {
+                    "normalization": "generated-preamble-metadata-v2",
+                    "uploaded_source_sha256": "0c3db07da8db83159178f054be9a5245da00ed6c219f64ecabc2d820c76e65db",
+                    "normalized_source_sha256": "ca4145990f7003f95178bbb3bd5c488d1405a8638bbd5414e977012e656c3ee0"
+                  }
+                ]
               }
             ]
           }
         ]
       },
       "source_hashes": {
-        "Math/Floor_Quotients.cpp": "c74587384293d99a5e7ccd43ee66cd273cd19d6fc4f88476707e9a8fa17b5c4f"
+        "Math/Floor_Quotients.cpp": "89afdcd64e4514f49e2d03d08b2b9fe1efcd07dfe40cc80d72035646eb86dc60"
       },
-      "submission_sha256": "035f2f74da063fce948a569a8294a4aa03e3d5e6c0bc5d0e626617c36d51265c",
+      "submission_sha256": "4fb266fbbdbcb06d520a8bda6e0e2b8c3d80e39fa9ea40c5aaf493c5872fa6b5",
       "submission": "Verify/current/submissions/enumerate_quotients.cpp",
-      "bytes": 5798,
+      "bytes": 10933,
       "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "da48f7fde906f17e17778e23e61c7212210a7e7ad2d69aab16a5cd4e2990bbe0",
+      "driver_sha256": "f9278f4a4ac1969fbabb2cea02725c8a60be54caf5a7f7e9af79aec20dc446bf",
       "support_source_hashes": {},
       "io_mode": "custom_online_io",
       "io_source_hashes": {},

@@ -25,7 +25,18 @@ quotients.for_each([](auto q) { std::cout << q << ' '; }); // 1 2 3 5 10
 
 `FloorQuotients(std::uint64_t n)` は、商を小さい順に列挙するための境界を `O(log(n+2))` 時間で求めます。`size() const` は商の種類数を `std::uint64_t` で返します。取得は `O(1)` です。
 
+`consecutive_count() const` は `⌊√n⌋` を `std::uint64_t` で返します。取得は `O(1)` です。先頭の `⌊√n⌋` 個の商は `1, 2, …, ⌊√n⌋` です。
+
+### 順位を指定して列挙する
+
+```text
+template <class Visit> void for_each(Visit &&visit) const;
+template <class Visit> void for_each(std::uint64_t first, std::uint64_t last, Visit &&visit) const;
+```
+
 `for_each(visit) const` は異なる商を小さい順に一つずつ `visit(quotient)` に渡します。商を保存せずに出力や集計ができ、同じオブジェクトで何度でも列挙できます。`n = 0` なら個数は 0 で、`visit` は呼びません。列挙にかかる時間はコールバックの処理を除いて `O(size()+1)`、追加領域は `O(1)` です。
+
+`for_each(first, last, visit)` は、0 始まりの順位が `[first, last)` に入る商だけを渡します。例えば `n = 10` で `[3, 5)` を指定すると、`5, 10` の順で受け取れます。`first == last` なら呼び出しは 0 回です。`0 ≤ first ≤ last ≤ size()` が必要で、検査有効時に範囲を外れると `std::out_of_range` を投げます。コールバックを除く時間は `O(last-first+1)`、追加領域は `O(1)` です。
 
 ## `enumerate_quotients`
 

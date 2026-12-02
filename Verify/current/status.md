@@ -227,7 +227,7 @@
 | [edit\_alignment\_sequence\_matching](submissions/edit_alignment_sequence_matching.cpp) | [AtCoder](https://atcoder.jp/contests/abc185/tasks/abc185_e) | 現行AC | [AC](https://atcoder.jp/contests/abc185/submissions/81228151) | 11 ms |
 | [edit\_distance](submissions/edit_distance.cpp) | [AOJ](https://onlinejudge.u-aizu.ac.jp/problems/DPL_1_E) | 現行AC | [AC](https://onlinejudge.u-aizu.ac.jp/solutions/problem/DPL_1_E/review/11800914/reinsirk/C%2B%2B23) | 0 ms |
 | [enumerate\_cliques](submissions/enumerate_cliques.cpp) | [Library Checker](https://judge.yosupo.jp/problem/enumerate_cliques) | 現行AC | [AC](https://judge.yosupo.jp/submission/419843) | 1 ms |
-| [enumerate\_quotients](submissions/enumerate_quotients.cpp) | [Library Checker](https://judge.yosupo.jp/problem/enumerate_quotients) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/421261) | — |
+| [enumerate\_quotients](submissions/enumerate_quotients.cpp) | [Library Checker](https://judge.yosupo.jp/problem/enumerate_quotients) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/421262) | — |
 | [enumerate\_topological\_orders](submissions/enumerate_topological_orders.cpp) | [AtCoder](https://atcoder.jp/contests/typical90/tasks/typical90_bs) | 現行AC | [AC](https://atcoder.jp/contests/typical90/submissions/81192412) | 74 ms |
 | [enumerate\_triangles](submissions/enumerate_triangles.cpp) | [Library Checker](https://judge.yosupo.jp/problem/enumerate_triangles) | 現行AC | [AC](https://judge.yosupo.jp/submission/419844) | 47 ms |
 | [equal\_tree\_path\_partition](submissions/equal_tree_path_partition.cpp) | [AtCoder](https://atcoder.jp/contests/abc397/tasks/abc397_e) | 現行AC | [AC](https://atcoder.jp/contests/abc397/submissions/81192420) | 62 ms |
