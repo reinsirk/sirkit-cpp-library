@@ -42,7 +42,7 @@ CIバッジはVerify、ASan/UBSan、カバレッジ、通常版の作法検査�
 | [Geometry](Geometry/README.md) | 点・直線／線分・多角形・円・最近点対・偏角ソート |
 | [Algorithm](Algorithm/README.md) | LIS・Radix Sort・組合せ列挙・行列変換・Mo |
 | [Internal](Internal/README.md) | 内部用の軽量ハッシュ表 |
-| [Document](Document/README.md) | アルゴリズムの説明・計算量・利用前提 |
+| [ライブラリの使い方](Document/README.md) | API・計算量・利用前提 |
 
 現在版の再Verifyは[Verify/current](Verify/current/README.md)で管理します。提出先・選定理由・ライブラリ込みのコード・ローカル検査結果をまとめています。
 速度確認のため、外部提出用コードは先頭で`SKIP_RUNTIME_CHECKS`を定義しています。
