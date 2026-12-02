@@ -30282,14 +30282,15 @@
     {
       "id": "dynamic_wavelet_matrix_order_statistics",
       "libraries": [
-        "DataStructure/Dynamic_Wavelet_Matrix.cpp"
+        "DataStructure/Dynamic_Wavelet_Matrix.cpp",
+        "Algorithm/Coordinate_Compression.cpp"
       ],
       "driver": "Verify/current/drivers/dynamic_wavelet_matrix_order_statistics_main.cpp",
       "title": "ABC241 D - Sequence Query（動的ウェーブレット行列）",
       "problem_url": "https://atcoder.jp/contests/abc241/tasks/abc241_d",
-      "selection_reason": "値を末尾に追加し、閾値を境とした要素数から条件を満たす順位を求める。",
+      "selection_reason": "座標圧縮した値を末尾に追加し、閾値を境とした要素数から条件を満たす順位を求める。",
       "coverage": [
-        "64ビット値の挿入",
+        "圧縮後の値の末尾挿入",
         "閾値未満の個数",
         "順位検索",
         "該当する値がない場合"
@@ -30299,21 +30300,27 @@
           "input": "11\n1 20\n1 10\n1 30\n1 20\n3 15 1\n3 15 2\n3 15 3\n3 15 4\n2 100 5\n1 1\n2 100 5\n",
           "output": "20\n20\n30\n-1\n-1\n1\n",
           "origin": "AtCoder公式サンプル1。"
+        },
+        {
+          "input": "12\n2 1000000000000000000 1\n1 1000000000000000000\n1 1\n1 1000000000000000000\n1 5\n2 1000000000000000000 2\n2 6 1\n2 4 2\n3 6 2\n3 6 3\n3 1 1\n3 5 1\n",
+          "output": "-1\n1000000000000000000\n5\n-1\n1000000000000000000\n-1\n1\n5\n",
+          "origin": "小規模回帰。上限値の重複と、挿入されていない閾値での検索。"
         }
       ],
       "acl_required": false,
       "group": "dynamic_wavelet_matrix_20261128",
       "stamp_submission": "line",
       "source_hashes": {
-        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "58533cc4bf1fd1c041fc972cec79d2ad187278eeb8c1b920acbcaf226e2f4bab"
+        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "58533cc4bf1fd1c041fc972cec79d2ad187278eeb8c1b920acbcaf226e2f4bab",
+        "Algorithm/Coordinate_Compression.cpp": "08a806ec4311552e71b7368f675f634ca947f6f8544292145e3807a68b118d47"
       },
-      "submission_sha256": "b4145a97b7442be15b552e938eb436943930b65ac64cde40c0050b1bf6009944",
+      "submission_sha256": "390a6618f478b2a5b528f3f6a08eb4d3a22fb92948bef7e141eb4a397766dcd1",
       "submission": "Verify/current/submissions/dynamic_wavelet_matrix_order_statistics.cpp",
-      "bytes": 35339,
+      "bytes": 40891,
       "judge_status": "未提出",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "ef8d71c0f042de4909e9a838894ce17d4f2abac611fbc031fa58fe832da3df6f",
+      "driver_sha256": "48cd34d0f3ef6cf199ac0bb1a40218a83e78e4ba584893140a57bc10f3b219c1",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },

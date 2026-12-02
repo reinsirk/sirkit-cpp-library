@@ -3809,16 +3809,18 @@
       "compiler": "GCC",
       "fast": false,
       "path": "Variants/GCC/Verify/current/submissions/dynamic_wavelet_matrix_order_statistics.cpp",
-      "bytes": 35402,
-      "sha256": "a961a122360bc3555ff683b6e0a01ea59f1b61d879b3de3252d90d7b77bc44ba",
+      "bytes": 41029,
+      "sha256": "134189e39ab4bb421e3dad79f4b5a74ba979320d8c934028ea054bb2d4a1e605",
       "source_paths": {
-        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "Variants/GCC/DataStructure/Dynamic_Wavelet_Matrix.cpp"
+        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "Variants/GCC/DataStructure/Dynamic_Wavelet_Matrix.cpp",
+        "Algorithm/Coordinate_Compression.cpp": "Variants/GCC/Algorithm/Coordinate_Compression.cpp"
       },
       "source_hashes": {
-        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "86d93b0e8c824da4ab90b5bba8fc8a3cc22955930754d1c2c46fccb8d0400184"
+        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "86d93b0e8c824da4ab90b5bba8fc8a3cc22955930754d1c2c46fccb8d0400184",
+        "Algorithm/Coordinate_Compression.cpp": "60909012ffdf0715487efadcdb79bc3d576b653e8f48fdefe13e7094bea9fc4d"
       },
       "driver": "Verify/current/drivers/dynamic_wavelet_matrix_order_statistics_main.cpp",
-      "driver_sha256": "ef8d71c0f042de4909e9a838894ce17d4f2abac611fbc031fa58fe832da3df6f",
+      "driver_sha256": "48cd34d0f3ef6cf199ac0bb1a40218a83e78e4ba584893140a57bc10f3b219c1",
       "normal_driver": "Verify/current/drivers/dynamic_wavelet_matrix_order_statistics_main.cpp",
       "driver_adapted": false,
       "support_source_hashes": {
@@ -26038,16 +26040,18 @@
       "compiler": "GCC",
       "fast": true,
       "path": "Fast/GCC/Verify/current/submissions/dynamic_wavelet_matrix_order_statistics.cpp",
-      "bytes": 34689,
-      "sha256": "015c161927f5dfc44e3a0f3d146a769aa6ae3fa2db79f39b8908d0dbada539a6",
+      "bytes": 40248,
+      "sha256": "edc48380e82ab0780f2761eb839de6fc5cc5618361d4d7932fca2df134f812fa",
       "source_paths": {
-        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "Fast/GCC/DataStructure/Dynamic_Wavelet_Matrix.cpp"
+        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "Fast/GCC/DataStructure/Dynamic_Wavelet_Matrix.cpp",
+        "Algorithm/Coordinate_Compression.cpp": "Fast/GCC/Algorithm/Coordinate_Compression.cpp"
       },
       "source_hashes": {
-        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "94b92b15070f61729361d3790c28d54b898ba8a880d60b7609ec1e4d3e74e32f"
+        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "94b92b15070f61729361d3790c28d54b898ba8a880d60b7609ec1e4d3e74e32f",
+        "Algorithm/Coordinate_Compression.cpp": "860e7db4feaa0efab71aafcf34f3e2e77099553fea04eb2a9b4f47b30cb4b78f"
       },
       "driver": "Verify/current/drivers/dynamic_wavelet_matrix_order_statistics_main.cpp",
-      "driver_sha256": "ef8d71c0f042de4909e9a838894ce17d4f2abac611fbc031fa58fe832da3df6f",
+      "driver_sha256": "48cd34d0f3ef6cf199ac0bb1a40218a83e78e4ba584893140a57bc10f3b219c1",
       "normal_driver": "Verify/current/drivers/dynamic_wavelet_matrix_order_statistics_main.cpp",
       "driver_adapted": false,
       "support_source_hashes": {
@@ -47138,16 +47142,18 @@
       "compiler": "Clang",
       "fast": false,
       "path": "Variants/Clang/Verify/current/submissions/dynamic_wavelet_matrix_order_statistics.cpp",
-      "bytes": 35406,
-      "sha256": "1787ba06eeb089f1b1d575d310d028ec0aaf538e84f4330430909960ba964fa9",
+      "bytes": 41035,
+      "sha256": "3900e799e9d34c9fe211fed1534742bf81616ebd8ac5d72d82d86835c8d4f0c3",
       "source_paths": {
-        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "Variants/Clang/DataStructure/Dynamic_Wavelet_Matrix.cpp"
+        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "Variants/Clang/DataStructure/Dynamic_Wavelet_Matrix.cpp",
+        "Algorithm/Coordinate_Compression.cpp": "Variants/Clang/Algorithm/Coordinate_Compression.cpp"
       },
       "source_hashes": {
-        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "ea1b7b579a217476a215135bca649a38f43931c4d5fd83ff25a62553061c17fb"
+        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "ea1b7b579a217476a215135bca649a38f43931c4d5fd83ff25a62553061c17fb",
+        "Algorithm/Coordinate_Compression.cpp": "e52f1994638f0c2d52c8c30f8baa6b5c50c042844041cdb5f81d38be978b0bd9"
       },
       "driver": "Verify/current/drivers/dynamic_wavelet_matrix_order_statistics_main.cpp",
-      "driver_sha256": "ef8d71c0f042de4909e9a838894ce17d4f2abac611fbc031fa58fe832da3df6f",
+      "driver_sha256": "48cd34d0f3ef6cf199ac0bb1a40218a83e78e4ba584893140a57bc10f3b219c1",
       "normal_driver": "Verify/current/drivers/dynamic_wavelet_matrix_order_statistics_main.cpp",
       "driver_adapted": false,
       "support_source_hashes": {
@@ -69363,16 +69369,18 @@
       "compiler": "Clang",
       "fast": true,
       "path": "Fast/Clang/Verify/current/submissions/dynamic_wavelet_matrix_order_statistics.cpp",
-      "bytes": 34693,
-      "sha256": "7c38765a5e28bef1bde8751d44daa74cad8f0fcc45914f8d19d938afb2ca0660",
+      "bytes": 40254,
+      "sha256": "46ad1a3d74d0c8fa5926dac5149cda654a399ad5083f993b8e24dd35e9746372",
       "source_paths": {
-        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "Fast/Clang/DataStructure/Dynamic_Wavelet_Matrix.cpp"
+        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "Fast/Clang/DataStructure/Dynamic_Wavelet_Matrix.cpp",
+        "Algorithm/Coordinate_Compression.cpp": "Fast/Clang/Algorithm/Coordinate_Compression.cpp"
       },
       "source_hashes": {
-        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "c146c87b77ec3129166cc3799a97b5682554e77424c73d5d73538ae0992a0e7c"
+        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "c146c87b77ec3129166cc3799a97b5682554e77424c73d5d73538ae0992a0e7c",
+        "Algorithm/Coordinate_Compression.cpp": "bbd1ab3e5feafa37155ae28dd55becf21fb1783feccd09d4635dbd4c75079615"
       },
       "driver": "Verify/current/drivers/dynamic_wavelet_matrix_order_statistics_main.cpp",
-      "driver_sha256": "ef8d71c0f042de4909e9a838894ce17d4f2abac611fbc031fa58fe832da3df6f",
+      "driver_sha256": "48cd34d0f3ef6cf199ac0bb1a40218a83e78e4ba584893140a57bc10f3b219c1",
       "normal_driver": "Verify/current/drivers/dynamic_wavelet_matrix_order_statistics_main.cpp",
       "driver_adapted": false,
       "support_source_hashes": {
