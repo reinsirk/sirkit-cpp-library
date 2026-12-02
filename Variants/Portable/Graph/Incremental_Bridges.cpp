@@ -92,7 +92,9 @@ public:
     friend void swap(UnionFind& left, UnionFind& right) noexcept { left.swap(right); }
     int root(int i) { check(i); return leader_unchecked(i); }
     int leader(int i) { return root(i); }
-    bool merge(int a, int b) {
+private:
+    template <class OnMerge>
+    bool merge_impl(int a, int b, OnMerge&& on_merge) {
         check(a); check(b);
 #if defined(__GNUC__) && !defined(__clang__)
         // 経路圧縮は根の負サイズを変えないので、第二探索後も再利用できる。
@@ -113,16 +115,26 @@ public:
         }
         if (a == b) return false;
         if (sa > sb) std::swap(a, b);
-        param[a] = sa + sb; param[b] = a; --components_;
+        const int combined_size = sa + sb;
 #else
         a = leader_unchecked(a); b = leader_unchecked(b);
         if (a == b) return false;
         if (param[a] > param[b]) std::swap(a, b);
-        param[a] += param[b]; param[b] = a; --components_;
+        const int combined_size = param[a] + param[b];
 #endif
+        std::forward<OnMerge>(on_merge)(int(a), int(b));
+        param[a] = combined_size;
+        param[b] = a;
+        --components_;
         return true;
     }
-    void unite(int a, int b) { (void)merge(a, b); }
+public:
+    bool merge(int a, int b) { return merge_impl(a, b, [](int, int) noexcept {}); }
+    bool unite(int a, int b) { return merge(a, b); }
+    template <class OnMerge>
+    bool unite(int a, int b, OnMerge&& on_merge) {
+        return merge_impl(a, b, std::forward<OnMerge>(on_merge));
+    }
     bool same(int a, int b) { check(a); check(b); return leader_unchecked(a) == leader_unchecked(b); }
     bool issame(int a, int b) { return same(a, b); }
     int size(int i) { return -param[root(i)]; }

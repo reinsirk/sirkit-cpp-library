@@ -2,6 +2,7 @@
 // Verify-SHA256: a4deae1e1935c5eeac1648c60eb7477e0725ad13df2defa89f18fc2a2c5d408e
 #define NDEBUG
 // Verify: https://atcoder.jp/contests/dp/tasks/dp_y
+// Submission: https://atcoder.jp/contests/dp/submissions/81218584
 
 // Library: Algorithm/Sparse_Obstacle_Grid_Paths.cpp
 // SPDX-License-Identifier: CC0-1.0

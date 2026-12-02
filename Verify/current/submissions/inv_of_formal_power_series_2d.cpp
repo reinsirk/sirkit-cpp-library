@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/inv_of_formal_power_series_2d
+// Submission: https://judge.yosupo.jp/submission/420474
 
 // Library: Math/Bivariate_Formal_Power_Series.cpp
 // SPDX-License-Identifier: CC0-1.0

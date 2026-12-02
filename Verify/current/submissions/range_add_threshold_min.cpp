@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: a6f9cf0ae5d9f9602bd45c8ce228c40332c98d4ad615f3bc985d1e681c780e47
+// Verify-SHA256: 4cda65d9c644e587c34161dc7643d4591db1d3e4c15f558d5029d77088ec1d80
 // Verify: https://atcoder.jp/contests/awc0100/tasks/awc0100_k
+// Submission: https://atcoder.jp/contests/awc0100/submissions/81198086
 
 // Library: DataStructure/Range_Add_Threshold_Min.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -8,6 +9,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/range_add_threshold_min.md
 //
 // API一覧
+// RangeAddThresholdMin: std::vectorを渡して要素型を推論できる。
 // RangeAddThresholdMin<Key>(keys,values,b=0): 固定キーとint64_t値を保持。b=0はおよそsqrt(n)、空構築可。
 // 構築はO(n*log(b+1)+1)時間・O(n+1)領域。keyのコピーと比較はO(1)とする。
 // size()/empty()/get(i): 長さ/空か/値。O(1)。add(l,r,delta): 半開区間へ加算。O(b+n/b+1)。
@@ -298,6 +300,10 @@ public:
         return minimum_at_least(0, size(), threshold);
     }
 };
+
+template <class Key, class Allocator>
+RangeAddThresholdMin(const std::vector<Key, Allocator> &, std::span<const std::int64_t>, std::size_t = 0)
+    -> RangeAddThresholdMin<Key>;
 
 #endif
 

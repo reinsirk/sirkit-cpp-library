@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/468
+// Submission: https://yukicoder.me/submissions/1202993
 
 // Library: Graph/DAG_Critical_Path_Schedule.cpp
 // SPDX-License-Identifier: CC0-1.0

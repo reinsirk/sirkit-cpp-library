@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 734cbb54fcb895df362d81b2479ecf9c5d6148a26bd28b7c7fdc5ece2f971a53
 // Verify: https://atcoder.jp/contests/abc196/tasks/abc196_e
+// Submission: https://atcoder.jp/contests/abc196/submissions/81117734
 
 // Library: Algorithm/Clamped_Translation.cpp
 // SPDX-License-Identifier: CC0-1.0

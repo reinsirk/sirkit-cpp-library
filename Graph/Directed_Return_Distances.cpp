@@ -346,7 +346,6 @@ directed_return_distances(int n, std::span<const ReturnDistanceArc> edges)
     }
 
     using State = std::pair<std::uint64_t, int>;
-    constexpr std::greater<State> kGreater;
     std::vector<State> pending;
     std::vector<int> stamp(n, -1);
     std::vector<std::uint64_t> distance(n);
@@ -369,7 +368,7 @@ directed_return_distances(int n, std::span<const ReturnDistanceArc> edges)
                 stamp[v] = source;
                 distance[v] = value;
                 pending.emplace_back(value, v);
-                std::ranges::push_heap(pending, kGreater);
+                std::ranges::push_heap(pending, std::greater<State>{});
             }
         };
 
@@ -380,7 +379,7 @@ directed_return_distances(int n, std::span<const ReturnDistanceArc> edges)
         }
         while (!pending.empty())
         {
-            std::ranges::pop_heap(pending, kGreater);
+            std::ranges::pop_heap(pending, std::greater<State>{});
             const auto [current, u] = pending.back();
             pending.pop_back();
             if (current != distance[u])

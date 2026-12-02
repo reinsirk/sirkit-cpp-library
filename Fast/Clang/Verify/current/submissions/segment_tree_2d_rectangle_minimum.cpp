@@ -9,6 +9,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/segment_tree_2d.md
 //
 // API一覧
+// SegmentTree2D: std::vectorを渡して要素型を推論できる。
 // SegmentTree2D<T,Op>(height,width,identity,op): 単位元のH行W列で構築。O(HW+1)。
 // SegmentTree2D<T,Op>(height,width,row_major,identity,op): 行を連結したデータから構築。O(HW+1)。
 // opは結合的・可換、identityは単位元。演算と要素の処理をO(1)とする。
@@ -219,6 +220,10 @@ private:
     std::size_t height_, width_, stride_ = 0;
     std::vector<T> values_;
 };
+
+template <class T, class Op, class Allocator>
+SegmentTree2D(std::size_t, std::size_t, const std::vector<T, Allocator> &, std::type_identity_t<T>, Op)
+    -> SegmentTree2D<T, Op>;
 
 #endif
 

@@ -10,6 +10,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/range_add_threshold_min.md
 //
 // API一覧
+// RangeAddThresholdMin: std::vectorを渡して要素型を推論できる。
 // RangeAddThresholdMin<Key>(keys,values,b=0): 固定キーとint64_t値を保持。b=0はおよそsqrt(n)、空構築可。
 // 構築はO(n*log(b+1)+1)時間・O(n+1)領域。keyのコピーと比較はO(1)とする。
 // size()/empty()/get(i): 長さ/空か/値。O(1)。add(l,r,delta): 半開区間へ加算。O(b+n/b+1)。
@@ -260,6 +261,10 @@ public:
         return minimum_at_least(0, size(), threshold);
     }
 };
+
+template <class Key, class Allocator>
+RangeAddThresholdMin(const std::vector<Key, Allocator> &, std::span<const std::int64_t>, std::size_t = 0)
+    -> RangeAddThresholdMin<Key>;
 
 #endif
 

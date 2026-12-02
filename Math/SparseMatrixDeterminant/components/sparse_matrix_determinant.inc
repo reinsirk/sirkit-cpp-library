@@ -6,9 +6,11 @@
 //
 // API一覧
 // SparseDeterminantEntry: row, columnは0始まり。valueは998244353で剰余を取り、同じ座標の項は合計する。
-// sparse_determinant_mod998244353(n, entries, seed=0, attempts=4): 行列式が確定すれば値を、未確定ならnulloptを返す。
-// 0×0の行列式は1。seedで試行を再現できる。1試行O(N(N+K))時間、O(N+K)領域。失敗確率の上界は文書参照。
+// sparse_determinant_mod998244353(n, entries[, seed[, attempts]]): 行列式が確定すれば値を、未確定ならnulloptを返す。
+// 0×0の行列式は1。seed省略時は時刻から生成し、指定すれば試行を再現できる。attemptsの既定値は4。
+// 1試行O(N(N+K))時間、O(N+K)領域。失敗確率の上界は文書参照。
 
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <numeric>
@@ -69,7 +71,9 @@ inline std::optional<std::uint32_t> SparseDeterminantFromRecurrence(
 } // namespace reinsirk::detail
 
 inline std::optional<std::uint32_t> sparse_determinant_mod998244353(
-    std::size_t n, std::span<const SparseDeterminantEntry> entries, std::uint64_t seed = 0, int attempts = 4)
+    std::size_t n, std::span<const SparseDeterminantEntry> entries,
+    std::uint64_t seed = static_cast<std::uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count()),
+    int attempts = 4)
 {
     using Field = reinsirk::detail::SparseDeterminantField;
     if (n > std::vector<Field>{}.max_size() / 2)

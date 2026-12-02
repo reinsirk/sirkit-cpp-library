@@ -22,7 +22,7 @@ void CheckBlocks()
         {
             values[i] = (i * 79U % 7U) < 3U;
         }
-        sirkit::DynamicWaveletMatrix<std::uint32_t, 1> matrix(values);
+        sirkit::DynamicWaveletMatrix<std::uint32_t, 1> matrix(values, 0);
         for (int i = 0; i < 16; ++i)
         {
             const auto value = static_cast<std::uint32_t>(i % 2);
@@ -41,7 +41,7 @@ void CheckBlocks()
     }
     // Make a shortened first block pair with a full successor.
     std::vector<std::uint32_t> left(96, 0);
-    sirkit::DynamicWaveletMatrix<std::uint32_t, 1> matrix(left);
+    sirkit::DynamicWaveletMatrix<std::uint32_t, 1> matrix(left, 0);
     for (int i = 0; i < 16; ++i)
     {
         matrix.insert(matrix.size(), 1);

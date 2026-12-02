@@ -168,6 +168,11 @@ private:
     Number weighted_origin_{};
 };
 
+template <class T, class Allocator>
+TreeDistanceSums(int, const std::vector<TreeDistanceSumEdge<T>, Allocator> &,
+                 std::span<const std::type_identity_t<T>> = {}, int = 0)
+    -> TreeDistanceSums<T>;
+
 #endif
 
 } // namespace sirkit

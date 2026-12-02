@@ -1,11 +1,24 @@
 # SPDX-License-Identifier: CC0-1.0
 """Small brute-force checks of structure performance fixtures."""
 
+from collections import Counter
 from fractions import Fraction
 from functools import cache
 from itertools import combinations, permutations, product
 from math import fsum, gcd, hypot
 import re
+
+
+def rearrange_query(lines):
+    n, q = map(int, lines[0].split())
+    a, b = (list(map(int, row.split())) for row in lines[1:3])
+    assert len(a) == len(b) == n and len(lines) == q + 3
+    answers = []
+    for line in lines[3:]:
+        al, ar, bl, br = map(int, line.split())
+        assert 1 <= al <= ar <= n and 1 <= bl <= br <= n
+        answers.append("Yes" if Counter(a[al-1:ar]) == Counter(b[bl-1:br]) else "No")
+    return answers
 
 
 def interval_mex(lines):
@@ -650,6 +663,7 @@ def delaunay_triangulation_reference_brute(lines):
 
 
 _MODELS = {
+    "zobrist_hash_rearrange_query": rearrange_query,
     "delaunay_triangulation_reference": delaunay_triangulation_reference_brute,
     "dfa_minimization_reference": dfa_minimization_reference_brute,
     "labeled_tree_matching_counts": labeled_tree_matching_counts_brute,

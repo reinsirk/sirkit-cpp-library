@@ -13,7 +13,9 @@
 // [同梱のUnionFind]
 // [UnionFind]
 // UnionFind(n=0): n要素を独立成分として構築。O(n+1)時間・領域、n<=INT_MAX。
-// root(i)/leader(i): 代表、unite(a,b): 結合（戻り値なし）、merge(a,b): 新規結合ならtrue。償却O(α(n+1))。
+// root(i)/leader(i): 代表。unite(a,b)/merge(a,b): 新規結合ならtrue。償却O(α(n+1))。
+// unite(a,b,on_merge): 新規結合の直前にon_merge(残る代表,吸収する代表)を1回呼ぶ。成分に付随する値の併合に使える。
+//   コールバックの実行時間は別。例外時は成分を結合しない。コールバック中に同じUnionFindを更新しないこと。
 // issame(a,b)/same(a,b): 同一成分か、size(i): 成分サイズ。償却O(α(n+1))。探索時に経路を圧縮する。
 // size()/empty()/component_count(): 全要素数/空か/成分数、O(1)。groups(): 頂点昇順の成分一覧、O(1+n α(n+1))償却。
 // reset(n)/reset(): n要素/現在の要素数へ初期化。容量を再利用、O(旧n+n+1)上界。確保失敗時は元を保つ。
@@ -90,7 +92,9 @@ public:
     friend void swap(UnionFind& left, UnionFind& right) noexcept { left.swap(right); }
     int root(int i) { check(i); return leader_unchecked(i); }
     int leader(int i) { return root(i); }
-    bool merge(int a, int b) {
+private:
+    template <class OnMerge>
+    bool merge_impl(int a, int b, OnMerge&& on_merge) {
         check(a); check(b);
         // 経路圧縮は根の負サイズを変えないので、第二探索後も再利用できる。
         int sa = param[a];
@@ -110,10 +114,20 @@ public:
         }
         if (a == b) return false;
         if (sa > sb) std::swap(a, b);
-        param[a] = sa + sb; param[b] = a; --components_;
+        const int combined_size = sa + sb;
+        std::forward<OnMerge>(on_merge)(int(a), int(b));
+        param[a] = combined_size;
+        param[b] = a;
+        --components_;
         return true;
     }
-    void unite(int a, int b) { (void)merge(a, b); }
+public:
+    bool merge(int a, int b) { return merge_impl(a, b, [](int, int) noexcept {}); }
+    bool unite(int a, int b) { return merge(a, b); }
+    template <class OnMerge>
+    bool unite(int a, int b, OnMerge&& on_merge) {
+        return merge_impl(a, b, std::forward<OnMerge>(on_merge));
+    }
     bool same(int a, int b) { check(a); check(b); return leader_unchecked(a) == leader_unchecked(b); }
     bool issame(int a, int b) { return same(a, b); }
     int size(int i) { return -param[root(i)]; }

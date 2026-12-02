@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/874
+// Submission: https://yukicoder.me/submissions/1203288
 
 // Library: String/Regex_Language_Edit_Distance.cpp
 // SPDX-License-Identifier: CC0-1.0

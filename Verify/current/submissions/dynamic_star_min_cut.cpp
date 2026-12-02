@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/global_minimum_cut_of_dynamic_star_augmented_graph
+// Submission: https://judge.yosupo.jp/submission/420421
 
 // Library: Graph/Dynamic_Star_Min_Cut.cpp
 // SPDX-License-Identifier: CC0-1.0

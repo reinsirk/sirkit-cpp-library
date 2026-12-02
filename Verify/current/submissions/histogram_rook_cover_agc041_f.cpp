@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 833e9c3160c79e00d3086d06fd20ce75826fceb6c23375d736816f258fc7bc98
 // Verify: https://atcoder.jp/contests/agc041/tasks/agc041_f
+// Submission: https://atcoder.jp/contests/agc041/submissions/81192968
 
 // Library: Math/Histogram_Rook_Cover.cpp
 // SPDX-License-Identifier: CC0-1.0

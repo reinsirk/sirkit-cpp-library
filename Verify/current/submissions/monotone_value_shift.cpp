@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 91ade5d4d7194be5704363d04ce976f6599d77dfedf86cc0645995875c3ff9f0
 // Verify: https://atcoder.jp/contests/abc389/tasks/abc389_f
+// Submission: https://atcoder.jp/contests/abc389/submissions/81193735
 
 // Library: DataStructure/Monotone_Value_Shift.cpp
 // SPDX-License-Identifier: CC0-1.0

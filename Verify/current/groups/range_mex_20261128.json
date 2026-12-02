@@ -2,12 +2,18 @@
   "entries": [
     {
       "id": "range_mex_min",
-      "libraries": ["Algorithm/Range_Mex.cpp"],
+      "libraries": [
+        "Algorithm/Range_Mex.cpp"
+      ],
       "driver": "Verify/current/drivers/range_mex_min_main.cpp",
       "title": "Mex Min",
       "problem_url": "https://atcoder.jp/contests/abc194/tasks/abc194_e",
       "selection_reason": "固定長の全区間でmexを一括計算し、その最小値を出す。",
-      "coverage": ["全ての照会のmex", "連続部分列の右端を順に処理", "重複と未出現値"],
+      "coverage": [
+        "全ての照会のmex",
+        "連続部分列の右端を順に処理",
+        "重複と未出現値"
+      ],
       "samples": [
         {
           "input": "3 2\n0 0 1\n",
@@ -34,16 +40,26 @@
           "origin": "AtCoder公式入力例4。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc194/submissions/81199029"
+      ],
+      "stamp_submission": "line"
     },
     {
       "id": "subarray_mex_histogram",
-      "libraries": ["Algorithm/Range_Mex.cpp"],
+      "libraries": [
+        "Algorithm/Range_Mex.cpp"
+      ],
       "driver": "Verify/current/drivers/subarray_mex_histogram_main.cpp",
       "title": "Mex Ranges",
       "problem_url": "https://yukicoder.me/problems/no/3466",
       "selection_reason": "全非空区間のmexを値ごとに数え、ヒストグラムを直接検証する。",
-      "coverage": ["各mexの個数", "全部の区間を数えること", "値域を超える要素"],
+      "coverage": [
+        "各mexの個数",
+        "全部の区間を数えること",
+        "値域を超える要素"
+      ],
       "samples": [
         {
           "input": "5\n0 3 8 1 2\n",
@@ -62,7 +78,10 @@
           "origin": "最長区間のmexが配列長となるローカル例。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://yukicoder.me/submissions/1203571"
+      ]
     }
   ]
 }

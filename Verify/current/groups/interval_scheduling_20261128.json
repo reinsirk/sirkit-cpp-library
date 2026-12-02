@@ -2,12 +2,18 @@
   "entries": [
     {
       "id": "interval_schedule_max_weight",
-      "libraries": ["Algorithm/Interval_Scheduling.cpp"],
+      "libraries": [
+        "Algorithm/Interval_Scheduling.cpp"
+      ],
       "driver": "Verify/current/drivers/interval_schedule_max_weight_main.cpp",
       "title": "Meeting Room Reservation",
       "problem_url": "https://atcoder.jp/contests/awc0133/tasks/awc0133_d",
       "selection_reason": "互いに重ならない申請を選び、利益の合計を最大化する。",
-      "coverage": ["重み付き区間スケジューリング", "一つの時間枠", "閉区間から半開区間への変換"],
+      "coverage": [
+        "重み付き区間スケジューリング",
+        "一つの時間枠",
+        "閉区間から半開区間への変換"
+      ],
       "samples": [
         {
           "input": "3 5\n1 3 5\n2 4 6\n4 5 3\n",
@@ -40,16 +46,25 @@
           "origin": "AtCoder公式入力例5。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/awc0133/submissions/81193302"
+      ],
+      "stamp_submission": "line"
     },
     {
       "id": "interval_schedule_max_count",
-      "libraries": ["Algorithm/Interval_Scheduling.cpp"],
+      "libraries": [
+        "Algorithm/Interval_Scheduling.cpp"
+      ],
       "driver": "Verify/current/drivers/interval_schedule_max_count_main.cpp",
       "title": "Interval Scheduling Problem",
       "problem_url": "https://atcoder.jp/contests/math-and-algorithm/tasks/math_and_algorithm_bn",
       "selection_reason": "重ならずに視聴できる個数が最大になる映画の選び方を求める。",
-      "coverage": ["重みなしの区間選択", "終了時刻から次の開始時刻まで間がない場合"],
+      "coverage": [
+        "重みなしの区間選択",
+        "終了時刻から次の開始時刻まで間がない場合"
+      ],
       "samples": [
         {
           "input": "3\n123 86399\n1 86400\n86399 86400\n",
@@ -63,7 +78,11 @@
           "origin": "隣接する短い区間を時刻順に選ぶローカル例。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/math-and-algorithm/submissions/81193301"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

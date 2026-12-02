@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: ec0cec85173009b515a25ccf80d7eb694a3c616bddf3b63469a940aeb6d9bf55
 // Verify: https://atcoder.jp/contests/abc331/tasks/abc331_e
+// Submission: https://atcoder.jp/contests/abc331/submissions/81193670
 
 // Library: Algorithm/Maximum_Allowed_Pair.cpp
 // SPDX-License-Identifier: CC0-1.0

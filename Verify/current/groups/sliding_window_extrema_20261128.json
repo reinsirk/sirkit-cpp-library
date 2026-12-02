@@ -3,7 +3,7 @@
     {
       "id": "sliding_window_extrema",
       "title": "Sliding Minimum Element",
-      "problem_url": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=DSL_3_D&lang=en",
+      "problem_url": "https://onlinejudge.u-aizu.ac.jp/problems/DSL_3_D",
       "selection_reason": "指定された幅の全区間の最小値を左から順に答える。",
       "coverage": [
         "同じ値を含む窓",
@@ -14,7 +14,7 @@
         {
           "input": "7 3\n1 7 7 4 8 1 6\n",
           "output": "1 4 4 1 1\n",
-          "source": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=DSL_3_D&lang=en",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/DSL_3_D",
           "origin": "AOJ公式入力例1。"
         },
         {
@@ -32,7 +32,10 @@
         "DataStructure/Sliding_Window_Extrema.cpp"
       ],
       "driver": "Verify/current/drivers/sliding_window_extrema_main.cpp",
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://onlinejudge.u-aizu.ac.jp/solutions/problem/DSL_3_D/review/11805133/reinsirk/C++23"
+      ]
     },
     {
       "id": "sliding_window_extrema_stamps",
@@ -69,7 +72,11 @@
         "DataStructure/Sliding_Window_Extrema.cpp"
       ],
       "driver": "Verify/current/drivers/sliding_window_extrema_stamps_main.cpp",
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc228/submissions/81218222"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: d648a33503340474e7dba95e86bb4dec8ebfdde80460a8b85be8911767dafd11
+// Verify-SHA256: 49ec795e797f43f0bdbd9f09986669b4c84b1d1da2d0cccf70d2709c41274c96
 // Verify: https://atcoder.jp/contests/arc116/tasks/arc116_c
+// Submission: https://atcoder.jp/contests/arc116/submissions/81191274
 
 // Library: Math/Divisibility_Chains.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -31,7 +32,8 @@
 // べき乗表はO(nmax+pi(nmax)log(k+1))時間・O(nmax)領域。公開配列を変更せず使う。
 //
 // [同梱の64ビット素因数分解]
-// PollardRho64(seed=定数): 乱数状態だけを持つ64bit因数分解器。コピーは独立、各操作は入力整数を変更しない。
+// PollardRho64([seed]): 乱数状態だけを持つ64bit因数分解器。seed省略時は時刻から生成する。
+// コピーは独立、各操作は入力整数を変更しない。
 // is_prime(n): uint64_t全域の素数判定。底7個の決定的Miller-Rabin、O(log n)回の剰余乗算。
 // prime_factors(n): 素因数を重複込みの昇順で返す。factorize(n): {素数,指数}を昇順で返す。
 // divisors(n,sorted=true): 正の約数。sorted=falseは列挙順、trueは昇順。divisor_count(n): 約数の個数。
@@ -338,6 +340,13 @@ namespace sirkit {
 
 } // namespace sirkit
 // SIRKIT_NAMESPACE_CLOSE_V1
+#include <chrono>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
 #include <cmath>
 
 // SIRKIT_NAMESPACE_OPEN_V1
@@ -549,7 +558,9 @@ class PollardRho64 {
         if (n == 0) throw std::domain_error("PollardRho64: zero has no finite factorization");
     }
 public:
-    explicit PollardRho64(std::uint64_t seed = 0x8b54e7163d20a9c1ULL) noexcept : state_(seed) {}
+    explicit PollardRho64(
+        std::uint64_t seed = static_cast<std::uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count())) noexcept
+        : state_(seed) {}
     [[nodiscard]] static bool is_prime(std::uint64_t n) noexcept {
         if (n < 2) return false;
         for (auto prime : /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::factor_small_primes)

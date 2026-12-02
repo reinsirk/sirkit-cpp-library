@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: e43078486bfb9d469e75482237895eb1aea9144f2406a00b152d9e0f6f1f50e5
 // Verify: https://atcoder.jp/contests/arc228/tasks/arc228_e
+// Submission: https://atcoder.jp/contests/arc228/submissions/81219867
 
 // Library: Math/Tridiagonal_Matrix_Power.cpp
 // SPDX-License-Identifier: CC0-1.0

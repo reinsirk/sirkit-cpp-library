@@ -140,4 +140,7 @@ private:
     fenwick_tree<Difference> differences_;
 };
 
+template <std::integral T, class Allocator>
+RangeFenwickTree(const std::vector<T, Allocator> &) -> RangeFenwickTree<T>;
+
 #endif

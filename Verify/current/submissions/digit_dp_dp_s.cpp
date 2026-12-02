@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 02029d7a0e73fda74058d044d21f44ac259b5d327abfdbd11492df5f8f067528
 // Verify: https://atcoder.jp/contests/dp/tasks/dp_s
+// Submission: https://atcoder.jp/contests/dp/submissions/81184662
 
 // Library: Algorithm/Digit_DP.cpp
 // SPDX-License-Identifier: CC0-1.0

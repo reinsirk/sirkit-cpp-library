@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 130a5762df3f668e5cb7606a7a5f03721f9bac6e444f1bfa9a096b8ff2249879
 // Verify: https://atcoder.jp/contests/abc329/tasks/abc329_e
+// Submission: https://atcoder.jp/contests/abc329/submissions/81194271
 
 // Library: String/Pattern_Stamping.cpp
 // SPDX-License-Identifier: CC0-1.0

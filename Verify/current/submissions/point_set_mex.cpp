@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 6c2aa700f24b5c2ff4048e96100de74f8f9880f1bed8b090af9ccc9feb7ed463
 // Verify: https://atcoder.jp/contests/abc330/tasks/abc330_e
+// Submission: https://atcoder.jp/contests/abc330/submissions/81194505
 
 // Library: DataStructure/Point_Set_Mex.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: b860cbe1a2a23d6bb7681db78a733a05135a086ff5dcd80595a1cf08ab3d5468
 // Verify: https://atcoder.jp/contests/abc146/tasks/abc146_d
+// Submission: https://atcoder.jp/contests/abc146/submissions/81192715
 
 // Library: Graph/Forest_Coloring.cpp
 // SPDX-License-Identifier: CC0-1.0

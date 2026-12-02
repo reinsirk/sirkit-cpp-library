@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 45fb41f41ea370137ce27962735a1c9fbb58dd7203e208c8e72017d3bea58c72
 // Verify: https://atcoder.jp/contests/typical90/tasks/typical90_bl
+// Submission: https://atcoder.jp/contests/typical90/submissions/81198098
 
 // Library: DataStructure/Range_Add_Total_Variation.cpp
 // SPDX-License-Identifier: CC0-1.0

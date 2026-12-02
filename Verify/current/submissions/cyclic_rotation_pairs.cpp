@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 5ae5c5a84512183c20bb6d5127496657e30140c68c8ceb2b6f99e2ae30fa846b
 // Verify: https://atcoder.jp/contests/abc272/tasks/abc272_f
+// Submission: https://atcoder.jp/contests/abc272/submissions/81168978
 
 // Library: String/Cyclic_Rotation_Order.cpp
 // SPDX-License-Identifier: CC0-1.0

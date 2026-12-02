@@ -2,6 +2,8 @@
 
 各頂点の値にパス上のアフィン写像を適用し、指定した頂点へ集めた総和を求めます。辺や頂点の値は後から更新できます。[本体](../Graph/Tree_Path_Affine_Sum.cpp)
 
+`TreePathAffineSum` の構築では、`std::vector` をそのまま渡して要素型を推論できます。
+
 ## `TreePathAffineSum`
 
 ```text

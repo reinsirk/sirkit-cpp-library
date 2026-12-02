@@ -1,12 +1,14 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: eb2a2a6a9e1743fead3d3596544eddd8d9bb2e6fce29d42d48b6cf2b0e2d83f4
+// Verify-SHA256: 4a6c1c2b3f333f21e550692db9605e0ce7b9e6bcf1dfc671897f217a5a7495dc
 // Verify: https://atcoder.jp/contests/abc267/tasks/abc267_e
+// Submission: https://atcoder.jp/contests/abc267/submissions/81119478
 
 // Library: Graph/Core_Decomposition.cpp
 // SPDX-License-Identifier: CC0-1.0
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/core_decomposition.md
 //
 // API一覧
+// weighted_core_decomposition: std::vectorをそのまま渡せる。spanへの変換時に要素はコピーしない。
 // core_decomposition(n, edges): 0 始まりの無向グラフを k-core 分解する。O(n+m+1) 時間。
 // weighted_core_decomposition<T>(n, edges, weights): 次数を残っている隣接頂点の重みの和に置き換える。
 //   T は bool 以外の整数型。非負重みを頂点数分渡し、隣接重みの総和は T に収まること。
@@ -190,6 +192,14 @@ template <std::integral T>
         }
     }
     return result;
+}
+
+template <std::integral T, class Allocator>
+    requires(!std::same_as<T, bool>)
+[[nodiscard]] CoreDecompositionResult<T> weighted_core_decomposition(
+    int n, std::span<const std::pair<int, int>> edges, const std::vector<T, Allocator> &weights)
+{
+    return weighted_core_decomposition(n, edges, std::span<const T>(weights));
 }
 
 #endif

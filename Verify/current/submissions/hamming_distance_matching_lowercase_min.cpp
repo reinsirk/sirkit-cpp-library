@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 375df92e5b6948b22003bcbca0bb3dd17016c12b0e5ccc8e3d337905a7843d2b
 // Verify: https://atcoder.jp/contests/abc177/tasks/abc177_b
+// Submission: https://atcoder.jp/contests/abc177/submissions/81192906
 
 // Library: String/Hamming_Distance_Matching.cpp
 // SPDX-License-Identifier: CC0-1.0

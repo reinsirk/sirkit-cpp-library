@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: CC0-1.0
+from collections import Counter
 from io import BytesIO, TextIOWrapper
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -19,6 +21,31 @@ class VariantMatrixTests(unittest.TestCase):
         self.assertEqual([(entry["compiler"], compiler) for compiler, entry in selected],
                          [("Portable", "GCC"), ("Portable", "Clang"), ("Portable", "MSVC"),
                           ("GCC", "GCC"), ("Clang", "Clang"), ("MSVC", "MSVC")])
+
+    def test_windows_shards_cover_every_configuration_once(self):
+        manifest = json.loads((variants.ROOT / "Variants/manifest.json").read_bytes())
+        for compiler in ("Clang", "MSVC"):
+            with self.subTest(compiler=compiler):
+                work_items = variants.selected_variants(manifest["entries"], (compiler,), None)
+                assigned = Counter()
+                sources_by_shard = []
+                for index in range(4):
+                    shard = variants.shard_variants(work_items, index, 4)
+                    self.assertEqual(shard, list(reversed(variants.shard_variants(work_items[::-1], index, 4))))
+                    assigned.update((name, entry["path"]) for name, entry in shard)
+                    sources_by_shard.append({entry["source"] for _, entry in shard})
+                self.assertEqual(assigned, Counter((name, entry["path"]) for name, entry in work_items))
+                expected_sources = {entry["source"] for _, entry in work_items}
+                self.assertEqual(set.union(*sources_by_shard), expected_sources)
+                sizes = [len(sources) for sources in sources_by_shard]
+                self.assertEqual(sum(sizes), len(expected_sources))
+                self.assertLessEqual(max(sizes) - min(sizes), 1)
+
+    def test_sharding_rejects_invalid_or_empty_partitions(self):
+        work_items = [("Clang", {"source": "Algorithm/a.cpp"})]
+        for index, count in ((0, 0), (-1, 1), (1, 1), (0, 2)):
+            with self.subTest(index=index, count=count), self.assertRaises(ValueError):
+                variants.shard_variants(work_items, index, count)
 
     def test_only_checked_distribution_needs_skip_configuration(self):
         for compiler, skip_flag in (("GCC", "-DSKIP_RUNTIME_CHECKS"), ("Clang", "-DSKIP_RUNTIME_CHECKS"),

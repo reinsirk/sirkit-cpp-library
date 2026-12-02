@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 #define NDEBUG
 // Verify: https://yukicoder.me/problems/no/3834
+// Submission: https://yukicoder.me/submissions/1203587
 
 // Library: Graph/Tree_Subset_Medians.cpp
 // SPDX-License-Identifier: CC0-1.0

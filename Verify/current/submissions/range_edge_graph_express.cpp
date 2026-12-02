@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 8d76656e5cbb620afcaeaac3b9512fd9956f3c5ca4acef5dcdc51e476ff43bf1
 // Verify: https://atcoder.jp/contests/abc414/tasks/abc414_g
+// Submission: https://atcoder.jp/contests/abc414/submissions/81199001
 
 // Library: Graph/Range_Edge_Graph.cpp
 // SPDX-License-Identifier: CC0-1.0

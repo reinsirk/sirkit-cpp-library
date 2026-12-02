@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/1190
+// Submission: https://yukicoder.me/submissions/1203589
 
 // Library: Graph/Undirected_Walk_Lengths.cpp
 // SPDX-License-Identifier: CC0-1.0

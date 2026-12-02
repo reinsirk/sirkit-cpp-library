@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/172
+// Submission: https://yukicoder.me/submissions/1202874
 
 // Library: Geometry/geometory.cpp
 // SPDX-License-Identifier: CC0-1.0

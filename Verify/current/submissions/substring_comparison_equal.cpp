@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 74c35ed49d067757fbcf3c52bd6cbe276d64fb756de17fef5bc3d73cd8d72b0a
 // Verify: https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_bd
+// Submission: https://atcoder.jp/contests/tessoku-book/submissions/81219376
 
 // Library: String/Substring_Comparison.cpp
 // SPDX-License-Identifier: CC0-1.0

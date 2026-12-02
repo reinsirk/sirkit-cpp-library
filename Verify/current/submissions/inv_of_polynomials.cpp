@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/inv_of_polynomials
+// Submission: https://judge.yosupo.jp/submission/420475
 
 // Library: Math/Polynomial_GCD.cpp
 // SPDX-License-Identifier: CC0-1.0

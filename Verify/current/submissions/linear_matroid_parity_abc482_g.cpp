@@ -2,6 +2,7 @@
 // Verify-SHA256: 01771f98030a39180f4766df3c84c455bce22e5cf5330c73002183f707421b29
 #define NDEBUG
 // Verify: https://atcoder.jp/contests/abc482/tasks/abc482_g
+// Submission: https://atcoder.jp/contests/abc482/submissions/81193602
 
 // Library: Math/Linear_Matroid_Parity.cpp
 // SPDX-License-Identifier: CC0-1.0

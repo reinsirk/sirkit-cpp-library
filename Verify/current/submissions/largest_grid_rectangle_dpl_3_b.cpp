@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://onlinejudge.u-aizu.ac.jp/problems/DPL_3_B
+// Submission: https://onlinejudge.u-aizu.ac.jp/solutions/problem/DPL_3_B/review/11803206/reinsirk/C++23
 
 // Library: Algorithm/Largest_Rectangle.cpp
 // SPDX-License-Identifier: CC0-1.0

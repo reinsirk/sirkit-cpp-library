@@ -2,6 +2,8 @@
 
 頂点 `v` からの距離が `[left, right)` に入る頂点を扱います。点加算と区間和、または区間加算と点取得を選べます。
 
+`VertexAddContourSum`・`ContourAddVertexGet` の構築では、`std::vector` をそのまま渡して要素型を推論できます。
+
 ```cpp
 const std::array edges{std::pair{0, 1}, std::pair{1, 2}};
 const sirkit::TreeContourIndex index(3, edges);

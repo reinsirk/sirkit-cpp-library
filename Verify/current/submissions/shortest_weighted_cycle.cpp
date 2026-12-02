@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/1320
+// Submission: https://yukicoder.me/submissions/1203547
 
 // Library: Graph/Shortest_Weighted_Cycle.cpp
 // SPDX-License-Identifier: CC0-1.0

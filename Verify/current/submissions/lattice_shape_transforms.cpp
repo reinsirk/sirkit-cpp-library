@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 096f28799d92ca7d7112d6433ae39d9dcc730cc50c482fe4377368d3d6001542
 // Verify: https://atcoder.jp/contests/abc218/tasks/abc218_c
+// Submission: https://atcoder.jp/contests/abc218/submissions/81193493
 
 // Library: Geometry/Lattice_Shape_Transforms.cpp
 // SPDX-License-Identifier: CC0-1.0

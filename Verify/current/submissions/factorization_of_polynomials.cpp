@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/factorization_of_polynomials
+// Submission: https://judge.yosupo.jp/submission/420432
 
 // Library: Math/Polynomial_Factorization.cpp
 // SPDX-License-Identifier: CC0-1.0

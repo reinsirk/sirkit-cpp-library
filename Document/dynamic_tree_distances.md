@@ -2,6 +2,8 @@
 
 形が固定の木や森で、辺重みを更新しながらパス上の重みを合計します。[本体](../Graph/Dynamic_Tree_Distances.cpp)
 
+`DynamicTreeDistances` の構築では、`std::vector` をそのまま渡して要素型を推論できます。
+
 - `DynamicTreeDistances<T>(n, edges, root = 0)` に `DynamicTreeDistanceEdge<T>{from, to, weight}` を渡します。頂点と辺番号は $0$ 始まりで、辺番号は入力順です。指定した根と別の成分では、その成分で最小番号の頂点を根にします。
 - `set_weight(id, w)` は辺重みを上書きし、`weight(id)` は現在の値を返します。
 - `root_distance(v)` は成分の根から、`distance(u, v)` は2頂点間の重みの総和を返します。別成分なら `distance` は `std::nullopt` です。

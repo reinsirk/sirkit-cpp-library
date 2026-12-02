@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/3466
+// Submission: https://yukicoder.me/submissions/1203571
 
 // Library: Algorithm/Range_Mex.cpp
 // SPDX-License-Identifier: CC0-1.0

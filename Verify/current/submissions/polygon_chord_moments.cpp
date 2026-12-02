@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 11e0c053e39d502938d938cb73e8d6008bc0b8b3c58cac1cfb5a226f2cc9b489
 // Verify: https://atcoder.jp/contests/abc472/tasks/abc472_f
+// Submission: https://atcoder.jp/contests/abc472/submissions/81194541
 
 // Library: Geometry/Polygon_Chord_Moments.cpp
 // SPDX-License-Identifier: CC0-1.0

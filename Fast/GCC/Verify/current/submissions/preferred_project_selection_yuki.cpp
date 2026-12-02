@@ -790,32 +790,27 @@ inline VerifyOutput verify_out;
 int main() {
     int height{}, width{};
     verify_in >> height >> width;
-    TwoVariableSubmodularOpt<std::int64_t> model(height * width);
-    model.reserve_nodes(height * width + height + width + 2);
+    TwoVariableSubmodularOpt<std::int64_t> model(height + width);
+    std::vector<std::int64_t> column_costs(width);
     for (int row = 0; row < height; ++row) {
         for (int column = 0; column < width; ++column) {
             std::int64_t cost{};
             verify_in >> cost;
-            model.add_single_cost(row * width + column, 0, cost);
+            // 列を選ぶ場合の費用に加え、行だけ選ぶ場合にも同じ費用を課す。
+            column_costs[column] += cost;
+            model.add_psp_penalty(row, height + column, cost);
         }
     }
-    std::vector<int> cells;
-    cells.reserve(height > width ? height : width);
+    // 報酬が非負なので、選ばれた行と列の和集合を植えればよい。
     for (int row = 0; row < height; ++row) {
         std::int64_t reward{};
         verify_in >> reward;
-        cells.clear();
-        for (int column = 0; column < width; ++column)
-            cells.push_back(row * width + column);
-        model.add_all_true_profit(cells, reward);
+        model.add_single_cost(row, 0, -reward);
     }
     for (int column = 0; column < width; ++column) {
         std::int64_t reward{};
         verify_in >> reward;
-        cells.clear();
-        for (int row = 0; row < height; ++row)
-            cells.push_back(row * width + column);
-        model.add_all_true_profit(cells, reward);
+        model.add_single_cost(height + column, 0, column_costs[column] - reward);
     }
     verify_out << -model.solve() << '\n';
 }

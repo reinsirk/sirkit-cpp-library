@@ -228,6 +228,14 @@ class RepairTests(DistributionTests):
         self.write('Verify/current/tests/normal.cpp','fixture');c=self.contents('fast_gcc');c['Document/README.md']=b'[Test](../Verify/current/tests/normal.cpp)\n';repair_flattened_markdown(c,self.root,fast=True);self.assertIn('通常版の補足・元リポジトリ',c['Document/README.md'].decode())
     def test_code_blocks_untouched(self):
         c=self.contents('gcc');c.pop('Audit/evidence.json');c['Document/README.md']=b'`[X](../Audit/evidence.json)`\n```\n[X](../Audit/evidence.json)\n```\n';old=c['Document/README.md'];repair_flattened_markdown(c,self.root);self.assertEqual(c['Document/README.md'],old)
+    def test_link_with_code_label_is_repaired(self):
+        contents = self.contents('gcc')
+        contents.pop('Audit/evidence.json')
+        owner = 'Document/README.md'
+        contents[owner] = b'[`evidence.json`](../Audit/evidence.json)\n'
+        repair_flattened_markdown(contents, self.root)
+        self.assertIn(b'[`evidence.json`', contents[owner])
+        self.assertIn(b'/blob/main/Audit/evidence.json', contents[owner])
     def test_missing_repo_target_rejected(self):
         c=self.contents('gcc');c['Document/README.md']=b'[X](../missing.json)\n';self.assertRaises(FileNotFoundError,repair_flattened_markdown,c,self.root)
     def test_index_only_selected_and_local(self):

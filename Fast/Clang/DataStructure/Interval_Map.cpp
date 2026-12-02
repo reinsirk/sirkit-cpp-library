@@ -4,6 +4,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/interval_map.md
 //
 // API一覧
+// IntervalMap: std::vectorを渡して要素型を推論できる。
 // IntervalMap<T>(): 空列。IntervalMap(n,value): 長さnの一様な列。各O(1)。
 // IntervalMap(values): 初期列を連続する同値ごとにまとめて構築。O(n)時間。
 // size()/empty()/run_count(): 列の長さ/空か/極大同値区間数。O(1)。
@@ -172,6 +173,10 @@ public:
         starts_.merge(replacements);
     }
 };
+
+template <class T, class Allocator>
+IntervalMap(const std::vector<T, Allocator> &)
+    -> IntervalMap<T>;
 
 #endif
 

@@ -188,6 +188,8 @@ def prepare_import(root: Path, identifier: str, url: str, response_content: byte
     if not verify_status.IDENTIFIER.fullmatch(identifier):
         raise ValueError("Verify IDの形式が不正です")
     response = parse_response(response_content)
+    journal_path = root / "Verify/current/judgements.json"
+    journal, before = load_journal(journal_path)
     with verify_status.repository(root):
         matches = [entry for entry in verify_status.prepare_verify.collect() if entry["id"] == identifier]
         if len(matches) != 1:
@@ -240,8 +242,6 @@ def prepare_import(root: Path, identifier: str, url: str, response_content: byte
             {"uploaded_source_sha256": digest(uploaded),
              "source_normalization_proofs": [preamble_proof]}, current):
         record["source_normalization_proofs"] = [preamble_proof]
-    journal_path = root / "Verify/current/judgements.json"
-    journal, before = load_journal(journal_path)
     entries = journal["entries"]
     old = next((r for r in entries if r["id"] == identifier), None)
     identical = old is not None and all(old.get(key) == record.get(key) for key in (

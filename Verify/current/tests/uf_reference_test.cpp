@@ -6,6 +6,7 @@ using namespace sirkit;
 #endif
 #ifndef SIRKIT_UF_SOURCE
 #define SIRKIT_UF_SOURCE "../../../DataStructure/union_find.cpp"
+#define SIRKIT_UF_CURRENT_API
 #endif
 #include SIRKIT_UF_SOURCE
 #include <algorithm>
@@ -60,7 +61,13 @@ void small_random(){
  for(int test=0;test<64;++test){int n=test<9?test:1+static_cast<int>(rng()%32);UnionFind uf(n);Model ref(n);observe(uf,ref);
   for(int step=0;step<420;++step){if(!n)break;int a=static_cast<int>(rng()%n),b=static_cast<int>(rng()%n),kind=static_cast<int>(rng()%6);++operations;
    if(kind==0){require(uf.merge(a,b)==ref.merge(a,b));}
-   else if(kind==1){uf.unite(a,b);ref.merge(a,b);}
+   else if(kind==1){
+#ifdef SIRKIT_UF_CURRENT_API
+    require(uf.unite(a,b)==ref.merge(a,b));
+#else
+    uf.unite(a,b);ref.merge(a,b);
+#endif
+   }
    else if(kind==2){require(uf.same(a,b)==(ref.root(a)==ref.root(b)));require(uf.issame(a,b)==(ref.root(a)==ref.root(b)));}
    else if(kind==3){require(uf.root(a)==ref.root(a));require(uf.size(b)==ref.count(b));}
    else if(kind==4){require(!uf.merge(a,a));require(uf.same(a,a));}
@@ -78,7 +85,6 @@ void balanced(){
  UnionFind uf(8);Model ref(8);for(auto [a,b]:std::vector<std::pair<int,int>>{{7,0},{3,5},{3,4},{2,6}}){require(uf.merge(a,b)==ref.merge(a,b));}observe(uf,ref);
 }
 void bounds(){
- static_assert(std::is_same_v<decltype(std::declval<UnionFind&>().unite(0,0)),void>);
  static_assert(std::is_same_v<decltype(std::declval<UnionFind&>().merge(0,0)),bool>);
  const auto too_many=static_cast<std::size_t>(std::numeric_limits<int>::max())+1;
  expect<std::length_error>([&]{UnionFind invalid(too_many);(void)invalid;});
@@ -96,6 +102,35 @@ void bounds(){
  expect<std::length_error>([&]{uf.reset(too_many);});observe(uf,ref);
 #endif
 }
+#ifdef SIRKIT_UF_CURRENT_API
+void component_values()
+{
+    static_assert(std::is_same_v<decltype(std::declval<UnionFind &>().unite(0, 0)), bool>);
+    UnionFind uf(4);
+    std::vector values{1, 2, 4, 8};
+    int calls = 0;
+    const auto add = [&](int root, int absorbed)
+    {
+        require(uf.root(root) == root && uf.root(absorbed) == absorbed);
+        ++calls;
+        values[root] += values[absorbed];
+    };
+    require(uf.unite(2, 3, add));
+    require(uf.unite(0, 3, add));
+    require(!uf.unite(3, 0, add) && calls == 2);
+    require(uf.root(0) == 2 && values[uf.root(0)] == 13);
+    expect<std::runtime_error>([&]
+    {
+        uf.unite(1, 0, [](int, int) { throw std::runtime_error("callback failed"); });
+    });
+    require(uf.component_count() == 2 && !uf.same(0, 1) && uf.size(0) == 3);
+    require(uf.unite(1, 0, add) && values[uf.root(1)] == 15 && calls == 3);
+#ifndef SKIP_RUNTIME_CHECKS
+    expect<std::out_of_range>([&] { uf.unite(0, 4, add); });
+    require(calls == 3);
+#endif
+}
+#endif
 #ifdef SIRKIT_UF_REQUIRE_EXTRA
 void extra(){
  static_assert(noexcept(std::declval<UnionFind&>().clear()));static_assert(noexcept(std::declval<UnionFind&>().swap(std::declval<UnionFind&>())));
@@ -106,6 +141,9 @@ void extra(){
 #endif
 }
 int main(){small_random();balanced();bounds();
+#ifdef SIRKIT_UF_CURRENT_API
+ component_values();
+#endif
 #ifdef SIRKIT_UF_REQUIRE_EXTRA
  extra();
 #endif

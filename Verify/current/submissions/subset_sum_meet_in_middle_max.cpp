@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 886de2641cac53eefa0701889a85e9102f257b61aec8c782461bad79564b55b6
 // Verify: https://atcoder.jp/contests/abc184/tasks/abc184_f
+// Submission: https://atcoder.jp/contests/abc184/submissions/81219248
 
 // Library: Algorithm/Subset_Sum_Meet_In_Middle.cpp
 // SPDX-License-Identifier: CC0-1.0

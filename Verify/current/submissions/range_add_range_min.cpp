@@ -1,11 +1,13 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/range_add_range_min
+// Submission: https://judge.yosupo.jp/submission/420571
 
 // Library: DataStructure/Range_Add_Range_Min.cpp
 // SPDX-License-Identifier: CC0-1.0
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/range_add_range_min.md
 //
 // API一覧
+// RangeAddRangeMin: std::vectorを渡して要素型を推論できる。
 // RangeAddRangeMin<T>(n/values): n個の0または初期配列から構築。O(n)時間・領域。
 // add(l,r,d): 半開区間[l,r)にdを加える。O(log(n+1))。
 // minimum(l,r): 区間の最小値。空区間はnullopt。O(log(n+1))。
@@ -161,6 +163,10 @@ private:
                                      Min(r, mid, end, left, right));
     }
 };
+
+template <std::signed_integral T, class Allocator>
+RangeAddRangeMin(const std::vector<T, Allocator> &)
+    -> RangeAddRangeMin<T>;
 #endif
 
 } // namespace sirkit

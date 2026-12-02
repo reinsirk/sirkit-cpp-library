@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: c55f97b2e0fe39fa36891113cc50fa6aa2782de519baff2acf0b414b461eeacb
 // Verify: https://atcoder.jp/contests/abc402/tasks/abc402_g
+// Submission: https://atcoder.jp/contests/abc402/submissions/81192708
 
 // Library: Math/Floor_Sum_Moments.cpp
 // SPDX-License-Identifier: CC0-1.0

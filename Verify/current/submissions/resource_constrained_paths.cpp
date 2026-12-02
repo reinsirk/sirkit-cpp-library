@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 85251859463fd96bc221d358eaa319f55f4a414e04043fd028636d116119e678
 // Verify: https://atcoder.jp/contests/abc164/tasks/abc164_e
+// Submission: https://atcoder.jp/contests/abc164/submissions/81217100
 
 // Library: Graph/Resource_Constrained_Paths.cpp
 // SPDX-License-Identifier: CC0-1.0

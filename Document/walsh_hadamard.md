@@ -2,6 +2,8 @@
 
 添字を XOR で組み合わせる畳み込みを $O(n\log(n+1))$ で求めます。
 
+`walsh_hadamard_transform`・`inverse_walsh_hadamard_transform` は `std::vector` を参照で受け取り、その場で変換できます。
+
 ```cpp
 std::vector<long long> a{1, 2, 3, 4}, b{0, 1, 0, 0};
 auto c = sirkit::bitwise_xor_convolution(a, b); // {2, 1, 4, 3}

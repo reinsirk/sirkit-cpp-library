@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: bc75941a9591409b0439ac073fcc8c965a83ceef8dc10582255c38025a49d714
 // Verify: https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_ah
+// Submission: https://atcoder.jp/contests/tessoku-book/submissions/81219426
 
 // Library: Algorithm/Subtraction_Game.cpp
 // SPDX-License-Identifier: CC0-1.0

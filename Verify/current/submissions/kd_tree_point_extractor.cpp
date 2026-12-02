@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 82e54742ed0a385e29fa1849a2352707785978d9e25eb9dfe2d5fef14d96945d
 // Verify: https://atcoder.jp/contests/awc0163/tasks/awc0163_e
+// Submission: https://atcoder.jp/contests/awc0163/submissions/81193348
 
 // Library: Geometry/Kd_Tree_Point_Extractor.cpp
 // SPDX-License-Identifier: CC0-1.0

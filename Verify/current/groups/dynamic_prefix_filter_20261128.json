@@ -2,13 +2,19 @@
   "entries": [
     {
       "id": "dynamic_prefix_filter",
-      "libraries": ["String/Dynamic_Prefix_Filter.cpp"],
+      "libraries": [
+        "String/Dynamic_Prefix_Filter.cpp"
+      ],
       "driver": "Verify/current/drivers/dynamic_prefix_filter_main.cpp",
       "title": "Forbidden Prefix",
       "problem_url": "https://atcoder.jp/contests/abc403/tasks/abc403_e",
       "reference_url": "https://atcoder.jp/contests/abc403/editorial/12832",
       "selection_reason": "単語と禁止接頭辞を追加するたびに、禁止接頭辞を持たない登録単語の個数を求める。",
-      "coverage": ["禁止前後で登録した単語", "禁止接頭辞の入れ子", "同じ単語や禁止接頭辞の再登録"],
+      "coverage": [
+        "禁止前後で登録した単語",
+        "禁止接頭辞の入れ子",
+        "同じ単語や禁止接頭辞の再登録"
+      ],
       "samples": [
         {
           "input": "4\n1 at\n2 watcoder\n2 atcoder\n1 wa\n",
@@ -28,7 +34,11 @@
           "origin": "登録単語と禁止接頭辞に重複がある場合。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc403/submissions/81192039"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 299c519f9d1119c58e13ec00c1e9948cb1b3db6f8aa64cba63e45ef72da9045b
 // Verify: https://atcoder.jp/contests/abc236/tasks/abc236_g
+// Submission: https://atcoder.jp/contests/abc236/submissions/81192589
 
 // Library: Graph/Exact_Length_Walk_Fold.cpp
 // SPDX-License-Identifier: CC0-1.0

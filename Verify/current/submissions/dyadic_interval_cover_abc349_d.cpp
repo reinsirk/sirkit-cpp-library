@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 9b7f224920ceb43c509ee2c683b3f58059ed0a3884dd525551d1314b37b840b5
 // Verify: https://atcoder.jp/contests/abc349/tasks/abc349_d
+// Submission: https://atcoder.jp/contests/abc349/submissions/81191903
 
 // Library: Algorithm/Dyadic_Interval_Cover.cpp
 // SPDX-License-Identifier: CC0-1.0

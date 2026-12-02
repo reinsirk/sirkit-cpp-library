@@ -128,4 +128,12 @@ private:
     lazy_segtree<Summary, merge, identity, T, translate, compose, zero> tree_;
 };
 
+template <std::signed_integral T, class Weight, class ValuesAllocator, class WeightsAllocator>
+RangeAddWeightedMinimum(const std::vector<T, ValuesAllocator> &, const std::vector<Weight, WeightsAllocator> &)
+    -> RangeAddWeightedMinimum<T, Weight>;
+
+template <class Weight, class Allocator>
+explicit RangeAddWeightedMinimum(const std::vector<Weight, Allocator> &)
+    -> RangeAddWeightedMinimum<std::int64_t, Weight>;
+
 #endif

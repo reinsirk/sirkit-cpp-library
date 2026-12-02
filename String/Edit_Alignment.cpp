@@ -3,6 +3,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/edit_alignment.md
 //
 // API一覧
+// edit_alignment: std::vectorをそのまま渡せる。spanへの変換時に要素はコピーしない。
 // edit_alignment(source,target,equal={}): spanまたはstring_viewを受け取り、最小編集回数と操作列を返す。
 // spanではequal(a,b)で元の値aと先の値bの一致を判定する。既定比較は==。
 // EditAlignment{distance,steps}: distanceは挿入・削除・置換の合計、stepsは先頭から処理する操作列。
@@ -164,6 +165,14 @@ template <class A, std::size_t NX, class B, std::size_t NY, class Equal = std::e
 {
     return edit_alignment(std::span<const char>(source.data(), source.size()),
                           std::span<const char>(target.data(), target.size()));
+}
+
+template <class A, class SourceAllocator, class B, class TargetAllocator, class Equal = std::equal_to<>>
+    requires(!std::is_same_v<A, bool> && !std::is_same_v<B, bool>)
+[[nodiscard]] EditAlignment edit_alignment(const std::vector<A, SourceAllocator> &source,
+                                           const std::vector<B, TargetAllocator> &target, Equal equal = {})
+{
+    return edit_alignment(std::span<const A>(source), std::span<const B>(target), std::ref(equal));
 }
 
 #endif

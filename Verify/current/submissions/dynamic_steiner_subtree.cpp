@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/3442
+// Submission: https://yukicoder.me/submissions/1203184
 
 // Library: Graph/Dynamic_Steiner_Subtree.cpp
 // SPDX-License-Identifier: CC0-1.0

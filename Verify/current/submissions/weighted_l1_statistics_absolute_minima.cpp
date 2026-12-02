@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: f0f75dd7bc8c9634887b8010735b4eb5ed5822a75fd65637e8aabae776ea4b08
 // Verify: https://atcoder.jp/contests/abc127/tasks/abc127_f
+// Submission: https://atcoder.jp/contests/abc127/submissions/81220256
 
 // Library: DataStructure/Weighted_L1_Statistics.cpp
 // SPDX-License-Identifier: CC0-1.0

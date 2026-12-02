@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 19a04ea7fab4a57030e726853b081ffd0cb371805e9da68888548f237f3d8d1d
 // Verify: https://atcoder.jp/contests/abc410/tasks/abc410_d
+// Submission: https://atcoder.jp/contests/abc410/submissions/81220311
 
 // Library: Graph/Xor_Walk_Reachability.cpp
 // SPDX-License-Identifier: CC0-1.0

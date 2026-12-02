@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 12e47a5e6f9316703d76108ae3bd6da6ad20015fff1abb1ca7fb29b3283d83d4
 // Verify: https://atcoder.jp/contests/arc063/tasks/arc063_c
+// Submission: https://atcoder.jp/contests/arc063/submissions/81220033
 
 // Library: Graph/Unit_Step_Forest_Labels.cpp
 // SPDX-License-Identifier: CC0-1.0

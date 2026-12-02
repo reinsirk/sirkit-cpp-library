@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/power_projection_of_set_power_series
+// Submission: https://judge.yosupo.jp/submission/420525
 
 // Library: Math/Set_Series_Composition.cpp
 // SPDX-License-Identifier: CC0-1.0

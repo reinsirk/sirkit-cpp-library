@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 8942a67ea8d40427852630282c3e88acf2ef0579c8042905d921d95c886e34c8
 // Verify: https://atcoder.jp/contests/awc0074/tasks/awc0074_e
+// Submission: https://atcoder.jp/contests/awc0074/submissions/81193737
 
 // Library: Graph/MST_Sensitivity.cpp
 // SPDX-License-Identifier: CC0-1.0

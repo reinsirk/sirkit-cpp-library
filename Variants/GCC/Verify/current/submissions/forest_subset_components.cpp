@@ -9,6 +9,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/forest_subset_components.md
 //
 // API一覧
+// forest_subset_components: std::vectorをそのまま渡せる。spanへの変換時に要素はコピーしない。
 // ForestSubsetWeight<T>{omit=1,take=1}: 頂点を選ばないとき・選ぶときの係数。
 // forest_subset_components<T>(n,edges,weights={}): 森の頂点部分集合を、誘導部分グラフの成分数ごとに集計。
 //   頂点は0始まり。各解の重みは頂点の係数の積。weightsを省くと各成分数の個数。
@@ -148,6 +149,13 @@ template <class T>
         answer.push_back(item[0]);
     }
     return answer;
+}
+
+template <class T, class Allocator>
+[[nodiscard]] std::vector<T> forest_subset_components(
+    int n, std::span<const std::pair<int, int>> edges, const std::vector<ForestSubsetWeight<T>, Allocator> &weights)
+{
+    return forest_subset_components(n, edges, std::span<const ForestSubsetWeight<T>>(weights));
 }
 
 #endif

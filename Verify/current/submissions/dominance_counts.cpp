@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 580b9f37044c054306c895771e3af8969bba4e5e5823a54d7f83fef6d7fee05a
 // Verify: https://atcoder.jp/contests/abc231/tasks/abc231_f
+// Submission: https://atcoder.jp/contests/abc231/submissions/81191354
 
 // Library: Algorithm/Dominance_Counts.cpp
 // SPDX-License-Identifier: CC0-1.0

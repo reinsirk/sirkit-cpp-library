@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/set_xor_min
+// Submission: https://judge.yosupo.jp/submission/420516
 
 // Library: DataStructure/Persistent_Binary_Trie.cpp
 // SPDX-License-Identifier: CC0-1.0

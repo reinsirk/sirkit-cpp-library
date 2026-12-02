@@ -2,6 +2,8 @@
 
 `TreeBackedgeAbsorption(parents, backward_edges)` は、親から子へ向かう木に、葉以外から真の祖先へ戻る有向辺を加えます。根を `parents[v] = -1` で指定します。頂点は 0 始まりです。
 
+`expected_cost` は `std::vector` を参照で受け取り、引数の列をコピーせずに処理へ渡します。
+
 根から出発し、毎回その頂点の出辺を一様に選んで、葉で停止します。重複辺は別々の選択肢です。
 
 - `expected_steps<Field>()` は停止までの移動回数の期待値です。

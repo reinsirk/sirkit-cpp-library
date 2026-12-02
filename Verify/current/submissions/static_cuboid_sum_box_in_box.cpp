@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 4f57347421c99222ff7ebb50dc365d77ae966403a0e9a2d5f2e28931e548c822
 // Verify: https://atcoder.jp/contests/abc309/tasks/abc309_f
+// Submission: https://atcoder.jp/contests/abc309/submissions/81218887
 
 // Library: Geometry/Static_Cuboid_Sum.cpp
 // SPDX-License-Identifier: CC0-1.0

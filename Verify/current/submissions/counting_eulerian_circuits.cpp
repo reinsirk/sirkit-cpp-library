@@ -9,6 +9,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/counting_spanning_trees.md
 //
 // API一覧
+// count_undirected_spanning_trees / count_directed_spanning_trees: std::vectorをそのまま渡せる。spanへの変換時に要素はコピーしない。
 // SpanningTreeCountEdge<Mint>: 辺{from,to,weight}。weightの既定値は1。
 // count_undirected_spanning_trees<Mint>(n,edges): 無向全域木の重みの積和。
 // count_directed_spanning_trees<Mint>(n,root,edges): 根から全頂点に到達する有向全域木の重みの積和。
@@ -207,6 +208,18 @@ Mint count_eulerian_circuits(int n, std::span<const std::pair<int, int>> edges)
     }
     // BEST定理の根向き全域木は、逆向きにしたグラフの根から外向きの全域木として数える。
     return arrangements * count_directed_spanning_trees<Mint>(active, id[edges.front().first], reversed);
+}
+
+template <class Mint, class Allocator>
+Mint count_undirected_spanning_trees(int n, const std::vector<SpanningTreeCountEdge<Mint>, Allocator> &edges)
+{
+    return count_undirected_spanning_trees(n, std::span<const SpanningTreeCountEdge<Mint>>(edges));
+}
+
+template <class Mint, class Allocator>
+Mint count_directed_spanning_trees(int n, int root, const std::vector<SpanningTreeCountEdge<Mint>, Allocator> &edges)
+{
+    return count_directed_spanning_trees(n, root, std::span<const SpanningTreeCountEdge<Mint>>(edges));
 }
 
 #endif

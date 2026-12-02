@@ -2,6 +2,8 @@
 
 `sirkit::PrefixSum<T>` は固定した1次元配列の区間和を繰り返し求めるときに使います。添字は0始まりで、区間の右端は含みません。
 
+`PrefixSum` の構築では、`std::vector` をそのまま渡して要素型を推論できます。
+
 ```cpp
 const std::array<std::int64_t, 4> a{3, -1, 4, 2};
 const sirkit::PrefixSum<std::int64_t> sums(a);

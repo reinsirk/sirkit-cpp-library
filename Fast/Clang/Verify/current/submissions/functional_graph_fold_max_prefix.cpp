@@ -9,6 +9,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/functional_graph_fold.md
 //
 // API一覧
+// FunctionalGraphFold: std::vectorを渡して要素型を推論できる。
 // FunctionalGraphFold<T, Combine>(next, label, identity, combine={}):
 //   頂点vからnext[v]へ進む辺にlabel[v]を置く。combineは結合的でidentityは両側単位元。
 //   前処理と領域はO(n log(n+1))。積と値のコピーをO(1)とする。
@@ -18,6 +19,7 @@
 
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
+#include <type_traits>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
@@ -190,6 +192,10 @@ private:
     std::vector<int> period_;
     std::vector<Jump> jumps_;
 };
+
+template <class T, class Combine = std::plus<T>, class Allocator>
+FunctionalGraphFold(std::span<const int>, const std::vector<T, Allocator> &, std::type_identity_t<T>, Combine = {})
+    -> FunctionalGraphFold<T, Combine>;
 
 #endif
 

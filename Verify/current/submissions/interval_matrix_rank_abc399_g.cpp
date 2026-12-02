@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 0258a3c8907ab0cfcfa1f140ee8dbb4a8b517aad4355bb9015f3bbea97c0f7e6
 // Verify: https://atcoder.jp/contests/abc399/tasks/abc399_g
+// Submission: https://atcoder.jp/contests/abc399/submissions/81193294
 
 // Library: Math/Interval_Matrix_Rank.cpp
 // SPDX-License-Identifier: CC0-1.0

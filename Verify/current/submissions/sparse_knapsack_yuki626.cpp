@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/626
+// Submission: https://yukicoder.me/submissions/1203557
 
 // Library: Algorithm/Sparse_Knapsack.cpp
 // SPDX-License-Identifier: CC0-1.0

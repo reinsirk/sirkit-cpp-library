@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 77a10557eb42b26e5658198b1492709ab3002a947f3b4b7389059103719d67a0
 // Verify: https://atcoder.jp/contests/abc479/tasks/abc479_g
+// Submission: https://atcoder.jp/contests/abc479/submissions/81193473
 
 // Library: Geometry/L1_Origin_Line_Fit.cpp
 // SPDX-License-Identifier: CC0-1.0

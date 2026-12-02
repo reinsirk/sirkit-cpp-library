@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: e787920ebc7b0cb0935d303730f59278c1f1c00695fcb80a97d7e19fd54ba22e
+// Verify-SHA256: b46f3ca09726aaa6a38a69273b37ae5ec7dc6aefa1721a296c60ae37cd87e343
 // Verify: https://atcoder.jp/contests/abc191/tasks/abc191_e
+// Submission: https://atcoder.jp/contests/abc191/submissions/81191182
 
 // Library: Graph/Directed_Return_Distances.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -351,7 +352,6 @@ directed_return_distances(int n, std::span<const ReturnDistanceArc> edges)
     }
 
     using State = std::pair<std::uint64_t, int>;
-    constexpr std::greater<State> kGreater;
     std::vector<State> pending;
     std::vector<int> stamp(n, -1);
     std::vector<std::uint64_t> distance(n);
@@ -374,7 +374,7 @@ directed_return_distances(int n, std::span<const ReturnDistanceArc> edges)
                 stamp[v] = source;
                 distance[v] = value;
                 pending.emplace_back(value, v);
-                std::ranges::push_heap(pending, kGreater);
+                std::ranges::push_heap(pending, std::greater<State>{});
             }
         };
 
@@ -385,7 +385,7 @@ directed_return_distances(int n, std::span<const ReturnDistanceArc> edges)
         }
         while (!pending.empty())
         {
-            std::ranges::pop_heap(pending, kGreater);
+            std::ranges::pop_heap(pending, std::greater<State>{});
             const auto [current, u] = pending.back();
             pending.pop_back();
             if (current != distance[u])

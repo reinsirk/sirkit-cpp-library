@@ -2,12 +2,18 @@
   "entries": [
     {
       "id": "bounded_zigzag_subsequence",
-      "libraries": ["Algorithm/Bounded_Zigzag_Subsequence.cpp"],
+      "libraries": [
+        "Algorithm/Bounded_Zigzag_Subsequence.cpp"
+      ],
       "driver": "Verify/current/drivers/bounded_zigzag_subsequence_main.cpp",
       "title": "Exhibition Order Jumping Up and Down",
       "problem_url": "https://atcoder.jp/contests/awc0207/tasks/awc0207_e",
       "selection_reason": "隣接した選択値の差の絶対値に上下限があり、増加と減少が交互になる部分列の最大重みを求める。",
-      "coverage": ["増加・減少の切り替え", "差の下限・上限", "負の重みを選ばない"],
+      "coverage": [
+        "増加・減少の切り替え",
+        "差の下限・上限",
+        "負の重みを選ばない"
+      ],
       "samples": [
         {
           "input": "3 1 3\n1 5\n3 4\n2 6\n",
@@ -40,7 +46,11 @@
           "origin": "AtCoder公式入力例5。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/awc0207/submissions/81116926"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

@@ -1,20 +1,24 @@
-// SPDX-License-Identifier: CC0-1.0
+// SPDX-License-Identifier: CC0-1.0 AND LicenseRef-SplitMix64-Public-Domain
 // 生成版: GCC・速度優先（入力検査を除外）。 所有・解放の省略は各APIの前提を参照。
 // 生成元: String/RollingHash.cpp
+// SplitMix64の最終混合: https://prng.di.unimi.it/splitmix64.c（LICENSES/LicenseRef-SplitMix64-Public-Domain.txt）
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/rolling_hash.md
 //
 // API一覧
 // [RollingHash]
 // RollingHash(s, base): 符号なしバイト列をO(|s|+1)時間・空間で構築。base<2は10、base>modulus-2はmodulus-10に補正。
+// RollingHash(values,base[,encode]): vectorの各要素を整数に写して構築。既定では要素自身を使う。
+// 64ビット以下の整数の全域に対応。charは符号なしバイト。[-symbol_limit,symbol_limit)の外は混合してから法に写す。symbol_limit=2^59。
 // modulus: ハッシュの法2^61-1。ハッシュ値は常に[0,modulus)。
 // get(l,r): 半開区間[l,r)のハッシュ、whole(): 全体のハッシュをO(1)で返す。空区間は0。
 // size(), empty(), base(): 長さ・空判定・補正後の底をO(1)で返す。
 // concat(left,right,right_length): 同じ底の正規化済みハッシュを連結してO(1)で返す。right_length<=size()。
 // equal(l,r,other,ol,orr): 同じ底の2区間の長さとハッシュをO(1)で比較する。
 // lcp(l,other,ol,limit): 同じ底の接尾辞の最長共通接頭辞長をlimit以下でO(log(min(残長,limit)+1))で返す。
-// compare(l,r,other,ol,orr): 同じ底の2区間を符号なしバイト辞書順で比較し-1/0/1をO(log(短い方の長さ+1))で返す。
+// compare(l,r,other,ol,orr): 同じ底の2区間を整数（文字列は符号なしバイト）の辞書順で比較。-1/0/1。O(log(短い方の長さ+1))。
 // 比較にはハッシュ衝突による誤判定の可能性がある。検査有効時は不正な範囲にout_of_range、底・ハッシュにinvalid_argument。
 // assign(s): 現在の底で再構築し容量・利用可能な累乗表を再利用、O(旧長+|s|+1)上界、強い例外保証。clear(): 空へ戻して底・容量を保持、O(旧長+1)上界、noexcept。
+// assign(values[,encode]): 底を保ってvectorから再構築。encodeや確保の失敗時は元の状態を保つ。
 // AVX2対応x86_64では長さ4096以上の構築を並列化。SIRKIT_DISABLE_SIMDで専用処理とCPU判定を除外。
 // 元文字列は保持しない。コピーはO(n+1)で独立、代入は容量を再利用し強い例外保証。ムーブ元は空（自己ムーブ代入は保持）。swapはO(1)。
 
@@ -25,12 +29,15 @@
 #include <array>
 #include <immintrin.h>
 #endif
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <limits>
 #include <stdexcept>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -49,6 +56,7 @@ inline void CheckRollingHashCapacity(std::size_t size, std::size_t maximum) {
 class RollingHash {
 public:
     static constexpr std::uint64_t modulus = (std::uint64_t{1} << 61) - 1;
+    static constexpr std::int64_t symbol_limit = std::int64_t{1} << 59;
 
     RollingHash(std::string_view s, std::uint64_t base)
         : base_(normalize_base(base)) {
@@ -116,6 +124,39 @@ public:
 #endif
     }
 
+    template <class T, class Allocator, class Encode = std::identity>
+        requires (std::integral<std::remove_cvref_t<std::invoke_result_t<Encode &, const T &>>>
+                  && sizeof(std::remove_cvref_t<std::invoke_result_t<Encode &, const T &>>) <= sizeof(std::uint64_t))
+    RollingHash(const std::vector<T, Allocator> &values, std::uint64_t base, Encode encode = {})
+        : base_(normalize_base(base))
+    {
+        detail::CheckRollingHashCapacity(values.size(), data_.max_size());
+        offset_ = values.size() + 1;
+        data_.resize(offset_);
+        power_data_.resize(offset_);
+        powers_ = power_data_.data();
+        data_[0].value = 0;
+        power_data_[0].value = 1;
+        using Integer = std::remove_cvref_t<std::invoke_result_t<Encode &, const T &>>;
+        constexpr bool wide = std::numeric_limits<Integer>::digits >= 59;
+        if constexpr (wide)
+        {
+            symbols_.reserve(values.size());
+            signed_symbols_ = std::signed_integral<Integer>;
+        }
+        for (std::size_t i = 0; i < values.size(); ++i)
+        {
+            const Integer value = std::invoke(encode, static_cast<const T &>(values[i]));
+            if constexpr (wide)
+            {
+                symbols_.push_back(static_cast<std::uint64_t>(value));
+            }
+            const auto key = encode_symbol(value);
+            data_[i + 1].value = add(multiply(data_[i].value, base_), key);
+            power_data_[i + 1].value = multiply(power_data_[i].value, base_);
+        }
+    }
+
     void assign(std::string_view s) {
         detail::CheckRollingHashCapacity(s.size(), data_.max_size());
         const std::size_t count = s.size() + 1;
@@ -125,6 +166,7 @@ public:
         power_data_.reserve(count);
         data_.resize(count);
         power_data_.resize(count);
+        symbols_.clear();
         offset_ = count;
         powers_ = power_data_.data();
         Entry* const prefixes = data_.data();
@@ -212,26 +254,40 @@ public:
     }
 
     void clear() noexcept {
-        data_.clear(); power_data_.clear();
+        data_.clear(); power_data_.clear(); symbols_.clear();
         offset_ = 0; powers_ = nullptr;
+    }
+
+    template <class T, class Allocator, class Encode = std::identity>
+        requires (std::integral<std::remove_cvref_t<std::invoke_result_t<Encode &, const T &>>>
+                  && sizeof(std::remove_cvref_t<std::invoke_result_t<Encode &, const T &>>) <= sizeof(std::uint64_t))
+    void assign(const std::vector<T, Allocator> &values, Encode encode = {})
+    {
+        RollingHash replacement(values, base_, std::move(encode));
+        swap(replacement);
     }
 
     RollingHash(const RollingHash& other)
         : data_(other.data_), power_data_(other.power_data_),
+          symbols_(other.symbols_), signed_symbols_(other.signed_symbols_),
           base_(other.base_), offset_(other.offset_),
           powers_(data_.empty() ? nullptr : power_data_.data()) {}
 
     RollingHash& operator=(const RollingHash& other) {
         if (this != &other) {
+            symbols_.reserve(other.symbols_.size());
             data_.reserve(other.data_.size());
             power_data_.reserve(other.power_data_.size());
             data_.resize(other.data_.size());
             power_data_.resize(other.power_data_.size());
+            symbols_.resize(other.symbols_.size());
             // Entryはtrivially copyable。独立した配列間で、構築済み要素の表現を写す。
             if (!other.data_.empty()) {
                 std::memcpy(data_.data(), other.data_.data(), other.data_.size() * sizeof(Entry));
                 std::memcpy(power_data_.data(), other.power_data_.data(), other.power_data_.size() * sizeof(Entry));
             }
+            std::copy(other.symbols_.begin(), other.symbols_.end(), symbols_.begin());
+            signed_symbols_ = other.signed_symbols_;
             base_ = other.base_;
             offset_ = other.offset_;
             powers_ = data_.empty() ? nullptr : power_data_.data();
@@ -241,10 +297,12 @@ public:
 
     RollingHash(RollingHash&& other) noexcept
         : data_(std::move(other.data_)), power_data_(std::move(other.power_data_)),
+          symbols_(std::move(other.symbols_)), signed_symbols_(other.signed_symbols_),
           base_(other.base_), offset_(other.offset_),
           powers_(other.powers_) {
         other.data_.clear();
         other.power_data_.clear();
+        other.symbols_.clear();
         other.offset_ = 0;
         other.powers_ = nullptr;
     }
@@ -253,11 +311,14 @@ public:
         if (this != &other) {
             data_ = std::move(other.data_);
             power_data_ = std::move(other.power_data_);
+            symbols_ = std::move(other.symbols_);
+            signed_symbols_ = other.signed_symbols_;
             base_ = other.base_;
             offset_ = other.offset_;
             powers_ = other.powers_;
             other.data_.clear();
             other.power_data_.clear();
+            other.symbols_.clear();
             other.offset_ = 0;
             other.powers_ = nullptr;
         }
@@ -267,6 +328,8 @@ public:
     void swap(RollingHash& other) noexcept {
         data_.swap(other.data_);
         power_data_.swap(other.power_data_);
+        symbols_.swap(other.symbols_);
+        std::swap(signed_symbols_, other.signed_symbols_);
         std::swap(base_, other.base_);
         std::swap(offset_, other.offset_);
         std::swap(powers_, other.powers_);
@@ -353,12 +416,16 @@ public:
         if (common == std::min(length, other_length)) {
             return (length > other_length) - (length < other_length);
         }
+        if (!symbols_.empty() || !other.symbols_.empty())
+        {
+            return ordered_symbol(l + common) < other.ordered_symbol(ol + common) ? -1 : 1;
+        }
         const Entry* const left = data_.data() + l;
         const Entry* const right = other.data_.data() + ol;
         const std::uint64_t start = left[0].value + modulus - right[0].value;
         const std::uint64_t delta = start >= modulus ? start - modulus : start;
         // lcp_uncheckedが上限未満なら、その次の長さのハッシュは不一致。
-        // 一致したprefixの次1byteの差だけを1回の乗算で求める。
+        // 一致したprefixの次の要素の差は、法の半分以下に収まる。
         const std::size_t length_next = common + 1;
 #if (defined(__SIZEOF_INT128__)) && (!defined(SIRKIT_FORCE_STANDARD_ARITHMETIC))
         const __uint128_t product =
@@ -376,6 +443,61 @@ public:
     }
 
 private:
+    template <std::integral Integer>
+    std::uint64_t encode_symbol(Integer value) const noexcept
+    {
+        if constexpr (std::same_as<Integer, char>)
+        {
+            return static_cast<unsigned char>(value);
+        }
+        else
+        {
+            constexpr auto limit = static_cast<std::uint64_t>(symbol_limit);
+            const auto bits = static_cast<std::uint64_t>(value);
+            if constexpr (std::signed_integral<Integer>)
+            {
+                if (value < -symbol_limit)
+                {
+                    return limit + (mix_wide_symbol(bits) & (limit - 1));
+                }
+                if (value < 0)
+                {
+                    return modulus + bits;
+                }
+            }
+            if (bits >= limit)
+            {
+                // 符号が異なる値と従来の狭い整数範囲に、別の剰余を割り当てる。
+                return 2 * limit + mix_wide_symbol(bits) % (limit - 1);
+            }
+            return bits;
+        }
+    }
+
+    std::uint64_t mix_wide_symbol(std::uint64_t bits) const noexcept
+    {
+        bits += base_;
+        bits = (bits ^ (bits >> 30)) * 0xbf58476d1ce4e5b9ULL;
+        bits = (bits ^ (bits >> 27)) * 0x94d049bb133111ebULL;
+        return bits ^ (bits >> 31);
+    }
+
+    std::pair<bool, std::uint64_t> ordered_symbol(std::size_t index) const noexcept
+    {
+        if (!symbols_.empty())
+        {
+            const auto bits = symbols_[index];
+            const bool nonnegative = !signed_symbols_ || (bits >> 63) == 0;
+            return {nonnegative, bits};
+        }
+        const auto residue = get_unchecked(index, index + 1);
+        if (residue > modulus / 2)
+        {
+            return {false, residue - modulus};
+        }
+        return {true, residue};
+    }
+
     struct Entry {
         std::uint64_t value;
         // 構築ループで全要素を設定し、不要なゼロ初期化を避ける。
@@ -465,6 +587,8 @@ private:
 #endif
 
     std::vector<Entry> data_, power_data_;
+    std::vector<std::uint64_t> symbols_;
+    bool signed_symbols_ = false;
     std::uint64_t base_;
     std::size_t offset_ = 0;
     const Entry* powers_ = nullptr; // power_data_の累乗領域への非所有ポインタ。

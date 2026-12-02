@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 0980c6c601afabac233004aa3d072ffe66176f87aaa7f9488786932c21a7ae54
 // Verify: https://atcoder.jp/contests/typical90/tasks/typical90_bs
+// Submission: https://atcoder.jp/contests/typical90/submissions/81192412
 
 // Library: Graph/Enumerate_Topological_Orders.cpp
 // SPDX-License-Identifier: CC0-1.0

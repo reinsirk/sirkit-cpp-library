@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 166ca55476eeb2a0e666c7fa953466eb46c5cb7d3a232b6d07971942bb8de4d3
 // Verify: https://atcoder.jp/contests/typical90/tasks/typical90_ah
+// Submission: https://atcoder.jp/contests/typical90/submissions/81219131
 
 // Library: Algorithm/Subarray_Frequency_Windows.cpp
 // SPDX-License-Identifier: CC0-1.0 AND LicenseRef-SplitMix64-Public-Domain

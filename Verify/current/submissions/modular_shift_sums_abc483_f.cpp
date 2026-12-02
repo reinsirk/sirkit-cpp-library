@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 08328819e580d306c8d20ced09850353827f6e7db662278b49806c7b278d2cd1
 // Verify: https://atcoder.jp/contests/abc483/tasks/abc483_f
+// Submission: https://atcoder.jp/contests/abc483/submissions/81193722
 
 // Library: Math/Modular_Shift_Sums.cpp
 // SPDX-License-Identifier: CC0-1.0

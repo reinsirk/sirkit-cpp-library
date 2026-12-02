@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 2d4c1a061104225fc476a901c540ac1e79513ba28dd21ed88261a573ce3aa5e3
 // Verify: https://atcoder.jp/contests/abc296/tasks/abc296_g
+// Submission: https://atcoder.jp/contests/abc296/submissions/81119339
 
 // Library: Geometry/Convex_Polygon_Locator.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -7,10 +7,10 @@
 ```text
 DynamicColorComponentSum(std::span<const std::int64_t> weights,
                          std::span<const int> colors,
-                         std::span<const Edge> edges)
+                         std::span<const DynamicColorComponentSum::Edge> edges)
 ```
 
-頂点番号は0始まりで、色は0または1です。`Edge` は両端の番号を持つ `std::pair<int, int>` です。各頂点の重みと色、木の各辺を1回ずつ渡します。空の木も構築できます。頂点数を $N$ とすると、構築は $O(N+1)$ 時間、領域は $O(N+1)$ です。
+頂点番号は0始まりで、色は0または1です。`DynamicColorComponentSum::Edge` は両端の番号を持つ `std::pair<int, int>` です。各頂点の重みと色、木の各辺を1回ずつ渡します。空の木も構築できます。頂点数を $N$ とすると、構築は $O(N+1)$ 時間、領域は $O(N+1)$ です。
 
 入力検査が有効な場合、範囲外の頂点番号には `std::out_of_range`、色や辺の条件を満たさない入力には `std::invalid_argument` を送出します。
 

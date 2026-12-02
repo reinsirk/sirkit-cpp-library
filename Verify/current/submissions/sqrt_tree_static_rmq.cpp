@@ -3,6 +3,7 @@
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/staticrmq
+// Submission: https://judge.yosupo.jp/submission/420894
 
 // Library: DataStructure/Sqrt_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -124,6 +124,10 @@ private:
     std::vector<std::pair<int, int>> ranges_;
 };
 
+template <std::integral T, class Allocator>
+DynamicTreeDistances(int, const std::vector<DynamicTreeDistanceEdge<T>, Allocator> &, int = 0)
+    -> DynamicTreeDistances<T>;
+
 #endif
 
 } // namespace sirkit

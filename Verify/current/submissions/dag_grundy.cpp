@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 2b817b207cf162d29db591ab1baebd9466adab6f672e539935d8265cb946322e
 // Verify: https://atcoder.jp/contests/abc368/tasks/abc368_f
+// Submission: https://atcoder.jp/contests/abc368/submissions/81169228
 
 // Library: Graph/DAG_Grundy.cpp
 // SPDX-License-Identifier: CC0-1.0

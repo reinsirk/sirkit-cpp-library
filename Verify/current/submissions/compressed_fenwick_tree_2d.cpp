@@ -3,6 +3,7 @@
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/point_add_rectangle_sum
+// Submission: https://judge.yosupo.jp/submission/420186
 
 // Library: DataStructure/Compressed_Fenwick_Tree_2D.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/q_binomial_coefficient_prime_mod
+// Submission: https://judge.yosupo.jp/submission/420566
 
 // Library: Math/Combination/Q_Binomial.cpp
 // SPDX-License-Identifier: CC0-1.0

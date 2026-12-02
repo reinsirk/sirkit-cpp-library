@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: b3109f046405c3b3b22e9d7f79ac45a3d068696c75d36595f0200886bf43d9e6
 // Verify: https://atcoder.jp/contests/arc174/tasks/arc174_c
+// Submission: https://atcoder.jp/contests/arc174/submissions/81194713
 
 // Library: Math/Polynomial_Matrix_Product.cpp
 // SPDX-License-Identifier: CC0-1.0

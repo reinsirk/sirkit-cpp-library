@@ -540,7 +540,7 @@
     {
       "id": "topological_lexicographical",
       "libraries": [
-        "Graph/Topological_sort.cpp"
+        "Graph/Topological.cpp"
       ],
       "driver": "Verify/current/drivers/topological_lexicographical_main.cpp",
       "title": "D - Restricted Permutation",
@@ -873,8 +873,7 @@
     {
       "id": "topological_local",
       "libraries": [
-        "Graph/Topological.cpp",
-        "Graph/Topological_sort.cpp"
+        "Graph/Topological.cpp"
       ],
       "driver": "Verify/current/drivers/topological_local_main.cpp",
       "title": "Topo 全4頂点グラフと順列参照",

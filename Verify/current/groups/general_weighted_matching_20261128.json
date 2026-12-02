@@ -2,12 +2,19 @@
   "entries": [
     {
       "id": "general_weighted_matching",
-      "libraries": ["Graph/General_Weighted_Matching.cpp"],
+      "libraries": [
+        "Graph/General_Weighted_Matching.cpp"
+      ],
       "driver": "Verify/current/drivers/general_weighted_matching_main.cpp",
       "title": "General Weighted Matching",
       "problem_url": "https://judge.yosupo.jp/problem/general_weighted_matching",
       "selection_reason": "二部グラフに限らない無向グラフで、選んだ辺の重みの総和を最大化し、実際の辺も出力する。",
-      "coverage": ["奇閉路の縮約と展開", "総重みの最大化", "マッチングの復元", "500頂点の疎・密グラフ"],
+      "coverage": [
+        "奇閉路の縮約と展開",
+        "総重みの最大化",
+        "マッチングの復元",
+        "500頂点の疎・密グラフ"
+      ],
       "samples": [
         {
           "input": "7 8\n2 0 1\n0 5 2\n5 6 3\n6 1 4\n1 0 5\n1 3 6\n3 4 7\n1 4 8\n",
@@ -27,7 +34,10 @@
           "origin": "局所境界。頂点が1個で辺がない。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://judge.yosupo.jp/submission/420442"
+      ]
     }
   ]
 }

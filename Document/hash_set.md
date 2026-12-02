@@ -24,8 +24,8 @@ HashSet(HashSet&& other);
 ## insert
 
 ```text
-iterator insert(const Key& key);
-iterator insert(Key&& key);
+HashSet::iterator insert(const Key& key);
+HashSet::iterator insert(Key&& key);
 ```
 
 追加した要素または登録済みの同じキーを指すiteratorを返します。
@@ -37,8 +37,8 @@ iterator insert(Key&& key);
 ## insert_checked
 
 ```text
-std::pair<iterator, bool> insert_checked(const Key& key);
-std::pair<iterator, bool> insert_checked(Key&& key);
+std::pair<HashSet::iterator, bool> insert_checked(const Key& key);
+std::pair<HashSet::iterator, bool> insert_checked(Key&& key);
 ```
 
 キーが未登録なら追加し、{iterator,追加したか}を返します。
@@ -50,7 +50,7 @@ std::pair<iterator, bool> insert_checked(Key&& key);
 ## emplace
 
 ```text
-template <class... Args> std::pair<iterator, bool> emplace(Args&&... args);
+template <class... Args> std::pair<HashSet::iterator, bool> emplace(Args&&... args);
 ```
 
 argsからキーを構築し、{iterator,追加したか}を返します。
@@ -74,7 +74,7 @@ template <std::input_iterator It, std::sentinel_for<It> Sentinel> void insert_ra
 ## find
 
 ```text
-iterator find(const Key& key) const;
+HashSet::iterator find(const Key& key) const;
 ```
 
 指定キーのiteratorを返します。不在ならend()です。
@@ -83,37 +83,15 @@ iterator find(const Key& key) const;
 
 **計算量:** 期待O(1)、最悪O(C)。ハッシュ・比較・値のコピー費用は別です。
 
-## contain
-
-```text
-bool contain(const Key& key) const;
-```
-
-指定したキーが登録されていればtrueを返します。
-
-**制約:** 共通のキー・ハッシュ・同値判定の前提を満たすこと。
-
-**計算量:** 期待O(1)、最悪O(C)。ハッシュ・比較・値のコピー費用は別です。
-
-## contains
+## `contains` / `contain` / `count`
 
 ```text
 bool contains(const Key& key) const;
-```
-
-指定したキーが登録されていればtrueを返します。
-
-**制約:** 共通のキー・ハッシュ・同値判定の前提を満たすこと。
-
-**計算量:** 期待O(1)、最悪O(C)。ハッシュ・比較・値のコピー費用は別です。
-
-## count
-
-```text
+bool contain(const Key& key) const;
 int count(const Key& key) const;
 ```
 
-登録済みなら1、不在なら0を返します。
+`contains` と `contain` はキーが登録されていれば `true` を返します。`count` は登録されていれば1、未登録なら0を返します。
 
 **制約:** 共通のキー・ハッシュ・同値判定の前提を満たすこと。
 
@@ -122,8 +100,8 @@ int count(const Key& key) const;
 ## erase
 
 ```text
-iterator erase(const_iterator it, bool get_next = true);
-iterator erase(const Key& key, bool get_next = true);
+HashSet::iterator erase(HashSet::const_iterator it, bool get_next = true);
+HashSet::iterator erase(const Key& key, bool get_next = true);
 ```
 
 指定キーに対応する要素、またはiteratorが指す要素を削除し、次のiteratorを返します。get_next=falseならend()です。キーが見つからない場合やiteratorがend()の場合は何も変更しません。
@@ -144,51 +122,29 @@ template <class Predicate> size_type erase_if(Predicate predicate);
 
 **計算量:** O(C)、空表はO(1)。述語の費用は別です。
 
-## begin
+## `begin` / `cbegin`
 
 ```text
-iterator begin() const noexcept;
-friend iterator begin(const HashSet& set) noexcept;
+HashSet::iterator begin() const noexcept;
+friend HashSet::iterator begin(const HashSet& set) noexcept;
+HashSet::const_iterator cbegin() const noexcept;
 ```
 
-先頭のiteratorを返します。列挙順は規定しません。
+`begin` と `cbegin` は先頭を指すイテレーターを返します。`cbegin` は常に読み取り専用です。列挙順は規定しません。
 
 **制約:** 共通の所有・iteratorの有効期間に従います。
 
 **計算量:** 最悪O(C)、空表はO(1)。全走査はO(C)。
 
-## end
+## `end` / `cend`
 
 ```text
-iterator end() const noexcept;
-friend iterator end(const HashSet& set) noexcept;
+HashSet::iterator end() const noexcept;
+friend HashSet::iterator end(const HashSet& set) noexcept;
+HashSet::const_iterator cend() const noexcept;
 ```
 
-終端iteratorを返します。
-
-**制約:** 共通の所有・iteratorの有効期間に従います。
-
-**計算量:** O(1)。
-
-## cbegin
-
-```text
-const_iterator cbegin() const noexcept;
-```
-
-先頭のconst_iteratorを返します。
-
-**制約:** 共通の所有・iteratorの有効期間に従います。
-
-**計算量:** 最悪O(C)、空表はO(1)。全走査はO(C)。
-
-## cend
-
-```text
-const_iterator cend() const noexcept;
-```
-
-終端const_iteratorを返します。
+`end` と `cend` は終端を指すイテレーターを返します。`cend` は常に読み取り専用です。
 
 **制約:** 共通の所有・iteratorの有効期間に従います。
 

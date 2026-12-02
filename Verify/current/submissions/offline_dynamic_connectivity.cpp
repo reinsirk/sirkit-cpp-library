@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/dynamic_graph_vertex_add_component_sum
+// Submission: https://judge.yosupo.jp/submission/420504
 
 // Library: Graph/Offline_Dynamic_Connectivity.cpp
 // SPDX-License-Identifier: CC0-1.0

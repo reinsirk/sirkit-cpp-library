@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/min_cost_b_flow
+// Submission: https://judge.yosupo.jp/submission/420496
 
 // Library: Graph/Min_Cost_B_Flow.cpp
 // SPDX-License-Identifier: CC0-1.0

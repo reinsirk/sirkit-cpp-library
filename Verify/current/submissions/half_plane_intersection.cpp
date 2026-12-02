@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 5550eec888c011663bffdc3a742698748dd83d5ba76590e116a2eafcc10aa8b8
 // Verify: https://atcoder.jp/contests/past202112-open/tasks/past202112_n
+// Submission: https://atcoder.jp/contests/past202112-open/submissions/81192850
 
 // Library: Geometry/Half_Plane_Intersection.cpp
 // SPDX-License-Identifier: CC0-1.0

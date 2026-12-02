@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 89748c3d850e31e9f64cda8e550825cf147a6b6df7b82ecbaefa21612a0f9610
 // Verify: https://atcoder.jp/contests/awc0100/tasks/awc0100_j
+// Submission: https://atcoder.jp/contests/awc0100/submissions/81219825
 
 // Library: Graph/Tree_Path_Difference.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -9,6 +9,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/superincreasing_path_queries.md
 //
 // API一覧
+// SuperincreasingPathQueries: std::vectorを渡して要素型を推論できる。
 // SuperincreasingPathQueries<T>(n, edges): 辺iの長さが先行辺の長さの総和より大きい無向グラフを前処理。
 //   SuperincreasingPathEdge<T>{from,to,value} は0始まりの端点と、長さとは別の集計値。
 //   構築 O(n log(n+1)+m(log(m+1)+log(n+1))) 時間、O(n log(n+1)+m) 領域。
@@ -1136,6 +1137,10 @@ private:
         return (prefix_[from] - prefix_[ancestor]) + (prefix_[to] - prefix_[ancestor]);
     }
 };
+
+template <class T, class Allocator>
+SuperincreasingPathQueries(int, const std::vector<SuperincreasingPathEdge<T>, Allocator> &)
+    -> SuperincreasingPathQueries<T>;
 
 #endif
 

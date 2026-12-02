@@ -2,10 +2,10 @@
 // Profile: Variants/Clang; online judgement is recorded separately.
 // Verify: https://atcoder.jp/contests/abc223/tasks/abc223_d
 
-// Library: Graph/Topological_sort.cpp
+// Library: Graph/Topological.cpp
 // SPDX-License-Identifier: CC0-1.0
 // 生成版: Clang用。
-// 生成元: Graph/Topological_sort.cpp
+// 生成元: Graph/Topological.cpp
 // 参考: https://zenn.dev/reputeless/books/standard-cpp-for-competitive-programming/viewer/topological-sort
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/topological.md
 //

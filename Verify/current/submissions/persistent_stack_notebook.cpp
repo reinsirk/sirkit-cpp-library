@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: a1f88c8077384c356722eab27695ce8bfe81401eeb929a1195a04380f6f14065
 // Verify: https://atcoder.jp/contests/abc273/tasks/abc273_e
+// Submission: https://atcoder.jp/contests/abc273/submissions/81194479
 
 // Library: DataStructure/Persistent_Stack.cpp
 // SPDX-License-Identifier: CC0-1.0

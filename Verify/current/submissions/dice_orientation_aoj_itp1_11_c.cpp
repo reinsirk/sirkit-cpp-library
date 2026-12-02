@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://onlinejudge.u-aizu.ac.jp/problems/ITP1_11_C
+// Submission: https://onlinejudge.u-aizu.ac.jp/solutions/problem/ITP1_11_C/review/11802769/reinsirk/C++23
 
 // Library: Geometry/Dice_Orientation.cpp
 // SPDX-License-Identifier: CC0-1.0

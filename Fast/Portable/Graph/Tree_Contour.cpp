@@ -5,6 +5,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/tree_contour.md
 //
 // API一覧
+// VertexAddContourSum / ContourAddVertexGet: std::vectorを渡して要素型を推論できる。
 // TreeContourIndex(n, edges): 辺{u,v}の長さを1とする無向木を前処理する。
 // TreeContourIndex::weighted(n, edges): TreeContourEdge{from,to,length}の非負int64_t長を用いる。
 // 前処理はO(1+n log²(n+1))時間・O(1+n log(n+1))領域。size()は頂点数をO(1)で返す。
@@ -475,6 +476,10 @@ public:
     }
 };
 
+template <class T, class Allocator>
+VertexAddContourSum(TreeContourIndex, const std::vector<T, Allocator> &)
+    -> VertexAddContourSum<T>;
+
 template <class T = std::int64_t>
 class ContourAddVertexGet
 {
@@ -516,6 +521,10 @@ public:
         return result;
     }
 };
+
+template <class T, class Allocator>
+ContourAddVertexGet(TreeContourIndex, const std::vector<T, Allocator> &)
+    -> ContourAddVertexGet<T>;
 
 #endif
 } // namespace sirkit

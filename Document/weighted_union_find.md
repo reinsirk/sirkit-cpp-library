@@ -16,21 +16,10 @@ n頂点を独立な成分として構築します。
 
 **計算量:** O(n+1)時間・領域。
 
-### root
+### `root` / `leader`
 
 ```text
 int root(int i);
-```
-
-頂点iの代表を返します。
-
-**制約:** 頂点番号は0以上n未満。
-
-**計算量:** 償却O(α(n+1))、1回の最悪O(log(n+1))。
-
-### leader
-
-```text
 int leader(int i);
 ```
 
@@ -40,45 +29,24 @@ int leader(int i);
 
 **計算量:** 償却O(α(n+1))、1回の最悪O(log(n+1))。
 
-### merge
+### `merge` / `unite` / `constrain`
 
 ```text
 bool merge(int a, int b, T w);
-```
-
-未接続の成分を結合したときだけtrueを返します。既接続なら差が矛盾していてもfalseです。
-
-**制約:** 頂点番号は0以上n未満。かつ、途中の重み演算がTの範囲内。
-
-**計算量:** 償却O(α(n+1))、1回の最悪O(log(n+1))。
-
-### unite
-
-```text
 void unite(int a, int b, T w);
+bool constrain(int a, int b, T w);
 ```
 
-成分を結合します。すでに同じ成分に属す頂点の差が矛盾していても無視します。
+頂点が異なる成分に属していれば結合します。`merge` は新規結合したときだけ `true` を返し、`unite` は戻り値を持ちません。 `constrain` は新規結合したか、既に指定の差を満たしていれば `true` を返します。既に同じ成分に属し、指定した差が矛盾するときは、制約を追加しません。
 
 **制約:** 頂点番号は0以上n未満。かつ、途中の重み演算がTの範囲内。
 
 **計算量:** 償却O(α(n+1))、1回の最悪O(log(n+1))。
 
-### same
+### `same` / `issame`
 
 ```text
 bool same(int a, int b);
-```
-
-同じ成分ならtrueを返します。
-
-**制約:** 頂点番号は0以上n未満。
-
-**計算量:** 償却O(α(n+1))、1回の最悪O(log(n+1))。
-
-### issame
-
-```text
 bool issame(int a, int b);
 ```
 
@@ -134,18 +102,6 @@ std::optional<T> try_diff(int a, int b);
 差を返し、別成分ならnulloptを返します。
 
 **制約:** 頂点番号は0以上n未満。かつ、途中の重み演算がTの範囲内。
-
-**計算量:** 償却O(α(n+1))、1回の最悪O(log(n+1))。
-
-### constrain
-
-```text
-bool constrain(int a, int b, T w);
-```
-
-未接続なら結合してtrue、既接続なら差がwと一致する場合だけtrueを返します。
-
-**制約:** 頂点番号は0以上n未満。 Tに==が必要。かつ、途中の重み演算がTの範囲内。
 
 **計算量:** 償却O(α(n+1))、1回の最悪O(log(n+1))。
 

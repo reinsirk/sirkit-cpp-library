@@ -4,6 +4,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/forest_independent_set.md
 //
 // API一覧
+// count / count_by_vertex / maximum_weight: std::vectorをそのまま渡せる。spanへの変換時に要素はコピーしない。
 // ForestIndependentSet(n, edges): 0 始まりの無向森を作る。閉路、自己辺、多重辺は例外。
 // count<T>(weights={}): 両端を同時に選ぶ辺がない頂点集合の個数。重みがあれば状態ごとの積を総和。
 //   weights[v] = ForestIndependentSetWeight<T>{excluded,included}。空の森は1通り。
@@ -19,6 +20,7 @@
 #include <span>
 #include <stdexcept>
 #include <utility>
+#include <type_traits>
 #include <vector>
 
 
@@ -191,6 +193,26 @@ public:
             }
         }
         return result;
+    }
+
+    template <class T, class Allocator>
+    [[nodiscard]] T count(const std::vector<ForestIndependentSetWeight<T>, Allocator> &weights) const
+    {
+        return count(std::span<const ForestIndependentSetWeight<T>>(weights));
+    }
+
+    template <class T, class Allocator>
+    [[nodiscard]] std::vector<ForestIndependentSetWeight<T>>
+    count_by_vertex(const std::vector<ForestIndependentSetWeight<T>, Allocator> &weights) const
+    {
+        return count_by_vertex(std::span<const ForestIndependentSetWeight<T>>(weights));
+    }
+
+    template <class T, class Allocator>
+        requires(!std::is_same_v<T, bool>)
+    [[nodiscard]] ForestIndependentSetOptimum<T> maximum_weight(const std::vector<T, Allocator> &weights) const
+    {
+        return maximum_weight(std::span<const T>(weights));
     }
 
 private:

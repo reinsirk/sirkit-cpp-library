@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/205
+// Submission: https://yukicoder.me/submissions/1203207
 
 // Library: String/Lexicographic_String_Shuffle.cpp
 // SPDX-License-Identifier: CC0-1.0

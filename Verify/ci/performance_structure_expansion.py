@@ -45,9 +45,15 @@ LIBRARY_VERIFY_IDS = {
     "DataStructure/Segment_Tree_2D.cpp": "segment_tree_2d_rectangle_minimum",
     "DataStructure/Range_Fenwick_Tree.cpp": "range_fenwick_tree",
     "DataStructure/Union_Find_Order_Statistics.cpp": "union_find_order_statistics_rank",
+    "DataStructure/Zobrist_Hash.cpp": "zobrist_hash_rearrange_query",
 }
 
 PROFILES = {
+    "zobrist_hash_rearrange_query": (
+        ("reversed_distinct_values", {"n": 200000, "q": 200000}, {"n": 32, "q": 24},
+         "Mirrored intervals contain the same values; shifting by two replaces distinct endpoints."),
+        ("reversed_duplicate_pairs", {"n": 200000, "q": 200000}, {"n": 32, "q": 24},
+         "Mirrored intervals contain the same pairs; shifting by two replaces a complete pair with another.")),
     "delaunay_triangulation_reference": (
         ("rectangular_grid_cocircular", {"width": 500, "height": 400}, {"width": 5, "height": 4},
          "A grid has 3n-3-h edges with h boundary points, including four-point circles in every unit square."),
@@ -246,6 +252,7 @@ PROFILES = {
 }
 
 VALIDITY = {
+    "zobrist_hash_rearrange_query": "ABC367 F: N,Q<=200000, values in [1,N], and nonempty one-based intervals.",
     "delaunay_triangulation_reference": "Local points with N<=200000 and an axis span of at most 2e9.",
     "dfa_minimization_reference": "Local total binary automata with even state count 2<=N<=200000 and state numbers in [0,N).",
     "labeled_tree_matching_counts": "2<=U<=250000 and type is 1 or 2. Output the result for every size from 2 through U.",
@@ -1162,7 +1169,23 @@ def tournament_path_cases(scenario, dims, inp, out):
         out.line(vertex)
 
 
+def zobrist_hash_cases(scenario, dims, inp, out):
+    n, q = dims["n"], dims["q"]
+    copies = 2 if scenario == "reversed_duplicate_pairs" else 1
+    values = [i // copies + 1 for i in range(n)]
+    inp.line(n, q)
+    inp.line(*values)
+    inp.line(*reversed(values))
+    for i in range(q):
+        left = 2 * ((i // 2) % (n // 4))
+        right = left + n // 2
+        shift = 2 * (i % 2)
+        inp.line(left + 1, right, n - right + 1 - shift, n - left - shift)
+        out.line("No" if shift else "Yes")
+
+
 _GENERATORS = {
+    "zobrist_hash_rearrange_query": zobrist_hash_cases,
     "delaunay_triangulation_reference": delaunay_triangulation_reference_cases,
     "dfa_minimization_reference": dfa_minimization_reference_cases,
     "labeled_tree_matching_counts": labeled_tree_matching_count_cases,

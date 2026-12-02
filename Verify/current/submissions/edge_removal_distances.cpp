@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: bc83b061ca47d7aa80936d478c7b9fbdb28df2685c770dbe0bf6d0775d796481
 // Verify: https://atcoder.jp/contests/abc218/tasks/abc218_f
+// Submission: https://atcoder.jp/contests/abc218/submissions/81192176
 
 // Library: Graph/Edge_Removal_Distances.cpp
 // SPDX-License-Identifier: CC0-1.0

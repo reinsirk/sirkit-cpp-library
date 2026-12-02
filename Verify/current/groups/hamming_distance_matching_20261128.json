@@ -2,12 +2,18 @@
   "entries": [
     {
       "id": "hamming_distance_matching_binary_min",
-      "libraries": ["String/Hamming_Distance_Matching.cpp"],
+      "libraries": [
+        "String/Hamming_Distance_Matching.cpp"
+      ],
       "driver": "Verify/current/drivers/hamming_distance_matching_min_main.cpp",
       "title": "Substring 2",
       "problem_url": "https://atcoder.jp/contests/abc196/tasks/abc196_f",
       "selection_reason": "長さ100万以下の二値文字列で全開始位置の不一致数を求め、最小値を出す。",
-      "coverage": ["二値のハミング距離", "すべて不一致の区間", "長い入力の畳み込み"],
+      "coverage": [
+        "二値のハミング距離",
+        "すべて不一致の区間",
+        "長い入力の畳み込み"
+      ],
       "samples": [
         {
           "input": "0001\n101\n",
@@ -28,16 +34,25 @@
           "origin": "AtCoder公式入力例3。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc196/submissions/81192905"
+      ],
+      "stamp_submission": "line"
     },
     {
       "id": "hamming_distance_matching_lowercase_min",
-      "libraries": ["String/Hamming_Distance_Matching.cpp"],
+      "libraries": [
+        "String/Hamming_Distance_Matching.cpp"
+      ],
       "driver": "Verify/current/drivers/hamming_distance_matching_min_main.cpp",
       "title": "Substring",
       "problem_url": "https://atcoder.jp/contests/abc177/tasks/abc177_b",
       "selection_reason": "英小文字のパターン照合で最小の不一致数を求める。",
-      "coverage": ["二値より大きい文字集合", "テキストとパターンで共通しない文字"],
+      "coverage": [
+        "二値より大きい文字集合",
+        "テキストとパターンで共通しない文字"
+      ],
       "samples": [
         {
           "input": "cabacc\nabc\n",
@@ -52,7 +67,11 @@
           "origin": "AtCoder公式入力例2。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc177/submissions/81192906"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

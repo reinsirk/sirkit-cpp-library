@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 519e0f993184568ebfaf9778de9b6febfe29e0312c13cccc36b76b71ed5fd72c
 // Verify: https://atcoder.jp/contests/dp/tasks/dp_i
+// Submission: https://atcoder.jp/contests/dp/submissions/81194526
 
 // Library: Math/Poisson_Binomial.cpp
 // SPDX-License-Identifier: CC0-1.0

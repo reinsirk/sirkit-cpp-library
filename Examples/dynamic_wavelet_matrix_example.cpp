@@ -8,7 +8,7 @@
 int main()
 {
     const std::vector<std::uint32_t> values{8, 2, 5};
-    sirkit::DynamicWaveletMatrix matrix{std::span<const std::uint32_t>(values)};
+    sirkit::DynamicWaveletMatrix matrix(values);
     matrix.insert(1, 3);
     assert(matrix.kth_smallest(0, 3, 1) == 3);
     assert(matrix.count_less(0, 4, 5) == 2);

@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/1311
+// Submission: https://yukicoder.me/submissions/1203241
 
 // Library: Algorithm/Permutation_Order.cpp
 // SPDX-License-Identifier: CC0-1.0

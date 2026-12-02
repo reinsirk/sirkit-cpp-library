@@ -2,6 +2,7 @@
 // Verify-SHA256: a3c6f262fc47d77e73341113f30a52123414677aced995050172b2508061b29c
 #define NDEBUG
 // Verify: https://atcoder.jp/contests/abc484/tasks/abc484_g
+// Submission: https://atcoder.jp/contests/abc484/submissions/81116633
 
 // Library: String/Bitmask_NFA.cpp
 // SPDX-License-Identifier: CC0-1.0

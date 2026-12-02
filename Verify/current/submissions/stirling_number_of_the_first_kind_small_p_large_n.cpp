@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/stirling_number_of_the_first_kind_small_p_large_n
+// Submission: https://judge.yosupo.jp/submission/420898
 
 // Library: Math/Small_Prime_Stirling.cpp
 // SPDX-License-Identifier: CC0-1.0

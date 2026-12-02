@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: c1a6f84ddc32b70be837741d80f8010af842c2f16d54a529eb04baefb2692344
 // Verify: https://atcoder.jp/contests/arc111/tasks/arc111_d
+// Submission: https://atcoder.jp/contests/arc111/submissions/81117187
 
 // Library: Graph/Bridge_Block_Orientation.cpp
 // SPDX-License-Identifier: CC0-1.0

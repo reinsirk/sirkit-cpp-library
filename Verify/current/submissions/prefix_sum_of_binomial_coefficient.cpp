@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/prefix_sum_of_binomial_coefficient
+// Submission: https://judge.yosupo.jp/submission/420563
 
 // Library: Math/Combination/Binomial_Prefix_Sum.cpp
 // SPDX-License-Identifier: CC0-1.0

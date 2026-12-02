@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 353f4a77de57cb15660f19a48da04ba27e633af758f854991c73d3a3e9ddb11a
 // Verify: https://atcoder.jp/contests/abc272/tasks/abc272_h
+// Submission: https://atcoder.jp/contests/abc272/submissions/81192643
 
 // Library: Math/Ferrers_Rook.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,12 +1,14 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 880df4c7b7e6ccea5db3e2b8840a1fa03254839a42069b7d816853228d061f34
+// Verify-SHA256: 6fd8f0c2642c57f7050b4b091f8a625cac5b8c6ab3afe4eadaf4a4ec42d8e6b2
 // Verify: https://atcoder.jp/contests/abc287/tasks/abc287_f
+// Submission: https://atcoder.jp/contests/abc287/submissions/81192722
 
 // Library: Graph/Forest_Subset_Components.cpp
 // SPDX-License-Identifier: CC0-1.0
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/forest_subset_components.md
 //
 // API一覧
+// forest_subset_components: std::vectorをそのまま渡せる。spanへの変換時に要素はコピーしない。
 // ForestSubsetWeight<T>{omit=1,take=1}: 頂点を選ばないとき・選ぶときの係数。
 // forest_subset_components<T>(n,edges,weights={}): 森の頂点部分集合を、誘導部分グラフの成分数ごとに集計。
 //   頂点は0始まり。各解の重みは頂点の係数の積。weightsを省くと各成分数の個数。
@@ -146,6 +148,13 @@ template <class T>
         answer.push_back(item[0]);
     }
     return answer;
+}
+
+template <class T, class Allocator>
+[[nodiscard]] std::vector<T> forest_subset_components(
+    int n, std::span<const std::pair<int, int>> edges, const std::vector<ForestSubsetWeight<T>, Allocator> &weights)
+{
+    return forest_subset_components(n, edges, std::span<const ForestSubsetWeight<T>>(weights));
 }
 
 #endif

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 8e5d0417b374bfe1674270f0ad2db175d68bbf93452561aa511902e374c5c940
 // Verify: https://atcoder.jp/contests/agc025/tasks/agc025_e
+// Submission: https://atcoder.jp/contests/agc025/submissions/81219860
 
 // Library: Graph/Tree_Walk_Orientation.cpp
 // SPDX-License-Identifier: CC0-1.0

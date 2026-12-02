@@ -9,6 +9,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/incident_label_spanning_tree.md
 //
 // API一覧
+// incident_label_spanning_tree: std::vectorをそのまま渡せる。spanへの変換時に要素はコピーしない。
 // LabeledSpanningEdge<Label>{from,to,label}: 0始まりの端点とラベルを持つ無向辺。
 // incident_label_spanning_tree(required,edges): 全頂点vが required[v] と同じラベルの選択辺に接する全域木。
 //   選んだ辺の0始まり入力IDを返す。存在しなければ std::nullopt。多重辺と自己辺可。空グラフなら空列。
@@ -25,6 +26,7 @@
 #include <span>
 #include <stdexcept>
 #include <utility>
+#include <type_traits>
 #include <vector>
 
 
@@ -85,7 +87,9 @@ public:
     friend void swap(UnionFind& left, UnionFind& right) noexcept { left.swap(right); }
     int root(int i) { check(i); return leader_unchecked(i); }
     int leader(int i) { return root(i); }
-    bool merge(int a, int b) {
+private:
+    template <class OnMerge>
+    bool merge_impl(int a, int b, OnMerge&& on_merge) {
         check(a); check(b);
         // 経路圧縮は根の負サイズを変えないので、第二探索後も再利用できる。
         int sa = param[a];
@@ -105,10 +109,20 @@ public:
         }
         if (a == b) return false;
         if (sa > sb) std::swap(a, b);
-        param[a] = sa + sb; param[b] = a; --components_;
+        const int combined_size = sa + sb;
+        std::forward<OnMerge>(on_merge)(int(a), int(b));
+        param[a] = combined_size;
+        param[b] = a;
+        --components_;
         return true;
     }
-    void unite(int a, int b) { (void)merge(a, b); }
+public:
+    bool merge(int a, int b) { return merge_impl(a, b, [](int, int) noexcept {}); }
+    bool unite(int a, int b) { return merge(a, b); }
+    template <class OnMerge>
+    bool unite(int a, int b, OnMerge&& on_merge) {
+        return merge_impl(a, b, std::forward<OnMerge>(on_merge));
+    }
     bool same(int a, int b) { check(a); check(b); return leader_unchecked(a) == leader_unchecked(b); }
     bool issame(int a, int b) { return same(a, b); }
     int size(int i) { return -param[root(i)]; }
@@ -226,6 +240,16 @@ template <class Label>
         return std::nullopt;
     }
     return selected;
+}
+
+template <class Label, class RequiredAllocator, class EdgesAllocator>
+    requires(!std::is_same_v<Label, bool>)
+[[nodiscard]] std::optional<std::vector<std::size_t>> incident_label_spanning_tree(
+    const std::vector<Label, RequiredAllocator> &required,
+    const std::vector<LabeledSpanningEdge<Label>, EdgesAllocator> &edges)
+{
+    return incident_label_spanning_tree(std::span<const Label>(required),
+                                        std::span<const LabeledSpanningEdge<Label>>(edges));
 }
 
 #endif

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 12daf2fa93d5f867af39c606a3d7d945a7a3f14584fac720a95ffd8483bbee50
+// Verify-SHA256: d54eccf3e3c1b07e65d7777d8d3871de131a35af8e9ffadf9b90708982642596
 // Verify: https://atcoder.jp/contests/abc185/tasks/abc185_e
+// Submission: https://atcoder.jp/contests/abc185/submissions/81192194
 
 // Library: String/Edit_Alignment.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -8,6 +9,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/edit_alignment.md
 //
 // API一覧
+// edit_alignment: std::vectorをそのまま渡せる。spanへの変換時に要素はコピーしない。
 // edit_alignment(source,target,equal={}): spanまたはstring_viewを受け取り、最小編集回数と操作列を返す。
 // spanではequal(a,b)で元の値aと先の値bの一致を判定する。既定比較は==。
 // EditAlignment{distance,steps}: distanceは挿入・削除・置換の合計、stepsは先頭から処理する操作列。
@@ -169,6 +171,14 @@ template <class A, std::size_t NX, class B, std::size_t NY, class Equal = std::e
 {
     return edit_alignment(std::span<const char>(source.data(), source.size()),
                           std::span<const char>(target.data(), target.size()));
+}
+
+template <class A, class SourceAllocator, class B, class TargetAllocator, class Equal = std::equal_to<>>
+    requires(!std::is_same_v<A, bool> && !std::is_same_v<B, bool>)
+[[nodiscard]] EditAlignment edit_alignment(const std::vector<A, SourceAllocator> &source,
+                                           const std::vector<B, TargetAllocator> &target, Equal equal = {})
+{
+    return edit_alignment(std::span<const A>(source), std::span<const B>(target), std::ref(equal));
 }
 
 #endif
@@ -458,7 +468,6 @@ inline VerifyOutput verify_out;
 #endif
 
 
-#include <span>
 #include <vector>
 
 int main()
@@ -474,5 +483,5 @@ int main()
     {
         verify_in >> value;
     }
-    verify_out << sirkit::edit_alignment(std::span{a}, std::span{b}).distance << '\n';
+    verify_out << sirkit::edit_alignment(a, b).distance << '\n';
 }

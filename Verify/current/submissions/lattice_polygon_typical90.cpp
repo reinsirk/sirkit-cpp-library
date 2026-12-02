@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 8c95d6f283aa2d068b9262df9590d776291a013e4f8f52ad5995d247cbaed5f0
 // Verify: https://atcoder.jp/contests/typical90/tasks/typical90_ao
+// Submission: https://atcoder.jp/contests/typical90/submissions/81193483
 
 // Library: Geometry/Lattice_Polygon.cpp
 // SPDX-License-Identifier: CC0-1.0

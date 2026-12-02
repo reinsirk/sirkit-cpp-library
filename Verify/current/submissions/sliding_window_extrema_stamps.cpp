@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 5bcc3eab56b03952d9922aa2878a390fb35a45bd9c589a6f6124450615bf78db
 // Verify: https://atcoder.jp/contests/abc228/tasks/abc228_f
+// Submission: https://atcoder.jp/contests/abc228/submissions/81218222
 
 // Library: DataStructure/Sliding_Window_Extrema.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/1036
+// Submission: https://yukicoder.me/submissions/1203570
 
 // Library: Algorithm/Subarray_Aggregate_Runs.cpp
 // SPDX-License-Identifier: CC0-1.0

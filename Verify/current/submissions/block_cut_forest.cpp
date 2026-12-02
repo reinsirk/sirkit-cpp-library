@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 1741b94aea4cddad368289b71851c7da59ef124c197a596cda880ebdf0451cf2
 // Verify: https://atcoder.jp/contests/abc318/tasks/abc318_g
+// Submission: https://atcoder.jp/contests/abc318/submissions/81116773
 
 // Library: Graph/Block_Cut_Forest.cpp
 // SPDX-License-Identifier: CC0-1.0

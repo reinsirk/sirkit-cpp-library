@@ -33,7 +33,7 @@ int main()
             {
                 value = static_cast<int>(rng() % 21) - 10;
             }
-            Table tree(height, width, grid, 0, sum);
+            sirkit::SegmentTree2D tree(height, width, grid, 0, sum);
             const auto view = [&](std::size_t row, std::size_t col) -> int &
             {
                 return grid[row * width + col];

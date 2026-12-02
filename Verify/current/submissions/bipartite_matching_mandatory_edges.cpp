@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/1744
+// Submission: https://yukicoder.me/submissions/1202801
 
 // Library: Graph/Bipartite_Matching_Analysis.cpp
 // SPDX-License-Identifier: CC0-1.0

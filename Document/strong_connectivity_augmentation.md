@@ -8,4 +8,4 @@
 
 計算量は `O(n+m)` 時間・領域です。
 
-[使用例](../Examples/strong_connectivity_augmentation_example.cpp) · [Verify問題](https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=0366)
+[使用例](../Examples/strong_connectivity_augmentation_example.cpp) · [Verify問題](https://onlinejudge.u-aizu.ac.jp/problems/0366)

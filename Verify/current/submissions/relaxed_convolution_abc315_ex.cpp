@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 49b431cc023024d81c028950da79a33b2b36927aab6552ad337d4b1ee351675c
 // Verify: https://atcoder.jp/contests/abc315/tasks/abc315_h
+// Submission: https://atcoder.jp/contests/abc315/submissions/81200532
 
 // Library: Math/Relaxed_Convolution.cpp
 // SPDX-License-Identifier: CC0-1.0

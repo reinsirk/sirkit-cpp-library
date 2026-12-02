@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://onlinejudge.u-aizu.ac.jp/problems/DPL_2_A
+// Submission: https://onlinejudge.u-aizu.ac.jp/solutions/problem/DPL_2_A/review/11803136/reinsirk/C++23
 
 // Library: Graph/Hamiltonian_Route.cpp
 // SPDX-License-Identifier: CC0-1.0

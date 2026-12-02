@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: a265bc40b139f2123e0da60bcb689b8dd5c80948eb60619bbfe8577f0663a9e5
 // Verify: https://atcoder.jp/contests/abc149/tasks/abc149_e
+// Submission: https://atcoder.jp/contests/abc149/submissions/81193857
 
 // Library: Algorithm/Pair_Sum_Order.cpp
 // SPDX-License-Identifier: CC0-1.0

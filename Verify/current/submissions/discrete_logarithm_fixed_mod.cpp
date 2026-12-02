@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/discrete_logarithm_fixed_mod
+// Submission: https://judge.yosupo.jp/submission/420400
 
 // Library: Math/Prime_Discrete_Logarithm.cpp
 // SPDX-License-Identifier: CC0-1.0

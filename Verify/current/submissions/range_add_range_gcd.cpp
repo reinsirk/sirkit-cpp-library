@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: bbc7fc55f85cce2636fb93c6ccec6282aa850d4cfb42808b2890d949a7534408
 // Verify: https://atcoder.jp/contests/arc017/tasks/arc017_4
+// Submission: https://atcoder.jp/contests/arc017/submissions/81197875
 
 // Library: DataStructure/Range_Add_Range_Gcd.cpp
 // SPDX-License-Identifier: CC0-1.0

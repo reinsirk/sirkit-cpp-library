@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/multipoint_evaluation
+// Submission: https://judge.yosupo.jp/submission/420501
 
 // Library: Math/Polynomial.cpp
 // SPDX-License-Identifier: CC0-1.0

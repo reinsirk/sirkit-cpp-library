@@ -2,12 +2,18 @@
   "entries": [
     {
       "id": "pattern_avoidance",
-      "libraries": ["String/Pattern_Avoidance.cpp"],
+      "libraries": [
+        "String/Pattern_Avoidance.cpp"
+      ],
       "driver": "Verify/current/drivers/pattern_avoidance_main.cpp",
       "title": "Banned Substrings",
       "problem_url": "https://atcoder.jp/contests/abc305/tasks/abc305_g",
       "selection_reason": "複数の禁止連続部分文字列を含まない2文字の列を、長さが非常に大きい場合も数える。",
-      "coverage": ["禁止語が重なる", "短い長さはDP", "長い長さは漸化式の第n項"],
+      "coverage": [
+        "禁止語が重なる",
+        "短い長さはDP",
+        "長い長さは漸化式の第n項"
+      ],
       "samples": [
         {
           "input": "4 3\naab\nbbab\nabab\n",
@@ -28,7 +34,11 @@
           "origin": "AtCoder公式入力例3。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc305/submissions/81193968"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

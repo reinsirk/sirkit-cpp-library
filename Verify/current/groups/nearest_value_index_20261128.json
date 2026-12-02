@@ -2,12 +2,18 @@
   "entries": [
     {
       "id": "nearest_value_index",
-      "libraries": ["DataStructure/Nearest_Value_Index.cpp"],
+      "libraries": [
+        "DataStructure/Nearest_Value_Index.cpp"
+      ],
       "driver": "Verify/current/drivers/nearest_value_index_main.cpp",
       "title": "K-th Nearest",
       "problem_url": "https://atcoder.jp/contests/abc364/tasks/abc364_d",
       "selection_reason": "固定した数直線上の点集合について、指定点からk番目に近い距離を求める。",
-      "coverage": ["左右に点がある", "片側だけに点がある", "座標と距離が重複"],
+      "coverage": [
+        "左右に点がある",
+        "片側だけに点がある",
+        "座標と距離が重複"
+      ],
       "samples": [
         {
           "input": "4 3\n-3 -1 5 6\n-2 3\n2 1\n10 4\n",
@@ -28,7 +34,11 @@
           "origin": "AtCoder公式入力例3。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc364/submissions/81193784"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

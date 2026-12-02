@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/3480
+// Submission: https://yukicoder.me/submissions/1203235
 
 // Library: Math/Prefix_Dominant_Compositions.cpp
 // SPDX-License-Identifier: CC0-1.0

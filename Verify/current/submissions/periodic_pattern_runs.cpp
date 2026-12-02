@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 690f58636c605fff88e1442a61f17bf3bd2421ab34a25364bd4e0cfb0cd5de63
 // Verify: https://atcoder.jp/contests/abc135/tasks/abc135_f
+// Submission: https://atcoder.jp/contests/abc135/submissions/81194341
 
 // Library: String/Periodic_Pattern_Runs.cpp
 // SPDX-License-Identifier: CC0-1.0

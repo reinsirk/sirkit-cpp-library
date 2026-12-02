@@ -1,6 +1,6 @@
-# バイト列のRolling Hash
+# ローリングハッシュ
 
-バイト列の区間ハッシュ、区間の一致、最長共通接頭辞を照会します。法は`RollingHash::modulus = 2^61-1`、各文字は符号なしバイトです。**衝突があるため、`equal`・`lcp`・`compare`は厳密比較を保証しません。**
+文字列や整数列から、区間ハッシュ、区間の一致、最長共通接頭辞を照会します。法は `RollingHash::modulus = 2^61-1` です。**ハッシュの衝突により、`equal`・`lcp`・`compare` が誤る場合があります。**
 
 
 以下、nは現在または構築する列の長さです。
@@ -11,15 +11,17 @@
 
 ```text
 RollingHash(std::string_view s, std::uint64_t base);
+template <class T, class Allocator, class Encode = std::identity>
+RollingHash(const std::vector<T, Allocator> &values, std::uint64_t base, Encode encode = {});
 RollingHash(const RollingHash& other);
 RollingHash(RollingHash&& other) noexcept;
 ```
 
-バイト列を指定するか、コピーまたは所有権の移動で構築します。コピーは元の状態から独立します。NULを含む列も扱い、元の文字列は保持しません。底を自動乱数化する機能はありません。
+`std::vector<char>` は文字列と同じく、各要素を符号なしバイトとして扱います。NULも使えます。符号付き・符号なしの32ビット・64ビット整数の `std::vector` はそのまま渡せます。構造体などの列は、各要素を整数に写す `encode` を渡します。構築後は入力列を参照しません。コピーは元の状態から独立します。底は呼び出し側が指定します。
 
-**制約:** 比較対象間で補正後の底を共有します。base<2は10、base>modulus-2はmodulus-10へ補正します。
+**制約:** 整数または `encode` の戻り値は64ビット以下の整数型で、値は型の全域を使えます。`[-RollingHash::symbol_limit, RollingHash::symbol_limit)` の外の値は底を使って混合してから法に写します。比較する列に同じ底と整数への写し方を使います。`base < 2` は10に、`base > modulus-2` は `modulus-10` に補正します。
 
-**計算量:** 列からとコピーはO(n+1)、move構築はO(1)。
+**計算量:** 列からとコピーはO(n+1)、move構築はO(1)。64ビットの整数列では辞書順比較のために、整数への写像後の値を保持します。
 
 ### operator=
 
@@ -143,7 +145,7 @@ std::size_t lcp( std::size_t l, const RollingHash& other, std::size_t ol, std::s
 int compare(std::size_t l, std::size_t r, const RollingHash& other, std::size_t ol, std::size_t orr) const;
 ```
 
-符号なしバイトの辞書順を-1/0/1で推定します。
+整数に写した列の辞書順を-1/0/1で推定します。文字列は符号なしバイト順です。
 
 **制約:** 各区間は有効な半開区間、底は同じ。衝突による誤判定があります。
 
@@ -158,11 +160,13 @@ int compare(std::size_t l, std::size_t r, const RollingHash& other, std::size_t 
 
 ```text
 void assign(std::string_view s);
+template <class T, class Allocator, class Encode = std::identity>
+void assign(const std::vector<T, Allocator> &values, Encode encode = {});
 ```
 
-底を保って列を置換し、容量と利用可能な累乗表を再利用します。
+底を保って列を置換します。文字列では、容量と利用可能な累乗表を再利用します。
 
-**制約:** sは有効な長さ付きバイト列。NULも扱います。
+**制約:** 入力列と `encode` の条件は構築時と同じです。処理が例外を送出した場合は置き換え前の列を保ちます。
 
 **計算量:** 旧長n・新長mにO(n+m+1)の上界。
 
@@ -200,6 +204,10 @@ RollingHash text("abracadabra", base), word("abra", base);
 assert(text.equal(0,4,word,0,4));
 assert(text.lcp(0,text,7) == 4);
 assert(text.concat(text.get(0,4),text.get(4,11),7) == text.whole());
+
+const RollingHash a(std::vector<std::int64_t>{3, -2, 8}, base);
+const RollingHash b(std::vector<std::int32_t>{-2, 8}, base);
+assert(a.equal(1, 3, b, 0, 2));
 ```
 
 不正な区間・連結長は`out_of_range`、底の不一致・未正規化ハッシュは`invalid_argument`です。`SKIP_RUNTIME_CHECKS`でこれらを省いても、容量の上限保護は残ります。Unicodeの復号・正規化は行いません。

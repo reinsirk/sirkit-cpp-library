@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Profile: Fast/Clang; online judgement is recorded separately.
-// Verify: https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=CGL_7_H
+// Verify: https://onlinejudge.u-aizu.ac.jp/problems/CGL_7_H
 
 // Library: Geometry/Circle_Polygon_Intersection.cpp
 // SPDX-License-Identifier: CC0-1.0

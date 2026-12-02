@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify: https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=0366
+// Verify: https://onlinejudge.u-aizu.ac.jp/problems/0366
+// Submission: https://onlinejudge.u-aizu.ac.jp/solutions/problem/0366/review/11805174/reinsirk/C++23
 
 // Library: Graph/Strong_Connectivity_Augmentation.cpp
 // SPDX-License-Identifier: CC0-1.0

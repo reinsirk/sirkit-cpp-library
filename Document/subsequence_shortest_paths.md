@@ -2,6 +2,8 @@
 
 `SubsequenceShortestPaths<T>(n, edges, schedule, source)` は、辺番号を `schedule` に現れる順にしか使えないときの最短距離を求めます。列の各位置は 1 回使うか飛ばせます。同じ辺番号が複数回現れてもかまいません。
 
+`SubsequenceShortestPaths` の構築では、`std::vector` をそのまま渡して要素型を推論できます。
+
 - `edges[i]` は `{from, to, weight}` の有向辺です。頂点番号と辺番号は 0 始まりで、負の重みも扱えます。
 - `distance_to(v)` は距離を返します。到達できなければ `std::nullopt` です。`distances()` は全頂点分を返します。
 - `path_to(v)` は最短経路の一例を `{occurrence, edge_id}` の列で返します。`occurrence` は `schedule` 内の位置です。

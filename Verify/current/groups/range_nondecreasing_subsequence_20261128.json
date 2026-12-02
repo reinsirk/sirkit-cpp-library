@@ -2,12 +2,18 @@
   "entries": [
     {
       "id": "range_nondecreasing_subsequence",
-      "libraries": ["DataStructure/Range_Nondecreasing_Subsequence.cpp"],
+      "libraries": [
+        "DataStructure/Range_Nondecreasing_Subsequence.cpp"
+      ],
       "driver": "Verify/current/drivers/range_nondecreasing_subsequence_main.cpp",
       "title": "Range ABCD String Query",
       "problem_url": "https://yukicoder.me/problems/no/2992",
       "selection_reason": "4値の列を一点更新し、指定区間を広義単調増加列にする最少置換回数を求める。",
-      "coverage": ["分割境界で同じ値を選択", "一点更新", "区間の最少置換回数"],
+      "coverage": [
+        "分割境界で同じ値を選択",
+        "一点更新",
+        "区間の最少置換回数"
+      ],
       "samples": [
         {
           "input": "5 5\nABACD\n2 2 5\n1 1 D\n2 1 5\n1 3 D\n2 1 5\n",
@@ -22,7 +28,10 @@
           "origin": "yukicoder公式入力例2。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://yukicoder.me/submissions/1203287"
+      ]
     }
   ]
 }

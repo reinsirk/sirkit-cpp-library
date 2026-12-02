@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: eeae37715e37e01b64d5c141f084de606f1ac26808d5c122df59ed41670e3847
 // Verify: https://atcoder.jp/contests/abc334/tasks/abc334_g
+// Submission: https://atcoder.jp/contests/abc334/submissions/81220074
 
 // Library: Graph/Vertex_Deletion_Components.cpp
 // SPDX-License-Identifier: CC0-1.0

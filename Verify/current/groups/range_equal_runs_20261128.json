@@ -2,12 +2,18 @@
   "entries": [
     {
       "id": "range_equal_runs",
-      "libraries": ["DataStructure/Range_Equal_Runs.cpp"],
+      "libraries": [
+        "DataStructure/Range_Equal_Runs.cpp"
+      ],
       "driver": "Verify/current/drivers/range_equal_runs_main.cpp",
       "title": "Run",
       "problem_url": "https://atcoder.jp/contests/aalc001/tasks/aalc001_f",
       "selection_reason": "一点代入を行い、指定区間に含まれる最長の同値連続部分を求める。",
-      "coverage": ["更新で両隣の同値区間を結合", "同値区間を分割", "幅1の照会"],
+      "coverage": [
+        "更新で両隣の同値区間を結合",
+        "同値区間を分割",
+        "幅1の照会"
+      ],
       "samples": [
         {
           "input": "8 7\n1 1 2 2 2 3 2 2\n2 1 8\n2 4 8\n1 6 2\n2 3 8\n1 4 7\n2 1 8\n2 4 4\n",
@@ -22,7 +28,11 @@
           "origin": "AtCoder公式入力例2。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/aalc001/submissions/81199007"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

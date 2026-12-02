@@ -3,12 +3,17 @@
 #include <cassert>
 #include <iostream>
 #include <utility>
+#include <vector>
 
 using namespace sirkit;
 int main() {
     UnionFind uf(5);
-    uf.unite(0, 1);
-    assert(uf.merge(1, 2) && !uf.merge(0, 2));
+    std::vector sums{3, 5, 7, 11, 13};
+    const auto add = [&](int root, int absorbed) { sums[root] += sums[absorbed]; };
+    const bool first_merge = uf.unite(0, 1, add);
+    const bool second_merge = uf.unite(1, 2, add);
+    assert(first_merge && second_merge && !uf.unite(0, 2, add));
+    assert(sums[uf.root(2)] == 15);
     assert(uf.same(0, 2) && uf.issame(0, 1));
     assert(uf.root(0) == uf.leader(2) && uf.size(1) == 3);
     assert(uf.size() == 5 && uf.component_count() == 3);

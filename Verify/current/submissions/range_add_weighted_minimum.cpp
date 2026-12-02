@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 6142cb446dcf9eeddc70656abb55b7f39a65d691990f503d701d560c7c8c616b
+// Verify-SHA256: 6566f9c558b460169be251aa78393be18cdc128fe95d1095c7f4bfdfe1d15fdb
 // Verify: https://atcoder.jp/contests/aalc001/tasks/aalc001_n
+// Submission: https://atcoder.jp/contests/aalc001/submissions/81198981
 
 // Library: DataStructure/Range_Add_Weighted_Minimum.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -8,6 +9,7 @@
 // 参考（Verify問題）: https://atcoder.jp/contests/aalc001/tasks/aalc001_n
 //
 // API一覧
+// RangeAddWeightedMinimum: std::vectorを渡して要素型を推論できる。
 // RangeAddWeightedMinimum<T=int64_t,Weight=uint64_t>(values,weights)/(weights): 値と重みの列、または値がすべて0の列から構築。O(n)時間・領域。
 // add(l,r,delta): 半開区間[l,r)の値にdeltaを足す。重みは固定。O(log(n+1))。
 // minimum(l,r)/all_minimum(): 区間/全体の最小値valueと、それを取る要素の重み和weightを返す。空ならnullopt。O(log(n+1))/O(1)。
@@ -454,6 +456,14 @@ private:
 
     lazy_segtree<Summary, merge, identity, T, translate, compose, zero> tree_;
 };
+
+template <std::signed_integral T, class Weight, class ValuesAllocator, class WeightsAllocator>
+RangeAddWeightedMinimum(const std::vector<T, ValuesAllocator> &, const std::vector<Weight, WeightsAllocator> &)
+    -> RangeAddWeightedMinimum<T, Weight>;
+
+template <class Weight, class Allocator>
+explicit RangeAddWeightedMinimum(const std::vector<Weight, Allocator> &)
+    -> RangeAddWeightedMinimum<std::int64_t, Weight>;
 
 #endif
 

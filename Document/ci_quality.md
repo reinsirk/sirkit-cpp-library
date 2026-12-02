@@ -80,6 +80,8 @@ python3 Scripts/ci_verify.py --compiler clang++-21 --compile-profile atcoder-cla
 
 各処理系で共通版と専用版を検査します。配布用の通常版は入力検査を有効にした場合と省略した場合の両方で、速度優先版は配布時の設定で実行します。専用の速度優先実装を持つ11本すべてを動作テストに含め、独立した参照実装の結果と照合します。無効な入力を使う失敗系のテストは、入力検査を有効にした版で実行します。
 
+CIではWindows向け配布版を、処理系とCPUの組み合わせごとに4ジョブで検査します。パス順に並べた原本を各ジョブへ順に1本ずつ割り振り、同じ原本の全構成を同じジョブで検査します。Windows向けのArtifact名の末尾は `-shard-0` から `-shard-3` です。
+
 `variant-builds-` で始まるArtifactに原本・生成物・動作テストのSHAと構成別の判定を保存します。WindowsのClangは対象CPUのMSVC ABIでビルドし、同じCPUのランナーで実行します。テンプレートが使うACLのリビジョンは `Verify/current/vendor/ACL_COMMIT` に記載しています。
 
 ```sh

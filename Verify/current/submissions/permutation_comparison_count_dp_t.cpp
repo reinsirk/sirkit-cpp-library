@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 8cfb69f94dc80158cb8991f3e289ce2f0934028eda6a26ebe5d2e20cb67b8a9c
 // Verify: https://atcoder.jp/contests/dp/tasks/dp_t
+// Submission: https://atcoder.jp/contests/dp/submissions/81194414
 
 // Library: Math/Permutation_Comparison_Count.cpp
 // SPDX-License-Identifier: CC0-1.0

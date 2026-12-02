@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/bitwise_and_convolution
+// Submission: https://judge.yosupo.jp/submission/420937
 
 // Library: Math/Zeta/Set_Transform.cpp
 // SPDX-License-Identifier: CC0-1.0

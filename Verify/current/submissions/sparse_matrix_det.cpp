@@ -11,8 +11,9 @@
 //
 // API一覧
 // SparseDeterminantEntry: row, columnは0始まり。valueは998244353で剰余を取り、同じ座標の項は合計する。
-// sparse_determinant_mod998244353(n, entries, seed=0, attempts=4): 行列式が確定すれば値を、未確定ならnulloptを返す。
-// 0×0の行列式は1。seedで試行を再現できる。1試行O(N(N+K))時間、O(N+K)領域。失敗確率の上界は文書参照。
+// sparse_determinant_mod998244353(n, entries[, seed[, attempts]]): 行列式が確定すれば値を、未確定ならnulloptを返す。
+// 0×0の行列式は1。seed省略時は時刻から生成し、指定すれば試行を再現できる。attemptsの既定値は4。
+// 1試行O(N(N+K))時間、O(N+K)領域。失敗確率の上界は文書参照。
 //
 // [同梱Berlekamp–Massey]
 // BerlekampMassey<T>(s): 体T上の有限列sに合う最短線形漸化式の係数cを返す。O(n²)時間・O(n)領域。
@@ -159,6 +160,13 @@ inline std::vector<std::uint32_t> BerlekampMassey(const std::vector<std::uint32_
 
 } // namespace sirkit
 // SIRKIT_NAMESPACE_CLOSE_V1
+#include <chrono>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
 #include <cstddef>
 
 // SIRKIT_NAMESPACE_OPEN_V1
@@ -264,7 +272,9 @@ inline std::optional<std::uint32_t> SparseDeterminantFromRecurrence(
 } // namespace reinsirk::detail
 
 inline std::optional<std::uint32_t> sparse_determinant_mod998244353(
-    std::size_t n, std::span<const SparseDeterminantEntry> entries, std::uint64_t seed = 0, int attempts = 4)
+    std::size_t n, std::span<const SparseDeterminantEntry> entries,
+    std::uint64_t seed = static_cast<std::uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count()),
+    int attempts = 4)
 {
     using Field = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::SparseDeterminantField;
     if (n > std::vector<Field>{}.max_size() / 2)

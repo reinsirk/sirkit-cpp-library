@@ -10,8 +10,7 @@
 | [Floyd-Warshall.cpp](Floyd-Warshall.cpp) | [D - バスと避けられない運命](../Verify/current/submissions/floyd_warshall.cpp) |
 | [LCA.cpp](LCA.cpp) | [Lowest Common Ancestor](../Verify/current/submissions/lca.cpp) |
 | [Project_Selection.cpp](Project_Selection.cpp) | [040 - Get More Money（★7）](../Verify/current/submissions/project_selection.cpp) |
-| [Topological.cpp](Topological.cpp) | [G - Longest Path](../Verify/current/submissions/topological.cpp) |
-| [Topological_sort.cpp](Topological_sort.cpp) | [D - Restricted Permutation](../Verify/current/submissions/topological_lexicographical.cpp) |
+| [Topological.cpp](Topological.cpp) | [G - Longest Path](../Verify/current/submissions/topological.cpp)・[D - Restricted Permutation](../Verify/current/submissions/topological_lexicographical.cpp) |
 | [Low_Link.cpp](Low_Link.cpp) | [Two-Edge-Connected Components](../Verify/current/submissions/low_link_two_edge.cpp)・[Biconnected Components](../Verify/current/submissions/low_link_biconnected.cpp) |
 | [Eulerian_Trail.cpp](Eulerian_Trail.cpp) | [Eulerian Trail (Directed)](../Verify/current/submissions/eulerian_trail_directed.cpp)・[Eulerian Trail (Undirected)](../Verify/current/submissions/eulerian_trail_undirected.cpp) |
 | [Min_Cost_Flow.cpp](Min_Cost_Flow.cpp) | [E - MinCostFlow](../Verify/current/submissions/min_cost_flow_grid.cpp) |

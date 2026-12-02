@@ -4,6 +4,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/range_add_range_min.md
 //
 // API一覧
+// RangeAddRangeMin: std::vectorを渡して要素型を推論できる。
 // RangeAddRangeMin<T>(n/values): n個の0または初期配列から構築。O(n)時間・領域。
 // add(l,r,d): 半開区間[l,r)にdを加える。O(log(n+1))。
 // minimum(l,r): 区間の最小値。空区間はnullopt。O(log(n+1))。
@@ -159,6 +160,10 @@ private:
                                      Min(r, mid, end, left, right));
     }
 };
+
+template <std::signed_integral T, class Allocator>
+RangeAddRangeMin(const std::vector<T, Allocator> &)
+    -> RangeAddRangeMin<T>;
 #endif
 
 } // namespace sirkit

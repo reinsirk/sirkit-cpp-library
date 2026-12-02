@@ -2,6 +2,8 @@
 
 区間の和を求めながら、区間の加算・アフィン変換・反転や、区間のコピーを行えます。更新は新しい数列を返すので、保存しておいた数列から区間を取り出せます。[本体](../DataStructure/Persistent_Affine_Sequence.cpp)
 
+`PersistentAffineSequence` の構築では、`std::vector` をそのまま渡して要素型を推論できます。
+
 | 操作 | 内容 |
 | --- | --- |
 | `sum(l, r)` / `total()` | 半開区間の和、列全体の和 |

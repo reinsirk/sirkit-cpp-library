@@ -4,6 +4,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/sparse_table_2d.md
 //
 // API一覧
+// SparseTable2D: std::vectorを渡して要素型を推論できる。
 // SparseTable2D<T,Op>(grid,op): 長方形の行列から構築する。
 // SparseTable2D<T,Op>(height,width,row_major,op): 行を順に連結したheight*width要素から構築する。
 // Opはconstで呼べる結合的・可換・冪等な二項演算。演算とTのコピーはO(1)とする。
@@ -162,6 +163,10 @@ private:
     std::size_t height_, width_;
     std::vector<Level> levels_;
 };
+
+template <class T, class Op, class Allocator>
+SparseTable2D(std::size_t, std::size_t, const std::vector<T, Allocator> &, Op)
+    -> SparseTable2D<T, Op>;
 
 #endif
 

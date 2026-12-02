@@ -10,6 +10,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/walsh_hadamard.md
 //
 // API一覧
+// walsh_hadamard_transform / inverse_walsh_hadamard_transform: std::vectorをそのまま渡せる。spanへの変換時に要素はコピーしない。
 // walsh_hadamard_transform(values): 正規化しないXOR変換をその場で実行。値型は加減算が可能なもの。
 // inverse_walsh_hadamard_transform(values): 上と同じ変換を行い各係数を配列長で割る。
 // bitwise_xor_convolution(left, right): out[k]=Σ_(i^j=k) left[i]*right[j]。入力は同長。
@@ -25,6 +26,7 @@
 #include <limits>
 #include <span>
 #include <stdexcept>
+#include <type_traits>
 #include <vector>
 
 
@@ -89,6 +91,20 @@ void inverse_walsh_hadamard_transform(std::span<T, Extent> values)
     }
     walsh_hadamard_transform(values);
     /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::NormalizeWalshHadamard(values);
+}
+
+template <class T, class Allocator>
+    requires(!std::is_same_v<T, bool>)
+void walsh_hadamard_transform(std::vector<T, Allocator> &values)
+{
+    walsh_hadamard_transform(std::span<T>(values));
+}
+
+template <class T, class Allocator>
+    requires(!std::is_same_v<T, bool>)
+void inverse_walsh_hadamard_transform(std::vector<T, Allocator> &values)
+{
+    inverse_walsh_hadamard_transform(std::span<T>(values));
 }
 
 template <class T>

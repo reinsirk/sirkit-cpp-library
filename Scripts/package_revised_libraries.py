@@ -85,7 +85,7 @@ LIBRARIES = {
     "prefix_sum_nd_example.cpp": "Algorithm/Prefix_Sum_ND.cpp",
     "lis_example.cpp": "Algorithm/LIS.cpp",
     "topological_example.cpp": "Graph/Topological.cpp",
-    "topological_lexicographical_example.cpp": "Graph/Topological_sort.cpp",
+    "topological_lexicographical_example.cpp": "Graph/Topological.cpp",
     "next_combination_example.cpp": "Algorithm/next_combination.cpp",
     "fenwick_tree_example.cpp": "DataStructure/Fenwick_Tree.cpp",
     "segment_tree_example.cpp": "DataStructure/Segment_Tree.cpp",
@@ -562,6 +562,7 @@ LIBRARIES = {
     "vertex_deletion_components_example.cpp": "Graph/Vertex_Deletion_Components.cpp",
     "tree_walk_orientation_example.cpp": "Graph/Tree_Walk_Orientation.cpp",
     "difference_constraints_example.cpp": "Graph/Difference_Constraints.cpp",
+    "zobrist_hash_example.cpp": "DataStructure/Zobrist_Hash.cpp",
 }
 
 
@@ -592,6 +593,9 @@ def package(output: Path) -> None:
             source, name, known_sources, lambda dependency: entries[dependency].decode("utf-8")))
         entries["StandaloneExamples/" + example] = standalone.encode("utf-8")
     for name in ("Readme.md", ".clang-tidy", ".github/workflows/verify.yml", "Scripts/package_revised_libraries.py", "Scripts/example_dependencies.py"):
+        entries[name] = (root / name).read_bytes()
+    for filename in ("page-documents.json", "page-keywords.json", "page-titles.json"):
+        name = ".competitive-verifier/" + filename
         entries[name] = (root / name).read_bytes()
     for generator in ("generate_geometry.py", "generate_zeta.py", "generate_combination.py"):
         entries["Scripts/" + generator] = (root / "Scripts" / generator).read_bytes()

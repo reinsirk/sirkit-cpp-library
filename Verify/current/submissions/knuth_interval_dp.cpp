@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 5fb02504f1a0a5758ebd8cf71758f8e7a1c0c0c2d3639546f614f51f129f6ea4
 // Verify: https://atcoder.jp/contests/awc0100/tasks/awc0100_o
+// Submission: https://atcoder.jp/contests/awc0100/submissions/81193359
 
 // Library: Algorithm/Knuth_Interval_DP.cpp
 // SPDX-License-Identifier: CC0-1.0

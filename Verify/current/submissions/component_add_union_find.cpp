@@ -1,11 +1,13 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/1054
+// Submission: https://yukicoder.me/submissions/1202828
 
 // Library: DataStructure/Component_Add_Union_Find.cpp
 // SPDX-License-Identifier: CC0-1.0
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/component_add_union_find.md
 //
 // API一覧
+// ComponentAddUnionFind: std::vectorを渡して要素型を推論できる。
 // ComponentAddUnionFind<T=int64_t>(n=0) / (span<const T> values): 各頂点を値0/指定値の単独成分にする。O(n)時間・領域。
 // unite(u,v): 成分を結合。すでに同成分ならfalse。結合で頂点の値は変わらない。
 // root(v) / issame(u,v) / size(v): 代表頂点/同成分か/成分の頂点数。size() は全頂点数 O(1)。
@@ -159,6 +161,10 @@ private:
 
     std::vector<Node> nodes_;
 };
+
+template <std::integral T, class Allocator>
+ComponentAddUnionFind(const std::vector<T, Allocator> &)
+    -> ComponentAddUnionFind<T>;
 
 #endif
 

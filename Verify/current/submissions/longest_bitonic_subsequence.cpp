@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: b76ab9901a02f2d4bf78e4501ec110871b5070cfeb2a5a730f21e2c2af3ca514
 // Verify: https://atcoder.jp/contests/typical90/tasks/typical90_bh
+// Submission: https://atcoder.jp/contests/typical90/submissions/81193622
 
 // Library: Algorithm/Longest_Bitonic_Subsequence.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -15,15 +15,15 @@ points.size(); // 0
 ## `KdTreePointExtractor`
 
 ```text
-explicit KdTreePointExtractor(const std::vector<Point> &points)
+explicit KdTreePointExtractor(const std::vector<KdTreePointExtractor::Point> &points)
 ```
 
-`Point` は `std::array<std::int32_t, 2>` です。入力順に0始まりのIDを付けます。座標が等しい点にも別のIDを付けます。点数を `n` とすると構築は平均 `O(n log(n+1))` 時間、領域は `O(n)` です。
+`KdTreePointExtractor::Point` は `std::array<std::int32_t, 2>` です。入力順に0始まりのIDを付けます。座標が等しい点にも別のIDを付けます。点数を `n` とすると構築は平均 `O(n log(n+1))` 時間、領域は `O(n)` です。
 
 ## `take_in_circle`
 
 ```text
-void take_in_circle(Point center, std::uint32_t radius, std::vector<std::size_t> &output)
+void take_in_circle(KdTreePointExtractor::Point center, std::uint32_t radius, std::vector<std::size_t> &output)
 ```
 
 円周と円の内部にある点を取り除き、IDを `output` の末尾に加えます。順序は未規定です。最悪 `O(n)` 時間です。
@@ -31,7 +31,7 @@ void take_in_circle(Point center, std::uint32_t radius, std::vector<std::size_t>
 ## `take_in_rectangle`
 
 ```text
-void take_in_rectangle(Point lower, Point upper, std::vector<std::size_t> &output)
+void take_in_rectangle(KdTreePointExtractor::Point lower, KdTreePointExtractor::Point upper, std::vector<std::size_t> &output)
 ```
 
 各座標が下端と上端の間にある点を、境界も含めて取り出します。各軸で `lower <= upper` が必要です。最悪 `O(n)` 時間です。

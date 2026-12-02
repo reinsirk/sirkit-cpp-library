@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/range_kth_smallest
+// Submission: https://judge.yosupo.jp/submission/420515
 
 // Library: DataStructure/Persistent_Binary_Trie.cpp
 // SPDX-License-Identifier: CC0-1.0

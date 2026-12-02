@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: e6951ff462109eae3c8291b2277a2e28c3d4b0cdbd4ecb4bd670fb0d0d569dd6
 // Verify: https://atcoder.jp/contests/abc403/tasks/abc403_e
+// Submission: https://atcoder.jp/contests/abc403/submissions/81192039
 
 // Library: String/Dynamic_Prefix_Filter.cpp
 // SPDX-License-Identifier: CC0-1.0

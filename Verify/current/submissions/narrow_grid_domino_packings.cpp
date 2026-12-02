@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/621
+// Submission: https://yukicoder.me/submissions/1203215
 
 // Library: Algorithm/Narrow_Grid_Domino_Packings.cpp
 // SPDX-License-Identifier: CC0-1.0

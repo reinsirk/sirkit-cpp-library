@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/sum_of_multiplicative_function
+// Submission: https://judge.yosupo.jp/submission/420914
 
 // Library: Math/Multiplicative_Prefix_Sums.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/tree_path_composite_sum
+// Submission: https://judge.yosupo.jp/submission/420869
 
 // Library: Graph/Rerooting_DP.cpp
 // SPDX-License-Identifier: CC0-1.0

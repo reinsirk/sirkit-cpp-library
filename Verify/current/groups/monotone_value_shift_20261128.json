@@ -2,12 +2,18 @@
   "entries": [
     {
       "id": "monotone_value_shift",
-      "libraries": ["DataStructure/Monotone_Value_Shift.cpp"],
+      "libraries": [
+        "DataStructure/Monotone_Value_Shift.cpp"
+      ],
       "driver": "Verify/current/drivers/monotone_value_shift_main.cpp",
       "title": "Rated Range",
       "problem_url": "https://atcoder.jp/contests/abc389/tasks/abc389_f",
       "selection_reason": "現在の値が閉区間に入った要素をまとめて1増やし、全更新後の値を取り出す。",
-      "coverage": ["値に基づく閉区間の選択", "隣の値に追いついて等しくなる", "最大端を超えた値の照会"],
+      "coverage": [
+        "値に基づく閉区間の選択",
+        "隣の値に追いついて等しくなる",
+        "最大端を超えた値の照会"
+      ],
       "samples": [
         {
           "input": "5\n1 5\n1 3\n3 6\n2 4\n4 7\n3\n3\n2\n5\n",
@@ -28,7 +34,11 @@
           "origin": "AtCoder公式入力例3。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc389/submissions/81193735"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

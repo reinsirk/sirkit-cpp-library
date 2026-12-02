@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://onlinejudge.u-aizu.ac.jp/problems/GRL_1_C
+// Submission: https://onlinejudge.u-aizu.ac.jp/solutions/problem/GRL_1_C/review/11803202/reinsirk/C++23
 
 // Library: Graph/Johnson_Shortest_Paths.cpp
 // SPDX-License-Identifier: CC0-1.0

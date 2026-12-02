@@ -7,17 +7,20 @@ const std::vector<sirkit::SparseDeterminantEntry> entries{{0, 0, 2}, {0, 1, 7}, 
 const auto det = sirkit::sparse_determinant_mod998244353(2, entries);  // 6
 ```
 
-## `sparse_determinant_mod998244353(n, entries, seed=0, attempts=4)`
+## `sparse_determinant_mod998244353`
 
 ```text
 std::optional<std::uint32_t> sparse_determinant_mod998244353(
     std::size_t n, std::span<const SparseDeterminantEntry> entries,
-    std::uint64_t seed = 0, int attempts = 4);
+    std::uint64_t seed = static_cast<std::uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count()),
+    int attempts = 4);
 ```
 
 行と列は `0` 始まりで、同じ位置の値は法 $p$ で足し合わせます。`0×0` の行列式は `1` です。通常版では、添字が範囲外なら `std::out_of_range`、試行回数が負なら `std::invalid_argument` です。容量の上限を超えると `std::length_error` を送出します。
 
-戻り値は `std::optional<std::uint32_t>` です。行列式が確定すれば値を返し、試行を使い切っても確定しなければ `std::nullopt` を返します。`seed` を指定すると試行を再現でき、別の `seed` で再試行できます。
+戻り値は `std::optional<std::uint32_t>` です。行列式が確定すれば値を返し、試行を使い切っても確定しなければ `std::nullopt` を返します。
+
+`seed` を省略すると時刻から生成されます。同じ `seed` を指定すれば試行を再現でき、別の値で再試行できます。
 
 Wiedemann 法で独立一様乱数を仮定すると、1試行の未確定確率は高々 $\frac{N(N-1)}{2(p-1)}+\frac{2N}{p}$ です。独立に $t$ 回試行した場合、未確定確率はこの上限の $t$ 乗以下です。実装はシード付きの疑似乱数を使います。入力の要素数を $K$ として、1試行は $O(N(N+K))$ 時間、領域は $O(N+K)$ です。
 

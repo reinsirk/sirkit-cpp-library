@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 562196a16c2df465fa7b4c991e29313d75827e8e84506f1ca1e23aabbf829171
 // Verify: https://atcoder.jp/contests/tdpc/tasks/tdpc_grid
+// Submission: https://atcoder.jp/contests/tdpc/submissions/81192807
 
 // Library: DataStructure/Grid_Connectivity_Frontier.cpp
 // SPDX-License-Identifier: CC0-1.0

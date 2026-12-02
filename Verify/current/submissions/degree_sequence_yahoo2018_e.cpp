@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: cf50dc6e32059ea637cc4a22e3decd2b28022e606337ced72471c3b64fdee9aa
 // Verify: https://atcoder.jp/contests/yahoo-procon2018-qual/tasks/yahoo_procon2018_qual_e
+// Submission: https://atcoder.jp/contests/yahoo-procon2018-qual/submissions/81169261
 
 // Library: Graph/Degree_Sequence.cpp
 // SPDX-License-Identifier: CC0-1.0

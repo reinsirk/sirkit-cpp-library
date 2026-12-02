@@ -66,16 +66,16 @@ int main()
     using sirkit::sparse_determinant_mod998244353;
     assert(sparse_determinant_mod998244353(0, {}) == 1);
     assert(sparse_determinant_mod998244353(5, {}) == 0);
-    assert(sparse_determinant_mod998244353(2, std::array{Entry{0, 0, 0}, Entry{1, 1, kMod}}) == 0);
+    assert(sparse_determinant_mod998244353(2, std::array{Entry{0, 0, 0}, Entry{1, 1, kMod}}, 0) == 0);
     const std::vector<Entry> cancel{
         {0, 0, 2 * kMod - 1},
         {0, 0, 1},
         {1, 0, 1},
         {1, 1, kMod + 4},
     };
-    assert(sparse_determinant_mod998244353(2, cancel) == 0);
+    assert(sparse_determinant_mod998244353(2, cancel, 0) == 0);
     const std::vector<Entry> repeated_rows{{0, 0, 5}, {0, 1, 7}, {1, 0, 5}, {1, 1, 7}};
-    assert(sparse_determinant_mod998244353(2, repeated_rows) == 0);
+    assert(sparse_determinant_mod998244353(2, repeated_rows, 0) == 0);
 
     // seed=0 の最初の試行で D*A が単位行列の定数倍になるように各成分を選ぶ。
     std::mt19937_64 seed_zero(0);
@@ -120,7 +120,7 @@ int main()
         }
     }
     std::ranges::reverse(triangular);
-    assert(sparse_determinant_mod998244353(kMaxN, triangular) == expected);
+    assert(sparse_determinant_mod998244353(kMaxN, triangular, 0) == expected);
 
     auto rejection = [first_call = true]() mutable -> std::uint64_t
     {

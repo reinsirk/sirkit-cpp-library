@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/1901
+// Submission: https://yukicoder.me/submissions/1203599
 
 // Library: Math/Xor_Convolution_Without_Division.cpp
 // SPDX-License-Identifier: CC0-1.0

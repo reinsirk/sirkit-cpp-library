@@ -1,0 +1,71 @@
+{
+  "entries": [
+    {
+      "id": "zobrist_hash_prefix_equality",
+      "libraries": [
+        "DataStructure/Zobrist_Hash.cpp"
+      ],
+      "driver": "Verify/current/drivers/zobrist_hash_prefix_equality_main.cpp",
+      "title": "Prefix Equality",
+      "problem_url": "https://atcoder.jp/contests/abc250/tasks/abc250_e",
+      "selection_reason": "重複を除いた接頭辞の集合をXORで集約し、順番や長さが異なる接頭辞を照合する。",
+      "coverage": [
+        "重複の除外",
+        "順序の違う同一集合",
+        "異なる集合"
+      ],
+      "samples": [
+        {
+          "input": "5\n1 2 3 4 5\n1 2 2 4 3\n7\n1 1\n2 2\n2 3\n3 3\n4 4\n4 5\n5 5\n",
+          "output": "Yes\nYes\nYes\nNo\nNo\nYes\nNo\n",
+          "source": "https://atcoder.jp/contests/abc250/tasks/abc250_e",
+          "origin": "AtCoder公式入力例1。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc250/submissions/81220316"
+      ],
+      "stamp_submission": "line"
+    },
+    {
+      "id": "zobrist_hash_rearrange_query",
+      "libraries": [
+        "DataStructure/Zobrist_Hash.cpp"
+      ],
+      "driver": "Verify/current/drivers/zobrist_hash_rearrange_query_main.cpp",
+      "title": "Rearrange Query",
+      "problem_url": "https://atcoder.jp/contests/abc367/tasks/abc367_f",
+      "selection_reason": "指紋の累積和の差で区間の多重集合を求め、同じ値の個数も含めて照合する。",
+      "coverage": [
+        "同じ値の重複",
+        "順序の違う同一多重集合",
+        "長さが異なる区間"
+      ],
+      "samples": [
+        {
+          "input": "5 4\n1 2 3 2 4\n2 3 1 4 2\n1 3 1 3\n1 2 3 5\n1 4 2 5\n1 5 1 5\n",
+          "output": "Yes\nNo\nNo\nYes\n",
+          "source": "https://atcoder.jp/contests/abc367/tasks/abc367_f",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "4 4\n4 4 4 4\n4 4 4 4\n1 2 2 3\n3 3 1 1\n1 3 1 4\n1 4 2 3\n",
+          "output": "Yes\nYes\nNo\nNo\n",
+          "source": "https://atcoder.jp/contests/abc367/tasks/abc367_f",
+          "origin": "AtCoder公式入力例2。"
+        },
+        {
+          "input": "4 2\n1 1 2 2\n2 2 2 2\n1 4 1 4\n3 4 2 3\n",
+          "output": "No\nYes\n",
+          "origin": "出現回数が異なり、各値の出現回数の偶奇は一致する場合。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc367/submissions/81220320"
+      ],
+      "stamp_submission": "line"
+    }
+  ]
+}

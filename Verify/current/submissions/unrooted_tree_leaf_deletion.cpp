@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: c03ad5a8913e7907321ab200daf15c341121a9462211fc5e88b388f3b1fb9b9c
 // Verify: https://atcoder.jp/contests/nikkei2019-2-final/tasks/nikkei2019_2_final_d
+// Submission: https://atcoder.jp/contests/nikkei2019-2-final/submissions/81220059
 
 // Library: Graph/Unrooted_Tree_Isomorphism.cpp
 // SPDX-License-Identifier: CC0-1.0

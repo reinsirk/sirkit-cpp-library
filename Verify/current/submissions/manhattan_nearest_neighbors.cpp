@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 4ae033166682c9851be47b47f3d4f748751a02a22ac7c5b5774499a03ac19e11
 // Verify: https://atcoder.jp/contests/abc283/tasks/abc283_f
+// Submission: https://atcoder.jp/contests/abc283/submissions/81193659
 
 // Library: Geometry/Manhattan_Nearest_Neighbors.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -6,9 +6,9 @@ The notice below is from the original source. It is a public-domain
 dedication and unconditional permission, rather than a named CC0 license.
 This notice corresponds to LicenseRef-SplitMix64-Public-Domain in the
 source-file SPDX expressions. CC0-1.0 does not apply to this component.
-The finalizer is used by GenericHash::mix, InternalHashMap::mix, and the
-dynamic Fenwick index-salt initialization. The generator itself is not
-included in the library.
+The finalizer is used by GenericHash::mix, InternalHashMap::mix,
+ZobristHash, RollingHash, and the dynamic Fenwick index-salt initialization. The
+generator itself is not included in the library.
 
 Written in 2015 by Sebastiano Vigna (vigna@acm.org)
 

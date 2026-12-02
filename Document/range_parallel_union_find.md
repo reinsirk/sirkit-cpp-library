@@ -24,53 +24,32 @@ int merge_range(int a, int b, int length);
 
 `on_merge(keep, absorbed)` は実際に結合した直後に呼ばれます。`keep` は結合後の代表、`absorbed` はもう一方の結合前の代表です。コールバックから参照操作を呼べます。コールバック内で同じオブジェクトの結合や代入はできません。コールバックが例外を送出しても、そこまでの結合は残ります。長さ $2^h$ 用の領域は初めて必要になった時点で確保します。 コールバックを除く構築・$q$ 操作の合計で $O((1+n\log(K+2)+q)\alpha(n+1))$ 時間・$O(1+n\log(K+2))$ 領域です。コールバックは全操作で高々 $\max(0,n-1)$ 回です。
 
-## `merge`
+## `merge` / `unite`
 
 ```text
 bool merge(int a, int b);
-```
-
-頂点 `a` と `b` を結合します。結合によって成分が減った場合は `true` を返します。 償却 $O(\alpha(n+1))$ です。
-
-## `unite`
-
-```text
 void unite(int a, int b);
 ```
 
-頂点 `a` と `b` を結合します。 償却 $O(\alpha(n+1))$ です。
+頂点が異なる成分に属していれば結合します。`merge` は新規結合したときだけ `true` を返し、`unite` は戻り値を持ちません。 償却 $O(\alpha(n+1))$ です。
 
-## `root`
+## `root` / `leader`
 
 ```text
 int root(int i);
+int leader(int i);
 ```
 
 頂点 `i` の成分の代表を返します。 償却 $O(\alpha(n+1))$ です。
 
-## `leader`
-
-```text
-int leader(int i);
-```
-
-頂点 `i` の成分の代表を返します。`root(i)` と同じです。 償却 $O(\alpha(n+1))$ です。
-
-## `same`
+## `same` / `issame`
 
 ```text
 bool same(int a, int b);
-```
-
-頂点 `a` と `b` が同じ成分に属するかを返します。 償却 $O(\alpha(n+1))$ です。
-
-## `issame`
-
-```text
 bool issame(int a, int b);
 ```
 
-頂点 `a` と `b` が同じ成分に属するかを返します。`same(a,b)` と同じです。 償却 $O(\alpha(n+1))$ です。
+頂点 `a` と `b` が同じ成分に属するかを返します。 償却 $O(\alpha(n+1))$ です。
 
 ## `size`
 

@@ -2,12 +2,18 @@
   "entries": [
     {
       "id": "string_periods_best_representation",
-      "libraries": ["String/String_Periods.cpp"],
+      "libraries": [
+        "String/String_Periods.cpp"
+      ],
       "driver": "Verify/current/drivers/string_periods_best_representation_main.cpp",
       "title": "Best Representation",
       "problem_url": "https://atcoder.jp/contests/arc060/tasks/arc060_d",
       "selection_reason": "全体と各接頭辞・接尾辞が、短い文字列の完全な繰り返しになっているかを判定する。",
-      "coverage": ["完全な繰り返し", "繰り返しの途中で終わる接頭辞", "同じ文字だけの文字列"],
+      "coverage": [
+        "完全な繰り返し",
+        "繰り返しの途中で終わる接頭辞",
+        "同じ文字だけの文字列"
+      ],
       "samples": [
         {
           "input": "aab\n",
@@ -33,7 +39,11 @@
           "origin": "最短ブロックの長さが3のローカル例。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/arc060/submissions/81218910"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

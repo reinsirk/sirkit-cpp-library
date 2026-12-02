@@ -70,6 +70,12 @@ int main()
     check(std::string{}, std::string{"abc"}, equal);
     check(std::string{"x"}, std::string{"z"}, equal);
     assert(sirkit::edit_alignment("kitten", "sitting").distance == 3);
+    const std::vector<int> source{2, 4};
+    const std::vector<long> target{1, 2, 5};
+    const auto asymmetric = [](int from, long to) { return from == 2 * to; };
+    const auto from_vectors = sirkit::edit_alignment(source, target, asymmetric);
+    const auto from_spans = sirkit::edit_alignment(std::span{source}, std::span{target}, asymmetric);
+    assert(from_vectors.distance == 1 && from_vectors.steps == from_spans.steps);
     const std::array left{2, 5};
     const std::array right{1, 0, 2, 7, 2, 5};
     check(left, right, [](int x, int y)

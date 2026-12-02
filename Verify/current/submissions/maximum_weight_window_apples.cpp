@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 899346bdc52663ba956414eb416d14338546250b42f54d27d8ace7325e3c5fe2
 // Verify: https://atcoder.jp/contests/abc327/tasks/abc327_f
+// Submission: https://atcoder.jp/contests/abc327/submissions/81193675
 
 // Library: Geometry/Maximum_Weight_Window.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: dab36830a15f240fd75bd2b97a7ad2c54e9d6eb7f5eb5bf95871e588988c94e3
 // Verify: https://atcoder.jp/contests/arc133/tasks/arc133_f
+// Submission: https://atcoder.jp/contests/arc133/submissions/81193368
 
 // Library: Math/Krawtchouk_Transform.cpp
 // SPDX-License-Identifier: CC0-1.0

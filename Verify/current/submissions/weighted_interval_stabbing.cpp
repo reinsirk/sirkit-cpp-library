@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 9b93911a0693abd48317afebc7df4669f59f9f8ccf67a8ad94d5968bb4ee71f8
 // Verify: https://atcoder.jp/contests/dp/tasks/dp_w
+// Submission: https://atcoder.jp/contests/dp/submissions/81220254
 
 // Library: Algorithm/Weighted_Interval_Stabbing.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: cf3bcf8bb221c56526a1641e8859904c733ffad846d03a060d0b0c4e7db8315e
 // Verify: https://atcoder.jp/contests/arc218/tasks/arc218_e
+// Submission: https://atcoder.jp/contests/arc218/submissions/81168937
 
 // Library: Algorithm/Cyclic_Inversion_Statistics.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: f1334b86eff24bab679ca7b390f450ffefd2a1b8cfcc4e16172dbd49abc63a50
 // Verify: https://atcoder.jp/contests/awc0073/tasks/awc0073_e
+// Submission: https://atcoder.jp/contests/awc0073/submissions/81117464
 
 // Library: Graph/Chinese_Postman_Route.cpp
 // SPDX-License-Identifier: CC0-1.0

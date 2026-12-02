@@ -2,12 +2,18 @@
   "entries": [
     {
       "id": "dynamic_palindrome",
-      "libraries": ["String/Dynamic_Palindrome.cpp"],
+      "libraries": [
+        "String/Dynamic_Palindrome.cpp"
+      ],
       "driver": "Verify/current/drivers/dynamic_palindrome_main.cpp",
       "title": "Palindrome Query",
       "problem_url": "https://atcoder.jp/contests/abc331/tasks/abc331_f",
       "selection_reason": "文字の置き換えと指定された部分文字列の回文判定をオンラインで処理する。",
-      "coverage": ["1点代入", "更新前後の回文判定", "長さ1の区間"],
+      "coverage": [
+        "1点代入",
+        "更新前後の回文判定",
+        "長さ1の区間"
+      ],
       "samples": [
         {
           "input": "7 8\nabcbacb\n2 1 5\n2 4 7\n2 2 2\n1 5 c\n2 1 5\n2 4 7\n1 4 c\n2 3 6\n",
@@ -21,7 +27,11 @@
           "origin": "偶数長の回文と置換のローカル例。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc331/submissions/81192033"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

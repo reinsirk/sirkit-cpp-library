@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/many_factorials
+// Submission: https://judge.yosupo.jp/submission/420489
 
 // Library: Math/Fast_Factorial.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -2,6 +2,8 @@
 
 `SuperincreasingPathQueries<T>(n, edges)` は、無向辺 `i` の長さがそれ以前の全辺の長さの合計より大きいグラフを扱います。たとえば長さが入力順に `1, 2, 4, 8, ...` となる場合です。
 
+`SuperincreasingPathQueries` の構築では、`std::vector` をそのまま渡して要素型を推論できます。
+
 辺は `SuperincreasingPathEdge<T>{from, to, value}` で、頂点・辺番号は 0 始まりです。経路選択には入力順を使い、選んだ辺の `value` を集計します。長さの和を法 `P` で求めるなら、各辺の長さを `P` で割った余りを渡せます。
 
 - `path_sum(u, v)` は最短路上の集計値です。

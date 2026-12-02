@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: b18f10ca65d1907ad35e7e5024f937a461de2b70ed92ef970c855f62dd6dce2d
 // Verify: https://atcoder.jp/contests/agc035/tasks/agc035_b
+// Submission: https://atcoder.jp/contests/agc035/submissions/81193939
 
 // Library: Graph/Parity_Orientation.cpp
 // SPDX-License-Identifier: CC0-1.0

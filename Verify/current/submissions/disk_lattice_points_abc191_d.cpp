@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: e53a30bb4f76705d72766895c897dbfb4e0552d14610ecffe3731464a01a6293
 // Verify: https://atcoder.jp/contests/abc191/tasks/abc191_d
+// Submission: https://atcoder.jp/contests/abc191/submissions/81191224
 
 // Library: Geometry/Disk_Lattice_Points.cpp
 // SPDX-License-Identifier: CC0-1.0

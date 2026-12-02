@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/3344
+// Submission: https://yukicoder.me/submissions/1202820
 
 // Library: Geometry/Circle_Tangents.cpp
 // SPDX-License-Identifier: CC0-1.0
