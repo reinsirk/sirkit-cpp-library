@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 02137507c187cf27ab0b9df3350bfbdafea08029760b7d31491ce4999fb236d3
 // Verify: https://atcoder.jp/contests/abc247/tasks/abc247_e
+// Submission: https://atcoder.jp/contests/abc247/submissions/81192601
 
 // Library: Algorithm/Exact_Subarray_Extrema.cpp
 // SPDX-License-Identifier: CC0-1.0

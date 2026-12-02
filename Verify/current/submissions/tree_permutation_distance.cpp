@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 937e8290dbe92ed3936a257fdf06248b35ac23a8f641740701c2aaeeee6df9b4
 // Verify: https://atcoder.jp/contests/arc087/tasks/arc087_d
+// Submission: https://atcoder.jp/contests/arc087/submissions/81219834
 
 // Library: Graph/Tree_Permutation_Distance.cpp
 // SPDX-License-Identifier: CC0-1.0

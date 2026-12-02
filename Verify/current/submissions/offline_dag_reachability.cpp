@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: b56f9cb673c19fccc4233398c6187a867d1c78132a1c1edcac14673fcb7fbdc0
 // Verify: https://atcoder.jp/contests/typical90/tasks/typical90_bg
+// Submission: https://atcoder.jp/contests/typical90/submissions/81193807
 
 // Library: Graph/Offline_DAG_Reachability.cpp
 // SPDX-License-Identifier: CC0-1.0

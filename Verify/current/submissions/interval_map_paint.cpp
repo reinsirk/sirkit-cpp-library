@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: ba40cd69e1291e00234325e36a49eec36ff761083af9bd70666d906240e283e9
 // Verify: https://atcoder.jp/contests/abc380/tasks/abc380_e
+// Submission: https://atcoder.jp/contests/abc380/submissions/81193291
 
 // Library: DataStructure/Interval_Map.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -2,12 +2,17 @@
   "entries": [
     {
       "id": "substring_index_distinct_count",
-      "libraries": ["String/Substring_Index.cpp"],
+      "libraries": [
+        "String/Substring_Index.cpp"
+      ],
       "driver": "Verify/current/drivers/substring_index_distinct_count_main.cpp",
       "title": "Number of Substrings",
       "problem_url": "https://judge.yosupo.jp/problem/number_of_substrings",
       "selection_reason": "索引が前計算した相異なる非空部分文字列数を返す。",
-      "coverage": ["接尾辞と隣接LCPで作る索引", "相異なる部分文字列数"],
+      "coverage": [
+        "接尾辞と隣接LCPで作る索引",
+        "相異なる部分文字列数"
+      ],
       "samples": [
         {
           "input": "abcbcba\n",
@@ -21,16 +26,24 @@
           "origin": "重複する部分文字列を含むローカル例。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://judge.yosupo.jp/submission/420909"
+      ]
     },
     {
       "id": "substring_index_kth",
-      "libraries": ["String/Substring_Index.cpp"],
+      "libraries": [
+        "String/Substring_Index.cpp"
+      ],
       "driver": "Verify/current/drivers/substring_index_kth_main.cpp",
       "title": "K-th Substring",
       "problem_url": "https://atcoder.jp/contests/abc097/tasks/arc097_a",
       "selection_reason": "相異なる部分文字列のうち辞書順で指定された順位の文字列を返す。",
-      "coverage": ["辞書順の順位照会", "重複する接頭辞の除外"],
+      "coverage": [
+        "辞書順の順位照会",
+        "重複する接頭辞の除外"
+      ],
       "samples": [
         {
           "input": "aba\n4\n",
@@ -45,16 +58,25 @@
           "origin": "AtCoder公式入力例2。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc097/submissions/81219380"
+      ],
+      "stamp_submission": "line"
     },
     {
       "id": "substring_index_occurrences",
-      "libraries": ["String/Substring_Index.cpp"],
+      "libraries": [
+        "String/Substring_Index.cpp"
+      ],
       "driver": "Verify/current/drivers/substring_index_occurrences_main.cpp",
       "title": "Count Substring Query",
       "problem_url": "https://atcoder.jp/contests/abc362/tasks/abc362_g",
       "selection_reason": "固定文字列を前計算し、各パターンに一致する開始位置を数える。",
-      "coverage": ["索引を再利用した部分文字列照会", "一致がないパターン"],
+      "coverage": [
+        "索引を再利用した部分文字列照会",
+        "一致がないパターン"
+      ],
       "samples": [
         {
           "input": "missisippi\n5\ni\ns\na\nis\nmissisippi\n",
@@ -68,7 +90,11 @@
           "origin": "一致が重なるローカル例。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc362/submissions/81219392"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 53ae063a36c9ce2b35b73e0d0bdfdd8c03a5462f4ac55455e65a6e9bf428ba7a
 // Verify: https://atcoder.jp/contests/abc189/tasks/abc189_c
+// Submission: https://atcoder.jp/contests/abc189/submissions/81193478
 
 // Library: Algorithm/Largest_Rectangle.cpp
 // SPDX-License-Identifier: CC0-1.0

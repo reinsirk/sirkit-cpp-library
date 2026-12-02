@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: a1f3ab07619bd2720b2083dcaf45076a26f976a96184f8fcc7300d9e27e701e8
 // Verify: https://atcoder.jp/contests/arc220/tasks/arc220_b
+// Submission: https://atcoder.jp/contests/arc220/submissions/81192550
 
 // Library: Graph/Eulerian_Trail_Decomposition.cpp
 // SPDX-License-Identifier: CC0-1.0

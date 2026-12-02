@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 7cb8987a788a0da98b31000caad6da749787ed1ea85e3e714b4a14431005d2e5
 // Verify: https://atcoder.jp/contests/arc060/tasks/arc060_d
+// Submission: https://atcoder.jp/contests/arc060/submissions/81218910
 
 // Library: String/String_Periods.cpp
 // SPDX-License-Identifier: CC0-1.0

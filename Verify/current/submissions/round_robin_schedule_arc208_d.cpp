@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 1755b15dc0f329699403e863dc6d5dbd6747f93c83548e4f43a52ffff4f5948e
 // Verify: https://atcoder.jp/contests/arc208/tasks/arc208_d
+// Submission: https://atcoder.jp/contests/arc208/submissions/81217194
 
 // Library: Graph/Round_Robin_Schedule.cpp
 // SPDX-License-Identifier: CC0-1.0

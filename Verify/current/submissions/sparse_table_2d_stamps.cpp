@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 6b22e3c0037d6cdbb3048a1fc6f403baa45166dacf7e885d1699d397260ef0e9
 // Verify: https://atcoder.jp/contests/abc228/tasks/abc228_f
+// Submission: https://atcoder.jp/contests/abc228/submissions/81218608
 
 // Library: DataStructure/Sparse_Table_2D.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/3463
+// Submission: https://yukicoder.me/submissions/1203194
 
 // Library: Graph/Incremental_Bridges.cpp
 // SPDX-License-Identifier: CC0-1.0

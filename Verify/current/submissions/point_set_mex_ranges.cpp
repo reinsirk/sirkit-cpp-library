@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/2220
+// Submission: https://yukicoder.me/submissions/1203224
 
 // Library: DataStructure/Point_Set_Mex.cpp
 // SPDX-License-Identifier: CC0-1.0

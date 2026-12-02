@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: e4a71dce667346f3f10c13af00911e56240c49d9699262d43e642580877557b4
 // Verify: https://atcoder.jp/contests/arc037/tasks/arc037_c
+// Submission: https://atcoder.jp/contests/arc037/submissions/81193853
 
 // Library: Algorithm/Pair_Product_Order.cpp
 // SPDX-License-Identifier: CC0-1.0

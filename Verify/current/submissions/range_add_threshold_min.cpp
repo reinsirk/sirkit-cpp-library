@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 4cda65d9c644e587c34161dc7643d4591db1d3e4c15f558d5029d77088ec1d80
 // Verify: https://atcoder.jp/contests/awc0100/tasks/awc0100_k
+// Submission: https://atcoder.jp/contests/awc0100/submissions/81198086
 
 // Library: DataStructure/Range_Add_Threshold_Min.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/1843
+// Submission: http://yukicoder.me/submissions/1203585
 
 // Library: Graph/Tree_Path_Bitwise_Counts.cpp
 // SPDX-License-Identifier: CC0-1.0

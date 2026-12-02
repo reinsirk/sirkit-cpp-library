@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: e155a6f9b3d41f1b55cdb08a2fd6e674bbc6e134d5b5ac60de38135fbfa6f401
 // Verify: https://atcoder.jp/contests/abc170/tasks/abc170_f
+// Submission: https://atcoder.jp/contests/abc170/submissions/81192847
 
 // Library: Graph/Grid_Stride_Distances.cpp
 // SPDX-License-Identifier: CC0-1.0

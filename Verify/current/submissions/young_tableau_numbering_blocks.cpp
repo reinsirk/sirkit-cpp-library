@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 3848a8efc22f4f8e2bb9e0a79b00f42debb37721808dc9d6001c79032153a6e5
 // Verify: https://atcoder.jp/contests/judge-update-202004/tasks/judge_update_202004_c
+// Submission: https://atcoder.jp/contests/judge-update-202004/submissions/81220314
 
 // Library: Math/Young_Tableau_Count.cpp
 // SPDX-License-Identifier: CC0-1.0

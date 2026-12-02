@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 8f71cf4fa97a50093c28b35432b610780998b949c6ffc39706c2e3ee78003f3e
 // Verify: https://atcoder.jp/contests/pakencamp-2025-day1/tasks/pakencamp_2025_day1_p
+// Submission: https://atcoder.jp/contests/pakencamp-2025-day1/submissions/81219617
 
 // Library: Graph/Tournament_Strong_Counts.cpp
 // SPDX-License-Identifier: CC0-1.0

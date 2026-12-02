@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/cartesian_tree
+// Submission: https://judge.yosupo.jp/submission/420168
 
 // Library: Graph/Cartesian_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

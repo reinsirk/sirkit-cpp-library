@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: c2fe3384171397b57bd607cf3ebc876bb94160c94c6259f3346cb4c9791b72bb
 // Verify: https://atcoder.jp/contests/abc306/tasks/abc306_g
+// Submission: https://atcoder.jp/contests/abc306/submissions/81220203
 
 // Library: Graph/Walk_Weight_Congruence.cpp
 // SPDX-License-Identifier: CC0-1.0

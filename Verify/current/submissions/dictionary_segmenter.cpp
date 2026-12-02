@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 659f4a0f16cfbd25b4d7dbd69fd0feb77c862f1133006b87e5322e3aeddc64f6
 // Verify: https://atcoder.jp/contests/abc049/tasks/arc065_a
+// Submission: https://atcoder.jp/contests/abc049/submissions/81183667
 
 // Library: String/Dictionary_Segmenter.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/point_set_tree_path_composite_sum_fixed_root
+// Submission: https://judge.yosupo.jp/submission/420926
 
 // Library: Graph/Tree_Path_Affine_Sum.cpp
 // SPDX-License-Identifier: CC0-1.0

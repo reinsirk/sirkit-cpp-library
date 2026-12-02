@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 357158b015f3abd38f910a2acf1901b36ece59f162957179dacab51224956ccd
 // Verify: https://atcoder.jp/contests/abc346/tasks/abc346_f
+// Submission: https://atcoder.jp/contests/abc346/submissions/81200542
 
 // Library: String/Repeated_Subsequence.cpp
 // SPDX-License-Identifier: CC0-1.0

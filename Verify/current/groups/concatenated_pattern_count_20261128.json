@@ -2,12 +2,18 @@
   "entries": [
     {
       "id": "concatenated_pattern_count",
-      "libraries": ["String/Concatenated_Pattern_Count.cpp"],
+      "libraries": [
+        "String/Concatenated_Pattern_Count.cpp"
+      ],
       "driver": "Verify/current/drivers/concatenated_pattern_count_main.cpp",
       "title": "SEARCH in the Text Editor",
       "problem_url": "https://yukicoder.me/problems/no/2172",
       "selection_reason": "過去に作った文字列2本の要約を連結し、最後の文字列で固定パターンが現れる回数を求める。",
-      "coverage": ["文字列からの要約", "境界をまたぐ出現", "連結後の出現回数"],
+      "coverage": [
+        "文字列からの要約",
+        "境界をまたぐ出現",
+        "連結後の出現回数"
+      ],
       "samples": [
         {
           "input": "2\n8Em2d\n2dXXXXX8Em2dXXXXX8Em\n~ 1 1\n",
@@ -22,7 +28,10 @@
           "origin": "yukicoder公式入力例2。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://yukicoder.me/submissions/1202832"
+      ]
     }
   ]
 }

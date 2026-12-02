@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 4b0bee9ceb93907cb12de799fe58930bd890da80ab4c70cfde258b3bd3d9e46f
 // Verify: https://atcoder.jp/contests/typical90/tasks/typical90_f
+// Submission: https://atcoder.jp/contests/typical90/submissions/81193577
 
 // Library: Algorithm/Lexicographic_Subsequence.cpp
 // SPDX-License-Identifier: CC0-1.0

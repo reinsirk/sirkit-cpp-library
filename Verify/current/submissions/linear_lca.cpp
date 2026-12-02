@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/lca
+// Submission: https://judge.yosupo.jp/submission/420482
 
 // Library: Graph/Linear_LCA.cpp
 // SPDX-License-Identifier: CC0-1.0

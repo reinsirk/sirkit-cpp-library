@@ -2,6 +2,7 @@
 // Verify-SHA256: 2f43ba619535a637379729f2350af4490694ea5ecae3a67888fa1775f9956d41
 #define NDEBUG
 // Verify: https://atcoder.jp/contests/dp/tasks/dp_o
+// Submission: https://atcoder.jp/contests/dp/submissions/81193667
 
 // Library: Math/Matrix_Permanent.cpp
 // SPDX-License-Identifier: CC0-1.0

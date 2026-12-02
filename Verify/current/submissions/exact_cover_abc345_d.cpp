@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: ac8f5faab1e59dad5a2817c9d67ffa1ebbfb2376c1bfa68230305f52b8a4f551
 // Verify: https://atcoder.jp/contests/abc345/tasks/abc345_d
+// Submission: https://atcoder.jp/contests/abc345/submissions/81192553
 
 // Library: Algorithm/Exact_Cover.cpp
 // SPDX-License-Identifier: CC0-1.0

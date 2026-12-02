@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/202
+// Submission: https://yukicoder.me/submissions/1202878
 
 // Library: Geometry/Circle.cpp
 // SPDX-License-Identifier: CC0-1.0

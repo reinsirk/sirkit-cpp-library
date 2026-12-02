@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/eulerian_trail_undirected
+// Submission: https://judge.yosupo.jp/submission/420430
 
 // Library: Graph/Eulerian_Trail.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 9333b054fad5c70ce26f3946d8a6641426c773728beff7f68ac0f31eb6ac5299
 // Verify: https://atcoder.jp/contests/tenka1-2016-quala/tasks/tenka1_2016_qualA_e
+// Submission: https://atcoder.jp/contests/tenka1-2016-quala/submissions/81220194
 
 // Library: Graph/Walk_Weight_Congruence.cpp
 // SPDX-License-Identifier: CC0-1.0

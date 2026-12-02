@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/range_reverse_range_sum
+// Submission: https://judge.yosupo.jp/submission/420513
 
 // Library: DataStructure/Persistent_Affine_Sequence.cpp
 // SPDX-License-Identifier: CC0-1.0

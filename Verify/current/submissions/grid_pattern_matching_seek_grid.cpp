@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: e495f1e76564f5e647fcc1ee9a5cb02796bcb8ea2789fec4ec034846d1c97ba8
 // Verify: https://atcoder.jp/contests/abc391/tasks/abc391_b
+// Submission: https://atcoder.jp/contests/abc391/submissions/81192815
 
 // Library: String/Grid_Pattern_Matching.cpp
 // SPDX-License-Identifier: CC0-1.0

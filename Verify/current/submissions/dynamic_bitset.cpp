@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/matrix_product_mod_2
+// Submission: https://judge.yosupo.jp/submission/420415
 
 // Library: DataStructure/Dynamic_Bitset.cpp
 // SPDX-License-Identifier: CC0-1.0

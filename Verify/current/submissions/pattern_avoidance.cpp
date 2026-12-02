@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: b9edebef17f50f1c31d84efbe1e486a99213e8697a8549258ef4a1fe94505f06
 // Verify: https://atcoder.jp/contests/abc305/tasks/abc305_g
+// Submission: https://atcoder.jp/contests/abc305/submissions/81193968
 
 // Library: String/Pattern_Avoidance.cpp
 // SPDX-License-Identifier: CC0-1.0

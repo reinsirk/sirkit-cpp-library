@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 7331c173a2adb30587ba3d54d5d31fdc1f61ec3326f7a7659b6b85aa234d5b2d
 // Verify: https://atcoder.jp/contests/scpc2026-div1/tasks/scpc2026_div1_l
+// Submission: https://atcoder.jp/contests/scpc2026-div1/submissions/81219662
 
 // Library: Graph/Tree_Distance_Sums.cpp
 // SPDX-License-Identifier: CC0-1.0

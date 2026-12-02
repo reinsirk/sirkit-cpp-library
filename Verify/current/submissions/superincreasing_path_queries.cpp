@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/1600
+// Submission: https://yukicoder.me/submissions/1203578
 
 // Library: Graph/Superincreasing_Path_Queries.cpp
 // SPDX-License-Identifier: CC0-1.0

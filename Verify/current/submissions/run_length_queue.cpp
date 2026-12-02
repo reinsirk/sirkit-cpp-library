@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: caf5f4ca1a35d11e9b5c54820d9133f5937f335b3f54a17951d70c5235819f20
 // Verify: https://atcoder.jp/contests/abc413/tasks/abc413_c
+// Submission: https://atcoder.jp/contests/abc413/submissions/81217199
 
 // Library: DataStructure/Run_Length_Queue.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: d54eccf3e3c1b07e65d7777d8d3871de131a35af8e9ffadf9b90708982642596
 // Verify: https://atcoder.jp/contests/abc185/tasks/abc185_e
+// Submission: https://atcoder.jp/contests/abc185/submissions/81192194
 
 // Library: String/Edit_Alignment.cpp
 // SPDX-License-Identifier: CC0-1.0

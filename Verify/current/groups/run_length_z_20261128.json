@@ -2,12 +2,18 @@
   "entries": [
     {
       "id": "run_length_z_sum",
-      "libraries": ["String/Run_Length_Z.cpp"],
+      "libraries": [
+        "String/Run_Length_Z.cpp"
+      ],
       "driver": "Verify/current/drivers/run_length_z_sum_main.cpp",
       "title": "Long Prefixes",
       "problem_url": "https://yukicoder.me/problems/no/1848",
       "selection_reason": "連長圧縮入力に対し、展開後のすべての開始位置についてZ値を合計する。",
-      "coverage": ["連続する文字の区間", "巨大な展開長", "共通接頭辞長の総和"],
+      "coverage": [
+        "連続する文字の区間",
+        "巨大な展開長",
+        "共通接頭辞長の総和"
+      ],
       "samples": [
         {
           "input": "2\n2 2\nab\n",
@@ -28,7 +34,10 @@
           "origin": "yukicoder公式サンプル3。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://yukicoder.me/submissions/1203532"
+      ]
     }
   ]
 }

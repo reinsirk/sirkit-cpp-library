@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 10f762c9b3a316be0a0c5897ddf06fc68e45567fd40f2c64657212ecff78e0c2
 // Verify: https://atcoder.jp/contests/dp/tasks/dp_z
+// Submission: https://atcoder.jp/contests/dp/submissions/81193733
 
 // Library: DataStructure/Monotone_Line_Container.cpp
 // SPDX-License-Identifier: CC0-1.0

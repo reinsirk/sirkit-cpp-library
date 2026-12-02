@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 9fd57ff4b9206e1d8fe04992e66e017f2135d4bd5b41bc50ff84f9112fa572b8
 // Verify: https://atcoder.jp/contests/abc219/tasks/abc219_g
+// Submission: https://atcoder.jp/contests/abc219/submissions/81193795
 
 // Library: Graph/Neighborhood_Assignment.cpp
 // SPDX-License-Identifier: CC0-1.0

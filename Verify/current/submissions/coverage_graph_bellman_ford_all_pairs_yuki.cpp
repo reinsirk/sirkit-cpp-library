@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/1344
+// Submission: https://yukicoder.me/submissions/1203602
 
 // Library: Graph/Bellman-Ford.cpp
 // SPDX-License-Identifier: CC0-1.0

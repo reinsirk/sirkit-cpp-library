@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/3784
+// Submission: https://yukicoder.me/submissions/1203596
 
 // Library: Graph/Walk_Weight_Ranges.cpp
 // SPDX-License-Identifier: CC0-1.0

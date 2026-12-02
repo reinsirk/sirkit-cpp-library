@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/convolution_F_2_64
+// Submission: https://judge.yosupo.jp/submission/420216
 
 // Library: Math/Convolution_F2_64.cpp
 // SPDX-License-Identifier: CC0-1.0

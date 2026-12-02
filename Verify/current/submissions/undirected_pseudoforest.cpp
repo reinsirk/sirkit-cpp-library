@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: ddbf0501c5ec7cfefda5613090b1b2031922ad7db4e6881ad1fcdc26c1ea1a42
 // Verify: https://atcoder.jp/contests/abc266/tasks/abc266_f
+// Submission: https://atcoder.jp/contests/abc266/submissions/81219929
 
 // Library: Graph/Undirected_Pseudoforest.cpp
 // SPDX-License-Identifier: CC0-1.0

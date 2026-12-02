@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 3f224870bd2d26e65ff9ee86c06db34416feb2c2555dc20670a4932fa812c8d6
 // Verify: https://atcoder.jp/contests/abc074/tasks/arc083_b
+// Submission: https://atcoder.jp/contests/abc074/submissions/81192795
 
 // Library: Graph/Graph_Metric_Realization.cpp
 // SPDX-License-Identifier: CC0-1.0

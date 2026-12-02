@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 25f5e7b9e58386da4a2f82bc663e49972740f04f1b1b585f4a25736699b6247f
 // Verify: https://atcoder.jp/contests/typical90/tasks/typical90_k
+// Submission: https://atcoder.jp/contests/typical90/submissions/81169234
 
 // Library: Algorithm/Deadline_Job_Selection.cpp
 // SPDX-License-Identifier: CC0-1.0

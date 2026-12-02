@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 09e2bb210e8eebe7a4b9142bb4abc53d4ece153373e0f1174b9ec119d569318a
 // Verify: https://atcoder.jp/contests/abc372/tasks/abc372_e
+// Submission: https://atcoder.jp/contests/abc372/submissions/81219977
 
 // Library: DataStructure/Union_Find_Order_Statistics.cpp
 // SPDX-License-Identifier: CC0-1.0

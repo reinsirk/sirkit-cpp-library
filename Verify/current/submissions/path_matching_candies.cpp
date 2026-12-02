@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 314402e2a8ec61b3b266964f24d326217a5e2578b77e8206cd9e6469fd5157f7
 // Verify: https://atcoder.jp/contests/joisc2018/tasks/joisc2018_j
+// Submission: https://atcoder.jp/contests/joisc2018/submissions/81193950
 
 // Library: Graph/Path_Matching.cpp
 // SPDX-License-Identifier: CC0-1.0

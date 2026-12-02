@@ -2,12 +2,18 @@
   "entries": [
     {
       "id": "pattern_erasure",
-      "libraries": ["String/Pattern_Erasure.cpp"],
+      "libraries": [
+        "String/Pattern_Erasure.cpp"
+      ],
       "driver": "Verify/current/drivers/pattern_erasure_main.cpp",
       "title": "Take ABC",
       "problem_url": "https://atcoder.jp/contests/abc328/tasks/abc328_d",
       "selection_reason": "左端の連続部分文字列ABCを繰り返し取り除き、残った文字列を求める。",
-      "coverage": ["連続削除", "削除箇所をまたいで生じる一致", "全削除"],
+      "coverage": [
+        "連続削除",
+        "削除箇所をまたいで生じる一致",
+        "全削除"
+      ],
       "samples": [
         {
           "input": "BAABCBCCABCAC\n",
@@ -28,7 +34,11 @@
           "origin": "AtCoder公式入力例3。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc328/submissions/81194035"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

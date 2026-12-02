@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: ed29a06324ad1bfbb68c4264d8084628fc41b8c45a672f280ce9d54c27412df5
 // Verify: https://atcoder.jp/contests/abc211/tasks/abc211_f
+// Submission: https://atcoder.jp/contests/abc211/submissions/81193847
 
 // Library: Geometry/Orthogonal_Polygon_Coverage.cpp
 // SPDX-License-Identifier: CC0-1.0

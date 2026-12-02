@@ -2,12 +2,18 @@
   "entries": [
     {
       "id": "cyclic_rotation_inversions",
-      "libraries": ["Algorithm/Cyclic_Inversion_Statistics.cpp"],
+      "libraries": [
+        "Algorithm/Cyclic_Inversion_Statistics.cpp"
+      ],
       "driver": "Verify/current/drivers/cyclic_rotation_inversions_main.cpp",
       "title": "Shift and Inversions",
       "problem_url": "https://atcoder.jp/contests/abc190/tasks/abc190_f",
       "selection_reason": "順列のすべての左巡回シフトについて転倒数を求める。",
-      "coverage": ["回転後に転倒数が増減", "最小長の順列", "全部の回転を出力"],
+      "coverage": [
+        "回転後に転倒数が増減",
+        "最小長の順列",
+        "全部の回転を出力"
+      ],
       "samples": [
         {
           "input": "4\n0 1 2 3\n",
@@ -27,16 +33,26 @@
           "origin": "交換前は1転倒、左へ1回回転すると昇順。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc190/submissions/81168942"
+      ],
+      "stamp_submission": "line"
     },
     {
       "id": "cyclic_rotation_inversions_adjacent_swaps",
-      "libraries": ["Algorithm/Cyclic_Inversion_Statistics.cpp"],
+      "libraries": [
+        "Algorithm/Cyclic_Inversion_Statistics.cpp"
+      ],
       "driver": "Verify/current/drivers/cyclic_rotation_inversions_adjacent_swaps_main.cpp",
       "title": "Reverse and Reverse",
       "problem_url": "https://atcoder.jp/contests/arc218/tasks/arc218_e",
       "selection_reason": "隣接交換ごとに元の転倒数と全巡回シフトの転倒数和を利用する。",
-      "coverage": ["隣接交換の前後での転倒数の差分", "巡回シフトの総和の更新", "偶数・奇数回の操作"],
+      "coverage": [
+        "隣接交換の前後での転倒数の差分",
+        "巡回シフトの総和の更新",
+        "偶数・奇数回の操作"
+      ],
       "samples": [
         {
           "input": "3 2\n1 3 2\n1 1\n2 1\n",
@@ -57,7 +73,11 @@
           "origin": "AtCoder公式入力例3。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/arc218/submissions/81168937"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

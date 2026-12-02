@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 4268731fc631f77ca6690f817dcbb3546f74a74b7becae883875cfc5380ec6f4
 // Verify: https://atcoder.jp/contests/abc202/tasks/abc202_d
+// Submission: https://atcoder.jp/contests/abc202/submissions/81193749
 
 // Library: Algorithm/Multiset_Permutation.cpp
 // SPDX-License-Identifier: CC0-1.0

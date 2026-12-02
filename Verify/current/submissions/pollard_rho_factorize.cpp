@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/factorize
+// Submission: https://judge.yosupo.jp/submission/420519
 
 // Library: Math/Pollard_Rho.cpp
 // SPDX-License-Identifier: CC0-1.0

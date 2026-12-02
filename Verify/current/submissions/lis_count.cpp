@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/992
+// Submission: https://yukicoder.me/submissions/1203209
 
 // Library: Algorithm/LIS_Statistics.cpp
 // SPDX-License-Identifier: CC0-1.0

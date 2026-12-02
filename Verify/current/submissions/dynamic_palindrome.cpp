@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: f6b55abfe275ab48a2b18479a130888642fba66106cb5e146622eebf51341936
 // Verify: https://atcoder.jp/contests/abc331/tasks/abc331_f
+// Submission: https://atcoder.jp/contests/abc331/submissions/81192033
 
 // Library: String/Dynamic_Palindrome.cpp
 // SPDX-License-Identifier: CC0-1.0

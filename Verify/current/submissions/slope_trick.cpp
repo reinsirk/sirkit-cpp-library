@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 1664045bffe9c537558bea1c9a38a356ee24e98bad1059867dd736a299a0bf0c
 // Verify: https://atcoder.jp/contests/abc127/tasks/abc127_f
+// Submission: https://atcoder.jp/contests/abc127/submissions/81218258
 
 // Library: DataStructure/Slope_Trick.cpp
 // SPDX-License-Identifier: CC0-1.0

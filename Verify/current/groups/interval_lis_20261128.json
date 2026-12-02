@@ -2,12 +2,18 @@
   "entries": [
     {
       "id": "interval_lis",
-      "libraries": ["Algorithm/Interval_LIS.cpp"],
+      "libraries": [
+        "Algorithm/Interval_LIS.cpp"
+      ],
       "driver": "Verify/current/drivers/interval_lis_main.cpp",
       "title": "Uncertain LIS",
       "problem_url": "https://yukicoder.me/problems/no/686",
       "selection_reason": "各位置の値が閉区間から選べる場合の最大LIS長を求める。",
-      "coverage": ["幅がある区間", "一点だけの区間", "末尾値の挿入と区間加算"],
+      "coverage": [
+        "幅がある区間",
+        "一点だけの区間",
+        "末尾値の挿入と区間加算"
+      ],
       "samples": [
         {
           "input": "5\n3 5\n1 3\n2 7\n1 2\n2 3\n",
@@ -28,7 +34,10 @@
           "origin": "yukicoder公式サンプル3。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://yukicoder.me/submissions/1203197"
+      ]
     }
   ]
 }

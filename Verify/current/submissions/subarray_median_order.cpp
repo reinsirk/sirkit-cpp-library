@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 27cfdec29b052f89a018fa850e66af6563fdf92d6a93af5d6bf44dfce9838f2e
 // Verify: https://atcoder.jp/contests/abc107/tasks/arc101_b
+// Submission: https://atcoder.jp/contests/abc107/submissions/81219176
 
 // Library: Algorithm/Subarray_Median_Order.cpp
 // SPDX-License-Identifier: CC0-1.0

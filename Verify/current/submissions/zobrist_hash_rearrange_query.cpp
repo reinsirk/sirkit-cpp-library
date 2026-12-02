@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: a232d874909ac5438a5863f7f529153b99b9e9426b63946b99ca10100fbd8f36
 // Verify: https://atcoder.jp/contests/abc367/tasks/abc367_f
+// Submission: https://atcoder.jp/contests/abc367/submissions/81220320
 
 // Library: DataStructure/Zobrist_Hash.cpp
 // SPDX-License-Identifier: CC0-1.0 AND LicenseRef-SplitMix64-Public-Domain

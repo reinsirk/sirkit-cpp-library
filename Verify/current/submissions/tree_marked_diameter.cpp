@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 9299a58462dec90d8f0f161fc261668f09b27dcb6fa55394da9a20bd6ace1205
 // Verify: https://atcoder.jp/contests/abc460/tasks/abc460_f
+// Submission: https://atcoder.jp/contests/abc460/submissions/81219725
 
 // Library: Graph/Tree_Marked_Diameter.cpp
 // SPDX-License-Identifier: CC0-1.0

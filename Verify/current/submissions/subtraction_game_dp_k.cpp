@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 52a3d10a9eb45123f94b2d8027c6e6e884057525e94d351275fd16fc493db082
 // Verify: https://atcoder.jp/contests/dp/tasks/dp_k
+// Submission: https://atcoder.jp/contests/dp/submissions/81219420
 
 // Library: Algorithm/Subtraction_Game.cpp
 // SPDX-License-Identifier: CC0-1.0

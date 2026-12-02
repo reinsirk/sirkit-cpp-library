@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: fc72c9a445744044d1950b74ce047ebb0db1909addee79a98a3e67099523f897
 // Verify: https://atcoder.jp/contests/abc394/tasks/abc394_g
+// Submission: https://atcoder.jp/contests/abc394/submissions/81193464
 
 // Library: Graph/Kruskal_Reconstruction_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

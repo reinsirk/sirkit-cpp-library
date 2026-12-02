@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 1e8327af9c2ba481e9ad175f4761ca7a3cae45affadbd14b0cf3530250ca7eac
 // Verify: https://atcoder.jp/contests/abc246/tasks/abc246_g
+// Submission: https://atcoder.jp/contests/abc246/submissions/81193695
 
 // Library: DataStructure/Meldable_Heap.cpp
 // SPDX-License-Identifier: CC0-1.0

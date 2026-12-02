@@ -2,6 +2,7 @@
 // Verify-SHA256: 0f72222aad075a9f4074f7a281622017ca620067f7511a07612d3f8ae8fa30fa
 #define NDEBUG
 // Verify: https://atcoder.jp/contests/abc370/tasks/abc370_e
+// Submission: https://atcoder.jp/contests/abc370/submissions/81192710
 
 // Library: Algorithm/Forbidden_Sum_Partitions.cpp
 // SPDX-License-Identifier: CC0-1.0 AND LicenseRef-SplitMix64-Public-Domain

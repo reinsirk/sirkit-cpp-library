@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 74e8f4fbc9c6bd08684fb448c8f8cf386a8fd5b10d99e5638f09dcd1f3274407
 // Verify: https://atcoder.jp/contests/iroha2019-day4/tasks/iroha2019_day4_l
+// Submission: https://atcoder.jp/contests/iroha2019-day4/submissions/81193817
 
 // Library: DataStructure/Offline_Li_Chao_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: a440a141843b62996f4189d50f5320278e39b327350566bf9052f643b40ac5bc
 // Verify: https://atcoder.jp/contests/arc030/tasks/arc030_4
+// Submission: https://atcoder.jp/contests/arc030/submissions/81194465
 
 // Library: DataStructure/Persistent_Affine_Sequence.cpp
 // SPDX-License-Identifier: CC0-1.0

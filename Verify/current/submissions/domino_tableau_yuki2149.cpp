@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/2149
+// Submission: https://yukicoder.me/submissions/1203171
 
 // Library: Math/Young_Tableau_Count.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -2,12 +2,18 @@
   "entries": [
     {
       "id": "subset_sum_meet_in_middle_max",
-      "libraries": ["Algorithm/Subset_Sum_Meet_In_Middle.cpp"],
+      "libraries": [
+        "Algorithm/Subset_Sum_Meet_In_Middle.cpp"
+      ],
       "driver": "Verify/current/drivers/subset_sum_meet_in_middle_max_main.cpp",
       "title": "Programming Contest",
       "problem_url": "https://atcoder.jp/contests/abc184/tasks/abc184_f",
       "selection_reason": "高々40個の整数から総和が制限以下で最大になる部分集合を求める。",
-      "coverage": ["半分全列挙", "和の上限付き最大化", "空集合を選ぶ場合"],
+      "coverage": [
+        "半分全列挙",
+        "和の上限付き最大化",
+        "空集合を選ぶ場合"
+      ],
       "samples": [
         {
           "input": "5 17\n2 3 5 7 11\n",
@@ -34,7 +40,11 @@
           "origin": "AtCoder公式入力例4。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc184/submissions/81219248"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

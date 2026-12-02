@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: e616a582a0ad3c9f333520c83e280f0bffa48cef09138c2274eaf93d927ad3db
 // Verify: https://atcoder.jp/contests/abc123/tasks/abc123_d
+// Submission: https://atcoder.jp/contests/abc123/submissions/81219550
 
 // Library: Algorithm/Top_K_Cartesian_Sums.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 537a23b2eeca8f0e00a4b4be5d86f209bb52d0bb5e1914c13df022eeefb83122
 // Verify: https://atcoder.jp/contests/tdpc/tasks/tdpc_lexicographical
+// Submission: https://atcoder.jp/contests/tdpc/submissions/81191250
 
 // Library: String/Distinct_Subsequence_Order.cpp
 // SPDX-License-Identifier: CC0-1.0

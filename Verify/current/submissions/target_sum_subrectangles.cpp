@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 089b5a375d7ced430ca7526898335eabb0ab7eb09061759c151d50f702adad1c
 // Verify: https://atcoder.jp/contests/abc410/tasks/abc410_f
+// Submission: https://atcoder.jp/contests/abc410/submissions/81219521
 
 // Library: Algorithm/Target_Sum_Subrectangles.cpp
 // SPDX-License-Identifier: CC0-1.0 AND LicenseRef-SplitMix64-Public-Domain

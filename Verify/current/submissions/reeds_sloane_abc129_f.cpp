@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 44c16879bd0ada21c4cb0fcc74f33a5afd624be6ce63f89f912752c316333dc6
 // Verify: https://atcoder.jp/contests/abc129/tasks/abc129_f
+// Submission: https://atcoder.jp/contests/abc129/submissions/81200481
 
 // Library: Math/Reeds_Sloane.cpp
 // SPDX-License-Identifier: CC0-1.0

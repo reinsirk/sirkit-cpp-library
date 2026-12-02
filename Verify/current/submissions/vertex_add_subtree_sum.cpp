@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/vertex_add_subtree_sum
+// Submission: https://judge.yosupo.jp/submission/420933
 
 // Library: Graph/Subtree_Intervals.cpp
 // SPDX-License-Identifier: CC0-1.0

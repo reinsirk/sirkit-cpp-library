@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: f6e18f10936088a44d77e1ce737247ff0c5512d8f54cdcc509f319e0093bdb0e
 // Verify: https://atcoder.jp/contests/abc450/tasks/abc450_f
+// Submission: https://atcoder.jp/contests/abc450/submissions/81193241
 
 // Library: Algorithm/Interval_Cover_Subsets.cpp
 // SPDX-License-Identifier: CC0-1.0

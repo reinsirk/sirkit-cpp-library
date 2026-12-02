@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/permutation_group_order
+// Submission: https://judge.yosupo.jp/submission/420512
 
 // Library: Math/Permutation_Group.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/1597
+// Submission: https://yukicoder.me/submissions/1203214
 
 // Library: Algorithm/Modular_Pair_Sum_Order.cpp
 // SPDX-License-Identifier: CC0-1.0

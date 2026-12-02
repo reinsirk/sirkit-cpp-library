@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: b8d1140ded6f3675ec09ab11f0371715f194fc8a573c1006016cfe69c2e8afcd
 // Verify: https://atcoder.jp/contests/abc451/tasks/abc451_e
+// Submission: https://atcoder.jp/contests/abc451/submissions/81219736
 
 // Library: Graph/Tree_Metric.cpp
 // SPDX-License-Identifier: CC0-1.0

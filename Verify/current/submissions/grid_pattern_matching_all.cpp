@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://onlinejudge.u-aizu.ac.jp/problems/ALDS1_14_C
+// Submission: https://onlinejudge.u-aizu.ac.jp/solutions/problem/ALDS1_14_C/review/11803132/reinsirk/C++23
 
 // Library: String/Grid_Pattern_Matching.cpp
 // SPDX-License-Identifier: CC0-1.0

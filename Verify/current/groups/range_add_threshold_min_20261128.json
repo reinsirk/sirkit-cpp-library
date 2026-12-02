@@ -2,12 +2,18 @@
   "entries": [
     {
       "id": "range_add_threshold_min",
-      "libraries": ["DataStructure/Range_Add_Threshold_Min.cpp"],
+      "libraries": [
+        "DataStructure/Range_Add_Threshold_Min.cpp"
+      ],
       "driver": "Verify/current/drivers/range_add_threshold_min_main.cpp",
       "title": "Choosing Blocks in a Shopping Street",
       "problem_url": "https://atcoder.jp/contests/awc0100/tasks/awc0100_k",
       "selection_reason": "各候補の駐車数を固定キーとし、区画賃料の変更を候補値の区間加算に変換して下限付き最小値を求める。",
-      "coverage": ["候補区間の賃料加算", "条件を満たす候補が存在しない", "64ビットの賃料集計"],
+      "coverage": [
+        "候補区間の賃料加算",
+        "条件を満たす候補が存在しない",
+        "64ビットの賃料集計"
+      ],
       "samples": [
         {
           "input": "5 3 5\n10 20 5 7 8\n1 0 1 0 1\n2 1 0\n2 2 0\n1 2 1\n2 1 0\n2 2 0\n",
@@ -40,7 +46,11 @@
           "origin": "AtCoder公式入力例5。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/awc0100/submissions/81198086"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

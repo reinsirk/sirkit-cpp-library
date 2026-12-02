@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/2761
+// Submission: https://yukicoder.me/submissions/1203234
 
 // Library: String/Prefix_Bitmap_Table.cpp
 // SPDX-License-Identifier: CC0-1.0

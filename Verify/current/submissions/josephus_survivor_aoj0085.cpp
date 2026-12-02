@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://onlinejudge.u-aizu.ac.jp/problems/0085
+// Submission: https://onlinejudge.u-aizu.ac.jp/solutions/problem/0085/review/11803203/reinsirk/C++23
 
 // Library: Algorithm/Josephus.cpp
 // SPDX-License-Identifier: CC0-1.0

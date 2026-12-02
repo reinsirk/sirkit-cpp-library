@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 6563e7313412c5b1f74b4bf878eefff52d3c7325a567916877393feb00835a6b
 // Verify: https://atcoder.jp/contests/dp/tasks/dp_p
+// Submission: https://atcoder.jp/contests/dp/submissions/81192721
 
 // Library: Graph/Forest_Independent_Set.cpp
 // SPDX-License-Identifier: CC0-1.0

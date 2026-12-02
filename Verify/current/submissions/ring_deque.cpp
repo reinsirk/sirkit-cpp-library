@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/deque
+// Submission: https://judge.yosupo.jp/submission/420870
 
 // Library: DataStructure/Ring_Deque.cpp
 // SPDX-License-Identifier: CC0-1.0

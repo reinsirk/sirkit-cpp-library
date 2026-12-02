@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://onlinejudge.u-aizu.ac.jp/problems/CGL_7_H
+// Submission: https://onlinejudge.u-aizu.ac.jp/solutions/problem/CGL_7_H/review/11801761/reinsirk/C++23
 
 // Library: Geometry/Circle_Polygon_Intersection.cpp
 // SPDX-License-Identifier: CC0-1.0

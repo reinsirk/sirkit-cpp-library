@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/1303
+// Submission: https://yukicoder.me/submissions/1203212
 
 // Library: Math/Matrix_Pencil_Determinant.cpp
 // SPDX-License-Identifier: CC0-1.0

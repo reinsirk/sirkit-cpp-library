@@ -2,12 +2,19 @@
   "entries": [
     {
       "id": "range_edge_graph_express",
-      "libraries": ["Graph/Range_Edge_Graph.cpp"],
+      "libraries": [
+        "Graph/Range_Edge_Graph.cpp"
+      ],
       "driver": "Verify/current/drivers/range_edge_graph_express_main.cpp",
       "title": "AtCoder Express 4",
       "problem_url": "https://atcoder.jp/contests/abc414/tasks/abc414_g",
       "selection_reason": "各列車の乗車区間と降車区間を結び、向きごとに出発・到着費用を分ける。補助頂点を含む最短路から駅への最小運賃を求める。",
-      "coverage": ["区間から区間への有向辺", "出発と到着の頂点別費用", "複数の費用層", "64ビットの重み"],
+      "coverage": [
+        "区間から区間への有向辺",
+        "出発と到着の頂点別費用",
+        "複数の費用層",
+        "64ビットの重み"
+      ],
       "samples": [
         {
           "input": "6 3\n0 20 50 90 110 150\n1 2 5 6 100\n1 1 2 3 10000\n6 6 1 2 30\n",
@@ -22,7 +29,11 @@
           "origin": "AtCoder公式入力例2。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc414/submissions/81199001"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

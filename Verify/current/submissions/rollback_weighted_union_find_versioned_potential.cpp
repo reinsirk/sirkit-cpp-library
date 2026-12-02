@@ -2,6 +2,7 @@
 // Verify-SHA256: 45da92751ee3156cce8055280f3807b1caf441ee64031f34604aa5f7f0c2ed06
 #define NDEBUG
 // Verify: https://atcoder.jp/contests/awc0100/tasks/awc0100_m
+// Submission: https://atcoder.jp/contests/awc0100/submissions/81217182
 
 // Library: DataStructure/rollback-union-findw.cpp
 // SPDX-License-Identifier: CC0-1.0

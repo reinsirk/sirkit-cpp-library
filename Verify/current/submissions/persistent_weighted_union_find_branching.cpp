@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 4559e393b9b38fadeef98b76094879242f3890af76a11aa8265899d226a87f35
 // Verify: https://atcoder.jp/contests/awc0100/tasks/awc0100_m
+// Submission: https://atcoder.jp/contests/awc0100/submissions/81194489
 
 // Library: DataStructure/Persistent_Weighted_Union_Find.cpp
 // SPDX-License-Identifier: CC0-1.0

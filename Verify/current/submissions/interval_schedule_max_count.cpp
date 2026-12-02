@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: c29c7f6e34bddf3846b4278a5ded83b3c0db3ea39f33b0555ba995f89cc31dbc
 // Verify: https://atcoder.jp/contests/math-and-algorithm/tasks/math_and_algorithm_bn
+// Submission: https://atcoder.jp/contests/math-and-algorithm/submissions/81193301
 
 // Library: Algorithm/Interval_Scheduling.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: fa80472720a0179917066910a8d6d76f5757c5261e3b8090e97a5fa2793d21d9
 // Verify: https://atcoder.jp/contests/arc163/tasks/arc163_d
+// Submission: https://atcoder.jp/contests/arc163/submissions/81219581
 
 // Library: Graph/Tournament_Component_Sums.cpp
 // SPDX-License-Identifier: CC0-1.0

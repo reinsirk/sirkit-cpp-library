@@ -2,12 +2,19 @@
   "entries": [
     {
       "id": "complement_shortest_paths",
-      "libraries": ["Graph/Complement_Shortest_Paths.cpp"],
+      "libraries": [
+        "Graph/Complement_Shortest_Paths.cpp"
+      ],
       "driver": "Verify/current/drivers/complement_shortest_paths_main.cpp",
       "title": "Counting Shortest Paths",
       "problem_url": "https://atcoder.jp/contests/abc319/tasks/abc319_g",
       "selection_reason": "与えられた無向辺を取り除いた完全グラフで、始点から終点までの最短経路数を直接検証する。",
-      "coverage": ["補グラフの幅優先探索", "最短経路数", "到達不能", "直前の層からの禁止辺"],
+      "coverage": [
+        "補グラフの幅優先探索",
+        "最短経路数",
+        "到達不能",
+        "直前の層からの禁止辺"
+      ],
       "samples": [
         {
           "input": "6 7\n4 3\n1 3\n2 4\n1 6\n4 6\n5 1\n6 2\n",
@@ -27,7 +34,11 @@
           "origin": "局所境界。禁止辺がなければ最短経路は直接結ぶ1本。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc319/submissions/81117853"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

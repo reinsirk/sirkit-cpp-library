@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: c8017de91066037648ac45acd2e62b6c5d406786f6c54c271a96d4627e3cac40
 // Verify: https://atcoder.jp/contests/abc213/tasks/abc213_c
+// Submission: https://atcoder.jp/contests/abc213/submissions/81119408
 
 // Library: Algorithm/Coordinate_Compression.cpp
 // SPDX-License-Identifier: CC0-1.0

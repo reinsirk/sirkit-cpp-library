@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 1c9e0fe530bd10c3f08e586067702b0088a23890ec011cc2055ce8aa445235f3
 // Verify: https://atcoder.jp/contests/abc194/tasks/abc194_e
+// Submission: https://atcoder.jp/contests/abc194/submissions/81199029
 
 // Library: Algorithm/Range_Mex.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: d1325e384017e86b21f137cdd0849453fc173d3e0d5e0bc66d640bfe78197cfb
 // Verify: https://atcoder.jp/contests/abc321/tasks/abc321_e
+// Submission: https://atcoder.jp/contests/abc321/submissions/81117862
 
 // Library: Graph/Complete_Binary_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

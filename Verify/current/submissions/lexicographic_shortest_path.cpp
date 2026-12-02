@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/160
+// Submission: https://yukicoder.me/submissions/1203206
 
 // Library: Graph/Lexicographic_Shortest_Path.cpp
 // SPDX-License-Identifier: CC0-1.0

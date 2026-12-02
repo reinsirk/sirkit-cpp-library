@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://onlinejudge.u-aizu.ac.jp/problems/1068
+// Submission: https://onlinejudge.u-aizu.ac.jp/solutions/problem/1068/review/11805048/reinsirk/C++23
 
 // Library: DataStructure/Segment_Tree_2D.cpp
 // SPDX-License-Identifier: CC0-1.0

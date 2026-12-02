@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/1660
+// Submission: https://yukicoder.me/submissions/1203232
 
 // Library: Graph/Topological.cpp
 // SPDX-License-Identifier: CC0-1.0

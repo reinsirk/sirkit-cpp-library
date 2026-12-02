@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: a8ec920d36ccaeaa55f74e0e1d205f5f3003922c380e9d9f470b7a9cd101a095
 // Verify: https://atcoder.jp/contests/abc184/tasks/abc184_e
+// Submission: https://atcoder.jp/contests/abc184/submissions/81193061
 
 // Library: Graph/Hypergraph_Shortest_Paths.cpp
 // SPDX-License-Identifier: CC0-1.0

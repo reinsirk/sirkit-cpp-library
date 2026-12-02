@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 4a6c1c2b3f333f21e550692db9605e0ce7b9e6bcf1dfc671897f217a5a7495dc
 // Verify: https://atcoder.jp/contests/abc267/tasks/abc267_e
+// Submission: https://atcoder.jp/contests/abc267/submissions/81119478
 
 // Library: Graph/Core_Decomposition.cpp
 // SPDX-License-Identifier: CC0-1.0

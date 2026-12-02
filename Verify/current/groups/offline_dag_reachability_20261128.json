@@ -2,12 +2,20 @@
   "entries": [
     {
       "id": "offline_dag_reachability",
-      "libraries": ["Graph/Offline_DAG_Reachability.cpp"],
+      "libraries": [
+        "Graph/Offline_DAG_Reachability.cpp"
+      ],
       "driver": "Verify/current/drivers/offline_dag_reachability_main.cpp",
       "title": "059 - Many Graph Queries",
       "problem_url": "https://atcoder.jp/contests/typical90/tasks/typical90_bg",
       "selection_reason": "DAG上の始点・終点の組ごとに到達可能性を判定し、照会順に出力する。",
-      "coverage": ["DAG上の到達可能性", "平行辺", "到達不能", "転置方向の選択", "64ビットを超える異なる端点数"],
+      "coverage": [
+        "DAG上の到達可能性",
+        "平行辺",
+        "到達不能",
+        "転置方向の選択",
+        "64ビットを超える異なる端点数"
+      ],
       "samples": [
         {
           "input": "6 6 3\n1 3\n2 4\n1 4\n4 6\n5 6\n1 5\n2 6\n1 5\n3 6\n",
@@ -28,7 +36,11 @@
           "origin": "AtCoder公式入力例3。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/typical90/submissions/81193807"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

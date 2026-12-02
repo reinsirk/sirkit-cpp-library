@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 #define NDEBUG
 // Verify: https://judge.yosupo.jp/problem/persistent_range_affine_range_sum
+// Submission: https://judge.yosupo.jp/submission/420514
 
 // Library: DataStructure/Persistent_Affine_Sequence.cpp
 // SPDX-License-Identifier: CC0-1.0

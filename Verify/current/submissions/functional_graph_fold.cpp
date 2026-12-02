@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 420f42b62bd1a32a28b14fe44985079e1e0cd365d814f61d6e0ed5b426b1eee2
 // Verify: https://atcoder.jp/contests/abc241/tasks/abc241_e
+// Submission: https://atcoder.jp/contests/abc241/submissions/81192749
 
 // Library: Graph/Functional_Graph_Fold.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/1519
+// Submission: https://yukicoder.me/submissions/1202994
 
 // Library: Graph/Degree_Sequence.cpp
 // SPDX-License-Identifier: CC0-1.0

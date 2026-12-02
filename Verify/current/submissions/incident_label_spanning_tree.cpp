@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: cf3e3cf91dc99f4ca6b08f8de9899deba86f856800a9a096ada8677c9e5d1a75
 // Verify: https://atcoder.jp/contests/agc064/tasks/agc064_b
+// Submission: https://atcoder.jp/contests/agc064/submissions/81193201
 
 // Library: Graph/Incident_Label_Spanning_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

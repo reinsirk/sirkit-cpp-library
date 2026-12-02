@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://onlinejudge.u-aizu.ac.jp/problems/DSL_2_D
+// Submission: https://onlinejudge.u-aizu.ac.jp/solutions/problem/DSL_2_D/review/11803200/reinsirk/C++23
 
 // Library: DataStructure/Interval_Map.cpp
 // SPDX-License-Identifier: CC0-1.0

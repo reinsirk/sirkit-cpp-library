@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: b7d319774ca732a86b469773175e64ea5a574181041958ea976a5abe3cfcbba3
 // Verify: https://atcoder.jp/contests/jsc2024-final/tasks/jsc2024_final_e
+// Submission: https://atcoder.jp/contests/jsc2024-final/submissions/81219633
 
 // Library: Graph/Tree_Backedge_Absorption.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 111d84bc2e686ca1f26f829ce7ce982dc6558e1b7ed1fc03c913b66a68b48499
 // Verify: https://atcoder.jp/contests/dp/tasks/dp_n
+// Submission: https://atcoder.jp/contests/dp/submissions/81193838
 
 // Library: Algorithm/Optimal_Adjacent_Merge.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/longest_common_substring
+// Submission: https://judge.yosupo.jp/submission/420911
 
 // Library: String/Suffix_Automaton.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/716
+// Submission: https://yukicoder.me/submissions/1202882
 
 // Library: Geometry/Nearest_Two_points.cpp
 // SPDX-License-Identifier: CC0-1.0

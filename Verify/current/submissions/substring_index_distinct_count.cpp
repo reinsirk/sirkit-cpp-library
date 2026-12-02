@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/number_of_substrings
+// Submission: https://judge.yosupo.jp/submission/420909
 
 // Library: String/Substring_Index.cpp
 // SPDX-License-Identifier: CC0-1.0

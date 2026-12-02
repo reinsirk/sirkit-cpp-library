@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/queue_operate_all_composite
+// Submission: https://judge.yosupo.jp/submission/420889
 
 // Library: DataStructure/Sliding_Window_Aggregation.cpp
 // SPDX-License-Identifier: CC0-1.0

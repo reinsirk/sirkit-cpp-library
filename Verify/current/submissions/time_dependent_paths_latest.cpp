@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 08e0dc3cc9c726829ce57003833202aa6a6f93a504c46da00856ff7edeea8fae
 // Verify: https://atcoder.jp/contests/abc342/tasks/abc342_e
+// Submission: https://atcoder.jp/contests/abc342/submissions/81219545
 
 // Library: Graph/Time_Dependent_Paths.cpp
 // SPDX-License-Identifier: CC0-1.0

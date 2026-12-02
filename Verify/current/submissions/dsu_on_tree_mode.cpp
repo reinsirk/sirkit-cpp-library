@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: e9dd1d87ae2325c4d6b19fe323f9a86939f0b750211c9f2fc8551452ca5332bf
 // Verify: https://atcoder.jp/contests/abc454/tasks/abc454_g
+// Submission: https://atcoder.jp/contests/abc454/submissions/81191860
 
 // Library: Graph/DSU_On_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

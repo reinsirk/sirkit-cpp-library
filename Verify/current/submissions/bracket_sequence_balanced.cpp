@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: bc073d54601ae37359294a88c57bc166d24fc176cd9d46f1ae23dba2c7898fa9
 // Verify: https://atcoder.jp/contests/abc223/tasks/abc223_f
+// Submission: https://atcoder.jp/contests/abc223/submissions/81116958
 
 // Library: String/Bracket_Sequence.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/132
+// Submission: https://yukicoder.me/submissions/1203223
 
 // Library: Geometry/Integer_Geometry_3D.cpp
 // SPDX-License-Identifier: CC0-1.0

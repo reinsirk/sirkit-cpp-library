@@ -2,6 +2,7 @@
 // Verify-SHA256: bd613f001d581de704bc3b3c86ad0996330dcdb45d0a44e6921be46b93360624
 #define NDEBUG
 // Verify: https://atcoder.jp/contests/abc484/tasks/abc484_g
+// Submission: https://atcoder.jp/contests/abc484/submissions/81183548
 
 // Library: String/DFA_Minimization.cpp
 // SPDX-License-Identifier: CC0-1.0

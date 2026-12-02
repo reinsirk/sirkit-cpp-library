@@ -2,12 +2,19 @@
   "entries": [
     {
       "id": "parallel_binary_search_stamp_rally",
-      "libraries": ["Algorithm/Parallel_Binary_Search.cpp", "DataStructure/union_find.cpp"],
+      "libraries": [
+        "Algorithm/Parallel_Binary_Search.cpp",
+        "DataStructure/union_find.cpp"
+      ],
       "driver": "Verify/current/drivers/parallel_binary_search_stamp_rally_main.cpp",
       "title": "Stamp Rally",
       "problem_url": "https://atcoder.jp/contests/agc002/tasks/agc002_d",
       "selection_reason": "辺を入力順に加え、二つの連結成分の和集合が指定の頂点数に初めて達する時点を照会ごとに求める。",
-      "coverage": ["複数照会の中間点ごとの判定", "各周回での状態初期化", "単調な連結成分数の判定"],
+      "coverage": [
+        "複数照会の中間点ごとの判定",
+        "各周回での状態初期化",
+        "単調な連結成分数の判定"
+      ],
       "samples": [
         {
           "input": "5 6\n2 3\n4 5\n1 2\n1 3\n1 4\n1 5\n6\n2 4 3\n2 4 4\n2 4 5\n1 3 3\n1 3 4\n1 3 5\n",
@@ -21,7 +28,11 @@
           "origin": "成分の重複や最終時点での成立を確かめるローカル例。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/agc002/submissions/81193936"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

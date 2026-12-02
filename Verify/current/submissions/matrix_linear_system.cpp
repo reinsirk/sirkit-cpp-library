@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/system_of_linear_equations
+// Submission: https://judge.yosupo.jp/submission/420492
 
 // Library: Math/Gaussian_Elimination.cpp
 // SPDX-License-Identifier: CC0-1.0

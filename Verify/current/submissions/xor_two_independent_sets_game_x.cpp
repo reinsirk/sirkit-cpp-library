@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: da5cd4a22b0fe2468a5e61fff00e6a292981494a9f52468ddd54d38cbdc921b1
 // Verify: https://atcoder.jp/contests/game-24/tasks/game_x
+// Submission: https://atcoder.jp/contests/game-24/submissions/81220309
 
 // Library: Math/Xor_Two_Independent_Sets.cpp
 // SPDX-License-Identifier: CC0-1.0

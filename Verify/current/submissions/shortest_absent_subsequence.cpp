@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: f97e9f675485b2801516055b892ef323725259e79bfd534b8cd41308b19347b9
 // Verify: https://atcoder.jp/contests/arc081/tasks/arc081_c
+// Submission: https://atcoder.jp/contests/arc081/submissions/81217679
 
 // Library: String/Shortest_Absent_Subsequence.cpp
 // SPDX-License-Identifier: CC0-1.0

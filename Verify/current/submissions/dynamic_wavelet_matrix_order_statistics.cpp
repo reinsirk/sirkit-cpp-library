@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: e9aa1b156788f72f6cc11221a1bb0ec1822de173e2d70cdaac14211f9ce358f3
 // Verify: https://atcoder.jp/contests/abc241/tasks/abc241_d
+// Submission: https://atcoder.jp/contests/abc241/submissions/81220336
 
 // Library: DataStructure/Dynamic_Wavelet_Matrix.cpp
 // SPDX-License-Identifier: CC0-1.0 AND LicenseRef-SplitMix64-Public-Domain

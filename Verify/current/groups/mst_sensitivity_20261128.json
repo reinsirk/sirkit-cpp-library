@@ -2,12 +2,19 @@
   "entries": [
     {
       "id": "mst_sensitivity_delete",
-      "libraries": ["Graph/MST_Sensitivity.cpp"],
+      "libraries": [
+        "Graph/MST_Sensitivity.cpp"
+      ],
       "driver": "Verify/current/drivers/mst_sensitivity_delete_main.cpp",
       "title": "Jamming and Communication Network",
       "problem_url": "https://atcoder.jp/contests/awc0074/tasks/awc0074_e",
       "selection_reason": "最小全域木の各木辺の交換辺から、1辺を取り除いたときの最小全域木の重みの最大値を求める。",
-      "coverage": ["木辺の除外", "最小重みの代替辺", "同じ重みの辺", "重み合計の64ビット範囲"],
+      "coverage": [
+        "木辺の除外",
+        "最小重みの代替辺",
+        "同じ重みの辺",
+        "重み合計の64ビット範囲"
+      ],
       "samples": [
         {
           "input": "3 3\n1 2 1\n2 3 2\n1 3 3\n",
@@ -40,16 +47,27 @@
           "origin": "AtCoder公式入力例5。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/awc0074/submissions/81193737"
+      ]
     },
     {
       "id": "mst_sensitivity_force",
-      "libraries": ["Graph/MST_Sensitivity.cpp"],
+      "libraries": [
+        "Graph/MST_Sensitivity.cpp"
+      ],
       "driver": "Verify/current/drivers/mst_sensitivity_force_main.cpp",
       "title": "Variable Spanning Trees",
       "problem_url": "https://atcoder.jp/contests/past202004-open/tasks/past202004_o",
       "selection_reason": "各辺を含める全域木の最小重みを、元の最小全域木の経路で外す最大重みの辺から求める。",
-      "coverage": ["非木辺の強制", "最小全域木に含まれる辺の強制", "パス上の最大辺", "32ビットを超える重み合計"],
+      "coverage": [
+        "非木辺の強制",
+        "最小全域木に含まれる辺の強制",
+        "パス上の最大辺",
+        "32ビットを超える重み合計"
+      ],
       "samples": [
         {
           "input": "3 3\n1 2 2\n2 3 5\n3 1 3\n",
@@ -70,7 +88,11 @@
           "origin": "AtCoder公式入力例3。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/past202004-open/submissions/81193739"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

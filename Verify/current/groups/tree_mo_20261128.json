@@ -2,13 +2,20 @@
   "entries": [
     {
       "id": "tree_mo",
-      "libraries": ["Graph/Tree_Mo.cpp"],
+      "libraries": [
+        "Graph/Tree_Mo.cpp"
+      ],
       "driver": "Verify/current/drivers/tree_mo_main.cpp",
       "title": "Frequency Query on Tree",
       "problem_url": "https://atcoder.jp/contests/abc477/tasks/abc477_g",
       "reference_url": "https://atcoder.jp/contests/abc477/editorial/25886?lang=ja",
       "selection_reason": "頂点の追加・削除で経路上の出現頻度を管理し、頻度が範囲に入る値の個数を答える。",
-      "coverage": ["木上のMo法", "LCAを含む頂点パス", "複数枝にまたがる照会", "同じ値の繰り返し"],
+      "coverage": [
+        "木上のMo法",
+        "LCAを含む頂点パス",
+        "複数枝にまたがる照会",
+        "同じ値の繰り返し"
+      ],
       "samples": [
         {
           "input": "5 4\n1 2 3 1 2\n1 2\n2 3\n3 4\n4 5\n1 5 1 2\n1 4 2 3\n3 5 1 1\n2 4 2 5\n",
@@ -23,7 +30,11 @@
           "origin": "AtCoder公式入力例2。"
         }
       ],
-      "acl_required": false
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc477/submissions/81219765"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

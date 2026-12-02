@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/range_chmin_chmax_add_range_sum
+// Submission: https://judge.yosupo.jp/submission/420873
 
 // Library: DataStructure/Segment_Tree_Beats.cpp
 // SPDX-License-Identifier: CC0-1.0

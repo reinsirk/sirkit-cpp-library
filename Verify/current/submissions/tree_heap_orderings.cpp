@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 2d59a7e57608b001e7a9418f5c51df62ed3e8639d33455200e9e965d2d3e18bf
 // Verify: https://atcoder.jp/contests/abc160/tasks/abc160_f
+// Submission: https://atcoder.jp/contests/abc160/submissions/81219679
 
 // Library: Graph/Tree_Heap_Orderings.cpp
 // SPDX-License-Identifier: CC0-1.0

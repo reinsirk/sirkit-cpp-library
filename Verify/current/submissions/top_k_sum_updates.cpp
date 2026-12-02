@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 373b3e31e79ec52f608236cb2763417fe874d24e9964dcbefce01a178e574288
 // Verify: https://atcoder.jp/contests/abc306/tasks/abc306_e
+// Submission: https://atcoder.jp/contests/abc306/submissions/81219571
 
 // Library: DataStructure/Top_K_Sum.cpp
 // SPDX-License-Identifier: CC0-1.0

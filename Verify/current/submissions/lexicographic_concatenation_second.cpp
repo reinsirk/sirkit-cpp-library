@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 901fc400bd6f296e426313a3cd842271e0fbc86ddc3656b69f32e34f0dbf5e69
 // Verify: https://atcoder.jp/contests/abc434/tasks/abc434_f
+// Submission: https://atcoder.jp/contests/abc434/submissions/81193575
 
 // Library: String/Lexicographic_Concatenation.cpp
 // SPDX-License-Identifier: CC0-1.0

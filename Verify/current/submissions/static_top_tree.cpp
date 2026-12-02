@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 6ef5ade5aea9749b3b1769dcb1ec6203298c9cb81c58ad551d56eef9120fe210
 // Verify: https://atcoder.jp/contests/abc351/tasks/abc351_g
+// Submission: https://atcoder.jp/contests/abc351/submissions/81218900
 
 // Library: Graph/Static_Top_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

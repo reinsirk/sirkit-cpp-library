@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 7da53de7d814aef4e59113e0ea75deffe0f36659a09dddbd6775c5f101360708
 // Verify: https://atcoder.jp/contests/abc218/tasks/abc218_h
+// Submission: https://atcoder.jp/contests/abc218/submissions/81193799
 
 // Library: Algorithm/Nonadjacent_Selection.cpp
 // SPDX-License-Identifier: CC0-1.0

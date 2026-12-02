@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/gcd_convolution
+// Submission: https://judge.yosupo.jp/submission/420935
 
 // Library: Math/Zeta/Divisor_Multiple_Transform.cpp
 // SPDX-License-Identifier: CC0-1.0

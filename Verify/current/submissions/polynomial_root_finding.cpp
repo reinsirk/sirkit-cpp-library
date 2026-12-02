@@ -1,5 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/polynomial_root_finding
+// Submission: https://judge.yosupo.jp/submission/420523
 
 // Library: Math/Polynomial_Roots.cpp
 // SPDX-License-Identifier: CC0-1.0

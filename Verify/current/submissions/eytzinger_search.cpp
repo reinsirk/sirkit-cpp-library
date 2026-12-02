@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 928534cf981150ba3ba5c499f62dbb4a29900895854e0d66ae4f29f21670fdba
 // Verify: https://atcoder.jp/contests/abc231/tasks/abc231_c
+// Submission: https://atcoder.jp/contests/abc231/submissions/81192617
 
 // Library: Algorithm/Eytzinger_Search.cpp
 // SPDX-License-Identifier: CC0-1.0

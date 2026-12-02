@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: bfd532d8295b9d545b0321a4b5b4f7c1f784a3c83a99ba89cb1c4eb4b7f0ca40
 // Verify: https://atcoder.jp/contests/arc160/tasks/arc160_e
+// Submission: https://atcoder.jp/contests/arc160/submissions/81219211
 
 // Library: Graph/Subcubic_Tree_Biconnectivity.cpp
 // SPDX-License-Identifier: CC0-1.0

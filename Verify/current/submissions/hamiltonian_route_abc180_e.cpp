@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 4a76347aca5842eb15d515aaaa6a343f6746d8813aa838f5b4c7e29cde1e5ec9
 // Verify: https://atcoder.jp/contests/abc180/tasks/abc180_e
+// Submission: https://atcoder.jp/contests/abc180/submissions/81192859
 
 // Library: Graph/Hamiltonian_Route.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: a4ad18090de4d78242d3b10e0e8ace55e934fe5ed2b2658e04602fbfeab2e0db
 // Verify: https://atcoder.jp/contests/dp/tasks/dp_e
+// Submission: https://atcoder.jp/contests/dp/submissions/81193541
 
 // Library: Algorithm/Knapsack_By_Value.cpp
 // SPDX-License-Identifier: CC0-1.0

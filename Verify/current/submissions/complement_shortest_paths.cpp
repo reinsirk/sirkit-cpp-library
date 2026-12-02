@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: bc44f4eff699c1e5aab8f8623e7dde505c3f4652bedbe766b20c62b4984d3377
 // Verify: https://atcoder.jp/contests/abc319/tasks/abc319_g
+// Submission: https://atcoder.jp/contests/abc319/submissions/81117853
 
 // Library: Graph/Complement_Shortest_Paths.cpp
 // SPDX-License-Identifier: CC0-1.0
