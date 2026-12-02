@@ -2216,6 +2216,8 @@
         "Math/Floor_Quotients.cpp"
       ],
       "driver": "Verify/current/drivers/enumerate_quotients_main.cpp",
+      "allow_custom_io": true,
+      "gcc_optimization": "O3",
       "title": "Enumerate Quotients",
       "problem_url": "https://judge.yosupo.jp/problem/enumerate_quotients",
       "selection_reason": "異なる商を昇順に列挙する。",
@@ -2692,21 +2694,20 @@
         ]
       },
       "source_hashes": {
-        "Math/Floor_Quotients.cpp": "c72787fd54f6e2cd5d229c74143cd07acc41497946e4f0b44c651a963239ae07"
+        "Math/Floor_Quotients.cpp": "c74587384293d99a5e7ccd43ee66cd273cd19d6fc4f88476707e9a8fa17b5c4f"
       },
-      "submission_sha256": "3ec7913a9aa892d9e9d54c9ce4963b09ba64c8be0e978fbfa990075f6e4c7e8f",
+      "submission_sha256": "035f2f74da063fce948a569a8294a4aa03e3d5e6c0bc5d0e626617c36d51265c",
       "submission": "Verify/current/submissions/enumerate_quotients.cpp",
-      "bytes": 13128,
+      "bytes": 5798,
       "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "97ed97e38bb1a7de8ec643918391b28c34c750e33b682ec38613f59ef55c7c28",
-      "support_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-      },
-      "io_mode": "shared_fast_io",
-      "io_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      "driver_sha256": "da48f7fde906f17e17778e23e61c7212210a7e7ad2d69aab16a5cd4e2990bbe0",
+      "support_source_hashes": {},
+      "io_mode": "custom_online_io",
+      "io_source_hashes": {},
+      "compile_settings": {
+        "gcc_optimization": "O3"
       }
     },
     {

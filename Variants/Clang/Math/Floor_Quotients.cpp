@@ -7,6 +7,9 @@
 // API一覧
 // for_each_floor_quotient(n,visit): 1<=i<=nでfloor(n/i)が一定の各閉区間をi昇順に列挙する。
 // visit(first,last,quotient)を区間ごとに呼ぶ。nはuint64_t。O(sqrt(n+1))時間・O(1)追加領域。
+// FloorQuotients(n): 相異なる商を昇順に列挙する準備。O(log(n+2))時間・O(1)領域。
+// size(): 商の個数をuint64_tで返す。O(1)。for_each(visit): 各商を昇順にvisitへ渡す。
+// for_eachはコールバックを除いてO(size()+1)時間・O(1)追加領域。何度でも呼べる。
 // enumerate_quotients(n): 相異なる商を昇順で返す。O(sqrt(n+1))時間・領域。
 // n=0ではvisitを呼ばず、商の列は空。
 
@@ -36,35 +39,55 @@ void for_each_floor_quotient(std::uint64_t n, Visit &&visit)
     }
 }
 
-inline std::vector<std::uint64_t> enumerate_quotients(std::uint64_t n)
+class FloorQuotients
 {
-    // high は平方根より大きく、middle は常に 2^32 未満。
-    std::uint64_t root = 0;
-    std::uint64_t high = std::uint64_t{1} << ((std::bit_width(n) + 1) / 2);
-    while (high - root > 1)
+  public:
+    explicit FloorQuotients(std::uint64_t n) : n_(n)
     {
-        const auto middle = (root + high) / 2;
-        if (middle * middle <= n)
+        // high は平方根より大きく、middle は常に 2^32 未満。
+        std::uint64_t high = std::uint64_t{1} << ((std::bit_width(n) + 1) / 2);
+        while (high - root_ > 1)
         {
-            root = middle;
+            const auto middle = (root_ + high) / 2;
+            if (middle * middle <= n)
+            {
+                root_ = middle;
+            }
+            else
+            {
+                high = middle;
+            }
         }
-        else
+        large_count_ = n / (root_ + 1);
+    }
+
+    std::uint64_t size() const { return root_ + large_count_; }
+
+    template <class Visit>
+    void for_each(Visit &&visit) const
+    {
+        for (std::uint64_t quotient = 1; quotient <= root_; ++quotient)
         {
-            high = middle;
+            visit(std::uint64_t{quotient});
+        }
+        for (auto divisor = large_count_; divisor > 0; --divisor)
+        {
+            visit(n_ / divisor);
         }
     }
 
-    const auto large_count = n / (root + 1);
+  private:
+    std::uint64_t n_;
+    std::uint64_t root_ = 0;
+    std::uint64_t large_count_;
+};
+
+inline std::vector<std::uint64_t> enumerate_quotients(std::uint64_t n)
+{
+    const FloorQuotients quotients(n);
     std::vector<std::uint64_t> result;
-    result.reserve(root + large_count);
-    for (std::uint64_t quotient = 1; quotient <= root; ++quotient)
-    {
-        result.push_back(quotient);
-    }
-    for (auto divisor = large_count; divisor > 0; --divisor)
-    {
-        result.push_back(n / divisor);
-    }
+    result.reserve(quotients.size());
+    quotients.for_each([&](auto q) { result.push_back(q); });
     return result;
 }
 

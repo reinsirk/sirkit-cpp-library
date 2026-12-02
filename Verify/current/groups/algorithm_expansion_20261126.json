@@ -247,6 +247,8 @@
         "Math/Floor_Quotients.cpp"
       ],
       "driver": "Verify/current/drivers/enumerate_quotients_main.cpp",
+      "allow_custom_io": true,
+      "gcc_optimization": "O3",
       "title": "Enumerate Quotients",
       "problem_url": "https://judge.yosupo.jp/problem/enumerate_quotients",
       "selection_reason": "異なる商を昇順に列挙する。",

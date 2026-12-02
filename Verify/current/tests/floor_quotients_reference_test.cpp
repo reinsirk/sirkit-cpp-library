@@ -23,6 +23,19 @@ int main()
         const auto result = sirkit::enumerate_quotients(n);
         assert(std::ranges::equal(result, reference));
 
+        const sirkit::FloorQuotients quotients(n);
+        assert(quotients.size() == reference.size());
+        for (int pass = 0; pass < 2; ++pass)
+        {
+            auto expected = reference.begin();
+            quotients.for_each([&](std::uint64_t q)
+                               {
+                                   assert(expected != reference.end() && q == *expected);
+                                   ++expected;
+                               });
+            assert(expected == reference.end());
+        }
+
         std::uint64_t current = 1;
         std::size_t blocks = 0;
         sirkit::for_each_floor_quotient(n, [&](auto first, auto last, auto quotient)
@@ -53,6 +66,14 @@ int main()
         }
     }
     constexpr auto kMax = std::numeric_limits<std::uint64_t>::max();
+    constexpr std::uint64_t kLargestRoot = (std::uint64_t{1} << 32) - 1;
+    constexpr auto kSquare = kLargestRoot * kLargestRoot;
+    constexpr auto kRectangle = kLargestRoot * (kLargestRoot + 1);
+    assert(sirkit::FloorQuotients(kSquare - 1).size() == 2 * kLargestRoot - 2);
+    assert(sirkit::FloorQuotients(kSquare).size() == 2 * kLargestRoot - 1);
+    assert(sirkit::FloorQuotients(kRectangle - 1).size() == 2 * kLargestRoot - 1);
+    assert(sirkit::FloorQuotients(kRectangle).size() == 2 * kLargestRoot);
+    assert(sirkit::FloorQuotients(kMax).size() == 2 * kLargestRoot);
     struct Stop
     {
     };

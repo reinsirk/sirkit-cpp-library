@@ -15,6 +15,18 @@ void for_each_floor_quotient(std::uint64_t n, Visit &&visit);
 
 `1 ≤ i ≤ n` を商が一定の閉区間に分け、`i` の昇順に `visit(first, last, quotient)` を呼びます。`n = 0` では呼びません。時間は各呼び出しを除いて `O(√(n+1))`、追加領域は `O(1)` です。
 
+## `FloorQuotients`
+
+```cpp
+const sirkit::FloorQuotients quotients(10);
+std::cout << quotients.size() << '\n';                    // 5
+quotients.for_each([](auto q) { std::cout << q << ' '; }); // 1 2 3 5 10
+```
+
+`FloorQuotients(std::uint64_t n)` は、商を小さい順に列挙するための境界を `O(log(n+2))` 時間で求めます。`size() const` は商の種類数を `std::uint64_t` で返します。取得は `O(1)` です。
+
+`for_each(visit) const` は異なる商を小さい順に一つずつ `visit(quotient)` に渡します。商を保存せずに出力や集計ができ、同じオブジェクトで何度でも列挙できます。`n = 0` なら個数は 0 で、`visit` は呼びません。列挙にかかる時間はコールバックの処理を除いて `O(size()+1)`、追加領域は `O(1)` です。
+
 ## `enumerate_quotients`
 
 ```text
