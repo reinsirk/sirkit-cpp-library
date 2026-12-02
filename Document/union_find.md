@@ -16,21 +16,10 @@ n頂点を独立な成分として構築します。
 
 **計算量:** O(n+1)時間・領域。
 
-### root
+### `root` / `leader`
 
 ```text
 int root(int i);
-```
-
-頂点iの代表を返します。
-
-**制約:** 頂点番号は0以上n未満。
-
-**計算量:** 償却O(α(n+1))、1回の最悪O(log(n+1))。
-
-### leader
-
-```text
 int leader(int i);
 ```
 
@@ -40,45 +29,25 @@ int leader(int i);
 
 **計算量:** 償却O(α(n+1))、1回の最悪O(log(n+1))。
 
-### merge
+### `merge` / `unite`
 
 ```text
 bool merge(int a, int b);
+bool unite(int a, int b);
+template <class OnMerge>
+bool unite(int a, int b, OnMerge&& on_merge);
 ```
 
-未接続の成分を結合したときだけtrueを返します。
+新規結合が成立したときだけ `true` を返します。コールバックを渡すと、結合直前に `on_merge(残る代表, 吸収する代表)` を1回呼びます。成分ごとに値を持たせる場合は、残る代表の位置へ併合後の値を書き、`root(v)` で値の位置を引けます。コールバックが例外を送出すると成分は結合されません。
 
-**制約:** 頂点番号は0以上n未満。
+**制約:** 頂点番号は0以上n未満。コールバック中に同じUnion Findの結合・初期化などを行わないでください。コールバックが外部の値に加えた変更は呼び出し側で管理します。
 
-**計算量:** 償却O(α(n+1))、1回の最悪O(log(n+1))。
+**計算量:** 償却O(α(n+1))、1回の最悪O(log(n+1))。コールバックの実行時間は別です。
 
-### unite
-
-```text
-void unite(int a, int b);
-```
-
-成分を結合します。
-
-**制約:** 頂点番号は0以上n未満。
-
-**計算量:** 償却O(α(n+1))、1回の最悪O(log(n+1))。
-
-### same
+### `same` / `issame`
 
 ```text
 bool same(int a, int b);
-```
-
-同じ成分ならtrueを返します。
-
-**制約:** 頂点番号は0以上n未満。
-
-**計算量:** 償却O(α(n+1))、1回の最悪O(log(n+1))。
-
-### issame
-
-```text
 bool issame(int a, int b);
 ```
 
@@ -179,11 +148,12 @@ void swap(UnionFind& left, UnionFind& right) noexcept;
 代表は最小頂点とは限りません。同じサイズの結合では第1引数の代表を残し、`groups`は代表番号順、各成分内は頂点番号順です。
 
 ```cpp
-UnionFind uf(5);
-uf.merge(0, 1);
-uf.unite(1, 2);
-assert(uf.same(0, 2) && uf.size(0) == 3);
-auto groups = uf.groups();
+UnionFind uf(3);
+std::vector sums{3, 5, 7};
+auto add = [&](int root, int absorbed) { sums[root] += sums[absorbed]; };
+uf.unite(0, 1, add);
+uf.unite(1, 2, add);
+assert(sums[uf.root(2)] == 15);
 ```
 
 ## 計算量

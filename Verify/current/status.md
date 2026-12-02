@@ -351,7 +351,7 @@
 | [incremental\_apsp](submissions/incremental_apsp.cpp) | [AtCoder](https://atcoder.jp/contests/abc375/tasks/abc375_f) | 未提出 | — | — |
 | [incremental\_bridges](submissions/incremental_bridges.cpp) | [Yukicoder](https://yukicoder.me/problems/no/3463) | 未提出 | — | — |
 | [incremental\_minimum\_spanning\_forest](submissions/incremental_minimum_spanning_forest.cpp) | [Library Checker](https://judge.yosupo.jp/problem/incremental_minimum_spanning_forest) | 現行AC | [AC](https://judge.yosupo.jp/submission/419852) | 2358 ms |
-| [incremental\_scc](submissions/incremental_scc.cpp) | [Library Checker](https://judge.yosupo.jp/problem/incremental_scc) | 現行AC | [AC](https://judge.yosupo.jp/submission/419853) | 276 ms |
+| [incremental\_scc](submissions/incremental_scc.cpp) | [Library Checker](https://judge.yosupo.jp/problem/incremental_scc) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/419853) | — |
 | [incremental\_weighted\_forest](submissions/incremental_weighted_forest.cpp) | [Yukicoder](https://yukicoder.me/problems/no/2296) | 未提出 | — | — |
 | [indexed\_priority\_queue\_shortest\_path](submissions/indexed_priority_queue_shortest_path.cpp) | [Library Checker](https://judge.yosupo.jp/problem/shortest_path) | 未提出 | — | — |
 | [internal\_hash\_map](submissions/internal_hash_map.cpp) | [Library Checker](https://judge.yosupo.jp/problem/associative_array) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/417282) | — |
@@ -786,7 +786,7 @@
 | [undirected\_pseudoforest\_components](submissions/undirected_pseudoforest_components.cpp) | [AtCoder](https://atcoder.jp/contests/abc292/tasks/abc292_d) | 未提出 | — | — |
 | [undirected\_walk\_lengths](submissions/undirected_walk_lengths.cpp) | [Yukicoder](https://yukicoder.me/problems/no/1190) | 未提出 | — | — |
 | [undirected\_xor\_walks](submissions/undirected_xor_walks.cpp) | [AtCoder](https://atcoder.jp/contests/abc451/tasks/abc451_g) | 未提出 | — | — |
-| [union\_find](submissions/union_find.cpp) | [Library Checker](https://judge.yosupo.jp/problem/unionfind) | 現行AC | [AC](https://judge.yosupo.jp/submission/417264) | 7 ms |
+| [union\_find](submissions/union_find.cpp) | [Library Checker](https://judge.yosupo.jp/problem/unionfind) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/417264) | — |
 | [union\_find\_order\_statistics\_count](submissions/union_find_order_statistics_count.cpp) | [AtCoder](https://atcoder.jp/contests/abc183/tasks/abc183_f) | 未提出 | — | — |
 | [union\_find\_order\_statistics\_rank](submissions/union_find_order_statistics_rank.cpp) | [AtCoder](https://atcoder.jp/contests/abc372/tasks/abc372_e) | 未提出 | — | — |
 | [unionfind\_with\_potential\_non\_commutative\_group](submissions/unionfind_with_potential_non_commutative_group.cpp) | [Library Checker](https://judge.yosupo.jp/problem/unionfind_with_potential_non_commutative_group) | 現行AC | [AC](https://judge.yosupo.jp/submission/419950) | 27 ms |
