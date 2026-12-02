@@ -6,7 +6,7 @@
 //
 // API一覧
 // DynamicWaveletMatrix: std::vectorを渡して要素型を推論できる。
-// DynamicWaveletMatrix<T,Bits>(values = {}, seed = 0): 符号なし整数列の構築。O(Bits * (n+1))。
+// DynamicWaveletMatrix<T,Bits>(values = {}[, seed]): 符号なし整数列の構築。O(Bits * (n+1))。seed省略時は時刻から生成する。
 // size()/empty(): 長さ・空判定。O(1)。
 // access(i)/insert(i,x)/erase(i)/set(i,x): i番目の取得・直前への挿入・削除・置換。eraseは削除した値を返す。
 // kth_smallest(l,r,k): [l,r)で小さい方からk番目の値。添字と順位は0始まり。
@@ -18,6 +18,7 @@
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
@@ -511,7 +512,9 @@ class DynamicWaveletMatrix
     using Index = std::size_t;
 
 public:
-    explicit DynamicWaveletMatrix(std::span<const T> values = {}, std::uint64_t seed = 0)
+    explicit DynamicWaveletMatrix(
+        std::span<const T> values = {},
+        std::uint64_t seed = static_cast<std::uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count()))
     {
         for (T value : values)
         {

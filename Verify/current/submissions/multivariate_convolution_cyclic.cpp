@@ -57,7 +57,8 @@
 // https://doi.org/10.1007/BF01933190
 // https://miller-rabin.appspot.com/
 //
-// PollardRho64(seed=定数): 乱数状態だけを持つ64bit因数分解器。コピーは独立、各操作は入力整数を変更しない。
+// PollardRho64([seed]): 乱数状態だけを持つ64bit因数分解器。seed省略時は時刻から生成する。
+// コピーは独立、各操作は入力整数を変更しない。
 // is_prime(n): uint64_t全域の素数判定。底7個の決定的Miller-Rabin、O(log n)回の剰余乗算。
 // prime_factors(n): 素因数を重複込みの昇順で返す。factorize(n): {素数,指数}を昇順で返す。
 // divisors(n,sorted=true): 正の約数。sorted=falseは列挙順、trueは昇順。divisor_count(n): 約数の個数。
@@ -1000,6 +1001,13 @@ namespace sirkit {
 
 } // namespace sirkit
 // SIRKIT_NAMESPACE_CLOSE_V1
+#include <chrono>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
 #include <cmath>
 
 // SIRKIT_NAMESPACE_OPEN_V1
@@ -1211,7 +1219,9 @@ class PollardRho64 {
         if (n == 0) throw std::domain_error("PollardRho64: zero has no finite factorization");
     }
 public:
-    explicit PollardRho64(std::uint64_t seed = 0x8b54e7163d20a9c1ULL) noexcept : state_(seed) {}
+    explicit PollardRho64(
+        std::uint64_t seed = static_cast<std::uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count())) noexcept
+        : state_(seed) {}
     [[nodiscard]] static bool is_prime(std::uint64_t n) noexcept {
         if (n < 2) return false;
         for (auto prime : /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::factor_small_primes)

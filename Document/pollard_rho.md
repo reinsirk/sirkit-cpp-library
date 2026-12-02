@@ -7,10 +7,11 @@
 ### PollardRho64::PollardRho64
 
 ```text
-explicit PollardRho64(std::uint64_t seed = 0x8b54e7163d20a9c1ULL) noexcept;
+explicit PollardRho64(
+    std::uint64_t seed = static_cast<std::uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count())) noexcept;
 ```
 
-乱数状態だけを持つ64bit因数分解器を作ります。
+乱数状態だけを持つ64bit因数分解器です。`seed` を省略すると時刻から生成します。試行を再現したいときは `0` などの固定値を渡します。
 
 **制約:** 共通の型・入力条件を満たすこと。
 

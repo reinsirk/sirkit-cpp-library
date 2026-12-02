@@ -9,13 +9,14 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/minimum_enclosing_circle.md
 //
 // API一覧
-// minimum_enclosing_circle(points,seed=0): 整数点列を含む最小円。空ならnullopt。
+// minimum_enclosing_circle(points[,seed]): 整数点列を含む最小円。空ならnullopt。seed省略時は時刻から生成する。
 // 各座標は[-10000,10000]。重複可。入力を変えない。乱択順で期待O(N)、最悪O(N³)時間・O(N)領域。
 // MinimumEnclosingCircle::center()/radius_squared(): 中心・半径二乗のdouble近似。O(1)。
 // MinimumEnclosingCircle::contains(p)/on_boundary(p): 同じ範囲の整数点を整数演算で厳密に判定。O(1)。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -118,7 +119,8 @@ private:
 };
 
 inline std::optional<MinimumEnclosingCircle> minimum_enclosing_circle(
-    std::span<const MinimumEnclosingCircle::Point> points, std::uint64_t seed = 0)
+    std::span<const MinimumEnclosingCircle::Point> points,
+    std::uint64_t seed = static_cast<std::uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count()))
 {
     if (points.empty())
     {
