@@ -5532,7 +5532,7 @@
     {
       "id": "enumerate_quotients",
       "title": "Enumerate Quotients",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/enumerate_quotients",
       "libraries": [
@@ -5542,15 +5542,17 @@
         "Math/Floor_Quotients.cpp": "89afdcd64e4514f49e2d03d08b2b9fe1efcd07dfe40cc80d72035646eb86dc60"
       },
       "submission": "Verify/current/submissions/enumerate_quotients.cpp",
-      "submission_sha256": "4fb266fbbdbcb06d520a8bda6e0e2b8c3d80e39fa9ea40c5aaf493c5872fa6b5",
-      "submission_required": true,
+      "submission_sha256": "a47e8720c25f8f7550c72d15507c8971e3b5b4eabbd0f1d36e9064beb23065d3",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/421262",
-        "submission_sha256": "035f2f74da063fce948a569a8294a4aa03e3d5e6c0bc5d0e626617c36d51265c",
-        "uploaded_source_sha256": "2a5b1fbe635396ed501930d46eaa0ccf62febe82e5e19f31f0f68370eed2d4b0"
+        "url": "https://judge.yosupo.jp/submission/421269",
+        "submission_sha256": "4fb266fbbdbcb06d520a8bda6e0e2b8c3d80e39fa9ea40c5aaf493c5872fa6b5",
+        "uploaded_source_sha256": "99c2acf49eea54ceb1e10077a6b87dfd5bd69ed49b461eb98c05246ba1a08730",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 8.0
       }
     },
     {
@@ -20799,8 +20801,8 @@
     }
   ],
   "counts": {
-    "current_ac": 713,
-    "source_changed": 18,
+    "current_ac": 714,
+    "source_changed": 17,
     "unsubmitted": 40,
     "non_ac": 0,
     "local_only": 66

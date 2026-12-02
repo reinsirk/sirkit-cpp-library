@@ -3,7 +3,7 @@
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/enumerate_quotients
-// Submission: https://judge.yosupo.jp/submission/421262
+// Submission: https://judge.yosupo.jp/submission/421269
 
 // Library: Math/Floor_Quotients.cpp
 // SPDX-License-Identifier: CC0-1.0
