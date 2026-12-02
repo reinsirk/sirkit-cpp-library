@@ -57,3 +57,5 @@ queue.emplace(distance + 2, 2);
 ```
 
 [完全な使用例](../Examples/radix_heap_example.cpp)
+
+[アルゴリズム解説](algorithms/radix_heap.md)

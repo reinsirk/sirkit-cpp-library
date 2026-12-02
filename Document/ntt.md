@@ -155,3 +155,5 @@ engine.transform(values,true); // 元のvaluesへ戻る。
 transformの長さは0または対応する2冪、各値は0以上Mod未満が前提です。長さ・容量の保護は`SKIP_RUNTIME_CHECKS`でも維持し、通常の値検査は演算処理へ組み込みます。transformは例外までの変更が残り得ます。
 
 積には標準のuint64_tを使い、128ビット整数拡張は不要です。小さい法はMontgomery演算を使い、GCC/Clangの対応x86 CPUではAVX2専用経路も選びます。`SIRKIT_DISABLE_SIMD`で追加の専用命令とCPU判定を除外でき、標準経路も同じAPI・結果を保ちます。Verifyは[Library Checker](https://judge.yosupo.jp/problem/convolution_mod)です。
+
+[アルゴリズム解説](algorithms/ntt.md)

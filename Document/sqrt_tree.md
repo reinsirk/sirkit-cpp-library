@@ -9,3 +9,5 @@
 たとえば最小値の演算で `[8,3,6,1,5]` を構築すると、`prod(1,4)` は1です。
 
 [使用例](../Examples/sqrt_tree_example.cpp) ／ [Verify](../Verify/current/submissions/sqrt_tree_static_rmq.cpp) ／ [AtCoder Algorithm Lectures](https://info.atcoder.jp/entry/algorithm_lectures/sqrt_tree)
+
+[アルゴリズム解説](algorithms/sqrt_tree.md)

@@ -73,3 +73,5 @@ assert(used.mex() == 2);
 ```
 
 [完全な使用例](../Examples/interval_set_example.cpp)
+
+[アルゴリズム解説](algorithms/interval_set.md)

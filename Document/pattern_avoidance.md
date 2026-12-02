@@ -22,3 +22,5 @@ assert(sirkit::count_strings_avoiding_patterns<2>(3, forbidden) == 5);
 ```
 
 [実装](../String/Pattern_Avoidance.cpp)・[使用例の全体](../Examples/pattern_avoidance_example.cpp)・[Verify](../Verify/current/submissions/pattern_avoidance.cpp)
+
+[アルゴリズム解説](algorithms/pattern_avoidance.md)

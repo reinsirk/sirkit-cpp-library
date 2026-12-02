@@ -23,3 +23,5 @@ auto counts = sirkit::geo::orthogonal_polygon_coverage(polygons, cells);
 ## 計算量
 
 全頂点数を `p`、問い合わせ数を `q` とすると、時間は `O((p+q) log(p+q+2))`、追加領域は `O(p+q+1)` です。
+
+[アルゴリズム解説](algorithms/orthogonal_polygon_coverage.md)

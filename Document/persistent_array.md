@@ -76,3 +76,5 @@ std::int64_t size() const noexcept;
 版に共通する配列の長さを返します。時間は `O(1)` です。
 
 [使用例](../Examples/persistent_array_example.cpp) · [Verifyコード](../Verify/current/submissions/persistent_array_queue.cpp) · [Persistent Queue](https://judge.yosupo.jp/problem/persistent_queue)
+
+[アルゴリズム解説](algorithms/persistent_array.md)

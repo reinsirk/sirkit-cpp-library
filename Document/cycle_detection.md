@@ -16,3 +16,5 @@ std::optional<Cycle> find_cycle(int n, std::span<const std::pair<int, int>> edge
 頂点番号は `[0,n)` です。戻り値の `vertices[i]` とその次の頂点を、入力位置 `edge_ids[i]` の辺が結びます。閉路がなければ `std::nullopt` を返します。$m$ 辺のとき時間・領域ともに $O(n+m)$ です。
 
 [使用例](../Examples/cycle_detection_example.cpp) ／ [Verify](../Verify/current/submissions/cycle_detection_directed.cpp)
+
+[アルゴリズム解説](algorithms/cycle_detection.md)

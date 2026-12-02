@@ -12,3 +12,5 @@ auto ways = sirkit::narrow_grid_domino_packings(3, 2, sirkit::DominoPackingMode:
 1列分の遷移を作り、行列の累乗で長い盤面も扱います。到達する状態数を $S$ とすると、時間 $O(S3^h+S^3\log(w+1))$、領域 $O(S^2+4^h)$ です。$S$ は完全配置で $2^h$、極大配置で $3^h$ 以下です。
 
 [使用例](../Examples/narrow_grid_domino_packings_example.cpp) ／ [Verify](../Verify/current/submissions/narrow_grid_domino_packings.cpp)
+
+[アルゴリズム解説](algorithms/narrow_grid_domino_packings.md)

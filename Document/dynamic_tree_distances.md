@@ -21,3 +21,5 @@ const auto total = tree.distance(0, 2);  // 4 + 8 = 12
 ```
 
 [使用例](../Examples/dynamic_tree_distances_example.cpp)・[Verify](../Verify/current/submissions/dynamic_tree_distances.cpp)
+
+[アルゴリズム解説](algorithms/dynamic_tree_distances.md)

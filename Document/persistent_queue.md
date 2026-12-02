@@ -80,3 +80,5 @@ const int branch_head = queue.front(branch); // 5
 [永続配列](persistent_array.md) は固定長で、添字を指定して値を読み書きできます。
 
 [使用例](../Examples/persistent_queue_example.cpp) ／ [Verify](../Verify/current/submissions/persistent_queue.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/persistent_queue)
+
+[アルゴリズム解説](algorithms/persistent_queue.md)

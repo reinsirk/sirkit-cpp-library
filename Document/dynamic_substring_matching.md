@@ -62,3 +62,5 @@ assert(!text.contains("aba"));
 ```
 
 [実装](../String/Dynamic_Substring_Matching.cpp)・[使用例の全体](../Examples/dynamic_substring_matching_example.cpp)
+
+[アルゴリズム解説](algorithms/dynamic_substring_matching.md)

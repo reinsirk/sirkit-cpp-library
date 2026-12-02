@@ -22,3 +22,5 @@ assert(unbounded.start == 0 && !unbounded.repetitions);
 ```
 
 [実装](../String/Periodic_Pattern_Runs.cpp)・[使用例の全体](../Examples/periodic_pattern_runs_example.cpp)・[Verify](../Verify/current/submissions/periodic_pattern_runs.cpp)
+
+[アルゴリズム解説](algorithms/periodic_pattern_runs.md)

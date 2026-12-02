@@ -30,3 +30,5 @@ std::size_t count(std::size_t a, std::size_t b, std::size_t c) const;
 `vertices` の位置を0始まりで指定します。頂点の順序は任意で、面積0の三角形の答えは0です。頂点や辺の上の点を除き、同じ座標の対象点は出現回数分を数えます。通常版で添字が範囲外の場合は `std::out_of_range` を送出します。問い合わせ1回は $O(1)$ です。
 
 [使用例](../Examples/count_points_in_triangle_example.cpp) ／ [Verify](../Verify/current/submissions/count_points_in_triangle.cpp)
+
+[アルゴリズム解説](algorithms/count_points_in_triangle.md)

@@ -50,3 +50,5 @@ auto second = c.push(4, 6); // 3*6 + 4*5 = 38
 ```
 
 [使用例](../Examples/relaxed_convolution_example.cpp) ／ [Verify](../Verify/current/submissions/relaxed_convolution_abc315_ex.cpp) ／ [同梱NTT](ntt.md)
+
+[アルゴリズム解説](algorithms/relaxed_convolution.md)

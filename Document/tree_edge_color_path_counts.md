@@ -9,3 +9,5 @@
 計算量は `O(n log²(n+1))` 時間・`O(n)` 領域です。
 
 [使用例](../Examples/tree_edge_color_path_counts_example.cpp) · [Verify問題](https://yukicoder.me/problems/no/1002)
+
+[アルゴリズム解説](algorithms/tree_edge_color_path_counts.md)

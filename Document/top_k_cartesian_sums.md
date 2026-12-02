@@ -16,3 +16,5 @@ const auto sums = sirkit::top_k_cartesian_sums(groups, 3); // {9, 6, 6}
 ```
 
 [使用例](../Examples/top_k_cartesian_sums_example.cpp) ／ [Verify](../Verify/current/submissions/top_k_cartesian_sums_abc123_d.cpp)
+
+[アルゴリズム解説](algorithms/top_k_cartesian_sums.md)

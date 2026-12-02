@@ -25,3 +25,5 @@ std::optional<std::size_t> edit_distance_at_most(
 距離が `limit` 以下ならその距離、超えるなら `std::nullopt` を返します。上限を $k$ とすると、$k<\max(n,m)$ では $O((\max(n,m)+1)\min(2k+1,\min(n,m)+1))$ 時間・$O(\min(k,n,m)+1)$ 領域です。上限がそれ以上なら通常の編集距離を計算します。
 
 [使用例](../Examples/edit_distance_example.cpp) ／ [Verify](../Verify/current/submissions/bounded_edit_distance.cpp)
+
+[アルゴリズム解説](algorithms/edit_distance.md)

@@ -13,3 +13,5 @@ auto area = triangle_area(a,b,c);         // 6
 ```
 
 Verifyは[C - 直訴](https://atcoder.jp/contests/abc002/tasks/abc002_3)。一般多角形・空や退化・符号付き面積・追加APIは独立ローカル検査で補う。
+
+[アルゴリズム解説](algorithms/geometry_area.md)

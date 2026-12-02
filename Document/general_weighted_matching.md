@@ -26,3 +26,5 @@ const auto answer = sirkit::maximum_weight_matching(4, edges);
 ```
 
 [使用例](../Examples/general_weighted_matching_example.cpp)・[Library Checker Verify](../Verify/current/submissions/general_weighted_matching.cpp)
+
+[アルゴリズム解説](algorithms/general_weighted_matching.md)

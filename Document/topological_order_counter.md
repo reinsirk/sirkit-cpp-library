@@ -39,3 +39,5 @@ assert(sirkit::count_topological_orders_mod<3>(4, edges) == 0);
 必要な順序が少数なら [トポロジカル順序の列挙](enumerate_topological_orders.md) を使えます。
 
 [使用例](../Examples/topological_order_counter_example.cpp) · [Verify](https://atcoder.jp/contests/abc041/tasks/abc041_d) · [トポロジカルソート](topological.md)
+
+[アルゴリズム解説](algorithms/topological_order_counter.md)

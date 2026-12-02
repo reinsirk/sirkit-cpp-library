@@ -18,3 +18,5 @@ assert(polygon.slice(0, 2).centroid == (std::pair{4., 2.}));
 ```
 
 [実行できる使用例](../Examples/polygon_chord_moments_example.cpp)・[AtCoder Verify](../Verify/current/submissions/polygon_chord_moments.cpp)
+
+[アルゴリズム解説](algorithms/polygon_chord_moments.md)

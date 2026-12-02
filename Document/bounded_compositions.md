@@ -17,3 +17,5 @@ const auto counts = sirkit::bounded_composition_counts(bounds, 4);
 ```
 
 [使用例](../Examples/bounded_compositions_example.cpp) ／ [Verify](../Verify/current/submissions/bounded_composition_counts_dp_m.cpp)
+
+[アルゴリズム解説](algorithms/bounded_compositions.md)

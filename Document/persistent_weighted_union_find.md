@@ -26,3 +26,5 @@ assert(!uf.try_diff(0, 2, first));
 符号付き整数では、中間結果が型の範囲を超えると `std::overflow_error` が発生します。任意の法で計算するには、加算・減算と零をコンストラクタに渡してください。
 
 [実行できる使用例](../Examples/persistent_weighted_union_find_example.cpp)・[AtCoder Verify](../Verify/current/submissions/persistent_weighted_union_find_branching.cpp)
+
+[アルゴリズム解説](algorithms/persistent_weighted_union_find.md)

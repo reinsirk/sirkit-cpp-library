@@ -29,3 +29,5 @@ const auto rotated = text.substr(start) + text.substr(0, start); // "aaab"
 ```
 
 [実装](../String/Cyclic_Rotation.cpp)・[使用例の全体](../Examples/cyclic_rotation_example.cpp)
+
+[アルゴリズム解説](algorithms/cyclic_rotation.md)

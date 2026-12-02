@@ -15,3 +15,5 @@ const auto directed = sirkit::orient_bridge_blocks(4, edges);
 ```
 
 [使用例](../Examples/bridge_block_orientation_example.cpp)・[Verify](../Verify/current/submissions/bridge_block_orientation.cpp)
+
+[アルゴリズム解説](algorithms/bridge_block_orientation.md)

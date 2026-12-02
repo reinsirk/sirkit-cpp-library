@@ -71,3 +71,5 @@ assert(run.left == 1 && run.right == 6 && run.value == 7);
 ```
 
 [実装](../DataStructure/Interval_Map.cpp)・[使用例の全体](../Examples/interval_map_example.cpp)・[塗り替えのVerify](../Verify/current/submissions/interval_map_paint.cpp)・[区間代入のVerify](../Verify/current/submissions/interval_map_range_assign.cpp)
+
+[アルゴリズム解説](algorithms/interval_map.md)

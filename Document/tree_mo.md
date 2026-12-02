@@ -35,3 +35,5 @@ tree.run(queries, [&](int) { ++active; }, [&](int) { --active; },
 ```
 
 [使用例](../Examples/tree_mo_example.cpp)・[AtCoder Verify](../Verify/current/submissions/tree_mo.cpp)
+
+[アルゴリズム解説](algorithms/tree_mo.md)

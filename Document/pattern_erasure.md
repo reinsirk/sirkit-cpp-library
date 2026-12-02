@@ -30,3 +30,5 @@ assert(text == "Z" && removed == 2);
 ```
 
 [実装](../String/Pattern_Erasure.cpp)・[使用例の全体](../Examples/pattern_erasure_example.cpp)・[Verify](../Verify/current/submissions/pattern_erasure.cpp)
+
+[アルゴリズム解説](algorithms/pattern_erasure.md)

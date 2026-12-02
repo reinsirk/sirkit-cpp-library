@@ -21,3 +21,5 @@ std::vector<CommonIntervalNode> common_interval_decomposition(std::span<const in
 右端を伸ばしながら区間内の最大値・最小値の差を管理し、構成した木で同じ向きの線形節の親子をまとめます。要素数 $N$ に対して $O(N\log(N+1))$ 時間・$O(N)$ 領域です。
 
 [使用例](../Examples/common_interval_decomposition_example.cpp) ／ [Verify](../Verify/current/submissions/common_interval_decomposition_tree.cpp) ／ [原論文](https://arxiv.org/abs/1309.7141)
+
+[アルゴリズム解説](algorithms/common_interval_decomposition.md)

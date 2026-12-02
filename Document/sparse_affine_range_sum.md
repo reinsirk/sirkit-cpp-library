@@ -64,3 +64,5 @@ const auto sum = data.range_sum(0, 15); // 5 × 7 = 35
 ```
 
 [使用例](../Examples/sparse_affine_range_sum_example.cpp) ／ [Verify](../Verify/current/submissions/range_affine_range_sum_large_array.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/range_affine_range_sum_large_array)
+
+[アルゴリズム解説](algorithms/sparse_affine_range_sum.md)

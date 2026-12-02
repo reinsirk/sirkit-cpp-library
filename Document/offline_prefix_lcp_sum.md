@@ -34,3 +34,5 @@ const auto result = sirkit::offline_prefix_lcp_sum(words, operations); // {2, 4}
 ```
 
 [実装](../String/Offline_Prefix_Lcp_Sum.cpp)・[使用例の全体](../Examples/offline_prefix_lcp_sum_example.cpp)・[同梱Fenwick木](fenwick_tree.md)
+
+[アルゴリズム解説](algorithms/offline_prefix_lcp_sum.md)

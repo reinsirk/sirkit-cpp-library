@@ -25,3 +25,5 @@ const auto exponent = table.log(2); // 3^2 = 2 mod 7
 ```
 
 [使用例](../Examples/prime_discrete_logarithm_example.cpp) ／ [Verify](../Verify/current/submissions/discrete_logarithm_fixed_mod.cpp)
+
+[アルゴリズム解説](algorithms/discrete_logarithm.md)

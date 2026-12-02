@@ -264,3 +264,5 @@ CentroidDecomposition& operator=(CentroidDecomposition&& other) noexcept;
 **制約:** なし。
 
 **計算量:** コピーは保持領域に比例します。旧状態の破棄費用を加えます。
+
+[アルゴリズム解説](algorithms/centroid_decomposition.md)

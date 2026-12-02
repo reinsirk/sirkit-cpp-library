@@ -57,3 +57,5 @@ auto multi = comb.H(3, 2);  // 6
 `PrimeBinomial`はコピー・ムーブ構築が可能で、代入には対応しません。ムーブ元は`prepare`後に再利用できます。表の確保失敗では既存結果を保ちます。Mint演算は通常のmodintと同様に例外を投げないことを想定し、任意のMint演算が投げる場合の表更新の巻き戻しは保証しません。
 
 理論参考：[A. Granville, Arithmetic properties of Binomial Coefficients](https://dms.umontreal.ca/~andrew/Binomial/intro.html)。
+
+[アルゴリズム解説](algorithms/binomial_coefficient.md)

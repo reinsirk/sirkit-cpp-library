@@ -9,3 +9,5 @@
 たとえば `{1,2,3,1}` を `{1,3,2,1}` に変えるには、奇数回なら1回、偶数回なら6回が最小です。
 
 [使用例](../Examples/adjacent_swap_parity_example.cpp) ／ [Verify](../Verify/current/submissions/adjacent_swap_parity_arc214_e.cpp)
+
+[アルゴリズム解説](algorithms/adjacent_swap_parity.md)

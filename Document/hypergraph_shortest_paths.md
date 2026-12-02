@@ -10,3 +10,5 @@
 いずれも普通の辺がなければ `adjacent` を省略できます。各集合を調べるのは、最初のメンバーの最短距離が確定したときの 1 回です。頂点数を n、普通の辺数を m、集合数を G、全メンバー数を L とすると、時間は費用 1 で `O(n + m + G + L)`、重み付きで `O(n + G + (m + L) log(m + L + 2))` です。
 
 [使用例](../Examples/hypergraph_shortest_paths_example.cpp) · [Verify問題](https://atcoder.jp/contests/abc302/tasks/abc302_f)
+
+[アルゴリズム解説](algorithms/hypergraph_shortest_paths.md)

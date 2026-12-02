@@ -9,3 +9,5 @@
 たとえば $A(x)=\begin{pmatrix}1&x\\0&1\end{pmatrix}$ に対し、`first=2, count=3` の積の右上成分は $2+3+4=9$ です。
 
 [使用例](../Examples/polynomial_matrix_product_example.cpp) ／ [Verify](../Verify/current/submissions/polynomial_matrix_product_arc174_c.cpp)
+
+[アルゴリズム解説](algorithms/polynomial_matrix_product.md)

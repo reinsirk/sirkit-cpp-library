@@ -487,3 +487,5 @@ auto turn = geo::orientation(b, a, turned);  // 1
 比較演算子は完全一致・辞書順です。`Epsilon{abs,rel}`を受ける判定だけが許容幅を使います。浮動小数点の零除算と零ベクトルの単位化は、検査を省く設定でも拒否します。
 
 詳しくは[点の全操作](../geometry_point.md)・[三点の向き](../geometry_orientation.md)を参照してください。
+
+[アルゴリズム解説](../algorithms/pages_geometry_point.md)

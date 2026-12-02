@@ -24,3 +24,5 @@ assert(texts[0].substr(common.starts[0], common.length) == "ana");
 ```
 
 [実装](../String/Multi_String_Longest_Common_Substring.cpp)・[使用例の全体](../Examples/multi_string_longest_common_substring_example.cpp)・[同梱する接尾辞配列のAPI](suffix_array.md)
+
+[アルゴリズム解説](algorithms/multi_string_longest_common_substring.md)

@@ -213,3 +213,5 @@ assert(a.equal(1, 3, b, 0, 2));
 不正な区間・連結長は`out_of_range`、底の不一致・未正規化ハッシュは`invalid_argument`です。`SKIP_RUNTIME_CHECKS`でこれらを省いても、容量の上限保護は残ります。Unicodeの復号・正規化は行いません。
 
 [完全な使用例](../Examples/rolling_hash_example.cpp)
+
+[アルゴリズム解説](algorithms/rolling_hash.md)では、接頭辞の値から区間ハッシュを取り出す仕組みと、計算量の根拠を説明します。

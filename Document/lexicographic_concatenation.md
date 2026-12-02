@@ -13,3 +13,5 @@ auto second = sirkit::second_lexicographic_concatenation(words); // "aabab"
 文字列の本数を $n$、総長を $L$ とすると、両関数とも $O(n\log(n+1)+L)$ 時間、$O(n+L+1)$ 領域です。総長は `INT_MAX-2` 以下にします。
 
 [使用例](../Examples/lexicographic_concatenation_example.cpp) ／ [Verify](../Verify/current/submissions/lexicographic_concatenation_second.cpp) ／ [並べ替えの原理](https://info.atcoder.jp/entry/algorithm_lectures/lex_min_string_concatenation)
+
+[アルゴリズム解説](algorithms/lexicographic_concatenation.md)

@@ -20,3 +20,5 @@ std::vector<IncrementalSccMerge> incremental_scc_merges(
 頂点数を $n$、追加する辺数を $m$ とすると $O(n+m\log(m+1))$ 時間・$O(n+m)$ 領域です。このファイルは `scc_graph` と `UnionFind` も同梱しています。 [SCC](scc.md) ／ [UnionFind](union_find.md)
 
 [使用例](../Examples/incremental_scc_example.cpp) ／ [Verify](../Verify/current/submissions/incremental_scc.cpp) ／ [時刻分割・縮約の参考文献](https://doi.org/10.4230/LIPIcs.SWAT.2026.17)
+
+[アルゴリズム解説](algorithms/incremental_scc.md)

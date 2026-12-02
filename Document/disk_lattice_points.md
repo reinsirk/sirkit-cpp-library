@@ -9,3 +9,5 @@
 `count_disk_lattice_points(1, 0, 2, 2)` は中心 $(0.5,0)$、半径 $1$ の円で、`closed == 2`、`boundary == 0` になります。
 
 [使用例](../Examples/disk_lattice_points_example.cpp) ／ [Verify](../Verify/current/submissions/disk_lattice_points_abc191_d.cpp)
+
+[アルゴリズム解説](algorithms/disk_lattice_points.md)

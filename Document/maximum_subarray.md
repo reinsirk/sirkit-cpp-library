@@ -16,3 +16,5 @@ const auto best = sirkit::maximum_subarray_sum(values);
 ```
 
 [使用例](../Examples/maximum_subarray_example.cpp) ／ [Verify](../Verify/current/submissions/maximum_submatrix_awc0097_d.cpp)
+
+[アルゴリズム解説](algorithms/maximum_subarray.md)

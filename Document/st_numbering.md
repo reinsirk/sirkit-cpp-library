@@ -21,3 +21,5 @@ std::optional<std::vector<int>> st_numbering(
 反復DFSで、始点と終点を結ぶ辺を足したグラフの二重連結性を調べます。2頂点の場合は元のグラフに2頂点を結ぶ辺が必要です。頂点数を $n$、辺数を $m$ とすると $O(n+m)$ 時間・領域です。
 
 [使用例](../Examples/st_numbering_example.cpp) ／ [Verify](../Verify/current/submissions/st_numbering.cpp) ／ [Tarjan (1986) の原文 PDF](https://www.cs.princeton.edu/courses/archive/fall03/cs528/handouts/two_stremlined.pdf)
+
+[アルゴリズム解説](algorithms/st_numbering.md)

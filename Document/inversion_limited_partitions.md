@@ -22,3 +22,5 @@ assert(sirkit::count_inversion_limited_partitions(values, 0) == 2);
 ```
 
 [実装](../Algorithm/Inversion_Limited_Partitions.cpp)・[使用例の全体](../Examples/inversion_limited_partitions_example.cpp)・[Verify](../Verify/current/submissions/inversion_limited_partitions.cpp)
+
+[アルゴリズム解説](algorithms/inversion_limited_partitions.md)

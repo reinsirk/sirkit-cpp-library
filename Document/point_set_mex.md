@@ -53,3 +53,5 @@ assert(index.mex() == 3);
 ```
 
 [実装](../DataStructure/Point_Set_Mex.cpp)・[使用例の全体](../Examples/point_set_mex_example.cpp)・[AtCoder Verify](../Verify/current/submissions/point_set_mex.cpp)・[yukicoder Verify](../Verify/current/submissions/point_set_mex_ranges.cpp)
+
+[アルゴリズム解説](algorithms/point_set_mex.md)

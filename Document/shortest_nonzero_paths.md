@@ -11,3 +11,5 @@
 群演算と等値比較が `O(1)` なら、時間は `O(n + m log(m + 2))`、領域は `O(n + m)` です。
 
 [使用例](../Examples/shortest_nonzero_paths_example.cpp) · [Verify問題](https://yukicoder.me/problems/no/1602) · [Iwata・Yamaguchi の論文](https://arxiv.org/abs/1906.04062)
+
+[アルゴリズム解説](algorithms/shortest_nonzero_paths.md)

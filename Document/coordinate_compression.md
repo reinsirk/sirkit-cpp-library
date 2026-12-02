@@ -21,3 +21,5 @@ assert(coordinates.value(1) == 42);
 ```
 
 [実行できる使用例](../Examples/coordinate_compression_example.cpp)・[AtCoder Verify](../Verify/current/submissions/coordinate_compression.cpp)
+
+[アルゴリズム解説](algorithms/coordinate_compression.md)

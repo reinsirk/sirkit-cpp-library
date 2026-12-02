@@ -232,3 +232,5 @@ const auto nearest = values.min_xor(0).first; // min(5,1,5)=1。
 値・ノード・ID一覧はライブラリが所有します。コピーとムーブはできません。IDを指定しない要素は匿名で、`find`等から返るID一覧に含まれません。返したID一覧への参照は次の更新または破棄まで有効です。通常版には圧縮版専用の`reserve`はありません。
 
 既定の入力検査は`SKIP_RUNTIME_CHECKS`で除けますが、容量・添字・要素数の保護は残ります。追加失敗時は値・個数・IDを保ちます。詳しい共通契約と方式の比較は[二分トライの説明](../binary_trie.md)、完全な例は[通常版の使用例](../../Examples/binary_trie_example.cpp)を参照してください。
+
+[アルゴリズム解説](../algorithms/pages_binary_trie.md)

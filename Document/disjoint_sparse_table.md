@@ -180,3 +180,5 @@ DisjointSparseTable& operator=(DisjointSparseTable&& other);
 **制約:** 型・所有・例外保証は共通の説明に従います。
 
 **計算量:** 保持する配列・ノードのコピーと旧内容の破棄に比例。ムーブ構築とは異なり、代入では旧内容の解放費用も含みます。
+
+[アルゴリズム解説](algorithms/disjoint_sparse_table.md)

@@ -11,3 +11,5 @@
 通常版は `O(n+m+1)` 時間、重み付きは `O((n+m+1) log(n+m+2))` 時間です。領域はともに `O(n+m+1)` です。
 
 [使用例](../Examples/core_decomposition_example.cpp) · [Verify問題](https://atcoder.jp/contests/abc267/tasks/abc267_e)
+
+[アルゴリズム解説](algorithms/core_decomposition.md)

@@ -7,3 +7,5 @@
 入力の順番を頂点番号として使います。たとえば `[1,1,2]` なら、頂点2と頂点0、頂点2と頂点1をつなげます。空の入力は頂点と辺がないグラフです。
 
 [使用例](../Examples/degree_sequence_example.cpp) ／ [Verify（構築）](../Verify/current/submissions/degree_sequence_yuki1519.cpp) ／ [Verify（判定）](../Verify/current/submissions/degree_sequence_yahoo2018_e.cpp)
+
+[アルゴリズム解説](algorithms/degree_sequence.md)

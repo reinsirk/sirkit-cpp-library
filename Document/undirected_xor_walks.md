@@ -19,3 +19,5 @@ const auto absent = walks.min_xor(0, 3);   // std::nullopt
 ```
 
 [使用例](../Examples/undirected_xor_walks_example.cpp)・[Verify](../Verify/current/submissions/undirected_xor_walks.cpp)
+
+[アルゴリズム解説](algorithms/undirected_xor_walks.md)

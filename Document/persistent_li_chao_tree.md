@@ -49,3 +49,5 @@ std::optional<T> get(Version version, T x) const
 ```
 
 指定した版の `x` における最小値を `O(log(n+1))` 時間で返します。登録外のx座標や、有効な直線がない座標には `std::nullopt` を返します。
+
+[アルゴリズム解説](algorithms/persistent_li_chao_tree.md)

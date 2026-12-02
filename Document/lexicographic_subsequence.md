@@ -30,3 +30,5 @@ assert(sirkit::lexicographic_subsequence_indices(values, 2) == expected);
 ```
 
 [実装](../Algorithm/Lexicographic_Subsequence.cpp)・[使用例の全体](../Examples/lexicographic_subsequence_example.cpp)・[Verify](../Verify/current/submissions/lexicographic_subsequence.cpp)
+
+[アルゴリズム解説](algorithms/lexicographic_subsequence.md)

@@ -8,3 +8,5 @@
 例えば `x[1]-x[0] <= 4` と `x[0]-x[1] <= -2` があれば、頂点 1 の範囲は 2 以上 4 以下です。制約の重みは絶対値 `10^9` 以下です。第 4 引数の `inf` は Bellman–Ford が扱う有限距離の範囲を決めます。既定値は `2^60` で、有限距離を `(-inf, inf)` に収めます。計算量は `O(n(n+m))` 時間・`O(n+m)` 領域です。
 
 [使用例](../Examples/difference_constraints_example.cpp) · [Verify問題](https://atcoder.jp/contests/past21-open/tasks/past21_o)
+
+[アルゴリズム解説](algorithms/difference_constraints.md)

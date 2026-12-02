@@ -25,3 +25,5 @@ assert(answer.weight == 15); // 2番目と3番目を選ぶ
 ```
 
 [実装](../Algorithm/Weighted_Monotone_Matching.cpp)・[使用例の全体](../Examples/weighted_monotone_matching_example.cpp)
+
+[アルゴリズム解説](algorithms/weighted_monotone_matching.md)

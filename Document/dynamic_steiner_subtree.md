@@ -42,3 +42,5 @@ const int left = tree.steiner_vertices(1, 2);    // 1
 ```
 
 [使用例](../Examples/dynamic_steiner_subtree_example.cpp)・[yukicoder Verify](../Verify/current/submissions/dynamic_steiner_subtree.cpp)
+
+[アルゴリズム解説](algorithms/dynamic_steiner_subtree.md)

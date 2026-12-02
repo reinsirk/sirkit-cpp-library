@@ -18,3 +18,5 @@ std::uint64_t integer_kth_root(std::uint64_t n, unsigned k);
 最悪時間は `O(1 + ceil(log(n+2)/k) log(k+1))` です。追加領域は `O(1)` です。
 
 [使用例](../Examples/integer_root_example.cpp) ／ [Verify](../Verify/current/submissions/kth_root_integer.cpp) ／ [Luzhiled の関連実装](https://ei1333.github.io/library/math/number-theory/kth-root-integer.hpp.html)
+
+[アルゴリズム解説](algorithms/integer_root.md)

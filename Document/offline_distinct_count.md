@@ -22,3 +22,5 @@ std::vector<std::size_t> offline_distinct_count(std::span<const std::int64_t> va
 右端の小さい区間から処理し、各値の最後の出現位置だけを Fenwick Tree で数えます。数列長を `N`、クエリ数を `Q` として、時間は `O((N+Q) log(N+2))`、領域は `O(N+Q)` です。
 
 [使用例](../Examples/offline_distinct_count_example.cpp) ／ [Verify](../Verify/current/submissions/offline_distinct_count.cpp) ／ [AtCoder の公式解説（F）](https://img.atcoder.jp/abc174/editorial.pdf)
+
+[アルゴリズム解説](algorithms/offline_distinct_count.md)

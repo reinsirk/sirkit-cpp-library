@@ -47,3 +47,5 @@ std::vector<std::uint32_t> BerlekampMassey(const std::vector<std::uint32_t> &seq
 同梱の関数です。有限列に合う最短線形漸化式の係数を返します。`T` は正確な体を指定し、`std::uint32_t` 版は法998244353で計算します。長さ $L$ に対し $O(L^2)$ 時間・$O(L)$ 領域です。[係数の順序と使用例](pages/berlekamp_massey.md)
 
 [使用例](../Examples/sparse_matrix_determinant_example.cpp) ／ [Verify](../Verify/current/submissions/sparse_matrix_det.cpp) ／ [対角行列による前処理の論文](https://kaltofen.math.ncsu.edu/bibliography/02/CEKSTV02.pdf)
+
+[アルゴリズム解説](algorithms/sparse_matrix_determinant.md)

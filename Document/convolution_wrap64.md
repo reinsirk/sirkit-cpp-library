@@ -20,3 +20,5 @@ const auto c = sirkit::convolution_mod_2_64(a, b);
 ```
 
 [使用例](../Examples/convolution_wrap64_example.cpp) ／ [Verify](../Verify/current/submissions/convolution_mod_2_64.cpp) ／ [同梱NTT](ntt.md)
+
+[アルゴリズム解説](algorithms/convolution_wrap64.md)

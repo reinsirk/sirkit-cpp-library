@@ -9,3 +9,5 @@
 たとえば $-(t+1)a_t+a_{t+1}=0$ と $a_0=1$ を指定すると、得られる数列は階乗です。
 
 [使用例](../Examples/polynomial_recurrence_example.cpp) ／ [Verify](../Verify/current/submissions/polynomial_recurrence_abc222_h.cpp)
+
+[アルゴリズム解説](algorithms/polynomial_matrix_product.md)

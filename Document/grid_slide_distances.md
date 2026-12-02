@@ -19,3 +19,5 @@ const auto distance = sirkit::grid_slide_distance(
 ```
 
 [使用例](../Examples/grid_slide_distances_example.cpp)・[Verify](../Verify/current/submissions/grid_slide_distances.cpp)
+
+[アルゴリズム解説](algorithms/grid_slide_distances.md)

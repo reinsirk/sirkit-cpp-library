@@ -11,3 +11,5 @@
 構築と通過頂点の列挙は `O(n+m)` 時間、最短歩数と到着可否の照会は `O(1)` 時間です。
 
 [使用例](../Examples/undirected_walk_lengths_example.cpp) · [Verify問題](https://yukicoder.me/problems/no/1190)
+
+[アルゴリズム解説](algorithms/undirected_walk_lengths.md)

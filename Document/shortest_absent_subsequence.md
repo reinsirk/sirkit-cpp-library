@@ -26,3 +26,5 @@ assert(sirkit::shortest_absent_subsequence_length("abba", "ab") == 3);
 ```
 
 [参考論文](https://fi.episciences.org/12396)・[実装](../String/Shortest_Absent_Subsequence.cpp)・[使用例の全体](../Examples/shortest_absent_subsequence_example.cpp)
+
+[アルゴリズム解説](algorithms/shortest_absent_subsequence.md)

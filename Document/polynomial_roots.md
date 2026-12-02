@@ -19,3 +19,5 @@ const auto roots = sirkit::polynomial_roots(polynomial); // {0, 1}
 ```
 
 [使用例](../Examples/polynomial_roots_example.cpp) ／ [Verify](../Verify/current/submissions/polynomial_root_finding.cpp) ／ [多項式のGCD](polynomial_gcd.md) ／ [Cantor–Zassenhaus法](https://doi.org/10.1090/S0025-5718-1981-0606517-5)
+
+[アルゴリズム解説](algorithms/polynomial_roots.md)

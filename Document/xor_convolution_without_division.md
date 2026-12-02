@@ -7,3 +7,5 @@
 たとえば各係数を4で割った余りとして扱う場合も、除算なしで計算できます。長さを $N$ とすると、時間は $O(1+N\log^2(N+1))$、領域は $O(N\log(N+1))$ です。
 
 [使用例](../Examples/xor_convolution_without_division_example.cpp) ／ [Verify](../Verify/current/submissions/xor_convolution_without_division_yuki1901.cpp)
+
+[アルゴリズム解説](algorithms/xor_convolution_without_division.md)

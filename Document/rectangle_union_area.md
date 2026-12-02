@@ -20,3 +20,5 @@ std::uint64_t rectangle_union_perimeter(std::span<const AreaRectangle> rectangle
 求めた面積や周長が `std::uint64_t` の範囲を超えると `std::overflow_error` を送出します。どちらも長方形 $n$ 枚に対して $O(n\log(n+1))$ 時間・$O(n)$ 領域です。面積はLibrary Checkerの公式ケース、周長は小規模のマス目の総当たりと長方形10万枚のケースで検証します。
 
 [使用例](../Examples/rectangle_union_area_example.cpp) ／ [Verify](../Verify/current/submissions/rectangle_union_area.cpp)
+
+[アルゴリズム解説](algorithms/rectangle_union_area.md)

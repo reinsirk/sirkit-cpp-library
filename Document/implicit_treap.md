@@ -633,3 +633,5 @@ ID索引をn枠まで確保します。
 既定では添字・区間・必要なIDを低コストで検査します。`erase(l,r)`の不正区間は無操作、他の不正位置・空のfront/back・不存在IDへの参照は例外です。負の挿入ID・重複IDは拒否します。`SKIP_RUNTIME_CHECKS`時は有効な入力が前提ですが、不在へのposition_of/contains_id/erase_idの戻り値と容量保護は維持します。
 
 `erase_prod`は集約値の取得に失敗した場合、削除を行いません。
+
+[アルゴリズム解説](algorithms/implicit_treap.md)

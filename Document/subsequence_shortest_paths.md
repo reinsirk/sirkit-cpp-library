@@ -11,3 +11,5 @@
 構築は `O(n+m+q)` 時間・`O(n+q)` 領域で、`m` は辺数、`q` は番号列の長さです。距離照会は `O(1)`、長さ `L` の経路復元は `O(L+1)` 時間です。
 
 [使用例](../Examples/subsequence_shortest_paths_example.cpp) · [Verify問題](https://atcoder.jp/contests/abc271/tasks/abc271_e)
+
+[アルゴリズム解説](algorithms/subsequence_shortest_paths.md)

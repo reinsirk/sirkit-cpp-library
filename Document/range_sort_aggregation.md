@@ -77,3 +77,5 @@ const auto after = data.prod(0, 2);  // x -> 2x+2
 [Segment Tree](segment_tree.md) は固定順での集約に、[暗黙 Treap](implicit_treap.md) は挿入や移動を伴う可変長列に使えます。
 
 [使用例](../Examples/range_sort_aggregation_example.cpp) ／ [Verify](../Verify/current/submissions/point_set_range_sort_range_composite.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/point_set_range_sort_range_composite)
+
+[アルゴリズム解説](algorithms/range_sort_aggregation.md)

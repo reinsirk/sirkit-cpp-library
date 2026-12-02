@@ -41,3 +41,5 @@ assert(result.predecessors[4] == 2);
 ```
 
 [使用例](../Examples/monge_shortest_paths_example.cpp) ／ [Verify](../Verify/current/submissions/monge_shortest_paths_baseball.cpp) ／ [全要素が先に分かる行列の最適値](monge_optimization.md)
+
+[アルゴリズム解説](algorithms/monge_shortest_paths.md)

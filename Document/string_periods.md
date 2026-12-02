@@ -63,3 +63,5 @@ assert(index.primitive_root_length(6) == 2);
 ```
 
 [実装](../String/String_Periods.cpp)・[使用例の全体](../Examples/string_periods_example.cpp)・[同梱する文字列検索のAPI](prefix_function.md)
+
+[アルゴリズム解説](algorithms/string_periods.md)

@@ -12,3 +12,5 @@ auto best = sirkit::maximum_weight_window(points, 5, 5);
 点数を $n$ とすると $O(n\log(n+1))$ 時間、$O(n+1)$ 領域です。重みの絶対値の合計は `INT64_MAX` 以下にします。
 
 [使用例](../Examples/maximum_weight_window_example.cpp) ／ [重み付きVerify](../Verify/current/submissions/maximum_weight_window.cpp) ／ [個数のVerify](../Verify/current/submissions/maximum_weight_window_apples.cpp)
+
+[アルゴリズム解説](algorithms/maximum_weight_window.md)

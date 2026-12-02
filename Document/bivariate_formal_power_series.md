@@ -18,3 +18,5 @@ const auto inverse = sirkit::bivariate_fps_inverse(coefficients, 2, 2);
 ```
 
 [使用例](../Examples/bivariate_formal_power_series_example.cpp) ／ [Verify](../Verify/current/submissions/inv_of_formal_power_series_2d.cpp) ／ [同梱NTT](ntt.md)
+
+[アルゴリズム解説](algorithms/bivariate_formal_power_series.md)

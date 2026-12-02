@@ -55,3 +55,5 @@ auto lengths = PrefixMatches(pattern,text);     // {3,0,3,0,1}
 列長はINT_MAX未満、等値比較は一貫した同値関係が前提です。整数・バイト値の範囲は制限しません。入力を変更せず、返却vectorを独立して所有します。長さ上限の保護は検査省略時も残ります。
 
 [完全な使用例](../Examples/z_algorithm_example.cpp) · [Library Checker](https://judge.yosupo.jp/problem/zalgorithm)
+
+[アルゴリズム解説](algorithms/z_algorithm.md)

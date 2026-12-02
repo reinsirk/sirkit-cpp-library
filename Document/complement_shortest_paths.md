@@ -29,3 +29,5 @@ const auto result = sirkit::complement_bfs(4, removed, 0, 998244353);
 ```
 
 [使用例](../Examples/complement_shortest_paths_example.cpp)・[AtCoder Verify](../Verify/current/submissions/complement_shortest_paths.cpp)
+
+[アルゴリズム解説](algorithms/complement_shortest_paths.md)

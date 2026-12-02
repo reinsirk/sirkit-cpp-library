@@ -30,3 +30,5 @@ assert((result.jobs == std::vector<std::size_t>{2, 0}));
 ```
 
 [実装](../Algorithm/Deadline_Job_Selection.cpp)・[使用例の全体](../Examples/deadline_job_selection_example.cpp)・[Verify](../Verify/current/submissions/deadline_job_selection.cpp)
+
+[アルゴリズム解説](algorithms/deadline_job_selection.md)

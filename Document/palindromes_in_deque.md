@@ -94,3 +94,5 @@ bool empty() const noexcept;
 現在の文字列が空なら `true` を返します。$O(1)$ です。
 
 [使用例](../Examples/palindromes_in_deque_example.cpp) ／ [Verify](../Verify/current/submissions/palindromes_in_deque.cpp) ／ [原論文](https://arxiv.org/abs/2210.02292)
+
+[アルゴリズム解説](algorithms/palindromes_in_deque.md)

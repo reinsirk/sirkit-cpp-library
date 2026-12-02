@@ -30,3 +30,5 @@ const auto result = sirkit::min_cost_b_flow(supply, edges);
 ```
 
 [使用例](../Examples/min_cost_b_flow_example.cpp)・[Library Checker Verify](../Verify/current/submissions/min_cost_b_flow.cpp)
+
+[アルゴリズム解説](algorithms/min_cost_b_flow.md)

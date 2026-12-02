@@ -12,3 +12,5 @@
 `moves` の長さが $K$、上限が $L$ なら、前計算は $O(K\log(K+1)+(K+1)L)$ 時間、$O(K+L+1)$ 領域です。山が $P$ 個の必勝手の取得は $O(P+K)$ 時間。計算済みの上限より大きい山を照会すると `std::out_of_range` になります。
 
 [使用例](../Examples/subtraction_game_example.cpp) ／ [Verify（山1つ）](../Verify/current/submissions/subtraction_game_dp_k.cpp) ／ [Verify（複数の山）](../Verify/current/submissions/subtraction_game_tessoku_a34.cpp)
+
+[アルゴリズム解説](algorithms/subtraction_game.md)

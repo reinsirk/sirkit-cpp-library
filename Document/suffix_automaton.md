@@ -201,3 +201,5 @@ append後に空でない列が初めて一致した照会で、出現回数の�
 コピーは独立、コピー代入・resetは失敗時に元を保ちます。moveはnoexcept・O(1)、移動元は空で再利用可です。1バイト追加は強い例外保証、文字列追加も確保・容量超過では不変ですが、途中の不正バイトでは処理済みの接頭辞を保持します。検査だけの全走査はしません。
 
 `SKIP_RUNTIME_CHECKS`は追加バイトの検査を除き、照会の不一致判定とint32_t状態番号・長さ・容量の保護は維持します。構成・機能の数学的参考は[NyaanのSuffix Automaton](https://nyaannyaan.github.io/library/string/suffix-automaton.hpp.html)で、固定幅配列と出現回数キャッシュは独立に実装しています。
+
+[アルゴリズム解説](algorithms/suffix_automaton.md)

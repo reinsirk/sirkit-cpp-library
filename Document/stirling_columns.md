@@ -26,3 +26,5 @@ const auto S = sirkit::stirling_second_column(4, 2); // {1, 3, 7}
 ```
 
 [使用例](../Examples/stirling_columns_example.cpp) ／ [第1種のVerify](../Verify/current/submissions/stirling_number_of_the_first_kind_fixed_k.cpp) ／ [第2種のVerify](../Verify/current/submissions/stirling_number_of_the_second_kind_fixed_k.cpp) ／ [同梱FPS](formal_power_series.md)
+
+[アルゴリズム解説](algorithms/stirling_columns.md)

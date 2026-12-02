@@ -8,3 +8,5 @@
 公差は正の `uint64_t` です。公差を割らない最小の素数を $p$ とすると、最大長は $2p-1$ になります。64ビットでは $p\le53$ なので、両方とも時間・領域は $O(1)$ です。
 
 [使用例](../Examples/pairwise_coprime_progression_example.cpp) ／ [Verify](../Verify/current/submissions/pairwise_coprime_progression_yuki3832.cpp)
+
+[アルゴリズム解説](algorithms/pairwise_coprime_progression.md)

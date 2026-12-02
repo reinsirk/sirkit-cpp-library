@@ -11,3 +11,5 @@
 構築と順列の出力は `O(n)` 時間、最大値の取得は `O(1)` 時間です。順列数は重心を除いた各枝を使った包除で `O(n²)` 時間、`O(n)` 追加領域で求めます。
 
 [使用例](../Examples/tree_permutation_distance_example.cpp) · [Verify問題](https://atcoder.jp/contests/arc087/tasks/arc087_d)
+
+[アルゴリズム解説](algorithms/tree_permutation_distance.md)

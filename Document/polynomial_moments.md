@@ -7,3 +7,5 @@
 たとえば点 `[2,3]` と重み `[4,5]` を指定したとき、最初の3項は $9,23,61$ です。
 
 [使用例](../Examples/polynomial_moments_example.cpp) ／ [Verify](../Verify/current/submissions/polynomial_moments_yuki1875.cpp)
+
+[アルゴリズム解説](algorithms/polynomial_moments.md)

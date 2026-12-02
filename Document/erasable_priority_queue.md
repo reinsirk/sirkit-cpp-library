@@ -164,3 +164,5 @@ void clear() noexcept;
 要素型や比較演算が例外を投げる場合の保証は、内部の`std::priority_queue`の操作に依存します。
 
 [完全な使用例](../Examples/erasable_priority_queue_example.cpp)
+
+[アルゴリズム解説](algorithms/erasable_priority_queue.md)

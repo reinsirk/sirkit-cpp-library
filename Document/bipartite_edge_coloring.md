@@ -20,3 +20,5 @@ BipartiteEdgeColoringResult bipartite_edge_coloring(
 左の頂点数を $L$、右の頂点数を $R$、辺数を $m$ とすると、$O(L+R+m\log(m+1))$ 時間・$O(L+R+m)$ 領域です。同じ側の頂点を先にまとめて、正則化に必要な補助辺を $O(m)$ 本に抑えます。
 
 [使用例](../Examples/bipartite_edge_coloring_example.cpp) ／ [Verify](../Verify/current/submissions/bipartite_edge_coloring.cpp) ／ [Alonの原論文](https://web.math.princeton.edu/~nalon/PDFS/lex2.pdf)
+
+[アルゴリズム解説](algorithms/bipartite_edge_coloring.md)

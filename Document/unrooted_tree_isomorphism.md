@@ -8,3 +8,5 @@
 頂点数の上限は `INT_MAX / 4` です。葉削除には 2 頂点以上の木を渡してください。判定は重心を根とする部分木の分類で行います。いずれも `O(n log(n + 1))` 時間と `O(n)` 領域です。
 
 [使用例](../Examples/unrooted_tree_isomorphism_example.cpp) · [葉削除の Verify 問題](https://atcoder.jp/contests/nikkei2019-2-final/tasks/nikkei2019_2_final_d)
+
+[アルゴリズム解説](algorithms/unrooted_tree_isomorphism.md)

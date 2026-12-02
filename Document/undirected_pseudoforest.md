@@ -26,3 +26,5 @@ const auto graph = sirkit::UndirectedPseudoforest::build(4, edges).value();
 ```
 
 [使用例](../Examples/undirected_pseudoforest_example.cpp)・[単純パスのVerify](../Verify/current/submissions/undirected_pseudoforest.cpp)・[連結成分のVerify](../Verify/current/submissions/undirected_pseudoforest_components.cpp)
+
+[アルゴリズム解説](algorithms/undirected_pseudoforest.md)

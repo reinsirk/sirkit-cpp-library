@@ -17,3 +17,5 @@ ZeroOnePaths zero_one_bfs(int n, int source, Neighbors &&neighbors);
 `neighbors(v, visit)` から頂点 `v` の各有向辺について `visit(行先, 重み)` を呼びます。`visit` は `neighbors` の呼び出し中だけ使えます。重みは0または1、頂点番号は `[0,n)` です。`distance` に距離、`parent` に経路上の直前の頂点を返します。到達不能なら両方とも `-1` で、始点の親は始点自身です。辺列を次数に比例する時間で列挙できれば時間・領域ともに $O(n+m)$ です。
 
 [使用例](../Examples/zero_one_bfs_example.cpp) ／ [Verify](../Verify/current/submissions/zero_one_bfs_wizard.cpp)
+
+[アルゴリズム解説](algorithms/zero_one_bfs.md)

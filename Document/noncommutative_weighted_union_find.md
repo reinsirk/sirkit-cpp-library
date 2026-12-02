@@ -130,3 +130,5 @@ const auto backward = uf.diff(2, 0); // inv(q)*inv(p)
 [重み付き Union Find](weighted_union_find.md) は加法による差を扱います。Library Checker の $A_u=A_v x$ は、このAPIで `constrain(v,u,x)` と書きます。
 
 [使用例](../Examples/noncommutative_weighted_union_find_example.cpp) ／ [Verify](../Verify/current/submissions/unionfind_with_potential_non_commutative_group.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/unionfind_with_potential_non_commutative_group)
+
+[アルゴリズム解説](algorithms/noncommutative_weighted_union_find.md)

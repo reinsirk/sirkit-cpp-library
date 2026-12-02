@@ -89,3 +89,5 @@ assert(lis.length() == 1);
 ```
 
 [実装](../Algorithm/Rollback_LIS.cpp)・[使用例の全体](../Examples/rollback_lis_example.cpp)
+
+[アルゴリズム解説](algorithms/rollback_lis.md)

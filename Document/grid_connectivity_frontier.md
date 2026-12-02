@@ -16,3 +16,5 @@ auto ways = sirkit::grid_corner_connected_colorings(2, 2); // 3
 `grid_corner_connected_colorings(h, w, mod)` は、左上と右下を結ぶ黒マスの塗り方を数えます。短辺を高さ $H$、長辺を $W$、途中の状態数の最大を $S$ とすると、期待 $O(H^2WS)$ 時間、$O(S)$ 領域です。
 
 [使用例](../Examples/grid_connectivity_frontier_example.cpp) ／ [Verify](../Verify/current/submissions/grid_corner_connected_colorings.cpp) ／ [同じ用途のLuzhiledライブラリ](https://ei1333.github.io/library/other/connected-grid-states.hpp)
+
+[アルゴリズム解説](algorithms/grid_connectivity_frontier.md)

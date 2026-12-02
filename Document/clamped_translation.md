@@ -39,3 +39,5 @@ assert(filter.apply(20) == 10);
 ```
 
 [実装](../Algorithm/Clamped_Translation.cpp)・[使用例の全体](../Examples/clamped_translation_example.cpp)・[Verify](../Verify/current/submissions/clamped_translation.cpp)
+
+[アルゴリズム解説](algorithms/clamped_translation.md)

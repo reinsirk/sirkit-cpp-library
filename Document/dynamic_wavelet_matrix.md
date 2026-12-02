@@ -28,3 +28,5 @@ assert(wm.access(2) == 5);
 ## 計算量
 
 列の長さを `n`、ビット幅を `B` とすると、構築は `O(B(n+1))`、更新・検索は乱数優先度を使う平衡木で期待償却 `O(B log(n+2))` です。領域は、それまでの最大長を `N` として `O(B(1+N/64))` ワードです。更新のない列では [WaveletMatrix](wavelet_matrix.md) が照会を `O(B)` で処理します。
+
+[アルゴリズム解説](algorithms/dynamic_wavelet_matrix.md)

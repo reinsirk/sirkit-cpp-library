@@ -26,3 +26,5 @@ std::optional<DirectedMstResult> minimum_directed_spanning_tree(
 辺数を $m$ とすると、$O(n+m\log(m+1))$ 時間・$O(n+m)$ 領域です。多重辺のないグラフでは $O(n+m\log(n+1))$ 時間です。
 
 [使用例](../Examples/minimum_directed_spanning_tree_example.cpp) ／ [Verify](../Verify/current/submissions/directedmst.cpp) ／ [Tarjan (1977)](https://doi.org/10.1002/net.3230070103)
+
+[アルゴリズム解説](algorithms/minimum_directed_spanning_tree.md)

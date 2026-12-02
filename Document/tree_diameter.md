@@ -21,3 +21,5 @@ TreeDiameterResult tree_diameter(int n, std::span<const TreeDiameterEdge> edges)
 頂点数を `n` として、時間と追加領域は `O(n)` です。走査と経路の復元は反復で行います。
 
 [使用例](../Examples/tree_diameter_example.cpp) ／ [Verify](../Verify/current/submissions/tree_diameter.cpp) ／ [Luzhiledの解説](https://ei1333.github.io/luzhiled/snippets/tree/tree-diameter.html)
+
+[アルゴリズム解説](algorithms/tree_diameter.md)

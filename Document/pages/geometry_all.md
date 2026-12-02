@@ -727,3 +727,5 @@ auto position = geo::contains(circle, geo::RealPoint{1, 1}); // Inside
 型・関数名の重なりは引数で区別します。例えば`contains`は多角形と円盤の内外、`intersection`は直線・線分・円周の交点を扱います。返却される交点列・凸包・切断後の多角形は戻り値が所有します。
 
 [完全な使用例](../../Examples/geometry_example.cpp)と[詳細文書の一覧](../../Geometry/README.md)を参照してください。
+
+[アルゴリズム解説](../algorithms/pages_geometry_all.md)

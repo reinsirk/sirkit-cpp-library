@@ -19,3 +19,5 @@ const auto positions = sirkit::solve_directed_game(3, edges);
 ```
 
 [使用例](../Examples/directed_game_example.cpp)・[Verify](../Verify/current/submissions/directed_game.cpp)
+
+[アルゴリズム解説](algorithms/directed_game.md)

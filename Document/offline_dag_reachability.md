@@ -24,3 +24,5 @@ const auto reachable = sirkit::offline_dag_reachability(4, edges, queries);
 ```
 
 [使用例](../Examples/offline_dag_reachability_example.cpp)・[AtCoder Verify](../Verify/current/submissions/offline_dag_reachability.cpp)
+
+[アルゴリズム解説](algorithms/offline_dag_reachability.md)

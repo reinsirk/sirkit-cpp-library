@@ -41,3 +41,5 @@ auto squared = a.dist2(b); // 25、計算型C
 long double length = a.norm(); // 5
 geo::RealPoint unit = geo::RealPoint{3, 4}.normalized();
 ```
+
+[アルゴリズム解説](algorithms/geometry_point.md)

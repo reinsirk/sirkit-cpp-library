@@ -23,3 +23,5 @@ std::vector<int> all_furthest_neighbors(std::span<const std::pair<std::int64_t, 
 `smawk` などの公開 API を同梱しています。 [行最小値探索と min-plus 畳み込み](monge_optimization.md)
 
 [使用例](../Examples/all_furthest_neighbors_example.cpp) ／ [Verify](../Verify/current/submissions/all_furthest_neighbors.cpp) ／ [原論文](https://doi.org/10.1007/BF01840359)
+
+[アルゴリズム解説](algorithms/all_furthest_neighbors.md)

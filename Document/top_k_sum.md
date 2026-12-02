@@ -74,3 +74,5 @@ assert(largest.sum() == 12);
 ```
 
 [完全な使用例](../Examples/top_k_sum_example.cpp)
+
+[アルゴリズム解説](algorithms/top_k_sum.md)

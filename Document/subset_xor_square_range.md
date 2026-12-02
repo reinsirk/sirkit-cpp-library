@@ -10,3 +10,5 @@
 構築時間と領域は $O(n\cdot\mathrm{Bits})$、更新・取得時間は $O(\mathrm{Bits}\log(n+1))$ です。
 
 [使用例](../Examples/subset_xor_square_range_example.cpp) ／ [Verify](../Verify/current/submissions/subset_xor_square_range_yuki3792.cpp)
+
+[アルゴリズム解説](algorithms/subset_xor_square_range.md)

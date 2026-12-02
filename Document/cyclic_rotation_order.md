@@ -38,3 +38,5 @@ assert(sirkit::count_cyclic_rotation_pairs("adb", "cab") == 4);
 ```
 
 [実装](../String/Cyclic_Rotation_Order.cpp)・[使用例の全体](../Examples/cyclic_rotation_order_example.cpp)・[Verify](../Verify/current/submissions/cyclic_rotation_pairs.cpp)・[最小・最大の回転だけを求める場合](cyclic_rotation.md)
+
+[アルゴリズム解説](algorithms/cyclic_rotation_order.md)

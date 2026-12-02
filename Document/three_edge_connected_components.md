@@ -28,3 +28,5 @@ std::vector<std::vector<int>> three_edge_connected_components(
 成分ごとの頂点一覧を返します。各一覧の頂点番号は昇順です。入力条件と計算量は `three_edge_connected_component_ids` と共通です。
 
 [使用例](../Examples/three_edge_connected_components_example.cpp) ／ [Verify](../Verify/current/submissions/three_edge_connected_components.cpp) ／ [参考論文](https://doi.org/10.4230/LIPIcs.SEA.2021.20)
+
+[アルゴリズム解説](algorithms/three_edge_connected_components.md)

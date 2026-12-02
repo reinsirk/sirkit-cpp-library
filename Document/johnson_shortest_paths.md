@@ -9,3 +9,5 @@
 辺数を m とすると、コールバックを除き `O(n(n + m log(m + 1)))` 時間、`O(n + m)` 領域です。
 
 [使用例](../Examples/johnson_shortest_paths_example.cpp) · [行合計の Verify](https://yukicoder.me/problems/no/1344) · [負閉路と距離行列の Verify](https://onlinejudge.u-aizu.ac.jp/problems/GRL_1_C) · [Johnson の論文](https://doi.org/10.1145/321992.321993)
+
+[アルゴリズム解説](algorithms/johnson_shortest_paths.md)

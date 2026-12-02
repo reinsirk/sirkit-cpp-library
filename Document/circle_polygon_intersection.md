@@ -12,3 +12,5 @@ const double area = sirkit::circle_polygon_intersection_area(right_half, 2);
 各辺を円との交点で分け、線分と円弧の面積を加えます。頂点数 $n$ に対して $O(n)$ 時間、$O(1)$ 追加領域です。半径は非負で、中心からの座標差とともに有限かつ絶対値 $10^{140}$ 以下が前提です。
 
 [実行できる使用例](../Examples/circle_polygon_intersection_example.cpp)・[AOJ Verify](../Verify/current/submissions/circle_polygon_intersection.cpp)
+
+[アルゴリズム解説](algorithms/circle_polygon_intersection.md)

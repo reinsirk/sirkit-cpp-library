@@ -29,3 +29,5 @@ const int sum = sirkit::fold_state_sequence(0, 8, next, std::identity{}, std::pl
 ```
 
 [Brent法の原典](https://maths-people.anu.edu.au/brent/pub/pub051.html)・[実装](../Algorithm/State_Cycle.cpp)・[使用例の全体](../Examples/state_cycle_example.cpp)
+
+[アルゴリズム解説](algorithms/state_cycle.md)

@@ -17,3 +17,5 @@ std::vector<std::size_t> lyndon_factorization(std::string_view text);
 文字列長を `N` として、Duval 法で `O(N)` 時間。出力以外の追加領域は `O(1)` です。
 
 [使用例](../Examples/lyndon_factorization_example.cpp) ／ [Verify](../Verify/current/submissions/lyndon_factorization.cpp) ／ [Duval の原論文](https://doi.org/10.1016/0196-6774(83)90017-2)
+
+[アルゴリズム解説](algorithms/lyndon_factorization.md)

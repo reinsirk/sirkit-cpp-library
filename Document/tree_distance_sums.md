@@ -13,3 +13,5 @@
 構築は `O(n)` 時間・領域、加算と照会は `O(log²(n+1))` 時間です。
 
 [使用例](../Examples/tree_distance_sums_example.cpp) · [Verify問題](https://atcoder.jp/contests/scpc2026-div1/tasks/scpc2026_div1_l)
+
+[アルゴリズム解説](algorithms/tree_distance_sums.md)

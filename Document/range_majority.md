@@ -43,3 +43,5 @@ const auto answers = sirkit::range_majority_queries(values, operations);
 ```
 
 [使用例](../Examples/range_majority_example.cpp) ／ [Verify](../Verify/current/submissions/majority_voting.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/majority_voting)
+
+[アルゴリズム解説](algorithms/range_majority.md)

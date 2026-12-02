@@ -30,3 +30,5 @@ std::vector<std::uint32_t> multiplicative_convolution_power_of_two(
 `NTT<Mod, Root>` の変換・畳み込み・二乗と、自由関数 `ConvolutionMod` も含みます。[NTTとConvolutionModのAPI](ntt.md#api)
 
 [使用例](../Examples/multiplicative_convolution_example.cpp) ／ [Verify](../Verify/current/submissions/mul_modp_convolution.cpp)
+
+[アルゴリズム解説](algorithms/multiplicative_convolution.md)

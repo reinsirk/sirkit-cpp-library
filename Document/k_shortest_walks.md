@@ -26,3 +26,5 @@ std::vector<std::int64_t> k_shortest_walk_lengths(
 頂点数を $n$、辺数を $m$ とすると、$O(n+m\log(m+1)+k\log(k+1))$ 時間・$O(n+m\log(m+1)+k)$ 領域です。終点への最短路木から外れる辺を永続ヒープで共有します。
 
 [使用例](../Examples/k_shortest_walks_example.cpp) ／ [Verify](../Verify/current/submissions/k_shortest_walk.cpp) ／ [Eppstein (1998)](https://doi.org/10.1137/S0097539795290477)
+
+[アルゴリズム解説](algorithms/k_shortest_walks.md)

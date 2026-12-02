@@ -26,3 +26,5 @@ assert((order == std::vector<std::size_t>{4, 3, 1, 0, 2}));
 ```
 
 [実装](../String/String_Radix_Order.cpp)・[使用例の全体](../Examples/string_radix_order_example.cpp)・[安定ソートのVerify](../Verify/current/submissions/string_radix_order_bookshelf.cpp)・[独自順のVerify](../Verify/current/submissions/string_radix_order_alphabet.cpp)
+
+[アルゴリズム解説](algorithms/string_radix_order.md)

@@ -29,3 +29,5 @@ auto result = geo::intersection(a, b);
 ```
 
 [AtCoder の検証問題](https://atcoder.jp/contests/math-and-algorithm/tasks/math_and_algorithm_ah)と、[多倍長有理数によるローカル検査](../Verify/current/tests/coverage_geometry_segment_intersections_test.cpp)で検証する。
+
+[アルゴリズム解説](algorithms/geometry_segment_intersection.md)

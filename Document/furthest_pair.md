@@ -22,3 +22,5 @@ furthest_pair(std::span<const std::pair<std::int32_t, std::int32_t>> points);
 凸包を求め、回転キャリパー法で対向する頂点を調べます。$N$ 点で $O(N\log(N+1))$ 時間・$O(N)$ 追加領域です。
 
 [使用例](../Examples/furthest_pair_example.cpp) ／ [Verify](../Verify/current/submissions/furthest_pair.cpp)
+
+[アルゴリズム解説](algorithms/furthest_pair.md)

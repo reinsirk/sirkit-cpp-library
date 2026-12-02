@@ -564,3 +564,5 @@ auto distance = geo::distance(geo::PointI{2, 3}, s); // 3
 直線を受ける射影・対称点・距離・交点計算では、`long double`へ変換した後も方向が非零であることが必要です。零長線分の最近点はその端点、点との距離は端点までの距離です。
 
 詳しくは[交差判定と戻り値](../geometry_segment_intersection.md)・[距離と近似計算](../geometry_point_segment_distance.md)を参照してください。
+
+[アルゴリズム解説](../algorithms/pages_geometry_line_segment.md)

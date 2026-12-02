@@ -300,3 +300,5 @@ auto counts = automaton.match_counts("shehe"); // {2,1}。
 コピーは独立し、move元は空の未構築状態になります。clearは確保枠を保ちます。addで領域の確保に失敗したときや不正文字が見つかったときは、未登録の接頭ノードが残る場合がありますが、登録済みの語は保ちます。buildで領域の確保に失敗した場合は未構築のままで、再試行できます。
 
 `SKIP_RUNTIME_CHECKS`は添字・文字範囲・構築状態の検査を除き、容量と総一致数の上限は維持します。Verifyは[Library Checker](https://judge.yosupo.jp/problem/aho_corasick)です。
+
+[アルゴリズム解説](algorithms/aho_corasick.md)

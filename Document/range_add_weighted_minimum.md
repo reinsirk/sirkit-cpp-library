@@ -21,3 +21,5 @@ const auto result = data.all_minimum().value(); // value = 0, weight = 9
 ```
 
 [使用例](../Examples/range_add_weighted_minimum_example.cpp) ／ [Verify](../Verify/current/submissions/range_add_weighted_minimum.cpp)
+
+[アルゴリズム解説](algorithms/range_add_weighted_minimum.md)

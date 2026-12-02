@@ -28,3 +28,5 @@ assert(pieces && pieces->size() == 2);
 ```
 
 [実装](../String/Dictionary_Segmenter.cpp)・[使用例の全体](../Examples/dictionary_segmenter_example.cpp)・[Verify](../Verify/current/submissions/dictionary_segmenter.cpp)
+
+[アルゴリズム解説](algorithms/dictionary_segmenter.md)

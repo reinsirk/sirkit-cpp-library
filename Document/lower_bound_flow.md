@@ -26,3 +26,5 @@ graph.add_edge(1, 2, 1, 3);
 ```
 
 [使用例](../Examples/lower_bound_flow_example.cpp)・[Verify](../Verify/current/submissions/lower_bound_flow.cpp)
+
+[アルゴリズム解説](algorithms/lower_bound_flow.md)

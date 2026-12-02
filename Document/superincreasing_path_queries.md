@@ -12,3 +12,5 @@
 到達不能なら `std::nullopt`。最小全域森のパスが最短路となり、削除で切れたときは最小の代替辺でつなぎます。構築は `O(n log(n+1) + m(log(m+1)+log(n+1)))` 時間・`O(n log(n+1)+m)` 領域、各クエリは `O(log(n+1))` 時間です。
 
 [使用例](../Examples/superincreasing_path_queries_example.cpp) · [Verify問題](https://yukicoder.me/problems/no/1600)
+
+[アルゴリズム解説](algorithms/superincreasing_path_queries.md)

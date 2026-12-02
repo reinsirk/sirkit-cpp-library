@@ -27,3 +27,5 @@ std::vector<std::uint64_t> range_inversion_counts(
 各半開区間 `[l,r)` の転倒数を入力順で返します。空区間の答えは0です。Moのアルゴリズムを使い、区間数を $q$、ブロック幅を $b=\max(1,\lfloor n/\sqrt q\rfloor)$ として、$q>0$ なら $O(n\log(n+1)+q\log(q+1)+(n^2/b+qb)\log(n+1))$ 時間・$O(n+q)$ 領域です。$n$ は32ビット符号なし整数の上限以下です。
 
 [使用例](../Examples/range_inversions_example.cpp) ／ [Verify](../Verify/current/submissions/static_range_inversions_query.cpp)
+
+[アルゴリズム解説](algorithms/range_inversions.md)

@@ -85,3 +85,5 @@ assert(order.kth_smallest(1) == 3);
 ```
 
 [実装](../Algorithm/Pair_Sum_Order.cpp)・[使用例の全体](../Examples/pair_sum_order_example.cpp)・[個数のVerify](../Verify/current/submissions/pair_sum_order_count.cpp)・[順位のVerify](../Verify/current/submissions/pair_sum_order_handshake.cpp)
+
+[アルゴリズム解説](algorithms/pair_sum_order.md)

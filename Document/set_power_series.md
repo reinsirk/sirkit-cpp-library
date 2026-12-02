@@ -33,3 +33,5 @@ std::vector<std::uint32_t> set_series_log(std::span<const std::uint32_t> f);
 指数化の逆演算です。`f[0]` は法で1を指定します。戻り値の0番目は0です。 係数列はビットマスク順で、長さは $2^n$、$0\le n\le20$ です。法998244353で、各操作は $O((n+1)^2 2^n)$ 時間、$O((n+1)2^n)$ 領域です。
 
 [使用例](../Examples/set_power_series_example.cpp) ／ [Verify](../Verify/current/submissions/subset_convolution.cpp)
+
+[アルゴリズム解説](algorithms/set_power_series.md)

@@ -95,3 +95,5 @@ assert(tree.component_sum(1) == 17);
 ```
 
 [使用例](../Examples/dynamic_color_component_sum_example.cpp) ／ [Verify](../Verify/current/submissions/dynamic_color_component_sum.cpp) ／ [重軽分解](heavy_light_decomposition.md) ／ [Fenwick木](fenwick_tree.md)
+
+[アルゴリズム解説](algorithms/dynamic_color_component_sum.md)

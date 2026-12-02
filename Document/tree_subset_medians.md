@@ -9,3 +9,5 @@
 候補数を $e$ とすると、期待値は集計値を `choose(e,k)` で割った値です。法を使う場合は、分母の逆元が存在すればその逆元を掛けます。`choose` が $O(1)$ なら集計は偶数 $k$ で $O(1+e-k)$、奇数 $k$ で $O(1)$ です。
 
 [使用例](../Examples/tree_subset_medians_example.cpp) ／ [Verify](../Verify/current/submissions/tree_subset_medians_yuki3834.cpp)
+
+[アルゴリズム解説](algorithms/tree_subset_medians.md)

@@ -9,3 +9,5 @@
 反転した回数の偶奇で頂点を 2 種類に分けると、加算だけの歩道になります。計算量は `O(n+m)` 時間・領域です。`shift` の絶対値は `INT32_MAX` 以下とします。
 
 [使用例](../Examples/affine_walk_ranges_example.cpp) · [Verify問題](https://yukicoder.me/problems/no/3784)
+
+[アルゴリズム解説](algorithms/affine_walk_ranges.md)

@@ -18,3 +18,5 @@ void enumerate_triangles(int n, std::span<const std::pair<int, int>> edges, Visi
 三角形ごとに `visit(u, v, w)` を1回呼びます。列挙順と各三角形の頂点順は任意です。自己辺と重複辺を除いた辺列を渡します。呼び出し先の処理を除き、$O(n+m\sqrt{m})$ 時間・$O(n+m)$ 領域です。
 
 [使用例](../Examples/enumerate_triangles_example.cpp) ／ [Verify](../Verify/current/submissions/enumerate_triangles.cpp)
+
+[アルゴリズム解説](algorithms/enumerate_triangles.md)

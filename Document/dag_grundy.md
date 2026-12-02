@@ -15,3 +15,5 @@ const auto grundy = sirkit::dag_grundy_numbers(moves);
 ```
 
 [使用例](../Examples/dag_grundy_example.cpp)・[Verify](../Verify/current/submissions/dag_grundy.cpp)
+
+[アルゴリズム解説](algorithms/dag_grundy.md)

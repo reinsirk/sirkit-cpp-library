@@ -66,3 +66,5 @@ V=頂点数、E=辺数とし、どちらも最悪O(VE+V+E)時間、O(V)追加領
 SPFAも最悪時間が改善するとは限りません。
 
 方式・検証の詳細は記録を参照してください。
+
+[アルゴリズム解説](algorithms/negative_shortest_paths.md)

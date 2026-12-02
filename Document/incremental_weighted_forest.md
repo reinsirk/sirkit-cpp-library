@@ -43,3 +43,5 @@ const auto diam = forest.diameter(1);         // 端点0,2、長さ7
 ```
 
 [使用例](../Examples/incremental_weighted_forest_example.cpp)・[yukicoder Verify](../Verify/current/submissions/incremental_weighted_forest.cpp)
+
+[アルゴリズム解説](algorithms/incremental_weighted_forest.md)

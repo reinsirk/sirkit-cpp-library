@@ -81,3 +81,5 @@ assert(queue.pop_max() == 5);
 ```
 
 [使用例](../Examples/double_ended_priority_queue_example.cpp) ／ [Verify](../Verify/current/submissions/double_ended_priority_queue.cpp)
+
+[アルゴリズム解説](algorithms/double_ended_priority_queue.md)

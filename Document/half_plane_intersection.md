@@ -17,3 +17,5 @@ assert(triangle.size() == 3);
 $h$ 個の半平面で $O(h\log(h+1))$ 時間、$O(h+1)$ 領域を使います。矩形と多角形の座標は絶対値 $10^9$ 以下、係数は $|a|,|b|\le 2\cdot10^9$、$|c|\le 2\cdot10^{18}$ です。内外判定は整数で行い、返す頂点を `double` に丸めます。
 
 [実行できる使用例](../Examples/half_plane_intersection_example.cpp)・[AtCoder Verify](../Verify/current/submissions/half_plane_intersection.cpp)
+
+[アルゴリズム解説](algorithms/half_plane_intersection.md)

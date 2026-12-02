@@ -52,3 +52,5 @@ assert(!index.is_sorted_slice(1, 5)); // 整列結果の abcef では途中に b
 ```
 
 [実装](../String/Sorted_Substring_Index.cpp)・[使用例の全体](../Examples/sorted_substring_index_example.cpp)・[Verify](../Verify/current/submissions/sorted_substring_index.cpp)
+
+[アルゴリズム解説](algorithms/sorted_substring_index.md)

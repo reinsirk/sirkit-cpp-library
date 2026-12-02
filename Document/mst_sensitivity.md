@@ -28,3 +28,5 @@ const auto cuts = sirkit::minimum_spanning_forest_sensitivity(3, edges);
 ```
 
 [使用例](../Examples/mst_sensitivity_example.cpp)・[除外のVerify](../Verify/current/submissions/mst_sensitivity_delete.cpp)・[強制のVerify](../Verify/current/submissions/mst_sensitivity_force.cpp)
+
+[アルゴリズム解説](algorithms/mst_sensitivity.md)

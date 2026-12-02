@@ -39,3 +39,5 @@ tree.toggle(2);                       // マークを解除
 ```
 
 [使用例](../Examples/tree_nearest_marked_example.cpp)・[yukicoder Verify](../Verify/current/submissions/tree_nearest_marked.cpp)
+
+[アルゴリズム解説](algorithms/tree_nearest_marked.md)

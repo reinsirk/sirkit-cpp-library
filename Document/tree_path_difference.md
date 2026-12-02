@@ -13,3 +13,5 @@
 加算は 1 回 `O(1)`、累計の取得は `O(n)` 時間と追加領域を使います。構築時間と領域は `O(n + B log(B + 1))`、`B = ceil(n / 32)` です。
 
 [使用例](../Examples/tree_path_difference_example.cpp) · [Verify問題](https://atcoder.jp/contests/awc0100/tasks/awc0100_j)
+
+[アルゴリズム解説](algorithms/tree_path_difference.md)

@@ -428,3 +428,5 @@ subset_mobius_transform(a);           // {1,2}。
 ```
 
 [完全な使用例](../Examples/zeta_mobius_example.cpp)
+
+[アルゴリズム解説](algorithms/zeta_mobius.md)

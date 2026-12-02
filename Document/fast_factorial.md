@@ -26,3 +26,5 @@ const auto answer = sirkit::factorials_mod_998244353(ns); // {1, 120, 998244352}
 ```
 
 [使用例](../Examples/fast_factorial_example.cpp) ／ [Verify](../Verify/current/submissions/many_factorials.cpp) ／ [連続点での多項式評価](consecutive_polynomial_evaluation.md)
+
+[アルゴリズム解説](algorithms/fast_factorial.md)

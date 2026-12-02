@@ -13,3 +13,5 @@
 候補辺数を m として、準備は `O(n+m log(m+1))` 時間・`O(n+m)` 領域です。頂点加算と隣接和は `O(1+√m)` 時間、ほかの操作は `O(1)` 時間です。整数計算は型幅で周回します。
 
 [使用例](../Examples/dynamic_edge_products_example.cpp) · [Verify問題](https://onlinejudge.u-aizu.ac.jp/problems/3509)
+
+[アルゴリズム解説](algorithms/dynamic_edge_products.md)

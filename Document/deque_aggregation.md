@@ -122,3 +122,5 @@ const auto first = functions.all_prod(); // x → x+3
 [Sliding Window Aggregation](sliding_window_aggregation.md) は末尾への追加と先頭の削除に使えます。
 
 [使用例](../Examples/deque_aggregation_example.cpp) ／ [Verify](../Verify/current/submissions/deque_operate_all_composite.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/deque_operate_all_composite)
+
+[アルゴリズム解説](algorithms/deque_aggregation.md)

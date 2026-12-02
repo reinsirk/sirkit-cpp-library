@@ -192,3 +192,5 @@ auto count = engine.divisor_count(36); // 9。
 ```
 
 [完全な使用例](../Examples/pollard_rho_example.cpp)
+
+[アルゴリズム解説](algorithms/pollard_rho.md)

@@ -57,3 +57,5 @@ assert(sum == 11 && queue.front_count() == 3);
 ```
 
 [実装](../DataStructure/Run_Length_Queue.cpp)・[使用例の全体](../Examples/run_length_queue_example.cpp)・[Verify](../Verify/current/submissions/run_length_queue.cpp)
+
+[アルゴリズム解説](algorithms/run_length_queue.md)

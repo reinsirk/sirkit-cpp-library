@@ -29,3 +29,5 @@ const auto answer = lines.solve();  // 3, 4
 ```
 
 [実行できる使用例](../Examples/offline_li_chao_tree_example.cpp)・[AtCoder Verify](../Verify/current/submissions/offline_li_chao_tree_coins.cpp)
+
+[アルゴリズム解説](algorithms/offline_li_chao_tree.md)

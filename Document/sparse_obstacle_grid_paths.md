@@ -34,3 +34,5 @@ assert(paths == 2);
 ```
 
 [実装](../Algorithm/Sparse_Obstacle_Grid_Paths.cpp)・[二項係数を含む使用例](../Examples/sparse_obstacle_grid_paths_example.cpp)・[Verify](../Verify/current/submissions/sparse_obstacle_grid_paths.cpp)
+
+[アルゴリズム解説](algorithms/sparse_obstacle_grid_paths.md)

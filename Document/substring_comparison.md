@@ -55,3 +55,5 @@ assert(index.compare(0, 3, 1, 3) == std::strong_ordering::greater);
 ```
 
 [実装](../String/Substring_Comparison.cpp)・[使用例の全体](../Examples/substring_comparison_example.cpp)・[接尾辞配列](suffix_array.md)・[静的区間最小値](static_range_minimum.md)
+
+[アルゴリズム解説](algorithms/substring_comparison.md)

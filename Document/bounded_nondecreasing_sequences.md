@@ -20,3 +20,5 @@ const auto count = sirkit::count_bounded_nondecreasing_sequences(lower, upper); 
 ```
 
 [使用例](../Examples/bounded_nondecreasing_sequences_example.cpp) ／ [Verify](../Verify/current/submissions/number_of_increasing_sequences_between_two_sequences.cpp) ／ [同梱NTT](ntt.md)
+
+[アルゴリズム解説](algorithms/bounded_nondecreasing_sequences.md)

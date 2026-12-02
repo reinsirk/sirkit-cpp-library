@@ -8,3 +8,5 @@
 費用0の辺を縮約し、ハブ経由以上の費用がかかる辺を取り除きます。残った辺の端点数を $k$、元の頂点数と追加辺数を $n,m$ とすると、前処理は時間 $O(1+(n+m)\alpha(n+1)+k^3)$、領域 $O(1+n+k^2)$ です。
 
 [使用例](../Examples/hub_sparse_distances_example.cpp) ／ [Verify](../Verify/current/submissions/hub_sparse_distances_yuki3810.cpp)
+
+[アルゴリズム解説](algorithms/hub_sparse_distances.md)

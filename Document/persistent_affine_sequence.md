@@ -24,3 +24,5 @@ assert(before.total() == 15);
 構築は時間・領域とも $O(n)$、コピーと全体和は $O(1)$ です。区間和は $O(\log(n+1))$ でノードを追加しません。更新・分割・連結は $O(\log(n+m+1))$ 時間、同数の新規ノードを使います。$m$ は連結・置換する列の長さです。整数型では途中の積と和も型の範囲に収めてください。
 
 [実行できる使用例](../Examples/persistent_affine_sequence_example.cpp)・[Library Checker Verify](../Verify/current/submissions/persistent_affine_sequence.cpp)・[AtCoder Verify](../Verify/current/submissions/persistent_affine_sequence_range_copy.cpp)
+
+[アルゴリズム解説](algorithms/persistent_affine_sequence.md)

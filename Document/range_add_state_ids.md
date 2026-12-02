@@ -18,3 +18,5 @@ assert(data.add(10, 20, 3) == first);
 ```
 
 [使用例](../Examples/range_add_state_ids_example.cpp) ／ [Verify](../Verify/current/submissions/range_add_state_ids.cpp)
+
+[アルゴリズム解説](algorithms/range_add_state_ids.md)

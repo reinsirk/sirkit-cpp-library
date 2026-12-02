@@ -7,3 +7,5 @@
 根を隣の頂点へ移すと、その辺で分かれる二つの頂点集合の大きさから新しい個数が求まります。全頂点分をまとめて求める計算量は `O(n+1)` 時間・領域です。
 
 [使用例](../Examples/tree_heap_orderings_example.cpp) · [Verify問題](https://atcoder.jp/contests/abc160/tasks/abc160_f)
+
+[アルゴリズム解説](algorithms/tree_heap_orderings.md)

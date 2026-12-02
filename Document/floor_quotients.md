@@ -24,3 +24,5 @@ std::vector<std::uint64_t> enumerate_quotients(std::uint64_t n);
 商を重複なしの昇順で返します。`n = 0` のときは空列です。時間と領域は `O(√(n+1))` です。
 
 [使用例](../Examples/floor_quotients_example.cpp) ／ [Verify](../Verify/current/submissions/enumerate_quotients.cpp) ／ [Nyaan の関連実装](https://nyaannyaan.github.io/library/math/enumerate-quotient.hpp)
+
+[アルゴリズム解説](algorithms/floor_quotients.md)

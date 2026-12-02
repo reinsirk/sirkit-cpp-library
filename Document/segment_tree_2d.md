@@ -58,3 +58,5 @@ assert(table.all_prod() == 12);
 ```
 
 [完全な使用例](../Examples/segment_tree_2d_example.cpp)
+
+[アルゴリズム解説](algorithms/segment_tree_2d.md)

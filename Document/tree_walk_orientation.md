@@ -7,3 +7,5 @@
 葉を共有するパスを組にして向きをそろえ、残りを縮める方法で解きます。頂点数 `n`、パス数 `m` に対して `O(n+m+1)` 時間・領域です。
 
 [使用例](../Examples/tree_walk_orientation_example.cpp) · [Verify問題](https://atcoder.jp/contests/agc025/tasks/agc025_e)
+
+[アルゴリズム解説](algorithms/tree_walk_orientation.md)

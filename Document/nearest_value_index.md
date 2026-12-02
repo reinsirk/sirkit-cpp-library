@@ -50,3 +50,5 @@ assert(points.count_within(-2, 1) == 2);
 ```
 
 [実装](../DataStructure/Nearest_Value_Index.cpp)・[使用例の全体](../Examples/nearest_value_index_example.cpp)・[Verify](../Verify/current/submissions/nearest_value_index.cpp)
+
+[アルゴリズム解説](algorithms/nearest_value_index.md)

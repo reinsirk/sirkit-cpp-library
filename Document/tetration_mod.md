@@ -15,3 +15,5 @@ std::uint32_t tetration_mod(std::uint64_t base, std::uint64_t height, std::uint3
 `height` が0なら1の剰余を返します。たとえば高さ3は `base^(base^base)` です。0の0乗は1とします。法は正の32ビット符号なし整数で、底と法は互いに素である必要はありません。$O(\sqrt{mod}+\log^2(mod+1))$ 時間・$O(\log(mod+1))$ 領域です。
 
 [使用例](../Examples/tetration_mod_example.cpp) ／ [Verify](../Verify/current/submissions/tetration_mod.cpp)
+
+[アルゴリズム解説](algorithms/tetration_mod.md)

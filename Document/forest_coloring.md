@@ -11,3 +11,5 @@
 構築は `O(n+m+1)` 時間・領域で、森では `m < n` です。彩色と数え上げは 1 回 `O(n+1)` 時間で、数え上げの追加領域は `O(1)` です。
 
 [使用例](../Examples/forest_coloring_example.cpp) · [辺の彩色](https://atcoder.jp/contests/abc146/tasks/abc146_d) · [頂点彩色の個数](https://atcoder.jp/contests/abc133/tasks/abc133_e)
+
+[アルゴリズム解説](algorithms/forest_coloring.md)

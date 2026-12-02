@@ -18,3 +18,5 @@ const auto walks = sirkit::count_shortest_walks(4, edges, 0);
 ```
 
 [使用例](../Examples/shortest_walk_counts_example.cpp)・[Verify](../Verify/current/submissions/shortest_walk_counts.cpp)
+
+[アルゴリズム解説](algorithms/shortest_walk_counts.md)

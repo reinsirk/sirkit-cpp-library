@@ -14,3 +14,5 @@
 状態数を S、辺数を m とします。コールバックが `O(1)` なら、時間は `O(S(n + m log(Sm + 1)))`、領域は `O(S(n + m))` です。全辺の重みが 1 なら `O(S(n + m))` 時間です。
 
 [使用例](../Examples/automaton_shortest_path_example.cpp) · [長さの余りの Verify](https://atcoder.jp/contests/abc132/tasks/abc132_e) · [向き切り替えの Verify](https://atcoder.jp/contests/abc395/tasks/abc395_e)
+
+[アルゴリズム解説](algorithms/automaton_shortest_path.md)

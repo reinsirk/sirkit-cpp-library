@@ -22,3 +22,5 @@ assert(result.indices[result.peak] == 3);
 ```
 
 [実装](../Algorithm/Longest_Bitonic_Subsequence.cpp)・[使用例の全体](../Examples/longest_bitonic_subsequence_example.cpp)・[Verify](../Verify/current/submissions/longest_bitonic_subsequence.cpp)
+
+[アルゴリズム解説](algorithms/longest_bitonic_subsequence.md)

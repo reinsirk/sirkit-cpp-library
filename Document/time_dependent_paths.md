@@ -21,3 +21,5 @@ const auto arrive = sirkit::earliest_arrival_times(2, edges, 0, 1, board);
 ```
 
 [使用例](../Examples/time_dependent_paths_example.cpp)・[最早到着の Verify](../Verify/current/submissions/time_dependent_paths_earliest.cpp)・[最遅出発の Verify](../Verify/current/submissions/time_dependent_paths_latest.cpp)
+
+[アルゴリズム解説](algorithms/time_dependent_paths.md)

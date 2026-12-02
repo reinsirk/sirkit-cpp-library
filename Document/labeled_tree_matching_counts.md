@@ -14,3 +14,5 @@ auto perfect = sirkit::labeled_tree_perfect_matching_counts(4);
 前者は根付き木の指数型母関数をニュートン法で求めます。後者は完全マッチングの各辺を縮め、縮めた木を数えます。どちらも `limit+1` 要素を返し、0頂点の個数は0です。$L=$ `limit` とすると $O(L\log(L+1))$ 時間、$O(L+1)$ 領域を使います。
 
 [使用例](../Examples/labeled_tree_matching_counts_example.cpp) ／ [Verify](../Verify/current/submissions/labeled_tree_matching_counts.cpp)
+
+[アルゴリズム解説](algorithms/labeled_tree_matching_counts.md)

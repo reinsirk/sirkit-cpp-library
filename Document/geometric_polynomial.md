@@ -32,3 +32,5 @@ std::optional<std::vector<std::uint32_t>> interpolate_geometric_polynomial(
 参考文献 [Bostan・Schost, Polynomial evaluation and interpolation on special sets of points, §5.2・§5.3](https://mathexp.eu/bostan/publications/BoSc05.pdf)。
 
 [使用例](../Examples/geometric_polynomial_example.cpp) ／ [評価のVerify](../Verify/current/submissions/multipoint_evaluation_on_geometric_sequence.cpp) ／ [補間のVerify](../Verify/current/submissions/polynomial_interpolation_on_geometric_sequence.cpp)
+
+[アルゴリズム解説](algorithms/geometric_polynomial.md)

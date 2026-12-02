@@ -55,3 +55,5 @@ assert(order.prefix_count("a") == 4);
 ```
 
 [実装](../String/Distinct_Subsequence_Order.cpp)・[使用例の全体](../Examples/distinct_subsequence_order_example.cpp)
+
+[アルゴリズム解説](algorithms/distinct_subsequence_order.md)

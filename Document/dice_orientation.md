@@ -9,3 +9,5 @@
 `canonical_dice_faces(labels)` は、24通りのラベル列のうち辞書順で最小の列を返します。同じ値なら回転で一致するサイコロです。面ラベルは重複していてもかまいません。
 
 [使用例](../Examples/dice_orientation_example.cpp) ／ [転がすVerify](../Verify/current/submissions/dice_orientation_yuki1572.cpp) ／ [一致判定のVerify](../Verify/current/submissions/dice_orientation_aoj_itp1_11_c.cpp)
+
+[アルゴリズム解説](algorithms/dice_orientation.md)

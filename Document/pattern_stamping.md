@@ -24,3 +24,5 @@ assert(result == target);
 ```
 
 [実装](../String/Pattern_Stamping.cpp)・[使用例の全体](../Examples/pattern_stamping_example.cpp)・[Verify](../Verify/current/submissions/pattern_stamping.cpp)
+
+[アルゴリズム解説](algorithms/pattern_stamping.md)

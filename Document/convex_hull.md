@@ -31,3 +31,5 @@ auto same_hull = convex_hull_sorted(std::move(points));
 ```
 
 全機能版の使用例は`Examples/geometry_example.cpp`、提出先はLibrary Checkerの[Static Convex Hull](https://judge.yosupo.jp/problem/static_convex_hull)です。
+
+[アルゴリズム解説](algorithms/convex_hull.md)

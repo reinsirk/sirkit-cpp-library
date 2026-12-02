@@ -80,3 +80,5 @@ const auto [count, total] = matrix.count_sum_less_equal(0, 4, 1); // 2, 17
 [通常の Wavelet Matrix](wavelet_matrix.md) は、値の取得、個数、順位の照会に使えます。
 
 [使用例](../Examples/weighted_wavelet_matrix_example.cpp) ／ [Verify](../Verify/current/submissions/static_range_sum_with_upper_bound.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/static_range_sum_with_upper_bound)
+
+[アルゴリズム解説](algorithms/weighted_wavelet_matrix.md)

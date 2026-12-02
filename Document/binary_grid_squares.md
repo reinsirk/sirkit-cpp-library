@@ -36,3 +36,5 @@ assert(result.largest && result.largest->side == 2);
 ```
 
 [実装](../Algorithm/Binary_Grid_Squares.cpp)・[使用例の全体](../Examples/binary_grid_squares_example.cpp)・[Verify](../Verify/current/submissions/binary_grid_squares.cpp)
+
+[アルゴリズム解説](algorithms/binary_grid_squares.md)

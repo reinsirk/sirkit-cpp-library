@@ -96,3 +96,5 @@ assert(a.top() == 7);
 ```
 
 [使用例](../Examples/meldable_heap_example.cpp) ／ [Verify](../Verify/current/submissions/meldable_heap_tree_game.cpp)
+
+[アルゴリズム解説](algorithms/meldable_heap.md)

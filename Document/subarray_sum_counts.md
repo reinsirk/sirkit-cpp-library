@@ -24,3 +24,5 @@ assert(count == 4);
 ```
 
 [実装](../Algorithm/Subarray_Sum_Counts.cpp)・[使用例の全体](../Examples/subarray_sum_counts_example.cpp)・[長さ制約のVerify](../Verify/current/submissions/subarray_sum_counts_length.cpp)・[和の等値条件のVerify](../Verify/current/submissions/subarray_sum_counts_equal.cpp)
+
+[アルゴリズム解説](algorithms/subarray_sum_counts.md)

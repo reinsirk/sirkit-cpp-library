@@ -9,3 +9,5 @@
 辺数を m とすると `O(n + m log(m + 1))` 時間、`O(n + m)` 領域です。
 
 [使用例](../Examples/bottleneck_pair_histogram_example.cpp) · [Verify](https://atcoder.jp/contests/abc214/tasks/abc214_d)
+
+[アルゴリズム解説](algorithms/bottleneck_pair_histogram.md)

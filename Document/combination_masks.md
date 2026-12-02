@@ -69,3 +69,5 @@ constexpr void for_each_combination(int n, int k, Visitor&& visit);
 入力検査は`SKIP_RUNTIME_CHECKS`で省けます。列挙回数の上限は設けないため、C(n,k)の大きさは利用側で確認します。
 
 [完全な使用例](../Examples/next_combination_example.cpp)
+
+[アルゴリズム解説](algorithms/combination_masks.md)

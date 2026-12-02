@@ -298,3 +298,5 @@ Tはコピー可能で、0/1からの構築と使う操作に必要な環の演�
 行列式・階数・逆行列・連立一次方程式は、このファイルのAPIには含みません。必要な場合はMatrixも同梱する[消去ライブラリ](../../Math/Gaussian_Elimination.cpp)を使います。
 
 [完全な使用例](../../Examples/matrix_example.cpp)・[行列の共通説明](../matrix.md)
+
+[アルゴリズム解説](../algorithms/matrix.md)

@@ -52,3 +52,5 @@ std::optional<std::vector<std::uint32_t>> sparse_fps_sqrt(
 平方が入力と $x^n$ 未満で一致する級数を返します。存在しなければ `std::nullopt` です。根の先頭にある非零係数は符号のうち小さい剰余を選び、高次の不定な係数は0にします。`n=0` の戻り値は空の係数列を含みます。
 
 [使用例](../Examples/sparse_formal_power_series_example.cpp) ／ [逆元のVerify](../Verify/current/submissions/inv_of_formal_power_series_sparse.cpp) ／ [指数のVerify](../Verify/current/submissions/exp_of_formal_power_series_sparse.cpp) ／ [対数のVerify](../Verify/current/submissions/log_of_formal_power_series_sparse.cpp) ／ [整数乗のVerify](../Verify/current/submissions/pow_of_formal_power_series_sparse.cpp) ／ [平方根のVerify](../Verify/current/submissions/sqrt_of_formal_power_series_sparse.cpp)
+
+[アルゴリズム解説](algorithms/sparse_formal_power_series.md)

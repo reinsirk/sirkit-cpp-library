@@ -21,3 +21,5 @@ assert(text == "snukensho");
 ```
 
 [実装](../String/Shortest_Common_Superstring.cpp)・[使用例の全体](../Examples/shortest_common_superstring_example.cpp)・[同梱する文字列検索のAPI](prefix_function.md)
+
+[アルゴリズム解説](algorithms/shortest_common_superstring.md)

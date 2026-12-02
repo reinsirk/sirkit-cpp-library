@@ -9,3 +9,5 @@
 列数 $n$、最大高さ $H$ に対して時間 $O(1+n^2\log(H+2))$、領域 $O(1+n)$ です。マスを一つずつ作らず、同じ幅の行区間をまとめて処理します。
 
 [使用例](../Examples/histogram_rook_cover_example.cpp) ／ [Verify](../Verify/current/submissions/histogram_rook_cover_agc041_f.cpp)
+
+[アルゴリズム解説](algorithms/histogram_rook_cover.md)

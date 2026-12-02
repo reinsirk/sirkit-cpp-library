@@ -61,3 +61,5 @@ assert(range.all() == 5);
 位置の添字は0始まりです。検査を有効にすると、範囲外の位置・区間・値には `std::out_of_range`、`low > high` には `std::invalid_argument` を送出します。
 
 [実装](../DataStructure/Range_Nondecreasing_Subsequence.cpp)・[使用例の全体](../Examples/range_nondecreasing_subsequence_example.cpp)・[Verify](../Verify/current/submissions/range_nondecreasing_subsequence.cpp)
+
+[アルゴリズム解説](algorithms/range_nondecreasing_subsequence.md)

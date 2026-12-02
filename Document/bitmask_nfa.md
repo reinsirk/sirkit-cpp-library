@@ -13,3 +13,5 @@
 DFAの状態数 $D$ は最大 $2^n$ です。変換には平均 $O(nA(n+D))$ 時間と $O(A(n+D))$ 領域を使います。長さ $L$ の入力に対して受理判定は $O(L)$ 時間、数え上げは $O(D(1+LA))$ 時間・追加領域 $O(D)$ です。
 
 [使用例](../Examples/bitmask_nfa_example.cpp) ／ [Verify](../Verify/current/submissions/bitmask_nfa_wildcard.cpp)
+
+[アルゴリズム解説](algorithms/bitmask_nfa.md)

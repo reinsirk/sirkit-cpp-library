@@ -29,3 +29,5 @@ const auto starts = sirkit::approximate_match_positions("aaba", "ab", 1);   // {
 ```
 
 [実装](../String/Hamming_Distance_Matching.cpp)・[使用例の全体](../Examples/hamming_distance_matching_example.cpp)・[同梱NTT](ntt.md)
+
+[アルゴリズム解説](algorithms/hamming_distance_matching.md)

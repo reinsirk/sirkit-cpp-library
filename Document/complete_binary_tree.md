@@ -17,3 +17,5 @@ const auto count = tree.count_at_distance(2, 2);         // 3, 8, 9, 10 の4頂�
 ```
 
 [使用例](../Examples/complete_binary_tree_example.cpp)・[Verify](../Verify/current/submissions/complete_binary_tree.cpp)
+
+[アルゴリズム解説](algorithms/complete_binary_tree.md)

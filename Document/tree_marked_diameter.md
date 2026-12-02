@@ -27,3 +27,5 @@ assert(tree.subtree_diameter(1)->distance == 0);
 ```
 
 [実行できる使用例](../Examples/tree_marked_diameter_example.cpp)・[AtCoder Verify](../Verify/current/submissions/tree_marked_diameter.cpp)・[直径をまとめる考え方](https://atcoder.jp/contests/abc460/editorial/21029)
+
+[アルゴリズム解説](algorithms/tree_marked_diameter.md)

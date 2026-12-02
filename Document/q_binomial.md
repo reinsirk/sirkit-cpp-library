@@ -24,3 +24,5 @@ const auto value = coefficients.COM(6, 2); // 651
 ```
 
 [使用例](../Examples/q_binomial_example.cpp) ／ [Verify](../Verify/current/submissions/q_binomial_coefficient_prime_mod.cpp)
+
+[アルゴリズム解説](algorithms/q_binomial.md)

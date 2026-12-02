@@ -14,3 +14,5 @@
 頂点が `n` 個、追加した辺が `m` 本なら、構築時間と使用領域は `O(n+m)` です。期待値計算には `O((n+m) log²(n+m+1))` 回の体演算が必要で、除算はそのうち `O(n)` 回に収まります。
 
 [使用例](../Examples/tree_backedge_absorption_example.cpp) · [Verify問題](https://atcoder.jp/contests/jsc2024-final/tasks/jsc2024_final_e)
+
+[アルゴリズム解説](algorithms/tree_backedge_absorption.md)

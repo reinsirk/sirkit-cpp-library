@@ -12,3 +12,5 @@ auto distance = sirkit::regex_language_edit_distance("a*bcd", "aaaabd?"); // 1
 入力の長さを $n, m$ とすると、時間は $O(nm+n+m+1)$、領域は $O(n+m+1)$ です。入力パターンを字句単位に分けてDPするため、一致する文字列を列挙せずに求められます。
 
 [使用例](../Examples/regex_language_edit_distance_example.cpp) ／ [Verify](../Verify/current/submissions/regex_language_edit_distance.cpp)
+
+[アルゴリズム解説](algorithms/regex_language_edit_distance.md)

@@ -100,3 +100,5 @@ auto added = complete_tree_with_degrees(degrees, forest);
 ```
 
 [完全な使用例](../Examples/pruefer_code_example.cpp)・[数学的参考](https://info.atcoder.jp/entry/algorithm_lectures/prufer_code)
+
+[アルゴリズム解説](algorithms/pruefer_code.md)

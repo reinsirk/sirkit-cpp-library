@@ -9,3 +9,5 @@
 入力長 $N$、法の素因数の指数の総和 $E$ に対し、時間は $O(\sqrt{\text{mod}}+NE(N+\log(\text{mod}+1)))$、領域は $O(N+NE)$ です。
 
 [使用例](../Examples/reeds_sloane_example.cpp) ／ [Verify](../Verify/current/submissions/reeds_sloane_abc129_f.cpp)
+
+[アルゴリズム解説](algorithms/reeds_sloane.md)

@@ -10,3 +10,5 @@
 上限を C、辺数を m とすると、構築は最悪 `O(n + (m+1)(C+1) log((m+1)(C+1)+2))` 時間、`O((n+m)(C+1))` 領域です。最短時間の照会は頂点の組数を k として `O(log(k+2))` です。
 
 [使用例](../Examples/resource_constrained_paths_example.cpp) · [Verify問題](https://atcoder.jp/contests/abc164/tasks/abc164_e)
+
+[アルゴリズム解説](algorithms/resource_constrained_paths.md)

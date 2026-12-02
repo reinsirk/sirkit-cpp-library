@@ -147,3 +147,5 @@ std::vector<std::pair<std::int64_t, std::int64_t>> points{
 angle_sort(points); // {0,0}, {1,0}, {0,1}, {0,-1}
 auto order = angle_sort_indices(points, true); // 入力を変えず降順の添字を得る
 ```
+
+[アルゴリズム解説](algorithms/angle_sort.md)

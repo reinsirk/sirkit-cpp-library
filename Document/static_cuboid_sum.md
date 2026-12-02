@@ -16,3 +16,5 @@ assert(sirkit::static_cuboid_sum(points, queries)[0] == 8);
 ```
 
 [実行できる使用例](../Examples/static_cuboid_sum_example.cpp)・[AtCoder Verify](../Verify/current/submissions/static_cuboid_sum_box_in_box.cpp)
+
+[アルゴリズム解説](algorithms/static_cuboid_sum.md)

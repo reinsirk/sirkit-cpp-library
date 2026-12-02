@@ -70,3 +70,5 @@ assert(multiset == hash(3) + hash(7));
 [完全な使用例](../Examples/zobrist_hash_example.cpp)
 
 集合の照合と、多重集合を加算で照合する応用をVerifyに使っています。[Prefix Equality](https://atcoder.jp/contests/abc250/tasks/abc250_e)、[Rearrange Query](https://atcoder.jp/contests/abc367/tasks/abc367_f)
+
+[アルゴリズム解説](algorithms/zobrist_hash.md)では、集合や盤面の指紋を部分的な変更だけで更新する仕組みと、計算量の根拠を説明します。

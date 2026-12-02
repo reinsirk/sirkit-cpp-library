@@ -11,3 +11,5 @@
 子の部分木と結ぶ際に、親子の両方を選んだ場合だけ成分数を 1 減らします。計算量は `O((n+1)²)` 時間・`O(n+1)` 領域です。
 
 [使用例](../Examples/forest_subset_components_example.cpp) · [Verify問題](https://atcoder.jp/contests/abc287/tasks/abc287_f)
+
+[アルゴリズム解説](algorithms/forest_subset_components.md)

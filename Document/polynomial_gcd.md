@@ -31,3 +31,5 @@ const auto inverse = sirkit::polynomial_inverse_mod(x, modulus); // x
 ```
 
 [使用例](../Examples/polynomial_gcd_example.cpp) ／ [Verify](../Verify/current/submissions/inv_of_polynomials.cpp) ／ [同梱FPS](formal_power_series.md) ／ [half-GCDの論文](https://arxiv.org/abs/2212.12389)
+
+[アルゴリズム解説](algorithms/polynomial_gcd.md)

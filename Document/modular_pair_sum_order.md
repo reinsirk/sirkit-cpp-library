@@ -45,3 +45,5 @@ assert(order.kth_smallest(3) == 5);
 ```
 
 [実装](../Algorithm/Modular_Pair_Sum_Order.cpp)・[使用例の全体](../Examples/modular_pair_sum_order_example.cpp)
+
+[アルゴリズム解説](algorithms/modular_pair_sum_order.md)

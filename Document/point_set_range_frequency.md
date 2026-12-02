@@ -61,3 +61,5 @@ frequency.get(3);        // 4
 ```
 
 [使用例](../Examples/point_set_range_frequency_example.cpp) ／ [Verify](../Verify/current/submissions/point_set_range_frequency.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/point_set_range_frequency)
+
+[アルゴリズム解説](algorithms/point_set_range_frequency.md)

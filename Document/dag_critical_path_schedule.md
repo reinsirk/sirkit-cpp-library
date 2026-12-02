@@ -12,3 +12,5 @@
 時間・領域はともに `O(n + m)` です。完了時刻が `uint64_t` を超える場合は `overflow_error` を送出します。
 
 [使用例](../Examples/dag_critical_path_schedule_example.cpp) · [Verify](https://yukicoder.me/problems/no/468)
+
+[アルゴリズム解説](algorithms/dag_critical_path_schedule.md)

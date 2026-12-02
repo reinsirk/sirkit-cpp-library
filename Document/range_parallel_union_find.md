@@ -92,3 +92,5 @@ assert(sums[uf.root(0)] == 18); // 0, 2, 4 の和
 単一の頂点や頂点の組に対する操作は [Union Find](union_find.md) と同じです。
 
 [使用例](../Examples/range_parallel_union_find_example.cpp) ／ [Verify](../Verify/current/submissions/range_parallel_unionfind.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/range_parallel_unionfind)
+
+[アルゴリズム解説](algorithms/range_parallel_union_find.md)

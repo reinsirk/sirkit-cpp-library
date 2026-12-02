@@ -18,3 +18,5 @@ const auto sums = sirkit::binomial_prefix_sums(queries); // {11, 31}
 ```
 
 [使用例](../Examples/binomial_prefix_sum_example.cpp) ／ [Verify](../Verify/current/submissions/prefix_sum_of_binomial_coefficient.cpp)
+
+[アルゴリズム解説](algorithms/binomial_prefix_sum.md)

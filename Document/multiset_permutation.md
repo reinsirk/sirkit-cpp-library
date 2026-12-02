@@ -8,3 +8,5 @@
 - 要素数 $n$、値の種類数 $s$、総数の桁数 $D$ として、構築は $O(n(\log(n+1)+D))$、順位と復元は $O(n(D+\log(s+1)))$ 時間です。保持領域は $O(s+D)$、`count()` のコピーは $O(D)$ です。
 
 [使用例](../Examples/multiset_permutation_example.cpp) ／ [Verify（2種類）](../Verify/current/submissions/multiset_permutation_abc202_d.cpp) ／ [Verify（多種類）](../Verify/current/submissions/multiset_permutation_abc215_c.cpp)
+
+[アルゴリズム解説](algorithms/multiset_permutation.md)

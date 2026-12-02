@@ -16,3 +16,5 @@ const auto result = sirkit::optimal_adjacent_merge(weights);
 ```
 
 [使用例](../Examples/optimal_adjacent_merge_example.cpp) ／ [Verify](../Verify/current/submissions/optimal_adjacent_merge_dp_n.cpp) ／ [参考論文](https://doi.org/10.1017/S0956796819000194)
+
+[アルゴリズム解説](algorithms/optimal_adjacent_merge.md)

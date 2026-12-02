@@ -23,3 +23,5 @@ const auto cycle = sirkit::shortest_weighted_cycle(3, edges);
 ```
 
 [使用例](../Examples/shortest_weighted_cycle_example.cpp)・[重み付きのVerify](../Verify/current/submissions/shortest_weighted_cycle.cpp)・[指定頂点のVerify](../Verify/current/submissions/shortest_weighted_cycle_through.cpp)
+
+[アルゴリズム解説](algorithms/shortest_weighted_cycle.md)

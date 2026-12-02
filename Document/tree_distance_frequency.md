@@ -20,3 +20,5 @@ std::vector<std::int64_t> tree_distance_frequency(const Graph &graph);
 `CentroidDecomposition` と `NTT` の公開 API を同梱しています。 [重心分解](centroid_decomposition.md) ／ [NTT](ntt.md)
 
 [使用例](../Examples/tree_distance_frequency_example.cpp) ／ [Verify](../Verify/current/submissions/frequency_table_of_tree_distance.cpp)
+
+[アルゴリズム解説](algorithms/tree_distance_frequency.md)

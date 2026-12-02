@@ -13,3 +13,5 @@ assert(paths && paths->size() == 2);
 頂点数を n、辺数を m とすると、時間・領域はともに `O(n + m)` です。各成分の葉から順に、未完成のパスを親へ引き継ぐか、そこで完成させるかを決めます。
 
 [使用例](../Examples/equal_tree_path_partition_example.cpp) · [Verify](https://atcoder.jp/contests/abc397/tasks/abc397_e)
+
+[アルゴリズム解説](algorithms/equal_tree_path_partition.md)

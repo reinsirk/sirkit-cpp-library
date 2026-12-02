@@ -131,3 +131,5 @@ bool subtree_add(int v, int parent, const T &delta);
 辺 `(v,parent)` から見た `v` 側の全頂点に加算します。辺がなければ `false`、成功時は `true`。償却 $O(\log(n+1))$ です。
 
 [使用例](../Examples/euler_tour_tree_example.cpp) ／ [点加算のVerify](../Verify/current/submissions/dynamic_tree_vertex_add_subtree_sum.cpp) ／ [部分木加算のVerify](../Verify/current/submissions/dynamic_tree_subtree_add_subtree_sum.cpp)
+
+[アルゴリズム解説](algorithms/euler_tour_tree.md)

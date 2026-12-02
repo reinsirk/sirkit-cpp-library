@@ -28,3 +28,5 @@ assert(variation.total_variation() == 3);
 ```
 
 [実装](../DataStructure/Range_Add_Total_Variation.cpp)・[使用例の全体](../Examples/range_add_total_variation_example.cpp)・[Verify](../Verify/current/submissions/range_add_total_variation.cpp)
+
+[アルゴリズム解説](algorithms/range_add_total_variation.md)

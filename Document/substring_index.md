@@ -47,3 +47,5 @@ assert(index.kth_distinct_substring(3).value() == "ana");
 ```
 
 [実装](../String/Substring_Index.cpp)・[使用例の全体](../Examples/substring_index_example.cpp)・[同梱する接尾辞配列のAPI](suffix_array.md)
+
+[アルゴリズム解説](algorithms/substring_index.md)

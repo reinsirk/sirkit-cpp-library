@@ -560,3 +560,5 @@ inverse・log・exp・pow・sqrtのnを省略すると、現在の係数数を�
 inverse・log・exp・pow・sqrtの精度は2^22以下、積・商剰余のNTT長は2^23以下です。容量・長さ・数学的な0判定は検査省略時も維持します。
 
 係数は各個体が独立に所有します。NTT根と整数逆数の表だけを同一スレッドで再利用し、別スレッドとは共有しません。[同梱NTT](ntt.md)は共通ガードで単独版との併用もでき、[生成器](../Scripts/generate_formal_power_series.py)で同期します。VerifyはLibrary Checkerの形式的冪級数・多項式除算を使います。
+
+[アルゴリズム解説](algorithms/formal_power_series.md)

@@ -27,3 +27,5 @@ std::optional<MinimumVertexColoring> minimum_vertex_coloring(
 `color_count` に最小色数、`colors[v]` に頂点 `v` の0始まりの色番号を返します。入力条件と自己辺の扱いは `chromatic_number` と共通で、$O((1+n^4)2^n+m)$ 時間、$O(2^n)$ 補助領域です。
 
 [使用例](../Examples/chromatic_number_example.cpp) ／ [Verify](../Verify/current/submissions/chromatic_number.cpp) ／ [参考論文](https://eccc.weizmann.ac.il/report/2006/044/)
+
+[アルゴリズム解説](algorithms/chromatic_number.md)

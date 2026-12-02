@@ -308,3 +308,5 @@ auto count = tree.occurrences("aba"); // 2。
 コピーは独立、コピー代入・resetは失敗時に元を保ちます。moveはnoexcept・O(1)、移動元は空で再利用可です。1バイト追加は強い例外保証、文字列追加も確保・容量超過では不変ですが、途中の不正バイトでは処理済みの接頭辞を保持します。
 
 `SKIP_RUNTIME_CHECKS`は追加バイト・頂点番号の検査を除きます。範囲外バイトの照会は不一致とし、遷移が途切れた後続まで検査しません。この不一致判定とint32_t番号・長さ・容量の保護は維持します。数学的構成・機能の参考は[LuzhiledのPalindromic Tree](https://ei1333.github.io/library/string/palindromic-tree.hpp)です。
+
+[アルゴリズム解説](algorithms/palindromic_tree.md)

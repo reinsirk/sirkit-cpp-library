@@ -20,3 +20,5 @@ std::vector<StringRun> run_enumerate(std::string_view text);
 長さ $N$ の文字列に対して $O(N\log(N+1))$ 時間・領域です。Lyndon語から周期の候補を見つけ、等しい部分文字列の長さを求めて両側へ延長します。
 
 [使用例](../Examples/run_enumerate_example.cpp) ／ [Verify](../Verify/current/submissions/run_enumerate.cpp) ／ [The “Runs” Theorem](https://arxiv.org/abs/1406.0263)
+
+[アルゴリズム解説](algorithms/run_enumerate.md)

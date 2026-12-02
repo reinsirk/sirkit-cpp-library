@@ -16,3 +16,5 @@ std::uint32_t determinant_mod(std::span<const std::vector<std::int64_t>> matrix,
 正方行列と正の法を指定します。行列式の最小非負剰余を返します。空行列の行列式は1です。行と列の長さを $n$ として $O(n^3\log(mod+1))$ 時間・$O(n^2)$ 領域です。
 
 [使用例](../Examples/determinant_arbitrary_mod_example.cpp) ／ [Verify](../Verify/current/submissions/matrix_det_arbitrary_mod.cpp)
+
+[アルゴリズム解説](algorithms/determinant_arbitrary_mod.md)

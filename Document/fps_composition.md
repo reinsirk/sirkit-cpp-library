@@ -38,3 +38,5 @@ const auto x = sirkit::fps_compose(f, g, 5); // {0, 1, 0, 0, 0}
 ```
 
 [使用例](../Examples/fps_composition_example.cpp) ／ [合成のVerify](../Verify/current/submissions/composition_of_formal_power_series_large.cpp) ／ [逆合成のVerify](../Verify/current/submissions/compositional_inverse_of_formal_power_series_large.cpp) ／ [累乗の係数のVerify](../Verify/current/submissions/fps_power_projection_abc439_g.cpp) ／ [同梱FPS](formal_power_series.md) ／ [Kinoshita–Liの論文](https://arxiv.org/abs/2404.05177)
+
+[アルゴリズム解説](algorithms/fps_composition.md)

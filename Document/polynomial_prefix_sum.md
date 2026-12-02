@@ -22,3 +22,5 @@ FormalPowerSeries PolynomialPrefixSum(const FormalPowerSeries &f);
 `FormalPowerSeries` の四則演算・微積分・精度を指定する演算と、`NTT<Mod, Root>`、`ConvolutionMod` も含みます。[FormalPowerSeriesのAPI](formal_power_series.md#api) ／ [NTTとConvolutionModのAPI](ntt.md#api)
 
 [使用例](../Examples/polynomial_prefix_sum_example.cpp) ／ [Verify](../Verify/current/submissions/prefix_sum_of_polynomial.cpp) ／ [Bernoulli数の母関数](https://dlmf.nist.gov/24.2.E1)
+
+[アルゴリズム解説](algorithms/polynomial_prefix_sum.md)

@@ -147,3 +147,5 @@ bool circuit() const noexcept;
 `SKIP_RUNTIME_CHECKS`で端点・辺ID検査を除きます。次数条件と全辺を使い切る判定は維持します。
 
 [完全な使用例](../Examples/eulerian_trail_example.cpp)・[独立参照](../Verify/current/tests/new_eulerian_reference_test.cpp)
+
+[アルゴリズム解説](algorithms/eulerian_trail.md)

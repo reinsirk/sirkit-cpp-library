@@ -52,3 +52,5 @@ assert(dp.get(0, 3) == 9 && dp.split(0, 3) == 2);
 ```
 
 [実装](../Algorithm/Knuth_Interval_DP.cpp)・[使用例の全体](../Examples/knuth_interval_dp_example.cpp)・[Verify](../Verify/current/submissions/knuth_interval_dp.cpp)
+
+[アルゴリズム解説](algorithms/knuth_interval_dp.md)

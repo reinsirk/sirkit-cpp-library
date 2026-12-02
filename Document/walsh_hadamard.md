@@ -52,3 +52,5 @@ std::vector<T> bitwise_xor_square(std::vector<T> values);
 参考文献 [Fino・Algazi, Unified Matrix Treatment of the Fast Walsh-Hadamard Transform](https://doi.org/10.1109/TC.1976.1674569)。
 
 [使用例](../Examples/walsh_hadamard_example.cpp) ／ [Verify](../Verify/current/submissions/bitwise_xor_convolution.cpp)
+
+[アルゴリズム解説](algorithms/walsh_hadamard.md)

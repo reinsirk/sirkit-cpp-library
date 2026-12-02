@@ -10,3 +10,5 @@
 列数 $n<2^{20}$。法は $998244353$。どちらも時間 $O(1+n\log^2(n+1))$、領域 $O(1+n\log(n+1))$ です。
 
 [使用例](../Examples/ferrers_rook_example.cpp) ／ [Verify](../Verify/current/submissions/ferrers_rook_abc272_ex.cpp)
+
+[アルゴリズム解説](algorithms/ferrers_rook.md)

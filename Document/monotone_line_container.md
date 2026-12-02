@@ -25,3 +25,5 @@ assert(hull.query_monotone(3)->value == 8);
 ```
 
 [実行できる使用例](../Examples/monotone_line_container_example.cpp)・[AtCoder Verify](../Verify/current/submissions/monotone_line_container_frog.cpp)
+
+[アルゴリズム解説](algorithms/monotone_line_container.md)

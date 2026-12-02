@@ -32,3 +32,5 @@ assert(matches.size() == 1 && matches[0] == sirkit::LatticeOrientation::kRotate9
 ```
 
 [実装](../Geometry/Lattice_Shape_Transforms.cpp)・[使用例の全体](../Examples/lattice_shape_transforms_example.cpp)・[Verify](../Verify/current/submissions/lattice_shape_transforms.cpp)
+
+[アルゴリズム解説](algorithms/lattice_shape_transforms.md)

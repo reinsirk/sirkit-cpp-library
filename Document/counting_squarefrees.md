@@ -17,3 +17,5 @@ $1$ 以上 $n$ 以下の無平方数を数えます。$n=0$ では $0$ を返し
 [参考論文（Pawlewicz、Algorithm 2）](https://arxiv.org/abs/1107.4890)
 
 [使用例](../Examples/counting_squarefrees_example.cpp) ／ [Verify](../Verify/current/submissions/counting_squarefrees.cpp)
+
+[アルゴリズム解説](algorithms/counting_squarefrees.md)

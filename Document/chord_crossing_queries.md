@@ -26,3 +26,5 @@ assert(counts == expected);
 ```
 
 [実装](../Geometry/Chord_Crossing_Queries.cpp)・[使用例の全体](../Examples/chord_crossing_queries_example.cpp)・[Verify](../Verify/current/submissions/chord_crossing_queries.cpp)
+
+[アルゴリズム解説](algorithms/chord_crossing_queries.md)

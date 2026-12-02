@@ -169,3 +169,5 @@ std::cout << basis.contains(6) << '\n'; // 1
 `insert`、`contains`、`contains_nonempty`、`min_xor`、`max_xor` は O(64)、`merge` と `kth` は O(64²) です。`rank` と `has_nonempty_zero` は O(1)、`clear` と `swap` は O(64) です。コピー・移動は固定配列の値コピーなので、移動元にも内容が残ります。削除や、表現に使った入力位置の復元は行いません。
 
 数学的構成の参考は [Luzhiledのbinary-basis](https://ei1333.github.io/library/math/matrix/binary-basis.hpp) です。64本のピボット配列、非空0の状態、rank64の順位取得として独立に実装しています。
+
+[アルゴリズム解説](algorithms/xor_basis.md)

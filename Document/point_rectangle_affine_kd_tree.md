@@ -84,3 +84,5 @@ const auto total = tree.range_sum({0, 0, 3, 3}); // 11 + 5 = 16
 ```
 
 [使用例](../Examples/point_rectangle_affine_kd_tree_example.cpp) ／ [Verify](../Verify/current/submissions/dynamic_point_set_rectangle_affine_rectangle_sum.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/dynamic_point_set_rectangle_affine_rectangle_sum)
+
+[アルゴリズム解説](algorithms/point_rectangle_affine_kd_tree.md)

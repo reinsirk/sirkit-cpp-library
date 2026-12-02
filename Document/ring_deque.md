@@ -22,3 +22,5 @@ assert(deque.front() == 4);
 容量が増えると要素への参照は無効になります。`clear()` は全要素を破棄し、容量を保ちます。要素はコピー構築できるか、ムーブ構築が例外を送出しない型を使ってください。
 
 [実行できる使用例](../Examples/ring_deque_example.cpp)・[Library Checker Verify](../Verify/current/submissions/ring_deque.cpp)
+
+[アルゴリズム解説](algorithms/ring_deque.md)

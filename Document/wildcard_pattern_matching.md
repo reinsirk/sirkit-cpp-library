@@ -22,3 +22,5 @@ std::vector<bool> wildcard_pattern_matching(std::string_view text, std::string_v
 単独貼り付け版に [NTT](ntt.md) を同梱しています。
 
 [使用例](../Examples/wildcard_pattern_matching_example.cpp) ／ [Verify](../Verify/current/submissions/wildcard_pattern_matching.cpp)
+
+[アルゴリズム解説](algorithms/wildcard_pattern_matching.md)

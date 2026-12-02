@@ -103,3 +103,5 @@ const auto [quotient, remainder] = a.divmod(b); // {-1, -1}
 [実装](../Math/Big_Integer.cpp)・[使用例の全体](../Examples/big_integer_example.cpp)・[同梱NTT](ntt.md)
 
 提出用ソースは[加算](../Verify/current/submissions/addition_of_big_integers.cpp)、[乗算](../Verify/current/submissions/multiplication_of_big_integers.cpp)、[10進の除算](../Verify/current/submissions/division_of_big_integers.cpp)、[16進の除算](../Verify/current/submissions/division_of_hex_big_integers.cpp)です。
+
+[アルゴリズム解説](algorithms/big_integer.md)

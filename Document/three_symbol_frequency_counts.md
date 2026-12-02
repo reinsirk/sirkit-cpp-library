@@ -21,3 +21,5 @@ assert(result.all_equal == 1);
 ```
 
 [実装](../String/Three_Symbol_Frequency_Counts.cpp)・[使用例の全体](../Examples/three_symbol_frequency_counts_example.cpp)・[Verify](../Verify/current/submissions/three_symbol_frequency_counts.cpp)
+
+[アルゴリズム解説](algorithms/three_symbol_frequency_counts.md)

@@ -66,3 +66,5 @@ assert(repeat.length == 6);
 ```
 
 [実装](../String/Suffix_Tree.cpp)・[使用例の全体](../Examples/suffix_tree_example.cpp)・[同梱する接尾辞配列のAPI](suffix_array.md)
+
+[アルゴリズム解説](algorithms/suffix_tree.md)

@@ -222,3 +222,5 @@ sirkit::divisor_mobius_transform(a, sieve); // {0,1,2,3,4}。
 同梱の整数篩は[IntegerSieveの説明](zeta_sieve.md)を参照してください。このファイルにGCD／LCM畳み込みや疎なkey集合の変換は含みません。
 
 [完全な使用例](../../Examples/zeta_integer_example.cpp)・[整数変換の共通説明](../zeta_mobius.md)
+
+[アルゴリズム解説](../algorithms/zeta_mobius.md)

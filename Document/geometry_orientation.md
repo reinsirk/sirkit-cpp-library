@@ -13,3 +13,5 @@ int turn = geo::orientation(geo::PointI{0,0}, geo::PointI{4,0}, geo::PointI{0,3}
 Verifyは[C - Convex Quadrilateral](https://atcoder.jp/contests/abc266/tasks/abc266_c)。同問題だけで整数全域や許容幅による浮動述語を検証したことにはならない。
 
 独立参照は`Verify/current/tests/geometry_orientation_test.cpp`。整数の差・積・符号を多倍長整数で照合し、二進有理数の座標と許容幅では整数だけで閾値を計算します。計算型の範囲外になる入力は、APIを呼ばず検証対象から除きます。
+
+[アルゴリズム解説](algorithms/geometry_orientation.md)

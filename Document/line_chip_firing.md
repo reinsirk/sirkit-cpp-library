@@ -9,3 +9,5 @@
 位置は `int64_t` で、チップの個数は $2^{20}$ まで指定できます。最終位置が型の範囲を超えると `overflow_error` が発生します。チップ数 $n$ に対して時間 $O(1+n\log(n+1))$、領域 $O(1+n)$ です。
 
 [使用例](../Examples/line_chip_firing_example.cpp) ／ [Verify](../Verify/current/submissions/line_chip_firing_yuki3801.cpp)
+
+[アルゴリズム解説](algorithms/line_chip_firing.md)

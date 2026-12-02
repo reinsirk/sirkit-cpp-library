@@ -22,3 +22,5 @@ assert(bits.all_stats().ones == 2);
 構築は時間・領域とも $O(n)$ です。区間操作は $O(\log(n+1))$、全体の統計は $O(1)$ で取得できます。
 
 [実行できる使用例](../Examples/binary_range_statistics_example.cpp)・[AtCoder Verify](../Verify/current/submissions/binary_range_statistics.cpp)
+
+[アルゴリズム解説](algorithms/binary_range_statistics.md)

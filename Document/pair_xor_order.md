@@ -18,3 +18,5 @@ assert(order.count_less(4) == 6);
 ## 計算量
 
 要素数を `n`、最小値と最大値のXORのビット幅を `B` とすると、構築は `O(n log(n+1))`、各照会は `O(n(1+B))` 時間です。領域は `O(n)` です。
+
+[アルゴリズム解説](algorithms/pair_xor_order.md)

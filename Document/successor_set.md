@@ -21,3 +21,5 @@ auto wrap = slots.take_cyclic(2); // 0
 `parking_slots(preferences)` は希望位置から右へ探して、全員の実際の配置を返します。全員が入らなければ `std::nullopt` です。$n$ 人の配置に償却 $O(n\alpha(n+1))$ 時間かかります。
 
 [使用例](../Examples/successor_set_example.cpp) ／ [Verify](../Verify/current/submissions/successor_set_linear_probing.cpp) ／ [Parking Functionの解説](https://info.atcoder.jp/entry/algorithm_lectures/parking_function)
+
+[アルゴリズム解説](algorithms/successor_set.md)

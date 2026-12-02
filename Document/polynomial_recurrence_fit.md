@@ -9,3 +9,5 @@
 たとえば `[1,1,2,6,24,120]` から、$-(t+1)a_t+a_{t+1}=0$ が求まります。項を計算するときは [多項式係数の漸化式](polynomial_recurrence.md) に係数を渡せます。
 
 [使用例](../Examples/polynomial_recurrence_fit_example.cpp) ／ [Verify](../Verify/current/submissions/polynomial_recurrence_fit_abc222_h.cpp)
+
+[アルゴリズム解説](algorithms/polynomial_recurrence_fit.md)

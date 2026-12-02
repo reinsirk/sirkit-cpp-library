@@ -21,3 +21,5 @@ std::vector<std::uint32_t> evaluate_consecutive_polynomial(
 `NTT<Mod, Root>` の変換・畳み込み・二乗と、自由関数 `ConvolutionMod` も含みます。[NTTとConvolutionModのAPI](ntt.md#api)
 
 [使用例](../Examples/consecutive_polynomial_evaluation_example.cpp) ／ [Verify](../Verify/current/submissions/shift_of_sampling_points_of_polynomial.cpp)
+
+[アルゴリズム解説](algorithms/consecutive_polynomial_evaluation.md)
