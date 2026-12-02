@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/enumerate_quotients
-// Submission: https://judge.yosupo.jp/submission/419644
+// Submission: https://judge.yosupo.jp/submission/421261
 
 // Library: Math/Floor_Quotients.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -14,7 +14,7 @@
 // n=0ではvisitを呼ばず、商の列は空。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
-#include <algorithm>
+#include <bit>
 #include <cstdint>
 #include <vector>
 
@@ -41,12 +41,33 @@ void for_each_floor_quotient(std::uint64_t n, Visit &&visit)
 
 inline std::vector<std::uint64_t> enumerate_quotients(std::uint64_t n)
 {
+    // high は平方根より大きく、middle は常に 2^32 未満。
+    std::uint64_t root = 0;
+    std::uint64_t high = std::uint64_t{1} << ((std::bit_width(n) + 1) / 2);
+    while (high - root > 1)
+    {
+        const auto middle = (root + high) / 2;
+        if (middle * middle <= n)
+        {
+            root = middle;
+        }
+        else
+        {
+            high = middle;
+        }
+    }
+
+    const auto large_count = n / (root + 1);
     std::vector<std::uint64_t> result;
-    for_each_floor_quotient(n, [&](std::uint64_t, std::uint64_t, std::uint64_t quotient)
-                            {
-                                result.push_back(quotient);
-                            });
-    std::reverse(result.begin(), result.end());
+    result.reserve(root + large_count);
+    for (std::uint64_t quotient = 1; quotient <= root; ++quotient)
+    {
+        result.push_back(quotient);
+    }
+    for (auto divisor = large_count; divisor > 0; --divisor)
+    {
+        result.push_back(n / divisor);
+    }
     return result;
 }
 

@@ -40,8 +40,18 @@ int main()
         assert(blocks == reference.size());
     }
 
-    constexpr std::uint64_t kSquare = 100000;
-    assert(sirkit::enumerate_quotients(kSquare * kSquare).size() == kSquare * 2 - 1);
+    constexpr std::uint64_t kRoot = 100000;
+    for (const auto boundary : {kRoot * kRoot, kRoot * (kRoot + 1)})
+    {
+        for (const auto n : {boundary - 1, boundary, boundary + 1})
+        {
+            std::vector<std::uint64_t> descending;
+            sirkit::for_each_floor_quotient(n, [&](auto, auto, auto quotient)
+                                            { descending.push_back(quotient); });
+            const auto result = sirkit::enumerate_quotients(n);
+            assert(std::equal(result.begin(), result.end(), descending.rbegin(), descending.rend()));
+        }
+    }
     constexpr auto kMax = std::numeric_limits<std::uint64_t>::max();
     struct Stop
     {
