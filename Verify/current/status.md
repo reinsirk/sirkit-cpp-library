@@ -176,7 +176,7 @@
 | [digit\_dp\_dp\_s](submissions/digit_dp_dp_s.cpp) | [AtCoder](https://atcoder.jp/contests/dp/tasks/dp_s) | 現行AC | [AC](https://atcoder.jp/contests/dp/submissions/81184662) | 14 ms |
 | [dijkstra](submissions/dijkstra.cpp) | [Library Checker](https://judge.yosupo.jp/problem/shortest_path) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/417299) | — |
 | [directed\_game](submissions/directed_game.cpp) | [AtCoder](https://atcoder.jp/contests/abc209/tasks/abc209_e) | 現行AC | [AC](https://atcoder.jp/contests/abc209/submissions/81184674) | 36 ms |
-| [directed\_return\_distances](submissions/directed_return_distances.cpp) | [AtCoder](https://atcoder.jp/contests/abc191/tasks/abc191_e) | 現行AC | [AC](https://atcoder.jp/contests/abc191/submissions/81191182) | 100 ms |
+| [directed\_return\_distances](submissions/directed_return_distances.cpp) | [AtCoder](https://atcoder.jp/contests/abc191/tasks/abc191_e) | 現行未照合・要再提出 | [AC](https://atcoder.jp/contests/abc191/submissions/81191182) | — |
 | [directedmst](submissions/directedmst.cpp) | [Library Checker](https://judge.yosupo.jp/problem/directedmst) | 現行AC | [AC](https://judge.yosupo.jp/submission/419838) | 41 ms |
 | [dirichlet\_convolution\_and\_prefix\_sums](submissions/dirichlet_convolution_and_prefix_sums.cpp) | [Library Checker](https://judge.yosupo.jp/problem/dirichlet_convolution_and_prefix_sums) | 現行AC | [AC](https://judge.yosupo.jp/submission/420398) | 2565 ms |
 | [dirichlet\_inverse\_and\_prefix\_sums](submissions/dirichlet_inverse_and_prefix_sums.cpp) | [Library Checker](https://judge.yosupo.jp/problem/dirichlet_inverse_and_prefix_sums) | 現行AC | [AC](https://judge.yosupo.jp/submission/420428) | 2492 ms |

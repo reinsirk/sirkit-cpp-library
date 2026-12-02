@@ -4156,26 +4156,24 @@
     {
       "id": "directed_return_distances",
       "title": "E - Come Back Quickly",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc191/tasks/abc191_e",
       "libraries": [
         "Graph/Directed_Return_Distances.cpp"
       ],
       "source_hashes": {
-        "Graph/Directed_Return_Distances.cpp": "2b0c33955b0df8b7592752da6c5d3db737882d93a31f268f775019da79050923"
+        "Graph/Directed_Return_Distances.cpp": "d6679e57dddb4c1b64578cf06fdbb6d9fe01a04f4db9a5ef4ce9b7f8f607079c"
       },
       "submission": "Verify/current/submissions/directed_return_distances.cpp",
-      "submission_sha256": "973023811820f594019786f63c5b4bb4cfca553b43ee60495fee905cc8a828bf",
-      "submission_required": false,
+      "submission_sha256": "f867c9aacaf8e5f5f16a929bf6cde38ccd7cfc371c1f36d052a9c48cfa90d84b",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://atcoder.jp/contests/abc191/submissions/81191182",
-        "submission_sha256": "973023811820f594019786f63c5b4bb4cfca553b43ee60495fee905cc8a828bf",
-        "source_match": "atcoder_user_confirmed",
-        "time_ms": 100
+        "submission_sha256": "973023811820f594019786f63c5b4bb4cfca553b43ee60495fee905cc8a828bf"
       }
     },
     {
@@ -20338,8 +20336,8 @@
     }
   ],
   "counts": {
-    "current_ac": 549,
-    "source_changed": 160,
+    "current_ac": 548,
+    "source_changed": 161,
     "unsubmitted": 62,
     "non_ac": 0,
     "local_only": 66
