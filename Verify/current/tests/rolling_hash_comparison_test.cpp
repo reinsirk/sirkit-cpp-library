@@ -12,7 +12,91 @@ using namespace sirkit;
 #include <limits>
 #include <stdexcept>
 #include <string>
+#include <vector>
+
+void check_integer_sequences()
+{
+    const auto require = [](bool ok) {
+        if (!ok) throw std::runtime_error("RollingHash: integer sequence");
+    };
+    constexpr std::uint64_t base = 911382323;
+    constexpr auto limit = RollingHash::symbol_limit;
+    const RollingHash lower(std::vector<std::int64_t>{1, 9, -limit}, base);
+    const RollingHash upper(std::vector<std::int64_t>{5, 9, limit - 1}, base);
+    require(lower.lcp(1, upper, 1) == 1);
+    require(lower.compare(1, 3, upper, 1, 3) == -1);
+    require(upper.compare(1, 3, lower, 1, 3) == 1);
+    require(lower.get(2, 3) == RollingHash::modulus - static_cast<std::uint64_t>(limit));
+    require(lower.concat(lower.get(0, 2), lower.get(2, 3), 1) == lower.whole());
+    const RollingHash signs(std::vector<bool>{false, true}, base);
+    const RollingHash bytes(std::string("\0\1", 2), base);
+    require(signs.equal(0, 2, bytes, 0, 2));
+
+    struct Item { int key; };
+    const auto encode = [](const Item &item) { return item.key; };
+    const std::vector<Item> items{{5}, {9}};
+    RollingHash mapped(items, base, encode);
+    require(mapped.equal(0, 2, upper, 0, 2));
+    mapped.assign(std::vector<int>{});
+    require(mapped.empty() && mapped.whole() == 0);
+    mapped.assign(items, encode);
+    require(mapped.equal(0, 2, upper, 0, 2));
+
+    const std::string byte_values("\0\x80\xff", 3);
+    const std::vector<char> chars(byte_values.begin(), byte_values.end());
+    const RollingHash text(byte_values, base);
+    const RollingHash from_chars(chars, base);
+    require(from_chars.size() == chars.size() && from_chars.whole() == text.whole());
+    require(from_chars.equal(0, 3, text, 0, 3));
+    const RollingHash signed32(std::vector<std::int32_t>{
+        std::numeric_limits<std::int32_t>::min(), std::numeric_limits<std::int32_t>::max()}, base);
+    const RollingHash unsigned32(std::vector<std::uint32_t>{
+        0, std::numeric_limits<std::uint32_t>::max()}, base);
+    require(signed32.compare(0, 2, unsigned32, 0, 2) < 0);
+    require(signed32.compare(1, 2, unsigned32, 1, 2) < 0);
+
+    const std::vector<std::int64_t> signed_values{
+        std::numeric_limits<std::int64_t>::min(), -limit - 1, limit, std::numeric_limits<std::int64_t>::max()};
+    const std::vector<std::uint64_t> unsigned_values{
+        0, static_cast<std::uint64_t>(limit), std::numeric_limits<std::uint64_t>::max()};
+    const RollingHash signed64(signed_values, base), unsigned64(unsigned_values, base);
+    require(signed64.size() == 4 && unsigned64.size() == 3);
+    require(signed64.compare(0, 1, unsigned64, 0, 1) < 0);
+    require(signed64.compare(3, 4, unsigned64, 2, 3) < 0);
+    require(unsigned64.compare(2, 3, signed64, 3, 4) > 0);
+    require(signed64.compare(1, 2, signed32, 0, 1) < 0);
+    require(unsigned64.compare(1, 2, text, 1, 2) > 0);
+    require(signed64.equal(2, 3, unsigned64, 1, 2));
+    require(signed64.concat(signed64.get(0, 2), signed64.get(2, 4), 2) == signed64.whole());
+
+    RollingHash owned(signed64);
+    require(owned.compare(0, 1, unsigned64, 0, 1) < 0);
+    owned = unsigned64;
+    require(owned.compare(2, 3, signed64, 3, 4) > 0);
+    RollingHash moved(std::move(owned));
+    require(owned.empty() && moved.compare(2, 3, signed64, 3, 4) > 0);
+    owned = std::move(moved);
+    require(moved.empty() && owned.compare(2, 3, signed64, 3, 4) > 0);
+    owned.assign(std::string_view("x"));
+    require(owned.compare(0, 1, unsigned64, 2, 3) < 0);
+    owned.assign(signed_values);
+    require(owned.compare(0, 1, unsigned64, 0, 1) < 0);
+    owned.clear();
+    require(owned.empty());
+    bool caught = false;
+    try
+    {
+        mapped.assign(items, [](const Item &) -> int { throw std::logic_error("encoder"); });
+    }
+    catch (const std::logic_error &)
+    {
+        caught = true;
+    }
+    require(caught && mapped.equal(0, 2, upper, 0, 2));
+}
+
 int main(){
+ check_integer_sequences();
  std::uint64_t checks=0;
  for(auto base:std::array<std::uint64_t,8>{0,2,10,1000000007,RollingHash::modulus/2,RollingHash::modulus-2,RollingHash::modulus-1,std::numeric_limits<std::uint64_t>::max()}){
   std::string s,t="different context";std::array<std::size_t,256>ls{},rs{};

@@ -2,8 +2,10 @@
 #include "../String/RollingHash.cpp"
 #include <cstdint>
 #include <iostream>
+#include <limits>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 using namespace sirkit;
 
@@ -28,4 +30,13 @@ int main() {
     moved = first; // 容量が足りれば、コピー代入も再確保しない。
     moved.clear();
     std::cout << moved.empty() << ' ' << moved.whole() << '\n'; // 1 0
+
+    const RollingHash values(std::vector<int>{3, -2, 8}, base);
+    const RollingHash tail(std::vector<int>{-2, 8}, base);
+    std::cout << values.equal(1, 3, tail, 0, 2) << '\n'; // 1
+    const RollingHash bytes(std::vector<char>{'a', 'b', 'r', 'a'}, base);
+    std::cout << bytes.equal(0, 4, second, 0, 4) << '\n'; // 1
+    const auto max = std::numeric_limits<std::uint64_t>::max();
+    const RollingHash wide(std::vector<std::uint64_t>{max, 8, max}, base);
+    std::cout << wide.equal(0, 1, wide, 2, 3) << '\n'; // 1
 }
