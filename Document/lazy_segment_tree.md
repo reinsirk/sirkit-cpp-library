@@ -102,9 +102,14 @@ template<bool (*pred)(S)> int max_right(int l);
 template<class Pred> int max_right(int l, Pred pred);
 ```
 
-左端lを固定し、述語を満たす最大の右端を返します。
+左端 `l` を固定し、次の 2 条件を満たす右端 `r` を返します。
 
-**制約:** 端点は[0,size()]内。pred(単位元)=trueで、区間を伸ばしてfalseの後はtrueへ戻らないこと。
+- `pred(prod(l, r)) == true`
+- `r == size()`、または `pred(prod(l, r + 1)) == false`
+
+区間は `[l, r)` です。右へ伸ばして判定が `false` になった後、`true` に戻らないなら、`pred(prod(l, r))` が `true` になる最大の `r` が得られます。
+
+**制約:** `0 <= l <= size()`、`pred(e()) == true`。同じ引数には副作用なしで同じ結果を返すこと。
 
 **計算量:** O(log(N+1))。値の演算・コピーをO(1)とします。
 
@@ -115,9 +120,14 @@ template<bool (*pred)(S)> int min_left(int r);
 template<class Pred> int min_left(int r, Pred pred);
 ```
 
-右端rを固定し、述語を満たす最小の左端を返します。
+右端 `r` を固定し、次の 2 条件を満たす左端 `l` を返します。
 
-**制約:** 端点は[0,size()]内。pred(単位元)=trueで、区間を伸ばしてfalseの後はtrueへ戻らないこと。
+- `pred(prod(l, r)) == true`
+- `l == 0`、または `pred(prod(l - 1, r)) == false`
+
+区間は `[l, r)` です。左へ伸ばして判定が `false` になった後、`true` に戻らないなら、`pred(prod(l, r))` が `true` になる最小の `l` が得られます。
+
+**制約:** `0 <= r <= size()`、`pred(e()) == true`。同じ引数には副作用なしで同じ結果を返すこと。
 
 **計算量:** O(log(N+1))。値の演算・コピーをO(1)とします。
 
@@ -230,9 +240,16 @@ lengthは区間への加算量を「add×要素数」で求めるために持ち
 
 代入・乗算を含む更新は[アフィン変換の例](../Examples/lazy_segment_tree_example.cpp)を参照してください。
 
-## 制約
+## 境界探索の例
 
-境界探索には`max_right<pred>(l)`・`min_left<pred>(r)`の関数テンプレート形式もあります。述語は同じ値に同じ結果を返し、`pred(e())`がtrueで、区間を伸ばしてfalseになった後はtrueへ戻らないことが前提です。
+配列を `[2, 1, 3, 4]` とし、「区間和が 4 以下」を条件にします。
+
+- `max_right(1, pred)` は左端を添字 1 に固定します。`[1, 3)` の和は `1 + 3 = 4` です。右隣の `4` を足すと `8` になるため、右端の `3` を返します。
+- `min_left(3, pred)` は右端を 3 に固定し、添字 2 の要素から左へ伸ばします。`[1, 3)` の和は `1 + 3 = 4` です。左隣の `2` を足すと `6` になるため、左端の `1` を返します。
+
+この条件は `auto pred = [](Sum sum) { return sum.value <= 4; };` と書けます。区間和に上限を設けて探索するときは、区間を伸ばしても和が減らないよう、各要素を非負にしてください。
+
+## 制約
 
 本ライブラリ独自の拡張として`mapping(F,S,std::size_t length)`も使えます。区間長を受け取れるため、上の例のlengthをSから省けます。2引数形も呼べる場合はそちらを優先します。更新によって区間長を変えてはいけません。
 
