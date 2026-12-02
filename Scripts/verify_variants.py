@@ -81,6 +81,18 @@ def selected_variants(entries: list[dict], compilers: tuple[str, ...], sources: 
             for compiler in compilers if entry["compiler"] in ("Portable", compiler)]
 
 
+def shard_variants(work_items: list[tuple[str, dict]], index: int, count: int) -> list[tuple[str, dict]]:
+    if not 0 <= index < count:
+        raise ValueError("分割番号は0以上、分割数未満を指定してください")
+    if count == 1:
+        return work_items
+    sources = sorted({entry["source"] for _, entry in work_items})
+    if count > len(sources):
+        raise ValueError("分割数が対象ライブラリ数を超えています")
+    selected = set(sources[index::count])
+    return [(compiler, entry) for compiler, entry in work_items if entry["source"] in selected]
+
+
 def build_settings(compiler: str, fast: bool, syntax_only: bool) -> list[tuple[str, list[str]]]:
     settings: list[tuple[str, list[str]]] = [("default", [])]
     if compiler != "MSVC" and not syntax_only:
@@ -163,7 +175,8 @@ def verify(output: Path, cpu: int | None, selected: set[str] | None = None, resu
            pause: Path | None = None, *, compilers: tuple[str, ...] = ("GCC", "Clang"),
            syntax_only: bool = False, jobs: int = 1, gcc_install_dir: str | None = None,
            acl_include: Path | None = None, run_tests: bool = False,
-           gcc: str = "g++", clang: str = "clang++", clang_target: str | None = None) -> dict:
+           gcc: str = "g++", clang: str = "clang++", clang_target: str | None = None,
+           shard_index: int = 0, shard_count: int = 1) -> dict:
     if cpu is not None:
         os.sched_setaffinity(0, {cpu})
 
@@ -190,8 +203,10 @@ def verify(output: Path, cpu: int | None, selected: set[str] | None = None, resu
                   for compiler, entry in work_items if entry["source"] in test_sources}
         if not expected or actual != expected:
             raise ValueError("動作テストに必要な配布版がそろっていません")
+    work_items = shard_variants(work_items, shard_index, shard_count)
     result = {"status": "running", "cpu": cpu, "performance_measurement": False,
               "syntax_only": syntax_only, "run_tests": run_tests, "manifest_sha256": digest(manifest_data),
+              "shard_index": shard_index, "shard_count": shard_count,
               "verifier_sha256": digest(Path(__file__).read_bytes()), "results": []}
     output.parent.mkdir(parents=True, exist_ok=True)
 
@@ -347,6 +362,8 @@ def main() -> int:
     parser.add_argument("--gcc-install-dir", help="Clangが使うGCCのライブラリディレクトリ")
     parser.add_argument("--acl-include", type=Path, help="atcoder/allを含むACLディレクトリ")
     parser.add_argument("--jobs", type=int, default=1)
+    parser.add_argument("--shard-index", type=int, default=0, help="0始まりの分割番号")
+    parser.add_argument("--shard-count", type=int, default=1, help="原本のパス順に振り分ける分割数")
     parser.add_argument("--resume", action="store_true", help="同じソース・コンパイラの成功済み照合を再利用")
     parser.add_argument("--pause-file", type=Path, help="このファイルがある間は新しいコンパイルを停止")
     options = parser.parse_args()
@@ -360,7 +377,7 @@ def main() -> int:
                         options.pause_file, compilers=compilers, syntax_only=options.syntax_only,
                         jobs=options.jobs, gcc_install_dir=options.gcc_install_dir, acl_include=options.acl_include,
                         run_tests=options.run_tests, gcc=options.gcc, clang=options.clang,
-                        clang_target=options.clang_target)
+                        clang_target=options.clang_target, shard_index=options.shard_index, shard_count=options.shard_count)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, str(error) + "\n")
     if options.summary:

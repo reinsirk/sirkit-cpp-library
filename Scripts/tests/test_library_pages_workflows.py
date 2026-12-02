@@ -345,16 +345,20 @@ class StructureTests(unittest.TestCase):
 
     def test_variant_build_matrix_runs_both_compilers_on_each_native_runner(self):
         job = workflow("verify.yml")["jobs"]["variant_builds"]
-        self.assertEqual(job["timeout-minutes"], "${{ startsWith(matrix.os, 'windows') && 60 || 30 }}")
+        self.assertEqual(job["timeout-minutes"], 30)
+        targets = [
+            ("ubuntu-26.04", "GCC", "x64", 1),
+            ("ubuntu-26.04", "Clang", "x64", 1),
+            ("ubuntu-26.04-arm", "GCC", "arm64", 1),
+            ("ubuntu-26.04-arm", "Clang", "arm64", 1),
+            ("windows-2025", "MSVC", "x64", 4),
+            ("windows-11-vs2026-arm", "MSVC", "arm64", 4),
+            ("windows-2025", "Clang", "x64", 4),
+            ("windows-11-vs2026-arm", "Clang", "arm64", 4),
+        ]
         self.assertEqual(job["strategy"]["matrix"]["include"], [
-            {"os": "ubuntu-26.04", "compiler": "GCC", "arch": "x64"},
-            {"os": "ubuntu-26.04", "compiler": "Clang", "arch": "x64"},
-            {"os": "ubuntu-26.04-arm", "compiler": "GCC", "arch": "arm64"},
-            {"os": "ubuntu-26.04-arm", "compiler": "Clang", "arch": "arm64"},
-            {"os": "windows-2025", "compiler": "MSVC", "arch": "x64"},
-            {"os": "windows-11-vs2026-arm", "compiler": "MSVC", "arch": "arm64"},
-            {"os": "windows-2025", "compiler": "Clang", "arch": "x64"},
-            {"os": "windows-11-vs2026-arm", "compiler": "Clang", "arch": "arm64"},
+            {"os": operating_system, "compiler": compiler, "arch": arch, "shard": index, "shards": count}
+            for operating_system, compiler, arch, count in targets for index in range(count)
         ])
         developer = next(step for step in job["steps"] if step.get("name") == "Find Visual Studio developer command")
         self.assertIn("Microsoft.VisualStudio.Component.VC.Tools.ARM64", developer["run"])
@@ -375,9 +379,14 @@ class StructureTests(unittest.TestCase):
         self.assertIn("x86_64-pc-windows-msvc", clang_windows["env"]["SIRKIT_CLANG_TARGET"])
         self.assertIn('--clang "%SIRKIT_WINDOWS_CLANG%"', clang_windows["run"])
         self.assertIn('--clang-target "%SIRKIT_CLANG_TARGET%" --syntax-only --run-tests', clang_windows["run"])
+        shard_options = "--shard-index ${{ matrix.shard }} --shard-count ${{ matrix.shards }}"
+        self.assertIn(shard_options, windows["run"])
+        self.assertIn(shard_options, clang_windows["run"])
+        self.assertNotIn("--shard-index", linux["run"])
         artifacts = next(step for step in job["steps"] if step.get("uses", "").startswith("actions/upload-artifact@"))
         self.assertIn("matrix.arch == 'arm64' && '-ARM64'", artifacts["with"]["name"])
         self.assertIn("runner.os == 'Windows' && matrix.compiler == 'Clang' && '-Windows'", artifacts["with"]["name"])
+        self.assertIn("matrix.shards > 1 && format('-shard-{0}', matrix.shard)", artifacts["with"]["name"])
 
     def test_windows_amd64_uses_verified_clang_before_compiling_against_msvc_stl(self):
         steps = workflow("verify.yml")["jobs"]["variant_builds"]["steps"]

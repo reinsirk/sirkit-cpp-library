@@ -165,21 +165,33 @@ jobs:
           retention-days: 14
 
   variant_builds:
-    name: 配布版のビルド・動作検査 (${{ matrix.compiler }}${{ startsWith(matrix.os, 'windows') && matrix.compiler == 'Clang' && ', Windows' || '' }}${{ matrix.arch == 'arm64' && ', ARM64' || '' }})
+    name: 配布版のビルド・動作検査 (${{ matrix.compiler }}${{ startsWith(matrix.os, 'windows') && matrix.compiler == 'Clang' && ', Windows' || '' }}${{ matrix.arch == 'arm64' && ', ARM64' || '' }}${{ matrix.shards > 1 && format(', shard {0}', matrix.shard) || '' }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: ${{ startsWith(matrix.os, 'windows') && 60 || 30 }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-26.04, compiler: GCC, arch: x64}
-          - {os: ubuntu-26.04, compiler: Clang, arch: x64}
-          - {os: ubuntu-26.04-arm, compiler: GCC, arch: arm64}
-          - {os: ubuntu-26.04-arm, compiler: Clang, arch: arm64}
-          - {os: windows-2025, compiler: MSVC, arch: x64}
-          - {os: windows-11-vs2026-arm, compiler: MSVC, arch: arm64}
-          - {os: windows-2025, compiler: Clang, arch: x64}
-          - {os: windows-11-vs2026-arm, compiler: Clang, arch: arm64}
+          - {os: ubuntu-26.04, compiler: GCC, arch: x64, shard: 0, shards: 1}
+          - {os: ubuntu-26.04, compiler: Clang, arch: x64, shard: 0, shards: 1}
+          - {os: ubuntu-26.04-arm, compiler: GCC, arch: arm64, shard: 0, shards: 1}
+          - {os: ubuntu-26.04-arm, compiler: Clang, arch: arm64, shard: 0, shards: 1}
+          - {os: windows-2025, compiler: MSVC, arch: x64, shard: 0, shards: 4}
+          - {os: windows-2025, compiler: MSVC, arch: x64, shard: 1, shards: 4}
+          - {os: windows-2025, compiler: MSVC, arch: x64, shard: 2, shards: 4}
+          - {os: windows-2025, compiler: MSVC, arch: x64, shard: 3, shards: 4}
+          - {os: windows-11-vs2026-arm, compiler: MSVC, arch: arm64, shard: 0, shards: 4}
+          - {os: windows-11-vs2026-arm, compiler: MSVC, arch: arm64, shard: 1, shards: 4}
+          - {os: windows-11-vs2026-arm, compiler: MSVC, arch: arm64, shard: 2, shards: 4}
+          - {os: windows-11-vs2026-arm, compiler: MSVC, arch: arm64, shard: 3, shards: 4}
+          - {os: windows-2025, compiler: Clang, arch: x64, shard: 0, shards: 4}
+          - {os: windows-2025, compiler: Clang, arch: x64, shard: 1, shards: 4}
+          - {os: windows-2025, compiler: Clang, arch: x64, shard: 2, shards: 4}
+          - {os: windows-2025, compiler: Clang, arch: x64, shard: 3, shards: 4}
+          - {os: windows-11-vs2026-arm, compiler: Clang, arch: arm64, shard: 0, shards: 4}
+          - {os: windows-11-vs2026-arm, compiler: Clang, arch: arm64, shard: 1, shards: 4}
+          - {os: windows-11-vs2026-arm, compiler: Clang, arch: arm64, shard: 2, shards: 4}
+          - {os: windows-11-vs2026-arm, compiler: Clang, arch: arm64, shard: 3, shards: 4}
     steps:
       - name: Keep source bytes for SHA verification
         if: runner.os == 'Windows'
@@ -266,7 +278,9 @@ jobs:
           call "%SIRKIT_VCVARS%" %SIRKIT_MSVC_ARCH% || exit /b 1
           where cl | findstr /I /L /C:"\Host%SIRKIT_MSVC_ARCH%\%SIRKIT_MSVC_ARCH%\cl.exe" >nul || exit /b 1
           cd /d "%GITHUB_WORKSPACE%"
-          python -X utf8 Scripts/verify_variants.py --compiler MSVC --syntax-only --run-tests --jobs 2 --acl-include .verify-acl --output "%RUNNER_TEMP%\variant-builds.json" --summary "%GITHUB_STEP_SUMMARY%"
+          python -X utf8 Scripts/verify_variants.py --compiler MSVC --syntax-only --run-tests --jobs 2 --acl-include .verify-acl ^
+            --shard-index ${{ matrix.shard }} --shard-count ${{ matrix.shards }} ^
+            --output "%RUNNER_TEMP%\variant-builds.json" --summary "%GITHUB_STEP_SUMMARY%"
       - name: Verify common and Clang-specific variants on Windows
         if: runner.os == 'Windows' && matrix.compiler == 'Clang'
         env:
@@ -279,11 +293,13 @@ jobs:
           > "%RUNNER_TEMP%\clang-stl-probe.cpp" echo #include ^<version^>
           "%SIRKIT_WINDOWS_CLANG%" --target="%SIRKIT_CLANG_TARGET%" -std=c++23 -fsyntax-only "%RUNNER_TEMP%\clang-stl-probe.cpp" || exit /b 1
           cd /d "%GITHUB_WORKSPACE%"
-          python -X utf8 Scripts/verify_variants.py --compiler Clang --clang "%SIRKIT_WINDOWS_CLANG%" --clang-target "%SIRKIT_CLANG_TARGET%" --syntax-only --run-tests --jobs 2 --acl-include .verify-acl --output "%RUNNER_TEMP%\variant-builds.json" --summary "%GITHUB_STEP_SUMMARY%"
+          python -X utf8 Scripts/verify_variants.py --compiler Clang --clang "%SIRKIT_WINDOWS_CLANG%" --clang-target "%SIRKIT_CLANG_TARGET%" --syntax-only --run-tests --jobs 2 --acl-include .verify-acl ^
+            --shard-index ${{ matrix.shard }} --shard-count ${{ matrix.shards }} ^
+            --output "%RUNNER_TEMP%\variant-builds.json" --summary "%GITHUB_STEP_SUMMARY%"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: variant-builds-${{ matrix.compiler }}${{ runner.os == 'Windows' && matrix.compiler == 'Clang' && '-Windows' || '' }}${{ matrix.arch == 'arm64' && '-ARM64' || '' }}
+          name: variant-builds-${{ matrix.compiler }}${{ runner.os == 'Windows' && matrix.compiler == 'Clang' && '-Windows' || '' }}${{ matrix.arch == 'arm64' && '-ARM64' || '' }}${{ matrix.shards > 1 && format('-shard-{0}', matrix.shard) || '' }}
           path: ${{ runner.temp }}/variant-builds.json
           if-no-files-found: ignore
           retention-days: 14
