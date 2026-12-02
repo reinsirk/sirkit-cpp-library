@@ -843,3 +843,5 @@
 | [zeta\_sparse\_gcd\_split](submissions/zeta_sparse_gcd_split.cpp) | [Library Checker](https://judge.yosupo.jp/problem/gcd_convolution) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/417378) | — |
 | [zeta\_sparse\_reference\_full](submissions/zeta_sparse_reference_full.cpp) | ローカル | ローカル補足 | — | — |
 | [zeta\_sparse\_reference\_split](submissions/zeta_sparse_reference_split.cpp) | ローカル | ローカル補足 | — | — |
+| [zobrist\_hash\_prefix\_equality](submissions/zobrist_hash_prefix_equality.cpp) | [AtCoder](https://atcoder.jp/contests/abc250/tasks/abc250_e) | 未提出 | — | — |
+| [zobrist\_hash\_rearrange\_query](submissions/zobrist_hash_rearrange_query.cpp) | [AtCoder](https://atcoder.jp/contests/abc367/tasks/abc367_f) | 未提出 | — | — |

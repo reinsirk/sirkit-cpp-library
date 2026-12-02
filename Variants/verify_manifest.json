@@ -22375,6 +22375,60 @@
       "online_status": "未提出（通常版のACを転記しない）"
     },
     {
+      "id": "zobrist_hash_prefix_equality",
+      "compiler": "GCC",
+      "fast": false,
+      "path": "Variants/GCC/Verify/current/submissions/zobrist_hash_prefix_equality.cpp",
+      "bytes": 15163,
+      "sha256": "4ea57a9289f6e2d0b6056e2d53443694cbb60c9b2881631a628493ee167f42df",
+      "source_paths": {
+        "DataStructure/Zobrist_Hash.cpp": "Variants/GCC/DataStructure/Zobrist_Hash.cpp"
+      },
+      "source_hashes": {
+        "DataStructure/Zobrist_Hash.cpp": "9b59741b62ae6b580bc659db0a0c178d33dfecc5ab3b092a99e1d201a1d92abf"
+      },
+      "driver": "Verify/current/drivers/zobrist_hash_prefix_equality_main.cpp",
+      "driver_sha256": "0b46e53e33ada2252100f795aa4d1c287c3439c4e407976d76cb341ec82b53f8",
+      "normal_driver": "Verify/current/drivers/zobrist_hash_prefix_equality_main.cpp",
+      "driver_adapted": false,
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "problem_url": "https://atcoder.jp/contests/abc250/tasks/abc250_e",
+      "submission_urls": [],
+      "online_status": "未提出（通常版のACを転記しない）"
+    },
+    {
+      "id": "zobrist_hash_rearrange_query",
+      "compiler": "GCC",
+      "fast": false,
+      "path": "Variants/GCC/Verify/current/submissions/zobrist_hash_rearrange_query.cpp",
+      "bytes": 15045,
+      "sha256": "738a96e86d0c475a41d602379943e43d125684ec9d6e40b916b48d7e241215ac",
+      "source_paths": {
+        "DataStructure/Zobrist_Hash.cpp": "Variants/GCC/DataStructure/Zobrist_Hash.cpp"
+      },
+      "source_hashes": {
+        "DataStructure/Zobrist_Hash.cpp": "9b59741b62ae6b580bc659db0a0c178d33dfecc5ab3b092a99e1d201a1d92abf"
+      },
+      "driver": "Verify/current/drivers/zobrist_hash_rearrange_query_main.cpp",
+      "driver_sha256": "d6cf25f37a1ed4d9c5d3dadbf28c6553184be2bbe150acc64a247c281eb36d4f",
+      "normal_driver": "Verify/current/drivers/zobrist_hash_rearrange_query_main.cpp",
+      "driver_adapted": false,
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "problem_url": "https://atcoder.jp/contests/abc367/tasks/abc367_f",
+      "submission_urls": [],
+      "online_status": "未提出（通常版のACを転記しない）"
+    },
+    {
       "id": "adjacent_swap_distance",
       "compiler": "GCC",
       "fast": true,
@@ -43219,6 +43273,60 @@
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
       "problem_url": "https://atcoder.jp/contests/abc410/tasks/abc410_d",
+      "submission_urls": [],
+      "online_status": "未提出（通常版のACを転記しない）"
+    },
+    {
+      "id": "zobrist_hash_prefix_equality",
+      "compiler": "GCC",
+      "fast": true,
+      "path": "Fast/GCC/Verify/current/submissions/zobrist_hash_prefix_equality.cpp",
+      "bytes": 15253,
+      "sha256": "134033f29dd32d0b1bcf478c9a2a2423ca5773743900171c13fd809d0d8f405c",
+      "source_paths": {
+        "DataStructure/Zobrist_Hash.cpp": "Fast/GCC/DataStructure/Zobrist_Hash.cpp"
+      },
+      "source_hashes": {
+        "DataStructure/Zobrist_Hash.cpp": "ced6736bed01d1e22f5c9080e81b61ea5dc8b13525fe791c8c81bb78db7242f6"
+      },
+      "driver": "Verify/current/drivers/zobrist_hash_prefix_equality_main.cpp",
+      "driver_sha256": "0b46e53e33ada2252100f795aa4d1c287c3439c4e407976d76cb341ec82b53f8",
+      "normal_driver": "Verify/current/drivers/zobrist_hash_prefix_equality_main.cpp",
+      "driver_adapted": false,
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "problem_url": "https://atcoder.jp/contests/abc250/tasks/abc250_e",
+      "submission_urls": [],
+      "online_status": "未提出（通常版のACを転記しない）"
+    },
+    {
+      "id": "zobrist_hash_rearrange_query",
+      "compiler": "GCC",
+      "fast": true,
+      "path": "Fast/GCC/Verify/current/submissions/zobrist_hash_rearrange_query.cpp",
+      "bytes": 15135,
+      "sha256": "a45ec2dcdd8543bf7832836137178cc150c75218830a23f5bb5e0a2b7d417ed9",
+      "source_paths": {
+        "DataStructure/Zobrist_Hash.cpp": "Fast/GCC/DataStructure/Zobrist_Hash.cpp"
+      },
+      "source_hashes": {
+        "DataStructure/Zobrist_Hash.cpp": "ced6736bed01d1e22f5c9080e81b61ea5dc8b13525fe791c8c81bb78db7242f6"
+      },
+      "driver": "Verify/current/drivers/zobrist_hash_rearrange_query_main.cpp",
+      "driver_sha256": "d6cf25f37a1ed4d9c5d3dadbf28c6553184be2bbe150acc64a247c281eb36d4f",
+      "normal_driver": "Verify/current/drivers/zobrist_hash_rearrange_query_main.cpp",
+      "driver_adapted": false,
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "problem_url": "https://atcoder.jp/contests/abc367/tasks/abc367_f",
       "submission_urls": [],
       "online_status": "未提出（通常版のACを転記しない）"
     },
@@ -65596,6 +65704,60 @@
       "online_status": "未提出（通常版のACを転記しない）"
     },
     {
+      "id": "zobrist_hash_prefix_equality",
+      "compiler": "Clang",
+      "fast": false,
+      "path": "Variants/Clang/Verify/current/submissions/zobrist_hash_prefix_equality.cpp",
+      "bytes": 15167,
+      "sha256": "e7434dffdde608d5efb6c4be658efc3db723f6b3cf46a4e7b83953b105b85736",
+      "source_paths": {
+        "DataStructure/Zobrist_Hash.cpp": "Variants/Clang/DataStructure/Zobrist_Hash.cpp"
+      },
+      "source_hashes": {
+        "DataStructure/Zobrist_Hash.cpp": "4436658082aa7aa2afaf987a6db05b384835b29e91eb1bd2e7adc473e6af9733"
+      },
+      "driver": "Verify/current/drivers/zobrist_hash_prefix_equality_main.cpp",
+      "driver_sha256": "0b46e53e33ada2252100f795aa4d1c287c3439c4e407976d76cb341ec82b53f8",
+      "normal_driver": "Verify/current/drivers/zobrist_hash_prefix_equality_main.cpp",
+      "driver_adapted": false,
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "problem_url": "https://atcoder.jp/contests/abc250/tasks/abc250_e",
+      "submission_urls": [],
+      "online_status": "未提出（通常版のACを転記しない）"
+    },
+    {
+      "id": "zobrist_hash_rearrange_query",
+      "compiler": "Clang",
+      "fast": false,
+      "path": "Variants/Clang/Verify/current/submissions/zobrist_hash_rearrange_query.cpp",
+      "bytes": 15049,
+      "sha256": "8b1afe90b9a46e99895b06bf58e20f65399afc4b2617418bb834fb74bfbd87a4",
+      "source_paths": {
+        "DataStructure/Zobrist_Hash.cpp": "Variants/Clang/DataStructure/Zobrist_Hash.cpp"
+      },
+      "source_hashes": {
+        "DataStructure/Zobrist_Hash.cpp": "4436658082aa7aa2afaf987a6db05b384835b29e91eb1bd2e7adc473e6af9733"
+      },
+      "driver": "Verify/current/drivers/zobrist_hash_rearrange_query_main.cpp",
+      "driver_sha256": "d6cf25f37a1ed4d9c5d3dadbf28c6553184be2bbe150acc64a247c281eb36d4f",
+      "normal_driver": "Verify/current/drivers/zobrist_hash_rearrange_query_main.cpp",
+      "driver_adapted": false,
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "problem_url": "https://atcoder.jp/contests/abc367/tasks/abc367_f",
+      "submission_urls": [],
+      "online_status": "未提出（通常版のACを転記しない）"
+    },
+    {
       "id": "adjacent_swap_distance",
       "compiler": "Clang",
       "fast": true,
@@ -86426,6 +86588,60 @@
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
       "problem_url": "https://atcoder.jp/contests/abc410/tasks/abc410_d",
+      "submission_urls": [],
+      "online_status": "未提出（通常版のACを転記しない）"
+    },
+    {
+      "id": "zobrist_hash_prefix_equality",
+      "compiler": "Clang",
+      "fast": true,
+      "path": "Fast/Clang/Verify/current/submissions/zobrist_hash_prefix_equality.cpp",
+      "bytes": 15257,
+      "sha256": "358771e3c44726c5bea5eb26276666a38b6062600c3dc345f4e7767d49907787",
+      "source_paths": {
+        "DataStructure/Zobrist_Hash.cpp": "Fast/Clang/DataStructure/Zobrist_Hash.cpp"
+      },
+      "source_hashes": {
+        "DataStructure/Zobrist_Hash.cpp": "46974ecd9e3d4620effa917d12ed854f503a36703b85c5a306898aaf8063205f"
+      },
+      "driver": "Verify/current/drivers/zobrist_hash_prefix_equality_main.cpp",
+      "driver_sha256": "0b46e53e33ada2252100f795aa4d1c287c3439c4e407976d76cb341ec82b53f8",
+      "normal_driver": "Verify/current/drivers/zobrist_hash_prefix_equality_main.cpp",
+      "driver_adapted": false,
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "problem_url": "https://atcoder.jp/contests/abc250/tasks/abc250_e",
+      "submission_urls": [],
+      "online_status": "未提出（通常版のACを転記しない）"
+    },
+    {
+      "id": "zobrist_hash_rearrange_query",
+      "compiler": "Clang",
+      "fast": true,
+      "path": "Fast/Clang/Verify/current/submissions/zobrist_hash_rearrange_query.cpp",
+      "bytes": 15139,
+      "sha256": "b3cb10c720fd7a0183df3244f2b52c3c374743c27aa31da23dd4e78ee0f0a598",
+      "source_paths": {
+        "DataStructure/Zobrist_Hash.cpp": "Fast/Clang/DataStructure/Zobrist_Hash.cpp"
+      },
+      "source_hashes": {
+        "DataStructure/Zobrist_Hash.cpp": "46974ecd9e3d4620effa917d12ed854f503a36703b85c5a306898aaf8063205f"
+      },
+      "driver": "Verify/current/drivers/zobrist_hash_rearrange_query_main.cpp",
+      "driver_sha256": "d6cf25f37a1ed4d9c5d3dadbf28c6553184be2bbe150acc64a247c281eb36d4f",
+      "normal_driver": "Verify/current/drivers/zobrist_hash_rearrange_query_main.cpp",
+      "driver_adapted": false,
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "problem_url": "https://atcoder.jp/contests/abc367/tasks/abc367_f",
       "submission_urls": [],
       "online_status": "未提出（通常版のACを転記しない）"
     }

@@ -562,6 +562,7 @@ LIBRARIES = {
     "vertex_deletion_components_example.cpp": "Graph/Vertex_Deletion_Components.cpp",
     "tree_walk_orientation_example.cpp": "Graph/Tree_Walk_Orientation.cpp",
     "difference_constraints_example.cpp": "Graph/Difference_Constraints.cpp",
+    "zobrist_hash_example.cpp": "DataStructure/Zobrist_Hash.cpp",
 }
 
 
