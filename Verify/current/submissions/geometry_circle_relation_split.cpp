@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: f0af4c3047a56b545e0bda6d4a8e2d4e59c6e0d5a8859d9d0434734a9cacf2b2
 // Verify: https://atcoder.jp/contests/math-and-algorithm/tasks/math_and_algorithm_ag
-// Submission: https://atcoder.jp/contests/math-and-algorithm/submissions/80293260
+// Submission: https://atcoder.jp/contests/math-and-algorithm/submissions/81228178
 
 // Library: Geometry/Circle.cpp
 // SPDX-License-Identifier: CC0-1.0

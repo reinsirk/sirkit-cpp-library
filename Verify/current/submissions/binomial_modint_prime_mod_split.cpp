@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 #define NDEBUG
 // Verify: https://judge.yosupo.jp/problem/binomial_coefficient_prime_mod
-// Submission: https://judge.yosupo.jp/submission/417292
+// Submission: https://judge.yosupo.jp/submission/421041
 
 // Library: Math/Combination/ModInt_Binomial.cpp
 // SPDX-License-Identifier: CC0-1.0

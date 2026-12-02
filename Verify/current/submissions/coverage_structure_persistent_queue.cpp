@@ -3,7 +3,7 @@
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/persistent_queue
-// Submission: https://judge.yosupo.jp/submission/417363
+// Submission: https://judge.yosupo.jp/submission/421061
 
 // Library: DataStructure/Persistent_Segment_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 7819cdf0c8d2320485ef34eda6f7db3613e0700aa76a0f7a98f6496fab31c9a3
 // Verify: https://atcoder.jp/contests/agc002/tasks/agc002_d
-// Submission: https://atcoder.jp/contests/agc002/submissions/81193936
+// Submission: https://atcoder.jp/contests/agc002/submissions/81228374
 
 // Library: Algorithm/Parallel_Binary_Search.cpp
 // SPDX-License-Identifier: CC0-1.0

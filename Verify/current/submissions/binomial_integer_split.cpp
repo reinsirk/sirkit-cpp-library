@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/binomial_coefficient
-// Submission: https://judge.yosupo.jp/submission/417206
+// Submission: https://judge.yosupo.jp/submission/421039
 
 // Library: Math/Combination/Binomial_Mod.cpp
 // SPDX-License-Identifier: CC0-1.0

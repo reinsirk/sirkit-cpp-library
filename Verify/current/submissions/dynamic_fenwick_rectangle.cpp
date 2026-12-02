@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/point_add_rectangle_sum
-// Submission: https://judge.yosupo.jp/submission/417220
+// Submission: https://judge.yosupo.jp/submission/421068
 
 // Library: DataStructure/dynamic-binary-indexed-tree.cpp
 // SPDX-License-Identifier: CC0-1.0 AND LicenseRef-SplitMix64-Public-Domain

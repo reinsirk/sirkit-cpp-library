@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/2
-// Submission: https://yukicoder.me/submissions/1199507
+// Submission: https://yukicoder.me/submissions/1203732
 
 // Library: Math/Zeta_Mebius.cpp
 // SPDX-License-Identifier: CC0-1.0

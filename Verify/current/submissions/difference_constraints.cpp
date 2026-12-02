@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 9967aa6818dcf784c18d6cf3e8b886b2d51aaa3583d22f8fc4574a98e40d45c2
 // Verify: https://atcoder.jp/contests/past21-open/tasks/past21_o
-// Submission: https://atcoder.jp/contests/past21-open/submissions/81184646
+// Submission: https://atcoder.jp/contests/past21-open/submissions/81228099
 
 // Library: Graph/Difference_Constraints.cpp
 // SPDX-License-Identifier: CC0-1.0

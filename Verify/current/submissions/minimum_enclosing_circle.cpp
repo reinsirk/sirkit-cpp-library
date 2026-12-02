@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/minimum_enclosing_circle
-// Submission: https://judge.yosupo.jp/submission/419867
+// Submission: https://judge.yosupo.jp/submission/421099
 
 // Library: Geometry/Minimum_Enclosing_Circle.cpp
 // SPDX-License-Identifier: CC0-1.0

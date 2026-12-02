@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/dynamic_tree_vertex_add_subtree_sum
-// Submission: https://judge.yosupo.jp/submission/419842
+// Submission: https://judge.yosupo.jp/submission/421072
 
 // Library: DataStructure/Euler_Tour_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 18492894408ced4af954a2fe4aa85b48ff761ec90e1d661fc6e437599a552ab5
 // Verify: https://atcoder.jp/contests/abc002/tasks/abc002_3
-// Submission: https://atcoder.jp/contests/abc002/submissions/80284547
+// Submission: https://atcoder.jp/contests/abc002/submissions/81228305
 
 // Library: Geometry/Polygon.cpp
 // SPDX-License-Identifier: CC0-1.0

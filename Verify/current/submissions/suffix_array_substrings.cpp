@@ -3,7 +3,7 @@
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/number_of_substrings
-// Submission: https://judge.yosupo.jp/submission/417262
+// Submission: https://judge.yosupo.jp/submission/421129
 
 // Library: String/Suffix_Array.cpp
 // SPDX-License-Identifier: CC0-1.0

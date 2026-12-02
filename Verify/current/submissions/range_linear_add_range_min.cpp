@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/range_linear_add_range_min
-// Submission: https://judge.yosupo.jp/submission/419918
+// Submission: https://judge.yosupo.jp/submission/421114
 
 // Library: DataStructure/Range_Linear_Add_Range_Min.cpp
 // SPDX-License-Identifier: CC0-1.0

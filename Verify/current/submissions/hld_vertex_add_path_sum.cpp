@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/vertex_add_path_sum
-// Submission: https://judge.yosupo.jp/submission/417234
+// Submission: https://judge.yosupo.jp/submission/421086
 
 // Library: Graph/Heavy_Light_Decomposition.cpp
 // SPDX-License-Identifier: CC0-1.0

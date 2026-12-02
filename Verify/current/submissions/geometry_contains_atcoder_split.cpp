@@ -1,9 +1,10 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: d1e26f1948c16275807ce36a4bc4a4886b1c79a3ab6030ab1c895dbe8a1e8a92
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://atcoder.jp/contests/math-and-algorithm/tasks/math_and_algorithm_bu
-// Submission: https://atcoder.jp/contests/math-and-algorithm/submissions/80292997
+// Submission: https://atcoder.jp/contests/math-and-algorithm/submissions/81228196
 
 // Library: Geometry/Polygon.cpp
 // SPDX-License-Identifier: CC0-1.0

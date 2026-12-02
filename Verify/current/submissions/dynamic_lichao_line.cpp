@@ -3,7 +3,7 @@
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/line_add_get_min
-// Submission: https://judge.yosupo.jp/submission/417300
+// Submission: https://judge.yosupo.jp/submission/421069
 
 // Library: DataStructure/dynamic-li-chao-tree.cpp
 // SPDX-License-Identifier: CC0-1.0

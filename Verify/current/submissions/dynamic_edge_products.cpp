@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://onlinejudge.u-aizu.ac.jp/problems/3509
-// Submission: https://onlinejudge.u-aizu.ac.jp/solutions/problem/3509/review/11803078/reinsirk/C++23
+// Submission: https://onlinejudge.u-aizu.ac.jp/solutions/problem/3509/review/11806026/reinsirk/C++23
 
 // Library: Graph/Dynamic_Edge_Products.cpp
 // SPDX-License-Identifier: CC0-1.0

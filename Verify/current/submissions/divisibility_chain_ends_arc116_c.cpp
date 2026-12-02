@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 49ec795e797f43f0bdbd9f09986669b4c84b1d1da2d0cccf70d2709c41274c96
 // Verify: https://atcoder.jp/contests/arc116/tasks/arc116_c
-// Submission: https://atcoder.jp/contests/arc116/submissions/81191274
+// Submission: https://atcoder.jp/contests/arc116/submissions/81228113
 
 // Library: Math/Divisibility_Chains.cpp
 // SPDX-License-Identifier: CC0-1.0

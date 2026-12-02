@@ -1,9 +1,10 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 56788a4431ca6064fdf83a9eca2f3beb777eece88a91a2fe57ed8d9d76e06556
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://atcoder.jp/contests/math-and-algorithm/tasks/math_and_algorithm_bu
-// Submission: https://atcoder.jp/contests/math-and-algorithm/submissions/80293008
+// Submission: https://atcoder.jp/contests/math-and-algorithm/submissions/81228184
 
 // Library: Geometry/geometory.cpp
 // SPDX-License-Identifier: CC0-1.0

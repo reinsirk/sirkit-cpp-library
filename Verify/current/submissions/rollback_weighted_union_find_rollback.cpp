@@ -3,7 +3,7 @@
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/persistent_unionfind
-// Submission: https://judge.yosupo.jp/submission/417253
+// Submission: https://judge.yosupo.jp/submission/421118
 
 // Library: DataStructure/rollback-union-findw.cpp
 // SPDX-License-Identifier: CC0-1.0

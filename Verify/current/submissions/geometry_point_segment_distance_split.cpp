@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 40c2a7a02a627509eeed4d574c77715688972f8a078a1f84d11ff7e7da591896
 // Verify: https://atcoder.jp/contests/math-and-algorithm/tasks/math_and_algorithm_ae
-// Submission: https://atcoder.jp/contests/math-and-algorithm/submissions/80293657
+// Submission: https://atcoder.jp/contests/math-and-algorithm/submissions/81228262
 
 // Library: Geometry/Line_Segment.cpp
 // SPDX-License-Identifier: CC0-1.0

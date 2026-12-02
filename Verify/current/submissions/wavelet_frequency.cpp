@@ -3,7 +3,7 @@
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/static_range_frequency
-// Submission: https://judge.yosupo.jp/submission/417265
+// Submission: https://judge.yosupo.jp/submission/421136
 
 // Library: DataStructure/Wavelet_Matrix.cpp
 // SPDX-License-Identifier: CC0-1.0

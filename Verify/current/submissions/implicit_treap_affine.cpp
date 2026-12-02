@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/dynamic_sequence_range_affine_range_sum
-// Submission: https://judge.yosupo.jp/submission/417303
+// Submission: https://judge.yosupo.jp/submission/421087
 
 // Library: DataStructure/implicit_treap.cpp
 // SPDX-License-Identifier: CC0-1.0

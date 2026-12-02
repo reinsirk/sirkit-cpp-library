@@ -3,7 +3,7 @@
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/deque_operate_all_composite
-// Submission: https://judge.yosupo.jp/submission/417302
+// Submission: https://judge.yosupo.jp/submission/421088
 
 // Library: DataStructure/implicit_treap.cpp
 // SPDX-License-Identifier: CC0-1.0

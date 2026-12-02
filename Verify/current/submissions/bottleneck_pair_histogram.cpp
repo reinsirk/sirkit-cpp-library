@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: da9063b956499e7067a70f72075c07d3273db3a13a0c7c439855a3cbe6bc64e7
 // Verify: https://atcoder.jp/contests/abc214/tasks/abc214_d
-// Submission: https://atcoder.jp/contests/abc214/submissions/81116857
+// Submission: https://atcoder.jp/contests/abc214/submissions/81228048
 
 // Library: Graph/Bottleneck_Pair_Histogram.cpp
 // SPDX-License-Identifier: CC0-1.0

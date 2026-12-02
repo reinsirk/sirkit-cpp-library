@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/two_square_sum
-// Submission: https://judge.yosupo.jp/submission/419949
+// Submission: https://judge.yosupo.jp/submission/421132
 
 // Library: Math/Two_Square_Sum.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -3,7 +3,7 @@
 #pragma GCC optimize("O3", "unroll-loops")
 #endif
 // Verify: https://judge.yosupo.jp/problem/ordered_set
-// Submission: https://judge.yosupo.jp/submission/417359
+// Submission: https://judge.yosupo.jp/submission/421056
 
 // Library: DataStructure/Binary_Trie.cpp
 // SPDX-License-Identifier: CC0-1.0

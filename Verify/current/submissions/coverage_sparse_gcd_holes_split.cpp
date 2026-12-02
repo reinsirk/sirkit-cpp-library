@@ -3,7 +3,7 @@
 #pragma GCC optimize("O2")
 #endif
 // Verify: https://judge.yosupo.jp/problem/gcd_convolution
-// Submission: https://judge.yosupo.jp/submission/417358
+// Submission: https://judge.yosupo.jp/submission/421055
 
 // Library: Math/Zeta/Sparse_Transform.cpp
 // SPDX-License-Identifier: CC0-1.0

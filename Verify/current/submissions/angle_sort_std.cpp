@@ -3,7 +3,7 @@
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/sort_points_by_argument
-// Submission: https://judge.yosupo.jp/submission/417203
+// Submission: https://judge.yosupo.jp/submission/421034
 
 // Library: Geometry/angle_sort.cpp
 // SPDX-License-Identifier: CC0-1.0

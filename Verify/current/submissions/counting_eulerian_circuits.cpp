@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 #define NDEBUG
 // Verify: https://judge.yosupo.jp/problem/counting_eulerian_circuits
-// Submission: https://judge.yosupo.jp/submission/419829
+// Submission: https://judge.yosupo.jp/submission/421050
 
 // Library: Graph/Counting_Spanning_Trees.cpp
 // SPDX-License-Identifier: CC0-1.0

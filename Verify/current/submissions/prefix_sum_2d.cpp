@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 147597453dd4983433ba4e73276b1fb6eb1ae018592864cfc31dccfccad1dccc
 // Verify: https://atcoder.jp/contests/abc106/tasks/abc106_d
-// Submission: https://atcoder.jp/contests/abc106/submissions/81094884
+// Submission: https://atcoder.jp/contests/abc106/submissions/81228397
 
 // Library: Algorithm/Prefix_Sum_ND.cpp
 // SPDX-License-Identifier: CC0-1.0

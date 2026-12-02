@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/2295
-// Submission: https://yukicoder.me/submissions/1199606
+// Submission: https://yukicoder.me/submissions/1203731
 
 // Library: DataStructure/persistent-union-find.cpp
 // SPDX-License-Identifier: CC0-1.0

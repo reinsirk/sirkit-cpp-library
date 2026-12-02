@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/incremental_scc
-// Submission: https://judge.yosupo.jp/submission/419853
+// Submission: https://judge.yosupo.jp/submission/421089
 
 // Library: Graph/Incremental_SCC.cpp
 // SPDX-License-Identifier: CC0-1.0

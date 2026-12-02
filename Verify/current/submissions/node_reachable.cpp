@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 975ef9b578482f4f8fd055a11bddbd8b062f7391adbfaf10d73ec67619e706ae
 // Verify: https://atcoder.jp/contests/abc228/tasks/abc228_b
-// Submission: https://atcoder.jp/contests/abc228/submissions/80395895
+// Submission: https://atcoder.jp/contests/abc228/submissions/81228371
 
 // Library: DataStructure/Node.cpp
 // SPDX-License-Identifier: CC0-1.0

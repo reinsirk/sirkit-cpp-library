@@ -3,7 +3,7 @@
 #pragma GCC optimize("O3", "unroll-loops")
 #endif
 // Verify: https://judge.yosupo.jp/problem/persistent_unionfind
-// Submission: https://judge.yosupo.jp/submission/417443
+// Submission: https://judge.yosupo.jp/submission/421105
 
 // Library: DataStructure/persistent-union-find.cpp
 // SPDX-License-Identifier: CC0-1.0

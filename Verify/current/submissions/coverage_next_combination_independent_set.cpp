@@ -3,7 +3,7 @@
 #pragma GCC optimize("O2")
 #endif
 // Verify: https://judge.yosupo.jp/problem/maximum_independent_set
-// Submission: https://judge.yosupo.jp/submission/417352
+// Submission: https://judge.yosupo.jp/submission/421053
 
 // Library: Algorithm/next_combination.cpp
 // SPDX-License-Identifier: CC0-1.0

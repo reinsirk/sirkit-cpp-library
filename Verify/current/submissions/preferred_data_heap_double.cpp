@@ -3,7 +3,7 @@
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/double_ended_priority_queue
-// Submission: https://judge.yosupo.jp/submission/417367
+// Submission: https://judge.yosupo.jp/submission/421107
 
 // Library: DataStructure/heap.cpp
 // SPDX-License-Identifier: CC0-1.0
