@@ -14,7 +14,8 @@
 // SKIP_RUNTIME_CHECKSを定義すると入力検査を省く。
 // 検査は始点と処理中に参照する辺のみ。未到達成分の出辺は走査しない。
 // 通常は更新頂点をFIFO処理し、長い反復は到達部分の強連結成分ごとに解く。
-// 標準C++23、重みは[-1e9, 1e9]。
+// SPFAWithCostBound<MaxCost>(graph, distances, start_index): 重みの絶対値上限を指定し、inf=kInfで計算する。
+// 1<=MaxCost<=1e12、頂点数*MaxCost<kInf。引数infを持つ通常形の重みは[-1e9, 1e9]。
 // 到達可能な負閉路があればtrue。距離は成功時に全上書きし、未到達inf・負影響-inf。inf>0。
 // V=頂点数、E=辺数。最悪O(VE+V+E)時間・O(V)追加領域。inf/-inf衝突はoverflow_error。
 
@@ -54,6 +55,7 @@ using WGraph = std::vector<std::vector<Edge>>;
 #define SIRKIT_SPFA_COMPONENTS_DEFINED
 namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_REWRITE_END_V1*/ {
 // 遅い反復だけを到達部分の強連結成分ごとに解く。追加領域O(V)。
+template<std::int64_t MaxCost = 1'000'000'000>
 #if defined(__GNUC__) || defined(__clang__)
 [[gnu::noinline]]
 #endif
@@ -95,8 +97,8 @@ inline void SPFAComponents(const WGraph& graph, std::span<const int> sources,
                 if (!checked[from]) {
                     if (edge.to < 0 || edge.to >= n)
                         throw std::out_of_range("SPFA: invalid destination vertex");
-                    if (edge.w < -1'000'000'000 || edge.w > 1'000'000'000)
-                        throw std::out_of_range("SPFA: cost must be in [-1e9, 1e9]");
+                    if (edge.w < -MaxCost || edge.w > MaxCost)
+                        throw std::out_of_range("SPFA: cost exceeds the configured bound");
                 }
 #endif
                 if (order[edge.to] < 0) discover(edge.to, tree_distance[from] + edge.w);
@@ -259,13 +261,14 @@ inline void SPFAComponents(const WGraph& graph, std::span<const int> sources,
 
 
 // 通常のFIFO処理が長引いた場合だけ、温存した距離から残りを解く。
+template<std::int64_t MaxCost = 1'000'000'000>
 #if defined(__GNUC__) || defined(__clang__)
 [[gnu::noinline, gnu::cold]]
 #endif
 inline void SPFAFinishComponents(const WGraph& graph,
     std::vector<std::int64_t>& distance, std::int64_t unreachable,
     std::vector<int>& affected, std::vector<std::uint8_t>& state, std::int64_t inf = kInf) {
-    const auto lower_bound = -static_cast<std::int64_t>(graph.size()) * 1'000'000'000;
+    const auto lower_bound = -static_cast<std::int64_t>(graph.size()) * MaxCost;
     for (const int vertex : affected) distance[vertex] = lower_bound;
     std::vector<int> sources;
     sources.reserve(graph.size());
@@ -278,7 +281,7 @@ inline void SPFAFinishComponents(const WGraph& graph,
         checked[vertex] = (state[vertex] & 2) != 0;
 #endif
     }
-    SPFAComponents(graph, sources, distance, unreachable, lower_bound, affected
+    SPFAComponents<MaxCost>(graph, sources, distance, unreachable, lower_bound, affected
 #ifndef SKIP_RUNTIME_CHECKS
         , checked
 #endif
@@ -301,12 +304,11 @@ inline int SpfaVertexCount(std::size_t vertices) {
     return static_cast<int>(vertices);
 }
 
-template <bool Small, bool Bounded, bool CustomInf = false>
+template <bool Small, bool Bounded, bool CustomInf = false, std::int64_t MaxCost = 1'000'000'000>
 inline bool SPFARun(const WGraph &graph, std::vector<std::int64_t> &distances,
                  int start_index, std::int64_t requested_inf = kInf)
 {
     const std::int64_t inf = CustomInf ? requested_inf : kInf;
-    constexpr std::int64_t max_cost = 1'000'000'000;
     const int n = SpfaVertexCount(graph.size());
 #ifndef SKIP_RUNTIME_CHECKS
     if (start_index < 0 || start_index >= n)
@@ -326,7 +328,7 @@ inline bool SPFARun(const WGraph &graph, std::vector<std::int64_t> &distances,
     }
 
     // n*最大辺重み<infなら、内部値と出力値の変換が要らない。
-    const std::int64_t unreachable = Bounded ? inf : (static_cast<std::int64_t>(n) + 1) * max_cost;
+    const std::int64_t unreachable = Bounded ? inf : (static_cast<std::int64_t>(n) + 1) * MaxCost;
     std::vector<std::int64_t> local_distance;
 #ifndef SKIP_RUNTIME_CHECKS
     auto& distance = local_distance;
@@ -389,8 +391,8 @@ inline bool SPFARun(const WGraph &graph, std::vector<std::int64_t> &distances,
                 // 初回検査の途中から来る場合もあるため、伝播側でも検査する。
                 if (edge.to < 0 || edge.to >= n)
                     throw std::out_of_range("SPFA: invalid destination vertex");
-                if (edge.w < -max_cost || edge.w > max_cost)
-                    throw std::out_of_range("SPFA: cost must be in [-1e9, 1e9]");
+                if (edge.w < -MaxCost || edge.w > MaxCost)
+                    throw std::out_of_range("SPFA: cost exceeds the configured bound");
 #endif
                 if ((state[edge.to] & negative_bit))
                     continue;
@@ -474,7 +476,7 @@ inline bool SPFARun(const WGraph &graph, std::vector<std::int64_t> &distances,
             continue;
         if constexpr (!Small) {
             if (component_budget == 0) [[unlikely]] {
-                SPFAFinishComponents(graph, distance, unreachable, affected, state, inf);
+                SPFAFinishComponents<MaxCost>(graph, distance, unreachable, affected, state, inf);
                 break;
             }
             --component_budget;
@@ -496,8 +498,8 @@ inline bool SPFARun(const WGraph &graph, std::vector<std::int64_t> &distances,
             if (validate) {
                 if (edge.to < 0 || edge.to >= n)
                     throw std::out_of_range("SPFA: invalid destination vertex");
-                if (edge.w < -max_cost || edge.w > max_cost)
-                    throw std::out_of_range("SPFA: cost must be in [-1e9, 1e9]");
+                if (edge.w < -MaxCost || edge.w > MaxCost)
+                    throw std::out_of_range("SPFA: cost exceeds the configured bound");
             }
 #endif
 #if defined(__clang__)
@@ -522,8 +524,8 @@ inline bool SPFARun(const WGraph &graph, std::vector<std::int64_t> &distances,
             {
                 if (edge.to < 0 || edge.to >= n)
                     throw std::out_of_range("SPFA: invalid destination vertex");
-                if (edge.w < -max_cost || edge.w > max_cost)
-                    throw std::out_of_range("SPFA: cost must be in [-1e9, 1e9]");
+                if (edge.w < -MaxCost || edge.w > MaxCost)
+                    throw std::out_of_range("SPFA: cost exceeds the configured bound");
                 if (relax_edge(from, edge))
                     break;
             }
@@ -573,6 +575,16 @@ inline bool SPFA(const WGraph& graph, std::vector<std::int64_t>& distances, int 
     if (graph.size() <= 64) return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::SPFARun<true, true>(graph, distances, start_index);
     return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::SpfaDefaultLarge(graph, distances, start_index);
 }
+template<std::int64_t MaxCost>
+    requires (0 < MaxCost && MaxCost <= 1'000'000'000'000)
+inline bool SPFAWithCostBound(const WGraph& graph, std::vector<std::int64_t>& distances, int start_index) {
+    if (graph.size() > static_cast<std::size_t>((kInf - 1) / MaxCost))
+        throw std::length_error("SPFA: graph too large for the configured cost bound");
+    if (graph.size() <= 64)
+        return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::SPFARun<true, true, false, MaxCost>(graph, distances, start_index);
+    return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::SPFARun<false, true, false, MaxCost>(graph, distances, start_index);
+}
+
 #endif
 
 } // namespace sirkit

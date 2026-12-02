@@ -4,6 +4,7 @@
 
 #include <array>
 #include <cassert>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <stdexcept>
@@ -112,6 +113,63 @@ void spfa_dispatch_limits() {
     check(graph, 0, sirkit::kInf, expected, false);
 }
 
+void large_edge_weights() {
+    constexpr Distance limit = 1'000'000'000'000;
+    using BoundedSolver = bool (*)(const sirkit::WGraph&, std::vector<Distance>&, int);
+    constexpr std::array<BoundedSolver, 2> solvers{
+        sirkit::BellmanFordWithCostBound<limit>, sirkit::SPFAWithCostBound<limit>};
+    {
+        const auto max_vertices = static_cast<std::size_t>((sirkit::kInf - 1) / limit);
+        const sirkit::WGraph oversized(max_vertices + 1);
+        for (const auto solve : solvers) {
+            std::vector<Distance> actual{123};
+            bool rejected = false;
+            try {
+                (void)solve(oversized, actual, 0);
+            } catch (const std::length_error&) {
+                rejected = true;
+            }
+            assert(rejected && actual == std::vector<Distance>{123});
+        }
+    }
+    for (int size : {64, 65}) {
+        sirkit::WGraph graph(size);
+        for (int vertex = 1; vertex < size; ++vertex)
+            graph[0].emplace_back(vertex, 0);
+        for (int vertex = 2; vertex < size; ++vertex)
+            graph[vertex].emplace_back(vertex - 1, -limit);
+
+        // 逆向きの鎖は負閉路を持たず、65頂点のSPFAでは待ち行列の処理を繰り返す。
+        std::vector<Distance> expected(size);
+        for (int vertex = 1; vertex < size; ++vertex)
+            expected[vertex] = -limit * (size - 1 - vertex);
+        for (const auto solve : solvers) {
+            std::vector<Distance> actual;
+            assert(!solve(graph, actual, 0) && actual == expected);
+        }
+
+        graph[1].emplace_back(2, 0);
+        expected[1] = expected[2] = -sirkit::kInf;
+        for (const auto solve : solvers) {
+            std::vector<Distance> actual;
+            assert(solve(graph, actual, 0) && actual == expected);
+        }
+    }
+#ifndef SKIP_RUNTIME_CHECKS
+    const sirkit::WGraph graph{{{1, limit + 1}}, {}};
+    for (const auto solve : solvers) {
+        std::vector<Distance> actual{123};
+        bool rejected = false;
+        try {
+            (void)solve(graph, actual, 0);
+        } catch (const std::out_of_range&) {
+            rejected = true;
+        }
+        assert(rejected && actual == std::vector<Distance>{123});
+    }
+#endif
+}
+
 #ifndef SKIP_RUNTIME_CHECKS
 void invalid_edges_and_vertices() {
     constexpr int kSize = 65;
@@ -146,6 +204,7 @@ int main() {
     sparse_reachability();
     custom_inf();
     spfa_dispatch_limits();
+    large_edge_weights();
 #ifndef SKIP_RUNTIME_CHECKS
     invalid_edges_and_vertices();
 #endif

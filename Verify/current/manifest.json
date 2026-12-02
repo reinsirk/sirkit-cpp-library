@@ -6057,13 +6057,14 @@
       "driver": "Verify/current/drivers/coverage_graph_bellman_ford_all_pairs_yuki_main.cpp",
       "title": "Typical Shortest Path Sum (BellmanFord)",
       "problem_url": "https://yukicoder.me/problems/no/1344",
-      "selection_reason": "LCの非負大規模Shortest Pathは負辺用APIの代替にならない。yukicoder1344は負辺/未到達/多重辺を含む全始点距離をそのまま合計する自然な帰着。",
+      "selection_reason": "絶対値が1e12以下の辺を使い、負辺を含む各始点の距離総和を求める。",
       "coverage": [
         "各始点の負辺を含む距離",
         "多重辺",
-        "未到達infを除外した距離総和"
+        "未到達infを除外した距離総和",
+        "絶対値が1e12の辺重み"
       ],
-      "limitations": "新規・オンライン未提出。旧判定は引き継がない。負閉路は存在しない。負閉路伝播・経路復元・custom infは別検証。N≤100,M≤9900、全始点でO(N²M)。",
+      "limitations": "負閉路を含まない。負閉路伝播とcustom infは独立参照で確認する。N≤100、M≤9900。",
       "samples": [
         {
           "input": "4 5\n3 4 3\n2 1 2\n4 2 6\n3 1 1\n1 3 1\n",
@@ -6082,20 +6083,25 @@
           "output": "-8\n5\n1\n7\n",
           "source": "https://yukicoder.me/problems/no/1344",
           "origin": "yukicoder公式問題文の入出力例。"
+        },
+        {
+          "input": "3 2\n1 2 -1000000000000\n2 3 1000000000000\n",
+          "output": "-1000000000000\n1000000000000\n0\n",
+          "origin": "辺重みが絶対値の上限に達する場合の回帰例。"
         }
       ],
       "acl_required": false,
       "group": "coverage_graphs_20261115",
       "source_hashes": {
-        "Graph/Bellman-Ford.cpp": "e9ec7d46b260c655cc5ab6dd73baf8fae4751e101f0cc7a1c2172a1b975df3d4"
+        "Graph/Bellman-Ford.cpp": "643238d45f4d406d2ce0e53041b8db9a94925da59572e37d8e30b32f6db4b1d5"
       },
-      "submission_sha256": "e3291ffda09ae4a72f2f1f6dc7ee8876cb484acf0abb883f861a80b411c180e6",
+      "submission_sha256": "a71ec2acbefb85d4609abb4b2a5ffa15fc5d67a9de20bfd2bf97be80dd4ce596",
       "submission": "Verify/current/submissions/coverage_graph_bellman_ford_all_pairs_yuki.cpp",
-      "bytes": 46811,
+      "bytes": 47889,
       "judge_status": "未提出",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "1114e459b15fd9688467cfdf8e135e86f48db9602ad8ae85e8dc83736340c7a2",
+      "driver_sha256": "d3d32278e5f312c86bef620ca2a772d56a668b89aacf4781b129210683c023af",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -6112,13 +6118,14 @@
       "driver": "Verify/current/drivers/coverage_graph_spfa_all_pairs_yuki_main.cpp",
       "title": "Typical Shortest Path Sum (SPFA)",
       "problem_url": "https://yukicoder.me/problems/no/1344",
-      "selection_reason": "LCの非負大規模Shortest Pathは負辺用APIの代替にならない。yukicoder1344は負辺/未到達/多重辺を含む全始点距離をそのまま合計する自然な帰着。",
+      "selection_reason": "絶対値が1e12以下の辺を使い、負辺を含む各始点の距離総和を求める。",
       "coverage": [
         "各始点の負辺を含む距離",
         "多重辺",
-        "未到達infを除外した距離総和"
+        "未到達infを除外した距離総和",
+        "絶対値が1e12の辺重み"
       ],
-      "limitations": "新規・オンライン未提出。旧判定は引き継がない。負閉路は存在しない。負閉路伝播・経路復元・custom infは別検証。N≤100,M≤9900、全始点でO(N²M)。",
+      "limitations": "負閉路を含まない。負閉路伝播とcustom infは独立参照で確認する。N≤100、M≤9900。",
       "samples": [
         {
           "input": "4 5\n3 4 3\n2 1 2\n4 2 6\n3 1 1\n1 3 1\n",
@@ -6137,20 +6144,25 @@
           "output": "-8\n5\n1\n7\n",
           "source": "https://yukicoder.me/problems/no/1344",
           "origin": "yukicoder公式問題文の入出力例。"
+        },
+        {
+          "input": "3 2\n1 2 -1000000000000\n2 3 1000000000000\n",
+          "output": "-1000000000000\n1000000000000\n0\n",
+          "origin": "辺重みが絶対値の上限に達する場合の回帰例。"
         }
       ],
       "acl_required": false,
       "group": "coverage_graphs_20261115",
       "source_hashes": {
-        "Graph/Bellman-Ford_SFPA.cpp": "2f2be9ec70109443c9fdf14929f912f33d9587a67496922f92571950118ecac2"
+        "Graph/Bellman-Ford_SFPA.cpp": "b8acb797dd6cd881d39ffc2f55f68d8e512affbedb0d93864e3fd1b95c346932"
       },
-      "submission_sha256": "811d88d90f9cd7da250f1baf73b4b0d888831c2f07acd0967c475d78d9e2ddb0",
+      "submission_sha256": "e417526031495d844935449b8f74a59b9a234b60b98fe83915fd861178ae015c",
       "submission": "Verify/current/submissions/coverage_graph_spfa_all_pairs_yuki.cpp",
-      "bytes": 35852,
+      "bytes": 36913,
       "judge_status": "未提出",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "eba57ec7919de2f91abf30d574e28a52055ec61c9186aa979691320e2fece2d4",
+      "driver_sha256": "ccac82eac7a869d05ff3aec1ed8412760d04b3cfdc07755fca67f11499ac74f3",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -6246,11 +6258,11 @@
       "acl_required": false,
       "group": "coverage_graphs_20261115",
       "source_hashes": {
-        "Graph/Bellman-Ford.cpp": "e9ec7d46b260c655cc5ab6dd73baf8fae4751e101f0cc7a1c2172a1b975df3d4"
+        "Graph/Bellman-Ford.cpp": "643238d45f4d406d2ce0e53041b8db9a94925da59572e37d8e30b32f6db4b1d5"
       },
-      "submission_sha256": "a7956a8c51718f8b8c71e41a248dcf58be6a3c04a9cbf2f200914bf6f27f6c2b",
+      "submission_sha256": "d9b2dfe9b62d95b7f62c878df310f633a1328129cb5b5882d46fb6c2bc47ecaf",
       "submission": "Verify/current/submissions/coverage_graph_bellman_ford_constraints_yuki.cpp",
-      "bytes": 47320,
+      "bytes": 48366,
       "judge_status": "未提出",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -6295,11 +6307,11 @@
       "acl_required": false,
       "group": "coverage_graphs_20261115",
       "source_hashes": {
-        "Graph/Bellman-Ford_SFPA.cpp": "2f2be9ec70109443c9fdf14929f912f33d9587a67496922f92571950118ecac2"
+        "Graph/Bellman-Ford_SFPA.cpp": "b8acb797dd6cd881d39ffc2f55f68d8e512affbedb0d93864e3fd1b95c346932"
       },
-      "submission_sha256": "ab1986805b80855f339704f5d549d7bbbba5bc0ed44697f0e25915b8d2d91521",
+      "submission_sha256": "813b198b6c3bb83d52fc99e6c7c5ce228f7a3d9be73f81fae5c950dafebbf6b7",
       "submission": "Verify/current/submissions/coverage_graph_spfa_constraints_yuki.cpp",
-      "bytes": 36361,
+      "bytes": 37390,
       "judge_status": "未提出",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -16038,11 +16050,11 @@
       "group": "difference_constraints_20261128",
       "stamp_submission": "line",
       "source_hashes": {
-        "Graph/Difference_Constraints.cpp": "4b67652486fee96cede132dbdd072853361744e891b2a11885885b92dad777f8"
+        "Graph/Difference_Constraints.cpp": "adba1dae03ab88dea388c903590184c6e0e6e93f9839582279302367b2aa9320"
       },
-      "submission_sha256": "ec2ae1f27b7b5142699a2144a6e1684ff70015f4d3ae5b2fba34598a062c7696",
+      "submission_sha256": "e8b2674ddfa5f730a32006b94c520ac7fa695b8356f9ee6fbd1bdd920c66d57f",
       "submission": "Verify/current/submissions/difference_constraints.cpp",
-      "bytes": 49901,
+      "bytes": 50734,
       "judge_status": "未提出",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -58872,11 +58884,11 @@
         ]
       },
       "source_hashes": {
-        "Graph/Bellman-Ford.cpp": "e9ec7d46b260c655cc5ab6dd73baf8fae4751e101f0cc7a1c2172a1b975df3d4"
+        "Graph/Bellman-Ford.cpp": "643238d45f4d406d2ce0e53041b8db9a94925da59572e37d8e30b32f6db4b1d5"
       },
-      "submission_sha256": "e02b3006f1f4bc3e88ca2b9c10c19be796fb51abaeb112d99a7ed78cca466e6f",
+      "submission_sha256": "eef0682ffe87137a368f412e156a0bb80239daa3efe41611b28efa81c9707299",
       "submission": "Verify/current/submissions/bellman_ford.cpp",
-      "bytes": 46902,
+      "bytes": 47948,
       "judge_status": "AC（提出ソース未照合）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -59063,11 +59075,11 @@
         ]
       },
       "source_hashes": {
-        "Graph/Bellman-Ford_SFPA.cpp": "2f2be9ec70109443c9fdf14929f912f33d9587a67496922f92571950118ecac2"
+        "Graph/Bellman-Ford_SFPA.cpp": "b8acb797dd6cd881d39ffc2f55f68d8e512affbedb0d93864e3fd1b95c346932"
       },
-      "submission_sha256": "6538c9c026f26b42e53def961abf9af8343b96e7a074aaca9736ef58cb571f9c",
+      "submission_sha256": "19a9603bec8ef4851d384d8644bc0d04123840adb3e776e6f4e648f754d8f225",
       "submission": "Verify/current/submissions/spfa.cpp",
-      "bytes": 35943,
+      "bytes": 36972,
       "judge_status": "AC（提出ソース未照合）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -70481,14 +70493,14 @@
       ],
       "group": "graphs_combination",
       "source_hashes": {
-        "Graph/Bellman-Ford.cpp": "e9ec7d46b260c655cc5ab6dd73baf8fae4751e101f0cc7a1c2172a1b975df3d4",
-        "Graph/Bellman-Ford_SFPA.cpp": "2f2be9ec70109443c9fdf14929f912f33d9587a67496922f92571950118ecac2",
+        "Graph/Bellman-Ford.cpp": "643238d45f4d406d2ce0e53041b8db9a94925da59572e37d8e30b32f6db4b1d5",
+        "Graph/Bellman-Ford_SFPA.cpp": "b8acb797dd6cd881d39ffc2f55f68d8e512affbedb0d93864e3fd1b95c346932",
         "Graph/Dijkstra.cpp": "16ef43c028d36379f2ad1ff3887de78b7c9463a6a319b9de31bead814384c388",
         "Graph/Floyd-Warshall.cpp": "33fd3ec3bf79856d2d78394a503fc8c08701d48809f22afc76e7b606e29c4a9a"
       },
-      "submission_sha256": "20579917ae8092a0f23b7cc48efefb3092026a29194aa6550a288148003b5240",
+      "submission_sha256": "2d94d1c46fdee5ac403c166b30a063d53e47c6891b5fa4477acbca97df855afb",
       "submission": "Verify/current/submissions/graph_local.cpp",
-      "bytes": 136017,
+      "bytes": 138092,
       "judge_status": "未提出",
       "acl_external_dependency": false,
       "skip_runtime_checks": false,

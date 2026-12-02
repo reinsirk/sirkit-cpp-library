@@ -15,7 +15,9 @@
 // 検査は始点と処理中に参照する辺のみ。未到達頂点の出辺は走査しない。
 // 始点から到達できる負閉路があればtrue。未到達はinf、負閉路の影響下は-inf。inf>0。
 // distancesは成功時に全上書き。有限距離が(-inf, inf)の範囲外ならoverflow_error。
-// V=頂点数、E=辺数。重みは[-1e9, 1e9]。O(VE+V+E)時間・O(V)追加領域。
+// BellmanFordWithCostBound<MaxCost>(graph, distances, start_index): 重みの絶対値上限を指定し、inf=kInfで計算する。
+// 1<=MaxCost<=1e12、頂点数*MaxCost<kInf。引数infを持つ通常形の重みは[-1e9, 1e9]。
+// V=頂点数、E=辺数。O(VE+V+E)時間・O(V)追加領域。
 
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
@@ -60,6 +62,7 @@ inline int BellmanFordVertexCount(std::size_t vertices) {
 }
 
 // 遅い反復だけを到達部分の強連結成分ごとに解く。追加領域O(V)。
+template<std::int64_t MaxCost = 1'000'000'000>
 #if defined(__GNUC__) || defined(__clang__)
 [[gnu::noinline]]
 #endif
@@ -262,6 +265,7 @@ inline bool BellmanFordNeedsComponents(const WGraph& graph, std::span<const int>
 // 3パス目以降は距離が更新された始点だけを次のパスへ送る。
 // 1パスで各頂点を高々1回処理するので、時間上限O(VE)を保つ。
 // 戻り値は0: 未収束、1: 収束、2: 成分処理で負影響も伝播済み。
+template<std::int64_t MaxCost = 1'000'000'000>
 #if defined(__GNUC__) || defined(__clang__)
 [[gnu::noinline]]
 #endif
@@ -309,7 +313,7 @@ inline int BellmanFordContinue(const WGraph& graph, std::span<const int> sources
     }
     if (round_limit > component_pass && frontier.size() >= previous_frontier &&
         frontier.size() >= std::max(std::size_t{64}, graph.size() / 16)) {
-        BellmanFordComponents(graph, sources, distance, unreachable, lower_bound, negative
+        BellmanFordComponents<MaxCost>(graph, sources, distance, unreachable, lower_bound, negative
         );
         return 2;
     }
@@ -333,7 +337,7 @@ inline int BellmanFordContinue(const WGraph& graph, std::span<const int> sources
         const auto work = static_cast<std::uint64_t>(std::min(first_count,frontier.size())) * (pass-first_pass);
         if (work >= component_budget ||
             (pass == 64 && BellmanFordNeedsComponents(graph, frontier))) [[unlikely]] {
-            BellmanFordComponents(graph,sources,distance,unreachable,lower_bound,negative
+            BellmanFordComponents<MaxCost>(graph,sources,distance,unreachable,lower_bound,negative
             );
             return 2;
         }
@@ -342,7 +346,7 @@ inline int BellmanFordContinue(const WGraph& graph, std::span<const int> sources
     return false;
 }
 
-template <bool UseActive, bool Bounded = false, bool Warm = false, bool CustomInf = false, class... Initial>
+template <bool UseActive, bool Bounded = false, bool Warm = false, bool CustomInf = false, std::int64_t MaxCost = 1'000'000'000, class... Initial>
 #if defined(__GNUC__) || defined(__clang__)
 [[gnu::noinline]]
 #endif
@@ -355,7 +359,6 @@ inline bool BellmanFordImpl(const WGraph &graph, std::vector<std::int64_t> &dist
         if constexpr (Warm) return std::get<0>(initial);
         else return static_cast<std::vector<std::int64_t>*>(nullptr);
     }();
-    constexpr std::int64_t max_cost = 1'000'000'000;
     if constexpr (!Warm) {
         (void)initial_distance;
     }
@@ -385,11 +388,11 @@ inline bool BellmanFordImpl(const WGraph &graph, std::vector<std::int64_t> &dist
         else return {small_sources.data(), source_count};
     }();
 
-    // 単純路は(n-1)辺以下。候補も[-(n+1), n+2]*max_cost内なので加算は安全。
+    // 単純路は(n-1)辺以下。候補も[-(n+1), n+2]*MaxCost内なので加算は安全。
     const auto count = static_cast<std::int64_t>(n);
     constexpr bool direct_inf = Bounded || !UseActive;
-    const std::int64_t unreachable = direct_inf ? inf : (count + 1) * max_cost;
-    const std::int64_t lower_bound = -count * max_cost;
+    const std::int64_t unreachable = direct_inf ? inf : (count + 1) * MaxCost;
+    const std::int64_t lower_bound = -count * MaxCost;
     std::vector<std::int64_t> local_distance;
 #if defined(__GNUC__) && !defined(__clang__)
     alignas(64)
@@ -461,7 +464,7 @@ inline bool BellmanFordImpl(const WGraph &graph, std::vector<std::int64_t> &dist
 
     if constexpr (UseActive) {
         if (use_active && !converged)
-            converged = BellmanFordContinue(graph, sources, distance, unreachable, lower_bound, queue
+            converged = BellmanFordContinue<MaxCost>(graph, sources, distance, unreachable, lower_bound, queue
             );
     }
 
@@ -643,6 +646,16 @@ inline bool BellmanFord(const WGraph& graph, std::vector<std::int64_t>& distance
     if (graph.size() <= static_cast<std::size_t>((kInf - 1) / 1'000'000'000))
         return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::BellmanFordImpl<true, true>(graph, distances, start_index);
     return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::BellmanFordImpl<true, false>(graph, distances, start_index);
+}
+
+template<std::int64_t MaxCost>
+    requires (0 < MaxCost && MaxCost <= 1'000'000'000'000)
+inline bool BellmanFordWithCostBound(const WGraph& graph, std::vector<std::int64_t>& distances, int start_index) {
+    if (graph.size() > static_cast<std::size_t>((kInf - 1) / MaxCost))
+        throw std::length_error("BellmanFord: graph too large for the configured cost bound");
+    if (graph.size() <= 64)
+        return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::BellmanFordImpl<false, true, false, false, MaxCost>(graph, distances, start_index);
+    return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::BellmanFordImpl<true, true, false, false, MaxCost>(graph, distances, start_index);
 }
 
 #endif
