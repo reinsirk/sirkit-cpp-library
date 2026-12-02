@@ -4655,7 +4655,7 @@
       ],
       "driver": "Verify/current/drivers/circle_polygon_intersection_main.cpp",
       "title": "AOJ CGL_7_H - Intersection of a Circle and a Polygon",
-      "problem_url": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=CGL_7_H",
+      "problem_url": "https://onlinejudge.u-aizu.ac.jp/problems/CGL_7_H",
       "selection_reason": "円板と一般の単純多角形が重なる面積を求める。凹多角形も入力として許される。",
       "coverage": [
         "円弧・線分が混ざる境界",
@@ -4666,13 +4666,13 @@
         {
           "input": "3 5\n1 1\n4 1\n5 5\n",
           "output": "4.639858417607\n",
-          "source": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=CGL_7_H",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/CGL_7_H",
           "origin": "AOJ公式入力例1。"
         },
         {
           "input": "4 5\n0 0\n-3 -6\n1 -3\n5 -4\n",
           "output": "11.787686807576\n",
-          "source": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=CGL_7_H",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/CGL_7_H",
           "origin": "AOJ公式入力例2。"
         }
       ],
@@ -4682,9 +4682,9 @@
       "source_hashes": {
         "Geometry/Circle_Polygon_Intersection.cpp": "4ca9cbe635db615ee59310575fbc830800f5e7b66bf4ce9a55a12bc6807a79bd"
       },
-      "submission_sha256": "f46e3d4d5af73b0f3e9a111155ba6ec072161c903685e74629096c6294546f45",
+      "submission_sha256": "39e32cf13efa3c497c2b4dd25d865bb65d5dffcb3062f8a057cfeb3248e9d386",
       "submission": "Verify/current/submissions/circle_polygon_intersection.cpp",
-      "bytes": 16642,
+      "bytes": 16626,
       "judge_status": "未提出",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -16710,7 +16710,7 @@
       ],
       "driver": "Verify/current/drivers/dynamic_edge_products_main.cpp",
       "title": "AOJ 3509",
-      "problem_url": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=3509",
+      "problem_url": "https://onlinejudge.u-aizu.ac.jp/problems/3509",
       "selection_reason": "辺の有効化・無効化と両端点の次数の更新を組み合わせ、有効辺の端点積の合計を求める。",
       "coverage": [
         "同じ辺を追加・削除・再追加",
@@ -16721,13 +16721,13 @@
         {
           "input": "4 5\n1 2\n2 3\n3 4\n2 3\n2 3\n",
           "output": "1\n4\n8\n2\n8\n",
-          "source": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=3509",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/3509",
           "origin": "AOJ公式入力例1。"
         },
         {
           "input": "5 10\n1 2\n1 3\n1 4\n1 5\n2 3\n2 4\n2 5\n3 4\n3 5\n4 5\n",
           "output": "1\n4\n9\n16\n28\n44\n64\n89\n120\n160\n",
-          "source": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=3509",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/3509",
           "origin": "AOJ公式入力例2。"
         }
       ],
@@ -16736,9 +16736,9 @@
       "source_hashes": {
         "Graph/Dynamic_Edge_Products.cpp": "6ae42166062cd5e42652d029175a96c240b8b92a3cbba86676ca85504b82cc6e"
       },
-      "submission_sha256": "70d3286372deb586308fa7998685dbe633adbbc43b529c1513da17774e791253",
+      "submission_sha256": "18206d2c70a68d41180b74035f9ce54079243eaf49e13803e25da099aaf7d9bd",
       "submission": "Verify/current/submissions/dynamic_edge_products.cpp",
-      "bytes": 18079,
+      "bytes": 18063,
       "judge_status": "未提出",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -71977,7 +71977,7 @@
       ],
       "driver": "Verify/current/drivers/grid_pattern_matching_all_main.cpp",
       "title": "Pattern Search",
-      "problem_url": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=ALDS1_14_C&lang=en",
+      "problem_url": "https://onlinejudge.u-aizu.ac.jp/problems/ALDS1_14_C",
       "selection_reason": "長方形パターンの重なる一致を含め、すべての開始座標を行優先順に返す。",
       "coverage": [
         "長方形のパターン",
@@ -71988,7 +71988,7 @@
         {
           "input": "4 5\n00010\n00101\n00010\n00100\n3 2\n10\n01\n10\n",
           "output": "0 3\n1 2\n",
-          "source": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=ALDS1_14_C&lang=en",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/ALDS1_14_C",
           "origin": "AOJ公式入力例1。"
         },
         {
@@ -72007,9 +72007,9 @@
       "source_hashes": {
         "String/Grid_Pattern_Matching.cpp": "d5e0b8233130c451c7270a06183cfa1fe14def42bb1673327c0eb88d34bcdb72"
       },
-      "submission_sha256": "72ea7d299be2fbad94da793d7f8a66d9a516ff175ec85f473671c73e43942779",
+      "submission_sha256": "941f0daff2cdf48b1d550aee9a6a028e69304f2c50f5b82d167e2e4df65eabda",
       "submission": "Verify/current/submissions/grid_pattern_matching_all.cpp",
-      "bytes": 17947,
+      "bytes": 17923,
       "judge_status": "未提出",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -72928,7 +72928,7 @@
     {
       "id": "interval_map_range_assign",
       "title": "Range Update Query (RUQ)",
-      "problem_url": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=DSL_2_D&lang=en",
+      "problem_url": "https://onlinejudge.u-aizu.ac.jp/problems/DSL_2_D",
       "selection_reason": "任意の連続区間を指定値で置き換え、その後の点の値を答える。",
       "coverage": [
         "部分区間への代入で区間を分割",
@@ -72939,13 +72939,13 @@
         {
           "input": "3 5\n0 0 1 1\n0 1 2 3\n0 2 2 2\n1 0\n1 1\n",
           "output": "1\n3\n",
-          "source": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=DSL_2_D&lang=en",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/DSL_2_D",
           "origin": "AOJ公式入力例1。"
         },
         {
           "input": "1 3\n1 0\n0 0 0 5\n1 0\n",
           "output": "2147483647\n5\n",
-          "source": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=DSL_2_D&lang=en",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/DSL_2_D",
           "origin": "AOJ公式入力例2。"
         }
       ],
@@ -72958,9 +72958,9 @@
       "source_hashes": {
         "DataStructure/Interval_Map.cpp": "8697bd0b0b4197c2dacc0cf9083cd1d038f5a259809b5279ce0ca9b65a015c4f"
       },
-      "submission_sha256": "4f7d96da690fcd297ef6e1686e51a7d0f77af82c95e4c8282c817cd6e7e47c5a",
+      "submission_sha256": "da89aacbb2d5dd7c468f55d7ab6d3c688196efb542fcb17bf9217c827a97fbe7",
       "submission": "Verify/current/submissions/interval_map_range_assign.cpp",
-      "bytes": 16811,
+      "bytes": 16787,
       "judge_status": "未提出",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -76054,7 +76054,7 @@
           "input": "4 5\n0 0 1 0 0\n1 0 0 0 0\n0 0 0 1 0\n0 0 0 1 0\n",
           "output": "6\n",
           "origin": "AOJ公式例1。",
-          "source": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=DPL_3_B&lang=en"
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/DPL_3_B"
         }
       ],
       "group": "math_expansion_20261128",
@@ -76556,13 +76556,13 @@
         {
           "input": "4 6\n0 1 2\n1 2 3\n1 3 9\n2 0 1\n2 3 6\n3 2 4\n",
           "output": "16\n",
-          "source": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=DPL_2_A&lang=en",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/DPL_2_A",
           "origin": "公式サンプル1。"
         },
         {
           "input": "3 3\n0 1 1\n1 2 1\n0 2 1\n",
           "output": "-1\n",
-          "source": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=DPL_2_A&lang=en",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/DPL_2_A",
           "origin": "公式サンプル2。"
         }
       ],
@@ -78633,13 +78633,13 @@
         {
           "input": "1 2 3 4 5 6\n6 2 4 3 5 1\n",
           "output": "Yes\n",
-          "source": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=ITP1_11_C",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/ITP1_11_C",
           "origin": "公式サンプル1。"
         },
         {
           "input": "1 2 3 4 5 6\n6 5 4 3 2 1\n",
           "output": "No\n",
-          "source": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=ITP1_11_C",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/ITP1_11_C",
           "origin": "公式サンプル2。"
         }
       ],
@@ -78963,13 +78963,13 @@
       ],
       "driver": "Verify/current/drivers/josephus_survivor_aoj0085_main.cpp",
       "title": "Joseph's Potato",
-      "problem_url": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=0085",
+      "problem_url": "https://onlinejudge.u-aizu.ac.jp/problems/0085",
       "selection_reason": "円環から一定の間隔で人を除き、最後に残る番号を直接求めます。",
       "samples": [
         {
           "input": "41 3\n30 9\n0 0\n",
           "output": "31\n21\n",
-          "source": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=0085",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/0085",
           "origin": "公式サンプル。"
         },
         {
@@ -78982,9 +78982,9 @@
       "source_hashes": {
         "Algorithm/Josephus.cpp": "1863582f994366f32f52f2cbdda1fee6ef7482bbc68b2c8a89a668805f58b2d8"
       },
-      "submission_sha256": "657ea4ddfe9ad070a1db5b95b8270694f1e4c6cb51c683baea82fdbd489f338b",
+      "submission_sha256": "0c29f2b08b595ca15b43ed6a45ba77f654fe127cac3dd06ab43232f686ed0903",
       "submission": "Verify/current/submissions/josephus_survivor_aoj0085.cpp",
-      "bytes": 23530,
+      "bytes": 23514,
       "judge_status": "未提出",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -105316,7 +105316,7 @@
         {
           "input": "3 3 4\n1 2 3\n4 2 2\n2 1 1\n0 0 2 2\n0 0 1 1\n1 0 1 0\n0 1 1 2\n1 10 4\n1 2 3 4 5 6 7 8 9 10\n0 0 0 9\n0 0 0 4\n0 5 0 9\n0 4 0 5\n0 0 0\n",
           "output": "1\n1\n4\n2\n1\n1\n6\n5\n",
-          "source": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=1068&lang=en",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/1068",
           "origin": "AOJ公式入力例。"
         }
       ],
@@ -105797,7 +105797,7 @@
     {
       "id": "sliding_window_extrema",
       "title": "Sliding Minimum Element",
-      "problem_url": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=DSL_3_D&lang=en",
+      "problem_url": "https://onlinejudge.u-aizu.ac.jp/problems/DSL_3_D",
       "selection_reason": "指定された幅の全区間の最小値を左から順に答える。",
       "coverage": [
         "同じ値を含む窓",
@@ -105808,7 +105808,7 @@
         {
           "input": "7 3\n1 7 7 4 8 1 6\n",
           "output": "1 4 4 1 1\n",
-          "source": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=DSL_3_D&lang=en",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/DSL_3_D",
           "origin": "AOJ公式入力例1。"
         },
         {
@@ -105831,9 +105831,9 @@
       "source_hashes": {
         "DataStructure/Sliding_Window_Extrema.cpp": "d2002f4d6558e7221f590dd84168478aaf7bbad9e5685a0168678a226b7e7818"
       },
-      "submission_sha256": "7bda6cb849b6aeb7f95d67dd498f9755a308b4a126c8243af84de8a4ba4b02f8",
+      "submission_sha256": "c23c6043bb30dedaef7d1ac61f74f3f4b24b745ea346bd730fc5e307c84978b4",
       "submission": "Verify/current/submissions/sliding_window_extrema.cpp",
-      "bytes": 17984,
+      "bytes": 17960,
       "judge_status": "未提出",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -106444,7 +106444,7 @@
       ],
       "driver": "Verify/current/drivers/strong_connectivity_augmentation_main.cpp",
       "title": "0366 - Road Improvement",
-      "problem_url": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=0366",
+      "problem_url": "https://onlinejudge.u-aizu.ac.jp/problems/0366",
       "selection_reason": "任意の都市から全道路を巡回できるよう、追加する有向辺の最小本数を出力する。",
       "coverage": [
         "複数の強連結成分を縮約",
@@ -106456,13 +106456,13 @@
         {
           "input": "6 7\n0 2\n2 1\n1 0\n2 3\n4 3\n4 5\n5 4\n",
           "output": "2\n",
-          "source": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=0366",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/0366",
           "origin": "AOJ公式入力例1。"
         },
         {
           "input": "6 9\n0 2\n2 1\n1 0\n2 3\n4 3\n4 5\n5 4\n5 2\n3 4\n",
           "output": "0\n",
-          "source": "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=0366",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/0366",
           "origin": "AOJ公式入力例2。"
         }
       ],
@@ -106471,9 +106471,9 @@
       "source_hashes": {
         "Graph/Strong_Connectivity_Augmentation.cpp": "4663376c00dac94e274f9eba31ee4270e839a46a9f26ae8df1b30527fe2a1aad"
       },
-      "submission_sha256": "4af2b13fd77071b5eb56c59b5f748c319d3d51e82e5408947def835ff8cd5cfb",
+      "submission_sha256": "08e21229ac1765f58df5c8573f8da9e83e2be999215684df3dc7de79eecaac78",
       "submission": "Verify/current/submissions/strong_connectivity_augmentation.cpp",
-      "bytes": 25166,
+      "bytes": 25150,
       "judge_status": "未提出",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,

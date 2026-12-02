@@ -79,7 +79,7 @@
 | [chordal\_graph\_recognition](submissions/chordal_graph_recognition.cpp) | [Library Checker](https://judge.yosupo.jp/problem/chordal_graph_recognition) | 現行AC | [AC](https://judge.yosupo.jp/submission/419820) | 59 ms |
 | [chromatic\_number](submissions/chromatic_number.cpp) | [Library Checker](https://judge.yosupo.jp/problem/chromatic_number) | 現行AC | [AC](https://judge.yosupo.jp/submission/419821) | 13 ms |
 | [chromatic\_polynomial](submissions/chromatic_polynomial.cpp) | [Library Checker](https://judge.yosupo.jp/problem/chromatic_polynomial) | 未提出 | — | — |
-| [circle\_polygon\_intersection](submissions/circle_polygon_intersection.cpp) | [AOJ](https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=CGL_7_H) | 未提出 | — | — |
+| [circle\_polygon\_intersection](submissions/circle_polygon_intersection.cpp) | [AOJ](https://onlinejudge.u-aizu.ac.jp/problems/CGL_7_H) | 未提出 | — | — |
 | [circle\_tangents\_yuki3344](submissions/circle_tangents_yuki3344.cpp) | [Yukicoder](https://yukicoder.me/problems/no/3344) | 未提出 | — | — |
 | [clamped\_translation](submissions/clamped_translation.cpp) | [AtCoder](https://atcoder.jp/contests/abc196/tasks/abc196_e) | 未提出 | — | — |
 | [combination\_masks\_local](submissions/combination_masks_local.cpp) | ローカル | ローカル補足 | — | — |
@@ -204,7 +204,7 @@
 | [dynamic\_bitset\_shift\_or](submissions/dynamic_bitset_shift_or.cpp) | [AtCoder](https://atcoder.jp/contests/tdpc/tasks/tdpc_contest) | 未提出 | — | — |
 | [dynamic\_bitset\_triangle](submissions/dynamic_bitset_triangle.cpp) | [AtCoder](https://atcoder.jp/contests/abc258/tasks/abc258_g) | 未提出 | — | — |
 | [dynamic\_color\_component\_sum](submissions/dynamic_color_component_sum.cpp) | [AtCoder](https://atcoder.jp/contests/abc460/tasks/abc460_g) | 未提出 | — | — |
-| [dynamic\_edge\_products](submissions/dynamic_edge_products.cpp) | [AOJ](https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=3509) | 未提出 | — | — |
+| [dynamic\_edge\_products](submissions/dynamic_edge_products.cpp) | [AOJ](https://onlinejudge.u-aizu.ac.jp/problems/3509) | 未提出 | — | — |
 | [dynamic\_fenwick\_2d\_rectangle](submissions/dynamic_fenwick_2d_rectangle.cpp) | [Library Checker](https://judge.yosupo.jp/problem/point_add_rectangle_sum) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/417218) | — |
 | [dynamic\_fenwick\_range](submissions/dynamic_fenwick_range.cpp) | [Library Checker](https://judge.yosupo.jp/problem/point_add_range_sum) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/417219) | — |
 | [dynamic\_fenwick\_rectangle](submissions/dynamic_fenwick_rectangle.cpp) | [Library Checker](https://judge.yosupo.jp/problem/point_add_rectangle_sum) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/417220) | — |
@@ -320,7 +320,7 @@
 | [graph\_local](submissions/graph_local.cpp) | ローカル | ローカル補足 | — | — |
 | [graph\_metric\_realization](submissions/graph_metric_realization.cpp) | [AtCoder](https://atcoder.jp/contests/abc074/tasks/arc083_b) | 未提出 | — | — |
 | [grid\_corner\_connected\_colorings](submissions/grid_corner_connected_colorings.cpp) | [AtCoder](https://atcoder.jp/contests/tdpc/tasks/tdpc_grid) | 未提出 | — | — |
-| [grid\_pattern\_matching\_all](submissions/grid_pattern_matching_all.cpp) | [AOJ](https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=ALDS1_14_C&lang=en) | 未提出 | — | — |
+| [grid\_pattern\_matching\_all](submissions/grid_pattern_matching_all.cpp) | [AOJ](https://onlinejudge.u-aizu.ac.jp/problems/ALDS1_14_C) | 未提出 | — | — |
 | [grid\_pattern\_matching\_seek\_grid](submissions/grid_pattern_matching_seek_grid.cpp) | [AtCoder](https://atcoder.jp/contests/abc391/tasks/abc391_b) | 未提出 | — | — |
 | [grid\_slide\_distances](submissions/grid_slide_distances.cpp) | [AtCoder](https://atcoder.jp/contests/abc246/tasks/abc246_e) | 未提出 | — | — |
 | [grid\_stride\_distances](submissions/grid_stride_distances.cpp) | [AtCoder](https://atcoder.jp/contests/abc170/tasks/abc170_f) | 未提出 | — | — |
@@ -359,7 +359,7 @@
 | [interval\_cover\_subsets](submissions/interval_cover_subsets.cpp) | [AtCoder](https://atcoder.jp/contests/abc450/tasks/abc450_f) | 未提出 | — | — |
 | [interval\_lis](submissions/interval_lis.cpp) | [Yukicoder](https://yukicoder.me/problems/no/686) | 未提出 | — | — |
 | [interval\_map\_paint](submissions/interval_map_paint.cpp) | [AtCoder](https://atcoder.jp/contests/abc380/tasks/abc380_e) | 未提出 | — | — |
-| [interval\_map\_range\_assign](submissions/interval_map_range_assign.cpp) | [AOJ](https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=DSL_2_D&lang=en) | 未提出 | — | — |
+| [interval\_map\_range\_assign](submissions/interval_map_range_assign.cpp) | [AOJ](https://onlinejudge.u-aizu.ac.jp/problems/DSL_2_D) | 未提出 | — | — |
 | [interval\_matrix\_rank\_abc399\_g](submissions/interval_matrix_rank_abc399_g.cpp) | [AtCoder](https://atcoder.jp/contests/abc399/tasks/abc399_g) | 未提出 | — | — |
 | [interval\_schedule\_max\_count](submissions/interval_schedule_max_count.cpp) | [AtCoder](https://atcoder.jp/contests/math-and-algorithm/tasks/math_and_algorithm_bn) | 未提出 | — | — |
 | [interval\_schedule\_max\_weight](submissions/interval_schedule_max_weight.cpp) | [AtCoder](https://atcoder.jp/contests/awc0133/tasks/awc0133_d) | 未提出 | — | — |
@@ -370,7 +370,7 @@
 | [inversion\_limited\_partitions](submissions/inversion_limited_partitions.cpp) | [AtCoder](https://atcoder.jp/contests/typical90/tasks/typical90_ck) | 未提出 | — | — |
 | [johnson\_shortest\_paths](submissions/johnson_shortest_paths.cpp) | [Yukicoder](https://yukicoder.me/problems/no/1344) | 未提出 | — | — |
 | [johnson\_shortest\_paths\_matrix](submissions/johnson_shortest_paths_matrix.cpp) | [AOJ](https://onlinejudge.u-aizu.ac.jp/problems/GRL_1_C) | 未提出 | — | — |
-| [josephus\_survivor\_aoj0085](submissions/josephus_survivor_aoj0085.cpp) | [AOJ](https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=0085) | 未提出 | — | — |
+| [josephus\_survivor\_aoj0085](submissions/josephus_survivor_aoj0085.cpp) | [AOJ](https://onlinejudge.u-aizu.ac.jp/problems/0085) | 未提出 | — | — |
 | [k\_shortest\_simple\_paths](submissions/k_shortest_simple_paths.cpp) | [Yukicoder](https://yukicoder.me/problems/no/1069) | 未提出 | — | — |
 | [k\_shortest\_walk](submissions/k_shortest_walk.cpp) | [Library Checker](https://judge.yosupo.jp/problem/k_shortest_walk) | 現行AC | [AC](https://judge.yosupo.jp/submission/419856) | 144 ms |
 | [kd\_tree\_point\_extractor](submissions/kd_tree_point_extractor.cpp) | [AtCoder](https://atcoder.jp/contests/awc0163/tasks/awc0163_e) | 未提出 | — | — |
@@ -667,7 +667,7 @@
 | [shortest\_weighted\_cycle](submissions/shortest_weighted_cycle.cpp) | [Yukicoder](https://yukicoder.me/problems/no/1320) | 未提出 | — | — |
 | [shortest\_weighted\_cycle\_through](submissions/shortest_weighted_cycle_through.cpp) | [AtCoder](https://atcoder.jp/contests/abc376/tasks/abc376_d) | 未提出 | — | — |
 | [sliding\_window\_aggregation](submissions/sliding_window_aggregation.cpp) | [Library Checker](https://judge.yosupo.jp/problem/queue_operate_all_composite) | 未提出 | — | — |
-| [sliding\_window\_extrema](submissions/sliding_window_extrema.cpp) | [AOJ](https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=DSL_3_D&lang=en) | 未提出 | — | — |
+| [sliding\_window\_extrema](submissions/sliding_window_extrema.cpp) | [AOJ](https://onlinejudge.u-aizu.ac.jp/problems/DSL_3_D) | 未提出 | — | — |
 | [sliding\_window\_extrema\_stamps](submissions/sliding_window_extrema_stamps.cpp) | [AtCoder](https://atcoder.jp/contests/abc228/tasks/abc228_f) | 未提出 | — | — |
 | [slope\_trick](submissions/slope_trick.cpp) | [AtCoder](https://atcoder.jp/contests/abc127/tasks/abc127_f) | 未提出 | — | — |
 | [sorted\_substring\_index](submissions/sorted_substring_index.cpp) | [AtCoder](https://atcoder.jp/contests/abc285/tasks/abc285_f) | 未提出 | — | — |
@@ -699,7 +699,7 @@
 | [string\_periods\_best\_representation](submissions/string_periods_best_representation.cpp) | [AtCoder](https://atcoder.jp/contests/arc060/tasks/arc060_d) | 未提出 | — | — |
 | [string\_radix\_order\_alphabet](submissions/string_radix_order_alphabet.cpp) | [AtCoder](https://atcoder.jp/contests/abc219/tasks/abc219_c) | 未提出 | — | — |
 | [string\_radix\_order\_bookshelf](submissions/string_radix_order_bookshelf.cpp) | [Yukicoder](https://yukicoder.me/problems/no/8042) | 未提出 | — | — |
-| [strong\_connectivity\_augmentation](submissions/strong_connectivity_augmentation.cpp) | [AOJ](https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=0366) | 未提出 | — | — |
+| [strong\_connectivity\_augmentation](submissions/strong_connectivity_augmentation.cpp) | [AOJ](https://onlinejudge.u-aizu.ac.jp/problems/0366) | 未提出 | — | — |
 | [subarray\_aggregate\_runs\_yuki1036](submissions/subarray_aggregate_runs_yuki1036.cpp) | [Yukicoder](https://yukicoder.me/problems/no/1036) | 未提出 | — | — |
 | [subarray\_extrema\_agc005\_b](submissions/subarray_extrema_agc005_b.cpp) | [AtCoder](https://atcoder.jp/contests/agc005/tasks/agc005_b) | 未提出 | — | — |
 | [subarray\_frequency\_windows\_distinct](submissions/subarray_frequency_windows_distinct.cpp) | [AtCoder](https://atcoder.jp/contests/typical90/tasks/typical90_ah) | 未提出 | — | — |

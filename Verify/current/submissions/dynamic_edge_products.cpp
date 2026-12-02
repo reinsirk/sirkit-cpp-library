@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify: https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=3509
+// Verify: https://onlinejudge.u-aizu.ac.jp/problems/3509
 
 // Library: Graph/Dynamic_Edge_Products.cpp
 // SPDX-License-Identifier: CC0-1.0

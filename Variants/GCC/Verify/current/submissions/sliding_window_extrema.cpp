@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Profile: Variants/GCC; online judgement is recorded separately.
-// Verify: https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=DSL_3_D&lang=en
+// Verify: https://onlinejudge.u-aizu.ac.jp/problems/DSL_3_D
 
 // Library: DataStructure/Sliding_Window_Extrema.cpp
 // SPDX-License-Identifier: CC0-1.0

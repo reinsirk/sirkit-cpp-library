@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Profile: Variants/Clang; online judgement is recorded separately.
-// Verify: https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=DSL_2_D&lang=en
+// Verify: https://onlinejudge.u-aizu.ac.jp/problems/DSL_2_D
 
 // Library: DataStructure/Interval_Map.cpp
 // SPDX-License-Identifier: CC0-1.0

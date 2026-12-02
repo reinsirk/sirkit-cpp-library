@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify: https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=0085
+// Verify: https://onlinejudge.u-aizu.ac.jp/problems/0085
 
 // Library: Algorithm/Josephus.cpp
 // SPDX-License-Identifier: CC0-1.0
