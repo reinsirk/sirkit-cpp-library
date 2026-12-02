@@ -167,7 +167,7 @@ jobs:
   variant_builds:
     name: 配布版のビルド・動作検査 (${{ matrix.compiler }}${{ startsWith(matrix.os, 'windows') && matrix.compiler == 'Clang' && ', Windows' || '' }}${{ matrix.arch == 'arm64' && ', ARM64' || '' }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: ${{ startsWith(matrix.os, 'windows') && 60 || 30 }}
     strategy:
       fail-fast: false
       matrix:

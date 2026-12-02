@@ -345,6 +345,7 @@ class StructureTests(unittest.TestCase):
 
     def test_variant_build_matrix_runs_both_compilers_on_each_native_runner(self):
         job = workflow("verify.yml")["jobs"]["variant_builds"]
+        self.assertEqual(job["timeout-minutes"], "${{ startsWith(matrix.os, 'windows') && 60 || 30 }}")
         self.assertEqual(job["strategy"]["matrix"]["include"], [
             {"os": "ubuntu-26.04", "compiler": "GCC", "arch": "x64"},
             {"os": "ubuntu-26.04", "compiler": "Clang", "arch": "x64"},
