@@ -14,4 +14,8 @@ int main()
     assert(orders.order_at(0) == first);
     assert(orders.rank(first) == std::uint64_t{0});
     assert(!orders.order_at(2));
+
+    const std::vector<std::pair<int, int>> independent{{0, 1}, {2, 3}};
+    assert(sirkit::count_topological_orders_mod(4, independent) == 6);
+    assert(sirkit::count_topological_orders_mod<3>(4, independent) == 0);
 }

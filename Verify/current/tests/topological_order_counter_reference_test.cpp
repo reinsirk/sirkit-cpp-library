@@ -42,6 +42,10 @@ void check(int n, const std::vector<Edge> &edges)
         }
     } while (std::ranges::next_permutation(perm).found);
     assert(orders.count() == rank);
+    assert(sirkit::count_topological_orders_mod(n, edges) == rank % 998244353);
+    assert(sirkit::count_topological_orders_mod<2>(n, edges) == rank % 2);
+    assert(sirkit::count_topological_orders_mod<3>(n, edges) == rank % 3);
+    assert(sirkit::count_topological_orders_mod<1000000007>(n, edges) == rank % 1000000007);
     assert(!orders.order_at(rank));
 }
 
@@ -63,12 +67,18 @@ void check_error(Func func)
 
 int main()
 {
+    for (const std::uint32_t value : {0U, 1U, 2U, 3U, 4U, 9U, 17U})
+    {
+        const bool expected = value == 2 || value == 3 || value == 17;
+        assert(sirkit::detail::topological_order_prime(value) == expected);
+    }
     check(0, {});
     check(1, {});
     check(2, {{0, 1}, {0, 1}});
     check(2, {{0, 0}});
     check(3, {{0, 1}, {1, 2}, {2, 0}});
     check(5, {});
+    check(6, {{0, 1}, {1, 2}, {3, 4}, {4, 5}});
     std::mt19937 random(443157);
     for (int test = 0; test < 350; ++test)
     {
@@ -110,12 +120,31 @@ int main()
     assert(!two.rank(std::array{0, 0}));
     assert(!two.rank(std::array{-1, 0}));
     assert(!two.rank(std::array{0, 2}));
+
+    // 頂点数が20を超えても、一意な成分と弱連結成分の混ぜ方は数えられる。
+    std::vector<Edge> chain, star;
+    for (int i = 1; i < 25; ++i)
+    {
+        chain.emplace_back(i - 1, i);
+        star.emplace_back(0, i);
+    }
+    chain.emplace_back(0, 1);
+    assert(sirkit::count_topological_orders_mod<2>(25, chain) == 1);
+    assert(sirkit::count_topological_orders_mod<4294967291U>(25, chain) == 1);
+    assert(sirkit::count_topological_orders_mod<3>(26, chain) == 2);
+    assert(sirkit::count_topological_orders_mod(26, chain) == 26);
+    assert(sirkit::count_topological_orders_mod<2>(26, star) == 0);
+    check_error<std::length_error>([&] { (void)sirkit::count_topological_orders_mod(25, star); });
+    star.emplace_back(24, 0);
+    assert(sirkit::count_topological_orders_mod(25, star) == 0);
+    check_error<std::length_error>([] { (void)sirkit::count_topological_orders_mod(-1, {}); });
 #ifndef SKIP_RUNTIME_CHECKS
     check_error<std::length_error>([] { (void)sirkit::TopologicalOrderCounter(-1, {}); });
     check_error<std::length_error>([] { (void)sirkit::TopologicalOrderCounter(21, {}); });
     for (const Edge edge : std::vector<Edge>{{-1, 0}, {2, 0}, {0, -1}, {0, 2}})
     {
         check_error<std::out_of_range>([&] { (void)sirkit::TopologicalOrderCounter(2, std::span(&edge, 1)); });
+        check_error<std::out_of_range>([&] { (void)sirkit::count_topological_orders_mod(2, std::span(&edge, 1)); });
     }
 #endif
 }
