@@ -56,7 +56,7 @@ class VerifyStatusTest(unittest.TestCase):
     def test_missing_judgements_are_unsubmitted(self):
         self.assertEqual(self.row()["status"], "unsubmitted")
 
-    def test_submission_folders_follow_judgements_and_keep_source_links(self):
+    def test_flat_submission_queue_follows_judgements_and_keeps_manual_copies(self):
         def prepare():
             with status.repository(self.root):
                 status.prepare_verify.prepare(False)
@@ -66,35 +66,64 @@ class VerifyStatusTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
 
         queue = self.root / status.SUBMISSION_QUEUE
-        unsubmitted = queue / "unsubmitted/example.cpp"
-        non_ac = queue / "non_ac/example.cpp"
+        pending = queue / "example.cpp"
         source = self.root / "Verify/current/submissions/example.cpp"
         prepare()
         update("--organize-submissions")
-        self.assertTrue(unsubmitted.is_symlink())
-        self.assertEqual(unsubmitted.resolve(), source)
-        self.assertFalse(non_ac.exists())
+        self.assertTrue(pending.is_symlink())
+        self.assertEqual(pending.resolve(), source)
+        self.assertEqual(list(queue.iterdir()), [pending])
 
         self.entry["submission_urls"] = ["https://judge.yosupo.jp/submission/123"]
         self.group([self.entry])
         prepare()
         update()
-        self.assertFalse(unsubmitted.is_symlink())
-        self.assertFalse(non_ac.exists())
+        self.assertFalse(pending.exists())
 
         failed = dict(self.record(), status="WA")
         self.journal([failed])
         prepare()
         update()
-        self.assertTrue(non_ac.is_symlink())
-        self.assertEqual(non_ac.resolve(), source)
-        self.assertEqual(non_ac.read_bytes(), source.read_bytes())
+        self.assertTrue(pending.is_symlink())
+        self.assertEqual(pending.resolve(), source)
+        self.assertEqual(pending.read_bytes(), source.read_bytes())
 
         self.journal([self.record()])
         prepare()
         update()
-        self.assertFalse(non_ac.is_symlink())
+        self.assertFalse(pending.exists())
         self.assertTrue(source.is_file())
+
+        self.write("DataStructure/example.cpp", "int library_value = 3;\n")
+        prepare()
+        update()
+        self.assertEqual(self.row()["status"], "source_changed")
+        self.assertTrue(pending.is_symlink())
+        self.assertEqual(pending.resolve(), source)
+
+        self.entry["submission_urls"].append("https://judge.yosupo.jp/submission/124")
+        self.group([self.entry])
+        prepare()
+        update()
+        self.assertFalse(pending.exists())
+
+        self.entry["submission_urls"].pop()
+        self.group([self.entry])
+        self.journal([self.record()])
+        prepare()
+        update()
+        self.assertFalse(pending.exists())
+
+        pending.write_text("prepared copy\n")
+        self.journal([dict(self.record(), status="WA")])
+        prepare()
+        update()
+        self.assertFalse(pending.is_symlink())
+        self.assertEqual(pending.read_text(), "prepared copy\n")
+        self.journal([self.record()])
+        prepare()
+        update()
+        self.assertEqual(pending.read_text(), "prepared copy\n")
 
     def test_exact_ac_current_and_json_deterministic(self):
         self.journal([self.record()])

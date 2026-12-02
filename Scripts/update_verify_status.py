@@ -30,7 +30,7 @@ LABELS = dict(current_ac="現行AC", source_changed="現行未照合・要再提
               unsubmitted="未提出", non_ac="非AC", local_only="ローカル補足")
 SHA = re.compile(r"[0-9a-fA-F]{64}\Z")
 IDENTIFIER = re.compile(r"[A-Za-z0-9_-]+\Z")
-SUBMISSION_QUEUE = Path(".sirkit-local/verify-submissions")
+SUBMISSION_QUEUE = Path(".sirkit-local/to-submit")
 PREAMBLE_NORMALIZATION = "generated-preamble-metadata-v2"
 CURRENT_AC_NOTE = "現行ACには、提出本文を照合したACと、利用者が現行版の提出を確認したAtCoderのACを含めます。"
 
@@ -474,40 +474,43 @@ def organize_submissions(root: Path, data: dict) -> dict[str, int]:
     manifest = json.loads((root / "Verify/current/manifest.json").read_text())
     entries = {entry["id"]: entry for entry in manifest["entries"]}
     queue = root / SUBMISSION_QUEUE
-    folders = {"unsubmitted": {}, "non_ac": {}}
-    sources = root / "Verify/current/submissions"
+    if queue.resolve() != queue:
+        raise ValueError(f"提出フォルダの保存先を確認してください: {queue}")
+    sources = Path(os.path.relpath(root / "Verify/current/submissions", queue))
+    counts = {"unsubmitted": 0, "non_ac": 0, "source_changed": 0}
+    links = set()
     for row in data["entries"]:
         category = row["status"]
-        if category not in folders or not row["submission_required"]:
+        if category not in counts or not row["submission_required"]:
             continue
         name = row["id"]
         entry = entries[name]
-        if category == "unsubmitted" and entry.get("submission_urls"):
+        urls = entry.get("submission_urls", [])
+        recorded_url = row.get("judgement", {}).get("url")
+        if urls and urls[-1] != recorded_url:
             continue
         if (not IDENTIFIER.fullmatch(name) or not row["submission_in_sync"]
                 or row["submission_sha256"] != entry["submission_sha256"]):
             raise ValueError(f"提出フォルダの更新前に提出コードを同期してください: {name}")
-        filename = name + ".cpp"
-        folders[category][filename] = Path(os.path.relpath(sources / filename, queue / category))
+        links.add(queue / (name + ".cpp"))
+        counts[category] += 1
 
-    for category, links in folders.items():
-        directory = queue / category
-        if directory.resolve() != directory:
-            raise ValueError(f"提出フォルダの保存先を確認してください: {directory}")
-        directory.mkdir(parents=True, exist_ok=True)
-        previous = list(directory.glob("*.cpp"))
-        for link in previous:
-            target = Path(os.path.relpath(sources / link.name, directory))
-            if not link.is_symlink() or link.readlink() != target:
-                raise ValueError(f"提出フォルダに既存のファイルがあります: {link}")
-        for filename, target in links.items():
-            link = directory / filename
-            if not link.is_symlink():
-                link.symlink_to(target)
-        for link in previous:
-            if link.name not in links and link.is_symlink():
-                link.unlink()
-    return {category: len(links) for category, links in folders.items()}
+    queue.mkdir(parents=True, exist_ok=True)
+    managed = {path for path in queue.glob("*.cpp")
+               if path.is_symlink() and path.readlink() == sources / path.name}
+    missing = []
+    for path in sorted(links - managed):
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            raise ValueError(f"提出フォルダに既存のファイルがあります: {path}")
+        # ハッシュ付きの提出用コピーは利用者がそのまま使えるように保つ。
+        if not path.exists():
+            missing.append(path)
+    for path in missing:
+        path.symlink_to(sources / path.name)
+    for path in managed - links:
+        if path.is_symlink() and path.readlink() == sources / path.name:
+            path.unlink()
+    return counts
 
 
 def main() -> None:
@@ -517,7 +520,7 @@ def main() -> None:
     parser.add_argument("--status-only", action="store_true", help="READMEを変更せず一覧だけ生成")
     parser.add_argument("--check", action="store_true", help="生成物の一致だけを確認")
     parser.add_argument("--organize-submissions", action="store_true",
-                        help="未提出・非ACの提出用ソースへのリンクを作成")
+                        help="to-submit直下に提出が必要なコードへのリンクを同期")
     args = parser.parse_args()
     root = args.root.resolve()
     if args.check and args.organize_submissions:
@@ -535,7 +538,7 @@ def main() -> None:
             path.write_bytes(value)
     if args.organize_submissions or (root / SUBMISSION_QUEUE).is_dir():
         counts = organize_submissions(root, json.loads(outputs[root / "Verify/current/status.json"]))
-        print(f"提出フォルダ: 未提出{counts['unsubmitted']}件、非AC{counts['non_ac']}件")
+        print(f"提出フォルダ: {sum(counts.values())}件")
     print("Verify状況: 更新済み")
 
 
