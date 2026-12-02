@@ -56,7 +56,7 @@ Verify先はLibrary Checker→yukicoder→AtCoder→AOJの順で探します。A
 | [Graph/LCA.cpp](../../Graph/LCA.cpp) | [Lowest Common Ancestor](submissions/lca.cpp) |
 | [Graph/Project_Selection.cpp](../../Graph/Project_Selection.cpp) | [植林 (binary submodular optimization)](submissions/preferred_project_selection_yuki.cpp) |
 | [Graph/Topological.cpp](../../Graph/Topological.cpp) | [Matrix Exponentiation (topological order)](submissions/preferred_topological_yuki.cpp) |
-| [Graph/Topological_sort.cpp](../../Graph/Topological_sort.cpp) | [D - Restricted Permutation](submissions/topological_lexicographical.cpp) |
+| [Graph/Topological.cpp](../../Graph/Topological.cpp) | [D - Restricted Permutation](submissions/topological_lexicographical.cpp) |
 | [DataStructure/Binary_Trie.cpp](../../DataStructure/Binary_Trie.cpp) | [Set Xor-Min](submissions/binary_trie.cpp) |
 | [DataStructure/Compressed_Binary_Trie.cpp](../../DataStructure/Compressed_Binary_Trie.cpp) | [Set Xor-Min](submissions/compressed_binary_trie.cpp) |
 | [DataStructure/Hash_map.cpp](../../DataStructure/Hash_map.cpp) | [Associative Array](submissions/hash_map.cpp) |

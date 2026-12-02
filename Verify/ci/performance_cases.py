@@ -17,7 +17,6 @@ LIBRARY_VERIFY_IDS = {
     "Graph/Bellman-Ford_SFPA.cpp": "coverage_graph_spfa_all_pairs_yuki",
     "DataStructure/Slope_Trick.cpp": "slope_trick",
     "String/Trie.cpp": "preferred_trie_dictionary",
-    "Graph/Topological_sort.cpp": "topological_lexicographical",
     "Geometry/Point.cpp": "coverage_geometry_orientation_stabbing_split",
     "DataStructure/Node.cpp": "coverage_graph_node_cycles_yuki",
     "Graph/Bellman-Ford.cpp": "coverage_graph_bellman_ford_all_pairs_yuki",
@@ -55,9 +54,6 @@ _PROFILES = {
     "preferred_topological_yuki": (
         ("chain", {"n": 100000}, {"n": 16}, "Directed chain has longest vertex-count n."),
         ("many_sources", {"n": 100000}, {"n": 16}, "Edges from first half to disjoint second half give longest count2.")),
-    "topological_lexicographical": (
-        ("chain", {"n": 200000}, {"n": 16}, "Unique topological ordering1..n."),
-        ("many_sources", {"n": 200000}, {"n": 16}, "Increasing labels are lexicographically first for disjoint forward edges.")),
     "all_pairs": (
         ("forward_chain", {"n": 100}, {"n": 8}, "Row i distances are0,1,..,n-i-1."),
         ("reverse_chain", {"n": 100}, {"n": 8}, "Row i distances are0,1,..,i; reverse propagation stresses Bellman-Ford.")),
@@ -166,7 +162,6 @@ _ROOT = Path(__file__).resolve().parents[2]
 _VALIDITY = {
     "prefix_sum_3d": "N<=100, Q<=200000; values lie in[0,999], endpoints in[1,N].",
     "preferred_topological_yuki": "Forward edges on distinct vertices form a DAG; every edge has implicit unit multiplicity.",
-    "topological_lexicographical": "Simple DAG with vertex labels1..n and at most n-1 edges.",
     "all_pairs": "N<=100, M=N-1; weights1 and acyclic edges exclude negative cycles.",
     "slope_trick": "Q<=200000; insertion coordinates lie in[-1e9,1e9], constants in[-7,7]; each query follows an insertion.",
     "preferred_trie_dictionary": "Uppercase text<=50000; <=5000 distinct nonempty uppercase patterns of length<=10.",
@@ -295,13 +290,12 @@ def _generate(plan: dict, inp: _Writer, out: _Writer) -> None:
         for i in range(n):
             length = n - 1 - i if name == "forward_chain" else i
             out.line(length * (length + 1) // 2)
-    elif key in {"preferred_topological_yuki", "topological_lexicographical"}:
+    elif key == "preferred_topological_yuki":
         n = d["n"]
         edges = [(i, i + 1) for i in range(n - 1)] if name == "chain" else [(i, i + n // 2) for i in range(n // 2)]
         inp.line(n, len(edges))
         for a, b in edges: inp.line(a + 1, b + 1)
-        if key == "preferred_topological_yuki": out.line(n if name == "chain" else 2)
-        else: out.line(*range(1, n + 1))
+        out.line(n if name == "chain" else 2)
     elif key == "slope_trick":
         q = d["q"]; inp.line(q)
         for t in range(1, q // 2 + 1):

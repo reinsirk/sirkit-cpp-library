@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC0-1.0
-#include "../Graph/Topological_sort.cpp"
+#include "../Graph/Topological.cpp"
 #include <iostream>
 
 using namespace sirkit;

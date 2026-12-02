@@ -4798,26 +4798,6 @@
     },
     {
       "scope": "whole_program",
-      "library": "Graph/Topological_sort.cpp",
-      "verify_id": "topological_lexicographical",
-      "case": "topological_lexicographical_chain",
-      "metric": "child_cpu_ns",
-      "baseline_median_ns": 15051000,
-      "limit_ns": 30102000,
-      "input_bytes": 2577795
-    },
-    {
-      "scope": "whole_program",
-      "library": "Graph/Topological_sort.cpp",
-      "verify_id": "topological_lexicographical",
-      "case": "topological_lexicographical_many_sources",
-      "metric": "child_cpu_ns",
-      "baseline_median_ns": 11520000,
-      "limit_ns": 23040000,
-      "input_bytes": 1288909
-    },
-    {
-      "scope": "whole_program",
       "library": "Graph/Two_SAT.cpp",
       "verify_id": "two_sat",
       "case": "cycle_unsat_00",

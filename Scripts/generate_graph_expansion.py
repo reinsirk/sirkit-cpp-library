@@ -50,11 +50,11 @@ BUNDLES = {
     "Chinese_Postman_Route": (Component("Graph/Eulerian_Trail.cpp", "EULERIAN_TRAIL"),),
     "Chromatic_Polynomial": (Component("Math/Set_Power_Series.cpp", "SET_POWER_SERIES"),),
     "DAG_Grundy": (
-        Component("Graph/Topological_sort.cpp", "UNWEIGHTED_GRAPH"),
-        Component("Graph/Topological_sort.cpp", "TOPOLOGICAL_RESULT"),
-        Component("Graph/Topological_sort.cpp", "TOPOLOGICAL_READY_MASK"),
-        Component("Graph/Topological_sort.cpp", "TOPOLOGICAL_CORE"),
-        Component("Graph/Topological_sort.cpp", "TOPOLOGICAL_SORT"),
+        Component("Graph/Topological.cpp", "UNWEIGHTED_GRAPH"),
+        Component("Graph/Topological.cpp", "TOPOLOGICAL_RESULT"),
+        Component("Graph/Topological.cpp", "TOPOLOGICAL_READY_MASK"),
+        Component("Graph/Topological.cpp", "TOPOLOGICAL_CORE"),
+        Component("Graph/Topological.cpp", "TOPOLOGICAL_SORT"),
     ),
     "Difference_Constraints": (
         Component("Graph/Bellman-Ford.cpp", "INF"),

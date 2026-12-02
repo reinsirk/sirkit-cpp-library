@@ -2,7 +2,7 @@
 // Verify: https://atcoder.jp/contests/abc223/tasks/abc223_d
 // Submission: https://atcoder.jp/contests/abc223/submissions/80790408
 
-// Library: Graph/Topological_sort.cpp
+// Library: Graph/Topological.cpp
 // SPDX-License-Identifier: CC0-1.0
 // 参考: https://zenn.dev/reputeless/books/standard-cpp-for-competitive-programming/viewer/topological-sort
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/topological.md

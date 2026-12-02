@@ -20121,13 +20121,13 @@
       "compiler": "GCC",
       "fast": false,
       "path": "Variants/GCC/Verify/current/submissions/topological_lexicographical.cpp",
-      "bytes": 29284,
-      "sha256": "cf7916c201455d1e8e45eb2832e51fa81b4fcb7e0c2f0e0b82c572eb2dc63382",
+      "bytes": 29274,
+      "sha256": "bf8be1dbd915c422bebad8e9bf82c0eb96fa0ec89098fb01661a5ea969c0a739",
       "source_paths": {
-        "Graph/Topological_sort.cpp": "Variants/GCC/Graph/Topological_sort.cpp"
+        "Graph/Topological.cpp": "Variants/GCC/Graph/Topological.cpp"
       },
       "source_hashes": {
-        "Graph/Topological_sort.cpp": "b9fd7c5822ac181bdb00dda4c4c6dfb8208bdc0cb70733988b1d06ce21693ad7"
+        "Graph/Topological.cpp": "85563049c424862170756423c3a56d394aa241795763c625b975be6ac8219089"
       },
       "driver": "Verify/current/drivers/topological_lexicographical_main.cpp",
       "driver_sha256": "04e14b31a2767f6e9964f73a118e53e11118dbcf3ba3588baa9768f641c500bb",
@@ -20371,15 +20371,13 @@
       "compiler": "GCC",
       "fast": false,
       "path": "Variants/GCC/Verify/current/submissions/topological_local.cpp",
-      "bytes": 38452,
-      "sha256": "f58bd8f74f9206163d616d3f09b3a137670c956188c710093491d2f55e7f6b01",
+      "bytes": 20050,
+      "sha256": "0a5745a53ac7b821248b4671f3b19ea5d0abe0b2150a0c465564fff7cf7fcb34",
       "source_paths": {
-        "Graph/Topological.cpp": "Variants/GCC/Graph/Topological.cpp",
-        "Graph/Topological_sort.cpp": "Variants/GCC/Graph/Topological_sort.cpp"
+        "Graph/Topological.cpp": "Variants/GCC/Graph/Topological.cpp"
       },
       "source_hashes": {
-        "Graph/Topological.cpp": "85563049c424862170756423c3a56d394aa241795763c625b975be6ac8219089",
-        "Graph/Topological_sort.cpp": "b9fd7c5822ac181bdb00dda4c4c6dfb8208bdc0cb70733988b1d06ce21693ad7"
+        "Graph/Topological.cpp": "85563049c424862170756423c3a56d394aa241795763c625b975be6ac8219089"
       },
       "driver": "Verify/current/drivers/topological_local_main.cpp",
       "driver_sha256": "954ba894cca16ff73c78e58004c3f24c60dbae408e3e5ab24cf3da08a5c82cb7",
@@ -41201,13 +41199,13 @@
       "compiler": "GCC",
       "fast": true,
       "path": "Fast/GCC/Verify/current/submissions/topological_lexicographical.cpp",
-      "bytes": 29210,
-      "sha256": "6bd47ec724e1da754d6d6b86a11b4ee6205f38c25b2bbb920c57e779134f91b4",
+      "bytes": 29200,
+      "sha256": "f951292549f1cfc6ebaee5ddd48b6be0eaeb26cde102eb960e540e8f74ad419c",
       "source_paths": {
-        "Graph/Topological_sort.cpp": "Fast/GCC/Graph/Topological_sort.cpp"
+        "Graph/Topological.cpp": "Fast/GCC/Graph/Topological.cpp"
       },
       "source_hashes": {
-        "Graph/Topological_sort.cpp": "147046948b4e65483de302cd2096f0603e34cf3731470b7a262a357ed20b31e9"
+        "Graph/Topological.cpp": "3b2e8ae78b07c605e85cfa9376f703cc606875921f5ac45f558ae7863a30e7ad"
       },
       "driver": "Verify/current/drivers/topological_lexicographical_main.cpp",
       "driver_sha256": "04e14b31a2767f6e9964f73a118e53e11118dbcf3ba3588baa9768f641c500bb",
@@ -63344,13 +63342,13 @@
       "compiler": "Clang",
       "fast": false,
       "path": "Variants/Clang/Verify/current/submissions/topological_lexicographical.cpp",
-      "bytes": 25701,
-      "sha256": "02aa5c7727b0fad9b37e050beb8e68d00f6a053613b0ed0f8ca340e932921955",
+      "bytes": 25691,
+      "sha256": "8c5c4698aae9830756bfe67716e059f2f9e9948ae26c28fc821749ba99cc1dda",
       "source_paths": {
-        "Graph/Topological_sort.cpp": "Variants/Clang/Graph/Topological_sort.cpp"
+        "Graph/Topological.cpp": "Variants/Clang/Graph/Topological.cpp"
       },
       "source_hashes": {
-        "Graph/Topological_sort.cpp": "03c7cdee238fe781bffb6d39c155a72e9b64475a679dc055822e825c4a554167"
+        "Graph/Topological.cpp": "df87970432d8984e5efb01d0ae41f538d2dabaeaeb6d469492f40facef777cca"
       },
       "driver": "Verify/current/drivers/topological_lexicographical_main.cpp",
       "driver_sha256": "04e14b31a2767f6e9964f73a118e53e11118dbcf3ba3588baa9768f641c500bb",
@@ -63594,15 +63592,13 @@
       "compiler": "Clang",
       "fast": false,
       "path": "Variants/Clang/Verify/current/submissions/topological_local.cpp",
-      "bytes": 31284,
-      "sha256": "c9f837cf3a8ea378d6d1ed1073918706627b29cbca04016e9830c0cacbdfbb57",
+      "bytes": 16467,
+      "sha256": "af031ef5fa135d9dcb7f82bf1bf034603fd8571743f791e00905521c853340cd",
       "source_paths": {
-        "Graph/Topological.cpp": "Variants/Clang/Graph/Topological.cpp",
-        "Graph/Topological_sort.cpp": "Variants/Clang/Graph/Topological_sort.cpp"
+        "Graph/Topological.cpp": "Variants/Clang/Graph/Topological.cpp"
       },
       "source_hashes": {
-        "Graph/Topological.cpp": "df87970432d8984e5efb01d0ae41f538d2dabaeaeb6d469492f40facef777cca",
-        "Graph/Topological_sort.cpp": "03c7cdee238fe781bffb6d39c155a72e9b64475a679dc055822e825c4a554167"
+        "Graph/Topological.cpp": "df87970432d8984e5efb01d0ae41f538d2dabaeaeb6d469492f40facef777cca"
       },
       "driver": "Verify/current/drivers/topological_local_main.cpp",
       "driver_sha256": "954ba894cca16ff73c78e58004c3f24c60dbae408e3e5ab24cf3da08a5c82cb7",
@@ -84410,13 +84406,13 @@
       "compiler": "Clang",
       "fast": true,
       "path": "Fast/Clang/Verify/current/submissions/topological_lexicographical.cpp",
-      "bytes": 25627,
-      "sha256": "17a5b878c8782ed815a0793de5a44bb47ff63a85e073ff35bbb6214ba8a71350",
+      "bytes": 25617,
+      "sha256": "f417e9c9d0c6f02b14d7f8ab1d962d7a17b370724acdd6cfc4ce4080f554133f",
       "source_paths": {
-        "Graph/Topological_sort.cpp": "Fast/Clang/Graph/Topological_sort.cpp"
+        "Graph/Topological.cpp": "Fast/Clang/Graph/Topological.cpp"
       },
       "source_hashes": {
-        "Graph/Topological_sort.cpp": "6ee463b857f5c494394476e3ee5a14a1ae24e7a5eeb9295fff17a08b4f83039c"
+        "Graph/Topological.cpp": "30fb3af8c91f12c6da36f905679cc39502114e823411064b6bbeb7fa17546685"
       },
       "driver": "Verify/current/drivers/topological_lexicographical_main.cpp",
       "driver_sha256": "04e14b31a2767f6e9964f73a118e53e11118dbcf3ba3588baa9768f641c500bb",

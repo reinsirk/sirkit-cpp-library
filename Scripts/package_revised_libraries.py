@@ -85,7 +85,7 @@ LIBRARIES = {
     "prefix_sum_nd_example.cpp": "Algorithm/Prefix_Sum_ND.cpp",
     "lis_example.cpp": "Algorithm/LIS.cpp",
     "topological_example.cpp": "Graph/Topological.cpp",
-    "topological_lexicographical_example.cpp": "Graph/Topological_sort.cpp",
+    "topological_lexicographical_example.cpp": "Graph/Topological.cpp",
     "next_combination_example.cpp": "Algorithm/next_combination.cpp",
     "fenwick_tree_example.cpp": "DataStructure/Fenwick_Tree.cpp",
     "segment_tree_example.cpp": "DataStructure/Segment_Tree.cpp",

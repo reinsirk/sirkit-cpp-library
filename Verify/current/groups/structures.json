@@ -540,7 +540,7 @@
     {
       "id": "topological_lexicographical",
       "libraries": [
-        "Graph/Topological_sort.cpp"
+        "Graph/Topological.cpp"
       ],
       "driver": "Verify/current/drivers/topological_lexicographical_main.cpp",
       "title": "D - Restricted Permutation",
@@ -568,14 +568,14 @@
         }
       ],
       "acl_required": false,
+      "previous_selection_reason": "参照元に掲載されたVerify問題を使用。",
       "submission_urls": [
         "https://atcoder.jp/contests/abc223/submissions/80278917",
         "https://atcoder.jp/contests/abc223/submissions/80279279",
         "https://atcoder.jp/contests/abc223/submissions/80490593",
         "https://atcoder.jp/contests/abc223/submissions/80490774",
         "https://atcoder.jp/contests/abc223/submissions/80790408"
-      ],
-      "previous_selection_reason": "参照元に掲載されたVerify問題を使用。"
+      ]
     },
     {
       "id": "next_combination",
@@ -873,8 +873,7 @@
     {
       "id": "topological_local",
       "libraries": [
-        "Graph/Topological.cpp",
-        "Graph/Topological_sort.cpp"
+        "Graph/Topological.cpp"
       ],
       "driver": "Verify/current/drivers/topological_local_main.cpp",
       "title": "Topo 全4頂点グラフと順列参照",

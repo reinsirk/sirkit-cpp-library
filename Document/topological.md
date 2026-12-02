@@ -2,7 +2,7 @@
 
 各辺`u→v`でuがvより先となる頂点順を求めます。閉路があるグラフでは作れません。[使用例](../Examples/topological_example.cpp)と[辞書順最小の例](../Examples/topological_lexicographical_example.cpp)を参照してください。
 
-`Graph/Topological.cpp`と`Graph/Topological_sort.cpp`は同じ公開API・共有ガードを持ち、どちらか一方を貼り付けて使えます。Graphは`std::vector<std::vector<int>>`で、graph[u]にuからの行先を入れます。
+FIFO順や辞書順最小のトポロジカル順序は、`Graph/Topological.cpp` で求められます。Graphは`std::vector<std::vector<int>>`で、graph[u]にuからの行先を入れます。
 
 ## API
 
