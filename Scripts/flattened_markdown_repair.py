@@ -59,7 +59,7 @@ def repair_flattened_markdown(contents, root, *, fast=False,
                 continue
             protected = [m.span() for m in re.finditer(r'(`+).*?\1', line)]
             def replace(match):
-                if any(begin < match.end() and match.start() < end for begin,end in protected):
+                if any(begin <= match.start() < end for begin, end in protected):
                     return match.group()
                 label, destination = match.groups()
                 destination = destination.strip('<>')

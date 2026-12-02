@@ -594,6 +594,9 @@ def package(output: Path) -> None:
         entries["StandaloneExamples/" + example] = standalone.encode("utf-8")
     for name in ("Readme.md", ".clang-tidy", ".github/workflows/verify.yml", "Scripts/package_revised_libraries.py", "Scripts/example_dependencies.py"):
         entries[name] = (root / name).read_bytes()
+    for filename in ("page-documents.json", "page-keywords.json", "page-titles.json"):
+        name = ".competitive-verifier/" + filename
+        entries[name] = (root / name).read_bytes()
     for generator in ("generate_geometry.py", "generate_zeta.py", "generate_combination.py"):
         entries["Scripts/" + generator] = (root / "Scripts" / generator).read_bytes()
     for name in ("Scripts/prepare_verify.py", "Scripts/library_layout.json"):
