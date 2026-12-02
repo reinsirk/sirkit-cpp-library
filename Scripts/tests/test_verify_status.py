@@ -56,6 +56,46 @@ class VerifyStatusTest(unittest.TestCase):
     def test_missing_judgements_are_unsubmitted(self):
         self.assertEqual(self.row()["status"], "unsubmitted")
 
+    def test_submission_folders_follow_judgements_and_keep_source_links(self):
+        def prepare():
+            with status.repository(self.root):
+                status.prepare_verify.prepare(False)
+
+        def update(*flags):
+            result = self.cli(*flags)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+        queue = self.root / status.SUBMISSION_QUEUE
+        unsubmitted = queue / "unsubmitted/example.cpp"
+        non_ac = queue / "non_ac/example.cpp"
+        source = self.root / "Verify/current/submissions/example.cpp"
+        prepare()
+        update("--organize-submissions")
+        self.assertTrue(unsubmitted.is_symlink())
+        self.assertEqual(unsubmitted.resolve(), source)
+        self.assertFalse(non_ac.exists())
+
+        self.entry["submission_urls"] = ["https://judge.yosupo.jp/submission/123"]
+        self.group([self.entry])
+        prepare()
+        update()
+        self.assertFalse(unsubmitted.is_symlink())
+        self.assertFalse(non_ac.exists())
+
+        failed = dict(self.record(), status="WA")
+        self.journal([failed])
+        prepare()
+        update()
+        self.assertTrue(non_ac.is_symlink())
+        self.assertEqual(non_ac.resolve(), source)
+        self.assertEqual(non_ac.read_bytes(), source.read_bytes())
+
+        self.journal([self.record()])
+        prepare()
+        update()
+        self.assertFalse(non_ac.is_symlink())
+        self.assertTrue(source.is_file())
+
     def test_exact_ac_current_and_json_deterministic(self):
         self.journal([self.record()])
         row = self.row()

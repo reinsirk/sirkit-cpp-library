@@ -12,6 +12,7 @@ from contextlib import contextmanager
 import hashlib
 import html
 import json
+import os
 from pathlib import Path
 import re
 from urllib.parse import quote, urlsplit
@@ -29,6 +30,7 @@ LABELS = dict(current_ac="現行AC", source_changed="現行未照合・要再提
               unsubmitted="未提出", non_ac="非AC", local_only="ローカル補足")
 SHA = re.compile(r"[0-9a-fA-F]{64}\Z")
 IDENTIFIER = re.compile(r"[A-Za-z0-9_-]+\Z")
+SUBMISSION_QUEUE = Path(".sirkit-local/verify-submissions")
 PREAMBLE_NORMALIZATION = "generated-preamble-metadata-v2"
 CURRENT_AC_NOTE = "現行ACには、提出本文を照合したACと、利用者が現行版の提出を確認したAtCoderのACを含めます。"
 
@@ -468,14 +470,59 @@ def generate(root: Path, *, readme: str = "Readme.md", status_only: bool = False
     return outputs
 
 
+def organize_submissions(root: Path, data: dict) -> dict[str, int]:
+    manifest = json.loads((root / "Verify/current/manifest.json").read_text())
+    entries = {entry["id"]: entry for entry in manifest["entries"]}
+    queue = root / SUBMISSION_QUEUE
+    folders = {"unsubmitted": {}, "non_ac": {}}
+    sources = root / "Verify/current/submissions"
+    for row in data["entries"]:
+        category = row["status"]
+        if category not in folders or not row["submission_required"]:
+            continue
+        name = row["id"]
+        entry = entries[name]
+        if category == "unsubmitted" and entry.get("submission_urls"):
+            continue
+        if (not IDENTIFIER.fullmatch(name) or not row["submission_in_sync"]
+                or row["submission_sha256"] != entry["submission_sha256"]):
+            raise ValueError(f"提出フォルダの更新前に提出コードを同期してください: {name}")
+        filename = name + ".cpp"
+        folders[category][filename] = Path(os.path.relpath(sources / filename, queue / category))
+
+    for category, links in folders.items():
+        directory = queue / category
+        if directory.resolve() != directory:
+            raise ValueError(f"提出フォルダの保存先を確認してください: {directory}")
+        directory.mkdir(parents=True, exist_ok=True)
+        previous = list(directory.glob("*.cpp"))
+        for link in previous:
+            target = Path(os.path.relpath(sources / link.name, directory))
+            if not link.is_symlink() or link.readlink() != target:
+                raise ValueError(f"提出フォルダに既存のファイルがあります: {link}")
+        for filename, target in links.items():
+            link = directory / filename
+            if not link.is_symlink():
+                link.symlink_to(target)
+        for link in previous:
+            if link.name not in links and link.is_symlink():
+                link.unlink()
+    return {category: len(links) for category, links in folders.items()}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--readme", default="Readme.md")
     parser.add_argument("--status-only", action="store_true", help="READMEを変更せず一覧だけ生成")
     parser.add_argument("--check", action="store_true", help="生成物の一致だけを確認")
+    parser.add_argument("--organize-submissions", action="store_true",
+                        help="未提出・非ACの提出用ソースへのリンクを作成")
     args = parser.parse_args()
-    outputs = generate(args.root.resolve(), readme=args.readme, status_only=args.status_only)
+    root = args.root.resolve()
+    if args.check and args.organize_submissions:
+        parser.error("--checkと--organize-submissionsは同時に指定できません")
+    outputs = generate(root, readme=args.readme, status_only=args.status_only)
     mismatches = [str(path) for path, value in outputs.items() if not path.is_file() or path.read_bytes() != value]
     if args.check:
         if mismatches:
@@ -486,6 +533,9 @@ def main() -> None:
         if not path.is_file() or path.read_bytes() != value:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(value)
+    if args.organize_submissions or (root / SUBMISSION_QUEUE).is_dir():
+        counts = organize_submissions(root, json.loads(outputs[root / "Verify/current/status.json"]))
+        print(f"提出フォルダ: 未提出{counts['unsubmitted']}件、非AC{counts['non_ac']}件")
     print("Verify状況: 更新済み")
 
 
