@@ -163,7 +163,10 @@ const names = query => searchLibraries(index, query).map(entry => entry.title);
 assert.deepEqual(names('ＢＩＴ'), ['Fenwick木']);
 assert.deepEqual(names('binary-indexed'), ['Fenwick木']);
 assert.deepEqual(names('区間和 点加算'), ['Fenwick木']);
+assert.deepEqual(names('フェンウィック木 点加算'), ['Fenwick木']);
+assert.deepEqual(names('fenwick trees'), ['Fenwick木']);
 assert.deepEqual(names('せぐめんと木'), ['セグメント木']);
+assert.deepEqual(names('セグメントツリー 区間和'), ['セグメント木']);
 assert.deepEqual(names('2－SAT'), ['2-SAT']);
 assert.deepEqual(names('Fenwick_Tree.cpp'), ['Fenwick木']);
 assert.deepEqual(names('DataStructure/Segment_Tree.cpp'), ['セグメント木']);
@@ -172,9 +175,71 @@ assert.deepEqual(names('RLE'), ['連長圧縮Z']);
 assert.deepEqual(names('セグメント木 区間和'), ['セグメント木']);
 assert.equal(names('区間和').length, 2);
 assert.deepEqual(names('区間和 充足可能性'), []);
+assert.deepEqual(names('セグメントツリー 充足可能性'), []);
+assert.deepEqual(names('rabbit'), []);
 assert.deepEqual(names('   '), []);
 """
         subprocess.run(["node", "--input-type=module", "-e", script], check=True, timeout=10)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required for search ranking tests")
+    def test_search_finds_exact_length_walks_by_usage(self):
+        source = "Graph/Exact_Length_Walk_Fold.cpp"
+        other = "Graph/K_Shortest_Walks.cpp"
+        root = pages.ROOT
+        registry = pages.page_keywords(root, pages.source_paths(root))
+        titles = {name: (root / pages.document_path(root, name)).read_text(encoding="utf-8")
+                  .splitlines()[0].removeprefix("# ") for name in (source, other)}
+        index = pages.search_index(titles, {name: registry[name] for name in titles})
+        module = root / ".competitive-verifier/docs/static" / pages.SEARCH_SCRIPT
+        script = f"""
+import assert from 'node:assert/strict';
+import {{ prepareSearchIndex, searchLibraries }} from {json.dumps(module.as_uri())};
+const index = prepareSearchIndex({json.dumps(index, ensure_ascii=False)});
+for (const query of ['ちょうどＫ本 最短路', 'k辺最短経路', '辺数制約付き最短路',
+                     'k歩 経路数', '隣接行列の累乗', 'shortest path exactly k edges']) {{
+    assert.equal(searchLibraries(index, query)[0]?.source, {json.dumps(source)}, query);
+}}
+assert.equal(searchLibraries(index, 'k shortest walks')[0]?.source, {json.dumps(other)});
+"""
+        subprocess.run(["node", "--input-type=module", "-e", script], check=True, timeout=10)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required for search ranking tests")
+    def test_search_finds_problem_descriptions_in_the_library_catalog(self):
+        root = pages.ROOT
+        sources = pages.source_paths(root)
+        keywords = pages.page_keywords(root, sources)
+        documents = json.loads((root / ".competitive-verifier/page-documents.json").read_text(encoding="utf-8"))
+        titles = json.loads((root / ".competitive-verifier/page-titles.json").read_text(encoding="utf-8"))
+        for source in sources:
+            if source not in titles:
+                document = pages.scoped_document_path(root, source, documents)
+                markdown = (root / document).read_text(encoding="utf-8") if document else ""
+                first_line = markdown.partition("\n")[0]
+                titles[source] = first_line[2:] if first_line.startswith("# ") else Path(source).stem
+        cases = {
+            "最短パス ダイクストラ": "Graph/Dijkstra.cpp",
+            "最短パス ちょうどＫ本": "Graph/Exact_Length_Walk_Fold.cpp",
+            "フェンウィック木 点加算": "DataStructure/Fenwick_Tree.cpp",
+            "挿入削除しながらk番目": "DataStructure/Ordered_Multiset.cpp",
+            "木に数本加えたグラフの最短距離": "Graph/Near_Tree_Distances.cpp",
+            "点を含む多角形の数": "Geometry/Orthogonal_Polygon_Coverage.cpp",
+            "隣り合う要素を合体": "Algorithm/Optimal_Adjacent_Merge.cpp",
+            "べき射影": "Math/FPS_Composition.cpp",
+            "２部マッチング 必須辺": "Graph/Bipartite_Matching_Analysis.cpp",
+        }
+        module = root / ".competitive-verifier/docs/static" / pages.SEARCH_SCRIPT
+        script = f"""
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {{ prepareSearchIndex, searchLibraries }} from {json.dumps(module.as_uri())};
+const index = prepareSearchIndex(JSON.parse(fs.readFileSync(0, 'utf8')));
+for (const [query, source] of Object.entries({json.dumps(cases, ensure_ascii=False)})) {{
+    assert.equal(searchLibraries(index, query)[0]?.source, source, query);
+}}
+"""
+        subprocess.run(["node", "--input-type=module", "-e", script],
+                       input=json.dumps(pages.search_index(titles, keywords), ensure_ascii=False),
+                       text=True, check=True, timeout=10)
 
     def test_verification_label_requires_current_online_or_local_evidence(self):
         online = {"status": "current_ac"}

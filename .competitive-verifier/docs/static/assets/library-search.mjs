@@ -9,6 +9,60 @@ function normalize(text) {
         .trim();
 }
 
+// 同じ手法・操作を表す語だけをまとめる。解法の用途は各ライブラリのキーワードに置く。
+const aliasGroups = [
+    ["最短経路", "最短路", "最短パス", "shortest path", "shortest paths"],
+    ["幅優先探索", "幅優先走査", "breadth first search", "BFS"],
+    ["深さ優先探索", "深さ優先走査", "深さ優先検索", "depth first search", "DFS"],
+    ["最小全域木", "最小スパニング木", "最小スパニングツリー", "minimum spanning tree", "MST"],
+    ["最大流", "最大フロー", "max flow", "maximum flow"],
+    ["最小費用流", "最小コスト流", "最小費用フロー", "min cost flow", "minimum cost flow"],
+    ["二部マッチング", "2部マッチング", "二部グラフマッチング", "bipartite matching"],
+    ["強連結成分", "強連結分解", "strongly connected components", "SCC"],
+    ["トポロジカル順序", "トポロジカルソート", "トポソ", "topological order", "topological sort", "topological sorting"],
+    ["最近共通祖先", "最小共通祖先", "lowest common ancestor", "LCA"],
+    ["重軽分解", "HL分解", "heavy light decomposition", "HLD"],
+    ["最近傍", "最近点", "nearest neighbor", "nearest neighbors"],
+    ["ユニオンファインド", "素集合データ構造", "union find", "disjoint set union", "DSU", "UF"],
+    ["セグメント木", "セグメントツリー", "セグ木", "segment tree", "segment trees", "segtree", "seg tree"],
+    ["フェニック木", "フェンウィック木", "フェニックツリー", "fenwick tree", "fenwick trees", "fenwick木", "fenwick 木",
+     "binary indexed tree", "BIT"],
+    ["累積和", "累積総和", "prefix sum", "prefix sums"],
+    ["座標圧縮", "座圧", "coordinate compression"],
+    ["順序統計木", "順位付き木", "order statistic tree", "order statistics tree"],
+    ["凸包トリック", "convex hull trick", "CHT"],
+    ["尺取り法", "しゃくとり法", "two pointers", "two pointer"],
+    ["区間動的計画法", "区間DP", "interval DP", "range DP"],
+    ["桁動的計画法", "桁DP", "digit DP"],
+    ["部分集合動的計画法", "部分集合DP", "subset DP"],
+    ["接尾辞配列", "サフィックスアレイ", "サフィックス配列", "suffix array"],
+    ["最長増加部分列", "最長単調増加部分列", "longest increasing subsequence", "LIS"],
+    ["ローリングハッシュ", "転がしハッシュ", "ロリハ", "rolling hash"],
+    ["畳み込み", "たたみ込み", "convolution"],
+    ["形式的冪級数", "形式的べき級数", "形式冪級数", "formal power series", "FPS"],
+    ["最大公約数", "gcd", "greatest common divisor"],
+    ["最小公倍数", "lcm", "least common multiple"],
+    ["中国剰余定理", "CRT", "chinese remainder theorem"],
+];
+
+const aliasToCanonical = new Map(aliasGroups.flatMap(([canonical, ...aliases]) =>
+    [canonical, ...aliases].map(alias => [normalize(alias), normalize(canonical)])));
+const aliasPattern = new RegExp([...aliasToCanonical.keys()].sort((a, b) => b.length - a.length)
+    .map(alias => {
+        const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const start = /^[a-z0-9]/.test(alias) ? "(?<![a-z0-9+#])" : "";
+        const end = /[a-z0-9]$/.test(alias) ? "(?![a-z0-9+#])" : "";
+        return start + escaped + end;
+    }).join("|"), "g");
+
+function canonicalizeAliases(normalized) {
+    return normalized.replace(aliasPattern, alias => aliasToCanonical.get(alias));
+}
+
+function makeField(value, weight) {
+    return {value, compact: value.replaceAll(" ", ""), words: value.split(" "), weight};
+}
+
 export function prepareSearchIndex(entries) {
     return entries.map(entry => {
         const basename = entry.source.split("/").at(-1);
@@ -16,10 +70,12 @@ export function prepareSearchIndex(entries) {
         const fields = [[entry.source, 54], [basename, 48], [entry.title, 40], [stem, 36],
                         ...entry.keywords.map(term => [term, 28]),
                         [entry.group, 8], [entry.source.split("/")[0], 8]];
-        return {entry, fields: fields.map(([text, weight]) => {
-            const value = normalize(text);
-            return {value, compact: value.replaceAll(" ", ""), words: value.split(" "), weight};
-        })};
+        const direct = fields.map(([text, weight]) => makeField(normalize(text), weight));
+        const related = direct.map(field => {
+            const value = canonicalizeAliases(field.value);
+            return value === field.value ? field : makeField(value, field.weight);
+        });
+        return {entry, direct, related};
     });
 }
 
@@ -34,19 +90,35 @@ function fieldScore(query, field) {
     return 0;
 }
 
+function queryScore(query, terms, fields) {
+    const best = term => Math.max(...fields.map(field => fieldScore(term, field)));
+    let total = 0;
+    for (const term of terms) {
+        const score = best(term);
+        if (!score) return 0;
+        total += score;
+    }
+    return total + 2 * best(query);
+}
+
 export function searchLibraries(index, text) {
     const query = normalize(text);
     if (!query) return [];
     const terms = query.split(" ");
+    const canonical = canonicalizeAliases(query);
+    const canonicalTerms = canonical.split(" ");
     const ranked = [];
-    const best = (term, fields) => Math.max(...fields.map(field => fieldScore(term, field)));
-    for (const {entry, fields} of index) {
-        const scores = terms.map(term => best(term, fields));
-        if (scores.every(Boolean)) {
-            ranked.push({entry, score: scores.reduce((sum, score) => sum + score, 0) + 2 * best(query, fields)});
+    for (const {entry, direct, related} of index) {
+        const directScore = queryScore(query, terms, direct);
+        if (directScore) {
+            ranked.push({entry, direct: true, score: directScore});
+        } else {
+            const score = queryScore(canonical, canonicalTerms, related);
+            if (score) ranked.push({entry, direct: false, score});
         }
     }
-    ranked.sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title, "ja"));
+    ranked.sort((a, b) => Number(b.direct) - Number(a.direct) || b.score - a.score
+                       || a.entry.title.localeCompare(b.entry.title, "ja"));
     return ranked.map(result => result.entry);
 }
 
