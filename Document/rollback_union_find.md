@@ -16,33 +16,11 @@ explicit RollbackUnionFind(std::size_t n = 0);
 
 **計算量:** O(n+1)時間・領域。
 
-### find
+### `find` / `root` / `leader`
 
 ```text
 int find(int v) const;
-```
-
-代表頂点を返します。
-
-**制約:** 頂点番号は0以上n未満。
-
-**計算量:** O(log(n+1))。
-
-### root
-
-```text
 int root(int v) const;
-```
-
-代表頂点を返します。
-
-**制約:** 頂点番号は0以上n未満。
-
-**計算量:** O(log(n+1))。
-
-### leader
-
-```text
 int leader(int v) const;
 ```
 
@@ -52,21 +30,10 @@ int leader(int v) const;
 
 **計算量:** O(log(n+1))。
 
-### same
+### `same` / `issame`
 
 ```text
 bool same(int x, int y) const;
-```
-
-同じ成分ならtrueを返します。
-
-**制約:** 頂点番号は0以上n未満。
-
-**計算量:** O(log(n+1))。
-
-### issame
-
-```text
 bool issame(int x, int y) const;
 ```
 
@@ -89,21 +56,10 @@ int size() const noexcept;
 
 **計算量:** 引数付きはO(log(n+1))、引数なしはO(1)。
 
-### unite
+### `unite` / `merge`
 
 ```text
 bool unite(int x, int y);
-```
-
-新規結合ならtrueです。冗長な呼出しも履歴を1回進めます。
-
-**制約:** 頂点番号は0以上n未満。
-
-**計算量:** 償却O(log(n+1))。
-
-### merge
-
-```text
 bool merge(int x, int y);
 ```
 

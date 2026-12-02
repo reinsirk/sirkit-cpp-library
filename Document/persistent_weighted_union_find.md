@@ -5,12 +5,12 @@
 | 操作 | 内容 |
 | --- | --- |
 | `version()`, `restore(v)` | 現在のバージョンを取得、または指定のバージョンへ戻す。初期値は `nullptr` |
-| `unite_checked(a, b, d[, v])` | `b - a = d` を追加し、`Merged`、`AlreadyConsistent`、`Contradiction` のいずれかを返す |
+| `unite_checked(a, b, d[, v])` | `b - a = d` を追加し、`PersistentWeightedUnionFind<T>::MergeResult` の `Merged`、`AlreadyConsistent`、`Contradiction` のいずれかを返す |
 | `try_diff(a, b[, v])` | `b - a` を取得。別成分なら `std::nullopt` |
 | `root(i[, v])`, `root_with_weight(i[, v])` | 代表の頂点番号、または代表とそこからの差 |
 | `size(i[, v])`, `issame(a, b[, v])` | 成分の頂点数、同じ成分かどうか。`same` も使用可 |
 
-`v` を省くと現在のバージョンが操作の対象です。`Merged` では新しいバージョンに進み、他の2つでは操作元が現在のバージョンになります。`Version` は保存した状態へのハンドルで、同じ保存領域を共有するインスタンスが残る間有効です。
+`v` を省くと現在のバージョンが操作の対象です。`Merged` では新しいバージョンに進み、他の2つでは操作元が現在のバージョンになります。`PersistentWeightedUnionFind<T>::Version` は保存した状態への非所有ハンドルで、同じ保存領域を共有するインスタンスが残る間有効です。
 
 ```cpp
 sirkit::PersistentWeightedUnionFind<long long> uf(4);

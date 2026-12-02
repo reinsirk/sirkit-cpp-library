@@ -13,7 +13,8 @@ auto answer = triangles.count(0, 1, 2);  // 1
 ## `CountPointsInTriangle`
 
 ```text
-CountPointsInTriangle(std::span<const Point> vertices, std::span<const Point> points);
+CountPointsInTriangle(std::span<const CountPointsInTriangle::Point> vertices,
+                      std::span<const CountPointsInTriangle::Point> points);
 ```
 
 `CountPointsInTriangle::Point` は `std::pair<std::int64_t, std::int64_t>` で、各点を `{x, y}` で渡します。頂点候補がある場合、両方の点集合を合わせた各軸の座標幅（最大値と最小値の差）は $2\times 10^9$ 以下です。幅を超えると `std::overflow_error` を送出します。

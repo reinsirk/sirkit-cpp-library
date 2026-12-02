@@ -36,8 +36,8 @@ Val& operator[](const Key& key);
 ## find
 
 ```text
-iterator find(const Key& key);
-const_iterator find(const Key& key) const;
+HashMap::iterator find(const Key& key);
+HashMap::const_iterator find(const Key& key) const;
 ```
 
 登録値を指すiteratorを返します。不在ならend()で、追加しません。
@@ -46,25 +46,15 @@ const_iterator find(const Key& key) const;
 
 **計算量:** 期待O(1)、最悪O(C)。ハッシュ・比較・値のコピー費用は別です。
 
-## contains
+## `contains` / `contain` / `count`
 
 ```text
 bool contains(const Key& key) const;
-```
-
-指定したキーが登録されていればtrueを返します。
-
-**制約:** 共通のキー・ハッシュ・同値判定の前提を満たすこと。
-
-**計算量:** 期待O(1)、最悪O(C)。ハッシュ・比較・値のコピー費用は別です。
-
-## count
-
-```text
+bool contain(const Key& key) const;
 int count(const Key& key) const;
 ```
 
-登録されていれば1、不在なら0を返します。
+`contains` と `contain` はキーが登録されていれば `true` を返します。`count` は登録されていれば1、未登録なら0を返します。
 
 **制約:** 共通のキー・ハッシュ・同値判定の前提を満たすこと。
 
@@ -98,8 +88,8 @@ Val get_or_default(const Key& key, Val fallback = Val{}) const;
 ## insert
 
 ```text
-iterator insert(const value_type& entry);
-iterator insert(value_type&& entry);
+HashMap::iterator insert(const HashMap::value_type& entry);
+HashMap::iterator insert(HashMap::value_type&& entry);
 ```
 
 未登録ならキーと値を追加し、対応するiteratorを返します。
@@ -111,7 +101,7 @@ iterator insert(value_type&& entry);
 ## emplace
 
 ```text
-iterator emplace(const Key& key, const Val& value);
+HashMap::iterator emplace(const Key& key, const Val& value);
 ```
 
 未登録ならキーと値を追加し、対応するiteratorを返します。
@@ -123,7 +113,7 @@ iterator emplace(const Key& key, const Val& value);
 ## try_emplace
 
 ```text
-template <class... Args> std::pair<iterator, bool> try_emplace(const Key& key, Args&&... args);
+template <class... Args> std::pair<HashMap::iterator, bool> try_emplace(const Key& key, Args&&... args);
 ```
 
 未登録時だけargsから値を構築し、{iterator,追加したか}を返します。
@@ -135,7 +125,7 @@ template <class... Args> std::pair<iterator, bool> try_emplace(const Key& key, A
 ## insert_or_assign
 
 ```text
-template <class V> std::pair<iterator, bool> insert_or_assign(const Key& key, V&& value);
+template <class V> std::pair<HashMap::iterator, bool> insert_or_assign(const Key& key, V&& value);
 ```
 
 追加または上書きし、{iterator,追加したか}を返します。
@@ -147,10 +137,10 @@ template <class V> std::pair<iterator, bool> insert_or_assign(const Key& key, V&
 ## erase
 
 ```text
-iterator erase(const_iterator it, bool get_next = true);
-iterator erase(iterator it, bool get_next = true);
-iterator erase(const Key& key);
-iterator erase(const Key& key, bool get_next);
+HashMap::iterator erase(HashMap::const_iterator it, bool get_next = true);
+HashMap::iterator erase(HashMap::iterator it, bool get_next = true);
+HashMap::iterator erase(const Key& key);
+HashMap::iterator erase(const Key& key, bool get_next);
 ```
 
 指定した要素を削除して次のiteratorを返します。get_next=falseなら次を探さずend()を返します。指定したキーが存在しない場合やend()を渡した場合は何も変更しません。
@@ -159,27 +149,29 @@ iterator erase(const Key& key, bool get_next);
 
 **計算量:** 次iteratorを探す形は最悪O(C)。false指定はキー版が期待償却O(1)、iterator版がO(1)。
 
-## begin
+## `begin` / `cbegin`
 
 ```text
-iterator begin() noexcept;
-const_iterator begin() const noexcept;
+HashMap::iterator begin() noexcept;
+HashMap::const_iterator begin() const noexcept;
+HashMap::const_iterator cbegin() const noexcept;
 ```
 
-先頭のiteratorを返します。列挙順は規定しません。
+`begin` と `cbegin` は先頭を指すイテレーターを返します。`cbegin` は常に読み取り専用です。列挙順は規定しません。
 
 **制約:** 共通の所有・iteratorの有効期間に従います。
 
 **計算量:** 最悪O(C)、空表はO(1)。全走査はO(C)。
 
-## end
+## `end` / `cend`
 
 ```text
-iterator end() noexcept;
-const_iterator end() const noexcept;
+HashMap::iterator end() noexcept;
+HashMap::const_iterator end() const noexcept;
+HashMap::const_iterator cend() const noexcept;
 ```
 
-終端iteratorを返します。
+`end` と `cend` は終端を指すイテレーターを返します。`cend` は常に読み取り専用です。
 
 **制約:** 共通の所有・iteratorの有効期間に従います。
 
@@ -280,42 +272,6 @@ void swap(HashMap& other);
 **制約:** 共通の前提を満たすこと。
 
 **計算量:** O(1)。値型・比較器のswapの費用は別です。
-
-## cbegin
-
-```text
-const_iterator cbegin() const noexcept;
-```
-
-先頭のconst_iteratorを返します。
-
-**制約:** 共通の所有・iteratorの有効期間に従います。
-
-**計算量:** 最悪O(C)、空表はO(1)。全走査はO(C)。
-
-## cend
-
-```text
-const_iterator cend() const noexcept;
-```
-
-終端const_iteratorを返します。
-
-**制約:** 共通の所有・iteratorの有効期間に従います。
-
-**計算量:** O(1)。
-
-## contain
-
-```text
-bool contain(const Key& key) const;
-```
-
-指定したキーが登録されていればtrueを返します。
-
-**制約:** 共通のキー・ハッシュ・同値判定の前提を満たすこと。
-
-**計算量:** 期待O(1)、最悪O(C)。ハッシュ・比較・値のコピー費用は別です。
 
 ```cpp
 HashMap<int, int> counts;

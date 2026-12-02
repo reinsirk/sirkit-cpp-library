@@ -15,39 +15,23 @@ explicit NoncommutativeWeightedUnionFind(std::size_t n = 0);
 
 互いに独立した頂点を $n$ 個作ります。$n$ は `INT_MAX` 以下です。 $O(n+1)$ 時間・領域です。
 
-## `unite_checked`
+## `unite_checked` / `constrain` / `merge` / `unite`
 
 ```text
-MergeResult unite_checked(int from, int to, const S &relation);
-```
-
-$A_{to}=A_{from}\,\mathrm{relation}$ を課します。戻り値 `MergeResult` は、新規結合なら `Merged`、既存の制約と一致するなら `AlreadyConsistent`、矛盾なら `Contradiction` です。矛盾時は既存の制約を保ちます。
-
-代表からの差を $g_{from},g_{to}$ とすると、`from` 側の代表を残す場合は、吸収される代表に $g_{from}\,\mathrm{relation}\,g_{to}^{-1}$ を持たせます。`to` 側の代表を残す場合は、この積の逆元を使います。 償却 $O(\alpha(n+1))$ です。
-
-## `constrain`
-
-```text
+NoncommutativeWeightedUnionFind::MergeResult unite_checked(int from, int to, const S &relation);
 bool constrain(int from, int to, const S &relation);
-```
-
-制約を課し、新しく結合したか、既に制約を満たしていれば `true` を返します。 償却 $O(\alpha(n+1))$ です。
-
-## `merge`
-
-```text
 bool merge(int from, int to, const S &relation);
-```
-
-制約を課し、新しく結合した場合だけ `true` を返します。 償却 $O(\alpha(n+1))$ です。
-
-## `unite`
-
-```text
 void unite(int from, int to, const S &relation);
 ```
 
-制約を課します。矛盾時は既存の制約を保ちます。 償却 $O(\alpha(n+1))$ です。
+$A_{to}=A_{from}\,\mathrm{relation}$ を課します。矛盾時は既存の制約を保ちます。
+
+- `unite_checked` は `NoncommutativeWeightedUnionFind::MergeResult` を返します。新規結合なら `Merged`、既存の制約と一致するなら `AlreadyConsistent`、矛盾なら `Contradiction` です。
+- `constrain` は新規結合したか、既に制約を満たしていれば `true` を返します。
+- `merge` は新規結合したときだけ `true` を返します。
+- `unite` は戻り値を持ちません。
+
+代表からの差を $g_{from},g_{to}$ とすると、`from` 側の代表を残す場合は、吸収される代表に $g_{from}\,\mathrm{relation}\,g_{to}^{-1}$ を持たせます。`to` 側の代表を残す場合は、この積の逆元を使います。 償却 $O(\alpha(n+1))$ です。
 
 ## `diff`
 
@@ -73,37 +57,23 @@ bool consistent(int from, int to, const S &relation);
 
 制約を追加せず、矛盾するかを確認します。異なる成分か、既存の制約と一致する場合は `true` を返します。 償却 $O(\alpha(n+1))$ です。
 
-## `root`
+## `root` / `leader`
 
 ```text
 int root(int vertex);
+int leader(int vertex);
 ```
 
 頂点の成分の代表を返します。 償却 $O(\alpha(n+1))$ です。
 
-## `leader`
-
-```text
-int leader(int vertex);
-```
-
-頂点の成分の代表を返します。`root(vertex)` と同じです。 償却 $O(\alpha(n+1))$ です。
-
-## `same`
+## `same` / `issame`
 
 ```text
 bool same(int a, int b);
-```
-
-頂点 `a` と `b` が同じ成分に属するかを返します。 償却 $O(\alpha(n+1))$ です。
-
-## `issame`
-
-```text
 bool issame(int a, int b);
 ```
 
-頂点 `a` と `b` が同じ成分に属するかを返します。`same(a,b)` と同じです。 償却 $O(\alpha(n+1))$ です。
+頂点 `a` と `b` が同じ成分に属するかを返します。 償却 $O(\alpha(n+1))$ です。
 
 ## `weight`
 

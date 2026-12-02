@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC0-1.0
-// 参考（円環の除去規則とVerify問題）: https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=0085
+// 参考（円環の除去規則とVerify問題）: https://onlinejudge.u-aizu.ac.jp/problems/0085
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/josephus.md
 //
 // API一覧

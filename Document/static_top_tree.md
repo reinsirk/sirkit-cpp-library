@@ -6,15 +6,16 @@
 
 ```text
 template<class Policy>
-StaticTopTree(std::span<const Vertex> values, std::span<const Edge> edges,
+StaticTopTree(std::span<const StaticTopTree::Vertex> values,
+              std::span<const StaticTopTree::Edge> edges,
               int root = 0, Policy policy = {})
 ```
 
-頂点数 $N$ の空でない無向木と、各頂点の初期値を渡します。頂点番号は0始まりです。`Edge` は両端を表す `std::pair<int, int>` です。辺と根は構築後には変えられません。
+頂点数 $N$ の空でない無向木と、各頂点の初期値を渡します。頂点番号は0始まりです。`StaticTopTree<Policy>::Edge` は両端を表す `std::pair<int, int>` です。辺と根は構築後には変えられません。
 
 入力検査を有効にしている場合、根が範囲外なら `std::out_of_range`、辺の指定が木にならなければ `std::invalid_argument` を送出します。
 
-`Policy` は頂点値の型 `Vertex`、パスの要約の型 `Path`、枝の要約の型 `Point` を定義します。4つの操作は `const noexcept` にします。各操作が $O(1)$ なら構築は $O(N\log(N+1))$ 時間、領域は $O(N)$ です。
+`Policy` は頂点値の型 `Policy::Vertex`、パスの要約の型 `Policy::Path`、枝の要約の型 `Policy::Point` を定義します。木の公開APIでは `StaticTopTree<Policy>::Vertex`、`StaticTopTree<Policy>::Path`、`StaticTopTree<Policy>::Point` として参照できます。4つの操作は `const noexcept` にします。各操作が $O(1)$ なら構築は $O(N\log(N+1))$ 時間、領域は $O(N)$ です。
 
 - `Path vertex(const Vertex &value, const Point *branches) const noexcept` は、頂点と横の枝をまとめて1頂点分のパスを作ります。横の枝がなければ `branches` は `nullptr` です。ポインターは呼び出し中だけ使えます。
 - `Point project(const Path &path) const noexcept` は、完成したパスを親の横の枝に変換します。
@@ -34,7 +35,7 @@ int size() const noexcept
 ## `set`
 
 ```text
-void set(int v, Vertex value)
+void set(int v, StaticTopTree::Vertex value)
 ```
 
 頂点 `v` の値を置き換えて、DPを更新します。入力検査が有効で `v` が範囲外なら `std::out_of_range` を送出します。各コールバックが $O(1)$ なら、$O(\log(N+1))$ 時間です。
@@ -42,7 +43,7 @@ void set(int v, Vertex value)
 ## `all_prod`
 
 ```text
-const Path &all_prod() const
+const StaticTopTree::Path &all_prod() const
 ```
 
 根を含む完成したパスの要約への参照を $O(1)$ で返します。必要に応じて `project` と同じ変換を呼んで答えを求めます。`set` で参照先の値は更新され、木の移動・代入・破棄で参照は無効になります。

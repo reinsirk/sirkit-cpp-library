@@ -17,15 +17,15 @@ auto subtree = hld.subtree_prod(1); // 55。
 
 以下、H=`HeavyLightDecomposition`、V=`HeavyLightValues<Range,Ordered>`、N=頂点数、M=辺数です。value_typeはBITならT、Segtree／LazyならS。集計器の型引数・作用の約束は[Segtree](segment_tree.md)・[Lazy Segtree](lazy_segment_tree.md)と同じです。
 
-`value_type`は保持する値・集計結果の型です。
+`HeavyLightValues::value_type` は保持する値と集計結果の型です。BITなら `T`、SegtreeとLazy Segtreeなら `S` です。
 
 ### HeavyLightValues（構築）
 
 ```text
 HeavyLightValues();
-HeavyLightValues(const Graph& graph,const std::vector<value_type>& values,int root=0);
-HeavyLightValues(const HeavyLightDecomposition& source,const std::vector<value_type>& values);
-HeavyLightValues(HeavyLightDecomposition&& source,const std::vector<value_type>& values);
+HeavyLightValues(const Graph& graph,const std::vector<HeavyLightValues::value_type>& values,int root=0);
+HeavyLightValues(const HeavyLightDecomposition& source,const std::vector<HeavyLightValues::value_type>& values);
+HeavyLightValues(HeavyLightDecomposition&& source,const std::vector<HeavyLightValues::value_type>& values);
 HeavyLightValues(const HeavyLightValues& other);
 HeavyLightValues(HeavyLightValues&&);
 ```
@@ -51,7 +51,7 @@ HeavyLightValues& operator=(HeavyLightValues other) noexcept;
 ### V::build
 
 ```text
-void build(const Graph& graph,const std::vector<value_type>& values,int root=0);
+void build(const Graph& graph,const std::vector<HeavyLightValues::value_type>& values,int root=0);
 ```
 
 分解と値を一緒に再構築します。戻り値はvoidです。
@@ -87,7 +87,7 @@ void swap(HeavyLightValues& other) noexcept;
 ### V::get
 
 ```text
-value_type get(int v);
+HeavyLightValues::value_type get(int v);
 ```
 
 指定頂点の値をvalue_typeで返します。
@@ -99,7 +99,7 @@ value_type get(int v);
 ### V::set
 
 ```text
-void set(int v,const value_type x);
+void set(int v,const HeavyLightValues::value_type x);
 ```
 
 指定頂点の値を置き換えます。
@@ -111,7 +111,7 @@ void set(int v,const value_type x);
 ### V::add
 
 ```text
-void add(int v,const value_type x);
+void add(int v,const HeavyLightValues::value_type x);
 ```
 
 指定頂点の値へ加算します。
@@ -135,7 +135,7 @@ template<class F> void apply(int v,const F f);
 ### V::path_prod
 
 ```text
-value_type path_prod(int u,int v,bool edges=false);
+HeavyLightValues::value_type path_prod(int u,int v,bool edges=false);
 ```
 
 u→vの通行順に経路を集約して返します。
@@ -147,7 +147,7 @@ u→vの通行順に経路を集約して返します。
 ### V::subtree_prod
 
 ```text
-value_type subtree_prod(int v,bool edges=false);
+HeavyLightValues::value_type subtree_prod(int v,bool edges=false);
 ```
 
 部分木をDFS添字昇順に集約して返します。
@@ -183,10 +183,10 @@ template<class F> void subtree_apply(int v,const F f,bool edges=false);
 ### V::values
 
 ```text
-std::vector<value_type> values();
+std::vector<HeavyLightValues::value_type> values();
 ```
 
-全値を頂点番号順のvector<value_type>で返します。
+全値を頂点番号順のvector<HeavyLightValues::value_type>で返します。
 
 **制約:** 引数の頂点番号・添字は有効範囲内です。その他の前提は共通条件に従います。
 

@@ -7,7 +7,7 @@
 | `place(state, row, black, mark = false)` | 1マス処理して新しい `state` と、境界から消えた成分の `closed_group` を返す。消えていなければ `0`。$O(h)$。 |
 | `label(state, row)` | 白なら `0`、黒なら成分番号。印のある成分は `kMarkedGroup`。$O(1)$。 |
 
-空の境界は `state = 0` です。黒マスに印を付けると、その成分が併合されても印は引き継がれます。同時に印を付けられる成分は1つです。成分番号は各状態で振り直すため、別の状態にある普通の成分どうしの比較には使えません。
+状態の型は `GridConnectivityFrontier::State` です。空の境界には `GridConnectivityFrontier::State{}` を使います。黒マスに印を付けると、その成分が併合されても印は引き継がれます。同時に印を付けられる成分は1つです。成分番号は各状態で振り直すため、別の状態にある普通の成分どうしの比較には使えません。
 
 ```cpp
 auto ways = sirkit::grid_corner_connected_colorings(2, 2); // 3
