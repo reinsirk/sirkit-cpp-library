@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: d8a2657ae12b0895e34c4577e2137bc575c29eab23ff4a80b24ebbf3e23fda5d
+// Verify-SHA256: 9fd57ff4b9206e1d8fe04992e66e017f2135d4bd5b41bc50ff84f9112fa572b8
 // Verify: https://atcoder.jp/contests/abc219/tasks/abc219_g
 
 // Library: Graph/Neighborhood_Assignment.cpp
@@ -7,6 +7,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/neighborhood_assignment.md
 //
 // API一覧
+// NeighborhoodAssignment: std::vectorを渡して要素型を推論できる。
 // NeighborhoodAssignment<T>(initial, edges, threshold=0): 無向グラフに初期値を設定。
 //   多重辺・自己辺を扱う。threshold=0ならfloor(sqrt(2m))+1。O(n+m)時間・領域。
 // size(): 頂点数。O(1)。
@@ -207,6 +208,10 @@ private:
     std::vector<Assignment> pending_;
     std::uint64_t stamp_ = 0;
 };
+
+template <class T, class Allocator>
+NeighborhoodAssignment(const std::vector<T, Allocator> &, std::span<const std::pair<int, int>>, std::size_t = 0)
+    -> NeighborhoodAssignment<T>;
 
 #endif
 

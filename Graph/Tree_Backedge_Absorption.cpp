@@ -2,6 +2,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/tree_backedge_absorption.md
 //
 // API一覧
+// expected_cost: std::vectorをそのまま渡せる。spanへの変換時に要素はコピーしない。
 // TreeBackedgeAbsorption(parents, backward_edges): 親から子へ進む根付き木に、葉以外から真の祖先への辺を加える。
 //   parents[v]=-1 は唯一の根。頂点は0始まり。重複辺は選択肢に別々に数える。構築 O(n+m)。
 // expected_steps<Field>(): 根から各出辺を等確率で選び、葉に着くまでの移動回数の期待値。
@@ -21,6 +22,7 @@
 #include <span>
 #include <stdexcept>
 #include <utility>
+#include <type_traits>
 #include <vector>
 
 
@@ -212,6 +214,13 @@ public:
                             {
                                 return costs[vertex];
                             });
+    }
+
+    template <class Field, class Allocator>
+        requires(!std::is_same_v<Field, bool>)
+    [[nodiscard]] std::optional<Field> expected_cost(const std::vector<Field, Allocator> &costs) const
+    {
+        return expected_cost(std::span<const Field>(costs));
     }
 
 private:

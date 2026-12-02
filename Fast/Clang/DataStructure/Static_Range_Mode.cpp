@@ -4,6 +4,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/static_range_mode.md
 //
 // API一覧
+// StaticRangeMode: std::vectorを渡して要素型を推論できる。
 // StaticRangeMode<T>(values): 長さnの静的な列を前計算する。O(1+n√n)時間・O(n+1)領域。
 // query(l,r): 半開区間[l,r)の最頻値1つと出現回数のpairを返す。空区間はnullopt。O(√n+1)。
 // size(): 要素数を返す。O(1)。添字は0始まり、n<=INT_MAX。Tは全順序付きでコピー可能。
@@ -175,6 +176,10 @@ private:
         }
     }
 };
+
+template <class T, class Allocator>
+StaticRangeMode(const std::vector<T, Allocator> &)
+    -> StaticRangeMode<T>;
 
 #endif
 

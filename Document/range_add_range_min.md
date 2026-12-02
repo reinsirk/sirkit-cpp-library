@@ -2,6 +2,8 @@
 
 区間の各要素に同じ整数を加え、その後の区間最小値を照会します。[本体](../DataStructure/Range_Add_Range_Min.cpp)
 
+`RangeAddRangeMin` の構築では、`std::vector` をそのまま渡して要素型を推論できます。
+
 | 操作 | 内容 | 時間 |
 | --- | --- | --- |
 | `RangeAddRangeMin<T>(values)` / `(n)` | 初期配列、または `n` 個の0から構築 | $O(n)$ |

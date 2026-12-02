@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 6bcb75e4e4213078af24b129dc6330b356844bdf3b31efeb557f1accb8781bd2
+// Verify-SHA256: 314402e2a8ec61b3b266964f24d326217a5e2578b77e8206cd9e6469fd5157f7
 // Verify: https://atcoder.jp/contests/joisc2018/tasks/joisc2018_j
 
 // Library: Graph/Path_Matching.cpp
@@ -8,6 +8,8 @@
 // 数学的参考: https://info.atcoder.jp/entry/algorithm_lectures/matching_on_path
 //
 // API一覧
+// PathMatching: std::vectorを渡して要素型を推論できる。
+// maximum_path_matching_weight: std::vectorをそのまま渡せる。spanへの変換時に要素はコピーしない。
 // PathMatching<T>(weights): パスの辺 (i,i+1) の重み weights[i] を順に入力。
 //   ちょうど k 本の互いに接しない辺を選ぶ最大重みを、すべての k について前処理。
 //   重みは負・ゼロも可。T は 0・加減算・順序を備え、途中の交代和や解の総和を表現できること。
@@ -23,6 +25,7 @@
 #include <cstddef>
 #include <span>
 #include <stdexcept>
+#include <type_traits>
 #include <vector>
 
 
@@ -158,6 +161,10 @@ private:
     std::vector<T> values_;
 };
 
+template <class T, class Allocator>
+PathMatching(const std::vector<T, Allocator> &)
+    -> PathMatching<T>;
+
 template <class T>
 [[nodiscard]] T maximum_path_matching_weight(std::span<const T> weights, std::size_t k)
 {
@@ -181,6 +188,13 @@ template <class T>
         total = total + changes[i].gain;
     }
     return total;
+}
+
+template <class T, class Allocator>
+    requires(!std::is_same_v<T, bool>)
+[[nodiscard]] T maximum_path_matching_weight(const std::vector<T, Allocator> &weights, std::size_t k)
+{
+    return maximum_path_matching_weight(std::span<const T>(weights), k);
 }
 
 #endif

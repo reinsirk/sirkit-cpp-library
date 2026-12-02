@@ -1192,27 +1192,25 @@
     {
       "id": "bitwise_xor_convolution",
       "title": "Bitwise XOR Convolution",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/bitwise_xor_convolution",
       "libraries": [
         "Math/Walsh_Hadamard.cpp"
       ],
       "source_hashes": {
-        "Math/Walsh_Hadamard.cpp": "4d86fcfe5f428da10f7243b511336f80436141520384e80be219a8365e649973"
+        "Math/Walsh_Hadamard.cpp": "789f78c15c17c0fd97bea2e2a2e7557070584264bf6dd068ab5940dd5c938f64"
       },
       "submission": "Verify/current/submissions/bitwise_xor_convolution.cpp",
-      "submission_sha256": "e538df57c3a21b4feef9e4ba627f9cd1401b8a0c122b7d39a0f40b9cf7bd565c",
-      "submission_required": false,
+      "submission_sha256": "9ff04c64f68dd8a17c8cf461ea9d3a392450be587587550b5d59bb2f2213a593",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/419818",
         "submission_sha256": "e538df57c3a21b4feef9e4ba627f9cd1401b8a0c122b7d39a0f40b9cf7bd565c",
-        "uploaded_source_sha256": "d16bbee9d63465c2f29ce7cf857fc0fe65fa14262e5fa6b1d6cd1db918549084",
-        "source_match": "exact",
-        "time_ms": 75.0
+        "uploaded_source_sha256": "d16bbee9d63465c2f29ce7cf857fc0fe65fa14262e5fa6b1d6cd1db918549084"
       }
     },
     {
@@ -1715,10 +1713,10 @@
         "DataStructure/Component_Add_Union_Find.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Component_Add_Union_Find.cpp": "11b74eacb4ae25d5d02397c68b2d5b9f70c373aa3d969676affd910506b9a918"
+        "DataStructure/Component_Add_Union_Find.cpp": "eec2be059f4c8c81291c1dd320d495d5a93fcd7ffd78ad52fc68215aff34977d"
       },
       "submission": "Verify/current/submissions/component_add_union_find.cpp",
-      "submission_sha256": "caf1e9bca48f4bf30a6d2bab92f4390ab4d7b2fddf1fe68915c179face5bb319",
+      "submission_sha256": "5f0cebaaf900fdae4ff22e1f046f9b411df53433c52f00f5289924e9506b89b1",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -2087,10 +2085,10 @@
         "Graph/Core_Decomposition.cpp"
       ],
       "source_hashes": {
-        "Graph/Core_Decomposition.cpp": "8d425150fcffe6a144e11442d63aff66d98464a15539ca7c3878f9ca36e336b9"
+        "Graph/Core_Decomposition.cpp": "f1c1aa58e501f00a2a2db6ca15f30b68458f144613740cc3574158ca2c17af66"
       },
       "submission": "Verify/current/submissions/core_decomposition.cpp",
-      "submission_sha256": "7d8a2857a1daaeaa0e44b2c08a2756e5e6d7322e4bfbd105c79ed4f8d0c28921",
+      "submission_sha256": "1f8badac0abde282931720e94dfb181ba110ff72070c5c18f94d46e302d204cf",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -2150,27 +2148,25 @@
     {
       "id": "counting_eulerian_circuits",
       "title": "Counting Eulerian Circuits",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/counting_eulerian_circuits",
       "libraries": [
         "Graph/Counting_Spanning_Trees.cpp"
       ],
       "source_hashes": {
-        "Graph/Counting_Spanning_Trees.cpp": "c090976daf474e1816c70d3e983e823f9ca4dff5b4664b5784041c743f7fed04"
+        "Graph/Counting_Spanning_Trees.cpp": "eb99fefe3fa1d93509e0d0b8ce496d9549bf6953ffa0ee6d6e8eb4ffd0c43015"
       },
       "submission": "Verify/current/submissions/counting_eulerian_circuits.cpp",
-      "submission_sha256": "18c7b7432bdff6c64bae5db25dacf698380945c54ecd5bab2ab77e2cec2ac6ec",
-      "submission_required": false,
+      "submission_sha256": "129157000db12999ae54a20a14d557aa241a0404e00ea9f513c5b99d17d07703",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/419829",
         "submission_sha256": "18c7b7432bdff6c64bae5db25dacf698380945c54ecd5bab2ab77e2cec2ac6ec",
-        "uploaded_source_sha256": "06915de13ce5e45ccf578723ff23cf97b5c7c9de63ca3696cb6e047ef6595ca3",
-        "source_match": "exact",
-        "time_ms": 80.0
+        "uploaded_source_sha256": "06915de13ce5e45ccf578723ff23cf97b5c7c9de63ca3696cb6e047ef6595ca3"
       }
     },
     {
@@ -2202,53 +2198,49 @@
     {
       "id": "counting_spanning_tree_directed",
       "title": "Counting Spanning Trees (Directed)",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/counting_spanning_tree_directed",
       "libraries": [
         "Graph/Counting_Spanning_Trees.cpp"
       ],
       "source_hashes": {
-        "Graph/Counting_Spanning_Trees.cpp": "c090976daf474e1816c70d3e983e823f9ca4dff5b4664b5784041c743f7fed04"
+        "Graph/Counting_Spanning_Trees.cpp": "eb99fefe3fa1d93509e0d0b8ce496d9549bf6953ffa0ee6d6e8eb4ffd0c43015"
       },
       "submission": "Verify/current/submissions/counting_spanning_tree_directed.cpp",
-      "submission_sha256": "a8f95562b7d03ddc429f1dd0b35fd6a928f5047dd0420df3560e4307883f12d3",
-      "submission_required": false,
+      "submission_sha256": "2d9ab02a674d063cdd8939409cadaa81bd1de2cebebda0bbfd98f2adafa96878",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/419831",
         "submission_sha256": "a8f95562b7d03ddc429f1dd0b35fd6a928f5047dd0420df3560e4307883f12d3",
-        "uploaded_source_sha256": "4dbf2ad66a77df7f7aed6b1363bc7682b4cb5f40592c932ae727ca66a4ed05fe",
-        "source_match": "exact",
-        "time_ms": 83.0
+        "uploaded_source_sha256": "4dbf2ad66a77df7f7aed6b1363bc7682b4cb5f40592c932ae727ca66a4ed05fe"
       }
     },
     {
       "id": "counting_spanning_tree_undirected",
       "title": "Counting Spanning Trees (Undirected)",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/counting_spanning_tree_undirected",
       "libraries": [
         "Graph/Counting_Spanning_Trees.cpp"
       ],
       "source_hashes": {
-        "Graph/Counting_Spanning_Trees.cpp": "c090976daf474e1816c70d3e983e823f9ca4dff5b4664b5784041c743f7fed04"
+        "Graph/Counting_Spanning_Trees.cpp": "eb99fefe3fa1d93509e0d0b8ce496d9549bf6953ffa0ee6d6e8eb4ffd0c43015"
       },
       "submission": "Verify/current/submissions/counting_spanning_tree_undirected.cpp",
-      "submission_sha256": "865422cad630e3b01f9660bf16c2d831c4e976657113eec8dc448860cd493d95",
-      "submission_required": false,
+      "submission_sha256": "9eeae20b0bc5c8c36a0bf4169f9c882b91eb8f0baef0f5857a4a5b8f8e1a026e",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/419832",
         "submission_sha256": "865422cad630e3b01f9660bf16c2d831c4e976657113eec8dc448860cd493d95",
-        "uploaded_source_sha256": "6a370be6ed11686fe1570d0564d7e9bbcadc4e38fefe8d1aadb7e03521ecfe3a",
-        "source_match": "exact",
-        "time_ms": 84.0
+        "uploaded_source_sha256": "6a370be6ed11686fe1570d0564d7e9bbcadc4e38fefe8d1aadb7e03521ecfe3a"
       }
     },
     {
@@ -4069,10 +4061,10 @@
         "Graph/Dynamic_Edge_Products.cpp"
       ],
       "source_hashes": {
-        "Graph/Dynamic_Edge_Products.cpp": "7294c528bdafd87d46921055c972f2ce0143f391788289f36a1ad4bd8774e2ea"
+        "Graph/Dynamic_Edge_Products.cpp": "6ae42166062cd5e42652d029175a96c240b8b92a3cbba86676ca85504b82cc6e"
       },
       "submission": "Verify/current/submissions/dynamic_edge_products.cpp",
-      "submission_sha256": "7bd4505fbd7ff1ea9f530c7d3becaa1295c5ecb418f19c801ef002db510ed25b",
+      "submission_sha256": "70d3286372deb586308fa7998685dbe633adbbc43b529c1513da17774e791253",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -4359,10 +4351,10 @@
         "Graph/Dynamic_Tree_Distances.cpp"
       ],
       "source_hashes": {
-        "Graph/Dynamic_Tree_Distances.cpp": "130fa04dd962f9ba20acdbbc0f4f09e1534cd7a18792471e5593db47b2b22971"
+        "Graph/Dynamic_Tree_Distances.cpp": "5025c92e740bf4fd89f6902c13e27b9d6b9dc69037d2dfadd3132e96f29ab29d"
       },
       "submission": "Verify/current/submissions/dynamic_tree_distances.cpp",
-      "submission_sha256": "2f05a6629445221cc175fe174511aef9b78742032c12b089389a5d63dc06d2bf",
+      "submission_sha256": "7b6b2b0c80a71e5d416b2b53866a7172ad599e34e1f9e3ab80afcfeb06fc7842",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -4370,53 +4362,49 @@
     {
       "id": "dynamic_tree_subtree_add_subtree_sum",
       "title": "Dynamic Tree Subtree Add Subtree Sum",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/dynamic_tree_subtree_add_subtree_sum",
       "libraries": [
         "DataStructure/Euler_Tour_Tree.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Euler_Tour_Tree.cpp": "92b716e9791baf207610d863718f03895b9575cd3edebc964e6757b22fe8c838"
+        "DataStructure/Euler_Tour_Tree.cpp": "99be72ff6c527beddb6373b3001665f6c6814ae99fe61260dbdbf55f47c0ae37"
       },
       "submission": "Verify/current/submissions/dynamic_tree_subtree_add_subtree_sum.cpp",
-      "submission_sha256": "e96bf333233b97f09217effe9380ea375af4d128f98faff43c4539691f96e3f9",
-      "submission_required": false,
+      "submission_sha256": "5a551d30973b2c9bf7f34e9d3e581456cdc7636cb5268c290851ed5c173eee71",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/419841",
         "submission_sha256": "e96bf333233b97f09217effe9380ea375af4d128f98faff43c4539691f96e3f9",
-        "uploaded_source_sha256": "6c3f384235ef30f73018fbf08cfed34ffa38ca50ff20226dcdd62cb4d38eb211",
-        "source_match": "exact",
-        "time_ms": 981.0
+        "uploaded_source_sha256": "6c3f384235ef30f73018fbf08cfed34ffa38ca50ff20226dcdd62cb4d38eb211"
       }
     },
     {
       "id": "dynamic_tree_vertex_add_subtree_sum",
       "title": "Dynamic Tree Vertex Add Subtree Sum",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/dynamic_tree_vertex_add_subtree_sum",
       "libraries": [
         "DataStructure/Euler_Tour_Tree.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Euler_Tour_Tree.cpp": "92b716e9791baf207610d863718f03895b9575cd3edebc964e6757b22fe8c838"
+        "DataStructure/Euler_Tour_Tree.cpp": "99be72ff6c527beddb6373b3001665f6c6814ae99fe61260dbdbf55f47c0ae37"
       },
       "submission": "Verify/current/submissions/dynamic_tree_vertex_add_subtree_sum.cpp",
-      "submission_sha256": "f86d23bb060847b7b375d8dabe62948136675dab88a3e3ac853a8cdc26f50724",
-      "submission_required": false,
+      "submission_sha256": "5ba7eba5a97e1b1eb69179501ea9edf493b98935b3b67ca8d03808abe09d1ff3",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/419842",
         "submission_sha256": "f86d23bb060847b7b375d8dabe62948136675dab88a3e3ac853a8cdc26f50724",
-        "uploaded_source_sha256": "d3fc54b3030c8c47c87173ad95d4344d52cd51ca3c3ef038972d0d0fc132d357",
-        "source_match": "exact",
-        "time_ms": 1010.0
+        "uploaded_source_sha256": "d3fc54b3030c8c47c87173ad95d4344d52cd51ca3c3ef038972d0d0fc132d357"
       }
     },
     {
@@ -4453,10 +4441,10 @@
         "DataStructure/Dynamic_Wavelet_Matrix.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "2a5ffb98b234d581cbcf9fbce95ff7fc55f757effd7236209343caf83612003e"
+        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "f18034800e3f8b3b6a0c89b7fdfb53808a97c8dd2a88c3fce376c60281ed0604"
       },
       "submission": "Verify/current/submissions/dynamic_wavelet_matrix_frequency.cpp",
-      "submission_sha256": "b7f5f2304259d0765011988ea0f69ac79ea754b302fea1c29a98b85dab5fb147",
+      "submission_sha256": "8c170d6b6a0928b32ee4e4937c769d424affbc52fb5396de0e25831f358a83ed",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -4471,10 +4459,10 @@
         "DataStructure/Dynamic_Wavelet_Matrix.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "2a5ffb98b234d581cbcf9fbce95ff7fc55f757effd7236209343caf83612003e"
+        "DataStructure/Dynamic_Wavelet_Matrix.cpp": "f18034800e3f8b3b6a0c89b7fdfb53808a97c8dd2a88c3fce376c60281ed0604"
       },
       "submission": "Verify/current/submissions/dynamic_wavelet_matrix_order_statistics.cpp",
-      "submission_sha256": "b3bbc544bfb00ceee7d15313829f2c60e2b84942bc8659fbfc1a46c4eeec1401",
+      "submission_sha256": "0511dda4364718fd8cb1d03367869b52b5446d5a86c85067bc9246f977413366",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -4507,10 +4495,10 @@
         "String/Edit_Alignment.cpp"
       ],
       "source_hashes": {
-        "String/Edit_Alignment.cpp": "ce6296f7d124c9cb125ee0d02a136a845e1703be9b3dd82ebc6689e62f7d74a5"
+        "String/Edit_Alignment.cpp": "e54f799fffb233cc8d56009baea2bd0a2a545e620d5fc52725821f5e6efbd079"
       },
       "submission": "Verify/current/submissions/edit_alignment_sequence_matching.cpp",
-      "submission_sha256": "c3a963b45f2ef3db8ab076bef5beccb2a116ef239d9a47258f96a46fe3bc594b",
+      "submission_sha256": "353b3de3244aad074492590d2a4dede564bf77c7a07a61bbe82ab5d38e4e7883",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -5189,10 +5177,10 @@
         "Graph/Forest_Independent_Set.cpp"
       ],
       "source_hashes": {
-        "Graph/Forest_Independent_Set.cpp": "0a4246eaf9ee6fdad608de8ef6a8c344c56b711259ee94f821cdb309eea885c8"
+        "Graph/Forest_Independent_Set.cpp": "c7ca7b162537d279713470eab433d4d3e37132be689b965c1001ea8569adbcdc"
       },
       "submission": "Verify/current/submissions/forest_independent_set.cpp",
-      "submission_sha256": "8423e4bbcc579ea1ff3843485365468b7df84eddfaa901dfb566f69aba75f084",
+      "submission_sha256": "289b793201a85f864da050be30bfd40b67bcf4c4fa9fb75e64e909a52efeac82",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -5207,10 +5195,10 @@
         "Graph/Forest_Subset_Components.cpp"
       ],
       "source_hashes": {
-        "Graph/Forest_Subset_Components.cpp": "edc36675a3981ccd061553c3fa224dae2e4a51cba99c69d49c3f9d4e98aa1327"
+        "Graph/Forest_Subset_Components.cpp": "cfccd73b0d43c814dab41320cf4b5162ed287a70b72e08f7067676108c2da619"
       },
       "submission": "Verify/current/submissions/forest_subset_components.cpp",
-      "submission_sha256": "f0f082397857e1bc993a19d00aa29a30d4dca37ef22867e06232cd811115b169",
+      "submission_sha256": "7472af4a3fce213876293563749b1f8a7c05cb5254ca1014457faa2054554c22",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -5465,10 +5453,10 @@
         "Graph/Functional_Graph_Fold.cpp"
       ],
       "source_hashes": {
-        "Graph/Functional_Graph_Fold.cpp": "eceec2d08472ffeb7e8e1960d282b147a51ed5ff443f8e8e4920c6460982b173"
+        "Graph/Functional_Graph_Fold.cpp": "d4e73085df14057099223ee3a4d2c4cc10b5f9aca9dcf543d66fea6b10477ad1"
       },
       "submission": "Verify/current/submissions/functional_graph_fold.cpp",
-      "submission_sha256": "15a795ae743379579b3609c72aa68a74a31c03dc98ab02d71b02f557c8303a1c",
+      "submission_sha256": "a25d1bc5b1bde9832f1b0db1f6d21445810c69fd0255f2529c90cad5fcb93cd5",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -5483,10 +5471,10 @@
         "Graph/Functional_Graph_Fold.cpp"
       ],
       "source_hashes": {
-        "Graph/Functional_Graph_Fold.cpp": "eceec2d08472ffeb7e8e1960d282b147a51ed5ff443f8e8e4920c6460982b173"
+        "Graph/Functional_Graph_Fold.cpp": "d4e73085df14057099223ee3a4d2c4cc10b5f9aca9dcf543d66fea6b10477ad1"
       },
       "submission": "Verify/current/submissions/functional_graph_fold_max_prefix.cpp",
-      "submission_sha256": "8fac0ad031ff43c3b17cdf50e78a92776f6927bacd716ad392f3539d717ade8d",
+      "submission_sha256": "f6060493b59abb01e4a8c4cf9244acaeb82817f4554504b9f2780647e1ded037",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7070,10 +7058,10 @@
         "Graph/Incident_Label_Spanning_Tree.cpp"
       ],
       "source_hashes": {
-        "Graph/Incident_Label_Spanning_Tree.cpp": "44f527c36a4fe5bb4f2645b2d01f1ca3dae6361cde9fb6dd9736b4b0008346e8"
+        "Graph/Incident_Label_Spanning_Tree.cpp": "2995c689c3496f5e91ac67b3ce3e83a8f72856a38020fbd9ab959510ed21068b"
       },
       "submission": "Verify/current/submissions/incident_label_spanning_tree.cpp",
-      "submission_sha256": "e054b74e0f68b790b746729dff6cb86fda1bee8c5de685c349273c1ae100b86f",
+      "submission_sha256": "45898b06ea39e59759e820037fadc40535337e513b61145397efdb0371ab583d",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7260,10 +7248,10 @@
         "Algorithm/Interval_Cover_Subsets.cpp"
       ],
       "source_hashes": {
-        "Algorithm/Interval_Cover_Subsets.cpp": "5199b14eaf78009db00f7ac99b968b8204dd00b60bb9920ce02528cef43b90f1"
+        "Algorithm/Interval_Cover_Subsets.cpp": "fb83004a7ec96ac58e42ea7df927be704316deb2d1485d102a90b0387a43b4ee"
       },
       "submission": "Verify/current/submissions/interval_cover_subsets.cpp",
-      "submission_sha256": "b53b721a6692a8f0c080e914976629dc23f317113a6078c98428e1439ba963e7",
+      "submission_sha256": "7bd4e3d8df9edccae29bd440b68655f0bc25ffcddb51da09fa1138f29881dada",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7296,10 +7284,10 @@
         "DataStructure/Interval_Map.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Interval_Map.cpp": "e97bee2f4198b3c8efe7f512dcd0910f3a194764c86d734c40624c1479813aed"
+        "DataStructure/Interval_Map.cpp": "8697bd0b0b4197c2dacc0cf9083cd1d038f5a259809b5279ce0ca9b65a015c4f"
       },
       "submission": "Verify/current/submissions/interval_map_paint.cpp",
-      "submission_sha256": "a12d51052b1f86e48c483a8acee62fd6ab401ce6a51ab24156ffea126826e20a",
+      "submission_sha256": "33f8e1e92d288c2442db38392b2cbc9ec125080d086b319e00065bc918679d11",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7314,10 +7302,10 @@
         "DataStructure/Interval_Map.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Interval_Map.cpp": "e97bee2f4198b3c8efe7f512dcd0910f3a194764c86d734c40624c1479813aed"
+        "DataStructure/Interval_Map.cpp": "8697bd0b0b4197c2dacc0cf9083cd1d038f5a259809b5279ce0ca9b65a015c4f"
       },
       "submission": "Verify/current/submissions/interval_map_range_assign.cpp",
-      "submission_sha256": "d8d02e7163082265413695a25679c8c804c64bdf07f31213b58465f6114db9cf",
+      "submission_sha256": "4f7d96da690fcd297ef6e1686e51a7d0f77af82c95e4c8282c817cd6e7e47c5a",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -9937,10 +9925,10 @@
         "Graph/Neighborhood_Assignment.cpp"
       ],
       "source_hashes": {
-        "Graph/Neighborhood_Assignment.cpp": "789c3ea7bf293589e100e2b7a6853ab194347d6ad3a1ac6d3778964db707af0f"
+        "Graph/Neighborhood_Assignment.cpp": "26dd0a917e13164bb5ce4ffb017077e0ff946b902e9133a05d5faa45f98baafb"
       },
       "submission": "Verify/current/submissions/neighborhood_assignment.cpp",
-      "submission_sha256": "41008ae567a3c5457f33c9c797527549976afab8f87318f9d67c31d9aa1cb954",
+      "submission_sha256": "9ccf9491c4a296afd9ecc66cf989b3d9dc16527637faae23bcebcc6578e4d0bf",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -10616,10 +10604,10 @@
         "Graph/Path_Matching.cpp"
       ],
       "source_hashes": {
-        "Graph/Path_Matching.cpp": "b77043171614f3c7d1c1037c7bc11660d90a4eac0898cbb1f3a9829fb614a4fd"
+        "Graph/Path_Matching.cpp": "6643dd7283f3d4ad3effeca0d87741bb017d2ede1d67753186745c6b2c8f3f97"
       },
       "submission": "Verify/current/submissions/path_matching_candies.cpp",
-      "submission_sha256": "d50b02cbd35797170188a804646e28dad9598efbcb1e4a84e3cd0edb73eaafc5",
+      "submission_sha256": "897d537c18856f77db200d38b116af916216284b76cbf48180a2035f3fcee6e3",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -10634,10 +10622,10 @@
         "Graph/Path_Matching.cpp"
       ],
       "source_hashes": {
-        "Graph/Path_Matching.cpp": "b77043171614f3c7d1c1037c7bc11660d90a4eac0898cbb1f3a9829fb614a4fd"
+        "Graph/Path_Matching.cpp": "6643dd7283f3d4ad3effeca0d87741bb017d2ede1d67753186745c6b2c8f3f97"
       },
       "submission": "Verify/current/submissions/path_matching_lamps.cpp",
-      "submission_sha256": "63eba7c625b8532c20789ec387d2b12a42e2525ed8b33d401d10b47b2bad7581",
+      "submission_sha256": "c4bee9f824587ac3d8c701a6352db4fa3cd17478cd0c35469ac3235b525ae32d",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -10834,10 +10822,10 @@
         "DataStructure/Persistent_Affine_Sequence.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Persistent_Affine_Sequence.cpp": "c6b48f24215303a01b8942895f46d2205820d16ee43aad449ba757b622a47571"
+        "DataStructure/Persistent_Affine_Sequence.cpp": "25344e1791dfdc853b6a0cf41d6d78c8624abe2fe961a0da5f30a251464f9281"
       },
       "submission": "Verify/current/submissions/persistent_affine_sequence.cpp",
-      "submission_sha256": "b39d2870d3c7b5c5fc09a3c0447ccd95d9e397a859110b4b1f42cf057e60b248",
+      "submission_sha256": "fb852081bdf2a41fd7fc30043cb2a9bbed99e935ffcc826d4720df6c7f032a3c",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -10852,10 +10840,10 @@
         "DataStructure/Persistent_Affine_Sequence.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Persistent_Affine_Sequence.cpp": "c6b48f24215303a01b8942895f46d2205820d16ee43aad449ba757b622a47571"
+        "DataStructure/Persistent_Affine_Sequence.cpp": "25344e1791dfdc853b6a0cf41d6d78c8624abe2fe961a0da5f30a251464f9281"
       },
       "submission": "Verify/current/submissions/persistent_affine_sequence_range_copy.cpp",
-      "submission_sha256": "0daa2dc7d2ecd606d4bc1017c34feba8db82f7e0a5265aa070313d9cec9a3102",
+      "submission_sha256": "88a184d4dd495ae1609bf4ea4514f4def245e1d5d48ac3dea3077ebfdd265774",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -10870,10 +10858,10 @@
         "DataStructure/Persistent_Affine_Sequence.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Persistent_Affine_Sequence.cpp": "c6b48f24215303a01b8942895f46d2205820d16ee43aad449ba757b622a47571"
+        "DataStructure/Persistent_Affine_Sequence.cpp": "25344e1791dfdc853b6a0cf41d6d78c8624abe2fe961a0da5f30a251464f9281"
       },
       "submission": "Verify/current/submissions/persistent_affine_sequence_reverse.cpp",
-      "submission_sha256": "1f40ad752223acd425c391db74d22324a356c9d0f0da11266ddb5627f420aabe",
+      "submission_sha256": "ab797cbb28e55f783734c2346b3b3efb8cd87114a5a9698b10a488e5961b0626",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -11263,27 +11251,25 @@
     {
       "id": "point_set_range_frequency",
       "title": "Point Set Range Frequency",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/point_set_range_frequency",
       "libraries": [
         "DataStructure/Point_Set_Range_Frequency.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Point_Set_Range_Frequency.cpp": "4406f926fb68643fe3d364f8fc0fbc0c126c378d8f1403ea59f414d9adee0b9f"
+        "DataStructure/Point_Set_Range_Frequency.cpp": "9f29c9e28de67a897d8a3cdb19c115169ecaa0f92da3a84a7be1fdb96e90ef9e"
       },
       "submission": "Verify/current/submissions/point_set_range_frequency.cpp",
-      "submission_sha256": "74407c8f3a82e25d07708392ac799564822c2c9c46385ae92f2ae589ac52ebed",
-      "submission_required": false,
+      "submission_sha256": "825bba78f43070bc8ceab92b8b285b9421f404589c57875135e16673475ead59",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/419884",
         "submission_sha256": "74407c8f3a82e25d07708392ac799564822c2c9c46385ae92f2ae589ac52ebed",
-        "uploaded_source_sha256": "d55d7ac41004fcd4b1393f1101a5df8edb6ca9a0e47f39d2f17f568046033197",
-        "source_match": "exact",
-        "time_ms": 149.0
+        "uploaded_source_sha256": "d55d7ac41004fcd4b1393f1101a5df8edb6ca9a0e47f39d2f17f568046033197"
       }
     },
     {
@@ -11963,27 +11949,25 @@
     {
       "id": "prefix_sum",
       "title": "Static Range Sum",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/static_range_sum",
       "libraries": [
         "Algorithm/Prefix_Sum.cpp"
       ],
       "source_hashes": {
-        "Algorithm/Prefix_Sum.cpp": "b7860c5103d2c4dee15d7b048cae510e91ceb63d7bb602fb9a591a45f4853c99"
+        "Algorithm/Prefix_Sum.cpp": "c9de61af2f48bf46aaddc440018598feb602e8743854c300a4a49b1cba0235a1"
       },
       "submission": "Verify/current/submissions/prefix_sum.cpp",
-      "submission_sha256": "632154fc155adbf967d0399ea93c46cbf21acb8d181e0ea6a0105ff1a31a9e47",
-      "submission_required": false,
+      "submission_sha256": "948ede0f5fdc27e1ea17d48887b43e0dfa162ee65a8fe309cc11d0ae44093add",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/419632",
         "submission_sha256": "62739dd3014cafcd10f83d76e4d3fb461e53c059f13e27e99d946a77f331b279",
-        "uploaded_source_sha256": "0d649b286d4665c3f1dd9f29108dba6ab8aa23e3291fdc65db392fe9f8fb88ba",
-        "source_match": "generated_preamble_metadata_normalized",
-        "time_ms": 48.0
+        "uploaded_source_sha256": "0d649b286d4665c3f1dd9f29108dba6ab8aa23e3291fdc65db392fe9f8fb88ba"
       }
     },
     {
@@ -12395,10 +12379,10 @@
         "DataStructure/Range_Add_Range_Min.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Range_Add_Range_Min.cpp": "ea5d7a1d9027ccee98d735889d00cee2992bd1d39f5a6a5ce079db74368d5f3e"
+        "DataStructure/Range_Add_Range_Min.cpp": "eb47e985d1c6cc2551944f9fbf965bb669c7077dfe4f4368ec85722f8e835e1a"
       },
       "submission": "Verify/current/submissions/range_add_range_min.cpp",
-      "submission_sha256": "a49cb13080e822d89948009581a6d19323b2a1d50bd7d1fae45d1da0d29e751f",
+      "submission_sha256": "e20dddaf4ab2d2858fdd1811d415f79aead82fd5c9db1d85fe222ed59ac060ed",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -12431,10 +12415,10 @@
         "DataStructure/Range_Add_Threshold_Min.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Range_Add_Threshold_Min.cpp": "241e3d54228bfb316d7d96832ca330893a4b1b53374ae9105a01b317ed7f8071"
+        "DataStructure/Range_Add_Threshold_Min.cpp": "8e822d64dcd5c3e9ce455be790c670a87ae3434fae58c65d7965c2f6891ae39b"
       },
       "submission": "Verify/current/submissions/range_add_threshold_min.cpp",
-      "submission_sha256": "f09c6c980328e96a3fbd26810fbbcf5af84a2a5d83d5cb43b545f1d64ba67e28",
+      "submission_sha256": "87412587051e4b406309135b7660085f236acf76381aa4d1d25259e06da487c1",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -12467,10 +12451,10 @@
         "DataStructure/Range_Add_Weighted_Minimum.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Range_Add_Weighted_Minimum.cpp": "70ca4119020dec82c4bb9740df4d9df74657c834e3a8d92b6a87d4cb28fc4212"
+        "DataStructure/Range_Add_Weighted_Minimum.cpp": "6ed56e5049a2a28510c11b1a0b0d0673bcecd8f1f370c6c4c098bee361286810"
       },
       "submission": "Verify/current/submissions/range_add_weighted_minimum.cpp",
-      "submission_sha256": "9c1a66d44fb1b76612415ce66e5ce8f7aa4475e81ba41be36907a66908c23f10",
+      "submission_sha256": "ac2cbae09fd2782a34e6d7b5195fe35fc4aa6a56d1eeb5e1a9100ba2c1202c16",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -12529,10 +12513,10 @@
         "DataStructure/Range_Equal_Runs.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Range_Equal_Runs.cpp": "063a68455d25711d27df4cb89d19ce09dfabe904a75507c9846b41c3d08ff66a"
+        "DataStructure/Range_Equal_Runs.cpp": "6ef112a033dbc36d0a1029abb46f8ba3c584e263e4f392e0ef989eea7e4d2753"
       },
       "submission": "Verify/current/submissions/range_equal_runs.cpp",
-      "submission_sha256": "32339b5358678fc9c1acd45051b34bb5136c79be47ddb28e5a6eb24c085e1a91",
+      "submission_sha256": "57dcd9ff094c2741045e1ab6b2cda7a82df4064a913190bc6f6e5def8a56a37f",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -12547,10 +12531,10 @@
         "DataStructure/Range_Fenwick_Tree.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Range_Fenwick_Tree.cpp": "aee4599a1c3e4b3fef3c6dd8529a538124cd92d566be39d2ee898558ce8f8234"
+        "DataStructure/Range_Fenwick_Tree.cpp": "b87b1041014792bbfe28c1ae9dd7619993d3aef12acac190cff6bd1007ce9cf1"
       },
       "submission": "Verify/current/submissions/range_fenwick_tree.cpp",
-      "submission_sha256": "dc0d2b4545354b94896157b9a35da54a2e7168e4e380bc4560df2a727a5a7c4a",
+      "submission_sha256": "b5497804bc08b22bdb76e98957f89505daedba71726a1cfc26a770829247bdc3",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -13329,10 +13313,10 @@
         "DataStructure/Segment_Tree_2D.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Segment_Tree_2D.cpp": "fecc9d83943e80fd635b1950e5d2e996f03496ed5247fc69387632d17348a017"
+        "DataStructure/Segment_Tree_2D.cpp": "7d5f5bbad20f5ea907ebe22fe9d13d98f37002093a8fedf92f2a80c5d3a424a5"
       },
       "submission": "Verify/current/submissions/segment_tree_2d_rectangle_minimum.cpp",
-      "submission_sha256": "f9a532079477ab164c48ddd71ff8b4ef7067f031434f28ebe9ee3ce78c6e9cec",
+      "submission_sha256": "845021ff818eb022202fe1dfb4f51943595315a8d132993c25006e88638ff9f4",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -13783,10 +13767,10 @@
         "DataStructure/Sparse_Table_2D.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Sparse_Table_2D.cpp": "53fb87cc66614685dbfc56ed89d11eefde292e4f362b1e70267383a797cb377d"
+        "DataStructure/Sparse_Table_2D.cpp": "78e9c8f0a6ed184e3c4b7c8bbce4748340a96547819cf1788bab6801337f36f1"
       },
       "submission": "Verify/current/submissions/sparse_table_2d_stamps.cpp",
-      "submission_sha256": "eae1b3c6e1c64bc72921012b2c19067331d686297827e6bd0d78cd10b14d56d0",
+      "submission_sha256": "d2b4611d221dce6af146425d76a1a8604b4c062e9064ffe2634f488194402ac7",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -13992,27 +13976,25 @@
     {
       "id": "static_range_mode_query",
       "title": "Static Range Mode Query",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/static_range_mode_query",
       "libraries": [
         "DataStructure/Static_Range_Mode.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Static_Range_Mode.cpp": "4f31e19bfe1b8bdbb62806b29b83e8285be3cbf62556f5d58859641e72d76840"
+        "DataStructure/Static_Range_Mode.cpp": "97f734fc054e289bd2602f640448f902868e5a5d6b461fe24c92752c4e3cdd1d"
       },
       "submission": "Verify/current/submissions/static_range_mode_query.cpp",
-      "submission_sha256": "bb701714aae8c731d486bc26897f20994d95e786519d24512ffc126de585635e",
-      "submission_required": false,
+      "submission_sha256": "2a393756d4769f1cc3ad38af2ab68ba72a6fd34a54f095b03c0bff5554cc13a5",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/419935",
         "submission_sha256": "bb701714aae8c731d486bc26897f20994d95e786519d24512ffc126de585635e",
-        "uploaded_source_sha256": "5f488e41c6c355c43109df264aaadad1cb6701d0d1e52cef057684fd8ad6a4a6",
-        "source_match": "exact",
-        "time_ms": 83.0
+        "uploaded_source_sha256": "5f488e41c6c355c43109df264aaadad1cb6701d0d1e52cef057684fd8ad6a4a6"
       }
     },
     {
@@ -14479,10 +14461,10 @@
         "Graph/Subsequence_Shortest_Paths.cpp"
       ],
       "source_hashes": {
-        "Graph/Subsequence_Shortest_Paths.cpp": "e80a445ed68cf54706cfa1392de36030dce873269afbdae67bcc7958576ee412"
+        "Graph/Subsequence_Shortest_Paths.cpp": "11abbb5ecc7a09f1f36899a78218543265daae16a3bf5ade9e9e6b1c92c40ddd"
       },
       "submission": "Verify/current/submissions/subsequence_shortest_paths.cpp",
-      "submission_sha256": "2d97ee5d01f71d9e668c567566c53d685ea4f965211786eb20eeac61eae81fb5",
+      "submission_sha256": "e6ab41f38e9161bb3dfab6e4b645d340e245ab16ca0cb4c02874d6063fc0abe8",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -14955,10 +14937,10 @@
         "Graph/Superincreasing_Path_Queries.cpp"
       ],
       "source_hashes": {
-        "Graph/Superincreasing_Path_Queries.cpp": "da5e46b6cf86de1b385d861a338264e9394b62d39717883d1505f1806a02bb54"
+        "Graph/Superincreasing_Path_Queries.cpp": "a86813a694122d1803f6dbf7098a9d4b10b4cf24707199cc824d44f93a68a1d0"
       },
       "submission": "Verify/current/submissions/superincreasing_path_queries.cpp",
-      "submission_sha256": "a43c4fd4f5d0d83ccc451c3b290e0ca3743c8f5ecf3026adabca21832bd15ef7",
+      "submission_sha256": "84e56fe19905eb9677d2be6132d02c4f1925d47a5a06003deccaafd75efc1279",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -15364,10 +15346,10 @@
         "Graph/Tree_Backedge_Absorption.cpp"
       ],
       "source_hashes": {
-        "Graph/Tree_Backedge_Absorption.cpp": "966a4704fa097ce20ec2d0859ad77bde40c5fb8a025e447b2ce13951db1ddab6"
+        "Graph/Tree_Backedge_Absorption.cpp": "8604a6f92ce71fc338b5a7fb5734bd5af4a61f42520d0bede47b2c095f402f64"
       },
       "submission": "Verify/current/submissions/tree_backedge_absorption.cpp",
-      "submission_sha256": "0e61b912895046632b5bdeadae88feb0209605d8467e76eaf5b5993f78b156ca",
+      "submission_sha256": "9d4c198987af000773fd616b34848117d6be72d7723f02589afdd42722c3cf58",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -15452,10 +15434,10 @@
         "Graph/Tree_Distance_Sums.cpp"
       ],
       "source_hashes": {
-        "Graph/Tree_Distance_Sums.cpp": "42def89292a0b75132a87998bf0f8452a26ec291a8f3ca0c3330ef8107b4da71"
+        "Graph/Tree_Distance_Sums.cpp": "a1263eeff6a39834152175825d043d6b60da564154491596343bc60dc7a0d07e"
       },
       "submission": "Verify/current/submissions/tree_distance_sums.cpp",
-      "submission_sha256": "afd174436549ce754f78b5607567ab68f7ce36924e6ec3fb7a4e9f06871c0d52",
+      "submission_sha256": "a6e6f7d9a34c706068318ccaeb0742ef6f75f9af140bd59ba4fa4968b51d8650",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -15578,10 +15560,10 @@
         "Graph/Tree_Path_Affine_Sum.cpp"
       ],
       "source_hashes": {
-        "Graph/Tree_Path_Affine_Sum.cpp": "0831b77a465896e03ff1bc466500f63ad26ca1397fe08a33da058c706bbef732"
+        "Graph/Tree_Path_Affine_Sum.cpp": "33d09571cc95934b0cea96a78e98a427a9f363a434d10e975db8861038f4a50a"
       },
       "submission": "Verify/current/submissions/tree_path_affine_sum.cpp",
-      "submission_sha256": "28e4f7250fb043a7a141f1604b373427f00d0ca0b7dd093349503eefcbc76617",
+      "submission_sha256": "7432a91144a8701d8015a660d0d9c80f67e6e6a9730586c146fc3787e3733742",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -15596,10 +15578,10 @@
         "Graph/Tree_Path_Affine_Sum.cpp"
       ],
       "source_hashes": {
-        "Graph/Tree_Path_Affine_Sum.cpp": "0831b77a465896e03ff1bc466500f63ad26ca1397fe08a33da058c706bbef732"
+        "Graph/Tree_Path_Affine_Sum.cpp": "33d09571cc95934b0cea96a78e98a427a9f363a434d10e975db8861038f4a50a"
       },
       "submission": "Verify/current/submissions/tree_path_affine_sum_fixed_root.cpp",
-      "submission_sha256": "01d0f05a9e86aefda6b78400d91ead4605e3123f8f305a954b1e4df9a14dca44",
+      "submission_sha256": "b94deb303b041d2aa5950e5d303f70364a864bb326e3a5bcce250b93cd9e90e9",
       "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
@@ -16101,27 +16083,25 @@
     {
       "id": "vertex_add_range_contour_sum_on_tree",
       "title": "Vertex Add Range Contour Sum on Tree",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/vertex_add_range_contour_sum_on_tree",
       "libraries": [
         "Graph/Tree_Contour.cpp"
       ],
       "source_hashes": {
-        "Graph/Tree_Contour.cpp": "24d75e2178d77184efdd0447807880c4f469f048d8113be138b748784d617705"
+        "Graph/Tree_Contour.cpp": "98e22655646e4f6c0d030fd4cb2f595f19922ed04374515d97376a18b1909b11"
       },
       "submission": "Verify/current/submissions/vertex_add_range_contour_sum_on_tree.cpp",
-      "submission_sha256": "e3ee6770f0e64e9856bfe26fc7c5d77dc95fe4332b84d3d8770226ac0ee09f84",
-      "submission_required": false,
+      "submission_sha256": "5af27eeda4c5c8c22316035ffaba5bc2e0959245a71495d563b0dddda302f154",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/419951",
         "submission_sha256": "e3ee6770f0e64e9856bfe26fc7c5d77dc95fe4332b84d3d8770226ac0ee09f84",
-        "uploaded_source_sha256": "f56cc8741053f3bfb305a29206ab13ec4c65a5e75e48892f8389da5fb8348830",
-        "source_match": "exact",
-        "time_ms": 383.0
+        "uploaded_source_sha256": "f56cc8741053f3bfb305a29206ab13ec4c65a5e75e48892f8389da5fb8348830"
       }
     },
     {
@@ -16165,27 +16145,25 @@
     {
       "id": "vertex_get_range_contour_add_on_tree",
       "title": "Vertex Get Range Contour Add on Tree",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/vertex_get_range_contour_add_on_tree",
       "libraries": [
         "Graph/Tree_Contour.cpp"
       ],
       "source_hashes": {
-        "Graph/Tree_Contour.cpp": "24d75e2178d77184efdd0447807880c4f469f048d8113be138b748784d617705"
+        "Graph/Tree_Contour.cpp": "98e22655646e4f6c0d030fd4cb2f595f19922ed04374515d97376a18b1909b11"
       },
       "submission": "Verify/current/submissions/vertex_get_range_contour_add_on_tree.cpp",
-      "submission_sha256": "2900edb9b1179ae0747c96005df7fbb926a9a6608f9bc9c00745ca9a74220c8b",
-      "submission_required": false,
+      "submission_sha256": "fe9681a0a399b66ea17f17efb76c3228f3956f658930b97f4a38815331e97e70",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/419953",
         "submission_sha256": "2900edb9b1179ae0747c96005df7fbb926a9a6608f9bc9c00745ca9a74220c8b",
-        "uploaded_source_sha256": "c9e816bf455977c098c1a01a7d03e0bae2e50bf0ad32968414553f710cbad13f",
-        "source_match": "exact",
-        "time_ms": 345.0
+        "uploaded_source_sha256": "c9e816bf455977c098c1a01a7d03e0bae2e50bf0ad32968414553f710cbad13f"
       }
     },
     {
@@ -17180,8 +17158,8 @@
     }
   ],
   "counts": {
-    "current_ac": 152,
-    "source_changed": 130,
+    "current_ac": 141,
+    "source_changed": 141,
     "unsubmitted": 487,
     "non_ac": 0,
     "local_only": 66

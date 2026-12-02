@@ -2,6 +2,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/interval_cover_subsets.md
 //
 // API一覧
+// count_interval_cover_subsets: std::vectorをそのまま渡せる。spanへの変換時に要素はコピーしない。
 // IntervalCoverChoice<T>{left,right,omit=1,take=1}: 半開区間[left,right)と、未選択・選択時の係数。
 // count_interval_cover_subsets(left,right,choices): [left,right)全体を覆う選び方の重み総和。
 //   重みは各区間の係数の積。同じ区間の重複も別個に選ぶ。係数を省くと個数。

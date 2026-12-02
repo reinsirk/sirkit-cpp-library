@@ -61,7 +61,7 @@
 | [bipartite\_matching\_mandatory\_edges](submissions/bipartite_matching_mandatory_edges.cpp) | [Yukicoder](https://yukicoder.me/problems/no/1744) | 未提出 | — | — |
 | [bitmask\_nfa\_wildcard](submissions/bitmask_nfa_wildcard.cpp) | [AtCoder](https://atcoder.jp/contests/abc484/tasks/abc484_g) | 未提出 | — | — |
 | [bitwise\_path](submissions/bitwise_path.cpp) | [AtCoder](https://atcoder.jp/contests/abc408/tasks/abc408_e) | 未提出 | — | — |
-| [bitwise\_xor\_convolution](submissions/bitwise_xor_convolution.cpp) | [Library Checker](https://judge.yosupo.jp/problem/bitwise_xor_convolution) | 現行AC | [AC](https://judge.yosupo.jp/submission/419818) | 75 ms |
+| [bitwise\_xor\_convolution](submissions/bitwise_xor_convolution.cpp) | [Library Checker](https://judge.yosupo.jp/problem/bitwise_xor_convolution) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/419818) | — |
 | [block\_cut\_forest](submissions/block_cut_forest.cpp) | [AtCoder](https://atcoder.jp/contests/abc318/tasks/abc318_g) | 未提出 | — | — |
 | [bottleneck\_pair\_histogram](submissions/bottleneck_pair_histogram.cpp) | [AtCoder](https://atcoder.jp/contests/abc214/tasks/abc214_d) | 未提出 | — | — |
 | [bounded\_composition\_counts\_dp\_m](submissions/bounded_composition_counts_dp_m.cpp) | [AtCoder](https://atcoder.jp/contests/dp/tasks/dp_m) | 未提出 | — | — |
@@ -109,10 +109,10 @@
 | [core\_decomposition](submissions/core_decomposition.cpp) | [AtCoder](https://atcoder.jp/contests/abc267/tasks/abc267_e) | 未提出 | — | — |
 | [count\_points\_in\_triangle](submissions/count_points_in_triangle.cpp) | [Library Checker](https://judge.yosupo.jp/problem/count_points_in_triangle) | 現行AC | [AC](https://judge.yosupo.jp/submission/419827) | 138 ms |
 | [counting\_c4](submissions/counting_c4.cpp) | [Library Checker](https://judge.yosupo.jp/problem/counting_c4) | 現行AC | [AC](https://judge.yosupo.jp/submission/419828) | 1337 ms |
-| [counting\_eulerian\_circuits](submissions/counting_eulerian_circuits.cpp) | [Library Checker](https://judge.yosupo.jp/problem/counting_eulerian_circuits) | 現行AC | [AC](https://judge.yosupo.jp/submission/419829) | 80 ms |
+| [counting\_eulerian\_circuits](submissions/counting_eulerian_circuits.cpp) | [Library Checker](https://judge.yosupo.jp/problem/counting_eulerian_circuits) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/419829) | — |
 | [counting\_primes](submissions/counting_primes.cpp) | [Library Checker](https://judge.yosupo.jp/problem/counting_primes) | 現行AC | [AC](https://judge.yosupo.jp/submission/419830) | 167 ms |
-| [counting\_spanning\_tree\_directed](submissions/counting_spanning_tree_directed.cpp) | [Library Checker](https://judge.yosupo.jp/problem/counting_spanning_tree_directed) | 現行AC | [AC](https://judge.yosupo.jp/submission/419831) | 83 ms |
-| [counting\_spanning\_tree\_undirected](submissions/counting_spanning_tree_undirected.cpp) | [Library Checker](https://judge.yosupo.jp/problem/counting_spanning_tree_undirected) | 現行AC | [AC](https://judge.yosupo.jp/submission/419832) | 84 ms |
+| [counting\_spanning\_tree\_directed](submissions/counting_spanning_tree_directed.cpp) | [Library Checker](https://judge.yosupo.jp/problem/counting_spanning_tree_directed) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/419831) | — |
+| [counting\_spanning\_tree\_undirected](submissions/counting_spanning_tree_undirected.cpp) | [Library Checker](https://judge.yosupo.jp/problem/counting_spanning_tree_undirected) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/419832) | — |
 | [counting\_squarefrees](submissions/counting_squarefrees.cpp) | [Library Checker](https://judge.yosupo.jp/problem/counting_squarefrees) | 現行AC | [AC](https://judge.yosupo.jp/submission/419833) | 379 ms |
 | [coverage\_aho\_total\_search](submissions/coverage_aho_total_search.cpp) | [Yukicoder](https://yukicoder.me/problems/no/430) | 未提出 | — | — |
 | [coverage\_geometry\_circle\_in\_diamond\_full](submissions/coverage_geometry_circle_in_diamond_full.cpp) | [Yukicoder](https://yukicoder.me/problems/no/172) | 未提出 | — | — |
@@ -218,8 +218,8 @@
 | [dynamic\_steiner\_subtree](submissions/dynamic_steiner_subtree.cpp) | [Yukicoder](https://yukicoder.me/problems/no/3442) | 未提出 | — | — |
 | [dynamic\_substring\_matching](submissions/dynamic_substring_matching.cpp) | [Yukicoder](https://yukicoder.me/problems/no/3638) | 未提出 | — | — |
 | [dynamic\_tree\_distances](submissions/dynamic_tree_distances.cpp) | [AtCoder](https://atcoder.jp/contests/abc294/tasks/abc294_g) | 未提出 | — | — |
-| [dynamic\_tree\_subtree\_add\_subtree\_sum](submissions/dynamic_tree_subtree_add_subtree_sum.cpp) | [Library Checker](https://judge.yosupo.jp/problem/dynamic_tree_subtree_add_subtree_sum) | 現行AC | [AC](https://judge.yosupo.jp/submission/419841) | 981 ms |
-| [dynamic\_tree\_vertex\_add\_subtree\_sum](submissions/dynamic_tree_vertex_add_subtree_sum.cpp) | [Library Checker](https://judge.yosupo.jp/problem/dynamic_tree_vertex_add_subtree_sum) | 現行AC | [AC](https://judge.yosupo.jp/submission/419842) | 1010 ms |
+| [dynamic\_tree\_subtree\_add\_subtree\_sum](submissions/dynamic_tree_subtree_add_subtree_sum.cpp) | [Library Checker](https://judge.yosupo.jp/problem/dynamic_tree_subtree_add_subtree_sum) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/419841) | — |
+| [dynamic\_tree\_vertex\_add\_subtree\_sum](submissions/dynamic_tree_vertex_add_subtree_sum.cpp) | [Library Checker](https://judge.yosupo.jp/problem/dynamic_tree_vertex_add_subtree_sum) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/419842) | — |
 | [dynamic\_union\_find](submissions/dynamic_union_find.cpp) | [Library Checker](https://judge.yosupo.jp/problem/unionfind) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/417223) | — |
 | [dynamic\_wavelet\_matrix\_frequency](submissions/dynamic_wavelet_matrix_frequency.cpp) | [Library Checker](https://judge.yosupo.jp/problem/point_set_range_frequency) | 未提出 | — | — |
 | [dynamic\_wavelet\_matrix\_order\_statistics](submissions/dynamic_wavelet_matrix_order_statistics.cpp) | [AtCoder](https://atcoder.jp/contests/abc241/tasks/abc241_d) | 未提出 | — | — |
@@ -554,7 +554,7 @@
 | [point\_set\_mex](submissions/point_set_mex.cpp) | [AtCoder](https://atcoder.jp/contests/abc330/tasks/abc330_e) | 未提出 | — | — |
 | [point\_set\_mex\_ranges](submissions/point_set_mex_ranges.cpp) | [Yukicoder](https://yukicoder.me/problems/no/2220) | 未提出 | — | — |
 | [point\_set\_range\_composite\_large\_array](submissions/point_set_range_composite_large_array.cpp) | [Library Checker](https://judge.yosupo.jp/problem/point_set_range_composite_large_array) | 現行AC | [AC](https://judge.yosupo.jp/submission/419883) | 285 ms |
-| [point\_set\_range\_frequency](submissions/point_set_range_frequency.cpp) | [Library Checker](https://judge.yosupo.jp/problem/point_set_range_frequency) | 現行AC | [AC](https://judge.yosupo.jp/submission/419884) | 149 ms |
+| [point\_set\_range\_frequency](submissions/point_set_range_frequency.cpp) | [Library Checker](https://judge.yosupo.jp/problem/point_set_range_frequency) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/419884) | — |
 | [point\_set\_range\_sort\_range\_composite](submissions/point_set_range_sort_range_composite.cpp) | [Library Checker](https://judge.yosupo.jp/problem/point_set_range_sort_range_composite) | 現行AC | [AC](https://judge.yosupo.jp/submission/419885) | 296 ms |
 | [poisson\_binomial](submissions/poisson_binomial.cpp) | [AtCoder](https://atcoder.jp/contests/dp/tasks/dp_i) | 未提出 | — | — |
 | [pollard\_rho\_factorize](submissions/pollard_rho_factorize.cpp) | [Library Checker](https://judge.yosupo.jp/problem/factorize) | 未提出 | — | — |
@@ -588,7 +588,7 @@
 | [prefix\_bitmap\_table](submissions/prefix_bitmap_table.cpp) | [Yukicoder](https://yukicoder.me/problems/no/2761) | 未提出 | — | — |
 | [prefix\_dominant\_compositions\_yuki3480](submissions/prefix_dominant_compositions_yuki3480.cpp) | [Yukicoder](https://yukicoder.me/problems/no/3480) | 未提出 | — | — |
 | [prefix\_substring\_lcs](submissions/prefix_substring_lcs.cpp) | [Library Checker](https://judge.yosupo.jp/problem/prefix_substring_lcs) | 現行AC | [AC](https://judge.yosupo.jp/submission/419891) | 109 ms |
-| [prefix\_sum](submissions/prefix_sum.cpp) | [Library Checker](https://judge.yosupo.jp/problem/static_range_sum) | 現行AC | [AC](https://judge.yosupo.jp/submission/419632) | 48 ms |
+| [prefix\_sum](submissions/prefix_sum.cpp) | [Library Checker](https://judge.yosupo.jp/problem/static_range_sum) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/419632) | — |
 | [prefix\_sum\_2d](submissions/prefix_sum_2d.cpp) | [AtCoder](https://atcoder.jp/contests/abc106/tasks/abc106_d) | 現行未照合・要再提出 | [AC](https://atcoder.jp/contests/abc106/submissions/81094884) | — |
 | [prefix\_sum\_3d](submissions/prefix_sum_3d.cpp) | [AtCoder](https://atcoder.jp/contests/abc366/tasks/abc366_d) | 現行未照合・要再提出 | [AC](https://atcoder.jp/contests/abc366/submissions/81094888) | — |
 | [prefix\_sum\_of\_binomial\_coefficient](submissions/prefix_sum_of_binomial_coefficient.cpp) | [Library Checker](https://judge.yosupo.jp/problem/prefix_sum_of_binomial_coefficient) | 未提出 | — | — |
@@ -685,7 +685,7 @@
 | [static\_range\_inversions\_query](submissions/static_range_inversions_query.cpp) | [Library Checker](https://judge.yosupo.jp/problem/static_range_inversions_query) | 現行AC | [AC](https://judge.yosupo.jp/submission/419933) | 676 ms |
 | [static\_range\_lis\_query](submissions/static_range_lis_query.cpp) | [Library Checker](https://judge.yosupo.jp/problem/static_range_lis_query) | 現行AC | [AC](https://judge.yosupo.jp/submission/419934) | 775 ms |
 | [static\_range\_minimum\_linear](submissions/static_range_minimum_linear.cpp) | [Library Checker](https://judge.yosupo.jp/problem/staticrmq) | 未提出 | — | — |
-| [static\_range\_mode\_query](submissions/static_range_mode_query.cpp) | [Library Checker](https://judge.yosupo.jp/problem/static_range_mode_query) | 現行AC | [AC](https://judge.yosupo.jp/submission/419935) | 83 ms |
+| [static\_range\_mode\_query](submissions/static_range_mode_query.cpp) | [Library Checker](https://judge.yosupo.jp/problem/static_range_mode_query) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/419935) | — |
 | [static\_range\_sum\_with\_upper\_bound](submissions/static_range_sum_with_upper_bound.cpp) | [Library Checker](https://judge.yosupo.jp/problem/static_range_sum_with_upper_bound) | 現行AC | [AC](https://judge.yosupo.jp/submission/419936) | 543 ms |
 | [static\_rectangle\_add\_rectangle\_sum](submissions/static_rectangle_add_rectangle_sum.cpp) | [Library Checker](https://judge.yosupo.jp/problem/static_rectangle_add_rectangle_sum) | 現行AC | [AC](https://judge.yosupo.jp/submission/419937) | 362 ms |
 | [static\_top\_tree](submissions/static_top_tree.cpp) | [AtCoder](https://atcoder.jp/contests/abc351/tasks/abc351_g) | 未提出 | — | — |
@@ -792,10 +792,10 @@
 | [unionfind\_with\_potential\_non\_commutative\_group](submissions/unionfind_with_potential_non_commutative_group.cpp) | [Library Checker](https://judge.yosupo.jp/problem/unionfind_with_potential_non_commutative_group) | 現行AC | [AC](https://judge.yosupo.jp/submission/419950) | 27 ms |
 | [unit\_step\_forest\_labels](submissions/unit_step_forest_labels.cpp) | [AtCoder](https://atcoder.jp/contests/arc063/tasks/arc063_c) | 未提出 | — | — |
 | [unrooted\_tree\_leaf\_deletion](submissions/unrooted_tree_leaf_deletion.cpp) | [AtCoder](https://atcoder.jp/contests/nikkei2019-2-final/tasks/nikkei2019_2_final_d) | 未提出 | — | — |
-| [vertex\_add\_range\_contour\_sum\_on\_tree](submissions/vertex_add_range_contour_sum_on_tree.cpp) | [Library Checker](https://judge.yosupo.jp/problem/vertex_add_range_contour_sum_on_tree) | 現行AC | [AC](https://judge.yosupo.jp/submission/419951) | 383 ms |
+| [vertex\_add\_range\_contour\_sum\_on\_tree](submissions/vertex_add_range_contour_sum_on_tree.cpp) | [Library Checker](https://judge.yosupo.jp/problem/vertex_add_range_contour_sum_on_tree) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/419951) | — |
 | [vertex\_add\_subtree\_sum](submissions/vertex_add_subtree_sum.cpp) | [Library Checker](https://judge.yosupo.jp/problem/vertex_add_subtree_sum) | 未提出 | — | — |
 | [vertex\_deletion\_components](submissions/vertex_deletion_components.cpp) | [AtCoder](https://atcoder.jp/contests/abc334/tasks/abc334_g) | 未提出 | — | — |
-| [vertex\_get\_range\_contour\_add\_on\_tree](submissions/vertex_get_range_contour_add_on_tree.cpp) | [Library Checker](https://judge.yosupo.jp/problem/vertex_get_range_contour_add_on_tree) | 現行AC | [AC](https://judge.yosupo.jp/submission/419953) | 345 ms |
+| [vertex\_get\_range\_contour\_add\_on\_tree](submissions/vertex_get_range_contour_add_on_tree.cpp) | [Library Checker](https://judge.yosupo.jp/problem/vertex_get_range_contour_add_on_tree) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/419953) | — |
 | [virtual\_tree\_color\_distance](submissions/virtual_tree_color_distance.cpp) | [AtCoder](https://atcoder.jp/contests/abc359/tasks/abc359_g) | 未提出 | — | — |
 | [virtual\_tree\_distance\_product](submissions/virtual_tree_distance_product.cpp) | [Yukicoder](https://yukicoder.me/problems/no/3193) | 未提出 | — | — |
 | [walk\_weight\_congruence\_lift](submissions/walk_weight_congruence_lift.cpp) | [AtCoder](https://atcoder.jp/contests/tenka1-2016-quala/tasks/tenka1_2016_qualA_e) | 未提出 | — | — |

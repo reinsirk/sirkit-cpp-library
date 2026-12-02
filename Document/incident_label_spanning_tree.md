@@ -2,6 +2,8 @@
 
 `incident_label_spanning_tree<Label>(required, edges)` は、すべての頂点 `v` が `required[v]` と同じラベルの辺に少なくとも 1 本接する全域木を求めます。
 
+`incident_label_spanning_tree` は `std::vector` を参照で受け取り、引数の列をコピーせずに処理へ渡します。
+
 入力は無向辺 `LabeledSpanningEdge<Label>{from, to, label}` です。頂点と辺番号は 0 始まりで、ラベルは等値比較できる型を使います。
 
 戻り値は採用した辺の入力番号です。条件を満たす全域木が存在しなければ `std::nullopt`、空グラフなら空列です。

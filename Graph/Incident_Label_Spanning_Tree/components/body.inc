@@ -85,6 +85,16 @@ template <class Label>
     return selected;
 }
 
+template <class Label, class RequiredAllocator, class EdgesAllocator>
+    requires(!std::is_same_v<Label, bool>)
+[[nodiscard]] std::optional<std::vector<std::size_t>> incident_label_spanning_tree(
+    const std::vector<Label, RequiredAllocator> &required,
+    const std::vector<LabeledSpanningEdge<Label>, EdgesAllocator> &edges)
+{
+    return incident_label_spanning_tree(std::span<const Label>(required),
+                                        std::span<const LabeledSpanningEdge<Label>>(edges));
+}
+
 #endif
 
 } // namespace sirkit

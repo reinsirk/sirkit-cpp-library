@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 38731fc614b74b5de63a9384a1d325a22a042ba3409ba192fd628522d30d4cf9
+// Verify-SHA256: 985d7723fb91ec647c0a45ab4bac59fefa4148a79dfd2ffdad8b8d1599f442f0
 // Verify: https://atcoder.jp/contests/abc241/tasks/abc241_d
 
 // Library: DataStructure/Dynamic_Wavelet_Matrix.cpp
@@ -8,6 +8,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/dynamic_wavelet_matrix.md
 //
 // API一覧
+// DynamicWaveletMatrix: std::vectorを渡して要素型を推論できる。
 // DynamicWaveletMatrix<T,Bits>(values = {}, seed = 0): 符号なし整数列の構築。O(Bits * (n+1))。
 // size()/empty(): 長さ・空判定。O(1)。
 // access(i)/insert(i,x)/erase(i)/set(i,x): i番目の取得・直前への挿入・削除・置換。eraseは削除した値を返す。
@@ -773,6 +774,10 @@ private:
 
     std::array</*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::WaveletDynamicBits, Bits> rows_;
 };
+
+template <std::unsigned_integral T, class Allocator>
+DynamicWaveletMatrix(const std::vector<T, Allocator> &, std::uint64_t = {})
+    -> DynamicWaveletMatrix<T>;
 
 #endif
 

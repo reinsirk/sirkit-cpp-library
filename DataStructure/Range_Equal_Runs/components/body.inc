@@ -181,4 +181,7 @@ public:
     }
 };
 
+template <class T, class Allocator>
+RangeEqualRuns(const std::vector<T, Allocator> &) -> RangeEqualRuns<T>;
+
 #endif

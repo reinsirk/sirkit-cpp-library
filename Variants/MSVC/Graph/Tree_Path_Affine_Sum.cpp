@@ -5,6 +5,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/tree_path_affine_sum.md
 //
 // API一覧
+// TreePathAffineSum: std::vectorを渡して要素型を推論できる。
 // TreePathAffineSum<T>(values, edges): 頂点値と辺のアフィン写像を持つ無向木を構築する。
 // Affine{mul, add}: x -> mul*x + add。Edge{u, v, toward_u, toward_v}: 両方向の写像を指定する辺。
 // size(): 頂点数、O(1)。空の木も扱う。頂点・辺番号は0始まりで、辺番号は入力順。
@@ -412,6 +413,10 @@ private:
     std::vector<unsigned char> edge_reversed_;
     int root_cluster_ = -1;
 };
+
+template <class T, class Allocator>
+TreePathAffineSum(const std::vector<T, Allocator> &, std::span<const typename TreePathAffineSum<T>::Edge>)
+    -> TreePathAffineSum<T>;
 
 #endif
 } // namespace sirkit

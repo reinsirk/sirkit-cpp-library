@@ -2,6 +2,8 @@
 
 無向グラフの頂点に値を持たせ、ある頂点と隣接する頂点の値をまとめて上書きします。頂点ごとに現在値を取得できます。[本体](../Graph/Neighborhood_Assignment.cpp)
 
+`NeighborhoodAssignment` の構築では、`std::vector` をそのまま渡して要素型を推論できます。
+
 | 操作 | 意味 | 時間 |
 | --- | --- | --- |
 | `NeighborhoodAssignment<T>(initial, edges, threshold = 0)` | 初期値と辺の列から構築 | $O(n+m)$ |

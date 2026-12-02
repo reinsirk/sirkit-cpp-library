@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "Verify/current/common/fast_io.hpp"
 
-#include <span>
 #include <vector>
 
 int main()
@@ -17,5 +16,5 @@ int main()
     {
         verify_in >> value;
     }
-    verify_out << sirkit::edit_alignment(std::span{a}, std::span{b}).distance << '\n';
+    verify_out << sirkit::edit_alignment(a, b).distance << '\n';
 }

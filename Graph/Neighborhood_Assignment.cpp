@@ -2,6 +2,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/neighborhood_assignment.md
 //
 // API一覧
+// NeighborhoodAssignment: std::vectorを渡して要素型を推論できる。
 // NeighborhoodAssignment<T>(initial, edges, threshold=0): 無向グラフに初期値を設定。
 //   多重辺・自己辺を扱う。threshold=0ならfloor(sqrt(2m))+1。O(n+m)時間・領域。
 // size(): 頂点数。O(1)。
@@ -202,6 +203,10 @@ private:
     std::vector<Assignment> pending_;
     std::uint64_t stamp_ = 0;
 };
+
+template <class T, class Allocator>
+NeighborhoodAssignment(const std::vector<T, Allocator> &, std::span<const std::pair<int, int>>, std::size_t = 0)
+    -> NeighborhoodAssignment<T>;
 
 #endif
 

@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: b7a5d98d01bb486d195203bca95b419f276dd20bb6e8b900f72d673a81b917d3
+// Verify-SHA256: 3f63836255f841252b5d0b4666be56acb603b19b0d31297e22d2fbd1f502aa6e
 // Verify: https://atcoder.jp/contests/abc271/tasks/abc271_e
 
 // Library: Graph/Subsequence_Shortest_Paths.cpp
@@ -7,6 +7,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/subsequence_shortest_paths.md
 //
 // API一覧
+// SubsequenceShortestPaths: std::vectorを渡して要素型を推論できる。
 // SubsequenceShortestPaths<T>(n, edges, schedule, source): 0 始まり。辺{from,to,weight}と辺番号列を渡す。
 //   辺番号列の部分列に沿って移動する、始点からの全最短距離を求める。負の辺、再訪、同じ辺の再登場も可。
 //   T は bool 以外の整数型。到達可能な頂点から試みる緩和の重み和が T に収まること。
@@ -157,6 +158,10 @@ private:
     std::vector<std::size_t> tails_;
     std::vector<Record> records_;
 };
+
+template <std::integral T, class Allocator>
+SubsequenceShortestPaths(int, const std::vector<SubsequencePathEdge<T>, Allocator> &, std::span<const int>, int)
+    -> SubsequenceShortestPaths<T>;
 
 #endif
 

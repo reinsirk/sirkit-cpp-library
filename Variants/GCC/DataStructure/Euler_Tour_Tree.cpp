@@ -6,6 +6,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/euler_tour_tree.md
 //
 // API一覧
+// EulerTourTree: std::vectorを渡して要素型を推論できる。
 // EulerTourTree<T>(n,initial={}): n個の孤立頂点を作る。初期値を省略するとすべて0。O(n+1)時間・領域。
 // size()/component_count(): 頂点数/連結成分数。各O(1)。頂点は[0,n)、空の森も可。
 // connected(u,v): 同じ成分か。link(u,v): 別成分なら辺を追加。cut(u,v): 辺があれば削除。
@@ -405,6 +406,10 @@ public:
         return true;
     }
 };
+
+template <class T, class Allocator>
+EulerTourTree(int, const std::vector<T, Allocator> &)
+    -> EulerTourTree<T>;
 
 #endif
 } // namespace sirkit

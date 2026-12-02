@@ -6,6 +6,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/dynamic_edge_products.md
 //
 // API一覧
+// DynamicEdgeProducts: std::vectorを渡して要素型を推論できる。
 // DynamicEdgeProducts<T>(n,edges,values={}): 使用する候補無向辺と初期頂点値で準備。全辺は無効から開始。
 //   頂点は0始まり。候補辺は単純グラフで番号は入力位置。valuesが空なら初期値0。
 //   n頂点・m候補辺。準備O(n+m log(m+1))時間・O(n+m)領域。
@@ -211,6 +212,10 @@ private:
     std::vector<bool> heavy_;
     std::uint64_t products_ = 0;
 };
+
+template <std::integral T, class Allocator>
+DynamicEdgeProducts(int, std::span<const std::pair<int, int>>, const std::vector<T, Allocator> &)
+    -> DynamicEdgeProducts<T>;
 
 #endif
 

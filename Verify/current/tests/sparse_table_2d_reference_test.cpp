@@ -35,7 +35,7 @@ int main()
                 }
             }
             const Table nested(grid, minimum);
-            const Table contiguous(height, width, flat, minimum);
+            const sirkit::SparseTable2D contiguous(height, width, flat, minimum);
             assert(nested.height() == height && nested.width() == width && !contiguous.empty());
             for (std::size_t top = 0; top < height; ++top)
             {

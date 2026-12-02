@@ -9,6 +9,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/core_decomposition.md
 //
 // API一覧
+// weighted_core_decomposition: std::vectorをそのまま渡せる。spanへの変換時に要素はコピーしない。
 // core_decomposition(n, edges): 0 始まりの無向グラフを k-core 分解する。O(n+m+1) 時間。
 // weighted_core_decomposition<T>(n, edges, weights): 次数を残っている隣接頂点の重みの和に置き換える。
 //   T は bool 以外の整数型。非負重みを頂点数分渡し、隣接重みの総和は T に収まること。
@@ -192,6 +193,14 @@ template <std::integral T>
         }
     }
     return result;
+}
+
+template <std::integral T, class Allocator>
+    requires(!std::same_as<T, bool>)
+[[nodiscard]] CoreDecompositionResult<T> weighted_core_decomposition(
+    int n, std::span<const std::pair<int, int>> edges, const std::vector<T, Allocator> &weights)
+{
+    return weighted_core_decomposition(n, edges, std::span<const T>(weights));
 }
 
 #endif

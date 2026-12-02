@@ -2,6 +2,9 @@
 
 辺 `(i,i+1)` の重みを `weights[i]` に入れます。互いに接しない辺を選ぶので、隣り合わない要素をちょうど `k` 個選ぶ問題にも使えます。例えば重みが `[3, 5, 3]` なら、1 本の最適値は 5、2 本では両端を選んで 6 です。
 
+`PathMatching` の構築では、`std::vector` をそのまま渡して要素型を推論できます。
+`maximum_path_matching_weight` は `std::vector` を参照で受け取り、引数の列をコピーせずに処理へ渡します。
+
 - `PathMatching<T>(weights)` は全本数の最適値を前処理します。`best(k)` で値、`edge_indices(k)` で辺番号の一例を取得できます。`values()` の添字は本数で、`values()[0]` は 0 です。
 - 値が 1 本数分だけ必要なら `maximum_path_matching_weight<T>(weights, k)` を使えます。
 

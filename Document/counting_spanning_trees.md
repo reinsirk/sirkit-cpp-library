@@ -2,6 +2,8 @@
 
 行列木定理で、無向グラフと根付き有向グラフの全域木を数えます。
 
+`count_undirected_spanning_trees`・`count_directed_spanning_trees` は `std::vector` を参照で受け取り、引数の列をコピーせずに処理へ渡します。
+
 ```cpp
 using Mint = atcoder::modint998244353;
 using Edge = sirkit::SpanningTreeCountEdge<Mint>;

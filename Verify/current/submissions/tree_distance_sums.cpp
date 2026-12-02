@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 06b786940b23cea42328fc0cee5621d89d1cfd6e5df38560880f2dabd5b762de
+// Verify-SHA256: 7331c173a2adb30587ba3d54d5d31fdc1f61ec3326f7a7659b6b85aa234d5b2d
 // Verify: https://atcoder.jp/contests/scpc2026-div1/tasks/scpc2026_div1_l
 
 // Library: Graph/Tree_Distance_Sums.cpp
@@ -7,6 +7,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/tree_distance_sums.md
 //
 // API一覧
+// TreeDistanceSums: std::vectorを渡して要素型を推論できる。
 // TreeDistanceSums<T>(n,edges,weights={},root=0): 0始まりの重み付き木。空のweightsは全頂点を0で初期化。
 //   TreeDistanceSumEdge<T>{from,to,length=1}。d(u,v)は木のパスにある辺長の和。構築O(n)時間・領域。
 // add(v,delta): 頂点重みW[v]にdeltaを加える。sum_at(v): Σ W[r]*d(r,v) を返す。
@@ -848,6 +849,11 @@ private:
     Number total_weight_{};
     Number weighted_origin_{};
 };
+
+template <class T, class Allocator>
+TreeDistanceSums(int, const std::vector<TreeDistanceSumEdge<T>, Allocator> &,
+                 std::span<const std::type_identity_t<T>> = {}, int = 0)
+    -> TreeDistanceSums<T>;
 
 #endif
 

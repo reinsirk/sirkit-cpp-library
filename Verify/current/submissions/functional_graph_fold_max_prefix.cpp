@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: f33d100c5317de5e2bdb926c1167b573cda6f9caa9a43df85d3855ba4f690047
+// Verify-SHA256: 85a5576e4fd4b3f6ac6537a87d172c3b7926fe57d726f2e07d717e011c5274a7
 // Verify: https://atcoder.jp/contests/abc175/tasks/abc175_d
 
 // Library: Graph/Functional_Graph_Fold.cpp
@@ -7,6 +7,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/functional_graph_fold.md
 //
 // API一覧
+// FunctionalGraphFold: std::vectorを渡して要素型を推論できる。
 // FunctionalGraphFold<T, Combine>(next, label, identity, combine={}):
 //   頂点vからnext[v]へ進む辺にlabel[v]を置く。combineは結合的でidentityは両側単位元。
 //   前処理と領域はO(n log(n+1))。積と値のコピーをO(1)とする。
@@ -16,6 +17,7 @@
 
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
+#include <type_traits>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
@@ -200,6 +202,10 @@ private:
     std::vector<int> period_;
     std::vector<Jump> jumps_;
 };
+
+template <class T, class Combine = std::plus<T>, class Allocator>
+FunctionalGraphFold(std::span<const int>, const std::vector<T, Allocator> &, std::type_identity_t<T>, Combine = {})
+    -> FunctionalGraphFold<T, Combine>;
 
 #endif
 

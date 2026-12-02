@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: d4726f8d7844ee1f33dfe8d5c7cfb698b6caced9e942b4ca800bd133b2ad1078
+// Verify-SHA256: ce999eadc64ffd1d99a1ef1d767b670a6012e49aa55f622d1bb70669e9ccf148
 // Verify: https://atcoder.jp/contests/awc0014/tasks/awc0014_e
 
 // Library: DataStructure/Range_Fenwick_Tree.cpp
@@ -7,6 +7,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/range_fenwick_tree.md
 //
 // API一覧
+// RangeFenwickTree: std::vectorを渡して要素型を推論できる。
 // RangeFenwickTree<T=int64_t>(n=0)/RangeFenwickTree(values): n個の0または既存の列で構築。O(n+1)時間・領域。
 // add(l,r,delta): 半開区間[l,r)にdeltaを加える。sum(l,r): 同じ区間の和を取得する。
 // get(i)/set(i,value): 一点の取得・代入。size()/empty(): 長さ・空判定、O(1)。
@@ -356,6 +357,9 @@ private:
     // Difference stores a signed change at a position, represented modulo 2^64.
     fenwick_tree<Difference> differences_;
 };
+
+template <std::integral T, class Allocator>
+RangeFenwickTree(const std::vector<T, Allocator> &) -> RangeFenwickTree<T>;
 
 #endif
 

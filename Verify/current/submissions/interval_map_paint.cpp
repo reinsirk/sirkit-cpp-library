@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 1d8584f6002a1d204eb87b25d61b2130dc08f8aa9f8a8d1c29d394cd2c044793
+// Verify-SHA256: ba40cd69e1291e00234325e36a49eec36ff761083af9bd70666d906240e283e9
 // Verify: https://atcoder.jp/contests/abc380/tasks/abc380_e
 
 // Library: DataStructure/Interval_Map.cpp
@@ -7,6 +7,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/interval_map.md
 //
 // API一覧
+// IntervalMap: std::vectorを渡して要素型を推論できる。
 // IntervalMap<T>(): 空列。IntervalMap(n,value): 長さnの一様な列。各O(1)。
 // IntervalMap(values): 初期列を連続する同値ごとにまとめて構築。O(n)時間。
 // size()/empty()/run_count(): 列の長さ/空か/極大同値区間数。O(1)。
@@ -187,6 +188,10 @@ public:
         starts_.merge(replacements);
     }
 };
+
+template <class T, class Allocator>
+IntervalMap(const std::vector<T, Allocator> &)
+    -> IntervalMap<T>;
 
 #endif
 

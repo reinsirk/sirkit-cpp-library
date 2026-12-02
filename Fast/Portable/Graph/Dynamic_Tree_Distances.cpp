@@ -4,6 +4,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/dynamic_tree_distances.md
 //
 // API一覧
+// DynamicTreeDistances: std::vectorを渡して要素型を推論できる。
 // DynamicTreeDistanceEdge<T>{from,to,weight}: 0始まりの無向辺。入力順が辺ID。
 // DynamicTreeDistances<T=int64_t>(n,edges,root=0): 辺重み付き無向森を作る。形は固定。
 //   構築・領域O(n+B log(B+1))、B=ceil(n/32)。別成分は最小番号の頂点を根とする。
@@ -951,6 +952,10 @@ private:
     std::vector<T> weights_;
     std::vector<std::pair<int, int>> ranges_;
 };
+
+template <std::integral T, class Allocator>
+DynamicTreeDistances(int, const std::vector<DynamicTreeDistanceEdge<T>, Allocator> &, int = 0)
+    -> DynamicTreeDistances<T>;
 
 #endif
 

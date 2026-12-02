@@ -135,6 +135,10 @@ private:
     }
 };
 
+template <class T, class Allocator>
+SuperincreasingPathQueries(int, const std::vector<SuperincreasingPathEdge<T>, Allocator> &)
+    -> SuperincreasingPathQueries<T>;
+
 #endif
 
 } // namespace sirkit

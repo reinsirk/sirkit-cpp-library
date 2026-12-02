@@ -5,6 +5,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/range_equal_runs.md
 //
 // API一覧
+// RangeEqualRuns: std::vectorを渡して要素型を推論できる。
 // RangeEqualRuns<T>(values): 長さnの列を保持。空構築可。O(n+1)時間・領域。n<=INT_MAX。
 // size()/empty(): 長さと空判定。O(1)。get(i): 要素のコピー。O(1)。
 // set(i,value): 一点代入。O(log(n+1))。比較を先に終え、例外時は元の状態を保つ。
@@ -451,6 +452,9 @@ public:
         return empty() ? EqualRunLengths{} : /*SIRKIT_NS_REWRITE_V1:R:OjpyZWluc2lyazo6ZGV0YWls*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::EdgesToEqualRunLengths(edges_.all_prod());
     }
 };
+
+template <class T, class Allocator>
+RangeEqualRuns(const std::vector<T, Allocator> &) -> RangeEqualRuns<T>;
 
 #endif
 

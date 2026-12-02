@@ -53,6 +53,13 @@ public:
                             });
     }
 
+    template <class Field, class Allocator>
+        requires(!std::is_same_v<Field, bool>)
+    [[nodiscard]] std::optional<Field> expected_cost(const std::vector<Field, Allocator> &costs) const
+    {
+        return expected_cost(std::span<const Field>(costs));
+    }
+
 private:
     SubtreeIntervals layout_;
     std::vector<std::vector<int>> children_;

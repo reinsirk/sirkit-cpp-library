@@ -2,6 +2,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/prefix_sum.md
 //
 // API一覧
+// PrefixSum: std::vectorを渡して要素型を推論できる。
 // PrefixSum<T>(values={}): 長さNの配列から累積和を作る。時間・領域O(N)。空配列も可。
 // size(): 元の配列の要素数。O(1)。
 // prefix(r): [0,r)の和。0<=r<=size()。O(1)。
@@ -70,6 +71,10 @@ private:
 
     std::vector<T> sums_;
 };
+
+template <class T, class Allocator>
+PrefixSum(const std::vector<T, Allocator> &)
+    -> PrefixSum<T>;
 
 #endif
 } // namespace sirkit

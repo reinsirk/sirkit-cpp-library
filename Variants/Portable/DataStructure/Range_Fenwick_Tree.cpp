@@ -4,6 +4,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/range_fenwick_tree.md
 //
 // API一覧
+// RangeFenwickTree: std::vectorを渡して要素型を推論できる。
 // RangeFenwickTree<T=int64_t>(n=0)/RangeFenwickTree(values): n個の0または既存の列で構築。O(n+1)時間・領域。
 // add(l,r,delta): 半開区間[l,r)にdeltaを加える。sum(l,r): 同じ区間の和を取得する。
 // get(i)/set(i,value): 一点の取得・代入。size()/empty(): 長さ・空判定、O(1)。
@@ -353,6 +354,9 @@ private:
     // Difference stores a signed change at a position, represented modulo 2^64.
     fenwick_tree<Difference> differences_;
 };
+
+template <std::integral T, class Allocator>
+RangeFenwickTree(const std::vector<T, Allocator> &) -> RangeFenwickTree<T>;
 
 #endif
 

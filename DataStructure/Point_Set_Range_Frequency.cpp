@@ -2,6 +2,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/point_set_range_frequency.md
 //
 // API一覧
+// PointSetRangeFrequency: std::vectorを渡して要素型を推論できる。
 // PointSetRangeFrequency<T>(values): 整数列で初期化する。O(n log(n+1))時間、O(n)領域。
 // size(): 要素数を返す。O(1)。
 // get(i): 添字iの値を返す。O(1)。
@@ -284,6 +285,10 @@ private:
         return result;
     }
 };
+
+template <std::integral T, class Allocator>
+PointSetRangeFrequency(const std::vector<T, Allocator> &)
+    -> PointSetRangeFrequency<T>;
 
 #endif
 } // namespace sirkit

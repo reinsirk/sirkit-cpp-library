@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: e95985aa88998e249ee2aaf95410a749643df727451bce1264c680203b930ffb
+// Verify-SHA256: a440a141843b62996f4189d50f5320278e39b327350566bf9052f643b40ac5bc
 // Verify: https://atcoder.jp/contests/arc030/tasks/arc030_4
 
 // Library: DataStructure/Persistent_Affine_Sequence.cpp
@@ -8,6 +8,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/persistent_affine_sequence.md
 //
 // API一覧
+// PersistentAffineSequence: std::vectorを渡して要素型を推論できる。
 // PersistentAffineSequence<T>(values): 数列を構築。O(n)時間・領域。空列はPersistentAffineSequence<T>()。
 // size()/empty()/total(): 要素数、空判定、全体和。O(1)。sum(l,r): [l,r)の和。O(log(n+1))、ノード追加なし。
 // affine(l,r,a,b): [l,r)の各xをa*x+bにする。reverse(l,r): [l,r)を反転する。
@@ -27,6 +28,7 @@
 #include <span>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
 
 // SIRKIT_NAMESPACE_OPEN_V1
@@ -405,6 +407,10 @@ private:
         return node->has_affine ? node->affine.Sum(value, right - left) : value;
     }
 };
+
+template <class T, class Allocator>
+PersistentAffineSequence(const std::vector<T, Allocator> &)
+    -> PersistentAffineSequence<T>;
 #endif
 
 } // namespace sirkit

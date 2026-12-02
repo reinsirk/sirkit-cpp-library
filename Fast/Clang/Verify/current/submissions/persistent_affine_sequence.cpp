@@ -11,6 +11,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/persistent_affine_sequence.md
 //
 // API一覧
+// PersistentAffineSequence: std::vectorを渡して要素型を推論できる。
 // PersistentAffineSequence<T>(values): 数列を構築。O(n)時間・領域。空列はPersistentAffineSequence<T>()。
 // size()/empty()/total(): 要素数、空判定、全体和。O(1)。sum(l,r): [l,r)の和。O(log(n+1))、ノード追加なし。
 // affine(l,r,a,b): [l,r)の各xをa*x+bにする。reverse(l,r): [l,r)を反転する。
@@ -30,6 +31,7 @@
 #include <span>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
 
 // SIRKIT_NAMESPACE_OPEN_V1
@@ -402,6 +404,10 @@ private:
         return node->has_affine ? node->affine.Sum(value, right - left) : value;
     }
 };
+
+template <class T, class Allocator>
+PersistentAffineSequence(const std::vector<T, Allocator> &)
+    -> PersistentAffineSequence<T>;
 #endif
 
 } // namespace sirkit

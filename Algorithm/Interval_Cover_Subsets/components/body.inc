@@ -90,4 +90,11 @@ template <class T>
     return states.get(n - 1) * outside;
 }
 
+template <class T, class Allocator>
+[[nodiscard]] T count_interval_cover_subsets(
+    std::int64_t left, std::int64_t right, const std::vector<IntervalCoverChoice<T>, Allocator> &choices)
+{
+    return count_interval_cover_subsets(left, right, std::span<const IntervalCoverChoice<T>>(choices));
+}
+
 #endif

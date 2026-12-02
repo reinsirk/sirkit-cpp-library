@@ -2,6 +2,8 @@
 
 辺を追加・削除できる森で、頂点、連結成分、親辺で指定した部分木を更新します。部分木は辺 `(v,p)` を取り除いたときの `v` 側です。
 
+`EulerTourTree` の構築では、`std::vector` をそのまま渡して要素型を推論できます。
+
 ```cpp
 sirkit::EulerTourTree<> forest(3);
 forest.link(0, 1);

@@ -2,6 +2,8 @@
 
 各頂点から出る辺が1本のグラフで、指定回数だけ進んだ頂点と、通った辺のラベルの積を求めます。和や最大値に加えて、文字列の連結や関数合成など順序がある演算にも使えます。[本体](../Graph/Functional_Graph_Fold.cpp)
 
+`FunctionalGraphFold` の構築では、`std::vector` をそのまま渡して要素型を推論できます。
+
 ```text
 FunctionalGraphFold<T, Combine>(next, label, identity, combine = {});
 walk(v, k) -> std::pair<int, T>;

@@ -13,6 +13,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/dynamic_wavelet_matrix.md
 //
 // API一覧
+// DynamicWaveletMatrix: std::vectorを渡して要素型を推論できる。
 // DynamicWaveletMatrix<T,Bits>(values = {}, seed = 0): 符号なし整数列の構築。O(Bits * (n+1))。
 // size()/empty(): 長さ・空判定。O(1)。
 // access(i)/insert(i,x)/erase(i)/set(i,x): i番目の取得・直前への挿入・削除・置換。eraseは削除した値を返す。
@@ -748,6 +749,10 @@ private:
 
     std::array</*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::WaveletDynamicBits, Bits> rows_;
 };
+
+template <std::unsigned_integral T, class Allocator>
+DynamicWaveletMatrix(const std::vector<T, Allocator> &, std::uint64_t = {})
+    -> DynamicWaveletMatrix<T>;
 
 #endif
 

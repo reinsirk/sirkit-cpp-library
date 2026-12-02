@@ -9,6 +9,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/subsequence_shortest_paths.md
 //
 // API一覧
+// SubsequenceShortestPaths: std::vectorを渡して要素型を推論できる。
 // SubsequenceShortestPaths<T>(n, edges, schedule, source): 0 始まり。辺{from,to,weight}と辺番号列を渡す。
 //   辺番号列の部分列に沿って移動する、始点からの全最短距離を求める。負の辺、再訪、同じ辺の再登場も可。
 //   T は bool 以外の整数型。到達可能な頂点から試みる緩和の重み和が T に収まること。
@@ -159,6 +160,10 @@ private:
     std::vector<std::size_t> tails_;
     std::vector<Record> records_;
 };
+
+template <std::integral T, class Allocator>
+SubsequenceShortestPaths(int, const std::vector<SubsequencePathEdge<T>, Allocator> &, std::span<const int>, int)
+    -> SubsequenceShortestPaths<T>;
 
 #endif
 
