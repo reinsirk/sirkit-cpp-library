@@ -74,14 +74,14 @@
       "driver": "Verify/current/drivers/preferred_project_selection_yuki_main.cpp",
       "title": "植林 (binary submodular optimization)",
       "problem_url": "https://yukicoder.me/problems/no/957",
-      "selection_reason": "LCに同APIの単項費用・集合全true利益を自然に出力する問題を確認できない。yukicoder957は各マスの植林費用と行/列全体の利益がAPIへ直接対応する。",
+      "selection_reason": "行と列を変数にし、各マスの費用を列の単項費用と「行だけを選ぶ場合」の罰則で表す。",
       "coverage": [
-        "add_single_costのtrue側費用",
-        "add_all_true_profitの行・列高階利益",
+        "add_single_costの報酬と純費用",
+        "add_psp_penaltyによる行と列の費用の共有",
         "solveの最適値",
         "int64費用"
       ],
-      "limitations": "新規・未提出。旧AtCoder判定を引き継がない。非負費用/利益の植林モデル。false利益・厳密制約・復元・増分solve・一般二変数費用は独立参照と既存AtCoder入口で補足。",
+      "limitations": "非負の植林費用と報酬を対象とする。集合全true利益、false利益、厳密制約、復元、増分solve、一般二変数費用は独立参照で確認する。",
       "samples": [
         {
           "input": "2 3\n1 2 3\n4 5 6\n6 2\n1 7 3\n",
@@ -100,6 +100,11 @@
           "output": "0\n",
           "source": "https://yukicoder.me/problems/no/957",
           "origin": "yukicoder公式問題文の入力例・出力例。"
+        },
+        {
+          "input": "2 2\n5 8\n6 7\n10 1\n10 1\n",
+          "output": "1\n",
+          "origin": "行と列が交わるマスの費用が一度だけかかることを確認する。"
         }
       ],
       "acl_required": false

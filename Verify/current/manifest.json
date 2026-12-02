@@ -102352,14 +102352,14 @@
       "driver": "Verify/current/drivers/preferred_project_selection_yuki_main.cpp",
       "title": "植林 (binary submodular optimization)",
       "problem_url": "https://yukicoder.me/problems/no/957",
-      "selection_reason": "LCに同APIの単項費用・集合全true利益を自然に出力する問題を確認できない。yukicoder957は各マスの植林費用と行/列全体の利益がAPIへ直接対応する。",
+      "selection_reason": "行と列を変数にし、各マスの費用を列の単項費用と「行だけを選ぶ場合」の罰則で表す。",
       "coverage": [
-        "add_single_costのtrue側費用",
-        "add_all_true_profitの行・列高階利益",
+        "add_single_costの報酬と純費用",
+        "add_psp_penaltyによる行と列の費用の共有",
         "solveの最適値",
         "int64費用"
       ],
-      "limitations": "新規・未提出。旧AtCoder判定を引き継がない。非負費用/利益の植林モデル。false利益・厳密制約・復元・増分solve・一般二変数費用は独立参照と既存AtCoder入口で補足。",
+      "limitations": "非負の植林費用と報酬を対象とする。集合全true利益、false利益、厳密制約、復元、増分solve、一般二変数費用は独立参照で確認する。",
       "samples": [
         {
           "input": "2 3\n1 2 3\n4 5 6\n6 2\n1 7 3\n",
@@ -102378,6 +102378,11 @@
           "output": "0\n",
           "source": "https://yukicoder.me/problems/no/957",
           "origin": "yukicoder公式問題文の入力例・出力例。"
+        },
+        {
+          "input": "2 2\n5 8\n6 7\n10 1\n10 1\n",
+          "output": "1\n",
+          "origin": "行と列が交わるマスの費用が一度だけかかることを確認する。"
         }
       ],
       "acl_required": false,
@@ -102385,13 +102390,13 @@
       "source_hashes": {
         "Graph/Project_Selection.cpp": "5f33e1d763bef6e48228dac1e1f81abc55d1c5a96547fc69eee71cc81b40061d"
       },
-      "submission_sha256": "0d1431afdc9bf8670e031636f8123c9f7a029ad3e0e17bac337bbd7117b674ff",
+      "submission_sha256": "c709729e69c321f02163141d755f800103806b0df9250888debb0194012bc6dd",
       "submission": "Verify/current/submissions/preferred_project_selection_yuki.cpp",
-      "bytes": 37847,
+      "bytes": 37773,
       "judge_status": "未提出",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "015a36e9de6a31bf7fa62b86030e01cc87b3bfe656c3e6dbc0aa10174fc757b5",
+      "driver_sha256": "cf59e94e74850c20368024cf24731df62faf652b863b66cb2cdc3df7175acb58",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
