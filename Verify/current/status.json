@@ -14918,27 +14918,25 @@
     {
       "id": "range_linear_add_range_min",
       "title": "Range Linear Add Range Min",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/range_linear_add_range_min",
       "libraries": [
         "DataStructure/Range_Linear_Add_Range_Min.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Range_Linear_Add_Range_Min.cpp": "1309ffbb45b7c31b59b18d6aa37da529df9f66dee6cecbe9e1889510fdf888fc"
+        "DataStructure/Range_Linear_Add_Range_Min.cpp": "2a4b1596444ac076ddb651286913e7d0e326e69fd59dc69494f9015fc517f01d"
       },
       "submission": "Verify/current/submissions/range_linear_add_range_min.cpp",
-      "submission_sha256": "0a1d7885981775a8433d37ef32c0b62318f3cb85f87e937c51b9f8b6a75c8b6b",
-      "submission_required": false,
+      "submission_sha256": "3c2ea27e6c9878fc6beda983cc465b900fee2fa943400701ac99ba50bc29c9c1",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/419918",
         "submission_sha256": "0a1d7885981775a8433d37ef32c0b62318f3cb85f87e937c51b9f8b6a75c8b6b",
-        "uploaded_source_sha256": "8212b87fcc6244731802b6202e8ad6afdef1b2bea2cd9f8cf3105be90a2f7288",
-        "source_match": "exact",
-        "time_ms": 773.0
+        "uploaded_source_sha256": "8212b87fcc6244731802b6202e8ad6afdef1b2bea2cd9f8cf3105be90a2f7288"
       }
     },
     {
@@ -20336,8 +20334,8 @@
     }
   ],
   "counts": {
-    "current_ac": 548,
-    "source_changed": 161,
+    "current_ac": 547,
+    "source_changed": 162,
     "unsubmitted": 62,
     "non_ac": 0,
     "local_only": 66

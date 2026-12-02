@@ -24,7 +24,7 @@ int main()
     empty.range_add(0, 0, kHigh, kHigh);
 
     // 累積傾きの絶対値が64ビットを超えても、両端の値はint64_tに収まる。
-    const std::array<I, 4> positive_values{kHigh, kLow, 0, 0};
+    const std::array<I, 9> positive_values{kHigh, kLow, 0, 0};
     RangeLinearAddRangeMin positive(positive_values);
     positive.range_add(0, 2, kHigh, -kHigh);
     positive.range_add(0, 2, kHigh, -kHigh);
@@ -37,7 +37,7 @@ int main()
     positive.range_add(1, 2, 0, 1);
     assert(positive.range_min(0, 2) == 5);
 
-    const std::array<I, 4> negative_values{kLow, kHigh, kLow, kLow};
+    const std::array<I, 9> negative_values{kLow, kHigh, kLow, kLow};
     RangeLinearAddRangeMin negative(negative_values);
     negative.range_add(0, 2, kLow, kHigh);
     negative.range_add(0, 2, kLow, kHigh);
@@ -49,12 +49,21 @@ int main()
     assert(negative.range_min(2, 4) == 0);
     assert(negative.range_min(3, 4) == kLargeStep);
 
-    const std::array<I, 4> equal_cutoffs{kLow, kHigh, kLow, kHigh};
+    const std::array<I, 9> equal_cutoffs{kLow, kHigh, kLow, kHigh};
     RangeLinearAddRangeMin tied(equal_cutoffs);
     tied.range_add(0, 2, kLow, 0);
     tied.range_add(0, 2, -kHigh, 0);
     assert(tied.range_min(0, 1) == kLow && tied.range_min(1, 2) == kLow);
     assert(tied.range_min(0, 2) == kLow);
+
+    // 幅2の辺の負の境界を挟み、最小位置が切り替わることを確認する。
+    const std::array<I, 18> fractional_cutoff{-kHigh, 0, kHigh - 1};
+    RangeLinearAddRangeMin at_cutoff(fractional_cutoff);
+    at_cutoff.range_add(0, 3, -kHigh, kHigh);
+    assert(at_cutoff.range_min(0, 3) == -1);
+    RangeLinearAddRangeMin above_cutoff(fractional_cutoff);
+    above_cutoff.range_add(0, 3, -kHigh + 1, kHigh);
+    assert(above_cutoff.range_min(0, 3) == 0);
 
     std::mt19937_64 rng(6267137);
     for (int trial = 0; trial < 450; ++trial)
@@ -105,7 +114,7 @@ int main()
     }
 
 #ifndef SKIP_RUNTIME_CHECKS
-    for (const auto &[left, right] : {std::pair{-1, 4}, std::pair{3, 1}, std::pair{0, 5}})
+    for (const auto &[left, right] : {std::pair{-1, 4}, std::pair{3, 1}, std::pair{0, tied.size() + 1}})
     {
         try
         {

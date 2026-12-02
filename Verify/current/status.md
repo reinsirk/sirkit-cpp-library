@@ -616,7 +616,7 @@
 | [range\_edge\_graph\_express](submissions/range_edge_graph_express.cpp) | [AtCoder](https://atcoder.jp/contests/abc414/tasks/abc414_g) | 未提出 | — | — |
 | [range\_equal\_runs](submissions/range_equal_runs.cpp) | [AtCoder](https://atcoder.jp/contests/aalc001/tasks/aalc001_f) | 現行AC | [AC](https://atcoder.jp/contests/aalc001/submissions/81199007) | 49 ms |
 | [range\_fenwick\_tree](submissions/range_fenwick_tree.cpp) | [AtCoder](https://atcoder.jp/contests/awc0014/tasks/awc0014_e) | 現行AC | [AC](https://atcoder.jp/contests/awc0014/submissions/81199013) | 10 ms |
-| [range\_linear\_add\_range\_min](submissions/range_linear_add_range_min.cpp) | [Library Checker](https://judge.yosupo.jp/problem/range_linear_add_range_min) | 現行AC | [AC](https://judge.yosupo.jp/submission/419918) | 773 ms |
+| [range\_linear\_add\_range\_min](submissions/range_linear_add_range_min.cpp) | [Library Checker](https://judge.yosupo.jp/problem/range_linear_add_range_min) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/419918) | — |
 | [range\_mex\_min](submissions/range_mex_min.cpp) | [AtCoder](https://atcoder.jp/contests/abc194/tasks/abc194_e) | 現行AC | [AC](https://atcoder.jp/contests/abc194/submissions/81199029) | 120 ms |
 | [range\_nondecreasing\_subsequence](submissions/range_nondecreasing_subsequence.cpp) | [Yukicoder](https://yukicoder.me/problems/no/2992) | 現行AC | [AC](https://yukicoder.me/submissions/1203287) | 179 ms |
 | [range\_parallel\_unionfind](submissions/range_parallel_unionfind.cpp) | [Library Checker](https://judge.yosupo.jp/problem/range_parallel_unionfind) | 現行AC | [AC](https://judge.yosupo.jp/submission/419919) | 283 ms |
