@@ -30,3 +30,5 @@ const auto result = sirkit::factor_polynomial(coefficients, 3); // (x+2)^2
 ```
 
 [使用例](../Examples/polynomial_factorization_example.cpp) ／ [Verify](../Verify/current/submissions/factorization_of_polynomials.cpp) ／ [参考資料](https://shoup.net/ntb/ntb-v2.pdf)
+
+[アルゴリズム解説](algorithms/polynomial_factorization.md)

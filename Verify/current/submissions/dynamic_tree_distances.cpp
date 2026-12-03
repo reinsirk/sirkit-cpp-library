@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: d1413ad06ba35f677f845d99b6dd65ed9a912d94fcfc5f5f2c91404dac23e238
 // Verify: https://atcoder.jp/contests/abc294/tasks/abc294_g
-// Submission: https://atcoder.jp/contests/abc294/submissions/81192155
+// Submission: https://atcoder.jp/contests/abc294/submissions/81228138
 
 // Library: Graph/Dynamic_Tree_Distances.cpp
 // SPDX-License-Identifier: CC0-1.0

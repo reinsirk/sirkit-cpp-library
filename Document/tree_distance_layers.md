@@ -16,3 +16,5 @@ const int vertex = tree.vertex_at_distance(1, 2);  // 3
 ```
 
 [使用例](../Examples/tree_distance_layers_example.cpp)・[Verify](../Verify/current/submissions/tree_distance_layers.cpp)
+
+[アルゴリズム解説](algorithms/tree_distance_layers.md)

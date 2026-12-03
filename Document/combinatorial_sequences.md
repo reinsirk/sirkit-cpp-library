@@ -77,3 +77,5 @@ std::vector<std::uint32_t> subset_sum_counts(std::span<const std::size_t> values
 `FormalPowerSeries` の四則演算・微積分・精度を指定する演算と、`NTT<Mod, Root>`、`ConvolutionMod` も含みます。[FormalPowerSeriesのAPI](formal_power_series.md#api) ／ [NTTとConvolutionModのAPI](ntt.md#api)
 
 [使用例](../Examples/combinatorial_sequences_example.cpp) ／ [分割数のVerify](../Verify/current/submissions/partition_function.cpp) ／ [ベルヌーイ数のVerify](../Verify/current/submissions/bernoulli_number.cpp)
+
+[アルゴリズム解説](algorithms/combinatorial_sequences.md)

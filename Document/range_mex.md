@@ -31,3 +31,5 @@ const auto histogram = sirkit::subarray_mex_histogram(values); // {3, 3, 1, 3, 0
 ```
 
 [実装](../Algorithm/Range_Mex.cpp)・[使用例の全体](../Examples/range_mex_example.cpp)
+
+[アルゴリズム解説](algorithms/range_mex.md)

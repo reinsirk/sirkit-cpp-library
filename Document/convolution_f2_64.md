@@ -16,3 +16,5 @@ auto q = sirkit::multiply_f2_64(std::uint64_t{1} << 63, 2); // 27
 ```
 
 [使用例](../Examples/convolution_f2_64_example.cpp) ／ [Verify](../Verify/current/submissions/convolution_f2_64.cpp) ／ [参考論文](https://arxiv.org/abs/1802.03932)
+
+[アルゴリズム解説](algorithms/convolution_f2_64.md)

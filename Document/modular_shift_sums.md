@@ -9,3 +9,5 @@
 たとえば `terms={{1,3},{2,5}}` で `limit=3` なら、結果は `{3,5,4,1}` です。
 
 [使用例](../Examples/modular_shift_sums_example.cpp) ／ [Verify](../Verify/current/submissions/modular_shift_sums_abc483_f.cpp)
+
+[アルゴリズム解説](algorithms/modular_shift_sums.md)

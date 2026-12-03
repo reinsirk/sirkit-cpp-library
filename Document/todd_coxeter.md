@@ -15,3 +15,5 @@ auto graph = sirkit::todd_coxeter(1, relations, 10);
 仮頂点数が `limit` を超えると `nullopt` を返します。最終的な元が少なくても、等しい元を統合する前に多くの仮頂点を作る場合があります。生成元数を $k$、仮頂点数を $P$、関係式の両辺の総長を $L$、関係式数を $R$ とすると、時間は $O(P(1+k+L+R)\alpha(P))$、追加領域は $O(P(1+k))$ です。
 
 [使用例](../Examples/todd_coxeter_example.cpp) ／ [ローカルVerify](../Verify/current/submissions/todd_coxeter_reference.cpp) ／ [アルゴリズムの解説](https://info.atcoder.jp/entry/algorithm_lectures/todd_coxeter)
+
+[アルゴリズム解説](algorithms/todd_coxeter.md)

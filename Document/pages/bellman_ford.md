@@ -50,3 +50,5 @@ Edge(int destination, std::int64_t weight);
 **制約:** グラフへ追加して使うときは各最短路APIの頂点・重みの前提に従います。
 
 **計算量:** O(1)。
+
+[アルゴリズム解説](../algorithms/pages_bellman_ford.md)

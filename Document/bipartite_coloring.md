@@ -18,3 +18,5 @@ const auto result = sirkit::bipartite_coloring(3, path);
 ```
 
 [使用例](../Examples/bipartite_coloring_example.cpp)・[判定のVerify](../Verify/current/submissions/bipartite_coloring.cpp)・[最小頂点被覆のVerify](../Verify/current/submissions/bipartite_coloring_vertex_cover.cpp)
+
+[アルゴリズム解説](algorithms/bipartite_coloring.md)

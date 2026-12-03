@@ -19,3 +19,5 @@ const auto ranges = data.intervals(2).value(); // [0,1), [2,4)
 ```
 
 [使用例](../Examples/disjoint_subarray_max_sum_example.cpp) ／ [ローカルVerify](../Verify/current/submissions/disjoint_subarray_max_sum.cpp) ／ [帰着の解説](https://info.atcoder.jp/entry/algorithm_lectures/matching_on_path)
+
+[アルゴリズム解説](algorithms/disjoint_subarray_max_sum.md)

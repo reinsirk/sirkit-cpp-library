@@ -40,3 +40,5 @@ auto value = stirling.get(4, 2); // 11 mod 7 = 4
 ```
 
 [使用例](../Examples/small_prime_stirling_example.cpp) ／ [第1種のVerify](../Verify/current/submissions/stirling_number_of_the_first_kind_small_p_large_n.cpp) ／ [第2種のVerify](../Verify/current/submissions/stirling_number_of_the_second_kind_small_p_large_n.cpp)
+
+[アルゴリズム解説](algorithms/small_prime_stirling.md)

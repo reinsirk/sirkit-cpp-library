@@ -219,3 +219,5 @@ Term・Weights・Prefixの汎用版は除算を使わず、正確な可換環の
 実際に使うNTT長は2^23以下です。対応CPUのAVX2経路は`SIRKIT_DISABLE_SIMD`で除外でき、標準C++の代替経路も使えます。長さ・容量の内部上限は検査省略時も維持します。共有部品は[同期生成器](../Scripts/generate_linear_recurrence.py)で2本の単独版へ埋め込みます。
 
 Verifyは[Find Linear Recurrence](https://judge.yosupo.jp/problem/find_linear_recurrence)と[Kth term](https://judge.yosupo.jp/problem/kth_term_of_linearly_recurrent_sequence)。数学的参考は[復元講座](https://info.atcoder.jp/entry/algorithm_lectures/linearly_recurrent_sequence_reconstruction)・[第K項講座](https://info.atcoder.jp/entry/algorithm_lectures/linearly_recurrent_sequence_kth_term)、[Masseyの論文](https://www.isiweb.ee.ethz.ch/archive/massey_pub/pdf/BI411.pdf)・[Bostan–Moriの論文](https://specfun.inria.fr/bostan/BoMo20.pdf)、[Nyaanの復元](https://nyaannyaan.github.io/library/fps/berlekamp-massey.hpp)・[第N項](https://nyaannyaan.github.io/library/fps/nth-term.hpp)です。
+
+[アルゴリズム解説](algorithms/linear_recurrence.md)

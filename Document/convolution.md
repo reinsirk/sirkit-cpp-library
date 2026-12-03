@@ -290,3 +290,5 @@ modularは符号付き・符号なし64ビット以下の整数入力を受け�
 GCC/Clangの128ビット整数拡張があれば厳密復元に使います。拡張型は標準C++の型ではありません。`SIRKIT_CONVOLUTION_DISABLE_INT128`または`SIRKIT_FORCE_STANDARD_ARITHMETIC`で標準の64ビット2語の代替経路を選べます。同梱NTTの追加SIMD・CPU判定は`SIRKIT_DISABLE_SIMD`で除外できます。容量・長さ・法0の保護は常に維持します。
 
 Verifyは[Convolution (Mod 1,000,000,007)](https://judge.yosupo.jp/problem/convolution_mod_1000000007)と[AtCoder ABC392 G](https://atcoder.jp/contests/abc392/tasks/abc392_g)。数学的参考は[中国剰余定理](https://info.atcoder.jp/entry/algorithm_lectures/chinese_remainder_theorem)です。負数・相殺・極値・所有権は独立ローカル参照で補います。
+
+[アルゴリズム解説](algorithms/convolution.md)

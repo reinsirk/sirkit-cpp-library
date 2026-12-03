@@ -11,3 +11,5 @@
 環演算が定数時間なら $O(n2^n)$ 時間、$O(n^2)$ 領域です。$n\ge64$ は `std::length_error` になります。
 
 [使用例](../Examples/matrix_permanent_example.cpp) ／ [Verify](../Verify/current/submissions/matrix_permanent_dp_o.cpp)
+
+[アルゴリズム解説](algorithms/matrix_permanent.md)

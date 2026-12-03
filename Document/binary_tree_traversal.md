@@ -10,3 +10,5 @@
 通りがけ順で根の位置を探し、その位置を境に左右の部分木を分けます。時間と領域はともに `O(n)` です。
 
 [使用例](../Examples/binary_tree_traversal_example.cpp) · [Verify問題](https://atcoder.jp/contests/abc255/tasks/abc255_f)
+
+[アルゴリズム解説](algorithms/binary_tree_traversal.md)

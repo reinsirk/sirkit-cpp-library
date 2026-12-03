@@ -51,3 +51,5 @@ assert(counts.rotation_inversion_sum() == 4);
 ```
 
 [実装](../Algorithm/Cyclic_Inversion_Statistics.cpp)・[使用例の全体](../Examples/cyclic_inversion_statistics_example.cpp)・[各回転の Verify](../Verify/current/submissions/cyclic_rotation_inversions.cpp)・[隣接交換の Verify](../Verify/current/submissions/cyclic_rotation_inversions_adjacent_swaps.cpp)
+
+[アルゴリズム解説](algorithms/cyclic_inversion_statistics.md)

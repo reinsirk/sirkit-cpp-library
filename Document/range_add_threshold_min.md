@@ -58,3 +58,5 @@ assert(range.minimum_at_least(3) == 12);
 位置の添字は0始まりです。検査が有効なら、範囲外の位置・区間には `std::out_of_range` を送出します。
 
 [実装](../DataStructure/Range_Add_Threshold_Min.cpp)・[使用例の全体](../Examples/range_add_threshold_min_example.cpp)・[Verify](../Verify/current/submissions/range_add_threshold_min.cpp)
+
+[アルゴリズム解説](algorithms/range_add_threshold_min.md)

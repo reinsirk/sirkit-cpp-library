@@ -18,3 +18,5 @@ const auto first = paths.distance(0, 2);  // 12
 ```
 
 [使用例](../Examples/incremental_apsp_example.cpp)・[Verify](../Verify/current/submissions/incremental_apsp.cpp)
+
+[アルゴリズム解説](algorithms/incremental_apsp.md)

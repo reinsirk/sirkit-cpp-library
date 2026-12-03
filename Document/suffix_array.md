@@ -64,3 +64,5 @@ upperは0以上INT_MAX-1未満。upperが大きい場合は、上限なしの圧
 lcp_arrayと検索へ渡すsaは正しい接尾辞配列が前提です。lcp_arrayはrank構築中にサイズ・添字・重複を検査しますが、辞書順は再検査しません。検索は実際に参照する添字だけを検査し、未参照のsaまで検査する保証はありません。空patternは全接尾辞に一致します。
 
 どのAPIも入力を変更しません。戻り値のvectorは入力とは独立して領域を所有します。数学的参考は[SA-ISの論文](https://doi.org/10.1109/DCC.2009.42)、Verifyは[Library Checker](https://judge.yosupo.jp/problem/suffixarray)です。
+
+[アルゴリズム解説](algorithms/suffix_array.md)

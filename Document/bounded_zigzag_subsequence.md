@@ -28,3 +28,5 @@ assert(answer.weight == 15);
 ```
 
 [実装](../Algorithm/Bounded_Zigzag_Subsequence.cpp)・[使用例の全体](../Examples/bounded_zigzag_subsequence_example.cpp)・[Verify](../Verify/current/submissions/bounded_zigzag_subsequence.cpp)
+
+[アルゴリズム解説](algorithms/bounded_zigzag_subsequence.md)

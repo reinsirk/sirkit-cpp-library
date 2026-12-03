@@ -9,3 +9,5 @@
 葉を巡回順に並べて半周先と結びます。葉が奇数なら、重みが小さく接続条件を満たす頂点を 1 回加えます。時間と領域はともに `O(n)` です。
 
 [使用例](../Examples/subcubic_tree_biconnectivity_example.cpp) · [AtCoder 公式解説](https://atcoder.jp/contests/arc160/editorial/6387)
+
+[アルゴリズム解説](algorithms/subcubic_tree_biconnectivity.md)

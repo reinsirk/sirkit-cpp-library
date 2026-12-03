@@ -9,3 +9,5 @@
 `"<>"` なら、順列 `1,3,2` と `2,3,1` の2通りです。
 
 [使用例](../Examples/permutation_comparison_count_example.cpp) ／ [Verify](../Verify/current/submissions/permutation_comparison_count_dp_t.cpp)
+
+[アルゴリズム解説](algorithms/permutation_comparison_count.md)

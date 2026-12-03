@@ -59,3 +59,5 @@ const auto mobius = layout.inverse(ones, 1);         // 最後の値が -1
 ```
 
 [使用例](../Examples/dirichlet_prefix_sums_example.cpp) ／ [積のVerify](../Verify/current/submissions/dirichlet_convolution_and_prefix_sums.cpp) ／ [逆元のVerify](../Verify/current/submissions/dirichlet_inverse_and_prefix_sums.cpp)
+
+[アルゴリズム解説](algorithms/dirichlet_prefix_sums.md)

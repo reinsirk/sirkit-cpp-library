@@ -15,3 +15,5 @@ auto edges = delaunay_triangulation(points); // 6本
 各軸の `最大座標 - 最小座標` は 20 億以下です。たとえば各座標が `[-10^9, 10^9]` に収まる点を扱えます。
 外接円の判定は符号なし 128 ビット整数で行います。構築は `O(N log(N+1))` 時間、`O(N)` 領域です。
 構築にはユークリッド最小全域木と共通の分割統治を使います。[Guibas・Stolfi の論文](https://doi.org/10.1145/282918.282923)
+
+[アルゴリズム解説](algorithms/delaunay_triangulation.md)

@@ -114,3 +114,5 @@ template <class Sequence> std::vector<int> PalindromicLengths(const Sequence& s)
 `SKIP_RUNTIME_CHECKS`でも添字と列の前提は同じです。返却値と半径配列は独立して所有します。
 
 [使用例](../Examples/manacher_example.cpp)・[Library Checker](https://judge.yosupo.jp/problem/enumerate_palindromes)
+
+[アルゴリズム解説](algorithms/manacher.md)

@@ -739,3 +739,5 @@ M(k)=O(k log(k+1))とします。積木の構築はO(1+M(n)log(n+1))時間・O(n
 ProductTreeは点と積を独立に所有します。コピーは独立、別個体へのmove元は空で再利用可です。assignとコピー代入は失敗時に元を保ち、評価・補間は木を変更しません。同梱FPSの根cacheは同一スレッドで共有し、必要なら`FormalPowerSeries::clear_cache()`で解放します。追加SIMD・CPU判定は`SIRKIT_DISABLE_SIMD`で除外できます。
 
 数式・用途の参考は[Nyaanの多点評価](https://nyaannyaan.github.io/library/fps/multipoint-evaluation.hpp.html)、Verifyは[Polynomial Interpolation](https://judge.yosupo.jp/problem/polynomial_interpolation)などです。積木・評価・補間の実装は独立に構成し、NTT/FPSは既存の自作CC0部品を同期しています。
+
+[アルゴリズム解説](algorithms/polynomial.md)

@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/range_linear_add_range_min
-// Submission: https://judge.yosupo.jp/submission/419918
+// Submission: https://judge.yosupo.jp/submission/421114
 
 // Library: DataStructure/Range_Linear_Add_Range_Min.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -56,7 +56,8 @@ public:
         }
         values_.assign(input.begin(), input.end());
         const int n = size();
-        block_size_ = static_cast<int>(std::sqrt(n));
+        // 更新で再構築する両端のブロックを小さくする。
+        block_size_ = std::max(1, static_cast<int>(std::sqrt(n / 2.0)));
         blocks_.reserve((n - 1) / block_size_ + 1);
         for (int begin = 0; begin < n;)
         {
@@ -230,13 +231,18 @@ private:
     {
         const auto a = static_cast<std::uint64_t>(fixed);
         const auto b = static_cast<std::uint64_t>(moving);
+        constexpr auto kNegative = std::numeric_limits<std::uint64_t>::max();
+        if (distance == 1)
+        {
+            return {fixed < moving ? kNegative : std::uint64_t{0}, a - b};
+        }
         if (fixed >= moving)
         {
             return {0, (a - b) / distance};
         }
         const auto difference = b - a;
-        const auto ceiling = difference / distance + (difference % distance != 0);
-        return {std::numeric_limits<std::uint64_t>::max(), std::uint64_t{0} - ceiling};
+        // 負の商は -ceil(difference / distance) に丸める。
+        return {kNegative, ~((difference - 1) / distance)};
     }
 
     void Rebuild(Block &block)

@@ -8,3 +8,5 @@
 たとえば `n=7, step=3` の除去順は `{2,5,1,6,4,0,3}` で、最後に残る番号は `3` です。
 
 [使用例](../Examples/josephus_example.cpp) ／ [Verify](../Verify/current/submissions/josephus_survivor_aoj0085.cpp)
+
+[アルゴリズム解説](algorithms/josephus.md)

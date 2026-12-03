@@ -9,3 +9,5 @@
 たとえば $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$、$B=\begin{pmatrix}1&0\\0&0\end{pmatrix}$ の行列式は $4x-2$ です。
 
 [使用例](../Examples/matrix_pencil_determinant_example.cpp) ／ [Verify](../Verify/current/submissions/matrix_pencil_determinant_yuki1303.cpp)
+
+[アルゴリズム解説](algorithms/matrix_pencil_determinant.md)

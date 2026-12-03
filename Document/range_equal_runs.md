@@ -64,3 +64,5 @@ assert(runs.query(0, 6).longest == 4);
 ```
 
 [実装](../DataStructure/Range_Equal_Runs.cpp)・[使用例の全体](../Examples/range_equal_runs_example.cpp)・[Verify](../Verify/current/submissions/range_equal_runs.cpp)・[同梱のSegment Tree](segment_tree.md)
+
+[アルゴリズム解説](algorithms/range_equal_runs.md)

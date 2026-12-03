@@ -19,3 +19,5 @@ const auto count = sirkit::digit_dp_counts<std::uint64_t>("25", 2, 0,
 ```
 
 [使用例](../Examples/digit_dp_example.cpp) ／ [Verify](../Verify/current/submissions/digit_dp_dp_s.cpp)
+
+[アルゴリズム解説](algorithms/digit_dp.md)

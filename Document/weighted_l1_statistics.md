@@ -20,3 +20,5 @@ auto cost = values.absolute_deviation(2); // 14
 登録した値が $U$ 個、異なる値が $D$ 個なら、初期化は $O(U\log(U+1))$、各操作は $O(\log(D+1))$ です。重みと距離の和は `std::uint64_t` の範囲で返ります。
 
 [使用例](../Examples/weighted_l1_statistics_example.cpp) ／ [Verify](../Verify/current/submissions/weighted_l1_statistics_absolute_minima.cpp)
+
+[アルゴリズム解説](algorithms/weighted_l1_statistics.md)

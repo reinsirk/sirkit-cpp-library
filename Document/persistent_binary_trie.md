@@ -65,3 +65,5 @@ std::uint32_t count_xor_less(Version before, Version after, T bound, T mask = 0)
 ```
 
 同じ差分で `key ^ mask < bound` を満たす要素数を `O(B)` で返します。`bound` がキーの最大値より大きければ差分の要素数を返します。
+
+[アルゴリズム解説](algorithms/persistent_binary_trie.md)

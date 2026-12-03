@@ -56,3 +56,5 @@ assert(values.erase(5) == 1 && values.size() == 2);
 ```
 
 [実装](../DataStructure/Ordered_Multiset.cpp)・[使用例の全体](../Examples/ordered_multiset_example.cpp)・[追加・削除のVerify](../Verify/current/submissions/ordered_multiset_extrema.cpp)・[順位のVerify](../Verify/current/submissions/ordered_multiset_ranks.cpp)
+
+[アルゴリズム解説](algorithms/ordered_multiset.md)

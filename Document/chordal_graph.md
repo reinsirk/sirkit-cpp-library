@@ -27,3 +27,5 @@ ChordalGraphResult recognize_chordal_graph(int n, std::span<const std::pair<int,
 `edges` は0始まりの無向辺 `{u, v}` の列です。自己辺は無視し、多重辺は1本として扱います。頂点数を $n$、入力辺数を $m$ とすると $O(n+m)$ 時間・領域です。
 
 [使用例](../Examples/chordal_graph_example.cpp) ／ [Verify](../Verify/current/submissions/chordal_graph_recognition.cpp) ／ [最大基数探索の原論文](https://doi.org/10.1137/0213035)
+
+[アルゴリズム解説](algorithms/chordal_graph.md)

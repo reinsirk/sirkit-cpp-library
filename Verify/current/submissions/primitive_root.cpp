@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/primitive_root
-// Submission: https://judge.yosupo.jp/submission/419894
+// Submission: https://judge.yosupo.jp/submission/421113
 
 // Library: Math/Primitive_Root.cpp
 // SPDX-License-Identifier: CC0-1.0

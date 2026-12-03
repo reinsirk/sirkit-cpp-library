@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 5f72689e2bff22e3dbe8d8614bec7ccedb1c939d062d5aa903b1e43878f72809
 // Verify: https://atcoder.jp/contests/math-and-algorithm/tasks/math_and_algorithm_ah
-// Submission: https://atcoder.jp/contests/math-and-algorithm/submissions/80284522
+// Submission: https://atcoder.jp/contests/math-and-algorithm/submissions/81228269
 
 // Library: Geometry/geometory.cpp
 // SPDX-License-Identifier: CC0-1.0

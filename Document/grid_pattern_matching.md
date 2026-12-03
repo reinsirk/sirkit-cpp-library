@@ -26,3 +26,5 @@ const auto matches = sirkit::find_grid_pattern(text, pattern);
 ```
 
 [実装](../String/Grid_Pattern_Matching.cpp)・[使用例の全体](../Examples/grid_pattern_matching_example.cpp)・[AtCoder Verify](../Verify/current/submissions/grid_pattern_matching_seek_grid.cpp)・[AOJ Verify](../Verify/current/submissions/grid_pattern_matching_all.cpp)
+
+[アルゴリズム解説](algorithms/grid_pattern_matching.md)

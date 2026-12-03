@@ -80,3 +80,5 @@ auto adjacent = graph.graph();
 ```
 
 [使用例](../Examples/range_edge_graph_example.cpp)・[乗車区間と降車区間のVerify](../Verify/current/submissions/range_edge_graph_express.cpp)
+
+[アルゴリズム解説](algorithms/range_edge_graph.md)

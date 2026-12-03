@@ -30,3 +30,5 @@ assert(result && result->sum == 31 && result->left == 1 && result->right == 1);
 ```
 
 [実装](../Algorithm/Maximum_Allowed_Pair.cpp)・[使用例の全体](../Examples/maximum_allowed_pair_example.cpp)・[Verify](../Verify/current/submissions/maximum_allowed_pair.cpp)
+
+[アルゴリズム解説](algorithms/maximum_allowed_pair.md)

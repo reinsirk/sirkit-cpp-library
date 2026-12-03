@@ -20,3 +20,5 @@ assert(index.vertex_at(2) == 3);
 頂点と位置は0始まりです。根と子はそれぞれ頂点番号の昇順に訪問します。構築は時間・領域とも $O(n)$、各操作は $O(1)$ です。
 
 [実行できる使用例](../Examples/subtree_intervals_example.cpp)・[Library Checker Verify](../Verify/current/submissions/vertex_add_subtree_sum.cpp)
+
+[アルゴリズム解説](algorithms/subtree_intervals.md)

@@ -22,3 +22,5 @@ $d=\gcd(k,p-1)$ を試し割りし、$d$ の各素数冪に対して根を抽出
 平方根専用の [ModSqrt](modular_arithmetic.md#modsqrt) は64ビット素数にも対応します。[離散対数](discrete_logarithm.md) は底を固定して指数を求める関数です。
 
 [使用例](../Examples/modular_kth_root_example.cpp) ／ [Verify](../Verify/current/submissions/kth_root_mod.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/kth_root_mod) ／ [根抽出の原論文](https://www.cs.cmu.edu/~glmiller/Publications/AMM77.pdf) ／ [素数冪での離散対数の原論文](https://www-ee.stanford.edu/~hellman/publications/28.pdf)
+
+[アルゴリズム解説](algorithms/modular_kth_root.md)

@@ -17,3 +17,5 @@ const auto [left, right] = data.equal_range(3); // [1,3)
 ```
 
 [使用例](../Examples/eytzinger_search_example.cpp) ／ [Verify](../Verify/current/submissions/eytzinger_search.cpp) ／ [配列配置の論文](https://arxiv.org/abs/1509.05053)
+
+[アルゴリズム解説](algorithms/eytzinger_search.md)

@@ -18,3 +18,5 @@ const auto small = knapsack.max_value(4); // 7
 ```
 
 [使用例](../Examples/sparse_knapsack_example.cpp) ／ [Verify](../Verify/current/submissions/sparse_knapsack_yuki626.cpp)
+
+[アルゴリズム解説](algorithms/sparse_knapsack.md)

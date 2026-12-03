@@ -31,3 +31,5 @@ const auto membership = sirkit::lis_membership(values); // {kAll, kSome, kSome, 
 ```
 
 [実装](../Algorithm/LIS_Statistics.cpp)・[使用例の全体](../Examples/lis_statistics_example.cpp)
+
+[アルゴリズム解説](algorithms/lis_statistics.md)

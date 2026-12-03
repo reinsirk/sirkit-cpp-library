@@ -195,3 +195,5 @@ Node& operator=(Node&&) noexcept = default;
 **制約:** 型・所有・例外保証は共通の説明に従います。
 
 **計算量:** 参照カウント操作はO(1)、旧後続を解放する場合はそのノード数に比例。
+
+[アルゴリズム解説](algorithms/node.md)

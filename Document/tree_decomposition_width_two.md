@@ -20,3 +20,5 @@ std::optional<WidthTwoTreeDecomposition> tree_decomposition_width_two(
 木幅が3以上なら `std::nullopt` を返します。自己辺と多重辺を扱え、非連結でも袋は1本の木になります。空グラフでは袋と木の辺が空で、幅は0です。平均 $O(n+m)$ 時間、$O(n+m)$ 領域です。
 
 [使用例](../Examples/tree_decomposition_width_two_example.cpp) ／ [Verify](../Verify/current/submissions/tree_decomposition_width_2.cpp)
+
+[アルゴリズム解説](algorithms/tree_decomposition_width_two.md)

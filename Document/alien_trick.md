@@ -11,3 +11,5 @@
 区間に $k$ を最適にする整数ペナルティがなければ `std::nullopt` です。評価回数は区間内の整数が $R$ 個なら $O(\log(R+1))$ 回です。復元に使うペナルティ、個数と途中の計算がすべて `Cost` に収まることが前提です。
 
 [使用例](../Examples/alien_trick_example.cpp) ／ [Verify](../Verify/current/submissions/alien_trick_abc462_f.cpp)
+
+[アルゴリズム解説](algorithms/alien_trick.md)

@@ -18,3 +18,5 @@ const auto weight = knapsack.minimum_weight(11); // 7
 ```
 
 [使用例](../Examples/knapsack_by_value_example.cpp) ／ [Verify](../Verify/current/submissions/knapsack_by_value_dp_e.cpp) ／ [重さで添字を取るナップサック](knapsack.md)
+
+[アルゴリズム解説](algorithms/knapsack_by_value.md)

@@ -81,3 +81,5 @@ std::size_t query_count() const noexcept;
 [オフライン動的連結性](offline_dynamic_connectivity.md) の照会対象は連結成分の情報です。[Rollback Weighted Union-Find](rollback_weighted_union_find.md) は重み差の制約を追加し、最後の追加から順に巻き戻せます。動的二部性では辺の有効期間を区間に分け、巻き戻し付きUnion-Findで色の偶奇を管理します。
 
 [使用例](../Examples/dynamic_bipartiteness_example.cpp) ／ [BFSとの参照テスト](../Verify/current/tests/dynamic_bipartiteness_reference_test.cpp)
+
+[アルゴリズム解説](algorithms/dynamic_bipartiteness.md)

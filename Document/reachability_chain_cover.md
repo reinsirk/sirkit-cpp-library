@@ -15,3 +15,5 @@ const auto chains = sirkit::minimum_reachability_chain_cover(5, edges);
 ```
 
 [使用例](../Examples/reachability_chain_cover_example.cpp)・[Verify](../Verify/current/submissions/reachability_chain_cover.cpp)・[商品名のVerify](../Verify/current/submissions/product_name_chain_cover.cpp)
+
+[アルゴリズム解説](algorithms/reachability_chain_cover.md)

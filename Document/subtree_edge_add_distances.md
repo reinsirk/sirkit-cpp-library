@@ -11,3 +11,5 @@
 加算と照会は `O(log(n + 1))` です。構築時間と領域は `O(n + B log(B + 1))`、`B = ceil(n / 32)` です。演算結果が型の範囲を超えると型幅で周回します。
 
 [使用例](../Examples/subtree_edge_add_distances_example.cpp) · [Verify問題](https://yukicoder.me/problems/no/900)
+
+[アルゴリズム解説](algorithms/subtree_edge_add_distances.md)

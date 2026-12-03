@@ -27,3 +27,5 @@ assert(counts == expected);
 ```
 
 [実装](../Algorithm/Dominance_Counts.cpp)・[使用例の全体](../Examples/dominance_counts_example.cpp)・[Verify](../Verify/current/submissions/dominance_counts.cpp)
+
+[アルゴリズム解説](algorithms/dominance_counts.md)

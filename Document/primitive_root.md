@@ -61,3 +61,5 @@ std::uint64_t primitive_root(std::uint64_t prime);
 `PollardRho64` と、因数分解・約数・トーティエント関数などの自由関数も使えます。[PollardRho64と自由関数のAPI](pollard_rho.md#api)
 
 [使用例](../Examples/primitive_root_example.cpp) ／ [Verify](../Verify/current/submissions/primitive_root.cpp)
+
+[アルゴリズム解説](algorithms/primitive_root.md)

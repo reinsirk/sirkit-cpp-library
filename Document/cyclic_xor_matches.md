@@ -26,3 +26,5 @@ assert(matches.size() == 1 && matches[0].shift == 1 && matches[0].mask == 3);
 ```
 
 [実装](../String/Cyclic_Xor_Matches.cpp)・[使用例の全体](../Examples/cyclic_xor_matches_example.cpp)・[Verify](../Verify/current/submissions/cyclic_xor_matches.cpp)
+
+[アルゴリズム解説](algorithms/cyclic_xor_matches.md)

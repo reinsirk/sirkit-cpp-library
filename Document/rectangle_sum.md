@@ -24,3 +24,5 @@ std::vector<std::int64_t> rectangle_sum(std::span<const RectangleSumPoint> point
 点の個数を `N`、クエリ数を `Q` として、時間は `O((N+Q) log(N+Q+1))`、領域は `O(N+Q)` です。
 
 [使用例](../Examples/rectangle_sum_example.cpp) ／ [Verify](../Verify/current/submissions/rectangle_sum.cpp) ／ [Luzhiled の関連実装](https://ei1333.github.io/library/other/static-point-add-rectangle-sum.hpp)
+
+[アルゴリズム解説](algorithms/rectangle_sum.md)

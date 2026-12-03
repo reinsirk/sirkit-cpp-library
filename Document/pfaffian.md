@@ -20,3 +20,5 @@ std::uint32_t pfaffian_mod(std::vector<std::vector<std::uint32_t>> matrix);
 非零の要素を選んで行と列を同時に入れ替え、先頭の2行・2列ずつを消去します。次元を $D$ として $O(D^3)$ 時間、行列を含め $O(D^2)$ 領域です。元の行列が不要なら `std::move(matrix)` で渡せます。
 
 [使用例](../Examples/pfaffian_example.cpp) ／ [Verify](../Verify/current/submissions/pfaffian_of_matrix.cpp) ／ [計算方法の原論文](https://arxiv.org/abs/1102.3440)
+
+[アルゴリズム解説](algorithms/pfaffian.md)

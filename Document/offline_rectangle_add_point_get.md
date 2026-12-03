@@ -40,3 +40,5 @@ const auto answers = sirkit::offline_rectangle_add_point_get(initial, operations
 ```
 
 [使用例](../Examples/offline_rectangle_add_point_get_example.cpp) ／ [Verify](../Verify/current/submissions/rectangle_add_point_get.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/rectangle_add_point_get)
+
+[アルゴリズム解説](algorithms/offline_rectangle_add_point_get.md)

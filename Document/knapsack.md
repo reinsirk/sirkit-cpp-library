@@ -37,3 +37,5 @@ std::optional<std::int64_t> maximize_exact_knapsack(
 合計重量がちょうど `target` になる選び方のうち、最大の価値を返します。選び方がなければ `std::nullopt` です。 品目数 $n$、指定重量 $W$ に対して $O((n+1)(W+1))$ 時間・$O(W+1)$ 領域です。
 
 [使用例](../Examples/knapsack_example.cpp) ／ [Verify](../Verify/current/submissions/knapsack_01.cpp)
+
+[アルゴリズム解説](algorithms/knapsack.md)

@@ -13,3 +13,5 @@
 構築と各操作は `O(n+1)` 時間・領域です。
 
 [使用例](../Examples/forest_independent_set_example.cpp) · [Verify問題](https://atcoder.jp/contests/dp/tasks/dp_p)
+
+[アルゴリズム解説](algorithms/forest_independent_set.md)

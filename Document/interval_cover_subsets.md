@@ -11,3 +11,5 @@
 候補を左端順に処理し、対象の左端から途切れずに覆えた範囲だけを覚えます。候補の数を `m` とすると、計算量は `O(1+m log(m+1))` 時間・`O(m+1)` 領域です。
 
 [使用例](../Examples/interval_cover_subsets_example.cpp) · [Verify問題](https://atcoder.jp/contests/abc450/tasks/abc450_f)
+
+[アルゴリズム解説](algorithms/interval_cover_subsets.md)

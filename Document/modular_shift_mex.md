@@ -9,3 +9,5 @@
 法3で集合が `{0,2}`、初期値0、公差1、回数2なら、mex は順に1と2で総和は3です。
 
 [使用例](../Examples/modular_shift_mex_example.cpp) ／ [Verify](../Verify/current/submissions/modular_shift_mex_abc465_g.cpp)
+
+[アルゴリズム解説](algorithms/modular_shift_mex.md)

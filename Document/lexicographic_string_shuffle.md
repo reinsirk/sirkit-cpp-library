@@ -12,3 +12,5 @@ auto merged = sirkit::lexicographic_string_shuffle(words); // "bab"
 文字列の本数を $n$、総長を $L$ とすると、時間は $O(n+L\log(n+1))$、領域は $O(L+1)$ です。総長と空でない文字列の本数の和は `INT_MAX-2` 以下にします。
 
 [使用例](../Examples/lexicographic_string_shuffle_example.cpp) ／ [Verify](../Verify/current/submissions/lexicographic_string_shuffle.cpp)
+
+[アルゴリズム解説](algorithms/lexicographic_string_shuffle.md)

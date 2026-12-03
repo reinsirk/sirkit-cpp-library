@@ -27,3 +27,5 @@ const auto [v, sum] = walk.walk(0, 5);  // v == 1, sum == 24
 ```
 
 [使用例](../Examples/functional_graph_fold_example.cpp)・[和のVerify](../Verify/current/submissions/functional_graph_fold.cpp)・[最大接頭辞和のVerify](../Verify/current/submissions/functional_graph_fold_max_prefix.cpp)
+
+[アルゴリズム解説](algorithms/functional_graph_fold.md)

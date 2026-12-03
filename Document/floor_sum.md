@@ -29,3 +29,5 @@ std::int64_t min_of_mod_of_linear(std::int64_t n, std::int64_t m,
 [使用例](../Examples/floor_sum_example.cpp) ／ [和のVerify](../Verify/current/submissions/floor_sum.cpp) ／ [最小値のVerify](../Verify/current/submissions/min_of_mod_of_linear.cpp)
 
 参考 [AC Library の仕様](https://atcoder.github.io/ac-library/production/document_ja/math.html) ／ [Nyaan](https://nyaannyaan.github.io/library/math/floor-sum.hpp)
+
+[アルゴリズム解説](algorithms/floor_sum.md)

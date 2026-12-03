@@ -26,3 +26,5 @@ std::size_t length(std::size_t a, std::size_t b, std::size_t c) const;
 開始位置ごとのDPの差をしきい値として記録し、区間に含まれるしきい値をウェーブレット行列で数えます。問い合わせ1回は $O(1+\log(N+1))$ です。
 
 [使用例](../Examples/prefix_substring_lcs_example.cpp) ／ [Verify](../Verify/current/submissions/prefix_substring_lcs.cpp) ／ [原論文](https://arxiv.org/abs/0707.3619)
+
+[アルゴリズム解説](algorithms/prefix_substring_lcs.md)

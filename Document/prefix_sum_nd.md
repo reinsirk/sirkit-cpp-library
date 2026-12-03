@@ -73,3 +73,5 @@ const Index &shape() const noexcept;
 3次元の点は `(i, j, k)`、領域は `(i1, j1, k1, i2, j2, k2)` の順で指定します。`CumulativeSumND<T, D>`（`D >= 1`）では長さと座標を `Index = std::array<std::size_t, D>` で渡します。
 
 [使用例](../Examples/prefix_sum_nd_example.cpp) · [2次元Verify](../Verify/current/submissions/prefix_sum_2d.cpp) · [3次元Verify](../Verify/current/submissions/prefix_sum_3d.cpp) · [参考にしたNyaanの二次元累積和](https://nyaannyaan.github.io/library/data-structure-2d/2d-cumulative-sum.hpp)
+
+[アルゴリズム解説](algorithms/prefix_sum_nd.md)

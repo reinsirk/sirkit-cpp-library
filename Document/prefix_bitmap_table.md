@@ -57,3 +57,5 @@ assert(table.prefix_count("aa") == 2);
 ```
 
 [実装](../String/Prefix_Bitmap_Table.cpp)・[使用例の全体](../Examples/prefix_bitmap_table_example.cpp)・[Verify](../Verify/current/submissions/prefix_bitmap_table.cpp)
+
+[アルゴリズム解説](algorithms/prefix_bitmap_table.md)

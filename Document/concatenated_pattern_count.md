@@ -45,3 +45,5 @@ assert(counter.count(joined) == 2);
 ```
 
 [実装](../String/Concatenated_Pattern_Count.cpp)・[使用例の全体](../Examples/concatenated_pattern_count_example.cpp)
+
+[アルゴリズム解説](algorithms/concatenated_pattern_count.md)

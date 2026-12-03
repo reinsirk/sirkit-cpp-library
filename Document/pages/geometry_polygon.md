@@ -617,3 +617,5 @@ auto center = geo::centroid(hull);                  // {4/3,1}
 凸包は完全一致の重複点を除き、一直線の入力では両端だけを返します。`convex_hull_sorted`の入力は辞書順で非減少に並べておきます。重心は3点未満または面積0なら`nullopt`です。点の操作と浮動判定の許容幅は[Point](geometry_point.md)と共通です。
 
 詳しくは[面積・三角形・重心](../geometry_area.md)・[内外判定](../geometry_point_location.md)・[凸包](../convex_hull.md)を参照してください。[全機能版の使用例](../../Examples/geometry_example.cpp)もあります。
+
+[アルゴリズム解説](../algorithms/pages_geometry_polygon.md)

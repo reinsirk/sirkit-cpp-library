@@ -21,3 +21,5 @@ ManhattanMSTResult manhattan_mst(std::span<const std::pair<std::int64_t, std::in
 [使用例](../Examples/manhattan_mst_example.cpp) ／ [Verify](../Verify/current/submissions/manhattan_mst.cpp)
 
 参考 [Luzhiled](https://ei1333.github.io/library/graph/mst/manhattan-mst.hpp)
+
+[アルゴリズム解説](algorithms/manhattan_mst.md)

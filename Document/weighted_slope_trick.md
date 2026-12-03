@@ -20,3 +20,5 @@ auto minimum = cost.min_value(); // 3
 折点が $K$ 個あり、追加時に $C$ 個を移す場合は償却 $O((C+1)\log(K+2))$ 時間かかります。`add_constant(c)` は $O(1)$、`eval(x)` は $O(K+1)$ です。重みには `std::uint64_t`、座標と値には `std::int64_t` を使います。
 
 [使用例](../Examples/weighted_slope_trick_example.cpp) ／ [Verify](../Verify/current/submissions/weighted_slope_trick_selling_cars.cpp) ／ [Nyaanの解説](https://nyaannyaan.github.io/library/data-structure/slope-trick-weighted.hpp)
+
+[アルゴリズム解説](algorithms/weighted_slope_trick.md)

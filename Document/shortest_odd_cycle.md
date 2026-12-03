@@ -7,3 +7,5 @@
 歩数の偶奇を分けて BFS を行います。二部グラフの連結成分は探索を省き、全体の時間は最悪 `O(n(n+m))`、領域は `O(n+m)` です。
 
 [使用例](../Examples/shortest_odd_cycle_example.cpp) · [Verify問題](https://yukicoder.me/problems/no/3291)
+
+[アルゴリズム解説](algorithms/shortest_odd_cycle.md)

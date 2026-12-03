@@ -11,3 +11,5 @@
 階数の計算は決定的です。Verify では色の制約を行列に変換する段階で乱数を使います。
 
 [使用例](../Examples/interval_matrix_rank_example.cpp) ／ [Verify](../Verify/current/submissions/interval_matrix_rank_abc399_g.cpp)
+
+[アルゴリズム解説](algorithms/interval_matrix_rank.md)

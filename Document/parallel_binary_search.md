@@ -31,3 +31,5 @@ const auto steps = sirkit::parallel_binary_search(
 ```
 
 [実装](../Algorithm/Parallel_Binary_Search.cpp)・[使用例の全体](../Examples/parallel_binary_search_example.cpp)
+
+[アルゴリズム解説](algorithms/parallel_binary_search.md)

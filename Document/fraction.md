@@ -310,3 +310,5 @@ Mは扱う整数の絶対値の上限です。固定幅の乗算・比較・除�
 `SIRKIT_FRACTION_DISABLE_INT128`で標準C++の演算経路を選べます。設定マクロは貼り付け前に指定し、複数の翻訳単位で揃えてください。
 
 [完全な使用例](../Examples/fraction_example.cpp)
+
+[アルゴリズム解説](algorithms/fraction.md)

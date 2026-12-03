@@ -14,3 +14,5 @@ auto d = geo::distance(geo::PointI{2,3}, segment); // 3
 Verifyは[033 - Distance](https://atcoder.jp/contests/math-and-algorithm/tasks/math_and_algorithm_ae)。問題の3点は相異なる。零長、極端な大きさ、端点・内部の分岐は多倍長による独立ローカル検査で補う。
 
 `Verify/current/tests/geometry_distance_reference_test.cpp`では、多倍長の投影判定と内積・外積で求めた距離と比較する。整数型の端の値、反転、平行移動、浮動小数点の座標、極端なスケールを確認する。
+
+[アルゴリズム解説](algorithms/geometry_point_segment_distance.md)

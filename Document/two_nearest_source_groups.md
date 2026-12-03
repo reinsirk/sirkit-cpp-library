@@ -9,3 +9,5 @@
 辺数を `m`、始点数を `s` とすると、領域は `O(n + m + s)` です。全辺の重みが 1 なら時間も `O(n + m + s)` で、それ以外は `O(n + (m + s) log(m + s + 1))` です。距離が `uint64_t` を超える候補は除外します。
 
 [使用例](../Examples/two_nearest_source_groups_example.cpp) · [重み付きの Verify](https://atcoder.jp/contests/abc245/tasks/abc245_g) · [重みが 1 の Verify](https://atcoder.jp/contests/abc429/tasks/abc429_e)
+
+[アルゴリズム解説](algorithms/two_nearest_source_groups.md)

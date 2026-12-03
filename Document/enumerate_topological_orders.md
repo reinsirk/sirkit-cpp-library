@@ -13,3 +13,5 @@ assert(orders.size() == 2);
 辺数を m、実際に返した順序数を r とすると、`O((r + 1)(n + m))` 時間、`O(n + m + rn)` 領域です。再帰を使わず、入次数が 0 の候補から次の頂点を選びます。
 
 [使用例](../Examples/enumerate_topological_orders_example.cpp) · [Verify](https://atcoder.jp/contests/typical90/tasks/typical90_bs) · [順序の数え上げ](topological_order_counter.md)
+
+[アルゴリズム解説](algorithms/enumerate_topological_orders.md)

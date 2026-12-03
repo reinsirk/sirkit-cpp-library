@@ -3,7 +3,7 @@
 #pragma GCC optimize("O3", "unroll-loops")
 #endif
 // Verify: https://judge.yosupo.jp/problem/binomial_coefficient_prime_mod
-// Submission: https://judge.yosupo.jp/submission/417290
+// Submission: https://judge.yosupo.jp/submission/421037
 
 // Library: Math/Combination/Binomial_Mod.cpp
 // SPDX-License-Identifier: CC0-1.0

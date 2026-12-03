@@ -18,3 +18,5 @@ const int steps = sirkit::grid_stride_distance(grid, {1, 0}, {1, 2}, 3);
 ```
 
 [使用例](../Examples/grid_stride_distances_example.cpp)・[Verify](../Verify/current/submissions/grid_stride_distances.cpp)
+
+[アルゴリズム解説](algorithms/grid_stride_distances.md)

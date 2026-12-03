@@ -47,3 +47,5 @@ assert(index.sum_prefix_lengths() == 9);
 ```
 
 [実装](../String/Run_Length_Z.cpp)・[使用例の全体](../Examples/run_length_z_example.cpp)・[同梱Z Algorithm](z_algorithm.md)
+
+[アルゴリズム解説](algorithms/run_length_z.md)

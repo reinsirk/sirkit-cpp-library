@@ -19,3 +19,5 @@ auto hit = geo::intersection(a, b);        // (3,4), (3,-4)
 Verifyは[035 - Two Circles](https://atcoder.jp/contests/math-and-algorithm/tasks/math_and_algorithm_ag)。問題の出力は交点座標を含まないため、交点残差・零半径・極端な大きさ・ほぼ同心・許容幅の境界は独立ローカル検査で補う。オンライン提出の記録とは区別する。整数入力でも近い非接触を区別するため、このVerifyでは`geo::Epsilon{0,0}`を指定する。
 
 `Verify/current/tests/geometry_circle_reference_test.cpp`では、多倍長の距離二乗と半径和・差の二乗で種別を参照し、交点残差・許容幅・極端スケール・入力検査を確認する。
+
+[アルゴリズム解説](algorithms/geometry_circle_intersection.md)

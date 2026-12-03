@@ -31,3 +31,5 @@ const auto answer = sirkit::set_series_compose(f, s); // {17, 42, 70, 188}
 ```
 
 [使用例](../Examples/set_series_composition_example.cpp) ／ [合成のVerify](../Verify/current/submissions/polynomial_composite_set_power_series.cpp) ／ [累乗の内積のVerify](../Verify/current/submissions/power_projection_of_set_power_series.cpp) ／ [同梱の集合冪級数](set_power_series.md)
+
+[アルゴリズム解説](algorithms/set_series_composition.md)

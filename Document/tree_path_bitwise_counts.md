@@ -9,3 +9,5 @@
 辺数を m、辺重みに現れるビットの種類数を B とすると、時間は `O((B + 1)(n + m))`、領域は `O(n + m)` です。
 
 [使用例](../Examples/tree_path_bitwise_counts_example.cpp) · [AND の Verify](https://yukicoder.me/problems/no/1843) · [XOR の Verify](https://atcoder.jp/contests/abc201/tasks/abc201_e)
+
+[アルゴリズム解説](algorithms/tree_path_bitwise_counts.md)

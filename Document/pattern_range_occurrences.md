@@ -32,3 +32,5 @@ assert(starts.size() == 1 && starts[0] == 2);
 ```
 
 [実装](../String/Pattern_Range_Occurrences.cpp)・[使用例の全体](../Examples/pattern_range_occurrences_example.cpp)・[Verify](../Verify/current/submissions/pattern_range_occurrences.cpp)
+
+[アルゴリズム解説](algorithms/pattern_range_occurrences.md)

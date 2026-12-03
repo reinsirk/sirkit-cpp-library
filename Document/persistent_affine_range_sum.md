@@ -87,3 +87,5 @@ assert(tree.all_sum(mixed) == 12);
 [永続セグメント木](persistent_segment_tree.md) は点更新と一般のモノイド積を扱います。
 
 [使用例](../Examples/persistent_affine_range_sum_example.cpp) ／ [Verify](../Verify/current/submissions/persistent_range_affine_range_sum.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/persistent_range_affine_range_sum)
+
+[アルゴリズム解説](algorithms/persistent_affine_range_sum.md)

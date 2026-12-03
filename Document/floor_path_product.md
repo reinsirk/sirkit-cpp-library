@@ -21,3 +21,5 @@ const auto path = sirkit::floor_path_product(3, 5, 2, 4, std::string("X"), std::
 ```
 
 [使用例](../Examples/floor_path_product_example.cpp) ／ [Verify](../Verify/current/submissions/floor_path_product_abc429_g.cpp) ／ [参考解説](https://atcoder.jp/contests/arc183/editorial/10768)
+
+[アルゴリズム解説](algorithms/floor_path_product.md)

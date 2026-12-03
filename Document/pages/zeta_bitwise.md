@@ -118,3 +118,5 @@ const auto s = sirkit::bitwise_or_square(a);         // {1,8}。
 同梱の4変換は入力を直接更新し、O(1+n log(n+1))時間・O(1)追加領域です。このファイルに整数篩やGCD／LCM畳み込みは含みません。
 
 [完全な使用例](../../Examples/zeta_bitwise_example.cpp)・[集合変換と畳み込みの共通説明](../zeta_mobius.md)
+
+[アルゴリズム解説](../algorithms/zeta_mobius.md)

@@ -45,3 +45,5 @@ assert(index.min(2, 5) == 2);
 ```
 
 [実装](../DataStructure/Static_Range_Minimum.cpp)・[使用例の全体](../Examples/static_range_minimum_example.cpp)
+
+[アルゴリズム解説](algorithms/static_range_minimum.md)

@@ -70,3 +70,5 @@ sirkit::subset_mobius_transform(a);  // {1,2,3,4}。
 このファイルは4つの集合変換を提供します。AND／OR畳み込みが必要なら、変換も同梱する[Bitwise Convolution](../../Math/Zeta/Bitwise_Convolution.cpp)を使えます。
 
 [完全な使用例](../../Examples/zeta_set_example.cpp)・[変換の共通説明](../zeta_mobius.md)
+
+[アルゴリズム解説](../algorithms/zeta_mobius.md)

@@ -108,3 +108,5 @@ const auto modulus = comb.mod();  // 72。
 `BinomialOptions.table_limit`は各表の最大添字、`max_multiplicative_steps`は1照会の積の回数上限です。表を持たない場合は構築時の`max_n=0`に加えて`table_limit=0`も指定します。計算予算・容量保護・数学的な0判定は`SKIP_RUNTIME_CHECKS`でも維持します。
 
 [完全な使用例](../../Examples/combination_integer_example.cpp)・[方式・表外の計算量・上限の詳細](../binomial_coefficient.md)
+
+[アルゴリズム解説](../algorithms/binomial_coefficient.md)

@@ -27,3 +27,5 @@ const auto tails = sirkit::interval_lis_tails(intervals); // {1, 2, 5}
 ```
 
 [実装](../Algorithm/Interval_LIS.cpp)・[使用例の全体](../Examples/interval_lis_example.cpp)・[同梱する暗黙Treap](implicit_treap.md)
+
+[アルゴリズム解説](algorithms/interval_lis.md)

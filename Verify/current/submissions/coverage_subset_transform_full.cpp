@@ -3,7 +3,7 @@
 #pragma GCC optimize("O2")
 #endif
 // Verify: https://judge.yosupo.jp/problem/bitwise_and_convolution
-// Submission: https://judge.yosupo.jp/submission/417354
+// Submission: https://judge.yosupo.jp/submission/421063
 
 // Library: Math/Zeta_Mebius.cpp
 // SPDX-License-Identifier: CC0-1.0

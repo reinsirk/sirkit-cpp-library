@@ -17,3 +17,5 @@ const auto result = sirkit::analyze_bipartite_matching(2, 2, edges);
 ```
 
 [使用例](../Examples/bipartite_matching_analysis_example.cpp)・[使える辺のVerify](../Verify/current/submissions/bipartite_matching_allowed_edges.cpp)・[必須辺のVerify](../Verify/current/submissions/bipartite_matching_mandatory_edges.cpp)・[未対応頂点のVerify](../Verify/current/submissions/bipartite_matching_free_vertices.cpp)
+
+[アルゴリズム解説](algorithms/bipartite_matching_analysis.md)

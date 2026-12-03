@@ -255,3 +255,5 @@ auto result = lines.query_with_line(3);
 基底の`insert`・`erase`を呼び出したり、mutable係数を直接変更したりすると、隣接交点との整合性が失われます。更新には`add`と`clear`を使います。`insect(x,y)`は旧実装との互換性のために残している内部の交点更新です。
 
 同梱部品は2次元版と共有ガードで併用できます。
+
+[アルゴリズム解説](algorithms/line_container.md)

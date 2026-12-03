@@ -69,3 +69,5 @@ tree.set_edge(0, {1, 0});
 ```
 
 [使用例](../Examples/tree_path_affine_sum_example.cpp)・[任意根のVerify](../Verify/current/submissions/tree_path_affine_sum.cpp)・[根固定のVerify](../Verify/current/submissions/tree_path_affine_sum_fixed_root.cpp)
+
+[アルゴリズム解説](algorithms/tree_path_affine_sum.md)

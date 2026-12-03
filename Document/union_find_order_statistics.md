@@ -57,3 +57,5 @@ int component_count() const noexcept
 ```
 
 代表、同一成分かどうか、成分の頂点数はそれぞれ償却 `O(α(n))` です。全頂点数と成分数は `O(1)` で返します。
+
+[アルゴリズム解説](algorithms/union_find_order_statistics.md)

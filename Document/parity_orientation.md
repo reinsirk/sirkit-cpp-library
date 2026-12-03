@@ -16,3 +16,5 @@ const auto result = sirkit::orient_with_outdegree_parity(3, edges);
 ```
 
 [使用例](../Examples/parity_orientation_example.cpp)・[Verify](../Verify/current/submissions/parity_orientation.cpp)
+
+[アルゴリズム解説](algorithms/parity_orientation.md)

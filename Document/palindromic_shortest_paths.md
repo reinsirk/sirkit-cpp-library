@@ -15,3 +15,5 @@ assert(paths.distance(0, 2) == 2);
 ラベルの種類数を σ、ラベル c の辺数を m_c とすると、前計算は `O((σ + 1)n² + Σm_c²)` 時間と `O(n² + m)` 領域です。距離は `O(1)`、長さ ℓ の歩道の復元は `O(ℓ + 1)` です。
 
 [使用例](../Examples/palindromic_shortest_paths_example.cpp) · [有向グラフの Verify](https://atcoder.jp/contests/abc394/tasks/abc394_e) · [無向グラフの Verify](https://atcoder.jp/contests/abc197/tasks/abc197_f)
+
+[アルゴリズム解説](algorithms/palindromic_shortest_paths.md)

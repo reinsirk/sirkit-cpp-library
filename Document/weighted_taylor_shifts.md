@@ -7,3 +7,5 @@
 シフト数 $m$、係数数 $d\le 2^{22}$ に対して、時間は $O((m+d+1)\log^2(m+d+2))$、領域は $O(1+m+d)$ です。
 
 [使用例](../Examples/weighted_taylor_shifts_example.cpp) ／ [Verify](../Verify/current/submissions/weighted_taylor_shifts_yuki3793.cpp)
+
+[アルゴリズム解説](algorithms/polynomial_moments.md)

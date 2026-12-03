@@ -25,3 +25,5 @@ assert(count == 2);
 ```
 
 [実装](../Algorithm/Forbidden_Sum_Partitions.cpp)・[使用例の全体](../Examples/forbidden_sum_partitions_example.cpp)・[Verify](../Verify/current/submissions/forbidden_sum_partitions.cpp)
+
+[アルゴリズム解説](algorithms/forbidden_sum_partitions.md)

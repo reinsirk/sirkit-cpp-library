@@ -16,3 +16,5 @@ auto distance = sirkit::signed_plane_distance(a, b, c, p); // 2
 いずれも $O(1)$ 時間・領域です。向きと内外を整数演算で判定します。距離だけは `double` で返します。
 
 [使用例](../Examples/integer_geometry_3d_example.cpp) ／ [三角柱のVerify](../Verify/current/submissions/triangular_prism_position.cpp) ／ [距離のVerify](../Verify/current/submissions/point_plane_distance_sum.cpp)
+
+[アルゴリズム解説](algorithms/integer_geometry_3d.md)

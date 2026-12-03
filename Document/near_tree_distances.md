@@ -19,3 +19,5 @@ const sirkit::NearTreeDistances distance(6, edges);
 ```
 
 [使用例](../Examples/near_tree_distances_example.cpp)・[Verify](../Verify/current/submissions/near_tree_distances.cpp)
+
+[アルゴリズム解説](algorithms/near_tree_distances.md)

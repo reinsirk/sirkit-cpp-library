@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/euclidean_mst
-// Submission: https://judge.yosupo.jp/submission/419845
+// Submission: https://judge.yosupo.jp/submission/421076
 
 // Library: Geometry/Euclidean_MST.cpp
 // SPDX-License-Identifier: CC0-1.0

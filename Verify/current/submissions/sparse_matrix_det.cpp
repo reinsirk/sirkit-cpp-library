@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/sparse_matrix_det
-// Submission: https://judge.yosupo.jp/submission/419930
+// Submission: https://judge.yosupo.jp/submission/421126
 
 // Library: Math/Sparse_Matrix_Determinant.cpp
 // SPDX-License-Identifier: CC0-1.0

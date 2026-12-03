@@ -19,3 +19,5 @@ std::vector<std::uint32_t> polynomial_sequence_product(
 単独貼り付け版に [NTT](ntt.md) を同梱しています。
 
 [使用例](../Examples/polynomial_sequence_product_example.cpp) ／ [Verify](../Verify/current/submissions/product_of_polynomial_sequence.cpp)
+
+[アルゴリズム解説](algorithms/polynomial_sequence_product.md)

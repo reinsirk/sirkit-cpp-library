@@ -33,3 +33,5 @@ const auto answers = sirkit::static_rectangle_add_rectangle_sum(additions, queri
 ```
 
 [使用例](../Examples/static_rectangle_add_rectangle_sum_example.cpp) ／ [Verify](../Verify/current/submissions/static_rectangle_add_rectangle_sum.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/static_rectangle_add_rectangle_sum)
+
+[アルゴリズム解説](algorithms/static_rectangle_add_rectangle_sum.md)

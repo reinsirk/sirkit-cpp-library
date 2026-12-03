@@ -48,3 +48,5 @@ std::size_t size() const noexcept;
 [使用例](../Examples/prefix_sum_example.cpp) · [Verifyコード](../Verify/current/submissions/prefix_sum.cpp) · [Static Range Sum](https://judge.yosupo.jp/problem/static_range_sum)
 
 長方形や直方体の和には[多次元累積和](prefix_sum_nd.md)を使えます。
+
+[アルゴリズム解説](algorithms/prefix_sum.md)

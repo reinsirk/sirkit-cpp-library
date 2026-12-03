@@ -60,3 +60,5 @@ static std::pair<Fraction, Fraction> range(Fraction fraction);
 指定した分数を根とする部分木に含まれる値の開区間を `{下限, 上限}` で返します。下限の0は `{0, 1}`、上限の正の無限大は `{1, 0}` です。
 
 [使用例](../Examples/stern_brocot_tree_example.cpp) ／ [木操作のVerify](../Verify/current/submissions/stern_brocot_tree.cpp) ／ [近似のVerify](../Verify/current/submissions/rational_approximation.cpp) ／ [Nyaan の関連実装](https://nyaannyaan.github.io/library/math/stern-brocot-tree-binary-search.hpp)
+
+[アルゴリズム解説](algorithms/stern_brocot_tree.md)

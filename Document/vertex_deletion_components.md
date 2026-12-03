@@ -11,3 +11,5 @@
 計算量は `O(n+m+1)` 時間・領域です。
 
 [使用例](../Examples/vertex_deletion_components_example.cpp) · [Verify問題](https://atcoder.jp/contests/abc334/tasks/abc334_g)
+
+[アルゴリズム解説](algorithms/vertex_deletion_components.md)

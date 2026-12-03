@@ -9,3 +9,5 @@
 k が n 以下なら `O((n+m)(k+1))` 時間・`O(n)` 追加領域です。k が n を超えるときは行列の二乗を使い、`O(m+n³ log(k+1))` 時間・`O(n²)` 追加領域です。
 
 [使用例](../Examples/exact_length_walk_fold_example.cpp) · [Verify問題](https://atcoder.jp/contests/abc236/tasks/abc236_g)
+
+[アルゴリズム解説](algorithms/exact_length_walk_fold.md)

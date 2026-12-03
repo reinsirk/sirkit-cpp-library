@@ -1,9 +1,10 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: ee29e9c0f5f5fec599ab9ef608ed0300b86a3f7f70be23dc3e807442dfdfa32d
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC optimize("O3", "unroll-loops")
 #endif
 // Verify: https://atcoder.jp/contests/abc012/tasks/abc012_4
-// Submission: https://atcoder.jp/contests/abc012/submissions/80790251
+// Submission: https://atcoder.jp/contests/abc012/submissions/81228163
 
 // Library: Graph/Floyd-Warshall.cpp
 // SPDX-License-Identifier: CC0-1.0

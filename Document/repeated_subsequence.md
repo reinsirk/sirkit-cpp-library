@@ -32,3 +32,5 @@ assert(index.max_repetition(3, "ab") == 2);
 ```
 
 [実装](../String/Repeated_Subsequence.cpp)・[使用例の全体](../Examples/repeated_subsequence_example.cpp)・[Verify](../Verify/current/submissions/repeated_subsequence.cpp)
+
+[アルゴリズム解説](algorithms/repeated_subsequence.md)

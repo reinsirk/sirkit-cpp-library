@@ -21,3 +21,5 @@ tree.rollback(mark);
 ```
 
 [実行できる使用例](../Examples/rollback_lazy_segment_tree_example.cpp)・[yukicoder Verify](../Verify/current/submissions/rollback_lazy_segment_tree.cpp)
+
+[アルゴリズム解説](algorithms/rollback_lazy_segment_tree.md)

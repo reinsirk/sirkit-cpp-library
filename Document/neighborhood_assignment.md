@@ -26,3 +26,5 @@ colors.assign_neighbors(1, 8);  // 0と2が8になり、1は2のまま。
 ```
 
 [使用例](../Examples/neighborhood_assignment_example.cpp)・[Verify](../Verify/current/submissions/neighborhood_assignment.cpp)
+
+[アルゴリズム解説](algorithms/neighborhood_assignment.md)

@@ -29,3 +29,5 @@ const auto swaps = sirkit::adjacent_swap_distance(from, to);    // 3
 ```
 
 [実装](../Algorithm/Adjacent_Swap_Distance.cpp)・[使用例の全体](../Examples/adjacent_swap_distance_example.cpp)
+
+[アルゴリズム解説](algorithms/adjacent_swap_distance.md)

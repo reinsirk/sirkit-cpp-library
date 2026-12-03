@@ -29,3 +29,5 @@ MaximumWeightIndependentSetResult maximum_weight_independent_set(
 `weights` の長さを頂点数とし、`weight` に最大の合計、`vertices` に選んだ頂点を昇順で返します。重みが0以下の頂点は選びません。最適値が `std::int64_t` を超えると `std::overflow_error` を送出します。グラフの条件と計算量は `maximum_independent_set` と共通です。
 
 [使用例](../Examples/maximum_independent_set_example.cpp) ／ [Verify](../Verify/current/submissions/maximum_independent_set.cpp)
+
+[アルゴリズム解説](algorithms/maximum_independent_set.md)

@@ -22,3 +22,5 @@ assert(result.left == 0 && result.right == 4);
 ```
 
 [実装](../Algorithm/Exact_Subarray_Extrema.cpp)・[使用例の全体](../Examples/exact_subarray_extrema_example.cpp)・[Verify](../Verify/current/submissions/exact_subarray_extrema.cpp)
+
+[アルゴリズム解説](algorithms/exact_subarray_extrema.md)

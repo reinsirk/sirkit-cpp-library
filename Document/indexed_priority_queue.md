@@ -75,3 +75,5 @@ assert(id == 2 && priority == 1);
 ```
 
 [完全な使用例](../Examples/indexed_priority_queue_example.cpp)
+
+[アルゴリズム解説](algorithms/indexed_priority_queue.md)

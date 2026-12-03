@@ -1,5 +1,8 @@
 #define SKIP_RUNTIME_CHECKS
 // Profile: Variants/GCC; online judgement is recorded separately.
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC optimize("O3")
+#endif
 // Verify: https://judge.yosupo.jp/problem/enumerate_quotients
 
 // Library: Math/Floor_Quotients.cpp
@@ -12,12 +15,20 @@
 // API一覧
 // for_each_floor_quotient(n,visit): 1<=i<=nでfloor(n/i)が一定の各閉区間をi昇順に列挙する。
 // visit(first,last,quotient)を区間ごとに呼ぶ。nはuint64_t。O(sqrt(n+1))時間・O(1)追加領域。
+// FloorQuotients(n): 相異なる商を昇順に列挙する準備。O(log(n+2))時間・O(1)領域。
+// size(): 商の個数。consecutive_count(): 先頭の1からfloor(sqrt(n))までの個数。各O(1)。
+// for_each(visit)/for_each(first,last,visit): 全商／0始まりの順位[first,last)の商を昇順に渡す。
+// 0<=first<=last<=size()。検査時に範囲外ならout_of_range。空ならvisitを呼ばない。
+// 列挙はコールバックを除いてO(列挙数+1)時間・O(1)追加領域。何度でも呼べる。
 // enumerate_quotients(n): 相異なる商を昇順で返す。O(sqrt(n+1))時間・領域。
 // n=0ではvisitを呼ばず、商の列は空。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <bit>
 #include <cstdint>
+#include <limits>
+#include <stdexcept>
 #include <vector>
 
 // SIRKIT_NAMESPACE_OPEN_V1
@@ -41,14 +52,96 @@ void for_each_floor_quotient(std::uint64_t n, Visit &&visit)
     }
 }
 
+class FloorQuotients
+{
+  public:
+    explicit FloorQuotients(std::uint64_t n) : n_(n)
+    {
+        // high は平方根より大きく、middle は常に 2^32 未満。
+        std::uint64_t high = std::uint64_t{1} << ((std::bit_width(n) + 1) / 2);
+        while (high - root_ > 1)
+        {
+            const auto middle = (root_ + high) / 2;
+            if (middle * middle <= n)
+            {
+                root_ = middle;
+            }
+            else
+            {
+                high = middle;
+            }
+        }
+        large_count_ = n / (root_ + 1);
+    }
+
+    std::uint64_t size() const { return root_ + large_count_; }
+    std::uint64_t consecutive_count() const { return root_; }
+
+    template <class Visit>
+    void for_each(Visit &&visit) const
+    {
+        for_each(0, size(), visit);
+    }
+
+    template <class Visit>
+    void for_each(std::uint64_t first, std::uint64_t last, Visit &&visit) const
+    {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (first > last || last > size())
+        {
+            throw std::out_of_range("floor quotient ranks");
+        }
+#endif
+        const auto prefix_end = std::min(last, root_);
+        while (first < prefix_end)
+        {
+            ++first;
+            visit(std::uint64_t{first});
+        }
+        if (first == last) return;
+
+        auto divisor = size() - first;
+        const auto stop = size() - last;
+        if constexpr (std::numeric_limits<double>::is_iec559 && std::numeric_limits<double>::radix == 2
+                      && std::numeric_limits<double>::digits == 53)
+        {
+            // For nonintegral n/d the gap to either adjacent integer is at least 1/d.
+            // With n < 2^52, even directed rounding has error at most (n/d)*2^-52 < 1/d.
+            if (n_ < (std::uint64_t{1} << 52))
+            {
+                constexpr int batch = 32;
+                const auto integer_limit = std::max(stop, n_ >> 31);
+                while (divisor >= integer_limit + batch)
+                {
+                    const auto top = static_cast<std::int32_t>(divisor);
+                    std::int32_t quotients[batch];
+                    for (int i = 0; i < batch; ++i)
+                    {
+                        quotients[i] = static_cast<std::int32_t>(static_cast<double>(n_) / (top - i));
+                    }
+                    for (const auto quotient : quotients) visit(static_cast<std::uint64_t>(quotient));
+                    divisor -= batch;
+                }
+            }
+        }
+        for (; divisor > stop; --divisor)
+        {
+            visit(n_ / divisor);
+        }
+    }
+
+  private:
+    std::uint64_t n_;
+    std::uint64_t root_ = 0;
+    std::uint64_t large_count_;
+};
+
 inline std::vector<std::uint64_t> enumerate_quotients(std::uint64_t n)
 {
+    const FloorQuotients quotients(n);
     std::vector<std::uint64_t> result;
-    for_each_floor_quotient(n, [&](std::uint64_t, std::uint64_t, std::uint64_t quotient)
-                            {
-                                result.push_back(quotient);
-                            });
-    std::reverse(result.begin(), result.end());
+    result.reserve(quotients.size());
+    quotients.for_each([&](auto q) { result.push_back(q); });
     return result;
 }
 
@@ -62,292 +155,186 @@ namespace sirkit {}
 using namespace sirkit;
 
 // SPDX-License-Identifier: CC0-1.0
-// Verify I/O: Verify/current/common/fast_io.hpp
-// SPDX-License-Identifier: CC0-1.0
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <charconv>
-#include <cstddef>
+#include <cinttypes>
 #include <cstdint>
 #include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <limits>
-#include <stdexcept>
-#include <string>
-#include <string_view>
-#include <type_traits>
-#include <vector>
 
-#ifndef SIRKIT_VERIFY_FAST_IO_DEFINED
-#define SIRKIT_VERIFY_FAST_IO_DEFINED
+namespace {
+struct DecimalBlocks
+{
+    char four[10000][4]{};
+    constexpr DecimalBlocks()
+    {
+        for (unsigned i = 0; i < 10000; ++i)
+        {
+            four[i][0] = '0' + i / 1000;
+            four[i][1] = '0' + i / 100 % 10;
+            four[i][2] = '0' + i / 10 % 10;
+            four[i][3] = '0' + i % 10;
+        }
+    }
+};
+constexpr DecimalBlocks kDecimal{};
 
-// VerifyInput(file=stdin): 非所有のFILEから読む。別の入力方式と混用しない。
-// >> 整数: 64bit以下の十進整数を読む。検査省略時は値域内の正しい入力を前提とする。
-// >> char/string: 空白を飛ばし、1文字／空白までの文字列を読む。
-// >> 浮動小数点: 十進文字列を変換する。通常のCロケールで使う。
-// bool / !: 直前までの読み取りが成功しているか／失敗したかを返す。
-class VerifyInput {
-    static constexpr std::size_t buffer_size = 1 << 17;
-    std::FILE* file_;
-    std::array<unsigned char, buffer_size + 1> buffer_;
-    std::size_t position_ = 0, size_ = 0;
+struct DecimalSuffixes
+{
+    char text[1000][4]{};
+    constexpr DecimalSuffixes()
+    {
+        for (unsigned i = 0; i < 1000; ++i)
+        {
+            text[i][0] = kDecimal.four[i][1];
+            text[i][1] = kDecimal.four[i][2];
+            text[i][2] = kDecimal.four[i][3];
+            text[i][3] = ' ';
+        }
+    }
+};
+constexpr DecimalSuffixes kSuffix{};
+
+class Output
+{
+    static constexpr unsigned kCapacity = 1 << 18;
+    char buffer_[kCapacity];
+    unsigned used_ = 0;
     bool good_ = true;
-
-    int peek() {
-        if (position_ == size_) {
-            size_ = std::fread(buffer_.data(), 1, buffer_size, file_);
-            buffer_[size_] = 0; // 補充後の末尾は常に数字でない番兵。
-            position_ = 0;
-            if (size_ == 0) return EOF;
-        }
-        return buffer_[position_];
+    void flush()
+    {
+        if (std::fwrite(buffer_, 1, used_, stdout) != used_) good_ = false;
+        used_ = 0;
     }
-
-    int skip_space() {
-        int c;
-        while ((c = peek()) != EOF && c <= ' ') ++position_;
-        if (c == EOF) good_ = false;
-        return c;
-    }
-
 public:
-    explicit VerifyInput(std::FILE* file = stdin) : file_(file) {}
-    VerifyInput(const VerifyInput&) = delete;
-    VerifyInput& operator=(const VerifyInput&) = delete;
-
-    explicit operator bool() const noexcept { return good_; }
-    bool operator!() const noexcept { return !good_; }
-
-    template<class T>
-        requires (std::is_integral_v<T> && sizeof(T) <= sizeof(std::uint64_t)
-                  && !std::is_same_v<T, char>)
-    VerifyInput& operator>>(T& result) {
-        if (!good_) return *this;
-        int c = skip_space();
-        if (c == EOF) return *this;
-        bool negative = false;
-        if (c == '-' || c == '+') {
-            negative = c == '-';
-            ++position_;
-            c = peek();
-        }
-        if (c == EOF) {
-            good_ = false;
-            return *this;
-        }
-#ifndef SKIP_RUNTIME_CHECKS
-        if (c < '0' || c > '9') {
-            good_ = false;
-            return *this;
-        }
-        // 先頭の0を除けば、20桁以下の末尾直前の値はuint64_tに収まる。
-        while (c == '0') {
-            ++position_;
-            c = peek();
-        }
-        std::uint64_t previous = 0;
-        unsigned last_digit = 0;
-        std::size_t digits = 0;
-#endif
-        std::uint64_t value = 0;
-#ifdef SKIP_RUNTIME_CHECKS
-        // バッファ末尾の番兵で内側の範囲判定を省き、数字が境界をまたぐときだけ補充する。
-        for (;;) {
-            const unsigned char* first = buffer_.data() + position_;
-            const unsigned char* cursor = first;
-            while (static_cast<unsigned>(*cursor - '0') < 10) {
-                value = value * 10 + static_cast<unsigned>(*cursor - '0');
-                ++cursor;
-            }
-            position_ += static_cast<std::size_t>(cursor - first);
-            if (position_ != size_) break;
-            c = peek();
-            if (c == EOF) break;
-        }
-#else
-        while (c >= '0' && c <= '9') {
-            previous = value;
-            last_digit = static_cast<unsigned>(c - '0');
-            if (digits <= 20) ++digits;
-            value = value * 10 + static_cast<unsigned>(c - '0');
-            ++position_;
-            c = peek();
-        }
-#endif
-#ifndef SKIP_RUNTIME_CHECKS
-        constexpr auto maximum = std::numeric_limits<std::uint64_t>::max();
-        if ((c != EOF && c > ' ') || digits > 20
-            || (digits == 20 && (previous > maximum / 10
-                || (previous == maximum / 10 && last_digit > maximum % 10)))) {
-            good_ = false;
-            return *this;
-        }
-        std::uint64_t limit = static_cast<std::uint64_t>(std::numeric_limits<T>::max());
-        if constexpr (std::is_signed_v<T>) limit += negative;
-        else if (negative && value != 0) good_ = false;
-        if (value > limit) good_ = false;
-        if (!good_) return *this;
-#endif
-        if constexpr (std::is_signed_v<T>) {
-            constexpr std::uint64_t minimum_magnitude =
-                static_cast<std::uint64_t>(std::numeric_limits<T>::max()) + 1;
-            // -(最小値)は評価せず、絶対値が最大値+1のときだけ最小値を使う。
-            result = negative
-                ? (value == minimum_magnitude ? std::numeric_limits<T>::min()
-                                  : static_cast<T>(-static_cast<T>(value)))
-                : static_cast<T>(value);
-        } else result = static_cast<T>(value);
-        return *this;
+    // The largest reservation is 8192 nine-byte fields.
+    char *reserve(unsigned bytes)
+    {
+        if (kCapacity - used_ < bytes) flush();
+        char *start = buffer_ + used_;
+        used_ += bytes;
+        return start;
     }
 
-    VerifyInput& operator>>(char& result) {
-        if (!good_) return *this;
-        const int c = skip_space();
-        if (c != EOF) {
-            result = static_cast<char>(c);
-            ++position_;
-        }
-        return *this;
+    void value(std::uint64_t x, char separator = ' ')
+    {
+        if (kCapacity - used_ < 21) flush();
+        char *start = buffer_ + used_;
+        char *end = std::to_chars(start, start + 20, x).ptr;
+        *end = separator;
+        used_ += static_cast<unsigned>(end - start) + 1;
     }
 
-    VerifyInput& operator>>(std::string& result) {
-        if (!good_) return *this;
-        int c = skip_space();
-        if (c == EOF) return *this;
-        result.clear();
-        for (;;) {
-            const std::size_t first = position_;
-            while (position_ < size_ && buffer_[position_] > ' ') ++position_;
-            result.append(reinterpret_cast<const char*>(buffer_.data() + first), position_ - first);
-            if (position_ != size_ || peek() == EOF) break;
-        }
-        return *this;
-    }
-
-    template<class T> requires std::is_floating_point_v<T>
-    VerifyInput& operator>>(T& result) {
-        std::string token;
-        *this >> token;
-        if (!good_) return *this;
-#ifndef SKIP_RUNTIME_CHECKS
-        char* end = nullptr;
-        const long double value = std::strtold(token.c_str(), &end);
-        if (end != token.c_str() + token.size()) good_ = false;
-        else result = static_cast<T>(value);
-#else
-        result = static_cast<T>(std::strtold(token.c_str(), nullptr));
-#endif
-        return *this;
+    bool finish()
+    {
+        // The count is always written, even if the sequence is empty.
+        buffer_[used_ - 1] = '\n';
+        flush();
+        return good_ && std::fflush(stdout) == 0;
     }
 };
 
-// VerifyOutput(file=stdout): 非所有のFILEへ書く。破棄時にflushし、FILEは閉じない。
-// << 整数/char/文字列/浮動小数点: 値を出力する。整数は64bit以下に対応する。
-// fixed(digits): 浮動小数点を小数点以下digits桁で出力する（digits>=0）。
-// flush(): バッファの内容をFILEへ渡す。bool / !で書き込み失敗を確認できる。
-class VerifyOutput {
-    static constexpr std::size_t buffer_size = 1 << 17;
-    std::FILE* file_;
-    std::array<char, buffer_size> buffer_;
-    std::size_t size_ = 0;
-    int precision_ = 6;
-    bool fixed_ = false, good_ = true;
+// The final three digits run from 000 to 999 in every full block.
+// A tile leaves the leading digits zero for a bitwise OR with the common prefix.
+template <int Digits>
+constexpr auto make_suffix_tile()
+{
+    constexpr unsigned width = Digits + 1;
+    std::array<char, 1000 * width> tile{};
+    for (unsigned i = 0; i < 1000; ++i)
+        std::copy_n(kSuffix.text[i], 4, tile.begin() + i * width + Digits - 3);
+    return std::bit_cast<std::array<std::uint64_t, 125 * width>>(tile);
+}
+template <int Digits> constexpr auto kSuffixTile = make_suffix_tile<Digits>();
 
-    void write(std::string_view text) {
-        while (!text.empty() && good_) {
-            if (size_ == buffer_.size()) flush();
-            const auto count = std::min(text.size(), buffer_.size() - size_);
-            std::memcpy(buffer_.data() + size_, text.data(), count);
-            size_ += count;
-            text.remove_prefix(count);
+template <int Digits>
+void write_thousand(char *dst, unsigned prefix)
+{
+    constexpr unsigned width = Digits + 1;
+    std::array<char, 8 * width> leading{};
+    for (unsigned i = 0; i < 8; ++i)
+        std::copy_n(kDecimal.four[prefix] + (7 - Digits), Digits - 3, leading.begin() + i * width);
+    const auto mask = std::bit_cast<std::array<std::uint64_t, width>>(leading);
+    for (unsigned i = 0; i < 125; ++i)
+    {
+        for (unsigned j = 0; j < width; ++j)
+        {
+            const auto bytes = std::bit_cast<std::array<char, 8>>(kSuffixTile<Digits>[i * width + j] | mask[j]);
+            std::copy(bytes.begin(), bytes.end(), dst + (i * width + j) * 8);
         }
     }
+}
 
-public:
-    explicit VerifyOutput(std::FILE* file = stdout) : file_(file) {}
-    VerifyOutput(const VerifyOutput&) = delete;
-    VerifyOutput& operator=(const VerifyOutput&) = delete;
-    ~VerifyOutput() { flush(); }
-
-    explicit operator bool() const noexcept { return good_; }
-    bool operator!() const noexcept { return !good_; }
-
-    VerifyOutput& fixed(int digits) {
-        if (digits < 0) throw std::invalid_argument("negative output precision");
-        fixed_ = true;
-        precision_ = digits;
-        return *this;
+template <int Digits>
+void write_fixed(char *dst, std::uint32_t x)
+{
+    if constexpr (Digits == 8)
+    {
+        std::copy_n(kDecimal.four[x / 10000], 4, dst);
+        std::copy_n(kDecimal.four[x % 10000], 4, dst + 4);
+        dst[8] = ' ';
     }
-
-    void flush() noexcept {
-        std::size_t written = 0;
-        while (written < size_ && good_) {
-            const auto count = std::fwrite(buffer_.data() + written, 1, size_ - written, file_);
-            if (count == 0) good_ = false;
-            written += count;
-        }
-        size_ = 0;
+    else
+    {
+        std::copy_n(kDecimal.four[x / 1000] + (7 - Digits), Digits - 3, dst);
+        std::copy_n(kSuffix.text[x % 1000], 4, dst + Digits - 3);
     }
+}
 
-    template<class T>
-        requires (std::is_integral_v<T> && sizeof(T) <= sizeof(std::uint64_t)
-                  && !std::is_same_v<T, char>)
-    VerifyOutput& operator<<(T value) {
-        if constexpr (std::is_same_v<T, bool>) return *this << static_cast<char>('0' + value);
-        else {
-            constexpr std::size_t capacity = std::numeric_limits<std::uint64_t>::digits10 + 3;
-            if (buffer_.size() - size_ < capacity) flush();
-            if (!good_) return *this;
-            const auto end = std::to_chars(buffer_.data() + size_, buffer_.data() + size_ + capacity, value).ptr;
-            size_ = static_cast<std::size_t>(end - buffer_.data());
-            return *this;
+std::uint64_t count_below(const sirkit::FloorQuotients &q, std::uint64_t n, std::uint64_t limit)
+{
+    // From the first nonconsecutive quotient onward, n/d >= limit iff d <= n/limit.
+    return limit <= q.consecutive_count() ? limit - 1 : q.size() - n / limit;
+}
+
+template <int Digits>
+void write_width(Output &out, const sirkit::FloorQuotients &q, std::uint64_t first, std::uint64_t last)
+{
+    // Each digit band starts at a power of ten, hence at a multiple of 1000.
+    // With n <= 10^12 the consecutive prefix ends by 10^6.
+    if constexpr (Digits <= 6)
+    {
+        const auto prefix_end = std::min(last, q.consecutive_count());
+        while (first + 1000 <= prefix_end)
+        {
+            char *dst = out.reserve(1000 * (Digits + 1));
+            write_thousand<Digits>(dst, static_cast<unsigned>((first + 1) / 1000));
+            first += 1000;
         }
     }
-
-    VerifyOutput& operator<<(char value) {
-        if (size_ == buffer_.size()) flush();
-        if (good_) buffer_[size_++] = value;
-        return *this;
+    // Each callback writes precisely Digits+1 bytes, so reserve once per group.
+    while (first < last)
+    {
+        const auto count = static_cast<unsigned>(std::min<std::uint64_t>(last - first, 8192));
+        char *dst = out.reserve(count * (Digits + 1));
+        q.for_each(first, first + count, [&](std::uint64_t x)
+        {
+            write_fixed<Digits>(dst, static_cast<std::uint32_t>(x));
+            dst += Digits + 1;
+        });
+        first += count;
     }
-
-    VerifyOutput& operator<<(std::string_view value) { write(value); return *this; }
-    VerifyOutput& operator<<(const std::string& value) { write(value); return *this; }
-    VerifyOutput& operator<<(const char* value) { write(value); return *this; }
-
-    template<class T> requires std::is_floating_point_v<T>
-    VerifyOutput& operator<<(T value) {
-        char local[128];
-        const char* format = fixed_ ? "%.*Lf" : "%.*Lg";
-        const int count = std::snprintf(local, sizeof(local), format, precision_,
-                                        static_cast<long double>(value));
-        if (count < 0) good_ = false;
-        else if (static_cast<std::size_t>(count) < sizeof(local))
-            write(std::string_view(local, static_cast<std::size_t>(count)));
-        else {
-            std::vector<char> text(static_cast<std::size_t>(count) + 1);
-            std::snprintf(text.data(), text.size(), format, precision_, static_cast<long double>(value));
-            write(std::string_view(text.data(), static_cast<std::size_t>(count)));
-        }
-        return *this;
-    }
-};
-
-inline VerifyInput verify_in;
-inline VerifyOutput verify_out;
-#endif
-
-#include <cstddef>
-#include <cstdint>
+}
+} // namespace
 
 int main()
 {
     std::uint64_t n{};
-    verify_in >> n;
-    const auto quotients = enumerate_quotients(n);
-    verify_out << quotients.size() << '\n';
-    for (std::size_t i = 0; i < quotients.size(); ++i)
-    {
-        verify_out << quotients[i] << (i + 1 == quotients.size() ? '\n' : ' ');
-    }
+    if (std::scanf("%" SCNu64, &n) != 1) return 1;
+    const sirkit::FloorQuotients q(n);
+    static Output out;
+    out.value(q.size(), '\n');
+    const auto d5 = count_below(q, n, 10000);
+    const auto d6 = count_below(q, n, 100000);
+    const auto d7 = count_below(q, n, 1000000);
+    const auto d8 = count_below(q, n, 10000000);
+    const auto d9 = count_below(q, n, 100000000);
+    q.for_each(0, d5, [](auto x) { out.value(x); });
+    write_width<5>(out, q, d5, d6);
+    write_width<6>(out, q, d6, d7);
+    write_width<7>(out, q, d7, d8);
+    write_width<8>(out, q, d8, d9);
+    q.for_each(d9, q.size(), [](auto x) { out.value(x); });
+    return out.finish() ? 0 : 1;
 }

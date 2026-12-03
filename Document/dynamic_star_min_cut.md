@@ -34,3 +34,5 @@ cut.set_star_weight(1, 10);  // 7
 ```
 
 [使用例](../Examples/dynamic_star_min_cut_example.cpp)・[Library Checker Verify](../Verify/current/submissions/dynamic_star_min_cut.cpp)
+
+[アルゴリズム解説](algorithms/dynamic_star_min_cut.md)

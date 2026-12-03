@@ -589,3 +589,5 @@ reference& operator^=(bool value) noexcept;
 **制約:** 元のbitsetとbit位置が有効であること。サイズ変更・代入・所有権移動後のproxyは使えません。
 
 **計算量:** O(1)。
+
+[アルゴリズム解説](algorithms/dynamic_bitset.md)

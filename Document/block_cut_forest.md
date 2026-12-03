@@ -24,3 +24,5 @@ const auto forest = sirkit::block_cut_forest(4, edges);
 同じ連結成分にある元の頂点 `a,b,c` について、`a` から `c` への単純パスが `b` を通れるかを判定できます。森で `b` から `a-c` の経路までの距離が1以下なら通れます。
 
 [使用例](../Examples/block_cut_forest_example.cpp)・[AtCoder Verify](../Verify/current/submissions/block_cut_forest.cpp)・[Low Link](low_link.md)
+
+[アルゴリズム解説](algorithms/block_cut_forest.md)

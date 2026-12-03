@@ -207,3 +207,5 @@ auto value = tree.get(20);   // 5。
 入力検査は`SKIP_RUNTIME_CHECKS`で省けますが、有効な寸法・添字・区間の前提は同じです。
 
 [完全な使用例](../Examples/dynamic_fenwick_example.cpp)
+
+[アルゴリズム解説](algorithms/dynamic_fenwick.md)

@@ -341,3 +341,5 @@ bool empty() const noexcept;
 **制約:** なし。
 
 **計算量:** O(1)。
+
+[アルゴリズム解説](algorithms/bipartite_matching.md)

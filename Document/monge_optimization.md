@@ -50,3 +50,5 @@ std::vector<T> min_plus_convolution_convex_convex(const std::vector<T> &a, const
 [使用例](../Examples/monge_optimization_example.cpp) ／ [凸・任意のVerify](../Verify/current/submissions/min_plus_convex_arbitrary.cpp) ／ [凸・凸のVerify](../Verify/current/submissions/min_plus_convex_convex.cpp)
 
 参考 [Luzhiled の SMAWK](https://ei1333.github.io/library/dp/smawk.hpp) ／ [AtCoder Algorithm Lectures](https://info.atcoder.jp/entry/algorithm_lectures/min_plus_convolution)
+
+[アルゴリズム解説](algorithms/monge_optimization.md)

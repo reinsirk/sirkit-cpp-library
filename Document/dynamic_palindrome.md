@@ -54,3 +54,5 @@ assert(text.is_palindrome(1, 4));
 ```
 
 [実装](../String/Dynamic_Palindrome.cpp)・[使用例の全体](../Examples/dynamic_palindrome_example.cpp)
+
+[アルゴリズム解説](algorithms/dynamic_palindrome.md)

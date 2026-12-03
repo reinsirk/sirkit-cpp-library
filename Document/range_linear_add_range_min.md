@@ -46,3 +46,5 @@ const auto answer = data.range_min(2, 4); // 6
 ```
 
 [使用例](../Examples/range_linear_add_range_min_example.cpp) ／ [Verify](../Verify/current/submissions/range_linear_add_range_min.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/range_linear_add_range_min)
+
+[アルゴリズム解説](algorithms/range_linear_add_range_min.md)

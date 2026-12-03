@@ -301,3 +301,5 @@ void swap(OfflineDynamicConnectivity& a, OfflineDynamicConnectivity& b) noexcept
 **制約:** なし。
 
 **計算量:** O(1)。
+
+[アルゴリズム解説](algorithms/offline_dynamic_connectivity.md)

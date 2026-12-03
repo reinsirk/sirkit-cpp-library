@@ -91,3 +91,5 @@ T get(int v) const;
 頂点 `v` の現在値を返します。$O(\log^2(n+1))$ 時間です。
 
 [使用例](../Examples/tree_contour_example.cpp) ／ [区間和のVerify](../Verify/current/submissions/vertex_add_range_contour_sum_on_tree.cpp) ／ [区間加算のVerify](../Verify/current/submissions/vertex_get_range_contour_add_on_tree.cpp)
+
+[アルゴリズム解説](algorithms/tree_contour.md)

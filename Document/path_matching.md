@@ -11,3 +11,5 @@
 負の重みも使えます。重みの交代和と最適値を表せる型 `T` を指定してください。前処理は `O((m+1) log(m+2))` 時間、値の照会は `O(1)`、解の復元と単独の値の計算はそれぞれ `O(m+1)` 時間と平均 `O(m+1)` 時間です。領域は `O(m+1)` です。
 
 [使用例](../Examples/path_matching_example.cpp) · [飴](https://atcoder.jp/contests/joisc2018/tasks/joisc2018_j) · [パス上のマッチングとその応用](https://info.atcoder.jp/entry/algorithm_lectures/matching_on_path)
+
+[アルゴリズム解説](algorithms/path_matching.md)

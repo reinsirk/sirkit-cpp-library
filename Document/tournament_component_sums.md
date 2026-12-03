@@ -7,3 +7,5 @@
 強連結成分を順に並べ、途中の境界の前へ外側から入る辺がないことを使って数えます。全 `m` を求める計算量は `O((n+1)^5)` 時間・`O((n+1)^3)` 領域です。頂点数が小さい場合向けです。
 
 [使用例](../Examples/tournament_component_sums_example.cpp) · [Verify問題](https://atcoder.jp/contests/arc163/tasks/arc163_d) · [トーナメントの解説](https://info.atcoder.jp/entry/algorithm_lectures/tournament)
+
+[アルゴリズム解説](algorithms/tournament_component_sums.md)

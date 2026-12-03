@@ -30,3 +30,5 @@ const auto squared = result.sum_of_squares(); // 2
 ```
 
 [使用例](../Examples/floor_sum_moments_example.cpp) ／ [Verify](../Verify/current/submissions/floor_sum_moments_abc402_g.cpp) ／ [通常のFloor Sum](floor_sum.md)
+
+[アルゴリズム解説](algorithms/floor_sum_moments.md)

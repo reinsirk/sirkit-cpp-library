@@ -45,3 +45,5 @@ std::size_t size() const
 ```
 
 未取得の点数を `O(1)` で返します。
+
+[アルゴリズム解説](algorithms/kd_tree_point_extractor.md)

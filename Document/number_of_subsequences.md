@@ -22,3 +22,5 @@ std::uint64_t count_distinct_subsequences(const Sequence &sequence,
 左から順に要素を加え、直前に同じ値を使って作った部分列の重複を引きます。要素数を $N$ とすると、値の幅（最大値と最小値の差）が $N$ 未満なら $O(N)$ 時間、その他は座標圧縮を含めて $O(N\log(N+1))$ 時間です。追加領域は $O(N)$ です。
 
 [使用例](../Examples/number_of_subsequences_example.cpp) ／ [Verify](../Verify/current/submissions/number_of_subsequences.cpp)
+
+[アルゴリズム解説](algorithms/number_of_subsequences.md)

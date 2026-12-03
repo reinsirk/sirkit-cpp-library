@@ -45,3 +45,5 @@ Mint count_eulerian_circuits(int n, std::span<const std::pair<int, int>> edges);
 `Mint` は非負整数から構築できる体の型を指定します。頂点数 $n$、辺数 $m$、辺に接する頂点数 $k$ に対して、$O(n+m+k^3)$ 時間・$O(n+m+k^2)$ 領域です。 [Verify](../Verify/current/submissions/counting_eulerian_circuits.cpp)
 
 [使用例](../Examples/counting_spanning_trees_example.cpp) ／ [無向版のVerify](../Verify/current/submissions/counting_spanning_tree_undirected.cpp) ／ [有向版のVerify](../Verify/current/submissions/counting_spanning_tree_directed.cpp) ／ [行列木定理の参考文献](https://doi.org/10.1137/0603033)
+
+[アルゴリズム解説](algorithms/counting_spanning_trees.md)

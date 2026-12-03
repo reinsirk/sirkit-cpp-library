@@ -62,3 +62,5 @@ int component_count() const noexcept;
 `LinkCutTree` の公開 API を同梱しています。 [Link-Cut Tree](link_cut_tree.md)
 
 [使用例](../Examples/incremental_minimum_spanning_forest_example.cpp) ／ [Verify](../Verify/current/submissions/incremental_minimum_spanning_forest.cpp)
+
+[アルゴリズム解説](algorithms/incremental_minimum_spanning_forest.md)

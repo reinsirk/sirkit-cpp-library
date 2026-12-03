@@ -20,3 +20,5 @@ assert(alignment.distance == 1);
 ```
 
 [操作列をたどる使用例](../Examples/edit_alignment_example.cpp)・[AtCoder Verify](../Verify/current/submissions/edit_alignment_sequence_matching.cpp)
+
+[アルゴリズム解説](algorithms/edit_alignment.md)

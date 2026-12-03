@@ -47,3 +47,5 @@ assert(products.count_at_most(-6) == 4);
 ```
 
 [実装](../Algorithm/Pair_Product_Order.cpp)・[使用例の全体](../Examples/pair_product_order_example.cpp)
+
+[アルゴリズム解説](algorithms/pair_product_order.md)

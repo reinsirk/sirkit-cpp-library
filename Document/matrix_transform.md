@@ -149,3 +149,5 @@ H行W列として、要素のコピー・交換をO(1)とすると、コピー�
 外側が空の場合、互換性のためrotate_90r・flip_i・flip_jは1本の空行を返し、他のコピー版は空を返します。H本の空行は90度回転・転置では空になり、反転・180度回転ではH本の空行を維持します。
 
 GCC／Clangでは対応CPU上で、一部の大きな行列の回転・転置にAVX2を使います。`SIRKIT_DISABLE_SIMD`をinclude前に定義すると専用処理・ヘッダー・CPU判定を除き、標準C++の処理を使います。型・寸法による切り替えやタイル処理の詳細は作業記録、正しさは[独立参照テスト](../Verify/current/tests/matrix_reference_test.cpp)を参照してください。
+
+[アルゴリズム解説](algorithms/matrix_transform.md)

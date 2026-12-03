@@ -335,3 +335,5 @@ template<class T> std::uint64_t operator()(const T& value) const;
 **制約:** 構成要素もハッシュ化可能であること。std::hash対応型の結果はその実装にも依存します。
 
 **計算量:** 固定幅の整数はO(1)、tupleは各要素の和、列は走査する要素数とそのハッシュ費用の和。
+
+[アルゴリズム解説](algorithms/hash_map.md)

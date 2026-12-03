@@ -56,3 +56,5 @@ sequence.shift_between(4, 4, -2); // {2, 2, 2, 5}
 ```
 
 [実装](../DataStructure/Monotone_Value_Shift.cpp)・[使用例の全体](../Examples/monotone_value_shift_example.cpp)・[Verify](../Verify/current/submissions/monotone_value_shift.cpp)
+
+[アルゴリズム解説](algorithms/monotone_value_shift.md)

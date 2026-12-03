@@ -8,3 +8,5 @@
 Hopcroft法で、同じ続きを受理できる状態を一緒にします。状態数 $N$、文字種数 $A$ で $O(N(1+A)(1+\log N))$ 時間、$O(N(1+A))$ 領域を使います。入力のDFAには全状態・全文字に対する遷移を与えてください。
 
 [使用例](../Examples/dfa_minimization_example.cpp) ／ [Verify](../Verify/current/submissions/dfa_minimization_wildcard.cpp)
+
+[アルゴリズム解説](algorithms/dfa_minimization.md)

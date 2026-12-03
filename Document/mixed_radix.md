@@ -43,3 +43,5 @@ const auto value = format.encode(digits); // 13
 ```
 
 [使用例](../Examples/mixed_radix_example.cpp) ／ [Verify](../Verify/current/submissions/permutation_rank_decimal_yuki696.cpp) ／ [同梱の多倍長整数](big_integer.md)
+
+[アルゴリズム解説](algorithms/mixed_radix.md)

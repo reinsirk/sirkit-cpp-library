@@ -9,3 +9,5 @@
 始点と終点が異なる場合は両端の次数の偶奇を反転し、奇数になる頂点をペアにします。その頂点数を `k` とすると上限は 22 です。計算量は `O(n+m + k(n+m) log(m+1) + k 2^k)` 時間・`O((k+1)n + m + 2^k)` 領域です。
 
 [使用例](../Examples/chinese_postman_route_example.cpp) · [Verify問題](https://atcoder.jp/contests/awc0073/tasks/awc0073_e)
+
+[アルゴリズム解説](algorithms/chinese_postman_route.md)

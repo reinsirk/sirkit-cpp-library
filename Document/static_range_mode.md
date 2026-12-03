@@ -45,3 +45,5 @@ const auto [value, count] = *mode.query(0, 5); // 7, 2
 照会を先にまとめて並べ替える方法には [Mo](mo.md) もあります。
 
 [使用例](../Examples/static_range_mode_example.cpp) ／ [Verify](../Verify/current/submissions/static_range_mode_query.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/static_range_mode_query)
+
+[アルゴリズム解説](algorithms/static_range_mode.md)

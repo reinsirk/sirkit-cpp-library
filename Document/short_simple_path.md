@@ -8,3 +8,5 @@
 $n$ 頂点、$m$ 辺、$D=\binom{k}{\lfloor k/2\rfloor}$ とすると、時間は $O(k(n+m)D^2(D+k))$、領域は $O(m+nD(D+k))$ です。始点と終点の候補を読む時間を別途加えます。乱数は使いません。
 
 [使用例](../Examples/short_simple_path_example.cpp) ／ [Verify](../Verify/current/submissions/short_simple_path_yuki408.cpp)
+
+[アルゴリズム解説](algorithms/short_simple_path.md)

@@ -21,3 +21,5 @@ assert(tree.sum(-10, 1, 3, 9) == 11);
 ## 計算量
 
 登録する座標が `n` 個のとき、構築と領域は `O(n log(n+1)+1)`、加算と長方形和は `O(log²(n+1)+1)` です。
+
+[アルゴリズム解説](algorithms/compressed_fenwick_tree_2d.md)

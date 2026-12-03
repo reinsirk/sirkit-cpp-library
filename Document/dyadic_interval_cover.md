@@ -7,3 +7,5 @@
 分割後の区間数を $k$ とすると、時間・領域はともに $O(1+k)$ です。
 
 [使用例](../Examples/dyadic_interval_cover_example.cpp) ／ [Verify](../Verify/current/submissions/dyadic_interval_cover_abc349_d.cpp)
+
+[アルゴリズム解説](algorithms/dyadic_interval_cover.md)

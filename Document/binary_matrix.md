@@ -434,3 +434,5 @@ R×MとM×Kの積はO(1+MK+R ceil(K/64)+RK ceil(M/64))時間で、転置と結�
 `SKIP_RUNTIME_CHECKS`は番号・形・rhs長と参照したrhsの0/1検査を除きます。内部容量積の保護、0次元・0係数の判定は維持します。bit kernelは[DynamicBitset](dynamic_bitset.md)と独立ガードで共有し、[生成器](../Scripts/generate_binary_matrix.py)で単独貼付版へ同期します。`SIRKIT_DISABLE_SIMD`で追加のCPU判定と専用経路を除外できます。
 
 VerifyはLibrary Checkerの[積](https://judge.yosupo.jp/problem/matrix_product_mod_2)・[階数](https://judge.yosupo.jp/problem/matrix_rank_mod_2)・[行列式](https://judge.yosupo.jp/problem/matrix_det_mod_2)・[逆行列](https://judge.yosupo.jp/problem/inverse_matrix_mod_2)・[連立方程式](https://judge.yosupo.jp/problem/system_of_linear_equations_mod_2)です。行操作・累乗・境界・所有権は独立ローカル参照で補います。
+
+[アルゴリズム解説](algorithms/binary_matrix.md)

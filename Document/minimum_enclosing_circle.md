@@ -54,3 +54,5 @@ bool on_boundary(MinimumEnclosingCircle::Point point) const;
 点が円周上にあれば真を返します。入力範囲と判定精度は `contains` と共通です。$O(1)$ 時間です。
 
 [使用例](../Examples/minimum_enclosing_circle_example.cpp) ／ [Verify](../Verify/current/submissions/minimum_enclosing_circle.cpp)
+
+[アルゴリズム解説](algorithms/minimum_enclosing_circle.md)

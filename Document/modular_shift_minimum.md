@@ -9,3 +9,5 @@
 たとえば `offsets={1,3}`、法5、初期値0、公差3で3回分を求めると、最小値は順に $1,1,2$ で総和は4です。
 
 [使用例](../Examples/modular_shift_minimum_example.cpp) ／ [Verify](../Verify/current/submissions/modular_shift_minimum_arc182_e.cpp)
+
+[アルゴリズム解説](algorithms/modular_shift_minimum.md)

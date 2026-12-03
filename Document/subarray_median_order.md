@@ -37,3 +37,5 @@ assert(sirkit::kth_subarray_median(values, 4) == 30);
 ```
 
 [実装](../Algorithm/Subarray_Median_Order.cpp)・[使用例の全体](../Examples/subarray_median_order_example.cpp)・[Verify](../Verify/current/submissions/subarray_median_order.cpp)
+
+[アルゴリズム解説](algorithms/subarray_median_order.md)

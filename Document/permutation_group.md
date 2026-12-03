@@ -22,3 +22,5 @@ const bool has_swap = group.contains(std::array{1, 0, 2}); // false
 ```
 
 [使用例](../Examples/permutation_group_example.cpp) ／ [Verify](../Verify/current/submissions/permutation_group_order.cpp) ／ [参考論文](https://arxiv.org/abs/math/9201304)
+
+[アルゴリズム解説](algorithms/permutation_group.md)

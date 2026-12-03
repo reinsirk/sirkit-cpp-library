@@ -36,3 +36,5 @@ const auto nodes = tree.build(terminals);  // 根は頂点1。子は頂点2と3�
 ```
 
 [使用例](../Examples/virtual_tree_example.cpp)・[距離積のVerify](../Verify/current/submissions/virtual_tree_distance_product.cpp)・[同色の距離和のVerify](../Verify/current/submissions/virtual_tree_color_distance.cpp)
+
+[アルゴリズム解説](algorithms/virtual_tree.md)

@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 93c250068eff45e500063f137244f1a90fb5be909ed69a6da60720e65828ca14
 // Verify: https://atcoder.jp/contests/abc376/tasks/abc376_d
-// Submission: https://atcoder.jp/contests/abc211/submissions/81218078
+// Submission: https://atcoder.jp/contests/abc376/submissions/81228422
 
 // Library: Graph/Shortest_Weighted_Cycle.cpp
 // SPDX-License-Identifier: CC0-1.0

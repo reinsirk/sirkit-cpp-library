@@ -19,3 +19,5 @@ std::optional<GlobalMinCutResult> global_min_cut(int n,
 戻り値の `weight` は最小の重み、`side` は片側の頂点一覧です。頂点が2個未満なら `std::nullopt` を返します。$n$ 頂点 $m$ 辺で $O(n^3+m)$ 時間・$O(n^2)$ 領域です。
 
 [使用例](../Examples/global_min_cut_example.cpp) ／ [参照テスト](../Verify/current/tests/global_min_cut_reference_test.cpp) ／ [原論文](https://doi.org/10.1145/263867.263872)
+
+[アルゴリズム解説](algorithms/global_min_cut.md)

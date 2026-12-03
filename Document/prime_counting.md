@@ -15,3 +15,5 @@ std::uint64_t count_primes(std::uint64_t n);
 $n$ 以下の素数の個数を返します。$n<2$ なら0です。$O(n^{3/4})$ 時間・$O(\sqrt n)$ 領域です。
 
 [使用例](../Examples/prime_counting_example.cpp) ／ [Verify](../Verify/current/submissions/counting_primes.cpp)
+
+[アルゴリズム解説](algorithms/prime_counting.md)

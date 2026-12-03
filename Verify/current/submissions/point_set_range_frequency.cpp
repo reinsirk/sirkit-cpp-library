@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/point_set_range_frequency
-// Submission: https://judge.yosupo.jp/submission/419884
+// Submission: https://judge.yosupo.jp/submission/421106
 
 // Library: DataStructure/Point_Set_Range_Frequency.cpp
 // SPDX-License-Identifier: CC0-1.0

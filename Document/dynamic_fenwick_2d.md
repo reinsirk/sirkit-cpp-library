@@ -195,3 +195,5 @@ auto value = tree.get(10, 20);       // 3。
 既定の寸法・添字・区間検査は`SKIP_RUNTIME_CHECKS`で除けます。容量・添字の内部上限は維持します。
 
 [完全な使用例](../Examples/dynamic_fenwick_2d_example.cpp)
+
+[アルゴリズム解説](algorithms/dynamic_fenwick_2d.md)

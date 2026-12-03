@@ -17,3 +17,5 @@ std::vector<std::int64_t> min_plus_convolution_concave_arbitrary(
 $k=i+j$ となる組のうち、`a[i]+b[j]` の最小値を `c[k]` に返します。`a` の隣接差分は非増加とします。片方が空なら空を返します。和は符号付き64ビットに収め、結果の長さは `INT_MAX` 以下です。$n,m$ を入力の長さとして $O((n+m)\log(n+m+1))$ 時間・$O(n+m)$ 領域です。
 
 [使用例](../Examples/concave_min_plus_convolution_example.cpp) ／ [Verify](../Verify/current/submissions/min_plus_convolution_concave_arbitrary.cpp)
+
+[アルゴリズム解説](algorithms/concave_min_plus_convolution.md)

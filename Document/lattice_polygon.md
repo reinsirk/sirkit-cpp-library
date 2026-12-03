@@ -14,3 +14,5 @@ assert(counts.interior == 4 && counts.boundary == 6);
 ```
 
 [実行できる使用例](../Examples/lattice_polygon_example.cpp)・[AtCoder Verify](../Verify/current/submissions/lattice_polygon_typical90.cpp)
+
+[アルゴリズム解説](algorithms/lattice_polygon.md)

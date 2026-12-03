@@ -9,3 +9,5 @@
 選手とラウンドはどちらも0始まりです。すべての操作は $O(1)$ 時間で、日程表を保存する領域は不要です。
 
 [使用例](../Examples/round_robin_schedule_example.cpp) ／ [Verify](../Verify/current/submissions/round_robin_schedule_arc208_d.cpp)
+
+[アルゴリズム解説](algorithms/round_robin_schedule.md)

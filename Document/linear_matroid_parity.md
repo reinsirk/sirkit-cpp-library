@@ -11,3 +11,5 @@
 位数 $q$ の体から、各対の `coefficient` を独立一様に選びます。真の最大数を $r$ とすると、結果が $r$ より小さくなる確率は高々 $r/q$ です。大きい素数法を使い、必要に応じて独立な乱数でやり直して最大値を採ります。
 
 [使用例](../Examples/linear_matroid_parity_example.cpp) ／ [Verify](../Verify/current/submissions/linear_matroid_parity_abc482_g.cpp)
+
+[アルゴリズム解説](algorithms/linear_matroid_parity.md)

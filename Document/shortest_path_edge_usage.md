@@ -30,3 +30,5 @@ const auto routes = sirkit::shortest_path_edge_usage(3, edges, 0, 2);
 ```
 
 [使用例](../Examples/shortest_path_edge_usage_example.cpp)・[Verify](../Verify/current/submissions/shortest_path_edge_usage.cpp)
+
+[アルゴリズム解説](algorithms/shortest_path_edge_usage.md)

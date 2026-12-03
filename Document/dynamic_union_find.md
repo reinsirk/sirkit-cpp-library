@@ -188,3 +188,5 @@ void clear();
 
 
 [完全な使用例](../Examples/dynamic_union_find_example.cpp)
+
+[アルゴリズム解説](algorithms/dynamic_union_find.md)

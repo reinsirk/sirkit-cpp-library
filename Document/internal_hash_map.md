@@ -274,3 +274,5 @@ void set_default(const Val& value);
 コピーでは配列も複製します。ムーブ後の元の表は既定の初期値を持つ空の表となり、領域を未確保の状態から再利用できます。`clear()`で残るstringやshared_ptrなどの資源も解放したい場合は`release()`を使います。ただし初期値が所有する資源は保持されます。
 
 [完全な使用例](../Examples/internal_hash_map_example.cpp)
+
+[アルゴリズム解説](algorithms/internal_hash_map.md)

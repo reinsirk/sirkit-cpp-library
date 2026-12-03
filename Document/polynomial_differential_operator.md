@@ -7,3 +7,5 @@
 たとえば $f=x$、$p=x^2-1$、$a=0$ に3回適用すると、$2-8x^2+6x^4$ になります。
 
 [使用例](../Examples/polynomial_differential_operator_example.cpp) ／ [Verify](../Verify/current/submissions/polynomial_differential_operator_yuki2583.cpp)
+
+[アルゴリズム解説](algorithms/polynomial_differential_operator.md)

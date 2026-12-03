@@ -57,3 +57,5 @@ assert(stack.pop(b) == first);
 ```
 
 [完全な使用例](../Examples/persistent_stack_example.cpp)
+
+[アルゴリズム解説](algorithms/persistent_stack.md)

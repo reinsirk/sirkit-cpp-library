@@ -84,3 +84,5 @@ pを法、Bを準備後の表の長さとすると、構築・`prepare`はO(B)�
 前計算の既定値は500万で、実際には`min(max_n,p-1)`までを準備します。表外照会は積で求め、表を自動では広げません。構築時の`max_steps`は1照会の積の回数上限で、超過すると`length_error`です。コピー・ムーブ構築に対応しますが代入には対応しません。
 
 [完全な使用例](../../Examples/combination_prime_example.cpp)・[共通の方式と所有・失敗時の前提](../binomial_coefficient.md)
+
+[アルゴリズム解説](../algorithms/binomial_coefficient.md)

@@ -13,3 +13,5 @@
 `{4, 8, 6}` なら、1個の最大和は8、2個の最大和は10で、添字は `{0, 2}` です。
 
 [使用例](../Examples/nonadjacent_selection_example.cpp) ／ [Verify](../Verify/current/submissions/nonadjacent_selection_abc218_h.cpp)
+
+[アルゴリズム解説](algorithms/nonadjacent_selection.md)

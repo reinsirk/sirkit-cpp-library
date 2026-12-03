@@ -22,3 +22,5 @@ std::vector<std::size_t> convex_layers(std::span<const std::pair<std::int64_t, s
 上下の凸包を木に分けて管理し、点を除いたときは共通接線が変わりうる節だけを更新します。点数を $N$ とすると $O(N\log^2(N+1))$ 時間・$O(N)$ 追加領域です。
 
 [使用例](../Examples/convex_layers_example.cpp) ／ [Verify](../Verify/current/submissions/convex_layers.cpp)
+
+[アルゴリズム解説](algorithms/convex_layers.md)

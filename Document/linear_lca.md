@@ -10,3 +10,5 @@
 オイラーツアーの深さが 1 ずつ増減する性質を使って、最小値クエリの表を作ります。前処理は `O(n+1)` 時間・領域、各クエリは `O(1)` 時間です。
 
 [使用例](../Examples/linear_lca_example.cpp) · [AtCoder Algorithm Lectures](https://info.atcoder.jp/entry/algorithm_lectures/linear_time_lca) · [Verify問題](https://judge.yosupo.jp/problem/lca)
+
+[アルゴリズム解説](algorithms/linear_lca.md)

@@ -23,3 +23,5 @@ assert(std::abs(chance - 0.612) < 1e-12);
 ```
 
 [実装](../Math/Poisson_Binomial.cpp)・[使用例の全体](../Examples/poisson_binomial_example.cpp)・[Verify](../Verify/current/submissions/poisson_binomial.cpp)
+
+[アルゴリズム解説](algorithms/poisson_binomial.md)

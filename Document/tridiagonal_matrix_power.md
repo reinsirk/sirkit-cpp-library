@@ -9,3 +9,5 @@
 たとえば `lower={1}`、`diagonal={1,1}`、`upper={1}` の行列なら、2乗の第0列は `{2,2}` です。
 
 [使用例](../Examples/tridiagonal_matrix_power_example.cpp) ／ [Verify](../Verify/current/submissions/tridiagonal_matrix_power_arc228_e.cpp)
+
+[アルゴリズム解説](algorithms/tridiagonal_matrix_power.md)

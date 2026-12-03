@@ -11,3 +11,5 @@
 橋の判定と各総数の取得は `O(1)` です。m 回の辺追加と q 回の成分クエリに `O((m + q + n log(n + 1)) α(n + 1))` 時間、`O(n + m)` 領域を使います。α は逆アッカーマン関数です。
 
 [使用例](../Examples/incremental_bridges_example.cpp) · [Verify](https://yukicoder.me/problems/no/3463) · [橋の静的な列挙](low_link.md)
+
+[アルゴリズム解説](algorithms/incremental_bridges.md)

@@ -92,3 +92,5 @@ const auto after = data.prod(0, 3);  // x → 9x+9
 [遅延 Segment Tree](lazy_segment_tree.md) では、値の置き換え以外の作用も定義できます。
 
 [使用例](../Examples/range_assign_range_product_example.cpp) ／ [Verify](../Verify/current/submissions/range_set_range_composite.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/range_set_range_composite)
+
+[アルゴリズム解説](algorithms/range_assign_range_product.md)

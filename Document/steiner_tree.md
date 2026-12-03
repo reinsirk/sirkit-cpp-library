@@ -23,3 +23,5 @@ std::optional<SteinerTree> minimum_steiner_tree(
 頂点数を $n$、辺数を $m$、指定頂点の入力数を $T$、異なる指定頂点数を $k$ とします。$k\ge2$ のとき $b=k-1$ として $O(T+3^b n+2^b(n+m)\log(n+m+1))$ 時間・$O(2^b n+m)$ 領域です。部分集合を表すビットマスクと表が格納可能な規模で使います。$k\le1$ のとき $O(n+T)$ 時間・$O(n)$ 領域です。
 
 [使用例](../Examples/steiner_tree_example.cpp) ／ [Verify](../Verify/current/submissions/minimum_steiner_tree.cpp) ／ [Dreyfus–Wagnerの原論文](https://doi.org/10.1002/net.3230010302)
+
+[アルゴリズム解説](algorithms/steiner_tree.md)

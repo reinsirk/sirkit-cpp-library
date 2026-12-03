@@ -173,3 +173,5 @@ const auto residue = integer.COM(10, 5); // 36。
 前計算の既定値は500万です。`BinomialOptions`で表と積の上限を指定できます。表の範囲外を照会すると、表を自動で広げる費用が加わる場合があります。表を持たない場合は`max_n=0`と`table_limit=0`を指定します。
 
 [完全な使用例](../../Examples/combination_modint_example.cpp)・[方式・表外の計算量・上限の詳細](../binomial_coefficient.md)
+
+[アルゴリズム解説](../algorithms/binomial_coefficient.md)

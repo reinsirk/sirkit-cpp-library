@@ -35,3 +35,5 @@ assert(answer && answer->pivot == 3 && answer->length() == 5); // aa/bb
 ```
 
 [実装](../String/Balanced_Pivot_Subsequence.cpp)・[使用例の全体](../Examples/balanced_pivot_subsequence_example.cpp)・[Verify](../Verify/current/submissions/balanced_pivot_subsequence.cpp)
+
+[アルゴリズム解説](algorithms/balanced_pivot_subsequence.md)

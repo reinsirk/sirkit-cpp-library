@@ -16,3 +16,5 @@ const auto r = sirkit::largest_histogram_rectangle(heights);
 ```
 
 [使用例](../Examples/largest_rectangle_example.cpp) ／ [ヒストグラムのVerify](../Verify/current/submissions/largest_histogram_rectangle_abc189_c.cpp) ／ [グリッドのVerify](../Verify/current/submissions/largest_grid_rectangle_dpl_3_b.cpp)
+
+[アルゴリズム解説](algorithms/largest_rectangle.md)

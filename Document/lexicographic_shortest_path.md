@@ -9,3 +9,5 @@
 終点から逆向きに距離を求め、残りの距離が最短のままになる隣の頂点から最小番号のものを選びます。時間は `O(n + m log(m + 1))`、領域は `O(n + m)` です。
 
 [使用例](../Examples/lexicographic_shortest_path_example.cpp) · [Verify](https://yukicoder.me/problems/no/160)
+
+[アルゴリズム解説](algorithms/lexicographic_shortest_path.md)

@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/ordered_set
-// Submission: https://judge.yosupo.jp/submission/417361
+// Submission: https://judge.yosupo.jp/submission/421058
 
 // Library: DataStructure/Compressed_Binary_Trie.cpp
 // SPDX-License-Identifier: CC0-1.0

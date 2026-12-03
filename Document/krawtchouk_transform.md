@@ -9,3 +9,5 @@
 入力長 $d$ に対して、時間は $O(1+d\log(d+1))$、領域は $O(d)$ です。
 
 [使用例](../Examples/krawtchouk_transform_example.cpp) ／ [Verify](../Verify/current/submissions/krawtchouk_transform_arc133_f.cpp)
+
+[アルゴリズム解説](algorithms/krawtchouk_transform.md)

@@ -41,3 +41,5 @@ const auto answers = sirkit::offline_point_add_rectangle_sum(initial, operations
 [静的な長方形和](rectangle_sum.md) は全照会で点集合を共有します。[動的2次元 Fenwick Tree](dynamic_fenwick_2d.md) は操作が届くたびに処理できます。
 
 [使用例](../Examples/offline_point_add_rectangle_sum_example.cpp) ／ [Verify](../Verify/current/submissions/offline_point_add_rectangle_sum.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/point_add_rectangle_sum)
+
+[アルゴリズム解説](algorithms/offline_point_add_rectangle_sum.md)

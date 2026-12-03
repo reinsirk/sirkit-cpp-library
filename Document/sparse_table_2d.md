@@ -38,3 +38,5 @@ assert(table.prod(0, 0, 2, 2) == 2);
 ```
 
 [完全な使用例](../Examples/sparse_table_2d_example.cpp)
+
+[アルゴリズム解説](algorithms/sparse_table_2d.md)

@@ -44,3 +44,5 @@ std::optional<std::uint32_t> sum_exponential_powers_limit(
 $f(i)=i^d$ の無限和の有理式を有限体で評価します。$r\equiv1$ なら `std::nullopt`。$O(d+1)$ 時間・領域です。
 
 [使用例](../Examples/exponential_polynomial_sum_example.cpp) ／ [有限和のVerify](../Verify/current/submissions/sum_of_exponential_times_polynomial.cpp) ／ [無限和のVerify](../Verify/current/submissions/sum_of_exponential_times_polynomial_limit.cpp)
+
+[アルゴリズム解説](algorithms/exponential_polynomial_sum.md)

@@ -14,3 +14,5 @@
 全列数を $C$、行に含まれる列の延べ数を $M$ とすると、探索準備は $O(C+M)$ 時間、使用領域も $O(C+M)$ です。探索は最悪指数時間で、候補が少ない列から試します。
 
 [使用例](../Examples/exact_cover_example.cpp) ／ [Verify](../Verify/current/submissions/exact_cover_abc345_d.cpp)
+
+[アルゴリズム解説](algorithms/exact_cover.md)

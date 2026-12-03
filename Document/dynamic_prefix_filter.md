@@ -89,3 +89,5 @@ assert(filter.allowed_count() == 3);
 ```
 
 [実装](../String/Dynamic_Prefix_Filter.cpp)・[使用例の全体](../Examples/dynamic_prefix_filter_example.cpp)・[Verify](../Verify/current/submissions/dynamic_prefix_filter.cpp)
+
+[アルゴリズム解説](algorithms/dynamic_prefix_filter.md)

@@ -15,3 +15,5 @@ auto unit_normal = tangent.normal;
 
 接線の方程式は `normal.dot(x - first) = 0` です。`second` は 2 番目の円上の接点、または指定点 `p` です。
 半径は正で、演算結果が有限の範囲で使います。`Epsilon` の許容幅内では接触とみなし、接点を近似します。同心円の半径差が許容幅以内の場合も `std::nullopt` です。各操作は `O(1)` です。[AtCoder Algorithm Lecturesの直線・線分・円](https://info.atcoder.jp/entry/algorithm_lectures/line_segment_circle)
+
+[アルゴリズム解説](algorithms/circle_tangents.md)

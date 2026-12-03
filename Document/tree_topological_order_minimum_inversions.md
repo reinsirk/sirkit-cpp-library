@@ -21,3 +21,5 @@ MinimumInversionTopologicalOrder minimum_inversion_topological_order(
 重みの比 `sum(c) / sum(d)` が最大の部分を、親を含む部分の直後にまとめます。$O(n\log(n+1))$ 時間、$O(n)$ 領域です。
 
 [使用例](../Examples/tree_topological_order_minimum_inversions_example.cpp) ／ [Verify](../Verify/current/submissions/rooted_tree_topological_order_with_minimum_inversions.cpp)
+
+[アルゴリズム解説](algorithms/tree_topological_order_minimum_inversions.md)

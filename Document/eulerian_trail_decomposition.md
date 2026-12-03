@@ -15,3 +15,5 @@ assert(trails.size() == 3);
 時間・領域はともに `O(n + m)` です。仮の頂点を一つ追加し、小道の始点や終点になる頂点とつなぎます。得られたオイラー閉路を仮の頂点で切ると、最小本数の小道に分かれます。
 
 [使用例](../Examples/eulerian_trail_decomposition_example.cpp) · [有向版の Verify](https://atcoder.jp/contests/arc220/tasks/arc220_b) · [単一のオイラー路](eulerian_trail.md)
+
+[アルゴリズム解説](algorithms/eulerian_trail_decomposition.md)

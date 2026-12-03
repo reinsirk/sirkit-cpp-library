@@ -247,3 +247,5 @@ const auto nearest = values.min_xor(0).first; // 1。
 領域とID一覧はライブラリが所有し、コピー・ムーブはできません。IDを省略した要素は匿名で、ID一覧には含めません。ID一覧への参照は次の更新または破棄まで有効です。追加に失敗しても値・個数・IDを保ちます。
 
 既定の入力検査は`SKIP_RUNTIME_CHECKS`で除けますが、容量・オーバーフローの保護は残ります。共通契約と方式の比較は[二分トライの説明](../binary_trie.md)、完全な例は[圧縮版の使用例](../../Examples/compressed_binary_trie_example.cpp)を参照してください。
+
+[アルゴリズム解説](../algorithms/pages_compressed_binary_trie.md)

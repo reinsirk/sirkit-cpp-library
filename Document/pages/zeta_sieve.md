@@ -169,3 +169,5 @@ Mは非負で、構築はO(M+1)時間・領域です。公開配列`least_prime_
 `mobius_table`・`totient_table`はO(M)時間・領域です。`power_table<Mint>(k,nmax)`には利用側でMintを用意し、O(nmax+pi(nmax)log(k+1))時間・O(nmax)領域でべき乗表を作ります。`0^0=1`です。コピーは独立し、ムーブ元は空になります。
 
 [完全な使用例](../../Examples/zeta_sieve_example.cpp)・[整数篩の共通説明](../zeta_mobius.md)
+
+[アルゴリズム解説](../algorithms/zeta_mobius.md)

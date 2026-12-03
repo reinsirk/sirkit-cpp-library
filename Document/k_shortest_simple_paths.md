@@ -9,3 +9,5 @@
 Yen 法で、採用済みの路から分岐する最短路を探します。最悪時間は `O(kn(n + m log(m+1) + n log(k+1) + k))`、領域は `O(n + m + kn)` です。頂点数・辺数・K が小さいときに使います。
 
 [使用例](../Examples/k_shortest_simple_paths_example.cpp) · [Verify](https://yukicoder.me/problems/no/1069) · [Yen の論文](https://doi.org/10.1287/mnsc.17.11.712)
+
+[アルゴリズム解説](algorithms/k_shortest_simple_paths.md)

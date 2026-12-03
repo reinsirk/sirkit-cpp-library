@@ -31,3 +31,5 @@ assert(result.left == 0 && result.right == 2);
 ```
 
 [実装](../Algorithm/Subarray_Frequency_Windows.cpp)・[使用例の全体](../Examples/subarray_frequency_windows_example.cpp)・[種類数のVerify](../Verify/current/submissions/subarray_frequency_windows_distinct.cpp)・[重複を許さないVerify](../Verify/current/submissions/subarray_frequency_windows_unique.cpp)
+
+[アルゴリズム解説](algorithms/subarray_frequency_windows.md)

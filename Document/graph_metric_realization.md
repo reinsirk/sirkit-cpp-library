@@ -9,3 +9,5 @@
 中継頂点を 1 つ挟んでも距離が等しい辺は省けます。距離の取得が `O(1)` なら、復元は `O(n³)` 時間・`O(n²)` 領域です。
 
 [使用例](../Examples/graph_metric_realization_example.cpp) · [Verify問題](https://atcoder.jp/contests/abc074/tasks/arc083_b)
+
+[アルゴリズム解説](algorithms/graph_metric_realization.md)

@@ -27,3 +27,5 @@ std::size_t length(std::size_t left, std::size_t right) const;
 部分列として選べない要素数を表す点を、値で分割した区間の単位Monge行列を合成して求めます。問い合わせでは点を数え、区間長から引きます。1回あたり $O(1+\log(N+1))$ 時間です。
 
 [使用例](../Examples/static_range_lis_example.cpp) ／ [Verify](../Verify/current/submissions/static_range_lis_query.cpp) ／ [原論文](https://doi.org/10.4230/LIPIcs.ESA.2025.74)
+
+[アルゴリズム解説](algorithms/static_range_lis.md)

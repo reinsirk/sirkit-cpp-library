@@ -9,3 +9,5 @@
 たとえば `[6,10,15]` の右端が2のとき、GCD は左端0から順に `1,5,15` です。各右端で GCD が1のランの長さを足せば、GCD が1になる連続部分列の個数が求まります。
 
 [使用例](../Examples/subarray_aggregate_runs_example.cpp) ／ [Verify](../Verify/current/submissions/subarray_aggregate_runs_yuki1036.cpp)
+
+[アルゴリズム解説](algorithms/subarray_aggregate_runs.md)

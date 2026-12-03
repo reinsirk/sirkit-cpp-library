@@ -90,3 +90,5 @@ assert(brackets.query(0, 4).balanced());
 ```
 
 [実装](../String/Bracket_Sequence.cpp)・[使用例の全体](../Examples/bracket_sequence_example.cpp)
+
+[アルゴリズム解説](algorithms/bracket_sequence.md)

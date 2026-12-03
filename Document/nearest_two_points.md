@@ -66,3 +66,5 @@ auto answer = nearest_two_points(points);
 ```
 
 [完全な使用例](../Examples/nearest_two_points_example.cpp)
+
+[アルゴリズム解説](algorithms/nearest_two_points.md)

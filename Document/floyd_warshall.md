@@ -72,3 +72,5 @@ auto path = FloydWarshallPath(next, 0, 2);
 
 Verify先は[ABC012 D](https://atcoder.jp/contests/abc012/tasks/abc012_4)です。
 負辺・負閉路・未到達・経路復元・大きな重みとカスタム番兵は独立参照でも照合します。
+
+[アルゴリズム解説](algorithms/floyd_warshall.md)

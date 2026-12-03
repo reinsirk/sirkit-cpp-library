@@ -22,3 +22,5 @@ const auto result = sirkit::edge_removal_distances(3, edges, 0, 2);
 ```
 
 [使用例](../Examples/edge_removal_distances_example.cpp)・[Verify](../Verify/current/submissions/edge_removal_distances.cpp)
+
+[アルゴリズム解説](algorithms/edge_removal_distances.md)

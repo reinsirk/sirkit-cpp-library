@@ -18,3 +18,5 @@ const auto weight_sum = sirkit::hafnian(weights); // 28
 ```
 
 [使用例](../Examples/hafnian_example.cpp) ／ [Verify](../Verify/current/submissions/hafnian_of_matrix.cpp)
+
+[アルゴリズム解説](algorithms/hafnian.md)

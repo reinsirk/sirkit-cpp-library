@@ -6,3 +6,5 @@
 どちらも正の整数からなる列を数え、同じ値が続いてもかまいません。たとえば積が4になる列は `(4)` と `(2,2)` の2通りです。
 
 [使用例](../Examples/divisibility_chains_example.cpp) ／ [末項のVerify](../Verify/current/submissions/divisibility_chain_ends_arc116_c.cpp) ／ [積のVerify](../Verify/current/submissions/divisibility_chain_product_yuki2798.cpp)
+
+[アルゴリズム解説](algorithms/divisibility_chains.md)

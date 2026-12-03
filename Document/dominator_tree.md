@@ -20,3 +20,5 @@ std::vector<int> dominator_tree(const std::vector<std::vector<int>> &graph, int 
 [使用例](../Examples/dominator_tree_example.cpp) ／ [Verify](../Verify/current/submissions/dominator_tree.cpp)
 
 参考 [Luzhiled](https://ei1333.github.io/library/graph/others/dominator-tree.hpp)
+
+[アルゴリズム解説](algorithms/dominator_tree.md)

@@ -43,3 +43,5 @@ assert(best.weight == 10 && best.indices == std::vector<std::size_t>{1});
 ```
 
 [実装](../Algorithm/Interval_Scheduling.cpp)・[使用例の全体](../Examples/interval_scheduling_example.cpp)
+
+[アルゴリズム解説](algorithms/interval_scheduling.md)

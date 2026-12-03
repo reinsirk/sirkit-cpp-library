@@ -15,3 +15,5 @@ auto edge = geo::contains(polygon, geo::PointI{4,1});   // Boundary
 Verifyは[098 - Polygon and Point](https://atcoder.jp/contests/math-and-algorithm/tasks/math_and_algorithm_bu)。辺上・退化・浮動入力は問題の対象外であり、独立ローカル検査で補う。
 
 `Verify/current/tests/geometry_contains_reference_test.cpp`では、多倍長整数の有理数ray交差を独立参照とし、境界・退化・整数端・二進有理数・許容幅を確認する。
+
+[アルゴリズム解説](algorithms/geometry_point_location.md)

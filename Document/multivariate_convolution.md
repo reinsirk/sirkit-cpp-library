@@ -27,3 +27,5 @@ std::vector<std::uint32_t> multivariate_convolution(
 `NTT<Mod, Root>` の変換・畳み込み・二乗と、自由関数 `ConvolutionMod` も含みます。[NTTとConvolutionModのAPI](ntt.md#api)
 
 [使用例](../Examples/multivariate_convolution_example.cpp) ／ [Verify](../Verify/current/submissions/multivariate_convolution.cpp)
+
+[アルゴリズム解説](algorithms/multivariate_convolution.md)

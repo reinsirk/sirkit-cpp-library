@@ -342,3 +342,5 @@ Nは配列長、Qは照会数、Uは変更数、Bはブロック幅、K=1+floor(
 コピーはO(Q+U)で独立、代入は失敗時に元内容を保持します。move・swapはO(1)、move元は長さ0で再利用できます。spanは正常な追加・容量変更・clear・代入・所有権移動まで有効で、確保失敗時は維持します。`SKIP_RUNTIME_CHECKS`で入力検査を省き、容量・自動幅・0除算回避の保護は維持します。
 
 主Verifyは[Static Range Count Distinct](https://judge.yosupo.jp/problem/static_range_count_distinct)、左右別callbackは[Static Range Inversions Query](https://judge.yosupo.jp/problem/static_range_inversions_query)、更新版は[Point Set Range Frequency](https://judge.yosupo.jp/problem/point_set_range_frequency)、巻き戻し版は[Static Range Mode Query](https://judge.yosupo.jp/problem/static_range_mode_query)です。
+
+[アルゴリズム解説](algorithms/mo.md)

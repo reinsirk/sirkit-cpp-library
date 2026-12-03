@@ -20,3 +20,5 @@ const auto c = sirkit::convolution_mod_large(a, b); // {4, 13, 22, 15}
 ```
 
 [使用例](../Examples/large_convolution_example.cpp) ／ [Verify](../Verify/current/submissions/convolution_mod_large.cpp) ／ [NTT](ntt.md)
+
+[アルゴリズム解説](algorithms/large_convolution.md)

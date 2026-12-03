@@ -7,3 +7,5 @@
 条件を満たせるなら頂点順の `int64_t` 列、満たせなければ `nullopt` を返します。時間と領域はともに `O(n)` です。
 
 [使用例](../Examples/unit_step_forest_labels_example.cpp) · [Verify問題](https://atcoder.jp/contests/arc063/tasks/arc063_c)
+
+[アルゴリズム解説](algorithms/unit_step_forest_labels.md)

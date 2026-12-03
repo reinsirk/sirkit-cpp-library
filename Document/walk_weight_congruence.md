@@ -13,3 +13,5 @@
 構築は `O(n + m log(nW + 2))` 時間と `O(n + m)` 領域です。`W` には辺重みの絶対値の上限を使います。周期と合同類の取得は `O(1)`、余りの判定は `O(log(modulus + 1))` 時間です。
 
 [使用例](../Examples/walk_weight_congruence_example.cpp) · [Verify問題](https://atcoder.jp/contests/abc306/tasks/abc306_g)
+
+[アルゴリズム解説](algorithms/walk_weight_congruence.md)

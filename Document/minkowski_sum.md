@@ -27,3 +27,5 @@ std::vector<std::pair<std::int64_t, std::int64_t>> minkowski_sum(
 2つの図形の辺を方向順にたどります。頂点数を $N,M$ とすると、時間・追加領域ともに $O(N+M)$ です。
 
 [使用例](../Examples/minkowski_sum_example.cpp) ／ [AtCoder提出用コード](../Verify/current/submissions/minkowski_sum.cpp) ／ [独立参照テスト](../Verify/current/tests/minkowski_sum_reference_test.cpp)
+
+[アルゴリズム解説](algorithms/minkowski_sum.md)

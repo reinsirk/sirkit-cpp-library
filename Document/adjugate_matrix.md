@@ -22,3 +22,5 @@ Matrix<T> MatrixAdjugate(const Matrix<T> &matrix);
 `Matrix<T>` の構築・行列積・累乗と、階数・行列式・逆行列・連立方程式の操作も含みます。[MatrixのAPI](pages/matrix.md#api) ／ [ガウス消去のAPI](pages/gaussian_elimination.md#api)
 
 [使用例](../Examples/adjugate_matrix_example.cpp) ／ [Verify](../Verify/current/submissions/adjugate_matrix.cpp)
+
+[アルゴリズム解説](algorithms/adjugate_matrix.md)

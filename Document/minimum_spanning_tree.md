@@ -18,3 +18,5 @@ std::vector<std::size_t> minimum_spanning_forest(int n, std::span<const Spanning
 頂点数を `N`、辺数を `M` として、最悪時間は `O(N+M log(M+1))`、領域は `O(N+M)` です。重み差と辺番号を64ビットにまとめられる大きな入力では、辺の整列に基数ソートを使います。 最大重みと最小重みの差に必要なビット数と、辺番号に必要なビット数の合計が64を超える場合は比較ソートを使います。
 
 [使用例](../Examples/minimum_spanning_tree_example.cpp) ／ [Verify](../Verify/current/submissions/minimum_spanning_tree.cpp)
+
+[アルゴリズム解説](algorithms/minimum_spanning_tree.md)

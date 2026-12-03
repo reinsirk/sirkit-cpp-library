@@ -24,3 +24,5 @@ const sirkit::KruskalReconstructionTree tree(3, edges);
 ```
 
 [使用例](../Examples/kruskal_reconstruction_tree_example.cpp)・[Verify](../Verify/current/submissions/kruskal_reconstruction_tree.cpp)
+
+[アルゴリズム解説](algorithms/kruskal_reconstruction_tree.md)

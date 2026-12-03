@@ -372,3 +372,5 @@ const auto result = sirkit::GaussianElimination(a, true);
 係数演算をO(1)とすると、m行n列の消去・階数・行列式はO(m*n*min(m,n))時間・O(m*n)領域、n次行列の逆行列はO(n³)時間・O(n²)領域です。連立方程式はO(m*(n+1)*(1+min(m,n))+n²)時間・O(m*(n+1)+n²)領域で、核の出力も含みます。
 
 [完全な使用例](../../Examples/gaussian_elimination_example.cpp)・[行列と消去の共通説明](../matrix.md)
+
+[アルゴリズム解説](../algorithms/matrix.md)

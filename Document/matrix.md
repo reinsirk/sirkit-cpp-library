@@ -52,3 +52,5 @@ m行n列の消去はO(m*n*min(m,n))時間・O(m*n)領域、逆行列はO(n³)時
 用途の参考は[Nyaanの行列ライブラリ](https://nyaannyaan.github.io/library/matrix/matrix.hpp)、代数上の前提は[環と体の用語集](https://info.atcoder.jp/entry/algorithm_lectures/algebra_terms)です。
 
 VerifyはLibrary Checkerの[積](https://judge.yosupo.jp/problem/matrix_product)・[行列式](https://judge.yosupo.jp/problem/matrix_det)・[逆行列](https://judge.yosupo.jp/problem/inverse_matrix)・[階数](https://judge.yosupo.jp/problem/matrix_rank)・[累乗](https://judge.yosupo.jp/problem/pow_of_matrix)・[連立方程式](https://judge.yosupo.jp/problem/system_of_linear_equations)を使います。
+
+[アルゴリズム解説](algorithms/matrix.md)

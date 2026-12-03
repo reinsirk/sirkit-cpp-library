@@ -223,3 +223,5 @@ const auto l = sirkit::lcm_convolution(a,b); // {0,4,23,36}。
 同梱の[整数篩](zeta_sieve.md)・[約数・倍数変換](zeta_integer.md)も参照してください。
 
 [完全な使用例](../../Examples/zeta_convolution_example.cpp)・[畳み込みの共通説明](../zeta_mobius.md)
+
+[アルゴリズム解説](../algorithms/zeta_mobius.md)

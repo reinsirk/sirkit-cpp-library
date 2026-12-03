@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/segment_add_get_min
-// Submission: https://judge.yosupo.jp/submission/417301
+// Submission: https://judge.yosupo.jp/submission/421070
 
 // Library: DataStructure/dynamic-li-chao-tree.cpp
 // SPDX-License-Identifier: CC0-1.0

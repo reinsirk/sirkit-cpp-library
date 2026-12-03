@@ -9,3 +9,5 @@
 たとえば `p=q=1` のとき、`A` の1が `B` の1より先か同じ位置にあればよいので、長さ1、2、3の答えは順に1、3、6です。
 
 [使用例](../Examples/prefix_dominant_compositions_example.cpp) ／ [Verify](../Verify/current/submissions/prefix_dominant_compositions_yuki3480.cpp) ／ [Cycle Lemma](https://info.atcoder.jp/entry/algorithm_lectures/cycle_lemma)
+
+[アルゴリズム解説](algorithms/prefix_dominant_compositions.md)

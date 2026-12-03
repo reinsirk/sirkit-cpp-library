@@ -12,3 +12,5 @@
 たとえば $f$ を正の約数の個数とすると、素数での値は2、素数冪 $p^e$ での値は $e+1$。$N=10$ で `prefix_sum` が返す総和は27です。
 
 [使用例](../Examples/multiplicative_prefix_sums_example.cpp) ／ [Verify](../Verify/current/submissions/sum_of_multiplicative_function.cpp) ／ [Verify Large](../Verify/current/submissions/sum_of_multiplicative_function_large.cpp)
+
+[アルゴリズム解説](algorithms/multiplicative_prefix_sums.md)

@@ -21,3 +21,5 @@ assert(tree.minimum(0, 3) == 3);
 領域は $O(n)$ です。添字は0始まりで、`T` は符号付き整数型です。保留中の加算の合計と計算途中の値も型の範囲に収めてください。
 
 [実行できる使用例](../Examples/range_add_range_min_example.cpp)・[Library Checker Verify](../Verify/current/submissions/range_add_range_min.cpp)
+
+[アルゴリズム解説](algorithms/range_add_range_min.md)

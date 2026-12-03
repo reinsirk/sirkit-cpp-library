@@ -359,3 +359,5 @@ TwoVariableSubmodularOpt& operator=(TwoVariableSubmodularOpt&& other);
 **制約:** なし。
 
 **計算量:** コピーは保持領域に比例します。旧状態の破棄費用を加えます。
+
+[アルゴリズム解説](algorithms/project_selection.md)

@@ -150,3 +150,5 @@ GCC/Clangの128ビット整数拡張を使える経路ではL(m)=O(1)、標準�
 平方根は素数の形に応じた直接式、またはTonelli–Shanks法を使います。非平方剰余をz候補調べる場合はO((z+log p)*log p)回の剰余乗算で、小さいzを無条件の最悪上界にはしません。直接式の分岐はO(log p)回です。
 
 Verifyは[Library Checker Sqrt Mod](https://judge.yosupo.jp/problem/sqrt_mod)、累乗・合同式はAtCoderの[Power](https://atcoder.jp/contests/math-and-algorithm/tasks/math_and_algorithm_aq)・[Throne](https://atcoder.jp/contests/abc186/tasks/abc186_e)・[Oversleeping](https://atcoder.jp/contests/abc193/tasks/abc193_e)を使います。64ビット全域と容量超過は独立ローカル参照で補います。
+
+[アルゴリズム解説](algorithms/modular_arithmetic.md)

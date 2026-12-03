@@ -36,3 +36,5 @@ assert(sums.count_exact(3) == 3);
 ```
 
 [実装](../Algorithm/Subset_Sum_Meet_In_Middle.cpp)・[使用例の全体](../Examples/subset_sum_meet_in_middle_example.cpp)
+
+[アルゴリズム解説](algorithms/subset_sum_meet_in_middle.md)

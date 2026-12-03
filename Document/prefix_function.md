@@ -24,3 +24,5 @@ std::vector<std::size_t> find_occurrences(std::string_view text, std::string_vie
 重複も含め、一致の開始位置を昇順で返します。パターンが空なら、末尾を含むすべての境界を返します。文字列長を $n,m$、一致数を $k$ として $O(n+m+1)$ 時間・$O(m+k)$ 領域です。
 
 [使用例](../Examples/prefix_function_example.cpp) ／ [Verify](../Verify/current/submissions/kmp_string_matching.cpp)
+
+[アルゴリズム解説](algorithms/prefix_function.md)

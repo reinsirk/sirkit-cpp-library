@@ -14,3 +14,5 @@
 構築は `O(n)` 時間・領域、上記の各操作は償却 `O(α(n))` です。加算と合計は型の範囲を超えると型幅で周回します。
 
 [使用例](../Examples/component_add_union_find_example.cpp) · [Verify問題](https://yukicoder.me/problems/no/1054)
+
+[アルゴリズム解説](algorithms/component_add_union_find.md)

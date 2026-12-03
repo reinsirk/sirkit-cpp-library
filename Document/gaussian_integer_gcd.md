@@ -39,3 +39,5 @@ friend constexpr bool operator==(const GaussianInteger &left,
 実部と虚部の両方を $O(1)$ で比較します。
 
 [使用例](../Examples/gaussian_integer_gcd_example.cpp) ／ [Verify](../Verify/current/submissions/gcd_of_gaussian_integers.cpp) ／ [数学的参考](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/Zinotes.pdf)
+
+[アルゴリズム解説](algorithms/gaussian_integer_gcd.md)

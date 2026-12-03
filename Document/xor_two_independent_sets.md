@@ -12,3 +12,5 @@
 $W=64$ として、$n$ 回の追加は合計 $O(nW+W^3)$ 時間、$O(W)$ 領域です。0はどちらの組にも入りません。例えば `1, 1, 2, 3, 3` からは合計4個を選べます。
 
 [使用例](../Examples/xor_two_independent_sets_example.cpp) ／ [Verify](../Verify/current/submissions/xor_two_independent_sets_game_x.cpp)
+
+[アルゴリズム解説](algorithms/xor_two_independent_sets.md)

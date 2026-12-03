@@ -21,3 +21,5 @@ assert(locator.locate({5, 1}) == Location::Outside);
 ## 計算量
 
 頂点数を `n` とすると、構築は `O(n+1)` 時間と領域、各照会は `O(log(n+2))` 時間です。辺の並びが凸かどうかの検査は呼び出し側が担います。
+
+[アルゴリズム解説](algorithms/convex_polygon_locator.md)

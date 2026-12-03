@@ -43,3 +43,5 @@ assert((positions == std::vector<std::size_t>{1, 1, 2}));
 ```
 
 [実装](../DataStructure/Sliding_Window_Extrema.cpp)・[使用例の全体](../Examples/sliding_window_extrema_example.cpp)・[1次元のVerify](../Verify/current/submissions/sliding_window_extrema.cpp)・[2次元のVerify](../Verify/current/submissions/sliding_window_extrema_stamps.cpp)
+
+[アルゴリズム解説](algorithms/sliding_window_extrema.md)

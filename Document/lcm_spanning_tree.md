@@ -9,3 +9,5 @@
 たとえばラベルが `{6,9,12,18}` のとき、選んだ辺の重みの和は $48$ です。最小公倍数の計算はライブラリが行うので、入力で辺を列挙する必要はありません。
 
 [使用例](../Examples/lcm_spanning_tree_example.cpp) ／ [Verify](../Verify/current/submissions/lcm_spanning_tree_yuki3827.cpp)
+
+[アルゴリズム解説](algorithms/lcm_spanning_tree.md)

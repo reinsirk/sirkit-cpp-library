@@ -22,3 +22,5 @@ std::vector<EuclideanMstEdge> euclidean_mst(std::span<const std::pair<std::int64
 Delaunay三角形分割から候補辺を絞り、Kruskal法を適用します。点数を $N$ とすると $O(N\log(N+1))$ 時間・$O(N)$ 追加領域です。
 
 [使用例](../Examples/euclidean_mst_example.cpp) ／ [Verify](../Verify/current/submissions/euclidean_mst.cpp)
+
+[アルゴリズム解説](algorithms/euclidean_mst.md)

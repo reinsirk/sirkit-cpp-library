@@ -22,3 +22,5 @@ const auto p = sirkit::chromatic_polynomial(3, edges);
 ```
 
 [使用例](../Examples/chromatic_polynomial_example.cpp)・[Verify](../Verify/current/submissions/chromatic_polynomial.cpp)
+
+[アルゴリズム解説](algorithms/chromatic_polynomial.md)

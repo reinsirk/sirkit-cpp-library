@@ -21,3 +21,5 @@ $x^2+y^2=n$ となる非負整数の順序付き組 $(x,y)$ を辞書順に返�
 `PollardRho64` と、因数分解・約数・トーティエント関数などの自由関数も使えます。[PollardRho64と自由関数のAPI](pollard_rho.md#api)
 
 [使用例](../Examples/two_square_sum_example.cpp) ／ [Verify](../Verify/current/submissions/two_square_sum.cpp)
+
+[アルゴリズム解説](algorithms/two_square_sum.md)

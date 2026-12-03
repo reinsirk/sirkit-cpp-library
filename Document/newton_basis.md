@@ -33,3 +33,5 @@ Newton基底の係数列を単項式基底へ変換します。入力と計算�
 参考文献 [Bostan・Schost, Polynomial evaluation and interpolation on special sets of points, §3.1](https://mathexp.eu/bostan/publications/BoSc05.pdf)。
 
 [使用例](../Examples/newton_basis_example.cpp) ／ [Verify](../Verify/current/submissions/conversion_from_monomial_basis_to_newton_basis.cpp)
+
+[アルゴリズム解説](algorithms/newton_basis.md)

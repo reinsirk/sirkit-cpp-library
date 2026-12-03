@@ -23,3 +23,5 @@ std::vector<std::uint32_t> consecutive_linear_recurrence(
 母関数の分母を偶奇で分け、必要な連続係数をまとめて取り出します。$k=\mathtt{first}, M=\mathtt{count}$ として $O(d\log(d+1)\log(k+2)+(d+M)\log(d+M+1))$ 時間、$O(d\log(k+2)+M)$ 領域です。 [同梱NTTの使い方](ntt.md)
 
 [使用例](../Examples/consecutive_linear_recurrence_example.cpp) ／ [Verify](../Verify/current/submissions/consecutive_terms_of_linear_recurrent_sequence.cpp) ／ [Bostan–Moriの原論文](https://specfun.inria.fr/bostan/BoMo21.pdf)
+
+[アルゴリズム解説](algorithms/consecutive_linear_recurrence.md)

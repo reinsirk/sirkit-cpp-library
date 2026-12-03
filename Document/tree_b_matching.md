@@ -24,3 +24,5 @@ TreeBMatchingResult maximum_weight_tree_b_matching(
 頂点数を $n$ として $O(1+n\log(n+1))$ 時間・$O(1+n)$ 領域です。
 
 [使用例](../Examples/tree_b_matching_example.cpp) ／ [Verify](../Verify/current/submissions/tree_b_matching.cpp) ／ [AtCoderの解説](https://atcoder.jp/contests/abc259/editorial/4296)
+
+[アルゴリズム解説](algorithms/tree_b_matching.md)

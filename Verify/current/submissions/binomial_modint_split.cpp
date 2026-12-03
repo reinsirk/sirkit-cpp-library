@@ -4,7 +4,7 @@
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/binomial_coefficient
-// Submission: https://judge.yosupo.jp/submission/417210
+// Submission: https://judge.yosupo.jp/submission/421043
 
 // Library: Math/Combination/ModInt_Binomial.cpp
 // SPDX-License-Identifier: CC0-1.0

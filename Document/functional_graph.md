@@ -225,3 +225,5 @@ auto distance = graph.distance(1, 3); // 3
 ```
 
 [完全な使用例](../Examples/functional_graph_example.cpp)・[AtCoder ABC367 E](https://atcoder.jp/contests/abc367/tasks/abc367_e)
+
+[アルゴリズム解説](algorithms/functional_graph.md)

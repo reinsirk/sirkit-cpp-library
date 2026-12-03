@@ -52,3 +52,5 @@ tree.run(
 `answer(1)` では頂点 `1, 3` が入っているため、赤と青が1個ずつで `distinct[1] = 2` です。全頂点の結果は番号順に `{2, 2, 1, 1}` です。
 
 [実行できる使用例](../Examples/dsu_on_tree_example.cpp) · [指定した深さの子孫を数えるVerify](../Verify/current/submissions/dsu_on_tree_count_descendants.cpp) · [最頻値のVerify](../Verify/current/submissions/dsu_on_tree_mode.cpp)
+
+[アルゴリズム解説](algorithms/dsu_on_tree.md)

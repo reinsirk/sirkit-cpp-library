@@ -21,3 +21,5 @@ std::optional<MinimumDiameterTreeResult> minimum_diameter_spanning_tree(
 頂点のほか、辺の途中も中心の候補に含めます。全頂点までの最長距離を最小にする点から、最短路木を構成します。$O(n^2+nm\log(n+1))$ 時間・$O(n^2+m)$ 領域です。
 
 [使用例](../Examples/minimum_diameter_spanning_tree_example.cpp) ／ [Verify](../Verify/current/submissions/minimum_diameter_spanning_tree.cpp) ／ [Hassin・Tamir (1995)](https://doi.org/10.1016/0020-0190(94)00183-Y)
+
+[アルゴリズム解説](algorithms/minimum_diameter_spanning_tree.md)

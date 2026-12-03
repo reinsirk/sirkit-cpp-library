@@ -30,3 +30,5 @@ assert((result.points == std::vector<int>{0, 4}));
 ```
 
 [実装](../Algorithm/Weighted_Interval_Stabbing.cpp)・[使用例の全体](../Examples/weighted_interval_stabbing_example.cpp)・[Verify](../Verify/current/submissions/weighted_interval_stabbing.cpp)
+
+[アルゴリズム解説](algorithms/weighted_interval_stabbing.md)

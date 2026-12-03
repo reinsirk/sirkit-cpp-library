@@ -96,3 +96,5 @@ data.set(3, 0);
 [長大配列の区間アフィン更新・和](sparse_affine_range_sum.md) は、一様な初期値と区間への更新を扱います。
 
 [使用例](../Examples/sparse_segment_tree_example.cpp) ／ [Verify](../Verify/current/submissions/point_set_range_composite_large_array.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/point_set_range_composite_large_array)
+
+[アルゴリズム解説](algorithms/sparse_segment_tree.md)

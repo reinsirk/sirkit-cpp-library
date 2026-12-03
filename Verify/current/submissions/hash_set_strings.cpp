@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 263f077fe4190942d49ae5a2e62488b13760bbdd24448682e80b00963af7d684
 // Verify: https://atcoder.jp/contests/abc164/tasks/abc164_c
-// Submission: https://atcoder.jp/contests/abc164/submissions/80247677
+// Submission: https://atcoder.jp/contests/abc164/submissions/81228312
 
 // Library: DataStructure/Hash_set.cpp
 // SPDX-License-Identifier: CC0-1.0 AND LicenseRef-SplitMix64-Public-Domain

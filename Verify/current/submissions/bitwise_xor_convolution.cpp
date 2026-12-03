@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 #define NDEBUG
 // Verify: https://judge.yosupo.jp/problem/bitwise_xor_convolution
-// Submission: https://judge.yosupo.jp/submission/419818
+// Submission: https://judge.yosupo.jp/submission/421048
 
 // Library: Math/Walsh_Hadamard.cpp
 // SPDX-License-Identifier: CC0-1.0

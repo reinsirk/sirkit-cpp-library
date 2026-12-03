@@ -30,3 +30,5 @@ const auto c = sirkit::BerlekampMassey(s); // {1,1}。
 得られた漸化式は有限列に合いますが、未知の後続項は保証できません。最も次数の低い式でも係数が一意とは限りません。第k項の照会が必要なら、別の[線形漸化式ライブラリ](../../Math/Linear_Recurrence.cpp)を使います。
 
 [完全な使用例](../../Examples/berlekamp_massey_example.cpp)・[方式と係数の約束](../linear_recurrence.md)
+
+[アルゴリズム解説](../algorithms/linear_recurrence.md)

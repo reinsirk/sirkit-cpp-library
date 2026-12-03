@@ -16,3 +16,5 @@ const auto sums = sirkit::subarray_extremum_sums_by_length<std::int64_t>(a);
 ```
 
 [使用例](../Examples/subarray_extrema_example.cpp) ／ [Verify](../Verify/current/submissions/subarray_extrema_agc005_b.cpp)
+
+[アルゴリズム解説](algorithms/subarray_extrema.md)

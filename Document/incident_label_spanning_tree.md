@@ -11,3 +11,5 @@
 両端を満たす辺から始め、満たした頂点に隣接する頂点を順に加えます。最後に残った成分をつなぎます。計算量は `O(n+m α(n+1))` 償却時間・`O(n+m)` 領域です。
 
 [使用例](../Examples/incident_label_spanning_tree_example.cpp) · [Verify問題](https://atcoder.jp/contests/agc064/tasks/agc064_b)
+
+[アルゴリズム解説](algorithms/incident_label_spanning_tree.md)

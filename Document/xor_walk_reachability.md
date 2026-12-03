@@ -16,3 +16,5 @@ const auto minimum = walks.min_xor(1);  // 7 XOR 6 = 1
 ```
 
 [使用例](../Examples/xor_walk_reachability_example.cpp)・[Verify](../Verify/current/submissions/xor_walk_reachability.cpp)
+
+[アルゴリズム解説](algorithms/xor_walk_reachability.md)

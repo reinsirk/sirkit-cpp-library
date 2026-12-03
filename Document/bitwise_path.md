@@ -9,3 +9,5 @@
 上位ビットから順に、条件に合う辺だけで到達できるかを確かめます。調べるビット数を B として `O((B+1)(n+m))` 時間・`O(n+m)` 領域です。
 
 [使用例](../Examples/bitwise_path_example.cpp) · [Verify問題](https://atcoder.jp/contests/abc408/tasks/abc408_e)
+
+[アルゴリズム解説](algorithms/bitwise_path.md)

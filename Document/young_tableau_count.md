@@ -7,3 +7,5 @@
 - 空図形は1通りです。行数 $H$、幅 $W$、マス数 $N$、法の異なる素因数数 $k$ として、$O(H+N(k+1)+(k+1)\log(\mathrm{Mod}+1))$ 時間、$O(H+W+k+1)$ 領域です。
 
 [使用例](../Examples/young_tableau_count_example.cpp) ／ [Verify（標準）](../Verify/current/submissions/young_tableau_numbering_blocks.cpp) ／ [Verify（ドミノ）](../Verify/current/submissions/domino_tableau_yuki2149.cpp)
+
+[アルゴリズム解説](algorithms/young_tableau_count.md)

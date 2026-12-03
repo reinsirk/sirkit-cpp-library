@@ -16,3 +16,5 @@ const auto result = sirkit::cyclic_multivariate_convolution(dimensions, a, shift
 ```
 
 [使用例](../Examples/cyclic_multivariate_convolution_example.cpp) ／ [Verify](../Verify/current/submissions/multivariate_convolution_cyclic.cpp)
+
+[アルゴリズム解説](algorithms/cyclic_multivariate_convolution.md)

@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/sort_points_by_argument
-// Submission: https://judge.yosupo.jp/submission/417202
+// Submission: https://judge.yosupo.jp/submission/421035
 
 // Library: Geometry/angle_sort.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -17,3 +17,5 @@ const auto range = sirkit::walk_weight_ranges(4, edges, 0);
 ```
 
 [使用例](../Examples/walk_weight_ranges_example.cpp)・[Verify](../Verify/current/submissions/walk_weight_ranges.cpp)
+
+[アルゴリズム解説](algorithms/walk_weight_ranges.md)

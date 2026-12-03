@@ -9,3 +9,5 @@
 計算量は `O(n+m)` 時間・領域です。
 
 [使用例](../Examples/strong_connectivity_augmentation_example.cpp) · [Verify問題](https://onlinejudge.u-aizu.ac.jp/problems/0366)
+
+[アルゴリズム解説](algorithms/strong_connectivity_augmentation.md)

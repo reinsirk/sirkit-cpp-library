@@ -9,3 +9,5 @@
 時間は $O(n\log^2(n+1))$、領域は $O(n\log(n+1))$ です。`step=0` なら切り詰めか0埋めだけを行います。
 
 [使用例](../Examples/exponential_coefficient_transform_example.cpp) ／ [Verify](../Verify/current/submissions/exponential_coefficient_transform_agc076_d.cpp)
+
+[アルゴリズム解説](algorithms/exponential_coefficient_transform.md)

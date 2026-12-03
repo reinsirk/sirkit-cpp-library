@@ -9,3 +9,5 @@
 最小全域木を候補にして、すべての距離が一致するかを調べます。距離の取得が `O(1)` なら、復元は `O(n²)` 時間・`O(n)` 追加領域です。
 
 [使用例](../Examples/tree_metric_example.cpp) · [Verify問題](https://atcoder.jp/contests/abc451/tasks/abc451_e)
+
+[アルゴリズム解説](algorithms/tree_metric.md)

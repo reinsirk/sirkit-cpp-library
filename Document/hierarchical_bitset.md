@@ -92,3 +92,5 @@ set.next(2); // 3
 [Dynamic Bitset](dynamic_bitset.md) はビット演算、[Fenwick Tree](fenwick_tree.md) は区間の個数や順位、[Segment Tree](segment_tree.md) は自由な演算での集約と境界探索に使えます。
 
 [使用例](../Examples/hierarchical_bitset_example.cpp) ／ [Verify](../Verify/current/submissions/predecessor_problem.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/predecessor_problem)
+
+[アルゴリズム解説](algorithms/hierarchical_bitset.md)

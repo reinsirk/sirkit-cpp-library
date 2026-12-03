@@ -28,3 +28,5 @@ assert(count == 5);
 ```
 
 [実装](../Algorithm/Target_Sum_Subrectangles.cpp)・[使用例の全体](../Examples/target_sum_subrectangles_example.cpp)・[Verify](../Verify/current/submissions/target_sum_subrectangles.cpp)
+
+[アルゴリズム解説](algorithms/target_sum_subrectangles.md)

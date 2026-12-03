@@ -61,3 +61,5 @@ assert(tree.all_prod() == 12);
 ```
 
 [使用例](../Examples/static_top_tree_example.cpp) ／ [Verify](../Verify/current/submissions/static_top_tree.cpp)
+
+[アルゴリズム解説](algorithms/static_top_tree.md)

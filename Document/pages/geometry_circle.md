@@ -560,3 +560,5 @@ auto disk = geo::contains(a, geo::RealPoint{0, 0}); // Inside
 許容幅は`Epsilon{abs,rel}`で指定します。交点は`long double`による近似であり、有限の入力でも途中の差・積などが計算型で表せることが必要です。`SKIP_RUNTIME_CHECKS`は円の入力検査を省きますが、直接呼ぶ`validate`は常に検査します。
 
 詳しくは[円周同士の交差](../geometry_circle_intersection.md)・[同梱する点の操作](geometry_point.md)を参照してください。[全機能版の使用例](../../Examples/geometry_example.cpp)もあります。
+
+[アルゴリズム解説](../algorithms/pages_geometry_circle.md)
