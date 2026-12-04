@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: CC0-1.0
 import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -16,29 +17,72 @@ WORKFLOW = yaml.safe_load((ROOT / ".github/workflows/release.yml").read_text())
 
 class ReleaseWorkflowTest(unittest.TestCase):
     def test_release_checks_out_the_merged_main_commit(self):
-        self.assertEqual(WORKFLOW.get("on", WORKFLOW.get(True)),
-                         {"pull_request_target": {"branches": ["main"], "types": ["closed"]}})
+        events = WORKFLOW.get("on", WORKFLOW.get(True))
+        self.assertEqual(set(events), {"push", "workflow_dispatch"})
+        self.assertEqual(events["push"], {"branches": ["main"]})
+        self.assertTrue(events["workflow_dispatch"]["inputs"]["pull_request"]["required"])
         package = WORKFLOW["jobs"]["package"]
-        self.assertIn("github.event.pull_request.merged == true", package["if"])
-        self.assertEqual(package["steps"][0]["with"]["ref"], "${{ github.event.pull_request.merge_commit_sha }}")
-        self.assertEqual(package["permissions"], {"contents": "read"})
+        self.assertIn("github.ref == 'refs/heads/main'", package["if"])
+        checkout = next(step for step in package["steps"] if step.get("uses", "").startswith("actions/checkout@"))
+        self.assertEqual(checkout["with"]["ref"], "${{ steps.release.outputs.commit }}")
+        self.assertEqual(package["permissions"], {"contents": "read", "pull-requests": "read"})
         publish = WORKFLOW["jobs"]["publish"]
         self.assertEqual(publish["permissions"], {"contents": "write"})
         self.assertEqual(publish["needs"], "package")
+        self.assertEqual(publish["if"], "needs.package.outputs.commit != ''")
         self.assertFalse(any("checkout" in step.get("uses", "") for step in publish["steps"]))
 
-    @unittest.skipUnless(shutil.which("bash") and shutil.which("date"), "requires runner command line tools")
-    def test_date_is_the_merge_date_in_japan(self):
+    @unittest.skipUnless(all(shutil.which(s) for s in ("bash", "jq", "date")), "requires runner command line tools")
+    def test_release_selection_uses_the_merged_main_commit_and_date(self):
         steps = WORKFLOW["jobs"]["package"]["steps"]
         script = next(step["run"] for step in steps if step.get("id") == "release")
+        repo = "example/library"
+        commit = "a" * 40
+        newer = "b" * 40
+        merged = {
+            "state": "closed",
+            "base": {"ref": "main", "repo": {"full_name": repo}},
+            "merge_commit_sha": commit,
+            "merged_at": "2026-12-04T15:00:00Z",
+        }
+        unrelated = dict(merged, merge_commit_sha=newer)
+        foreign = dict(merged, base={"ref": "main", "repo": {"full_name": "another/library"}})
+        open_pr = dict(merged, state="open", merged_at=None)
+        scenarios = [
+            ("matching push", "push", commit, [[unrelated, foreign, open_pr], [merged]], merged, commit, 0, True),
+            ("direct push", "push", commit, [[unrelated, foreign, open_pr]], merged, commit, 0, False),
+            ("manual retry", "workflow_dispatch", newer, [], merged, commit, 0, True),
+            ("unreachable merge", "workflow_dispatch", newer, [], merged, newer, 1, False),
+            ("open pull request", "workflow_dispatch", newer, [], open_pr, commit, 1, False),
+        ]
+        shell_stubs = """\
+sleep() { :; }
+gh() {
+  case "$*" in
+    "api --paginate repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls?per_page=100")
+      printf '%s\\n' "$TEST_PULLS" ;;
+    "api repos/$GITHUB_REPOSITORY/pulls/6")
+      printf '%s\\n' "$TEST_PULL" ;;
+    "api repos/$GITHUB_REPOSITORY/compare/$TEST_COMMIT...$GITHUB_SHA")
+      printf '%s\\n' "$TEST_COMPARE" ;;
+    *) exit 2 ;;
+  esac
+}
+"""
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "output"
-            commit = "a" * 40
-            env = dict(os.environ, GITHUB_OUTPUT=str(output), MERGE_COMMIT=commit,
-                       MERGED_AT="2026-12-04T15:00:00Z")
-            git_stub = "git() { printf '%s\\n' \"$MERGE_COMMIT\"; }\n"
-            subprocess.run(["bash", "-c", git_stub + script], env=env, check=True, timeout=15)
-            self.assertEqual(output.read_text(), f"tag=20261205\ncommit={commit}\n")
+            for name, event, sha, pulls, pull, merge_base, status, selects_commit in scenarios:
+                with self.subTest(name=name):
+                    output.write_text("")
+                    env = dict(os.environ, GITHUB_OUTPUT=str(output), GITHUB_REF="refs/heads/main",
+                               GITHUB_SHA=sha, GITHUB_REPOSITORY=repo, GITHUB_EVENT_NAME=event, PULL_REQUEST="6",
+                               TEST_PULLS="\n".join(json.dumps(page) for page in pulls),
+                               TEST_PULL=json.dumps(pull), TEST_COMMIT=commit,
+                               TEST_COMPARE=json.dumps({"merge_base_commit": {"sha": merge_base}}))
+                    result = subprocess.run(["bash", "-c", shell_stubs + script], env=env,
+                                            capture_output=True, text=True, timeout=15)
+                    self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+                    self.assertEqual(output.read_text(), f"tag=20261205\ncommit={commit}\n" if selects_commit else "")
 
     @unittest.skipUnless(all(shutil.which(s) for s in ("bash", "jq", "sha256sum")), "requires runner command line tools")
     def test_publication_handles_new_release_retry_and_same_day_collision(self):

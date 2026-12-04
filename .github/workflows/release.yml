@@ -2,9 +2,14 @@
 name: Release
 
 on:
-  pull_request_target:
+  push:
     branches: [main]
-    types: [closed]
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: "Merged main pull request number to release"
+        required: true
+        type: string
 
 permissions: {}
 
@@ -13,39 +18,78 @@ env:
 
 jobs:
   package:
-    if: >-
-      github.event.pull_request.merged == true &&
-      github.event.pull_request.base.ref == 'main' &&
-      github.event.pull_request.base.repo.full_name == github.repository
+    if: github.ref == 'refs/heads/main' && github.event.deleted != true
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
+      pull-requests: read
     outputs:
       tag: ${{ steps.release.outputs.tag }}
       commit: ${{ steps.release.outputs.commit }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
-          persist-credentials: false
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - name: Get the release date and commit
+      - name: Identify the merged pull request and release date
         id: release
         env:
-          MERGED_AT: ${{ github.event.pull_request.merged_at }}
-          MERGE_COMMIT: ${{ github.event.pull_request.merge_commit_sha }}
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ inputs.pull_request }}
         run: |
           set -euo pipefail
-          [[ "$MERGED_AT" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]
-          [[ "$MERGE_COMMIT" =~ ^[0-9a-f]{40}$ && "$(git rev-parse HEAD)" == "$MERGE_COMMIT" ]]
-          tag=$(TZ=Asia/Tokyo date --date="$MERGED_AT" +%Y%m%d)
-          printf 'tag=%s\ncommit=%s\n' "$tag" "$MERGE_COMMIT" >> "$GITHUB_OUTPUT"
+          [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          api="repos/$GITHUB_REPOSITORY"
+
+          case "$GITHUB_EVENT_NAME" in
+            push)
+              # A push can arrive before the merged PR is visible through the API.
+              for delay in 0 2 5 10; do
+                sleep "$delay"
+                pulls=$(gh api --paginate "$api/commits/$GITHUB_SHA/pulls?per_page=100")
+                pr=$(jq -sc --arg repo "$GITHUB_REPOSITORY" --arg sha "$GITHUB_SHA" '
+                  first(.[][] | select(.merge_commit_sha == $sha and .state == "closed" and .merged_at != null and
+                        .base.ref == "main" and .base.repo.full_name == $repo)) // empty' <<< "$pulls")
+                [[ -z "$pr" ]] || break
+              done
+              if [[ -z "$pr" ]]; then
+                echo "No merged main pull request matches this push."
+                exit 0
+              fi
+              ;;
+            workflow_dispatch)
+              [[ "$PULL_REQUEST" =~ ^[1-9][0-9]*$ ]]
+              pr=$(gh api "$api/pulls/$PULL_REQUEST")
+              ;;
+            *) exit 1 ;;
+          esac
+
+          jq -e --arg repo "$GITHUB_REPOSITORY" '
+            .state == "closed" and .base.ref == "main" and .base.repo.full_name == $repo' <<< "$pr" >/dev/null
+          commit=$(jq -er '.merge_commit_sha | strings | select(test("^[0-9a-f]{40}$"))' <<< "$pr")
+          merged_at=$(jq -er '.merged_at | strings | select(test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"))' <<< "$pr")
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            comparison=$(gh api "$api/compare/$commit...$GITHUB_SHA")
+            jq -e --arg commit "$commit" '.merge_base_commit.sha == $commit' <<< "$comparison" >/dev/null
+          fi
+          tag=$(TZ=Asia/Tokyo date --date="$merged_at" +%Y%m%d)
+          printf 'tag=%s\ncommit=%s\n' "$tag" "$commit" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        if: steps.release.outputs.commit != ''
+        with:
+          ref: ${{ steps.release.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        if: steps.release.outputs.commit != ''
+        with:
+          python-version: "3.12"
       - name: Generate and verify the release archives
-        run: python3 Scripts/package_release.py "$RUNNER_TEMP/distribution"
+        if: steps.release.outputs.commit != ''
+        env:
+          RELEASE_COMMIT: ${{ steps.release.outputs.commit }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          python3 Scripts/package_release.py "$RUNNER_TEMP/distribution"
       - uses: actions/upload-artifact@v7
+        if: steps.release.outputs.commit != ''
         with:
           name: release-archives
           path: ${{ runner.temp }}/distribution/
@@ -54,6 +98,7 @@ jobs:
 
   publish:
     needs: package
+    if: needs.package.outputs.commit != ''
     concurrency:
       group: release-${{ needs.package.outputs.tag }}
       queue: max
