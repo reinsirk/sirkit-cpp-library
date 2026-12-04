@@ -164,10 +164,7 @@ function mountSearch(section) {
         const filename = document.createElement("small");
         filename.textContent = entry.source;
         name.append(link, filename);
-        const group = document.createElement("span");
-        group.className = "library-search-group";
-        group.textContent = entry.group;
-        row.append(name, group);
+        row.append(name);
         return row;
     }
 

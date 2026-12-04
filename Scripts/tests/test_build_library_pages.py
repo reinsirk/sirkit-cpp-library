@@ -334,6 +334,21 @@ for (const [query, source] of Object.entries({json.dumps(cases, ensure_ascii=Fal
         self.assertIn('```text\nvoid operator<<(T x);\n```', actual)
         self.assertEqual(pages.protect_reference_literals(actual), actual)
 
+    def test_reference_preserves_markdown_tables(self):
+        table = ('| 操作 | 内容 |\n'
+                 '| :--- | ---: |\n'
+                 '| `flip(l, r)` | [本体](../DataStructure/Binary_Range_Statistics.cpp) |\n'
+                 '| `operator|=` | A \\| B |\n')
+        compact_table = '操作 | 内容\n---|---\n区間 | 統計\n'
+        single_column = '| 操作 |\n| --- |\n| 更新 |\n'
+        fence = '~~~text\n| x | y |\n| --- | --- |\na |= b\n~~~\n'
+        prose = 'bits |= mask を適用する。\n'
+        text = '\n'.join((table, prose, compact_table, single_column, fence, prose))
+        expected = '\n'.join((table, prose.replace('|', '\\|'), compact_table, single_column, fence,
+                              prose.replace('|', '\\|')))
+        self.assertEqual(pages.protect_reference_literals(text), expected)
+        self.assertEqual(pages.protect_reference_literals(expected), expected)
+
     def test_source_api_stops_before_implementation_and_keeps_exact_types(self):
         text = ('// SPDX-License-Identifier: CC0-1.0\n// API一覧\n'
                 '// [Box<T>]\n// Box<T>{x}: O(1)。\n\n'

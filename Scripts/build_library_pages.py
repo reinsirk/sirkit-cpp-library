@@ -116,6 +116,9 @@ def literal_liquid(text: str) -> str:
 def protect_reference_literals(text: str) -> str:
     """説明中の|を表と誤認させず、演算子の見出しを組版による変換から守る。"""
     lines, output, fence = text.splitlines(keepends=True), [], None
+    pipe = re.compile(r"(?<!\\)\|")
+    table_separator = re.compile(r" {0,3}\|?[ \t]*:?-{3,}:?[ \t]*(?:\|[ \t]*:?-{3,}:?[ \t]*)*\|?[ \t]*")
+    in_table = False
     for index, line in enumerate(lines):
         delimiter = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
         if delimiter:
@@ -124,11 +127,18 @@ def protect_reference_literals(text: str) -> str:
                 fence = token
             elif token[0] == fence[0] and len(token) >= len(fence):
                 fence = None
+            in_table = False
             output.append(line)
             continue
         if fence is not None:
             output.append(line)
             continue
+        following_line = lines[index + 1].rstrip("\r\n") if index + 1 < len(lines) else ""
+        if pipe.search(line) and (in_table or (pipe.search(following_line) and table_separator.fullmatch(following_line))):
+            in_table = True
+            output.append(line)
+            continue
+        in_table = False
         heading = re.fullmatch(r"(#{2,6}) ([^`\n]+)\n?", line)
         if heading and re.fullmatch(r"[A-Za-z_][A-Za-z_0-9:<>\[\]()*~^|+./ =-]*", heading[2]):
             following = next((value.strip() for value in lines[index + 1:] if value.strip()), "")
@@ -136,9 +146,9 @@ def protect_reference_literals(text: str) -> str:
                 line = heading[1] + " `" + heading[2] + "`\n"
         cursor, parts = 0, []
         for code in re.finditer(r"(`+)(.*?)\1", line):
-            parts.extend([re.sub(r"(?<!\\)\|", r"\\|", line[cursor:code.start()]), code[0]])
+            parts.extend([pipe.sub(r"\\|", line[cursor:code.start()]), code[0]])
             cursor = code.end()
-        parts.append(re.sub(r"(?<!\\)\|", r"\\|", line[cursor:]))
+        parts.append(pipe.sub(r"\\|", line[cursor:]))
         output.append("".join(parts))
     return "".join(output)
 
