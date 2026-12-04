@@ -2,9 +2,9 @@
   "format": 1,
   "files": {
     "Algorithm/Josephus.cpp": {
-      "sha256": "1863582f994366f32f52f2cbdda1fee6ef7482bbc68b2c8a89a668805f58b2d8",
+      "sha256": "0bc7e48584ac58e9355de6a070d5eb32086b6b4b78dbf6e5d7718e5606774e78",
       "regions": [
-        {"line": 97, "reason": "コンパイル時に評価する前処理指令だけの行。条件の両経路は補足テストで実行する。"}
+        {"line": 120, "reason": "コンパイル時に評価する前処理指令だけの行。条件の両経路は補足テストで実行する。"}
       ]
     },
     "Geometry/Delaunay_Triangulation.cpp": {
@@ -51,12 +51,12 @@
       ]
     },
     "DataStructure/Weighted_L1_Statistics.cpp": {
-      "sha256": "3c3a12b5a36b7984053fdab9815270dae89fe57f249427f9dd20520aeb48314b",
+      "sha256": "24d98620a2c9491f9de7a7d2c21cf5e2f7693bf4fa75f01d90973fefb814fb56",
       "regions": [
-        {"line": 119, "reason": "同梱したFenwick木の#else指令だけの行。続く文は検査省略の補足テストで計測する。"},
-        {"line": 381, "reason": "同梱したFractionの注釈だけの行。実行時の文を持たない。"},
-        {"line": 417, "reason": "同梱したFractionの注釈だけの行。実行時の文を持たない。"},
-        {"line": 443, "reason": "同梱したFractionの注釈だけの行。実行時の文を持たない。"}
+        {"line": 142, "reason": "同梱したFenwick木の#else指令だけの行。続く文は検査省略の補足テストで計測する。"},
+        {"line": 439, "reason": "同梱したFractionの注釈だけの行。実行時の文を持たない。"},
+        {"line": 475, "reason": "同梱したFractionの注釈だけの行。実行時の文を持たない。"},
+        {"line": 501, "reason": "同梱したFractionの注釈だけの行。実行時の文を持たない。"}
       ]
     },
     "Math/Convolution_F2_64.cpp": {

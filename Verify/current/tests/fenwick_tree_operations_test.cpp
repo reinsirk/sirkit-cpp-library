@@ -5,6 +5,7 @@ using namespace sirkit;
 #define SIRKIT_FENWICK_TEST_SOURCE "../../../DataStructure/Fenwick_Tree.cpp"
 #endif
 #include SIRKIT_FENWICK_TEST_SOURCE
+#include <array>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -119,9 +120,86 @@ void check_bounds(const std::vector<std::int64_t>& values) {
         require(tree.upper_bound(target) == upper);
     }
 }
+
+// values() はコピー構築のみで要素を取り出せる。
+struct CopyOnlySum {
+    int value{};
+    CopyOnlySum() = default;
+    explicit CopyOnlySum(int x) : value(x) {}
+    CopyOnlySum(const CopyOnlySum&) = default;
+    CopyOnlySum& operator=(const CopyOnlySum&) = delete;
+    CopyOnlySum& operator+=(const CopyOnlySum& x) { value += x.value; return *this; }
+    CopyOnlySum& operator-=(const CopyOnlySum& x) { value -= x.value; return *this; }
+    friend CopyOnlySum operator-(CopyOnlySum a, const CopyOnlySum& b) { return a -= b; }
+};
+
+// 512のスロット境界とパディング閾値の両側を検査する。
+template<class T>
+void check_layout(int size) {
+    std::vector<T> values(static_cast<std::size_t>(size));
+    const std::array positions{0, 510, 511, 512, 513, size - 2, size - 1};
+    for (int position : positions) values[position] = 2;
+
+    using Tree = fenwick_tree<T>;
+    Tree tree(values);
+    require(tree.size() == size && !tree.empty());
+    require(tree.values() == values);
+    require(tree.sum(0, size) == 2 * static_cast<T>(positions.size()));
+
+    for (std::size_t i = 0; i < positions.size(); ++i) {
+        const auto pos = positions[i];
+        require(tree.get(pos) == 2);
+        require(tree.lower_bound(2 * static_cast<T>(i) + 1) == pos);
+        require(tree.upper_bound(2 * static_cast<T>(i)) == pos);
+        tree.add(pos, 1);
+        tree.set(pos, 2);
+    }
+    require(tree.lower_bound(tree.sum(0, size) + 1) == size);
+    require(tree.upper_bound(tree.sum(0, size)) == size);
+    require(tree.values() == values);
+
+    Tree copy = tree;
+    copy.add(0, 1);
+    require(tree.get(0) == 2);
+    require(copy.get(0) == 3);
+    Tree copy_assigned(13);
+    copy_assigned = tree;
+    require(copy_assigned.values() == values);
+    Tree moved(std::move(copy));
+    require(copy.empty() && moved.size() == size && moved.get(0) == 3);
+    Tree move_assigned(13);
+    move_assigned = std::move(moved);
+    require(moved.empty() && move_assigned.size() == size && move_assigned.get(0) == 3);
+
+    Tree small(13);
+    small.add(0, 9);
+    tree.swap(small);
+    require(tree.size() == 13 && tree.sum(0, 13) == 9);
+    require(small.size() == size && small.values() == values);
+    small.reset();
+    require(small.size() == size && small.sum(0, size) == 0);
+    small.add(size - 1, 1);
+    small.clear();
+    require(small.empty() && small.values().empty());
+    small.reset(size);
+    small.add(size - 1, 7);
+    require(small.sum(0, size) == 7 && small.get(size - 1) == 7);
+    small.reset(3);
+    require(small.size() == 3 && small.sum(0, 3) == 0);
+    tree.reset(size);
+    require(tree.size() == size && tree.sum(0, size) == 0);
+}
 }
 
 int main() {
+    for (int size : {1048575, 1048576, 1048577}) {
+        check_layout<std::uint64_t>(size);
+        check_layout<std::int64_t>(size);
+        check_layout<std::int32_t>(size);
+    }
+    std::vector<CopyOnlySum> copy_only{CopyOnlySum(3), CopyOnlySum(5)};
+    const auto recovered = fenwick_tree<CopyOnlySum>(copy_only).values();
+    require(recovered[0].value == 3 && recovered[1].value == 5);
     check_operations<std::uint32_t>({});
     check_operations<Group>({});
     for (std::size_t n = 1; n <= 79; ++n) {

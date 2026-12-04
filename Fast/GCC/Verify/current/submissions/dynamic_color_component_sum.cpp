@@ -390,6 +390,23 @@ class fenwick_tree {
     template<class> friend struct /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::HldFenwickAccess;
     using Storage = typename /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::FenwickStorage<T>::type;
     std::vector<Storage> tree_;
+    static constexpr bool can_pad = sizeof(Storage) == 8 && std::is_integral_v<T>;
+    struct SizeFromStorage {};
+    using StoredSize = std::conditional_t<can_pad, int, SizeFromStorage>;
+    [[no_unique_address]] StoredSize size_{};
+    static constexpr StoredSize stored_size(int n) noexcept {
+        if constexpr (can_pad) return n;
+        else return {};
+    }
+    // 大きな64ビット整数木では、512要素ごとに1要素空ける。
+    static constexpr bool uses_padding(std::size_t n) noexcept {
+        return can_pad && n >= (std::size_t{1} << 20);
+    }
+    template<bool Padded>
+    static constexpr std::size_t offset(std::size_t index) noexcept {
+        if constexpr (Padded) return index + (index >> 9);
+        else return index;
+    }
     static decltype(auto) to_storage(const T& value) {
         if constexpr (std::is_same_v<T, Storage>) return (value);
         else return static_cast<Storage>(value);
@@ -402,7 +419,13 @@ class fenwick_tree {
         return static_cast<std::size_t>(n);
     }
     static std::size_t storage_size(std::size_t n) {
-        return detail::CheckedFenwickStorageSize(n, std::vector<Storage>{}.max_size());
+        const auto limit = std::vector<Storage>{}.max_size();
+        const auto ordinary = detail::CheckedFenwickStorageSize(n, limit);
+        if (!uses_padding(n)) return ordinary;
+        const auto extent = offset<true>(n);
+        if (extent >= limit)
+            throw std::length_error("fenwick_tree: size");
+        return extent + 1;
     }
     static std::size_t lowbit(std::size_t x) noexcept { return x & (~x + 1); }
     void check_index(int i) const {
@@ -411,47 +434,95 @@ class fenwick_tree {
     void check_range(int l, int r) const {
         (void)l; (void)r;
     }
-    Storage prefix_unchecked(std::size_t r) const {
+    template<bool Padded>
+    Storage prefix(std::size_t r) const {
         Storage result{};
-        for (; r; r -= lowbit(r)) result += tree_[r];
+        for (; r; r -= lowbit(r)) result += tree_[offset<Padded>(r)];
+        return result;
+    }
+    Storage prefix_unchecked(std::size_t r) const {
+        if (uses_padding(static_cast<std::size_t>(size()))) return prefix<true>(r);
+        return prefix<false>(r);
+    }
+    template<bool Padded>
+    Storage get_node(std::size_t i) const {
+        auto node = i + 1;
+        Storage result = tree_[offset<Padded>(node)];
+        const auto begin = node - lowbit(node);
+        for (--node; node > begin; node -= lowbit(node)) result -= tree_[offset<Padded>(node)];
         return result;
     }
     Storage get_unchecked(std::size_t i) const {
-        auto node = i + 1;
-        Storage result = tree_[node];
-        const auto begin = node - lowbit(node);
-        for (--node; node > begin; node -= lowbit(node)) result -= tree_[node];
-        return result;
+        if (uses_padding(static_cast<std::size_t>(size()))) return get_node<true>(i);
+        return get_node<false>(i);
     }
-    void add_unchecked(std::size_t i, const Storage& delta) {
-        const auto n = static_cast<std::size_t>(size());
+    template<bool Padded>
+    void add_node(std::size_t i, std::size_t n, const Storage& delta) {
         for (++i;;) {
-            tree_[i] += delta;
+            tree_[offset<Padded>(i)] += delta;
             const auto step = lowbit(i);
             if (step > n - i) break;
             i += step;
         }
     }
-public:
-    fenwick_tree() = default;
-    explicit fenwick_tree(int n) : tree_(storage_size(checked_size(n)), Storage{}) {}
-    template<class Values> requires std::is_same_v<Values, std::vector<T>>
-    explicit fenwick_tree(const Values& values) : tree_(storage_size(values.size()), Storage{}) {
+    void add_unchecked(std::size_t i, const Storage& delta) {
+        const auto n = static_cast<std::size_t>(size());
+        if (uses_padding(n)) add_node<true>(i, n, delta);
+        else add_node<false>(i, n, delta);
+    }
+    template<bool Padded>
+    void build(const std::vector<T>& values) {
         const auto n = values.size();
         for (std::size_t i = 1; i <= n; ++i) {
-            tree_[i] += to_storage(values[i - 1]);
+            tree_[offset<Padded>(i)] += to_storage(values[i - 1]);
             const auto step = lowbit(i);
-            if (step <= n - i) tree_[i + step] += tree_[i];
+            if (step <= n - i) tree_[offset<Padded>(i + step)] += tree_[offset<Padded>(i)];
         }
+    }
+    template<bool Padded, class Skip>
+    int find_boundary(std::size_t n, Skip skip) const {
+        std::size_t index = 0;
+        Storage current{};
+        for (auto jump = std::bit_floor(n); jump; jump >>= 1) {
+            if (jump <= n - index) {
+                const auto next = index + jump;
+                Storage candidate = current + tree_[offset<Padded>(next)];
+                if (skip(candidate)) { current = std::move(candidate); index = next; }
+            }
+        }
+        return static_cast<int>(index);
+    }
+    std::vector<T> copy_nodes(std::size_t n) const {
+        if constexpr (can_pad) {
+            if (uses_padding(n)) {
+                std::vector<T> result;
+                result.reserve(n);
+                for (std::size_t i = 1; i <= n; ++i)
+                    result.push_back(static_cast<T>(tree_[offset<true>(i)]));
+                return result;
+            }
+        }
+        return std::vector<T>(tree_.begin() + 1, tree_.end());
+    }
+public:
+    fenwick_tree() = default;
+    explicit fenwick_tree(int n) : tree_(storage_size(checked_size(n)), Storage{}), size_(stored_size(n)) {}
+    template<class Values> requires std::is_same_v<Values, std::vector<T>>
+    explicit fenwick_tree(const Values& values) : tree_(storage_size(values.size()), Storage{}), size_(stored_size(static_cast<int>(values.size()))) {
+        if (uses_padding(values.size())) build<true>(values);
+        else build<false>(values);
     }
     fenwick_tree(const fenwick_tree&) = default;
     fenwick_tree& operator=(const fenwick_tree&) = default;
-    fenwick_tree(fenwick_tree&& other) noexcept : tree_(std::move(other.tree_)) { other.tree_.clear(); }
+    fenwick_tree(fenwick_tree&& other) noexcept : tree_(std::move(other.tree_)), size_(std::exchange(other.size_, StoredSize{})) { other.tree_.clear(); }
     fenwick_tree& operator=(fenwick_tree&& other) noexcept {
-        if (this != &other) { tree_ = std::move(other.tree_); other.tree_.clear(); }
+        if (this != &other) { tree_ = std::move(other.tree_); size_ = std::exchange(other.size_, StoredSize{}); other.tree_.clear(); }
         return *this;
     }
-    int size() const noexcept { return tree_.empty() ? 0 : static_cast<int>(tree_.size() - 1); }
+    int size() const noexcept {
+        if constexpr (can_pad) return size_;
+        else return tree_.empty() ? 0 : static_cast<int>(tree_.size() - 1);
+    }
     bool empty() const noexcept { return size() == 0; }
     void add(int i, T delta) {
         check_index(i);
@@ -470,35 +541,21 @@ public:
     int lower_bound(const T& target) const {
         if (!(T{} < target)) return 0;
         const auto n = static_cast<std::size_t>(size());
-        std::size_t index = 0;
-        Storage current{};
-        for (auto jump = std::bit_floor(n); jump; jump >>= 1) {
-            if (jump <= n - index) {
-                const auto next = index + jump;
-                Storage candidate = current + tree_[next];
-                if (from_storage(candidate) < target) { current = std::move(candidate); index = next; }
-            }
-        }
-        return static_cast<int>(index);
+        auto skip = [&](Storage& candidate) { return from_storage(candidate) < target; };
+        if (uses_padding(n)) return find_boundary<true>(n, skip);
+        return find_boundary<false>(n, skip);
     }
     int upper_bound(const T& target) const {
         if (target < T{}) return 0;
         const auto n = static_cast<std::size_t>(size());
-        std::size_t index = 0;
-        Storage current{};
-        for (auto jump = std::bit_floor(n); jump; jump >>= 1) {
-            if (jump <= n - index) {
-                const auto next = index + jump;
-                Storage candidate = current + tree_[next];
-                if (!(target < from_storage(candidate))) { current = std::move(candidate); index = next; }
-            }
-        }
-        return static_cast<int>(index);
+        auto skip = [&](Storage& candidate) { return !(target < from_storage(candidate)); };
+        if (uses_padding(n)) return find_boundary<true>(n, skip);
+        return find_boundary<false>(n, skip);
     }
     std::vector<T> values() const {
         if (tree_.empty()) return {};
-        std::vector<T> result(tree_.begin() + 1, tree_.end());
         const auto n = static_cast<std::size_t>(size());
+        auto result = copy_nodes(n);
         for (auto i = n; i; --i) {
             const auto step = lowbit(i);
             if (step <= n - i) {
@@ -514,10 +571,11 @@ public:
     void reset(int n) {
         std::vector<Storage> replacement(storage_size(checked_size(n)), Storage{});
         tree_.swap(replacement);
+        size_ = stored_size(n);
     }
     void reset() { std::fill(tree_.begin(), tree_.end(), Storage{}); }
-    void clear() noexcept { tree_.clear(); }
-    void swap(fenwick_tree& other) noexcept { tree_.swap(other.tree_); }
+    void clear() noexcept { tree_.clear(); size_ = StoredSize{}; }
+    void swap(fenwick_tree& other) noexcept { tree_.swap(other.tree_); std::swap(size_, other.size_); }
 };
 #endif
 
