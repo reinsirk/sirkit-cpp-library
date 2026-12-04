@@ -22238,13 +22238,13 @@
       "compiler": "GCC",
       "fast": false,
       "path": "Variants/GCC/Verify/current/submissions/weighted_interval_stabbing.cpp",
-      "bytes": 30740,
-      "sha256": "a71e9707c5b7932eb1fc5d239e9046d2b7a55c3f5dcd85cf7e89154be5c49001",
+      "bytes": 39412,
+      "sha256": "730fa478a8d97998dc3ed214ec1c1d9cd6d2c082a5d066aadcea952a1be8ed9f",
       "source_paths": {
         "Algorithm/Weighted_Interval_Stabbing.cpp": "Variants/GCC/Algorithm/Weighted_Interval_Stabbing.cpp"
       },
       "source_hashes": {
-        "Algorithm/Weighted_Interval_Stabbing.cpp": "066264cf50dd26425bde1808065d3c74be20a5fb3a32936cf794e4b18945c68f"
+        "Algorithm/Weighted_Interval_Stabbing.cpp": "bc8c2c31e8ed3f318d6ca1147566da021be47179aaf0cb41dab1089f56c07198"
       },
       "driver": "Verify/current/drivers/weighted_interval_stabbing_main.cpp",
       "driver_sha256": "0bce38ceeb1bc9d28aa1272bb1577ae638c0ba5849be1cb59b43a77b46d39855",
@@ -22257,6 +22257,33 @@
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
       "problem_url": "https://atcoder.jp/contests/dp/tasks/dp_w",
+      "submission_urls": [],
+      "online_status": "未提出（通常版のACを転記しない）"
+    },
+    {
+      "id": "weighted_interval_stabbing_bounded",
+      "compiler": "GCC",
+      "fast": false,
+      "path": "Variants/GCC/Verify/current/submissions/weighted_interval_stabbing_bounded.cpp",
+      "bytes": 40274,
+      "sha256": "10f407ed6cc2de8c1ccdcdf6195da99a31e957aaaee39a5f16a7dd3a229c6fa0",
+      "source_paths": {
+        "Algorithm/Weighted_Interval_Stabbing.cpp": "Variants/GCC/Algorithm/Weighted_Interval_Stabbing.cpp"
+      },
+      "source_hashes": {
+        "Algorithm/Weighted_Interval_Stabbing.cpp": "bc8c2c31e8ed3f318d6ca1147566da021be47179aaf0cb41dab1089f56c07198"
+      },
+      "driver": "Verify/current/drivers/weighted_interval_stabbing_bounded_main.cpp",
+      "driver_sha256": "fed3905f8598334f0f980bb567d670d2473eff5bf515d65894fa4875e88744a9",
+      "normal_driver": "Verify/current/drivers/weighted_interval_stabbing_bounded_main.cpp",
+      "driver_adapted": false,
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "problem_url": "https://atcoder.jp/contests/awc0192/tasks/awc0192_e",
       "submission_urls": [],
       "online_status": "未提出（通常版のACを転記しない）"
     },
@@ -43165,13 +43192,13 @@
       "compiler": "GCC",
       "fast": true,
       "path": "Fast/GCC/Verify/current/submissions/weighted_interval_stabbing.cpp",
-      "bytes": 29478,
-      "sha256": "f3ba8163498f87f01e637ed228a49aeefbc08c1236905088da40beb664152d9b",
+      "bytes": 37758,
+      "sha256": "a40b8c670608d1ee059c03377d2a0d6478d7424579b430177e15199c371b8f7c",
       "source_paths": {
         "Algorithm/Weighted_Interval_Stabbing.cpp": "Fast/GCC/Algorithm/Weighted_Interval_Stabbing.cpp"
       },
       "source_hashes": {
-        "Algorithm/Weighted_Interval_Stabbing.cpp": "6131dc29923269f07f8cbcff7a6d2d8ca490d9ced02a28c6b4bd74aaa152e449"
+        "Algorithm/Weighted_Interval_Stabbing.cpp": "6d42e3617218faccb3f158b939324484052d1b4644feaa04f8e779576b8438f0"
       },
       "driver": "Verify/current/drivers/weighted_interval_stabbing_main.cpp",
       "driver_sha256": "0bce38ceeb1bc9d28aa1272bb1577ae638c0ba5849be1cb59b43a77b46d39855",
@@ -43184,6 +43211,33 @@
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
       "problem_url": "https://atcoder.jp/contests/dp/tasks/dp_w",
+      "submission_urls": [],
+      "online_status": "未提出（通常版のACを転記しない）"
+    },
+    {
+      "id": "weighted_interval_stabbing_bounded",
+      "compiler": "GCC",
+      "fast": true,
+      "path": "Fast/GCC/Verify/current/submissions/weighted_interval_stabbing_bounded.cpp",
+      "bytes": 38620,
+      "sha256": "eaac57ce072306b0eb68eab8e5e96799f1feb116c4faa93a549b8aa2d262d23e",
+      "source_paths": {
+        "Algorithm/Weighted_Interval_Stabbing.cpp": "Fast/GCC/Algorithm/Weighted_Interval_Stabbing.cpp"
+      },
+      "source_hashes": {
+        "Algorithm/Weighted_Interval_Stabbing.cpp": "6d42e3617218faccb3f158b939324484052d1b4644feaa04f8e779576b8438f0"
+      },
+      "driver": "Verify/current/drivers/weighted_interval_stabbing_bounded_main.cpp",
+      "driver_sha256": "fed3905f8598334f0f980bb567d670d2473eff5bf515d65894fa4875e88744a9",
+      "normal_driver": "Verify/current/drivers/weighted_interval_stabbing_bounded_main.cpp",
+      "driver_adapted": false,
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "problem_url": "https://atcoder.jp/contests/awc0192/tasks/awc0192_e",
       "submission_urls": [],
       "online_status": "未提出（通常版のACを転記しない）"
     },
@@ -65640,13 +65694,13 @@
       "compiler": "Clang",
       "fast": false,
       "path": "Variants/Clang/Verify/current/submissions/weighted_interval_stabbing.cpp",
-      "bytes": 30744,
-      "sha256": "9e7686373e1cce924f6c392f7721e6882c62edf8a811b4cc3fcc1b58f3640543",
+      "bytes": 39416,
+      "sha256": "4273fea3472dfba79067d9635dc59a79e1a38a2c0876f9b1132f6ca7328b31db",
       "source_paths": {
         "Algorithm/Weighted_Interval_Stabbing.cpp": "Variants/Clang/Algorithm/Weighted_Interval_Stabbing.cpp"
       },
       "source_hashes": {
-        "Algorithm/Weighted_Interval_Stabbing.cpp": "3fac234c56b7eb2de27438ec3a757e20945081fe2812b36eff0e9edf5397bd48"
+        "Algorithm/Weighted_Interval_Stabbing.cpp": "10d2e99349159ee68c34e0750e95ee8de590b51ab9ded4ff2bb4147d2c03c6da"
       },
       "driver": "Verify/current/drivers/weighted_interval_stabbing_main.cpp",
       "driver_sha256": "0bce38ceeb1bc9d28aa1272bb1577ae638c0ba5849be1cb59b43a77b46d39855",
@@ -65659,6 +65713,33 @@
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
       "problem_url": "https://atcoder.jp/contests/dp/tasks/dp_w",
+      "submission_urls": [],
+      "online_status": "未提出（通常版のACを転記しない）"
+    },
+    {
+      "id": "weighted_interval_stabbing_bounded",
+      "compiler": "Clang",
+      "fast": false,
+      "path": "Variants/Clang/Verify/current/submissions/weighted_interval_stabbing_bounded.cpp",
+      "bytes": 40278,
+      "sha256": "a12ee2f656ce07ad71e864327ffa82bd5b94c81c43ed660721d079e56fb75ba0",
+      "source_paths": {
+        "Algorithm/Weighted_Interval_Stabbing.cpp": "Variants/Clang/Algorithm/Weighted_Interval_Stabbing.cpp"
+      },
+      "source_hashes": {
+        "Algorithm/Weighted_Interval_Stabbing.cpp": "10d2e99349159ee68c34e0750e95ee8de590b51ab9ded4ff2bb4147d2c03c6da"
+      },
+      "driver": "Verify/current/drivers/weighted_interval_stabbing_bounded_main.cpp",
+      "driver_sha256": "fed3905f8598334f0f980bb567d670d2473eff5bf515d65894fa4875e88744a9",
+      "normal_driver": "Verify/current/drivers/weighted_interval_stabbing_bounded_main.cpp",
+      "driver_adapted": false,
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "problem_url": "https://atcoder.jp/contests/awc0192/tasks/awc0192_e",
       "submission_urls": [],
       "online_status": "未提出（通常版のACを転記しない）"
     },
@@ -86553,13 +86634,13 @@
       "compiler": "Clang",
       "fast": true,
       "path": "Fast/Clang/Verify/current/submissions/weighted_interval_stabbing.cpp",
-      "bytes": 29482,
-      "sha256": "91da89f1d90ee19131c9a8fd7f4a7b183958f9de925a6c1a44d508ba8c29cd0a",
+      "bytes": 37762,
+      "sha256": "33edc5f575218aa555fb02d3ba9bd4b4e9fbf474f74a3cefc4af05cc0a77ac41",
       "source_paths": {
         "Algorithm/Weighted_Interval_Stabbing.cpp": "Fast/Clang/Algorithm/Weighted_Interval_Stabbing.cpp"
       },
       "source_hashes": {
-        "Algorithm/Weighted_Interval_Stabbing.cpp": "95d6564f89165c20ea5e788ac154a55aa63ca70747a7d45eb82c27d8bbc15672"
+        "Algorithm/Weighted_Interval_Stabbing.cpp": "fc188ea88366b488d6e1488baee499232bf10a47265d43f4fbe0bf53dc93fd58"
       },
       "driver": "Verify/current/drivers/weighted_interval_stabbing_main.cpp",
       "driver_sha256": "0bce38ceeb1bc9d28aa1272bb1577ae638c0ba5849be1cb59b43a77b46d39855",
@@ -86572,6 +86653,33 @@
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
       "problem_url": "https://atcoder.jp/contests/dp/tasks/dp_w",
+      "submission_urls": [],
+      "online_status": "未提出（通常版のACを転記しない）"
+    },
+    {
+      "id": "weighted_interval_stabbing_bounded",
+      "compiler": "Clang",
+      "fast": true,
+      "path": "Fast/Clang/Verify/current/submissions/weighted_interval_stabbing_bounded.cpp",
+      "bytes": 38624,
+      "sha256": "07075d6f26ee45ad483d66029ba031f14a98873fcd91d5bca16347ed98b007ec",
+      "source_paths": {
+        "Algorithm/Weighted_Interval_Stabbing.cpp": "Fast/Clang/Algorithm/Weighted_Interval_Stabbing.cpp"
+      },
+      "source_hashes": {
+        "Algorithm/Weighted_Interval_Stabbing.cpp": "fc188ea88366b488d6e1488baee499232bf10a47265d43f4fbe0bf53dc93fd58"
+      },
+      "driver": "Verify/current/drivers/weighted_interval_stabbing_bounded_main.cpp",
+      "driver_sha256": "fed3905f8598334f0f980bb567d670d2473eff5bf515d65894fa4875e88744a9",
+      "normal_driver": "Verify/current/drivers/weighted_interval_stabbing_bounded_main.cpp",
+      "driver_adapted": false,
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "problem_url": "https://atcoder.jp/contests/awc0192/tasks/awc0192_e",
       "submission_urls": [],
       "online_status": "未提出（通常版のACを転記しない）"
     },

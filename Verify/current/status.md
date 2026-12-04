@@ -805,7 +805,8 @@
 | [walk\_weight\_ranges](submissions/walk_weight_ranges.cpp) | [Yukicoder](https://yukicoder.me/problems/no/3784) | 現行AC | [AC](https://yukicoder.me/submissions/1203596) | 121 ms |
 | [wavelet\_frequency](submissions/wavelet_frequency.cpp) | [Library Checker](https://judge.yosupo.jp/problem/static_range_frequency) | 現行AC | [AC](https://judge.yosupo.jp/submission/421136) | 300 ms |
 | [wavelet\_kth](submissions/wavelet_kth.cpp) | [Library Checker](https://judge.yosupo.jp/problem/range_kth_smallest) | 現行AC | [AC](https://judge.yosupo.jp/submission/421137) | 146 ms |
-| [weighted\_interval\_stabbing](submissions/weighted_interval_stabbing.cpp) | [AtCoder](https://atcoder.jp/contests/dp/tasks/dp_w) | 現行AC | [AC](https://atcoder.jp/contests/dp/submissions/81220254) | 171 ms |
+| [weighted\_interval\_stabbing](submissions/weighted_interval_stabbing.cpp) | [AtCoder](https://atcoder.jp/contests/dp/tasks/dp_w) | 現行AC | [AC](https://atcoder.jp/contests/dp/submissions/81257209) | 172 ms |
+| [weighted\_interval\_stabbing\_bounded](submissions/weighted_interval_stabbing_bounded.cpp) | [AtCoder](https://atcoder.jp/contests/awc0192/tasks/awc0192_e) | 現行AC | [AC](https://atcoder.jp/contests/awc0192/submissions/81257206) | 2 ms |
 | [weighted\_l1\_statistics\_absolute\_minima](submissions/weighted_l1_statistics_absolute_minima.cpp) | [AtCoder](https://atcoder.jp/contests/abc127/tasks/abc127_f) | 現行AC | [AC](https://atcoder.jp/contests/abc127/submissions/81257420) | 40 ms |
 | [weighted\_l1\_statistics\_chalkboard](submissions/weighted_l1_statistics_chalkboard.cpp) | [AtCoder](https://atcoder.jp/contests/abc458/tasks/abc458_d) | 現行AC | [AC](https://atcoder.jp/contests/abc458/submissions/81257422) | 131 ms |
 | [weighted\_monotone\_matching\_dividing](submissions/weighted_monotone_matching_dividing.cpp) | [AtCoder](https://atcoder.jp/contests/arc133/tasks/arc133_b) | 現行AC | [AC](https://atcoder.jp/contests/arc133/submissions/81220281) | 946 ms |

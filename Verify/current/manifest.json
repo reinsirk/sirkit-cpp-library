@@ -178159,7 +178159,8 @@
       ],
       "acl_required": false,
       "submission_urls": [
-        "https://atcoder.jp/contests/dp/submissions/81220254"
+        "https://atcoder.jp/contests/dp/submissions/81220254",
+        "https://atcoder.jp/contests/dp/submissions/81257209"
       ],
       "stamp_submission": "line",
       "group": "weighted_interval_stabbing_20261128",
@@ -178208,15 +178209,98 @@
         ]
       },
       "source_hashes": {
-        "Algorithm/Weighted_Interval_Stabbing.cpp": "98d5d07cf7b474f925851b2fe9fe5201c448c2e91dc3c37fb5bba05897b0be98"
+        "Algorithm/Weighted_Interval_Stabbing.cpp": "cbd0734337fa1e17dee4b6f36c05a92a677401a1fcd46d2b10d32c338d35aa29"
       },
-      "submission_sha256": "606ae2e706f24334231dc7dd6d60f35abfbe67ee1f075342c98d0fd5226491d5",
+      "submission_sha256": "d2ff9d018e12264fa5d91d0d1446602e5c4cbfe3ef2c5990a2131bd02b94cc8f",
       "submission": "Verify/current/submissions/weighted_interval_stabbing.cpp",
-      "bytes": 30744,
-      "judge_status": "要再提出（ソース変更）",
+      "bytes": 39416,
+      "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "0bce38ceeb1bc9d28aa1272bb1577ae638c0ba5849be1cb59b43a77b46d39855",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "weighted_interval_stabbing_bounded",
+      "libraries": [
+        "Algorithm/Weighted_Interval_Stabbing.cpp"
+      ],
+      "driver": "Verify/current/drivers/weighted_interval_stabbing_bounded_main.cpp",
+      "title": "Installing Base Stations",
+      "problem_url": "https://atcoder.jp/contests/awc0192/tasks/awc0192_e",
+      "selection_reason": "各住民の受信可能範囲を半開区間に写し、高々K点で覆う区間の個数を最大化する。",
+      "coverage": [
+        "点数上限のある区間選択",
+        "実座標の候補を閉区間の右端に絞る",
+        "始点と終点に負の座標を含む区間"
+      ],
+      "limitations": "区間の重みはすべて1。重み付き区間と選んだ点の復元は独立参照で検証する。",
+      "samples": [
+        {
+          "input": "4 2\n1 2\n3 1\n8 2\n10 3\n",
+          "output": "4\n",
+          "source": "https://atcoder.jp/contests/awc0192/tasks/awc0192_e",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "5 1\n-5 3\n-5 2\n0 1\n7 2\n10 1\n",
+          "output": "2\n",
+          "source": "https://atcoder.jp/contests/awc0192/tasks/awc0192_e",
+          "origin": "AtCoder公式入力例2。"
+        },
+        {
+          "input": "1 1\n-1000000000 1000000000\n",
+          "output": "1\n",
+          "source": "https://atcoder.jp/contests/awc0192/tasks/awc0192_e",
+          "origin": "AtCoder公式入力例5。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/awc0192/submissions/81257206"
+      ],
+      "stamp_submission": "line",
+      "group": "weighted_interval_stabbing_20261128",
+      "judge_record": {
+        "id": "weighted_interval_stabbing_bounded",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/awc0192/submissions/81257206",
+        "url_kind": "submission",
+        "submission_time": "2026-12-05T00:09:02+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 433,
+        "code_bytes": 41208,
+        "time_ms": 2,
+        "memory_kib": 3756,
+        "submission_sha256": "f0c75fd83886e54ee1408b6f4dfdbc112eaa93f832aeb1514468272b5542ca4a",
+        "evidence_kind": "atcoder_user_confirmed",
+        "evidence_image_sha256": "f95805ec010b972051d7224fb57ffcd834eceee08a0d605def31c71e3115d8b0",
+        "submission_url_evidence": "local_submission_annotation",
+        "code_length_matches_local_crlf": true,
+        "source_confirmation_fields": [
+          "verify_sha256",
+          "code_bytes_crlf",
+          "prior_generated_source_sha256"
+        ],
+        "checked_at_utc": "2026-12-04T15:13:00.937217+00:00",
+        "submitted_stamp_sha256": "862634fc0a6283bcaabdce4e3f1d48117de80d7d31810ad5a5633ce33478a1ad"
+      },
+      "source_hashes": {
+        "Algorithm/Weighted_Interval_Stabbing.cpp": "cbd0734337fa1e17dee4b6f36c05a92a677401a1fcd46d2b10d32c338d35aa29"
+      },
+      "submission_sha256": "f0c75fd83886e54ee1408b6f4dfdbc112eaa93f832aeb1514468272b5542ca4a",
+      "submission": "Verify/current/submissions/weighted_interval_stabbing_bounded.cpp",
+      "bytes": 40283,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "fed3905f8598334f0f980bb567d670d2473eff5bf515d65894fa4875e88744a9",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
