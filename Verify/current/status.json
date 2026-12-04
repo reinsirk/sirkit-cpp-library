@@ -3143,18 +3143,18 @@
         "Graph/Floyd-Warshall.cpp"
       ],
       "source_hashes": {
-        "Graph/Floyd-Warshall.cpp": "33fd3ec3bf79856d2d78394a503fc8c08701d48809f22afc76e7b606e29c4a9a"
+        "Graph/Floyd-Warshall.cpp": "40f118a14fc9260f09d6dd1ada915199c301968699428bc985cab0acc9e8ed5b"
       },
       "submission": "Verify/current/submissions/coverage_graph_floyd_warshall_all_pairs_yuki.cpp",
-      "submission_sha256": "fd80ede80b613dbddca2a0dd958304a68e9ebb020bf1de6a01e68a1ac3ea51a9",
+      "submission_sha256": "97c7ab868522d1c70ae6813836c97d6ac16a26064b89cddec58dfcb93d084108",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1202978",
-        "submission_sha256": "fd80ede80b613dbddca2a0dd958304a68e9ebb020bf1de6a01e68a1ac3ea51a9",
-        "uploaded_source_sha256": "5bba536ac4a4dfbbecef716e58c6a92a6ac8e875443d1e588c2968d66b1ab94f",
+        "url": "https://yukicoder.me/submissions/1204346",
+        "submission_sha256": "97c7ab868522d1c70ae6813836c97d6ac16a26064b89cddec58dfcb93d084108",
+        "uploaded_source_sha256": "c6928e21b104b7f87869e01143cec56bfcc7728d7519d653f2b4deb077656e86",
         "source_match": "exact",
         "time_ms": 2
       }
@@ -6240,19 +6240,44 @@
         "Graph/Floyd-Warshall.cpp"
       ],
       "source_hashes": {
-        "Graph/Floyd-Warshall.cpp": "33fd3ec3bf79856d2d78394a503fc8c08701d48809f22afc76e7b606e29c4a9a"
+        "Graph/Floyd-Warshall.cpp": "40f118a14fc9260f09d6dd1ada915199c301968699428bc985cab0acc9e8ed5b"
       },
       "submission": "Verify/current/submissions/floyd_warshall.cpp",
-      "submission_sha256": "5340ff4ae1f3e6c2e3563116fe4d30013fcf9e849863bf03f96fc60870f7eef2",
+      "submission_sha256": "b82eaa7d0cfcc3460d400c786c1612e395620d5cf289c5df60dad6059e88a9a6",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc012/submissions/81228163",
-        "submission_sha256": "5340ff4ae1f3e6c2e3563116fe4d30013fcf9e849863bf03f96fc60870f7eef2",
+        "url": "https://atcoder.jp/contests/abc012/submissions/81256142",
+        "submission_sha256": "b82eaa7d0cfcc3460d400c786c1612e395620d5cf289c5df60dad6059e88a9a6",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 8
+        "time_ms": 7
+      }
+    },
+    {
+      "id": "floyd_warshall_add_edge",
+      "title": "Road Blocked",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc375/tasks/abc375_f",
+      "libraries": [
+        "Graph/Floyd-Warshall.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Floyd-Warshall.cpp": "40f118a14fc9260f09d6dd1ada915199c301968699428bc985cab0acc9e8ed5b"
+      },
+      "submission": "Verify/current/submissions/floyd_warshall_add_edge.cpp",
+      "submission_sha256": "c95df8d1ef0bc6818c6b1c0dccc3feebb4b11cbaff7d22b3cc5896f6208f23dc",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc375/submissions/81256138",
+        "submission_sha256": "c95df8d1ef0bc6818c6b1c0dccc3feebb4b11cbaff7d22b3cc5896f6208f23dc",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 127
       }
     },
     {
@@ -7694,10 +7719,10 @@
         "Graph/Bellman-Ford.cpp": "643238d45f4d406d2ce0e53041b8db9a94925da59572e37d8e30b32f6db4b1d5",
         "Graph/Bellman-Ford_SFPA.cpp": "b8acb797dd6cd881d39ffc2f55f68d8e512affbedb0d93864e3fd1b95c346932",
         "Graph/Dijkstra.cpp": "16ef43c028d36379f2ad1ff3887de78b7c9463a6a319b9de31bead814384c388",
-        "Graph/Floyd-Warshall.cpp": "33fd3ec3bf79856d2d78394a503fc8c08701d48809f22afc76e7b606e29c4a9a"
+        "Graph/Floyd-Warshall.cpp": "40f118a14fc9260f09d6dd1ada915199c301968699428bc985cab0acc9e8ed5b"
       },
       "submission": "Verify/current/submissions/graph_local.cpp",
-      "submission_sha256": "2d94d1c46fdee5ac403c166b30a063d53e47c6891b5fa4477acbca97df855afb",
+      "submission_sha256": "3decb6723f868b8da7d7a16b7db7b6f7e5617363e4bebeeae98b7aadefc118d3",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -8490,19 +8515,19 @@
         "Graph/Incremental_APSP.cpp"
       ],
       "source_hashes": {
-        "Graph/Incremental_APSP.cpp": "9c5538bf532e620832f74b13a8804a260364b6d59baf5f6eb46a4d7e72e6ebdd"
+        "Graph/Incremental_APSP.cpp": "33a3a2a28b4bb82388e665937ebe79e2811d0e97ebdc69fe55a1e2355ee32564"
       },
       "submission": "Verify/current/submissions/incremental_apsp.cpp",
-      "submission_sha256": "f6fb514692a0dbf7005f7d964548331a8c3f859640378f594d99c21f48aa7d5e",
+      "submission_sha256": "e9cf26cb90c043372c55304d071ae2e162b53fa19f557b6b95e75ee7d2931802",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc375/submissions/81193209",
-        "submission_sha256": "f6fb514692a0dbf7005f7d964548331a8c3f859640378f594d99c21f48aa7d5e",
+        "url": "https://atcoder.jp/contests/abc375/submissions/81256149",
+        "submission_sha256": "e9cf26cb90c043372c55304d071ae2e162b53fa19f557b6b95e75ee7d2931802",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 57
+        "time_ms": 58
       }
     },
     {
@@ -21090,7 +21115,7 @@
     }
   ],
   "counts": {
-    "current_ac": 754,
+    "current_ac": 755,
     "source_changed": 17,
     "unsubmitted": 0,
     "non_ac": 0,

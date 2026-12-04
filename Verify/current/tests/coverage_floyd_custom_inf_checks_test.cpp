@@ -80,7 +80,8 @@ int main() {
 #endif
     check_wide_distance(sirkit::kInf);
     check_wide_distance(std::numeric_limits<std::int64_t>::max());
-    for (auto weight : {std::int64_t{7}, std::numeric_limits<std::int64_t>::max() / 3}) {
+    for (auto weight : {std::int64_t{7}, std::numeric_limits<std::int64_t>::max() / 3,
+                        std::numeric_limits<std::int64_t>::max() / 2}) {
         constexpr auto kWideInf = std::numeric_limits<std::int64_t>::max();
         // 非負の2頂点グラフで、通常幅の加算を安全とする限度をまたぐ。
         Matrix cost{{0, weight}, {kWideInf, 0}};

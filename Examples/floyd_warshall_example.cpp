@@ -19,6 +19,8 @@ int main() {
     std::cout << distance[0][2] << ' ' << (distance[0][4] == inf) << '\n'; // 2 1
     for (int vertex : FloydWarshallPath(next, 0, 2)) std::cout << vertex << ' ';
     std::cout << '\n'; // 0 1 2
+    FloydWarshallAddEdge(distance, next, 3, 4, 1, inf);
+    std::cout << distance[0][4] << '\n'; // 10
 
     auto negative = initial;
     negative[2][1] = 1; // 1→2→1が負閉路。

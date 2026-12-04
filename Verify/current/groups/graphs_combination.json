@@ -253,7 +253,7 @@
       "title": "D - バスと避けられない運命",
       "selection_reason": "LCに同条件の全点対距離問題を確認できない。yukicoder1344はFloydWarshallの全行の距離が出力へ直接反映され、旧AtCoderより負辺/未到達も検証する。旧問題の負閉路影響範囲・到達個数等の異なる出力も補完として維持する。",
       "coverage": "FloydWarshallによる全点間距離、グラフの中心。",
-      "limitations": "非負・無向・連結グラフ。負辺・負閉路・未到達・経路復元はローカル補足。提出80246981は画像でAC・6msを確認した記録で本文未照合。追加改修後はオンライン未提出。",
+      "limitations": "非負・無向・連結グラフ。負辺・負閉路・未到達・経路復元はローカル補足。",
       "samples": [
         {
           "input": "3 2\n1 2 10\n2 3 10\n",
@@ -310,7 +310,8 @@
         "https://atcoder.jp/contests/abc012/submissions/80247084",
         "https://atcoder.jp/contests/abc012/submissions/80459239",
         "https://atcoder.jp/contests/abc012/submissions/80790251",
-        "https://atcoder.jp/contests/abc012/submissions/81228163"
+        "https://atcoder.jp/contests/abc012/submissions/81228163",
+        "https://atcoder.jp/contests/abc012/submissions/81256142"
       ],
       "gcc_optimization": "O3,unroll-loops",
       "previous_selection_reason": "Library Checkerに全点間最短路の直接対応問題がないため、AtCoderの全点間距離を使う問題を選定。",
