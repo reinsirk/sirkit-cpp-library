@@ -6,10 +6,10 @@
 
 | 対応コンパイラ | 通常版 | 速度優先版 |
 | --- | --- | --- |
-| 共通 | [Variants/Portable](../Variants/Portable) | [Fast/Portable](../Fast/Portable) |
-| GCC専用 | [Variants/GCC](../Variants/GCC) | [Fast/GCC](../Fast/GCC) |
-| Clang専用 | [Variants/Clang](../Variants/Clang) | [Fast/Clang](../Fast/Clang) |
-| MSVC専用 | [Variants/MSVC](../Variants/MSVC) | [Fast/MSVC](../Fast/MSVC) |
+| 共通 | [Variants/Portable](../Variants/Portable) | [Fast共通版ZIP](https://github.com/reinsirk/sirkit-cpp-library/releases/latest/download/sirkit-cpp-library_fast_portable.zip) |
+| GCC専用 | [Variants/GCC](../Variants/GCC) | [Fast GCC版ZIP](https://github.com/reinsirk/sirkit-cpp-library/releases/latest/download/sirkit-cpp-library_fast_gcc.zip) |
+| Clang専用 | [Variants/Clang](../Variants/Clang) | [Fast Clang版ZIP](https://github.com/reinsirk/sirkit-cpp-library/releases/latest/download/sirkit-cpp-library_fast_clang.zip) |
+| MSVC専用 | [Variants/MSVC](../Variants/MSVC) | [Fast MSVC版ZIP](https://github.com/reinsirk/sirkit-cpp-library/releases/latest/download/sirkit-cpp-library_fast_msvc.zip) |
 
 共通版はGCC・Clang・MSVCを対象に、処理系による分岐を保持します。専用版は対象の処理系で成立しない分岐を取り除き、CPU・コンパイラのバージョン・利用側の設定に依存する条件を保持します。MSVCではGNU系の128ビット整数やSIMD拡張に対する標準C++の代替処理を使います。
 
@@ -50,12 +50,9 @@ Node::nも生ポインタなので、通常版の.get()・.reset()は参照やnu
 ## 生成と検証
 
 ```sh
-python3 Scripts/generate_fast_sources.py
-python3 Scripts/generate_variants.py
-python3 Scripts/generate_fast_sources.py --check
-python3 Scripts/generate_variants.py --check
+python3 Scripts/generate_release_variants.py
 ```
 
-専用生成元はFast/Source、対応表はScripts/fast_overrides.jsonです。生成済みファイルを直接編集せず、通常ソースまたは専用生成器を変更します。複数ライブラリの連結は[結合ツール](bundling.md)を使えます。
+このコマンドはコンパイラ別の通常版と提出用コードを照合し、速度優先版を `Fast/` に出力します。速度優先版を修正するときは通常版の原本か [専用生成器](../Scripts/generate_fast_sources.py)を変更します。複数ライブラリの連結には[結合ツール](bundling.md)を使えます。
 
 各PRで全8版の単独ビルドと動作を検査します。実行条件は[CIの品質検査](ci_quality.md)を参照してください。

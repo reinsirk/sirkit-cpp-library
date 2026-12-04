@@ -167,6 +167,8 @@ jobs:
         uses: actions/configure-pages@v6
         with:
           enablement: false
+      - name: Generate the Fast variants from the reviewed merge
+        run: python3 Scripts/generate_release_variants.py
       - name: Build the merged main site
         env:
           PAGES_BASEURL: ${{ steps.pages.outputs.base_path }}

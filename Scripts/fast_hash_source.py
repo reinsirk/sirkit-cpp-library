@@ -112,7 +112,7 @@ def build(source: str, kind: str, root: Path) -> str:
         at = body.rindex("invalidate();") + len("invalidate();")
         body = body[:at] + "\n        next.release_storage();state.release_storage();" + body[at:]
         source = source[:opening + 1] + body + source[end - 1:]
-    helper = unwrap_source((root / "Fast/Source/Internal/Hash_Released_Array.cpp").read_text())
+    helper = unwrap_source((root / "Scripts/fast_sources/Hash_Released_Array.inc").read_text())
     helper = helper[helper.index("#include "):].rstrip() + "\n"
     at = source.index("#include ")
     return wrap_source(source[:at] + helper + "\n#if !defined(SIRKIT_DISABLE_SIMD) && defined(__SSE2__) && (defined(__x86_64__) || defined(__i386__))\n#include <emmintrin.h>\n#endif\n\n" + source[at:])

@@ -1,0 +1,373 @@
+--- a/Node.cpp
++++ b/Node.cpp
+@@ -1,205 +1,116 @@
+ // SPDX-License-Identifier: CC0-1.0
+-// ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/node.md
++// ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/fast_variants.md
+ //
+ // API一覧
+-// [Node・単方向連結列]
+-// Node(next={}): 値を持たない単方向ノード。nはNode自体を所有するshared_ptrを接続する。
+-// コピーはnを共有し、ムーブはnを移す。循環の自動回収は行わない。
+-// 非共有の後続k個をO(k)時間・O(1)追加領域で解放。長い連結は反復、2ノード以下は通常破棄。
+-// make_node(next={}): nextを後続に持つ新しいノードを返す。O(1)時間・1回確保。
+-// make_chain(count, tail={}): tailの前にcount個追加して先頭を返す。0個ならtail。O(count)時間・count回確保。
+-// chain_size(head): ノード数を返す。循環は既定でinvalid_argument、検査省略時は循環なしが前提。O(k)時間・O(1)領域。
+-// chain_tail(head): 末尾（空ならnullptr）を返す。循環は既定でinvalid_argument、検査省略時は循環なしが前提。O(k)時間・O(1)領域。
+-// chain_nth(head, index): 0始まりのindex番目（不足ならnullptr）を返す。循環も可。非循環O(min(index+1,k))、循環O(index+1)時間・O(1)領域。
+-// push_front_node(head): 新しい先頭を追加してheadを更新する。O(1)時間・1回確保。
+-// pop_front_node(head): headを次へ移し、空ならfalseを返す。共有された元先頭のnは保持する。O(1)時間・領域。
+-// reverse_chain(head): 循環なしのnを逆転し新しい先頭を返す。共有者にも変更が見える。O(k)時間・O(1)領域。
+-// clone_chain(head): 独立した同長の列を返す。循環は既定でinvalid_argument、検査省略時は循環なしが前提。O(k)時間・k回確保。
+-// cycle_entry(head): 循環入口の非所有ポインタ（循環なしならnullptr）を返す。O(k)時間・O(1)領域。
+-// has_cycle(head): 循環の有無を返す。O(k)時間・O(1)領域。
+-// break_cycle(head): 循環の末尾から入口への辺を切り、切ったらtrueを返す。共有者にも変更が見える。O(k)時間・O(1)領域。
+-// clear_chain(head): headを空にし、共有されていない後続k個を反復解放する。循環回収には先にbreak_cycle。O(k)時間・O(1)領域。
++// [速度優先版 Node・単方向連結列]
++// Node::nと各関数のノード引数/戻り値はNode*。自動所有・参照カウント・自動解放はない。
++// make_node(next=nullptr): 共有bump poolから1ノード確保。償却O(1)、deleteしない。
++// make_chain(count,tail=nullptr): 4096個以下は共有pool、大きい列はnew Node[count]で連続確保しtailへ接続。O(count+1)。
++// 単一スレッド専用。共有poolは4096ノードずつ拡張し、既存アドレスを保つ。個別deleteは禁止、領域はプロセス終了まで保持。
++// chain_size/chain_tail/clone_chain/reverse_chainは循環なしが前提。サイズはsize_t以内。
++// chain_size(head): ノード数。chain_tail(head): 末尾（空ならnullptr）。ともにO(k)。
++// chain_nth(head,index): index番目、末尾を超えればnullptr。O(min(index+1,k))、循環時はO(index+1)。
++// push_front_node(head): make_nodeで先頭追加、O(1)。pop_front_node(head): 次へ進み、空ならfalse、O(1)。
++// reverse_chain(head): リンクを逆転して新先頭を返す。O(k)、共有参照にも変更が見える。
++// clone_chain(head): 独立した同長の連続領域を返す。2回走査でO(k+1)、追加確保は高々1回。
++// cycle_entry(head)/has_cycle(head): 循環入口/有無、O(k)。break_cycle(head): 循環の末尾を切り、切ればtrue、O(k)。
++// clear_chain(head): head=nullptrとするだけ、O(1)。全APIで例外後の回復・入力検査は省く。
+
+ #include <cstddef>
+-#include <limits>
+-#include <memory>
+-#include <stdexcept>
+-#include <utility>
+
+ #ifndef SIRKIT_NODE_DEFINED
+ #define SIRKIT_NODE_DEFINED
+ struct Node {
+-    std::shared_ptr<Node> n;
++    Node* n;
++    explicit Node(Node* next = nullptr) noexcept : n(next) {}
++};
++#endif
+
+-    explicit Node(std::shared_ptr<Node> next = {}) noexcept : n(std::move(next)) {}
+-    Node(const Node&) noexcept = default;
+-    Node(Node&&) noexcept = default;
+-    Node& operator=(const Node&) noexcept = default;
+-    Node& operator=(Node&&) noexcept = default;
+-
+-    ~Node() {
+-        if (!n || !n->n) return;
+-        if (n.use_count() != 1) return;
+-        auto current = std::move(n);
+-        do {
+-            auto next = std::move(current->n);
+-            current.swap(next); // nextが解放するノードのnは空なので、連結に沿って再帰しない。
+-        } while (current.use_count() == 1 && current);
++#ifndef SIRKIT_FAST_NODE_POOL_DEFINED
++#define SIRKIT_FAST_NODE_POOL_DEFINED
++namespace reinsirk::detail {
++inline Node* node_pool_next = nullptr;
++inline Node* node_pool_end = nullptr;
++inline Node* allocate_node_chunk(std::size_t count) {
++    if (!node_pool_next || static_cast<std::size_t>(node_pool_end - node_pool_next) < count) {
++        node_pool_next = new Node[4096];
++        node_pool_end = node_pool_next + 4096;
+     }
+-};
++    Node* first = node_pool_next;
++    node_pool_next += count;
++    return first;
++}
++}
+ #endif
+
+ #ifndef SIRKIT_MAKE_NODE_DEFINED
+ #define SIRKIT_MAKE_NODE_DEFINED
+-inline std::shared_ptr<Node> make_node(std::shared_ptr<Node> next = {}) {
+-    return std::make_shared<Node>(std::move(next));
++inline Node* make_node(Node* next = nullptr) {
++    Node* node = reinsirk::detail::allocate_node_chunk(1);
++    node->n = next;
++    return node;
+ }
+ #endif
+
+ #ifndef SIRKIT_MAKE_CHAIN_DEFINED
+ #define SIRKIT_MAKE_CHAIN_DEFINED
+-inline std::shared_ptr<Node> make_chain(std::size_t count, std::shared_ptr<Node> tail = {}) {
+-    while (count != 0) {
+-        tail = make_node(std::move(tail));
+-        --count;
+-    }
+-    return tail;
++inline Node* make_chain(std::size_t count, Node* tail = nullptr) {
++    if (count == 0) return tail;
++    Node* first = count <= 4096 ? reinsirk::detail::allocate_node_chunk(count) : new Node[count];
++    for (std::size_t i = 1; i < count; ++i) first[i - 1].n = first + i;
++    first[count - 1].n = tail;
++    return first;
+ }
+-#endif
+-
+-#ifndef SKIP_RUNTIME_CHECKS
+-#ifndef SIRKIT_INTERNAL_CHAIN_CYCLE_CHECK_DEFINED
+-#define SIRKIT_INTERNAL_CHAIN_CYCLE_CHECK_DEFINED
+-namespace reinsirk::detail {
+-// 通常走査で進んだ先を受け取り、循環を検出する。
+-struct ChainCycleCheck {
+-    const Node* checkpoint;
+-    std::size_t power = 1;
+-    std::size_t distance = 0;
+-
+-    explicit ChainCycleCheck(const Node* head) noexcept : checkpoint(head) {}
+-
+-    void advance(const Node* current) {
+-        if (current == nullptr) return;
+-        ++distance;
+-        if (current == checkpoint) throw std::invalid_argument("chain contains a cycle");
+-        if (distance == power) {
+-            checkpoint = current;
+-            distance = 0;
+-            constexpr auto max = std::numeric_limits<std::size_t>::max();
+-            power = power > max / 2 ? max : power * 2;
+-        }
+-    }
+-};
+-}  // namespace reinsirk::detail
+-#endif
+ #endif
+
+ #ifndef SIRKIT_CHAIN_SIZE_DEFINED
+ #define SIRKIT_CHAIN_SIZE_DEFINED
+-namespace reinsirk::detail {
+-template<std::size_t Maximum>
+-inline std::size_t chain_size_bounded(const Node* current) {
+-    std::size_t size = 0;
+-#ifdef SKIP_RUNTIME_CHECKS
+-    static_assert(Maximum >= 2);
+-    while (current != nullptr && size <= Maximum - 2) {
+-        current = current->n.get();
+-        if (current == nullptr) return size + 1;
+-        current = current->n.get();
+-        size += 2;
+-    }
+-#endif
+-#ifndef SKIP_RUNTIME_CHECKS
+-    ChainCycleCheck cycle_check(current);
+-#endif
+-    while (current != nullptr) {
+-        if (size == Maximum) {
+-            throw std::length_error("chain size is not representable");
+-        }
+-        ++size;
+-        current = current->n.get();
+-#ifndef SKIP_RUNTIME_CHECKS
+-        cycle_check.advance(current);
+-#endif
+-    }
+-    return size;
+-}
+-}
+-
+-inline std::size_t chain_size(const std::shared_ptr<Node>& head) {
+-    return reinsirk::detail::chain_size_bounded<
+-        std::numeric_limits<std::size_t>::max()>(head.get());
++inline std::size_t chain_size(const Node* head) noexcept {
++    std::size_t count = 0;
++    for (; head; head = head->n) ++count;
++    return count;
+ }
+ #endif
+
+ #ifndef SIRKIT_CHAIN_TAIL_DEFINED
+ #define SIRKIT_CHAIN_TAIL_DEFINED
+-inline std::shared_ptr<Node> chain_tail(const std::shared_ptr<Node>& head) {
+-    const std::shared_ptr<Node>* link = &head;
+-#ifndef SKIP_RUNTIME_CHECKS
+-    reinsirk::detail::ChainCycleCheck cycle_check(head.get());
+-#endif
+-    while (*link && (*link)->n) {
+-        link = &(*link)->n;
+-#ifndef SKIP_RUNTIME_CHECKS
+-        cycle_check.advance(link->get());
+-#endif
+-    }
+-    return *link;
++inline Node* chain_tail(Node* head) noexcept {
++    if (head) while (head->n) head = head->n;
++    return head;
+ }
+ #endif
+
+ #ifndef SIRKIT_CHAIN_NTH_DEFINED
+ #define SIRKIT_CHAIN_NTH_DEFINED
+-inline std::shared_ptr<Node> chain_nth(const std::shared_ptr<Node>& head, std::size_t index) {
+-    const std::shared_ptr<Node>* link = &head;
+-#if defined(__GNUC__) && !defined(__clang__)
+-    if (!head) return head;
+-    while (*link && index >= 2) {
+-        link = &(*link)->n;
+-        --index;
+-        if (!*link) return *link;
+-        link = &(*link)->n;
+-        --index;
+-    }
+-#endif
+-    while (*link && index != 0) {
+-        link = &(*link)->n;
+-        --index;
+-    }
+-    return *link;
++inline Node* chain_nth(Node* head, std::size_t index) noexcept {
++    for (; head && index; --index) head = head->n;
++    return head;
+ }
+ #endif
+
+ #ifndef SIRKIT_PUSH_FRONT_NODE_DEFINED
+ #define SIRKIT_PUSH_FRONT_NODE_DEFINED
+-inline void push_front_node(std::shared_ptr<Node>& head) {
+-    auto next = make_node();
+-    next->n = std::move(head);
+-    head = std::move(next);
+-}
++inline void push_front_node(Node*& head) { head = make_node(head); }
+ #endif
+
+ #ifndef SIRKIT_POP_FRONT_NODE_DEFINED
+ #define SIRKIT_POP_FRONT_NODE_DEFINED
+-inline bool pop_front_node(std::shared_ptr<Node>& head) noexcept {
++inline bool pop_front_node(Node*& head) noexcept {
+     if (!head) return false;
+-    auto next = head->n;
+-    head = std::move(next);
++    head = head->n;
+     return true;
+ }
+ #endif
+
+ #ifndef SIRKIT_REVERSE_CHAIN_DEFINED
+ #define SIRKIT_REVERSE_CHAIN_DEFINED
+-inline std::shared_ptr<Node> reverse_chain(std::shared_ptr<Node> head) noexcept {
+-    std::shared_ptr<Node> previous;
++inline Node* reverse_chain(Node* head) noexcept {
++    Node* previous = nullptr;
+     while (head) {
+-        auto next = std::move(head->n);
+-        head->n = std::move(previous);
+-        previous = std::move(head);
+-        head = std::move(next);
++        Node* next = head->n;
++        head->n = previous;
++        previous = head;
++        head = next;
+     }
+     return previous;
+ }
+@@ -207,52 +118,31 @@
+
+ #ifndef SIRKIT_CLONE_CHAIN_DEFINED
+ #define SIRKIT_CLONE_CHAIN_DEFINED
+-inline std::shared_ptr<Node> clone_chain(const std::shared_ptr<Node>& head) {
+-    std::shared_ptr<Node> result;
+-    auto* link = &result;
+-    const Node* current = head.get();
+-#ifndef SKIP_RUNTIME_CHECKS
+-    reinsirk::detail::ChainCycleCheck cycle_check(current);
+-#endif
+-    while (current != nullptr) {
+-        *link = make_node();
+-        link = &(*link)->n;
+-        current = current->n.get();
+-#ifndef SKIP_RUNTIME_CHECKS
+-        cycle_check.advance(current);
+-#endif
+-    }
+-    return result;
+-}
++inline Node* clone_chain(const Node* head) { return make_chain(chain_size(head)); }
+ #endif
+
+ #ifndef SIRKIT_CYCLE_ENTRY_DEFINED
+ #define SIRKIT_CYCLE_ENTRY_DEFINED
+-inline Node* cycle_entry(const std::shared_ptr<Node>& head) noexcept {
+-    Node* slow = head.get();
+-    Node* fast = head.get();
++inline Node* cycle_entry(Node* head) noexcept {
++    Node* slow = head;
++    Node* fast = head;
+     do {
+-        if (fast == nullptr || !fast->n) return nullptr;
+-        slow = slow->n.get();
+-        fast = fast->n->n.get();
++        if (!fast || !fast->n) return nullptr;
++        slow = slow->n;
++        fast = fast->n->n;
+     } while (slow != fast);
+-    slow = head.get();
+-    while (slow != fast) {
+-        slow = slow->n.get();
+-        fast = fast->n.get();
+-    }
++    for (slow = head; slow != fast; slow = slow->n, fast = fast->n) {}
+     return slow;
+ }
+ #endif
+
+ #ifndef SIRKIT_HAS_CYCLE_DEFINED
+ #define SIRKIT_HAS_CYCLE_DEFINED
+-inline bool has_cycle(const std::shared_ptr<Node>& head) noexcept {
+-    Node* slow = head.get();
+-    Node* fast = head.get();
+-    while (fast != nullptr && fast->n) {
+-        slow = slow->n.get();
+-        fast = fast->n->n.get();
++inline bool has_cycle(Node* head) noexcept {
++    Node* slow = head;
++    Node* fast = head;
++    while (fast && fast->n) {
++        slow = slow->n; fast = fast->n->n;
+         if (slow == fast) return true;
+     }
+     return false;
+@@ -261,30 +151,17 @@
+
+ #ifndef SIRKIT_BREAK_CYCLE_DEFINED
+ #define SIRKIT_BREAK_CYCLE_DEFINED
+-inline bool break_cycle(const std::shared_ptr<Node>& head) noexcept {
+-    Node* slow = head.get();
+-    Node* fast = slow;
+-    Node* last = nullptr;
+-    do {
+-        if (fast == nullptr || !fast->n) return false;
+-        slow = slow->n.get();
+-        last = fast->n.get();
+-        fast = last->n.get();
+-    } while (slow != fast);
+-    slow = head.get();
+-    while (slow != last->n.get()) {
+-        slow = slow->n.get();
+-        last = last->n.get();
+-    }
+-    auto keep_alive = head;
+-    last->n.reset();
++inline bool break_cycle(Node* head) noexcept {
++    Node* entry = cycle_entry(head);
++    if (!entry) return false;
++    Node* last = entry;
++    while (last->n != entry) last = last->n;
++    last->n = nullptr;
+     return true;
+ }
+ #endif
+
+ #ifndef SIRKIT_CLEAR_CHAIN_DEFINED
+ #define SIRKIT_CLEAR_CHAIN_DEFINED
+-inline void clear_chain(std::shared_ptr<Node>& head) noexcept {
+-    head.reset();
+-}
++inline void clear_chain(Node*& head) noexcept { head = nullptr; }
+ #endif

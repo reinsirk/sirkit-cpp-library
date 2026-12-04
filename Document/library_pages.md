@@ -20,7 +20,7 @@
 
 通常版は入力検査が既定で有効です。利用側でコードを貼り付ける前に `#define SKIP_RUNTIME_CHECKS` と書くと、対象の検査を省けます。速度優先版は競技プログラミングの提出向けです。生成時に対象の検査を省き、一部の実装ではメモリの解放も省きます。残る検査とメモリ管理は[配布版の説明](fast_variants.md)を参照してください。
 
-ダウンロード先は生成サイトに同梱する `.cpp` ファイルです。[生成版の一覧](../Variants/manifest.json)と照合して8構成を掲載し、原本と生成版のSHA-256、ページのリンク先、ダウンロード内容を確認します。APIの説明と検証結果は通常版について表示します。
+ダウンロード先は生成サイトに同梱する `.cpp` ファイルです。生成時に作る一覧と照合して8構成を掲載し、原本と生成版のSHA-256、ページのリンク先、ダウンロード内容を確認します。APIの説明と検証結果は通常版について表示します。
 
 各ライブラリには必要な自作部品を埋め込んでいるため、表示中のコードやダウンロードした `.cpp` をそのまま貼り付けられます。標準・処理系のヘッダーは `#include` で読み込みます。Mintを引数に取るライブラリでは、Mintを利用側で用意します。複数のライブラリをまとめるときは[結合スクリプト](bundling.md)を使えます。
 
@@ -53,6 +53,7 @@ Python 3.11以上、Ruby 3.3、Bundler 2.6.9を用意します。
 python3 -m venv .competitive-verifier/cache/pages-venv
 .competitive-verifier/cache/pages-venv/bin/python -m pip install -r .competitive-verifier/requirements.txt
 python3 Scripts/ci_contracts.py --compiler g++ --output .competitive-verifier/build/contracts
+python3 Scripts/generate_release_variants.py
 .competitive-verifier/cache/pages-venv/bin/python Scripts/build_library_pages.py \
   --report .competitive-verifier/build/contracts \
   --output .competitive-verifier/build/pages --baseurl '' --render

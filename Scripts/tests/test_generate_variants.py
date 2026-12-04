@@ -81,6 +81,22 @@ class VariantsTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 MODULE.specialize(source, "GCC")
 
+    def test_release_generation_rebuilds_fast_and_checks_tracked_safe_variants(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "template.cpp").write_text("// source\n")
+            expected = MODULE.generate(root)
+            fast = root / "Fast/GCC/template.cpp"
+            fast.unlink()
+            (root / "Variants/manifest.json").unlink()
+            self.assertEqual(MODULE.generate(root, fast_only=True), expected)
+            self.assertTrue(fast.is_file())
+            safe = root / "Variants/GCC/template.cpp"
+            safe.write_text("// stale\n")
+            with self.assertRaisesRegex(ValueError, "Variants/GCC/template.cpp"):
+                MODULE.generate(root, fast_only=True)
+            self.assertEqual(safe.read_text(), "// stale\n")
+
     def test_truth_table_against_real_preprocessor(self):
         conditions = [
             "defined(__GNUC__)", "!defined(__clang__)",

@@ -3,6 +3,16 @@
 .competitive-verifier/generated/
 .competitive-verifier/build/
 .competitive-verifier/cache/
+# 配布版の生成物。通常版のVariants/*と専用Verifyドライバーは追跡する。
+/Fast/Portable/
+/Fast/GCC/
+/Fast/Clang/
+/Fast/MSVC/
+/Fast/Source/
+/Fast/source_manifest.json
+/Scripts/fast_overrides.json
+/Variants/manifest.json
+/Variants/verify_manifest.json
 # Python実行時に再生成されるキャッシュ。
 __pycache__/
 *.pyc

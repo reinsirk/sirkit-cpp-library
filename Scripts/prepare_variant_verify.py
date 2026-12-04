@@ -18,7 +18,7 @@ def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def prepare(check: bool = False) -> dict:
+def prepare(check: bool = False, *, fast_only: bool = False) -> dict:
     entries = prepare_verify.collect()
     overrides_path = ROOT / "Scripts/fast_driver_overrides.json"
     overrides = json.loads(overrides_path.read_text()) if overrides_path.exists() else {}
@@ -44,7 +44,7 @@ def prepare(check: bool = False) -> dict:
                 profile_label = "// Profile: " + prefix + "; online judgement is recorded separately."
                 urls = annotations.get(annotation_key, [])
                 # 旧生成形式の通常版URLを、その配布版自身の提出記録として取り込まない。
-                if not check and output.is_file() and profile_label in output.read_text().splitlines():
+                if not check and not fast_only and output.is_file() and profile_label in output.read_text().splitlines():
                     urls = list(dict.fromkeys(urls + re.findall(r"^// Submission: (https?://\S+)\s*$", output.read_text(), re.M)))
                     if urls:
                         annotations[annotation_key] = urls
@@ -57,7 +57,7 @@ def prepare(check: bool = False) -> dict:
                 data = "".join(lines).encode()
                 if len(data) > 512 * 1024:
                     raise ValueError("提出コードが512 KiBを超えています: " + target)
-                if check:
+                if check or (fast_only and not fast):
                     if not output.is_file() or output.read_bytes() != data:
                         raise ValueError("提出用の生成版が同期していません: " + target)
                 else:
@@ -75,7 +75,7 @@ def prepare(check: bool = False) -> dict:
                                             "problem_url": entry.get("problem_url"),
                                             "submission_urls": urls[-1:],
                                             "online_status": "提出URLあり・判定未照合" if urls else "未提出（通常版のACを転記しない）"})
-    if not check and annotations:
+    if not check and not fast_only and annotations:
         annotation_path.write_text(json.dumps(annotations, ensure_ascii=False, indent=2) + "\n")
     path = ROOT / "Variants/verify_manifest.json"
     data = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode()
@@ -89,6 +89,9 @@ def prepare(check: bool = False) -> dict:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    result = prepare(parser.parse_args().check)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true")
+    mode.add_argument("--fast-only", action="store_true", help="通常版を照合し、速度優先版を生成する")
+    args = parser.parse_args()
+    result = prepare(args.check, fast_only=args.fast_only)
     print(str(len(result["entries"])) + "件のコンパイラ別・速度優先Verify: 同期" )

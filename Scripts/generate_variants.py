@@ -246,7 +246,7 @@ def edition_source(source: str, relative: str, compiler: str, fast: bool) -> str
     return specialize(source, compiler, fast)
 
 
-def generate(root: Path, check: bool = False) -> dict:
+def generate(root: Path, check: bool = False, *, fast_only: bool = False) -> dict:
     manifest = {"format": 1, "generated_by": "Scripts/generate_variants.py", "entries": []}
     overrides_path = root / "Scripts/fast_overrides.json"
     overrides = json.loads(overrides_path.read_text()) if overrides_path.exists() else {}
@@ -269,7 +269,7 @@ def generate(root: Path, check: bool = False) -> dict:
                 target = ("Fast/" if fast else "Variants/") + compiler + "/" + relative
                 output = root / target
                 expected.add(target)
-                if check:
+                if check or (fast_only and not fast):
                     if not output.is_file() or output.read_bytes() != encoded:
                         raise ValueError("生成版が同期していません: " + target)
                 else:
@@ -298,9 +298,11 @@ def generate(root: Path, check: bool = False) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true")
+    mode.add_argument("--fast-only", action="store_true", help="通常版を照合し、速度優先版を生成する")
     options = parser.parse_args()
-    result = generate(ROOT, options.check)
+    result = generate(ROOT, options.check, fast_only=options.fast_only)
     print(f"{len(result['entries'])}件のコンパイラ別・速度優先版: " + ("同期確認" if options.check else "生成"))
 
 
