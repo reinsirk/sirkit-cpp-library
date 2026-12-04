@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: fc72c9a445744044d1950b74ce047ebb0db1909addee79a98a3e67099523f897
+// Verify-SHA256: 5fd3027626195950e3b28bd203da6a284fc03121cb685ace529e072a035a9711
 // Verify: https://atcoder.jp/contests/abc394/tasks/abc394_g
-// Submission: https://atcoder.jp/contests/abc394/submissions/81193464
+// Submission: https://atcoder.jp/contests/abc394/submissions/81257418
 
 // Library: Graph/Kruskal_Reconstruction_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -744,6 +744,57 @@ inline void SortSpanningEdgeWeights(std::vector<std::uint64_t> &keys, int id_bit
         keys.swap(temporary);
     }
 }
+
+inline void SortWideSpanningEdgeWeights(std::span<const SpanningTreeEdge> edges, std::uint64_t minimum,
+                                        std::vector<std::uint64_t> &order)
+{
+    struct Key
+    {
+        std::uint64_t weight;
+        std::size_t id;
+    };
+
+    constexpr int kDigitBits = 8;
+    constexpr std::size_t kBuckets = 1U << kDigitBits;
+    constexpr auto kDigitMask = kBuckets - 1;
+    std::vector<Key> keys;
+    keys.reserve(edges.size());
+    std::uint64_t varying = 0;
+    for (std::size_t id = 0; id < edges.size(); ++id)
+    {
+        const auto weight = static_cast<std::uint64_t>(edges[id].weight) - minimum;
+        keys.push_back({weight, id});
+        // The minimum becomes zero, so the OR marks all nonconstant digits.
+        varying |= weight;
+    }
+    std::vector<Key> temporary(keys.size());
+    while (varying != 0)
+    {
+        const int shift = std::countr_zero(varying) / kDigitBits * kDigitBits;
+        varying &= ~(std::uint64_t{kDigitMask} << shift);
+        std::array<std::size_t, kBuckets> count{};
+        for (const auto &key : keys)
+        {
+            ++count[(key.weight >> shift) & kDigitMask];
+        }
+        std::size_t seen = 0;
+        for (auto &bucket : count)
+        {
+            const auto frequency = bucket;
+            bucket = seen;
+            seen += frequency;
+        }
+        for (const auto &key : keys)
+        {
+            temporary[count[(key.weight >> shift) & kDigitMask]++] = key;
+        }
+        keys.swap(temporary);
+    }
+    for (std::size_t i = 0; i < keys.size(); ++i)
+    {
+        order[i] = keys[i].id;
+    }
+}
 } // namespace detail
 
 inline std::vector<std::size_t> minimum_spanning_forest(int n, std::span<const SpanningTreeEdge> edges)
@@ -806,6 +857,10 @@ inline std::vector<std::size_t> minimum_spanning_forest(int n, std::span<const S
             }
             detail::SortSpanningEdgeWeights(order, id_bits, weight_bits);
         }
+    }
+    else if (try_radix)
+    {
+        detail::SortWideSpanningEdgeWeights(edges, unsigned_min, order);
     }
     else
     {

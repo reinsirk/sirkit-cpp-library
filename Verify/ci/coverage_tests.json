@@ -926,6 +926,7 @@
     "coverage_geometry_segment_standalone_alternate_calc_test.cpp": ["Geometry/Line_Segment.cpp"],
     "coverage_heap_quaternary_test.cpp": ["DataStructure/heap.cpp"],
     "coverage_internal_hash_scalar_test.cpp": ["Internal/Nyaan_hash_map_min.cpp"],
+    "coverage_fenwick_i386_capacity_test.cpp": ["DataStructure/Fenwick_Tree.cpp"],
     "coverage_lca_i386_limits_test.cpp": ["Graph/LCA.cpp"],
     "coverage_manacher_i386_capacity_test.cpp": ["String/Manacher.cpp"],
     "coverage_lca_parent_edges_test.cpp": ["Graph/LCA.cpp"],
@@ -1015,6 +1016,7 @@
     "erasable_priority_queue_test.cpp": ["DataStructure/erasable-priority-queue.cpp"],
     "fenwick_tree_operations_test.cpp": ["DataStructure/Fenwick_Tree.cpp"],
     "fenwick_tree_reference_test.cpp": ["DataStructure/Fenwick_Tree.cpp"],
+    "floyd_add_edge_test.cpp": ["Graph/Floyd-Warshall.cpp"],
     "floyd_boundary_test.cpp": ["Graph/Floyd-Warshall.cpp"],
     "floyd_finite_range_test.cpp": ["Graph/Floyd-Warshall.cpp"],
     "floyd_nonnegative_simd_test.cpp": ["Graph/Floyd-Warshall.cpp"],
@@ -1484,6 +1486,7 @@
   ],
   "i386_tests": [
     "coverage_dijkstra_i386_capacity_test.cpp",
+    "coverage_fenwick_i386_capacity_test.cpp",
     "coverage_lca_i386_limits_test.cpp",
     "coverage_manacher_i386_capacity_test.cpp",
     "coverage_rwuf_i386_capacity_test.cpp",

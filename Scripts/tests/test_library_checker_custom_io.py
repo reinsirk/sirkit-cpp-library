@@ -77,7 +77,10 @@ class CustomInputOutputTests(unittest.TestCase):
         self.assertEqual(entry["io_source_hashes"], {})
         self.assertEqual(entry["support_source_hashes"], {})
         self.assertEqual(entry["driver_sha256"], verify.digest(self.driver.encode()))
-        self.assertEqual(entry["submission_sha256"], verify.digest(self.render()))
+        unstamped = self.render()
+        first, rest = unstamped.split(b"\n", 1)
+        expected = first + f"\n// Verify-SHA256: {verify.digest(unstamped)}\n".encode() + rest
+        self.assertEqual(entry["submission_sha256"], verify.digest(expected))
 
     def test_atcoder_rejects_the_library_checker_only_flag(self):
         self.entry["problem_url"] = "https://atcoder.jp/contests/example/tasks/example_a"

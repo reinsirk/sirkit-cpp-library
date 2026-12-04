@@ -1,0 +1,26 @@
+{
+  "entries": [
+    {
+      "id": "dijkstra_undirected",
+      "libraries": ["Graph/Dijkstra.cpp"],
+      "driver": "Verify/current/drivers/dijkstra_undirected_main.cpp",
+      "title": "無向グラフの重み0成分を使った最短距離",
+      "verification_kind": "local_regression",
+      "selection_reason": "縮約前の頂点順で全距離を照合する。対応するLibrary CheckerのShortest Pathは有向グラフで、1本の経路も求める。",
+      "coverage": ["重み0の連結成分", "平行辺", "自己ループ", "未到達頂点", "縮約が無効なグラフ"],
+      "samples": [
+        {
+          "input": "7 8 1\n0 1 0\n1 2 0\n2 0 5\n2 3 7\n0 3 4\n3 4 0\n4 5 2\n5 5 0\n",
+          "output": "0\n0\n0\n4\n4\n6\n-1\n",
+          "origin": "重み0の2成分を、異なる重みの平行辺が結ぶ。"
+        },
+        {
+          "input": "4 3 3\n0 1 2\n1 2 3\n2 3 5\n",
+          "output": "10\n8\n5\n0\n",
+          "origin": "重み0の辺がないときも各辺を逆向きにたどれる。"
+        }
+      ],
+      "acl_required": false
+    }
+  ]
+}

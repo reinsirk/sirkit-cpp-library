@@ -2,6 +2,7 @@
 // 生成版: コンパイラ共通用。
 // 生成元: Algorithm/Weighted_Interval_Stabbing.cpp
 // 参考（重み付き区間の得点）: https://atcoder.jp/contests/dp/tasks/dp_w
+// 参考（点数制約付きの凹性）: https://arxiv.org/abs/2611.34089
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/weighted_interval_stabbing.md
 //
 // API一覧
@@ -10,6 +11,9 @@
 // IntervalStabbingResult{weight,points}: 最大合計と、それを達成する0始まりの選択点の昇順列。選択なしも可。
 // 0<=n<INT_MAX、0<=left<=right<=n。途中の得点と遅延加算値はint64_tに収まること。
 // 区間数mとし、O(1+(n+m)*log(n+2))時間・O(n+m+1)領域。
+// maximize_bounded_interval_stabbing_weight(n,intervals,max_points): 高々max_points点での最大値と点列。max_points>=0、重みは非負。
+// 空区間を除く重みの総和WはINT64_MAX以下。正の重みを持つ非空区間の異なる右端数をdとする。
+// O(1+m*log(m+1)+(m+d)*log(d+2)*log(W+2))時間・O(m+d+1)領域。nに比例する領域を使わない。
 //
 // [同梱の遅延セグメント木]
 // [lazy_segtree<S,op,e,F,mapping,composition,id>]
@@ -37,6 +41,8 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
+#include <iterator>
+#include <numeric>
 #include <optional>
 #include <span>
 
@@ -393,10 +399,8 @@ inline std::int64_t EmptyStabbingWeight() noexcept
 {
     return 0;
 }
-} // namespace reinsirk::detail
 
-[[nodiscard]] inline IntervalStabbingResult maximize_interval_stabbing_weight(
-    int point_count, std::span<const StabbingInterval> intervals)
+inline void CheckStabbingSize(int point_count)
 {
 #ifndef SKIP_RUNTIME_CHECKS
     if (point_count < 0)
@@ -408,27 +412,161 @@ inline std::int64_t EmptyStabbingWeight() noexcept
     {
         throw std::length_error("maximize_interval_stabbing_weight: too many states");
     }
-    const int states = point_count + 1;
-    const auto stop = intervals.size();
-    std::vector<std::size_t> heads(static_cast<std::size_t>(states), stop), next(stop);
-    for (std::size_t i = 0; i < stop; ++i)
-    {
-        const auto &[left, right, weight] = intervals[i];
+}
+
+inline void CheckStabbingInterval(int point_count, const StabbingInterval &interval)
+{
 #ifndef SKIP_RUNTIME_CHECKS
-        if (left < 0 || right < left || right > point_count)
-        {
-            throw std::invalid_argument("maximize_interval_stabbing_weight: invalid interval");
-        }
+    if (interval.left < 0 || interval.right < interval.left || interval.right > point_count)
+    {
+        throw std::invalid_argument("maximize_interval_stabbing_weight: invalid interval");
+    }
+#else
+    (void)point_count;
+    (void)interval;
 #endif
-        if (left == right)
+}
+
+struct StabbingEvents
+{
+    std::span<const StabbingInterval> intervals;
+    std::vector<std::size_t> heads;
+    std::vector<std::size_t> next;
+
+    StabbingEvents(int point_count, std::span<const StabbingInterval> input)
+        : intervals(input), heads(static_cast<std::size_t>(point_count) + 1, input.size()), next(input.size())
+    {
+        for (std::size_t i = 0; i < intervals.size(); ++i)
         {
-            continue;
+            const auto &interval = intervals[i];
+            CheckStabbingInterval(point_count, interval);
+            if (interval.left == interval.right)
+            {
+                continue;
+            }
+            const auto end = static_cast<std::size_t>(interval.right);
+            next[i] = heads[end];
+            heads[end] = i;
         }
-        const auto end = static_cast<std::size_t>(right);
-        next[i] = heads[end];
-        heads[end] = i;
     }
 
+    template <class Tree>
+    void apply_at(int end, Tree &tree) const
+    {
+        // 右端に達した区間は、最後に選んだ点だけで取得の有無が決まる。
+        for (auto i = heads[static_cast<std::size_t>(end)]; i != intervals.size(); i = next[i])
+        {
+            const auto &interval = intervals[i];
+            tree.apply(interval.left + 1, end + 1, interval.weight);
+        }
+    }
+};
+
+inline std::vector<int> TraceStabbingPoints(int last, std::span<const int> previous)
+{
+    std::vector<int> points;
+    for (int point = last; point != 0; point = previous[static_cast<std::size_t>(point)])
+    {
+        points.push_back(point - 1);
+    }
+    std::ranges::reverse(points);
+    return points;
+}
+
+struct PenalizedStabbingState
+{
+    std::int64_t score;
+    int count;
+    int last;
+};
+
+using PenalizedStabbingChoice = std::optional<PenalizedStabbingState>;
+
+template <bool PreferMore>
+inline PenalizedStabbingChoice BestPenalizedStabbing(PenalizedStabbingChoice a, PenalizedStabbingChoice b) noexcept
+{
+    if (!a)
+    {
+        return b;
+    }
+    if (!b || a->score > b->score)
+    {
+        return a;
+    }
+    if (a->score < b->score)
+    {
+        return b;
+    }
+    const bool prefer_first = PreferMore ? a->count >= b->count : a->count <= b->count;
+    return prefer_first ? a : b;
+}
+
+inline PenalizedStabbingChoice EmptyPenalizedStabbing() noexcept
+{
+    return std::nullopt;
+}
+
+inline PenalizedStabbingChoice ApplyPenalizedStabbingWeight(std::int64_t delta, PenalizedStabbingChoice state)
+{
+    if (state)
+    {
+        state->score += delta;
+    }
+    return state;
+}
+
+template <bool PreferMore>
+inline PenalizedStabbingState RunPenalizedStabbing(
+    const StabbingEvents &events, std::int64_t penalty, std::span<int> previous = {})
+{
+    const int states = static_cast<int>(events.heads.size());
+    lazy_segtree<PenalizedStabbingChoice, BestPenalizedStabbing<PreferMore>, EmptyPenalizedStabbing,
+                 std::int64_t, ApplyPenalizedStabbingWeight, AddStabbingWeight, EmptyStabbingWeight> tree(states);
+    tree.set(0, PenalizedStabbingState{0, 0, 0});
+    for (int end = 1; end < states; ++end)
+    {
+        const auto best = *tree.all_prod();
+        tree.set(end, PenalizedStabbingState{best.score - penalty, best.count + 1, end}); // 空集合が残るので best.score >= 0。
+        if (!previous.empty())
+        {
+            previous[static_cast<std::size_t>(end)] = best.last;
+        }
+        events.apply_at(end, tree);
+    }
+    return *tree.all_prod();
+}
+
+// 区間に入る連続した2出現を両集合へ分け、2集合の罰金付き最適値を保つ。
+inline std::vector<int> StabbingPointsWithCount(std::vector<int> low, std::vector<int> high, std::size_t count)
+{
+    std::vector<int> merged;
+    while (low.size() != count && high.size() != count)
+    {
+        merged.clear();
+        merged.reserve(low.size() + high.size());
+        std::ranges::merge(low, high, std::back_inserter(merged));
+        const bool choose_smaller = count <= merged.size() / 2;
+        auto &points = choose_smaller ? high : low;
+        points.clear();
+        for (std::size_t i = choose_smaller ? 1 : 0; i < merged.size(); i += 2)
+        {
+            points.push_back(merged[i]);
+        }
+    }
+    if (low.size() == count)
+    {
+        return low;
+    }
+    return high;
+}
+} // namespace reinsirk::detail
+
+[[nodiscard]] inline IntervalStabbingResult maximize_interval_stabbing_weight(
+    int point_count, std::span<const StabbingInterval> intervals)
+{
+    /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::CheckStabbingSize(point_count);
+    const int states = point_count + 1;
+    const /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::StabbingEvents events(point_count, intervals);
     lazy_segtree</*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::StabbingState,
                  /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::BestStabbingState, /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::EmptyStabbingState,
                  std::int64_t, /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ApplyStabbingWeight, /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::AddStabbingWeight,
@@ -440,22 +578,96 @@ inline std::int64_t EmptyStabbingWeight() noexcept
         const auto [score, last] = *tree.all_prod();
         tree.set(end, std::pair{score, end});
         previous[static_cast<std::size_t>(end)] = last;
-
-        // 右端に達した区間は、最後に選んだ点だけで取得の有無が決まる。
-        for (auto i = heads[static_cast<std::size_t>(end)]; i != stop; i = next[i])
-        {
-            const auto &interval = intervals[i];
-            tree.apply(interval.left + 1, end + 1, interval.weight);
-        }
+        events.apply_at(end, tree);
     }
     const auto [weight, last] = *tree.all_prod();
-    IntervalStabbingResult result{weight, {}};
-    for (int point = last; point != 0; point = previous[static_cast<std::size_t>(point)])
+    return {weight, /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::TraceStabbingPoints(last, previous)};
+}
+
+[[nodiscard]] inline IntervalStabbingResult maximize_bounded_interval_stabbing_weight(
+    int point_count, std::span<const StabbingInterval> intervals, int max_points)
+{
+    /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::CheckStabbingSize(point_count);
+#ifndef SKIP_RUNTIME_CHECKS
+    if (max_points < 0)
     {
-        result.points.push_back(point - 1);
+        throw std::invalid_argument("maximize_bounded_interval_stabbing_weight: negative point limit");
     }
-    std::ranges::reverse(result.points);
-    return result;
+#endif
+    std::int64_t total_weight = 0;
+    std::vector<int> coordinates;
+    for (const auto &interval : intervals)
+    {
+        /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::CheckStabbingInterval(point_count, interval);
+#ifndef SKIP_RUNTIME_CHECKS
+        if (interval.weight < 0)
+        {
+            throw std::invalid_argument("maximize_bounded_interval_stabbing_weight: negative weight");
+        }
+#endif
+        if (interval.left != interval.right && interval.weight != 0)
+        {
+            total_weight = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::AddStabbingWeight(total_weight, interval.weight);
+            coordinates.push_back(interval.right - 1);
+        }
+    }
+    if (max_points == 0 || coordinates.empty())
+    {
+        return {0, {}};
+    }
+    std::ranges::sort(coordinates);
+    coordinates.erase(std::unique(coordinates.begin(), coordinates.end()), coordinates.end());
+    std::vector<StabbingInterval> compressed;
+    compressed.reserve(intervals.size());
+    for (const auto &interval : intervals)
+    {
+        if (interval.left == interval.right || interval.weight == 0)
+        {
+            continue;
+        }
+        const auto left = std::ranges::lower_bound(coordinates, interval.left) - coordinates.begin();
+        const auto right = std::ranges::lower_bound(coordinates, interval.right) - coordinates.begin();
+        compressed.push_back({static_cast<int>(left), static_cast<int>(right), interval.weight});
+    }
+    const /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::StabbingEvents events(static_cast<int>(coordinates.size()), compressed);
+    std::vector<int> previous(events.heads.size());
+    auto least = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::RunPenalizedStabbing<false>(events, 0, previous);
+    auto weight = least.score;
+    std::vector<int> points;
+    if (least.count <= max_points)
+    {
+        points = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::TraceStabbingPoints(least.last, previous);
+    }
+    else
+    {
+        std::int64_t low = 1, high = total_weight;
+        while (low < high)
+        {
+            const auto penalty = std::midpoint(low, high);
+            if (/*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::RunPenalizedStabbing<false>(events, penalty).count <= max_points)
+            {
+                high = penalty;
+            }
+            else
+            {
+                low = penalty + 1;
+            }
+        }
+        least = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::RunPenalizedStabbing<false>(events, low, previous);
+        points = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::TraceStabbingPoints(least.last, previous);
+        if (least.count < max_points)
+        {
+            const auto most = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::RunPenalizedStabbing<true>(events, low, previous);
+            points = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::StabbingPointsWithCount(std::move(points),
+                /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::TraceStabbingPoints(most.last, previous), static_cast<std::size_t>(max_points));
+        }
+        weight = least.score + low * max_points; // max_points 点での得点なので総重み以下。
+    }
+    for (auto &point : points)
+    {
+        point = coordinates[static_cast<std::size_t>(point)];
+    }
+    return {weight, std::move(points)};
 }
 
 #endif

@@ -58,6 +58,8 @@ jobs:
           sudo apt-get install -y g++-15 clang-18 llvm-18 clang-tidy-18 libclang-rt-18-dev libboost-dev
       - name: Install documentation test dependencies
         run: python3 -m pip install -r .competitive-verifier/requirements.txt
+      - name: Generate distribution sources for the tests
+        run: python3 Scripts/generate_release_variants.py
       - name: Compiler availability
         run: |
           g++-15 --version
@@ -202,6 +204,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: Generate the Fast variants from this checkout
+        run: python Scripts/generate_release_variants.py
       - name: Read pinned ACL revision
         id: acl
         shell: bash
@@ -869,11 +873,12 @@ jobs:
           path: ${{ runner.temp }}/pages-input
           merge-multiple: false
       - name: Build preview with source-bound reports
-        run: >-
-          python3 Scripts/build_library_pages.py
-          --report "$RUNNER_TEMP/pages-input"
-          --output "$RUNNER_TEMP/library-pages"
-          --baseurl "" --render
+        run: |
+          python3 Scripts/generate_release_variants.py
+          python3 Scripts/build_library_pages.py \
+            --report "$RUNNER_TEMP/pages-input" \
+            --output "$RUNNER_TEMP/library-pages" \
+            --baseurl "" --render
       - name: Upload HTML preview and report snapshot
         if: always()
         uses: actions/upload-artifact@v7

@@ -32,6 +32,7 @@ SHA = re.compile(r"[0-9a-fA-F]{64}\Z")
 IDENTIFIER = re.compile(r"[A-Za-z0-9_-]+\Z")
 SUBMISSION_QUEUE = Path(".sirkit-local/to-submit")
 PREAMBLE_NORMALIZATION = "generated-preamble-metadata-v2"
+STAMP_NORMALIZATION = "generated-preamble-stamp-v1"
 CURRENT_AC_NOTE = "現行ACには、提出本文を照合したACと、利用者が現行版の提出を確認したAtCoderのACを含めます。"
 
 
@@ -127,12 +128,33 @@ def _remove_preamble_metadata(data: bytes) -> bytes | None:
     return None
 
 
+def verified_unstamped_source(data: bytes) -> bytes | None:
+    first, _, rest = data.partition(b"\n")
+    if first.startswith(b"#define SKIP_RUNTIME_CHECKS // Verify-SHA256: "):
+        header, _, stamp = first.partition(b" // Verify-SHA256: ")
+    elif first == b"#define SKIP_RUNTIME_CHECKS" and rest.startswith(b"// Verify-SHA256: "):
+        line, _, rest = rest.partition(b"\n")
+        header = first
+        stamp = line.removeprefix(b"// Verify-SHA256: ")
+    else:
+        return None
+    unmarked = header + b"\n" + rest
+    body = re.sub(rb"(?m)(^// Verify: [^\n]+\n)// Submission: https?://[^\n]+\n",
+                  rb"\g<1>", unmarked, count=1)
+    return unmarked if digest(body).encode() == stamp else None
+
+
 def preamble_source_proof(uploaded: bytes) -> dict | None:
     """実際に取得した提出全文だけから追加証拠を作る。現行SHAは使わない。"""
     normalized = normalized_preamble_source(uploaded)
     if normalized is None:
         return None
-    return {"normalization": PREAMBLE_NORMALIZATION,
+    scheme = PREAMBLE_NORMALIZATION
+    unmarked = verified_unstamped_source(uploaded.replace(b"\r\n", b"\n"))
+    if unmarked is not None:
+        normalized = normalized_preamble_source(unmarked)
+        scheme = STAMP_NORMALIZATION
+    return {"normalization": scheme,
             "uploaded_source_sha256": digest(uploaded),
             "normalized_source_sha256": digest(normalized)}
 
@@ -141,8 +163,15 @@ def normalization_matches(scheme: str, expected: object, source: bytes) -> bool:
     """判定証拠と確認待ち期待値で共用する限定的な本文照合。"""
     if not isinstance(expected, str) or not SHA.fullmatch(expected):
         return False
-    if scheme == PREAMBLE_NORMALIZATION:
+    if scheme in (PREAMBLE_NORMALIZATION, STAMP_NORMALIZATION):
         normalized = normalized_preamble_source(source)
+        if normalized is None:
+            return False
+        if scheme == PREAMBLE_NORMALIZATION and digest(normalized) == expected.lower():
+            return True
+        unmarked = verified_unstamped_source(source.replace(b"\r\n", b"\n"))
+        if unmarked is not None:
+            normalized = normalized_preamble_source(unmarked)
         return normalized is not None and digest(normalized) == expected.lower()
     if scheme == "submission-metadata-v1":
         if b'/*' in source or re.search(rb'\b(?:u8|u|U|L)?R"|\\\r?\n', source):
@@ -161,9 +190,9 @@ def preamble_proof_matches(record: dict, source: bytes) -> bool:
         if not isinstance(proof, dict):
             continue
         actual = proof.get("uploaded_source_sha256")
-        if (proof.get("normalization") == PREAMBLE_NORMALIZATION
+        if (proof.get("normalization") in (PREAMBLE_NORMALIZATION, STAMP_NORMALIZATION)
                 and isinstance(actual, str) and actual.lower() == uploaded.lower()
-                and normalization_matches(PREAMBLE_NORMALIZATION,
+                and normalization_matches(proof["normalization"],
                                           proof.get("normalized_source_sha256"), source)):
             return True
     return False
@@ -238,7 +267,8 @@ def records_from(value: object, *, nested: bool = False) -> list[dict]:
             if not isinstance(proofs, list):
                 raise ValueError("提出冒頭の正規化証拠は配列が必要です")
             for proof in proofs:
-                if (not isinstance(proof, dict) or proof.get("normalization") != PREAMBLE_NORMALIZATION
+                if (not isinstance(proof, dict)
+                        or proof.get("normalization") not in (PREAMBLE_NORMALIZATION, STAMP_NORMALIZATION)
                         or any(not isinstance(proof.get(key), str) or not SHA.fullmatch(proof[key])
                                for key in ("uploaded_source_sha256", "normalized_source_sha256"))
                         or proof["uploaded_source_sha256"].lower() != record.get("uploaded_source_sha256")):
@@ -478,7 +508,7 @@ def organize_submissions(root: Path, data: dict) -> dict[str, int]:
         raise ValueError(f"提出フォルダの保存先を確認してください: {queue}")
     sources = Path(os.path.relpath(root / "Verify/current/submissions", queue))
     counts = {"unsubmitted": 0, "non_ac": 0, "source_changed": 0}
-    links = set()
+    candidates = {}
     for row in data["entries"]:
         category = row["status"]
         if category not in counts or not row["submission_required"]:
@@ -492,24 +522,49 @@ def organize_submissions(root: Path, data: dict) -> dict[str, int]:
         if (not IDENTIFIER.fullmatch(name) or not row["submission_in_sync"]
                 or row["submission_sha256"] != entry["submission_sha256"]):
             raise ValueError(f"提出フォルダの更新前に提出コードを同期してください: {name}")
-        links.add(queue / (name + ".cpp"))
+        candidates[queue / (name + ".cpp")] = entry
         counts[category] += 1
 
     queue.mkdir(parents=True, exist_ok=True)
-    managed = {path for path in queue.glob("*.cpp")
-               if path.is_symlink() and path.readlink() == sources / path.name}
-    missing = []
-    for path in sorted(links - managed):
-        if path.is_symlink() or (path.exists() and not path.is_file()):
+    copies_path = queue / ".generated-sha256.json"
+    old_copies = json.loads(copies_path.read_text()) if copies_path.is_file() else {}
+    links = set()
+    copies = set()
+    for path in queue.glob("*.cpp"):
+        if path.is_symlink():
+            if path.readlink() == sources / path.name:
+                links.add(path)
+        elif path.is_file() and old_copies.get(path.name) == digest(path.read_bytes()):
+            copies.add(path)
+    replacements = {}
+    for path, entry in sorted(candidates.items()):
+        if (path.is_symlink() and path not in links) or (path.exists() and not path.is_file()):
             raise ValueError(f"提出フォルダに既存のファイルがあります: {path}")
-        # ハッシュ付きの提出用コピーは利用者がそのまま使えるように保つ。
-        if not path.exists():
-            missing.append(path)
-    for path in missing:
-        path.symlink_to(sources / path.name)
-    for path in managed - links:
-        if path.is_symlink() and path.readlink() == sources / path.name:
-            path.unlink()
+        if path.exists() and path not in links and path not in copies:
+            continue
+        if not entry.get("stamp_submission"):
+            with repository(root):
+                replacements[path] = prepare_verify.stamped_source(entry)
+        else:
+            replacements[path] = None
+
+    new_copies = {}
+    for path, stamped in replacements.items():
+        if stamped is None:
+            if path not in links:
+                if path in copies:
+                    path.unlink()
+                path.symlink_to(sources / path.name)
+        else:
+            if path not in copies or path.read_bytes() != stamped:
+                if path in links:
+                    path.unlink()
+                path.write_bytes(stamped)
+            new_copies[path.name] = digest(stamped)
+    for path in (links | copies) - candidates.keys():
+        path.unlink()
+    if new_copies or copies_path.is_file():
+        copies_path.write_text(json.dumps(new_copies, indent=2, sort_keys=True) + "\n")
     return counts
 
 
@@ -520,7 +575,7 @@ def main() -> None:
     parser.add_argument("--status-only", action="store_true", help="READMEを変更せず一覧だけ生成")
     parser.add_argument("--check", action="store_true", help="生成物の一致だけを確認")
     parser.add_argument("--organize-submissions", action="store_true",
-                        help="to-submit直下に提出が必要なコードへのリンクを同期")
+                        help="to-submit直下に提出が必要なハッシュ付きコードを同期")
     args = parser.parse_args()
     root = args.root.resolve()
     if args.check and args.organize_submissions:

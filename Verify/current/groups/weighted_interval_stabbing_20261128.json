@@ -48,7 +48,49 @@
       ],
       "acl_required": false,
       "submission_urls": [
-        "https://atcoder.jp/contests/dp/submissions/81220254"
+        "https://atcoder.jp/contests/dp/submissions/81220254",
+        "https://atcoder.jp/contests/dp/submissions/81257209"
+      ],
+      "stamp_submission": "line"
+    },
+    {
+      "id": "weighted_interval_stabbing_bounded",
+      "libraries": [
+        "Algorithm/Weighted_Interval_Stabbing.cpp"
+      ],
+      "driver": "Verify/current/drivers/weighted_interval_stabbing_bounded_main.cpp",
+      "title": "Installing Base Stations",
+      "problem_url": "https://atcoder.jp/contests/awc0192/tasks/awc0192_e",
+      "selection_reason": "各住民の受信可能範囲を半開区間に写し、高々K点で覆う区間の個数を最大化する。",
+      "coverage": [
+        "点数上限のある区間選択",
+        "実座標の候補を閉区間の右端に絞る",
+        "始点と終点に負の座標を含む区間"
+      ],
+      "limitations": "区間の重みはすべて1。重み付き区間と選んだ点の復元は独立参照で検証する。",
+      "samples": [
+        {
+          "input": "4 2\n1 2\n3 1\n8 2\n10 3\n",
+          "output": "4\n",
+          "source": "https://atcoder.jp/contests/awc0192/tasks/awc0192_e",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "5 1\n-5 3\n-5 2\n0 1\n7 2\n10 1\n",
+          "output": "2\n",
+          "source": "https://atcoder.jp/contests/awc0192/tasks/awc0192_e",
+          "origin": "AtCoder公式入力例2。"
+        },
+        {
+          "input": "1 1\n-1000000000 1000000000\n",
+          "output": "1\n",
+          "source": "https://atcoder.jp/contests/awc0192/tasks/awc0192_e",
+          "origin": "AtCoder公式入力例5。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/awc0192/submissions/81257206"
       ],
       "stamp_submission": "line"
     }

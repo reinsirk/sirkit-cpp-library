@@ -47,6 +47,16 @@ Dijkstra(3, edges, distance, 0, inf); // 到達不能はこのinfになる。
 最小距離の頂点の出辺を緩和し、改善した距離を待ち行列へ入れます。
 非最短の経路が`inf`を超えていても、全ての有限な最短距離が範囲内なら正常に返ります。
 
+### DijkstraUndirected
+
+```text
+inline void DijkstraUndirected(int n, std::span<const std::tuple<int, int, std::int64_t>> edges, std::vector<std::int64_t> &distances, int start_index, std::int64_t inf = (std::int64_t{1} << 60));
+```
+
+無向辺を各1本渡すと、始点から全頂点への最短距離を頂点番号の順に返します。自己ループと多重辺も渡せます。重み0の辺で十分に頂点数が減るときは、重み0で行き来できる頂点を1つにまとめてから最短距離を求めます。頂点と重みの制約、`inf`、例外は辺列版と同じです。
+
+**計算量**　最悪 O(V+E log(E+1)) 時間・O(V+E) 追加領域。ここで E は入力した無向辺の本数です。
+
 ## 計算量と検査
 
 頂点数`V`、辺数`E`に対し、時間はO(V+E log(E+1))、追加領域はO(V+E)です。

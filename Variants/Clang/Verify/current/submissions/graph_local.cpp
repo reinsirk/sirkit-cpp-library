@@ -1398,6 +1398,9 @@ inline bool SPFAWithCostBound(const WGraph& graph, std::vector<std::int64_t>& di
 // span<const tuple<int,int,int64_t>>で受け、内部CSRを作って全頂点の距離を返す。vectorからも渡せる。
 // 辺列版も末尾にinfを指定できる。既定呼出しは従来の定数番兵の高速経路を使う。
 // 辺列2版もO(V+E log(E+1))時間・O(V+E)追加領域。CSR構築のO(V+E)を含む。
+// DijkstraUndirected(n, edges, distances, start_index, inf=2^60): 両方向に進める辺を各1本渡す。
+// 重み0の辺で頂点数が十分減るときは連結成分を縮約し、元の頂点順で全距離を返す。経路は返さない。
+// 最悪O(V+E log(E+1))時間・O(V+E)追加領域。入力制約は辺列版と同じ。
 // SKIP_RUNTIME_CHECKSを定義すると入力検査を省く。
 // WGraph版の検査は始点・終点と処理中に参照する辺のみ。未到達成分は走査しない。
 // 辺列版は構築時に全辺を参照し、両端点と重みを検査する。n<0・容量超過はlength_error。
@@ -2371,6 +2374,111 @@ inline void Dijkstra(int n, std::span<const std::tuple<int,int,std::int64_t>> ed
     else /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::DijkstraDefaultLarge<true>(graph, distances, start_index, target_index, &path);
 }
 
+inline void DijkstraUndirected(int n, std::span<const std::tuple<int, int, std::int64_t>> edges,
+                               std::vector<std::int64_t> &distances, int start_index,
+                               std::int64_t inf = (std::int64_t{1} << 60))
+{
+    if (n < 0)
+        throw std::length_error("DijkstraUndirected: negative vertex count");
+    if (inf <= 0)
+        throw std::invalid_argument("DijkstraUndirected: inf must be positive");
+#ifndef SKIP_RUNTIME_CHECKS
+    if (start_index < 0 || start_index >= n)
+        throw std::out_of_range("DijkstraUndirected: start index");
+#endif
+    const auto required_reduction = static_cast<std::size_t>(std::max(1, n / 4));
+    std::size_t zero_edges = 0;
+    for (const auto &[u, v, weight] : edges)
+    {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (u < 0 || u >= n || v < 0 || v >= n)
+            throw std::out_of_range("DijkstraUndirected: endpoint");
+        if (weight < 0 || weight > 1'000'000'000)
+            throw std::out_of_range("DijkstraUndirected: weight must be in [0, 1e9]");
+#endif
+        zero_edges += weight == 0 && u != v;
+    }
+
+    int reduced_vertices = n;
+    std::vector<int> component;
+    if (zero_edges >= required_reduction)
+    {
+        std::vector<int> parent(n, -1);
+        const auto root = [&parent](int v)
+        {
+            while (parent[v] >= 0)
+            {
+                const int next = parent[v];
+                if (parent[next] < 0)
+                    return next;
+                v = parent[v] = parent[next];
+            }
+            return v;
+        };
+        for (const auto &[u, v, weight] : edges)
+        {
+            if (weight != 0)
+                continue;
+            int a = root(u), b = root(v);
+            if (a == b)
+                continue;
+            if (parent[a] > parent[b])
+                std::swap(a, b);
+            parent[a] += parent[b];
+            parent[b] = a;
+            --reduced_vertices;
+        }
+
+        if (reduced_vertices == 1)
+        {
+            distances.assign(n, 0);
+            return;
+        }
+        if (static_cast<std::size_t>(n - reduced_vertices) >= required_reduction)
+        {
+            std::vector<int> ids(n, -1);
+            component.resize(n);
+            int next_id = 0;
+            for (int v = 0; v < n; ++v)
+            {
+                int &id = ids[root(v)];
+                if (id < 0)
+                    id = next_id++;
+                component[v] = id;
+            }
+        }
+    }
+
+    std::vector<std::tuple<int, int, std::int64_t>> arcs;
+    if (component.empty())
+    {
+        // The input span already fits in memory, so doubling its element count fits in size_t.
+        arcs.reserve(2 * edges.size());
+        for (const auto &[u, v, weight] : edges)
+        {
+            arcs.emplace_back(u, v, weight);
+            arcs.emplace_back(v, u, weight);
+        }
+        Dijkstra(n, arcs, distances, start_index, inf);
+        return;
+    }
+
+    for (const auto &[u, v, weight] : edges)
+    {
+        const int a = component[u], b = component[v];
+        if (a != b)
+        {
+            arcs.emplace_back(a, b, weight);
+            arcs.emplace_back(b, a, weight);
+        }
+    }
+    std::vector<std::int64_t> reduced_distances;
+    Dijkstra(reduced_vertices, arcs, reduced_distances, component[start_index], inf);
+    distances.resize(n);
+    for (int v = 0; v < n; ++v)
+        distances[v] = reduced_distances[component[v]];
+}
+
 #endif
 
 } // namespace sirkit
@@ -2390,6 +2498,8 @@ inline void Dijkstra(int n, std::span<const std::tuple<int,int,std::int64_t>> ed
 // [Floyd-Warshall] V=頂点数、L=返す経路の頂点数。
 // FloydWarshall(distances, inf=2^60): 正方行列を全点対最短距離で上書きし、グラフ内に負閉路があればtrue。O(V^3)時間。追加領域は下記。
 // FloydWarshall(distances, next, inf=2^60): 次頂点表nextも作る。O(V^3)時間・O(V^2)追加領域。
+// FloydWarshallAddEdge(distances, [next,] from, to, weight, inf=2^60): 有向辺を1本追加し、計算済みの表を更新。
+// 同じinfを使う。負閉路があればtrue。O(V^2)時間・O(V)追加領域。無向辺は両方向を追加する。
 // FloydWarshallPath(next, from, to): 次頂点表から頂点列をO(L+1)時間・領域で復元。未到達・負閉路の影響下なら空。
 // 入力はinf>0が未接続、有限重みは(-inf, inf)。対角はmin(入力, 0)とする。
 // 出力は未到達inf、負閉路を経由できる組だけ-inf。有限距離が(-inf, inf)外ならoverflow_error。
@@ -2694,8 +2804,8 @@ inline bool FloydWarshallImpl(std::vector<std::vector<std::int64_t>> &distance,
         }
     }
     // 非負で最長単純路もinf未満なら、未接続値と出力の変換が要らない。
-    if (!has_negative && maximum <= (inf - 1) / static_cast<std::int64_t>(n) &&
-        (!CustomInf || maximum <= unreachable / (2 * static_cast<std::int64_t>(n)))) {
+    const auto finite_limit = CustomInf ? std::min(inf - 1, unreachable / 2) : kInf - 1;
+    if (!has_negative && maximum <= finite_limit / static_cast<std::int64_t>(n)) {
         if (dense) return FloydWarshallRun<RestorePath, false, true, true, std::int64_t, UseSimd, CustomInf>(distance, inf, std::int64_t{0}, next, inf);
         return FloydWarshallRun<RestorePath, false, true, false, std::int64_t, UseSimd, CustomInf>(distance, inf, std::int64_t{0}, next, inf);
     }
@@ -2735,6 +2845,74 @@ template <bool RestorePath>
 }
 #endif
 
+inline bool FloydWarshallAddEdgeImpl(std::vector<std::vector<std::int64_t>> &distances,
+                                     std::vector<std::vector<int>> *next,
+                                     int from, int to, std::int64_t weight, std::int64_t inf)
+{
+    if (inf <= 0)
+        throw std::invalid_argument("FloydWarshallAddEdge: inf must be positive");
+    const auto n = distances.size();
+    CheckFloydVertexCount(n);
+    const auto u = static_cast<std::size_t>(from);
+    const auto v = static_cast<std::size_t>(to);
+#ifndef SKIP_RUNTIME_CHECKS
+    if (u >= n || v >= n)
+        throw std::out_of_range("FloydWarshallAddEdge: invalid vertex");
+    if (weight <= -inf || weight >= inf)
+        throw std::out_of_range("FloydWarshallAddEdge: weight must be in (-INF, INF)");
+    for (const auto &row : distances)
+        if (row.size() != n)
+            throw std::invalid_argument("FloydWarshallAddEdge: matrix must be square");
+    if (next != nullptr)
+    {
+        if (next->size() != n)
+            throw std::invalid_argument("FloydWarshallAddEdge: next table has wrong size");
+        for (const auto &row : *next)
+            if (row.size() != n)
+                throw std::invalid_argument("FloydWarshallAddEdge: next table must be square");
+    }
+#endif
+    using Wide = FloydWarshallWide;
+    const auto suffix = distances[v];
+    const auto back = suffix[u];
+    const bool repeatable = back != inf && (back == -inf || Wide{back} + Wide{weight} < Wide{0});
+    bool negative = false;
+    for (std::size_t i = 0; i < n; ++i)
+    {
+        auto &row = distances[i];
+        const auto prefix = row[u];
+        if (prefix != inf)
+        {
+            auto *path = next == nullptr ? nullptr : (*next)[i].data();
+            const int following = path != nullptr && i != u ? path[u] : to;
+            const auto through = Wide{prefix} + Wide{weight};
+            for (std::size_t j = 0; j < n; ++j)
+            {
+                if (suffix[j] == inf || row[j] == -inf)
+                    continue;
+                if (repeatable || prefix == -inf || suffix[j] == -inf)
+                {
+                    row[j] = -inf;
+                    if (path != nullptr)
+                        path[j] = -1;
+                    continue;
+                }
+                const auto candidate = through + Wide{suffix[j]};
+                if (row[j] == inf || candidate < Wide{row[j]})
+                {
+                    if (!(Wide{-inf} < candidate) || !(candidate < Wide{inf}))
+                        throw std::overflow_error("FloydWarshallAddEdge: finite distance collides with INF/-INF");
+                    row[j] = static_cast<std::int64_t>(candidate);
+                    if (path != nullptr)
+                        path[j] = following;
+                }
+            }
+        }
+        negative |= row[i] < 0;
+    }
+    return negative;
+}
+
 } // namespace reinsirk::detail
 
 inline bool FloydWarshall(std::vector<std::vector<std::int64_t>> &distances,
@@ -2764,6 +2942,19 @@ inline bool FloydWarshall(std::vector<std::vector<std::int64_t>> &distances,
     }
 #endif
     return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::FloydWarshallImpl<true>(distances, &next);
+}
+
+inline bool FloydWarshallAddEdge(std::vector<std::vector<std::int64_t>> &distances,
+                                 int from, int to, std::int64_t weight, std::int64_t inf = kInf)
+{
+    return detail::FloydWarshallAddEdgeImpl(distances, nullptr, from, to, weight, inf);
+}
+
+inline bool FloydWarshallAddEdge(std::vector<std::vector<std::int64_t>> &distances,
+                                 std::vector<std::vector<int>> &next,
+                                 int from, int to, std::int64_t weight, std::int64_t inf = kInf)
+{
+    return detail::FloydWarshallAddEdgeImpl(distances, &next, from, to, weight, inf);
 }
 
 inline std::vector<int> FloydWarshallPath(const std::vector<std::vector<int>> &next,

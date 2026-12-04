@@ -8,8 +8,11 @@ Kruskal法は辺を軽い順に調べ、異なる2成分を結ぶときだけ採
 
 各辺の比較整列が $O(m\log(m+1))$ 時間。併合に Union Find を使い、すべての辺を一度ずつ照会するため、最悪 $O(n+m\log(m+1))$ 時間・$O(n+m)$ 領域です。
 
+辺数が多いときは、64ビット整数の重みを使って整列を速められます。各重みから最小重みを引いた差は0以上で、符号なし64ビットに収まり、大小関係を保ちます。この差を下位から8ビットずつ安定ソートすると、処理済みの桁の順序を保ったまま、次の桁で並べ替えられます。桁は高々8個なので、辺の整列にかかる時間は $O(m)$ です。同じ重みの辺は全桁で等しく、元の入力順が残ります。
+
 ## 参考資料
 
 - [J. B. Kruskal, *On the shortest spanning subtree of a graph and the traveling salesman problem* (1956)](https://doi.org/10.1090/S0002-9939-1956-0078686-7)
+- [K. Khannaほか, *A Deterministic Linear Time Algorithm for Minimum Spanning Tree* §1.1（比較モデルと整数重みの方法について）](https://arxiv.org/html/2611.31187v1#S1.SS1)
 
 [マニュアルに戻る](../minimum_spanning_tree.md)

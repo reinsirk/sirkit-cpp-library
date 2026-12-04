@@ -31,4 +31,7 @@ int main()
     Dijkstra(5, edges, distances, 0, 3, path, inf); // 入力が辺列なら内部CSRを使う。
     std::cout << distances[3] << ' ' << path.size() << '\n'; // 5 4
     Dijkstra(5, edges, distances, 0, inf); // 辺列版も距離のみで呼べる。
+
+    DijkstraUndirected(5, edges, distances, 3, inf); // 同じ辺を両方向に使う。
+    std::cout << distances[0] << '\n'; // 5
 }

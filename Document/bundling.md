@@ -1,6 +1,6 @@
 # 選択したライブラリを一つにまとめる
 
-`Scripts/bundle_libraries.py`はライブラリを指定した順に連結し、共有部品の重複を省きます。main・入出力・外部ヘッダーは追加しません。`Scripts`と`Variants/manifest.json`を含む完全版リポジトリで実行します。
+`Scripts/bundle_libraries.py`はライブラリを指定した順に連結し、共有部品の重複を省きます。main・入出力・外部ヘッダーは追加しません。完全版ZIPから実行するか、Gitから取得した場合は先に `python3 Scripts/generate_release_variants.py` を実行します。
 
 ```sh
 python3 Scripts/bundle_libraries.py --profile normal \

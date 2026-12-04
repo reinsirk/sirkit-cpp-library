@@ -26,7 +26,8 @@ class RecordSubmissionTest(unittest.TestCase):
                    + "\nint main() {return library_value+io_value;}\n")
         self.entry = dict(id="example", title="Example", libraries=["DataStructure/example.cpp"],
                           driver="Verify/current/drivers/example.cpp",
-                          problem_url="https://judge.yosupo.jp/problem/example", samples=[])
+                          problem_url="https://judge.yosupo.jp/problem/example", samples=[],
+                          stamp_submission=False)
         self.write("Verify/current/groups/example.json", json.dumps(dict(entries=[self.entry])))
         self.url = "https://judge.yosupo.jp/submission/321"
         with importer.verify_status.repository(self.root):
@@ -68,6 +69,30 @@ class RecordSubmissionTest(unittest.TestCase):
     def test_live_response_provenance_is_distinct(self):
         result = importer.prepare_import(self.root, "example", self.url, self.payload(), fetched_live=True)
         self.assertEqual(result["record"]["evidence_kind"], "public_judge_api")
+
+    def test_first_stamped_submission_stays_current_after_recording(self):
+        self.entry.pop("stamp_submission")
+        self.write("Verify/current/groups/example.json", json.dumps(dict(entries=[self.entry])))
+        with importer.verify_status.repository(self.root):
+            expected = importer.verify_status.prepare_verify.prepare(False)[0]["submission_sha256"]
+        source = self.root / "Verify/current/submissions/example.cpp"
+        self.response["source"] = source.read_text()
+        self.assertIn("// Verify-SHA256: ", self.response["source"])
+        self.assertEqual(self.prepare()["record"]["source_match_method"], "exact")
+        importer.write_import(self.prepare())
+        row = importer.verify_status.build_status(self.root)["entries"][0]
+        self.assertEqual(row["status"], "current_ac")
+        self.assertEqual(row["submission_sha256"], expected)
+        self.assertFalse(self.prepare()["changed"])
+
+    def test_unstamped_upload_matches_when_current_source_has_a_valid_stamp(self):
+        self.entry.pop("stamp_submission")
+        self.write("Verify/current/groups/example.json", json.dumps(dict(entries=[self.entry])))
+        self.assertEqual(self.prepare()["record"]["source_match_method"],
+                         "generated_preamble_metadata_normalized")
+        self.response["source"] = self.response["source"].replace("library_value=1", "library_value=9")
+        with self.assertRaisesRegex(ValueError, "提出ソース全文"):
+            self.prepare()
 
     def test_exact_record_survives_submission_url_update(self):
         record = self.prepare()["record"]

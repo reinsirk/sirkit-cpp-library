@@ -568,10 +568,11 @@ LIBRARIES = {
 
 def check_generated(root: Path) -> None:
     subprocess.run([sys.executable, str(root / "Scripts" / "generate_persistent_union_find.py"), "--check"], check=True)
-    for generator in ("generate_geometry.py", "generate_zeta.py", "generate_combination.py", "generate_formal_power_series.py", "generate_linear_recurrence.py", "generate_gaussian_elimination.py", "generate_binary_matrix.py", "generate_convolution.py", "generate_polynomial.py", "generate_tree_distance_frequency.py", "generate_incremental_scc.py", "generate_incremental_minimum_spanning_forest.py", "generate_all_furthest_neighbors.py", "generate_concave_min_plus_convolution.py", "generate_factorization_helpers.py", "generate_sparse_matrix_determinant.py", "generate_fast_sources.py", "generate_variants.py", "prepare_variant_verify.py", "generate_shared_sources.py", "generate_substring_comparison.py", "generate_graph_expansion.py"):
+    for generator in ("generate_geometry.py", "generate_zeta.py", "generate_combination.py", "generate_formal_power_series.py", "generate_linear_recurrence.py", "generate_gaussian_elimination.py", "generate_binary_matrix.py", "generate_convolution.py", "generate_polynomial.py", "generate_tree_distance_frequency.py", "generate_incremental_scc.py", "generate_incremental_minimum_spanning_forest.py", "generate_all_furthest_neighbors.py", "generate_concave_min_plus_convolution.py", "generate_factorization_helpers.py", "generate_sparse_matrix_determinant.py", "generate_shared_sources.py", "generate_substring_comparison.py", "generate_graph_expansion.py"):
         subprocess.run([sys.executable, str(root / "Scripts" / generator), "--check"], check=True)
     subprocess.run([sys.executable, str(root / "Scripts" / "check_source_api_docs.py"), "--check"], check=True)
     subprocess.run([sys.executable, str(root / "Scripts" / "prepare_verify.py"), "--check"], check=True)
+    subprocess.run([sys.executable, str(root / "Scripts" / "generate_release_variants.py")], check=True)
 
 
 def package(output: Path) -> None:
@@ -604,7 +605,7 @@ def package(output: Path) -> None:
     for name in ("source_api_docs.py", "check_source_api_docs.py"):
         entries["Scripts/" + name] = (root / "Scripts" / name).read_bytes()
     for source_path in sorted((root / "Scripts").rglob("*")):
-        if source_path.is_file() and source_path.suffix in (".py", ".json", ".inc") and "__pycache__" not in source_path.parts:
+        if source_path.is_file() and source_path.suffix in (".py", ".json", ".inc", ".patch") and "__pycache__" not in source_path.parts:
             entries[source_path.relative_to(root).as_posix()] = source_path.read_bytes()
     for directory in ("Graph", "DataStructure", "Math", "String", "Geometry", "Algorithm", "Internal", "Document"):
         for source_path in sorted((root / directory).rglob("*")):

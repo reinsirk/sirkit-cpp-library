@@ -5,9 +5,12 @@ from pathlib import Path
 import argparse
 import hashlib
 import json
+import subprocess
+import tempfile
 from fast_hash_source import build as build_fast_hash
 
 ROOT = Path(__file__).resolve().parents[1]
+FAST_RULES = ROOT / "Scripts/fast_sources"
 
 
 try:
@@ -104,7 +107,7 @@ def fast_buffer_storage(source: str, replacements: list[tuple[str, str]]) -> str
     source = fast_introduction(source)
     for old, new in replacements:
         source = replace_once(source, old, new)
-    helper = unwrap_source((ROOT / "Fast/Source/Internal/Buffer.cpp").read_text())
+    helper = unwrap_source((FAST_RULES / "Buffer.inc").read_text())
     helper = helper[helper.index("#include "):]
     index = source.index("#include ")
     return source[:index] + helper + "\n" + source[index:]
@@ -157,10 +160,10 @@ template<class T>using AhoStorage=FastBuffer<T>;
     at=source.index('#include ');return source[:at]+helpers+alias+source[at:]
 
 def implicit_treap(source: str) -> str:
-    return treap_unreleased(source,ROOT/"Fast/Source/Internal/Unreleased_Vector.cpp")
+    return treap_unreleased(source, FAST_RULES / "Unreleased_Vector.inc")
 
 def aho_corasick(source: str) -> str:
-    return aho_compiler_storage(source,ROOT/"Fast/Source/Internal/Buffer.cpp",ROOT/"Fast/Source/Internal/Unreleased_Vector.cpp")
+    return aho_compiler_storage(source, FAST_RULES / "Buffer.inc", FAST_RULES / "Unreleased_Vector.inc")
 
 
 def wavelet_matrix(source: str) -> str:
@@ -193,6 +196,16 @@ def persistent_segment(source: str) -> str:
     return source
 
 
+def node(source: str) -> str:
+    # ポインタ表現とプールへの差分を通常版に適用する。適用できない変更は生成時に検出する。
+    with tempfile.TemporaryDirectory(prefix="sirkit-fast-node-") as directory:
+        path = Path(directory) / "Node.cpp"
+        path.write_bytes(source.encode())
+        subprocess.run(["git", "apply", "--no-index", "--whitespace=nowarn", str(FAST_RULES / "Node.patch")],
+                       cwd=directory, check=True)
+        return path.read_text(encoding="utf-8")
+
+
 def generate(check: bool = False) -> None:
     builders = {"DataStructure/Binary_Trie.cpp": binary_trie,
                 "DataStructure/Fenwick_Tree.cpp": fenwick,
@@ -203,7 +216,8 @@ def generate(check: bool = False) -> None:
                 "DataStructure/Hash_map.cpp": lambda source: build_fast_hash(source, "HashMap", ROOT),
                 "DataStructure/Hash_set.cpp": lambda source: build_fast_hash(source, "HashSet", ROOT),
                 "DataStructure/Wavelet_Matrix.cpp": wavelet_matrix,
-                "String/Aho_Corasick.cpp": aho_corasick}
+                "String/Aho_Corasick.cpp": aho_corasick,
+                "DataStructure/Node.cpp": node}
     mapping = {}
     records = []
     for name, build in builders.items():
@@ -220,16 +234,6 @@ def generate(check: bool = False) -> None:
         mapping[name] = target
         records.append({"source": name, "source_sha256": hashlib.sha256(original.encode()).hexdigest(),
                         "path": target, "sha256": hashlib.sha256(content).hexdigest()})
-    for name in ("DataStructure/Node.cpp",):
-        target = "Fast/Source/" + name
-        content = wrap_source((ROOT / target).read_text()).encode()
-        if check and (ROOT / target).read_bytes() != content:
-            raise ValueError("Fast手書き版のnamespaceが未同期です: " + target)
-        if not check:
-            (ROOT / target).write_bytes(content)
-        mapping[name] = target
-        records.append({"source": name, "source_sha256": hashlib.sha256((ROOT / name).read_bytes()).hexdigest(),
-                        "path": target, "sha256": hashlib.sha256(content).hexdigest(), "handwritten": True})
     outputs = {ROOT / "Scripts/fast_overrides.json": mapping, ROOT / "Fast/source_manifest.json": records}
     for path, value in outputs.items():
         data = (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode()

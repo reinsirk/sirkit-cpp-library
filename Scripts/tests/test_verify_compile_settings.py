@@ -151,7 +151,7 @@ class CompileSettingsTests(unittest.TestCase):
         self.entry["gcc_optimization"] = "O3,unroll-loops"
         entry = self.prepare()
         self.assertEqual(entry["compile_settings"], {"gcc_optimization": "O3,unroll-loops"})
-        self.assertEqual(entry["submission_sha256"], verify.digest(self.render()))
+        self.assertEqual(entry["submission_sha256"], verify.digest(verify.add_submission_stamp(self.render())))
         self.entry.pop("gcc_optimization")
         self.entry["compile_settings"] = {"ndebug": True}
         self.assertNotIn("compile_settings", self.prepare())
@@ -212,6 +212,8 @@ class CompileSettingsTests(unittest.TestCase):
         for result in results:
             self.assertTrue(result["passed"])
             expected = self.render(skip_runtime_checks=result["skip_runtime_checks"])
+            if result["skip_runtime_checks"]:
+                expected = verify.add_submission_stamp(expected)
             self.assertEqual(result["tested_source_sha256"], verify.digest(expected))
         self.assertNotEqual(results[0]["tested_source_sha256"], results[1]["tested_source_sha256"])
 
