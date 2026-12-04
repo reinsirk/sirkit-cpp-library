@@ -174,7 +174,8 @@
 | [dictionary\_segmenter](submissions/dictionary_segmenter.cpp) | [AtCoder](https://atcoder.jp/contests/abc049/tasks/arc065_a) | 現行AC | [AC](https://atcoder.jp/contests/abc049/submissions/81183667) | 3 ms |
 | [difference\_constraints](submissions/difference_constraints.cpp) | [AtCoder](https://atcoder.jp/contests/past21-open/tasks/past21_o) | 現行AC | [AC](https://atcoder.jp/contests/past21-open/submissions/81228099) | 4 ms |
 | [digit\_dp\_dp\_s](submissions/digit_dp_dp_s.cpp) | [AtCoder](https://atcoder.jp/contests/dp/tasks/dp_s) | 現行AC | [AC](https://atcoder.jp/contests/dp/submissions/81184662) | 14 ms |
-| [dijkstra](submissions/dijkstra.cpp) | [Library Checker](https://judge.yosupo.jp/problem/shortest_path) | 現行AC | [AC](https://judge.yosupo.jp/submission/421065) | 80 ms |
+| [dijkstra](submissions/dijkstra.cpp) | [Library Checker](https://judge.yosupo.jp/problem/shortest_path) | 現行AC | [AC](https://judge.yosupo.jp/submission/421557) | 82 ms |
+| [dijkstra\_undirected](submissions/dijkstra_undirected.cpp) | ローカル | ローカル補足 | — | — |
 | [directed\_game](submissions/directed_game.cpp) | [AtCoder](https://atcoder.jp/contests/abc209/tasks/abc209_e) | 現行AC | [AC](https://atcoder.jp/contests/abc209/submissions/81184674) | 36 ms |
 | [directed\_return\_distances](submissions/directed_return_distances.cpp) | [AtCoder](https://atcoder.jp/contests/abc191/tasks/abc191_e) | 現行AC | [AC](https://atcoder.jp/contests/abc191/submissions/81228107) | 94 ms |
 | [directedmst](submissions/directedmst.cpp) | [Library Checker](https://judge.yosupo.jp/problem/directedmst) | 現行AC | [AC](https://judge.yosupo.jp/submission/419838) | 41 ms |

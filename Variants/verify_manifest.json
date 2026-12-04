@@ -2754,6 +2754,29 @@
       "online_status": "未提出（通常版のACを転記しない）"
     },
     {
+      "id": "dijkstra_undirected",
+      "compiler": "GCC",
+      "fast": false,
+      "path": "Variants/GCC/Verify/current/submissions/dijkstra_undirected.cpp",
+      "bytes": 48113,
+      "sha256": "f361f40dad01bf10dd384b9d78be81d24334cc3e7b234107351f4e60bbaa5941",
+      "source_paths": {
+        "Graph/Dijkstra.cpp": "Variants/GCC/Graph/Dijkstra.cpp"
+      },
+      "source_hashes": {
+        "Graph/Dijkstra.cpp": "1a7c95723e398f14d7fa5201291613af1b4c91bc41fad4642c49c5243170bb20"
+      },
+      "driver": "Verify/current/drivers/dijkstra_undirected_main.cpp",
+      "driver_sha256": "566d1e416dba0b29e26ed587beeb5cfddfdfb1ed3fd8adcd5fb9213ea311ee84",
+      "normal_driver": "Verify/current/drivers/dijkstra_undirected_main.cpp",
+      "driver_adapted": false,
+      "support_source_hashes": {},
+      "io_source_hashes": {},
+      "problem_url": null,
+      "submission_urls": [],
+      "online_status": "未提出（通常版のACを転記しない）"
+    },
+    {
       "id": "directed_game",
       "compiler": "GCC",
       "fast": false,
@@ -10016,13 +10039,13 @@
       "compiler": "GCC",
       "fast": false,
       "path": "Variants/GCC/Verify/current/submissions/dijkstra.cpp",
-      "bytes": 54717,
-      "sha256": "a8474d201867023500abfb27b9b801478903564cd5a0e34d1226762421ec075e",
+      "bytes": 58499,
+      "sha256": "3c550ae36c86ac6c514ed1ae01c4aa2581d81e143db18159c7d96f97fb337181",
       "source_paths": {
         "Graph/Dijkstra.cpp": "Variants/GCC/Graph/Dijkstra.cpp"
       },
       "source_hashes": {
-        "Graph/Dijkstra.cpp": "0be0cb65d0a6909e346b3d9b141960b6548cabb87a32f42aa361ac5ecdb25397"
+        "Graph/Dijkstra.cpp": "1a7c95723e398f14d7fa5201291613af1b4c91bc41fad4642c49c5243170bb20"
       },
       "driver": "Verify/current/drivers/dijkstra_main.cpp",
       "driver_sha256": "ebc7558ed105600ae6e4596a05ed4232e14a7c5d5a4c85bcebc6f6978f089a9a",
@@ -10448,8 +10471,8 @@
       "compiler": "GCC",
       "fast": false,
       "path": "Variants/GCC/Verify/current/submissions/graph_local.cpp",
-      "bytes": 136530,
-      "sha256": "ccb902a838d5966c3130e66c6666de8aa50df5817bc1b684bc88923a32592847",
+      "bytes": 140312,
+      "sha256": "94152b88e659d0e1d64087a455076fe2188049ce03423ab23794baa14e0e2e25",
       "source_paths": {
         "Graph/Bellman-Ford.cpp": "Variants/GCC/Graph/Bellman-Ford.cpp",
         "Graph/Bellman-Ford_SFPA.cpp": "Variants/GCC/Graph/Bellman-Ford_SFPA.cpp",
@@ -10459,7 +10482,7 @@
       "source_hashes": {
         "Graph/Bellman-Ford.cpp": "4d9ec358ddddea1e4d452656877ab6be3bd94c0ba735624a27feb0bf0d5cfbc5",
         "Graph/Bellman-Ford_SFPA.cpp": "5c48c8d4817b4d5dad20669ac319180d55bb0eb82ba05c3e7bdb904d53ff89ca",
-        "Graph/Dijkstra.cpp": "0be0cb65d0a6909e346b3d9b141960b6548cabb87a32f42aa361ac5ecdb25397",
+        "Graph/Dijkstra.cpp": "1a7c95723e398f14d7fa5201291613af1b4c91bc41fad4642c49c5243170bb20",
         "Graph/Floyd-Warshall.cpp": "d8fc3f13721b6ad53175cec264677444dd8c936dd33f26eae234d261af2fa21b"
       },
       "driver": "Verify/current/drivers/graph_local_main.cpp",
@@ -32124,13 +32147,13 @@
       "compiler": "GCC",
       "fast": true,
       "path": "Fast/GCC/Verify/current/submissions/dijkstra.cpp",
-      "bytes": 48766,
-      "sha256": "0ad7abc33d47e941359be7bb1872cf2f42bc3767110c2de29bc279ffb8b5fb2f",
+      "bytes": 52111,
+      "sha256": "fd7165f5dd819276e13e3d2108b9bd384564276136455651158614a5673c2194",
       "source_paths": {
         "Graph/Dijkstra.cpp": "Fast/GCC/Graph/Dijkstra.cpp"
       },
       "source_hashes": {
-        "Graph/Dijkstra.cpp": "10b3bea498559682e6e2205cd827f65aea1d2a04b8f044abeeef21befb535f82"
+        "Graph/Dijkstra.cpp": "ccf18d7a1c0be9948cb48041811dde8ee35ec88832ff9937d3479a3dea8e4d42"
       },
       "driver": "Verify/current/drivers/dijkstra_main.cpp",
       "driver_sha256": "ebc7558ed105600ae6e4596a05ed4232e14a7c5d5a4c85bcebc6f6978f089a9a",
@@ -46133,6 +46156,29 @@
       "online_status": "未提出（通常版のACを転記しない）"
     },
     {
+      "id": "dijkstra_undirected",
+      "compiler": "Clang",
+      "fast": false,
+      "path": "Variants/Clang/Verify/current/submissions/dijkstra_undirected.cpp",
+      "bytes": 50081,
+      "sha256": "2985b6bfe83fb2c29bfd887664abc1dd4cad711cbeedcc542666f0e512d2e200",
+      "source_paths": {
+        "Graph/Dijkstra.cpp": "Variants/Clang/Graph/Dijkstra.cpp"
+      },
+      "source_hashes": {
+        "Graph/Dijkstra.cpp": "933bacdff93d5b91019c8d709c01d1d29e9036c5006ac44aeb8ad6c0c79490ec"
+      },
+      "driver": "Verify/current/drivers/dijkstra_undirected_main.cpp",
+      "driver_sha256": "566d1e416dba0b29e26ed587beeb5cfddfdfb1ed3fd8adcd5fb9213ea311ee84",
+      "normal_driver": "Verify/current/drivers/dijkstra_undirected_main.cpp",
+      "driver_adapted": false,
+      "support_source_hashes": {},
+      "io_source_hashes": {},
+      "problem_url": null,
+      "submission_urls": [],
+      "online_status": "未提出（通常版のACを転記しない）"
+    },
+    {
       "id": "directed_game",
       "compiler": "Clang",
       "fast": false,
@@ -53395,13 +53441,13 @@
       "compiler": "Clang",
       "fast": false,
       "path": "Variants/Clang/Verify/current/submissions/dijkstra.cpp",
-      "bytes": 56685,
-      "sha256": "920d9244325aea5a5725962503e0270a594121f33ccf5fc1d150555d72e2c0c3",
+      "bytes": 60467,
+      "sha256": "7271cd61933cd7cbecdbb85afff5230e13f3bce1ebdde802a046edc153d05a1d",
       "source_paths": {
         "Graph/Dijkstra.cpp": "Variants/Clang/Graph/Dijkstra.cpp"
       },
       "source_hashes": {
-        "Graph/Dijkstra.cpp": "c214850b8f805c81e74a24febceb3fe46d239fc960d6ff9559b7ac3b4244cc2c"
+        "Graph/Dijkstra.cpp": "933bacdff93d5b91019c8d709c01d1d29e9036c5006ac44aeb8ad6c0c79490ec"
       },
       "driver": "Verify/current/drivers/dijkstra_main.cpp",
       "driver_sha256": "ebc7558ed105600ae6e4596a05ed4232e14a7c5d5a4c85bcebc6f6978f089a9a",
@@ -53827,8 +53873,8 @@
       "compiler": "Clang",
       "fast": false,
       "path": "Variants/Clang/Verify/current/submissions/graph_local.cpp",
-      "bytes": 135216,
-      "sha256": "c9a3a3a4fe71838e9273115eeec704beade117f048d237b4347e89fe090a3bec",
+      "bytes": 138998,
+      "sha256": "b7514185f4e4f8f8e985c5885264e01b15f42843dded02680b352e2860d05c83",
       "source_paths": {
         "Graph/Bellman-Ford.cpp": "Variants/Clang/Graph/Bellman-Ford.cpp",
         "Graph/Bellman-Ford_SFPA.cpp": "Variants/Clang/Graph/Bellman-Ford_SFPA.cpp",
@@ -53838,7 +53884,7 @@
       "source_hashes": {
         "Graph/Bellman-Ford.cpp": "42fcee9b1a61528bce315bae236e72171a7f801247a62a7d3b00dc9a9475a5cb",
         "Graph/Bellman-Ford_SFPA.cpp": "26ec1df67b30b7c7a2e43564a939c57dd6dce456179adbc712d7e97b1a86a19a",
-        "Graph/Dijkstra.cpp": "c214850b8f805c81e74a24febceb3fe46d239fc960d6ff9559b7ac3b4244cc2c",
+        "Graph/Dijkstra.cpp": "933bacdff93d5b91019c8d709c01d1d29e9036c5006ac44aeb8ad6c0c79490ec",
         "Graph/Floyd-Warshall.cpp": "31a16dce9185d4293830485be48b9b8d5ba09291c1627c95897662eaec562d1c"
       },
       "driver": "Verify/current/drivers/graph_local_main.cpp",
@@ -75495,13 +75541,13 @@
       "compiler": "Clang",
       "fast": true,
       "path": "Fast/Clang/Verify/current/submissions/dijkstra.cpp",
-      "bytes": 50734,
-      "sha256": "238a1c389a6cac3ccd65070bf789ba43300b8042d50752876417c21b6720112f",
+      "bytes": 54079,
+      "sha256": "148ce69ea7c8b9543b93ecab7383a4a64d00e6bc7b585c5a50bfb64515f8ebbd",
       "source_paths": {
         "Graph/Dijkstra.cpp": "Fast/Clang/Graph/Dijkstra.cpp"
       },
       "source_hashes": {
-        "Graph/Dijkstra.cpp": "29ac5ba00c9614bb127250b58d34d9e3de5886ddd71577b2f0af6d8e94fccab0"
+        "Graph/Dijkstra.cpp": "6f92405808c4b43b4f310f73f3cb64c8fe87281c6f8b0f439aa3502386f11fc1"
       },
       "driver": "Verify/current/drivers/dijkstra_main.cpp",
       "driver_sha256": "ebc7558ed105600ae6e4596a05ed4232e14a7c5d5a4c85bcebc6f6978f089a9a",
@@ -86759,6 +86805,11 @@
     },
     {
       "profile": "Fast/GCC",
+      "id": "dijkstra_undirected",
+      "reason": "速度優先版は有効入力の専用fixtureで補足する"
+    },
+    {
+      "profile": "Fast/GCC",
       "id": "disjoint_subarray_max_sum",
       "reason": "速度優先版は有効入力の専用fixtureで補足する"
     },
@@ -87080,6 +87131,11 @@
     {
       "profile": "Fast/Clang",
       "id": "dfa_minimization_reference",
+      "reason": "速度優先版は有効入力の専用fixtureで補足する"
+    },
+    {
+      "profile": "Fast/Clang",
+      "id": "dijkstra_undirected",
       "reason": "速度優先版は有効入力の専用fixtureで補足する"
     },
     {

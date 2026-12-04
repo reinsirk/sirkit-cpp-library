@@ -239,7 +239,7 @@
   "Graph/DSU_On_Tree.cpp": ["DSU on tree", "sack", "small to large", "heavy light subtree merging", "subtree aggregation", "subtree mode", "subtree color frequency", "subtree distinct values", "count descendants", "木上マージテク", "木のマージテク", "部分木集計", "部分木の最頻値", "部分木の色数", "部分木の種類数", "子孫の個数", "重い子の集計を再利用", "部分木の色ごとの個数", "部分木ごとの集計", "sack technique"],
   "Graph/Degree_Sequence.cpp": ["次数列", "単純無向グラフ", "構築", "Erdős–Gallai", "Havel–Hakimi", "graphical sequence", "反正則グラフ"],
   "Graph/Difference_Constraints.cpp": ["差分制約", "差分不等式", "実現可能性", "整数解", "変数の上下限", "負閉路", "ベルマンフォード", "差分の下限と上限", "difference constraints", "difference inequalities", "Bellman-Ford bounds", "feasible potentials", "negative cycle", "Manhattan Rope"],
-  "Graph/Dijkstra.cpp": ["ダイクストラ", "ダイクストラ法", "非負重み", "最短路", "最短経路復元", "単一始点最短路", "SSSP", "shortest path", "重み付きグラフの最短経路", "始点を一つ固定した最短距離", "経路も復元したい"],
+  "Graph/Dijkstra.cpp": ["ダイクストラ", "ダイクストラ法", "非負重み", "最短路", "最短経路復元", "単一始点最短路", "SSSP", "shortest path", "重み付きグラフの最短経路", "始点を一つ固定した最短距離", "経路も復元したい", "無向グラフの最短距離", "重み0の辺の縮約", "zero weight edge contraction"],
   "Graph/Directed_Game.cpp": ["ゲームグラフ", "後退解析", "勝ち負け", "勝敗判定", "引き分け", "残り手数", "しりとり", "retrograde analysis", "directed game", "win lose draw", "optimal move"],
   "Graph/Directed_Return_Distances.cpp": ["各頂点の最短閉路", "有向閉歩道", "往復距離", "ループ", "強連結成分", "ダイクストラ", "directed return distances", "per-vertex shortest cycle", "shortest closed walk", "SCC", "Dijkstra"],
   "Graph/Dominator_Tree.cpp": ["支配木", "ドミネータ", "必ず通る頂点", "即時支配者", "dominator tree", "immediate dominator"],

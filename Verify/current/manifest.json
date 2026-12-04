@@ -22233,6 +22233,50 @@
       }
     },
     {
+      "id": "dijkstra_undirected",
+      "libraries": [
+        "Graph/Dijkstra.cpp"
+      ],
+      "driver": "Verify/current/drivers/dijkstra_undirected_main.cpp",
+      "title": "無向グラフの重み0成分を使った最短距離",
+      "verification_kind": "local_regression",
+      "selection_reason": "縮約前の頂点順で全距離を照合する。対応するLibrary CheckerのShortest Pathは有向グラフで、1本の経路も求める。",
+      "coverage": [
+        "重み0の連結成分",
+        "平行辺",
+        "自己ループ",
+        "未到達頂点",
+        "縮約が無効なグラフ"
+      ],
+      "samples": [
+        {
+          "input": "7 8 1\n0 1 0\n1 2 0\n2 0 5\n2 3 7\n0 3 4\n3 4 0\n4 5 2\n5 5 0\n",
+          "output": "0\n0\n0\n4\n4\n6\n-1\n",
+          "origin": "重み0の2成分を、異なる重みの平行辺が結ぶ。"
+        },
+        {
+          "input": "4 3 3\n0 1 2\n1 2 3\n2 3 5\n",
+          "output": "10\n8\n5\n0\n",
+          "origin": "重み0の辺がないときも各辺を逆向きにたどれる。"
+        }
+      ],
+      "acl_required": false,
+      "group": "dijkstra_undirected",
+      "source_hashes": {
+        "Graph/Dijkstra.cpp": "8f29d3a2cf10da926a1aaba07582a3dff7c232179d916b9509dde01840e71352"
+      },
+      "submission_sha256": "4cb4180ec9e6399b2a6ebc6f3a953d09df28256678374aa88bf16da80c0b1005",
+      "submission": "Verify/current/submissions/dijkstra_undirected.cpp",
+      "bytes": 51150,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": false,
+      "driver_sha256": "566d1e416dba0b29e26ed587beeb5cfddfdfb1ed3fd8adcd5fb9213ea311ee84",
+      "support_source_hashes": {},
+      "io_mode": "local_driver",
+      "io_source_hashes": {}
+    },
+    {
       "id": "directed_game",
       "libraries": [
         "Graph/Directed_Game.cpp"
@@ -87732,7 +87776,8 @@
         "https://judge.yosupo.jp/submission/416737",
         "http://judge.yosupo.jp/submission/417216",
         "https://judge.yosupo.jp/submission/417299",
-        "https://judge.yosupo.jp/submission/421065"
+        "https://judge.yosupo.jp/submission/421065",
+        "https://judge.yosupo.jp/submission/421557"
       ],
       "gcc_optimization": "O3",
       "group": "graphs_combination",
@@ -89443,12 +89488,12 @@
         ]
       },
       "source_hashes": {
-        "Graph/Dijkstra.cpp": "16ef43c028d36379f2ad1ff3887de78b7c9463a6a319b9de31bead814384c388"
+        "Graph/Dijkstra.cpp": "8f29d3a2cf10da926a1aaba07582a3dff7c232179d916b9509dde01840e71352"
       },
-      "submission_sha256": "81f2dd95a74bd95ba7e42d83b532f811558d86f8021dd5066974169082b65539",
+      "submission_sha256": "ee0ba46ba00ad7e7cb2b124ef7689731147c6f6268a1fad669635bdc66f78793",
       "submission": "Verify/current/submissions/dijkstra.cpp",
-      "bytes": 57811,
-      "judge_status": "要再提出（ソース変更）",
+      "bytes": 61593,
+      "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "ebc7558ed105600ae6e4596a05ed4232e14a7c5d5a4c85bcebc6f6978f089a9a",
@@ -101775,12 +101820,12 @@
       "source_hashes": {
         "Graph/Bellman-Ford.cpp": "643238d45f4d406d2ce0e53041b8db9a94925da59572e37d8e30b32f6db4b1d5",
         "Graph/Bellman-Ford_SFPA.cpp": "b8acb797dd6cd881d39ffc2f55f68d8e512affbedb0d93864e3fd1b95c346932",
-        "Graph/Dijkstra.cpp": "16ef43c028d36379f2ad1ff3887de78b7c9463a6a319b9de31bead814384c388",
+        "Graph/Dijkstra.cpp": "8f29d3a2cf10da926a1aaba07582a3dff7c232179d916b9509dde01840e71352",
         "Graph/Floyd-Warshall.cpp": "40f118a14fc9260f09d6dd1ada915199c301968699428bc985cab0acc9e8ed5b"
       },
-      "submission_sha256": "3decb6723f868b8da7d7a16b7db7b6f7e5617363e4bebeeae98b7aadefc118d3",
+      "submission_sha256": "73a7e1533f0a70ed9aaf1ba6f370ccbdb0e51b6f46dec730e04f529681a80bd7",
       "submission": "Verify/current/submissions/graph_local.cpp",
-      "bytes": 141833,
+      "bytes": 145615,
       "judge_status": "未提出",
       "acl_external_dependency": false,
       "skip_runtime_checks": false,

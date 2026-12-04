@@ -17,6 +17,9 @@
 // span<const tuple<int,int,int64_t>>で受け、内部CSRを作って全頂点の距離を返す。vectorからも渡せる。
 // 辺列版も末尾にinfを指定できる。既定呼出しは従来の定数番兵の高速経路を使う。
 // 辺列2版もO(V+E log(E+1))時間・O(V+E)追加領域。CSR構築のO(V+E)を含む。
+// DijkstraUndirected(n, edges, distances, start_index, inf=2^60): 両方向に進める辺を各1本渡す。
+// 重み0の辺で頂点数が十分減るときは連結成分を縮約し、元の頂点順で全距離を返す。経路は返さない。
+// 最悪O(V+E log(E+1))時間・O(V+E)追加領域。入力制約は辺列版と同じ。
 // SKIP_RUNTIME_CHECKSを定義すると入力検査を省く。
 // WGraph版の検査は始点・終点と処理中に参照する辺のみ。未到達成分は走査しない。
 // 辺列版は構築時に全辺を参照し、両端点と重みを検査する。n<0・容量超過はlength_error。
@@ -877,6 +880,101 @@ inline void Dijkstra(int n, std::span<const std::tuple<int,int,std::int64_t>> ed
     else if (graph.size() <= 4096)
         /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::DijkstraLarge<true, false, false>(graph, distances, start_index, target_index, &path);
     else /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::DijkstraDefaultLarge<true>(graph, distances, start_index, target_index, &path);
+}
+
+inline void DijkstraUndirected(int n, std::span<const std::tuple<int, int, std::int64_t>> edges,
+                               std::vector<std::int64_t> &distances, int start_index,
+                               std::int64_t inf = (std::int64_t{1} << 60))
+{
+    if (n < 0)
+        throw std::length_error("DijkstraUndirected: negative vertex count");
+    if (inf <= 0)
+        throw std::invalid_argument("DijkstraUndirected: inf must be positive");
+    const auto required_reduction = static_cast<std::size_t>(std::max(1, n / 4));
+    std::size_t zero_edges = 0;
+    for (const auto &[u, v, weight] : edges)
+    {
+        zero_edges += weight == 0 && u != v;
+    }
+
+    int reduced_vertices = n;
+    std::vector<int> component;
+    if (zero_edges >= required_reduction)
+    {
+        std::vector<int> parent(n, -1);
+        const auto root = [&parent](int v)
+        {
+            while (parent[v] >= 0)
+            {
+                const int next = parent[v];
+                if (parent[next] < 0)
+                    return next;
+                v = parent[v] = parent[next];
+            }
+            return v;
+        };
+        for (const auto &[u, v, weight] : edges)
+        {
+            if (weight != 0)
+                continue;
+            int a = root(u), b = root(v);
+            if (a == b)
+                continue;
+            if (parent[a] > parent[b])
+                std::swap(a, b);
+            parent[a] += parent[b];
+            parent[b] = a;
+            --reduced_vertices;
+        }
+
+        if (reduced_vertices == 1)
+        {
+            distances.assign(n, 0);
+            return;
+        }
+        if (static_cast<std::size_t>(n - reduced_vertices) >= required_reduction)
+        {
+            std::vector<int> ids(n, -1);
+            component.resize(n);
+            int next_id = 0;
+            for (int v = 0; v < n; ++v)
+            {
+                int &id = ids[root(v)];
+                if (id < 0)
+                    id = next_id++;
+                component[v] = id;
+            }
+        }
+    }
+
+    std::vector<std::tuple<int, int, std::int64_t>> arcs;
+    if (component.empty())
+    {
+        // The input span already fits in memory, so doubling its element count fits in size_t.
+        arcs.reserve(2 * edges.size());
+        for (const auto &[u, v, weight] : edges)
+        {
+            arcs.emplace_back(u, v, weight);
+            arcs.emplace_back(v, u, weight);
+        }
+        Dijkstra(n, arcs, distances, start_index, inf);
+        return;
+    }
+
+    for (const auto &[u, v, weight] : edges)
+    {
+        const int a = component[u], b = component[v];
+        if (a != b)
+        {
+            arcs.emplace_back(a, b, weight);
+            arcs.emplace_back(b, a, weight);
+        }
+    }
+    std::vector<std::int64_t> reduced_distances;
+    Dijkstra(reduced_vertices, arcs, reduced_distances, component[start_index], inf);
+    distances.resize(n);
+    for (int v = 0; v < n; ++v)
+        distances[v] = reduced_distances[component[v]];
 }
 
 #endif

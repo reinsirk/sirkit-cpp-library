@@ -130,6 +130,47 @@ template<class Error, class Function> void rejects(Function action) {
     try { action(); } catch (const Error&) { caught = true; }
     require(caught);
 }
+
+void inspect_undirected() {
+    std::vector<std::int64_t> distance;
+    const auto check = [&](int n, const Input& edges, int source) {
+        Input both = edges;
+        for (auto [u, v, weight] : edges) both.emplace_back(v, u, weight);
+        DijkstraUndirected(n, edges, distance, source);
+        require(distance == bellman_reference(n, both, source));
+    };
+    check(1, {}, 0);
+    check(12, {{0, 1, 0}, {0, 1, 0}, {1, 0, 0}, {2, 2, 0}, {1, 2, 7}}, 1);
+    check(12, {{0, 1, 0}, {2, 3, 0}, {2, 0, 0}, {4, 1, 0}, {1, 3, 0},
+               {3, 3, 0}, {4, 5, 2}, {0, 5, 9}, {5, 6, 3}, {6, 7, 0}}, 4);
+    check(4, {{0, 1, 0}, {2, 3, 0}, {3, 1, 0}}, 3);
+    std::mt19937 random(825919);
+    for (int n = 1; n <= 24; ++n) {
+        for (int repeat = 0; repeat < 20; ++repeat) {
+            Input edges;
+            for (int i = 0; i < (repeat % 4) * n; ++i) {
+                const auto u = static_cast<int>(random() % n);
+                const auto v = static_cast<int>(random() % n);
+                const auto weight = static_cast<std::int64_t>(random() % 3 == 0 ? 0 : random() % 40 + 1);
+                edges.emplace_back(u, v, weight);
+            }
+            check(n, edges, static_cast<int>(random() % n));
+        }
+    }
+    DijkstraUndirected(4, Input{{0, 1, 0}, {1, 2, 3}}, distance, 1, 4);
+    require(distance == std::vector<std::int64_t>({0, 0, 3, 4}));
+    rejects<std::overflow_error>([&] { DijkstraUndirected(4, Input{{0, 1, 0}, {1, 2, 3}}, distance, 1, 3); });
+    rejects<std::length_error>([&] { DijkstraUndirected(-1, {}, distance, 0); });
+    rejects<std::invalid_argument>([&] { DijkstraUndirected(1, {}, distance, 0, 0); });
+#ifndef SKIP_RUNTIME_CHECKS
+    for (int source : {-1, 2})
+        rejects<std::out_of_range>([&] { DijkstraUndirected(2, {}, distance, source); });
+    for (const Input& broken : {Input{{-1, 0, 0}}, Input{{2, 0, 0}}, Input{{0, -1, 0}}, Input{{0, 2, 0}},
+                                Input{{0, 1, -1}}, Input{{0, 1, 1'000'000'001}}})
+        rejects<std::out_of_range>([&] { DijkstraUndirected(2, broken, distance, 0); });
+#endif
+}
+
 void input_contracts() {
     std::vector<std::int64_t> distance{9};
     std::vector<int> path{8};
@@ -217,6 +258,7 @@ int main() {
         for (int i = 2; i < n; ++i) chain.emplace_back(i - 1, i, 1'000'000'000);
         inspect(n, chain, 0, 1, false);
     }
+    inspect_undirected();
     input_contracts();
     std::printf("PASS Dijkstra bulk/WGraph Bellman-Ford/heap contracts: cases=%ju checks=%ju\n",
                 static_cast<std::uintmax_t>(cases), static_cast<std::uintmax_t>(checks));

@@ -4234,21 +4234,39 @@
         "Graph/Dijkstra.cpp"
       ],
       "source_hashes": {
-        "Graph/Dijkstra.cpp": "16ef43c028d36379f2ad1ff3887de78b7c9463a6a319b9de31bead814384c388"
+        "Graph/Dijkstra.cpp": "8f29d3a2cf10da926a1aaba07582a3dff7c232179d916b9509dde01840e71352"
       },
       "submission": "Verify/current/submissions/dijkstra.cpp",
-      "submission_sha256": "81f2dd95a74bd95ba7e42d83b532f811558d86f8021dd5066974169082b65539",
+      "submission_sha256": "ee0ba46ba00ad7e7cb2b124ef7689731147c6f6268a1fad669635bdc66f78793",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/421065",
-        "submission_sha256": "81f2dd95a74bd95ba7e42d83b532f811558d86f8021dd5066974169082b65539",
-        "uploaded_source_sha256": "3ac900f6d370d2a1c5b0d3e0bff72f60af111eb86308e4ee4d8d77d8add11b19",
+        "url": "https://judge.yosupo.jp/submission/421557",
+        "submission_sha256": "ee0ba46ba00ad7e7cb2b124ef7689731147c6f6268a1fad669635bdc66f78793",
+        "uploaded_source_sha256": "e189e6390175e48814d0d2777cd7773e4d136ed2f99c576ec5e00627d44bd00b",
         "source_match": "exact",
-        "time_ms": 80.0
+        "time_ms": 82
       }
+    },
+    {
+      "id": "dijkstra_undirected",
+      "title": "無向グラフの重み0成分を使った最短距離",
+      "status": "local_only",
+      "judge": "local",
+      "problem_url": null,
+      "libraries": [
+        "Graph/Dijkstra.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Dijkstra.cpp": "8f29d3a2cf10da926a1aaba07582a3dff7c232179d916b9509dde01840e71352"
+      },
+      "submission": "Verify/current/submissions/dijkstra_undirected.cpp",
+      "submission_sha256": "4cb4180ec9e6399b2a6ebc6f3a953d09df28256678374aa88bf16da80c0b1005",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true
     },
     {
       "id": "directed_game",
@@ -7718,11 +7736,11 @@
       "source_hashes": {
         "Graph/Bellman-Ford.cpp": "643238d45f4d406d2ce0e53041b8db9a94925da59572e37d8e30b32f6db4b1d5",
         "Graph/Bellman-Ford_SFPA.cpp": "b8acb797dd6cd881d39ffc2f55f68d8e512affbedb0d93864e3fd1b95c346932",
-        "Graph/Dijkstra.cpp": "16ef43c028d36379f2ad1ff3887de78b7c9463a6a319b9de31bead814384c388",
+        "Graph/Dijkstra.cpp": "8f29d3a2cf10da926a1aaba07582a3dff7c232179d916b9509dde01840e71352",
         "Graph/Floyd-Warshall.cpp": "40f118a14fc9260f09d6dd1ada915199c301968699428bc985cab0acc9e8ed5b"
       },
       "submission": "Verify/current/submissions/graph_local.cpp",
-      "submission_sha256": "3decb6723f868b8da7d7a16b7db7b6f7e5617363e4bebeeae98b7aadefc118d3",
+      "submission_sha256": "73a7e1533f0a70ed9aaf1ba6f370ccbdb0e51b6f46dec730e04f529681a80bd7",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -21119,7 +21137,7 @@
     "source_changed": 17,
     "unsubmitted": 0,
     "non_ac": 0,
-    "local_only": 66
+    "local_only": 67
   },
   "orphan_judgement_ids": []
 }
