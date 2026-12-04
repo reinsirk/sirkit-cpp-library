@@ -165,10 +165,13 @@ def normalization_matches(scheme: str, expected: object, source: bytes) -> bool:
         return False
     if scheme in (PREAMBLE_NORMALIZATION, STAMP_NORMALIZATION):
         normalized = normalized_preamble_source(source)
-        if normalized is not None and scheme == STAMP_NORMALIZATION:
-            unmarked = verified_unstamped_source(source.replace(b"\r\n", b"\n"))
-            if unmarked is not None:
-                normalized = normalized_preamble_source(unmarked)
+        if normalized is None:
+            return False
+        if scheme == PREAMBLE_NORMALIZATION and digest(normalized) == expected.lower():
+            return True
+        unmarked = verified_unstamped_source(source.replace(b"\r\n", b"\n"))
+        if unmarked is not None:
+            normalized = normalized_preamble_source(unmarked)
         return normalized is not None and digest(normalized) == expected.lower()
     if scheme == "submission-metadata-v1":
         if b'/*' in source or re.search(rb'\b(?:u8|u|U|L)?R"|\\\r?\n', source):

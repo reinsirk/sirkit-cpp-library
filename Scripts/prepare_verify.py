@@ -203,9 +203,17 @@ def collect(judged_ids: Collection[str] | None = None) -> list[dict]:
     for entry in entries:
         custom_io_enabled(entry)
         gcc_optimization(entry)
-        if (entry.get("problem_url")
-                and not entry.get("submission_urls") and entry["id"] not in submitted_ids):
-            entry["stamp_submission"] = "line"
+        if entry.get("problem_url") and "stamp_submission" not in entry:
+            if not entry.get("submission_urls") and entry["id"] not in submitted_ids:
+                entry["stamp_submission"] = "line"
+            else:
+                # 判定を追記してからグループ設定を同期するまで、提出コードの書式を引き継ぐ。
+                source = BASE / "submissions" / (entry["id"] + ".cpp")
+                if source.is_file():
+                    with source.open(encoding="utf-8") as stream:
+                        layout = submission_stamp_layout(stream.readline() + stream.readline())
+                    if layout:
+                        entry["stamp_submission"] = layout
     directories = json.loads((ROOT / "Scripts/library_layout.json").read_text())
     libraries = {path.relative_to(ROOT).as_posix() for name in directories
                  for path in (ROOT / name).rglob("*.cpp")}
