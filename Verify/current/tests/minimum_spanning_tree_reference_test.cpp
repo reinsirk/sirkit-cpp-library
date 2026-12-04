@@ -121,6 +121,15 @@ int main()
     constexpr auto kMax = std::numeric_limits<std::int64_t>::max();
     const std::vector<Edge> extremes{{0, 1, kMax}, {0, 1, kMin}, {1, 2, kMax}};
     assert((sirkit::minimum_spanning_forest(3, extremes) == std::vector<std::size_t>{1, 2}));
+    // Exercise all eight digits and preserve input order within ties.
+    std::vector<Edge> wide(2048, {0, 0, kMin});
+    wide[0] = {0, 1, kMax};
+    wide[1] = {0, 1, kMax};
+    wide[250] = {1, 2, 0};
+    wide[251] = {0, 2, 0};
+    wide[1000] = {2, 3, kMin};
+    wide[2047] = {3, 4, kMin + (std::int64_t{1} << 40)};
+    assert((sirkit::minimum_spanning_forest(6, wide) == std::vector<std::size_t>{1000, 2047, 250, 251}));
     std::vector<Edge> large;
     for (int i = 0; i < 7021; ++i)
     {
