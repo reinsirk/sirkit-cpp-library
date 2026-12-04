@@ -53,6 +53,11 @@ class VariantAnnotationsTest(unittest.TestCase):
                 annotations = json.loads((root / 'Variants/submission_annotations.json').read_text())
                 self.assertEqual(annotations, {'Fast/GCC:probe': [actual_url]})
                 variants.prepare(check=True)
+                stamped = normal.stamped_profile_source(entry, 'Fast/GCC').splitlines(keepends=True)
+                source = submitted.read_bytes()
+                body = source.replace(f'// Submission: {actual_url}\n'.encode(), b'', 1)
+                self.assertEqual(stamped[1], f'// Verify-SHA256: {normal.digest(body)}\n'.encode())
+                self.assertEqual(b''.join(stamped[:1] + stamped[2:]), source)
 
 
 if __name__ == '__main__':

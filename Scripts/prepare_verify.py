@@ -90,7 +90,7 @@ def preserve_submission_annotations(judged_ids: Collection[str]) -> None:
                     entry.setdefault("submission_urls", []).append(url)
                     changed = True
             if (not entry.get("stamp_submission")
-                    and urlsplit(entry.get("problem_url") or "").hostname == "atcoder.jp"
+                    and entry.get("problem_url")
                     and (entry.get("submission_urls") or entry["id"] in submitted_ids)
                     and (layout := submission_stamp_layout(text))):
                 # URLや判定を記録した後も、既に提出に使ったハッシュを生成版に残す。
@@ -203,7 +203,7 @@ def collect(judged_ids: Collection[str] | None = None) -> list[dict]:
     for entry in entries:
         custom_io_enabled(entry)
         gcc_optimization(entry)
-        if (urlsplit(entry.get("problem_url") or "").hostname == "atcoder.jp"
+        if (entry.get("problem_url")
                 and not entry.get("submission_urls") and entry["id"] not in submitted_ids):
             entry["stamp_submission"] = "line"
     directories = json.loads((ROOT / "Scripts/library_layout.json").read_text())
@@ -260,13 +260,17 @@ def render(entry: dict, *, skip_runtime_checks: bool | None = None,
         text = prefix + additions + text[len(prefix):]
     data = text.encode()
     if skip_runtime_checks and (layout := entry.get("stamp_submission")):
-        body = data.replace(annotation.encode(), b"", 1) if annotation else data
-        first, rest = data.split(b"\n", 1)
-        separator = b" " if layout in (True, "inline") else b"\n"
-        data = first + separator + b"// Verify-SHA256: " + digest(body).encode() + b"\n" + rest
+        data = add_submission_stamp(data, annotation.encode(), layout)
     if len(data) > 512 * 1024:
         raise ValueError("提出コードが512 KiBを超えています: " + entry["id"])
     return data, hashes
+
+
+def add_submission_stamp(data: bytes, annotation: bytes = b"", layout: str | bool = "line") -> bytes:
+    body = data.replace(annotation, b"", 1) if annotation else data
+    first, rest = data.split(b"\n", 1)
+    separator = b" " if layout in (True, "inline") else b"\n"
+    return first + separator + b"// Verify-SHA256: " + digest(body).encode() + b"\n" + rest
 
 
 def stamped_source(entry: dict) -> bytes:
@@ -274,6 +278,22 @@ def stamped_source(entry: dict) -> bytes:
         raise ValueError("ハッシュ付きソースはオンライン提出用のVerifyを指定してください")
     source, _ = render({**entry, "submission_urls": [], "stamp_submission": "line"})
     return source
+
+
+def stamped_profile_source(entry: dict, profile: str) -> bytes:
+    target = f"{profile}/Verify/current/submissions/{entry['id']}.cpp"
+    manifest = json.loads((ROOT / "Variants/verify_manifest.json").read_text())
+    record = next((item for item in manifest["entries"] if item["path"] == target), None)
+    if not entry.get("problem_url") or record is None:
+        raise ValueError("ハッシュ付きソースはオンライン提出用の生成版を指定してください")
+    data = (ROOT / target).read_bytes()
+    if digest(data) != record["sha256"] or not data.startswith(b"#define SKIP_RUNTIME_CHECKS\n"):
+        raise ValueError("先にコンパイラ別・速度優先Verifyを同期してください: " + target)
+    annotation = "".join("// Submission: " + url + "\n" for url in record["submission_urls"][-1:]).encode()
+    stamped = add_submission_stamp(data, annotation)
+    if len(stamped) > 512 * 1024:
+        raise ValueError("提出コードが512 KiBを超えています: " + target)
+    return stamped
 
 
 def prepare(check: bool) -> list[dict]:
@@ -497,11 +517,15 @@ def main() -> None:
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--test", action="store_true")
     parser.add_argument("--stamp", metavar="ID", help="先頭にSHA-256を添えた提出ソースを標準出力へ書く")
+    parser.add_argument("--profile", choices=("Variants/GCC", "Variants/Clang", "Fast/GCC", "Fast/Clang"),
+                        help="--stampで書き出す生成版を指定する")
     parser.add_argument("--compiler", default="g++")
     parser.add_argument("--fallback", action="store_true")
     parser.add_argument("--id", action="append", help="検査対象ID。省略時は全件")
     parser.add_argument("--results", type=Path, default=BASE / "local_results.json")
     options = parser.parse_args()
+    if options.profile and options.stamp is None:
+        parser.error("--profileには--stampを指定してください")
     if options.stamp is not None:
         if options.check or options.test or options.id:
             parser.error("--stampは--check、--test、--idと同時に指定できません")
@@ -509,7 +533,8 @@ def main() -> None:
         if entry is None:
             parser.error("存在しないID: " + options.stamp)
         try:
-            sys.stdout.buffer.write(stamped_source(entry))
+            sys.stdout.buffer.write(stamped_profile_source(entry, options.profile)
+                                    if options.profile else stamped_source(entry))
         except ValueError as error:
             parser.error(str(error))
         return

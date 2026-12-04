@@ -75,6 +75,7 @@ class VerifyStatusTest(unittest.TestCase):
         self.assertEqual(list(queue.iterdir()), [pending])
 
         self.entry["submission_urls"] = ["https://judge.yosupo.jp/submission/123"]
+        self.entry["stamp_submission"] = "line"
         self.group([self.entry])
         prepare()
         update()
@@ -167,10 +168,12 @@ class VerifyStatusTest(unittest.TestCase):
         self.assertEqual(stamped, first + b"\n// Verify-SHA256: " + status.digest(original).encode() + b"\n" + rest)
         self.assertNotEqual(stamped.splitlines()[1], updated.splitlines()[1])
 
-    def test_default_stamp_only_applies_to_unsubmitted_atcoder_sources(self):
+    def test_default_stamp_applies_to_new_submissions_across_judges(self):
         atcoder = {**self.entry, "problem_url": "https://atcoder.jp/contests/abc001/tasks/abc001_1"}
         submitted_url = "https://atcoder.jp/contests/abc001/submissions/123"
         self.group([self.entry, {**atcoder, "id": "pending"},
+                    {**self.entry, "id": "aoj", "problem_url": "https://onlinejudge.u-aizu.ac.jp/problems/0000"},
+                    {**self.entry, "id": "yuki", "problem_url": "https://yukicoder.me/problems/no/1"},
                     {**atcoder, "id": "with_url", "submission_urls": [submitted_url]},
                     {**atcoder, "id": "with_judgement"}])
         self.journal([{"id": "with_judgement", "status": "AC", "url": submitted_url}])
@@ -178,7 +181,8 @@ class VerifyStatusTest(unittest.TestCase):
             entries = status.prepare_verify.prepare(check=False)
             status.prepare_verify.prepare(check=True)
         files = {entry["id"]: (self.root / entry["submission"]).read_bytes() for entry in entries}
-        self.assertEqual({name for name, data in files.items() if b"Verify-SHA256:" in data}, {"pending"})
+        self.assertEqual({name for name, data in files.items() if b"Verify-SHA256:" in data},
+                         {"example", "pending", "aoj", "yuki"})
         row = next(row for row in status.build_status(self.root)["entries"] if row["id"] == "pending")
         self.assertEqual(row["status"], "unsubmitted")
         self.assertEqual(row["submission_sha256"], status.digest(files["pending"]))
@@ -245,12 +249,50 @@ class VerifyStatusTest(unittest.TestCase):
         row = self.row()
         self.assertFalse(row["submission_exists"])
         self.assertFalse(row["submission_in_sync"])
-        self.write("Verify/current/submissions/example.cpp", self.source().decode())
+        with status.repository(self.root):
+            status.prepare_verify.prepare(check=False)
         self.assertTrue(self.row()["submission_in_sync"])
         self.write("Verify/current/submissions/example.cpp", "stale source\n")
         self.assertFalse(self.row()["submission_in_sync"])
         text = status.status_markdown(status.build_status(self.root))
         self.assertIn("提出ファイル未同期", text)
+
+    def test_legacy_resubmission_is_stamped_and_generated_copy_is_refreshed(self):
+        self.entry["submission_urls"] = ["https://judge.yosupo.jp/submission/123"]
+        self.group([self.entry])
+        self.journal([self.record()])
+        pending = self.root / status.SUBMISSION_QUEUE / "example.cpp"
+
+        def refresh():
+            with status.repository(self.root):
+                status.prepare_verify.prepare(check=False)
+                result = status.build_status(self.root)
+                status.organize_submissions(self.root, result)
+
+        refresh()
+        self.assertFalse(pending.exists())
+        self.write("DataStructure/example.cpp", "int library_value = 3;\n")
+        refresh()
+        first = pending.read_bytes()
+        self.assertIn(b"Verify-SHA256:", first)
+        self.assertNotIn(b"// Submission:", first)
+        self.assertNotIn(b"Verify-SHA256:", self.source())
+        proof = status.preamble_source_proof(first.replace(b"\n", b"\r\n"))
+        self.assertEqual(proof["normalization"], status.STAMP_NORMALIZATION)
+        self.assertTrue(status.normalization_matches(proof["normalization"],
+                                                     proof["normalized_source_sha256"], self.source()))
+        self.write("DataStructure/example.cpp", "int library_value = 4;\n")
+        refresh()
+        self.assertNotEqual(first, pending.read_bytes())
+        self.assertIn(b"library_value = 4;", pending.read_bytes())
+        proof = status.preamble_source_proof(pending.read_bytes())
+        record = self.record(uploaded_source_sha256=proof["uploaded_source_sha256"],
+                             source_normalization_proofs=[proof])
+        del record["submission_sha256"]
+        self.journal([record])
+        refresh()
+        self.assertFalse(pending.exists())
+        self.assertEqual(self.row()["status"], "current_ac")
 
     def test_historical_matching_ac_can_qualify(self):
         previous = self.record()
