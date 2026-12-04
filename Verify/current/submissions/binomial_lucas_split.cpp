@@ -1,7 +1,8 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 893f673d499db2a3fcad8ab08d778423554a9954abd6d3aabba3cdfedfe579d2
 #define NDEBUG
 // Verify: https://atcoder.jp/contests/arc117/tasks/arc117_c
-// Submission: https://atcoder.jp/contests/arc117/submissions/80184599
+// Submission: https://atcoder.jp/contests/arc117/submissions/81257408
 
 // Library: Math/Combination/Prime_Binomial.cpp
 // SPDX-License-Identifier: CC0-1.0

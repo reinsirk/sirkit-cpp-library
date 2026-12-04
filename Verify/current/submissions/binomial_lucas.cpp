@@ -1,7 +1,8 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: d47dbde525dba0c5543a606240b393c2f3246f2728a63f22a3db57763c8c08fa
 #define NDEBUG
 // Verify: https://atcoder.jp/contests/arc117/tasks/arc117_c
-// Submission: https://atcoder.jp/contests/arc117/submissions/80184601
+// Submission: https://atcoder.jp/contests/arc117/submissions/81257413
 
 // Library: Math/Combination_AtCoderMod.cpp
 // SPDX-License-Identifier: CC0-1.0
