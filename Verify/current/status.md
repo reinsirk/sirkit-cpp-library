@@ -628,7 +628,7 @@
 | [reachability\_chain\_cover](submissions/reachability_chain_cover.cpp) | [AtCoder](https://atcoder.jp/contests/ttpc2022/tasks/ttpc2022_h) | 現行AC | [AC](https://atcoder.jp/contests/ttpc2022/submissions/81200455) | 2420 ms |
 | [rectangle\_add\_point\_get](submissions/rectangle_add_point_get.cpp) | [Library Checker](https://judge.yosupo.jp/problem/rectangle_add_point_get) | 現行AC | [AC](https://judge.yosupo.jp/submission/419922) | 154 ms |
 | [rectangle\_sum](submissions/rectangle_sum.cpp) | [Library Checker](https://judge.yosupo.jp/problem/rectangle_sum) | 現行AC | [AC](https://judge.yosupo.jp/submission/419657) | 158 ms |
-| [rectangle\_union\_area](submissions/rectangle_union_area.cpp) | [Library Checker](https://judge.yosupo.jp/problem/area_of_union_of_rectangles) | 現行AC | [AC](https://judge.yosupo.jp/submission/421116) | 1109 ms |
+| [rectangle\_union\_area](submissions/rectangle_union_area.cpp) | [Library Checker](https://judge.yosupo.jp/problem/area_of_union_of_rectangles) | 現行AC | [AC](https://judge.yosupo.jp/submission/421759) | 86 ms |
 | [reeds\_sloane\_abc129\_f](submissions/reeds_sloane_abc129_f.cpp) | [AtCoder](https://atcoder.jp/contests/abc129/tasks/abc129_f) | 現行AC | [AC](https://atcoder.jp/contests/abc129/submissions/81200481) | 2 ms |
 | [regex\_language\_edit\_distance](submissions/regex_language_edit_distance.cpp) | [Yukicoder](https://yukicoder.me/problems/no/874) | 現行AC | [AC](https://yukicoder.me/submissions/1203288) | 7 ms |
 | [relaxed\_convolution\_abc315\_ex](submissions/relaxed_convolution_abc315_ex.cpp) | [AtCoder](https://atcoder.jp/contests/abc315/tasks/abc315_h) | 現行AC | [AC](https://atcoder.jp/contests/abc315/submissions/81200532) | 146 ms |

@@ -113,6 +113,8 @@
       "driver": "Verify/current/drivers/rectangle_union_area_main.cpp",
       "title": "Area of Union of Rectangles",
       "problem_url": "https://judge.yosupo.jp/problem/area_of_union_of_rectangles",
+      "gcc_optimization": "O3",
+      "allow_custom_io": true,
       "selection_reason": "軸に平行な長方形を重ねたときの面積を求めます。重複部分は1回だけ数えます。",
       "samples": [
         {
@@ -124,7 +126,12 @@
       ],
       "submission_urls": [
         "https://judge.yosupo.jp/submission/419923",
-        "https://judge.yosupo.jp/submission/421116"
+        "https://judge.yosupo.jp/submission/421116",
+        "https://judge.yosupo.jp/submission/421742",
+        "https://judge.yosupo.jp/submission/421746",
+        "https://judge.yosupo.jp/submission/421756",
+        "https://judge.yosupo.jp/submission/421758",
+        "https://judge.yosupo.jp/submission/421759"
       ]
     },
     {

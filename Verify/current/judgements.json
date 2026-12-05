@@ -95573,217 +95573,1140 @@
     {
       "id": "rectangle_union_area",
       "status": "AC",
-      "url": "https://judge.yosupo.jp/submission/421116",
-      "submission_sha256": "d1b9144c289acec7b35a7d2ec382346a8b94405b6ea605e44aa1a9f28945baf3",
-      "uploaded_source_sha256": "12ac5f7adcd5a51702d011c28ab8ccb644ea1e10d81c3ff7e2c028918dc48cf4",
+      "url": "https://judge.yosupo.jp/submission/421759",
+      "submission_sha256": "0f5f8eba1416dccb9284f616cd3299ff70466ec018e754321cfd8f3471740ad3",
+      "uploaded_source_sha256": "f1d824bc5e8a81e2ee4e130518e862127ee034928c33e75b8bc1e8ee62ebcbab",
+      "prepared_upload_sha256": "0649e623344add0d5cf34f636dc5a3aa785667d5762be293ca7997c22f6cf941",
+      "submitted_stamp_sha256": "eb4596430eafbb0971edcd55c781dfdeaf43eee01fc18c31e431c3371bf4679f",
       "source_hashes": {
-        "Geometry/Rectangle_Union_Area.cpp": "4cee7e80b118d604a72afc239b768fd16f07babf64289eef524f7d6b7742676c"
+        "Geometry/Rectangle_Union_Area.cpp": "239fd00313bc40386cdb56889c79f83bd360f4fb32756a975a87771d851fe0e2"
       },
-      "driver_sha256": "86d9a2f4ce3b2e53f87befb7337fcfbb99bfaed129b055f89d077149e5471d8d",
-      "support_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-      },
-      "io_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-      },
-      "io_mode": "shared_fast_io",
-      "source_match_method": "line_endings",
-      "source_match": "CRLF/LFのみ正規化後、提出全文と現行生成コードが一致。",
+      "driver_sha256": "5b86ae2c166d678f325c22680c9c09414efa64e02d2a7a7f2a30b1ffa8b0e683",
+      "support_source_hashes": {},
+      "io_source_hashes": {},
+      "io_mode": "custom_online_io",
+      "source_match_method": "verified_stamp_and_annotation",
+      "source_match": "改行をLFにそろえ、検証済みのVerify-SHA256行と冒頭のSubmission注記を対応させて提出全文を照合した。",
       "matched_current_generation": true,
       "needs_resubmission": false,
       "needs_performance_resubmission": false,
       "needs_source_confirmation": false,
       "language": "cpp",
-      "submission_time": "2026-12-02T10:48:38.347838Z",
-      "checked_at_utc": "2026-12-02T11:04:23.507455+00:00",
+      "submission_time": "2026-12-05T08:51:15.59616Z",
+      "checked_at_utc": "2026-12-05T08:54:36.858771+00:00",
       "evidence_kind": "public_judge_api",
-      "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421116",
-      "response_sha256": "bc9b3cce8397e49b8d4d27828bc7939c1a3a7ce99825ea6479ef3d39630a4fb8",
+      "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421759",
+      "response_sha256": "ee9334e1e1289f74c9ab7d0d0ce83d44bc94fa7aa448ebe33df940d3ed1cdcfb",
       "case_results": [
         {
           "case": "example_00",
           "checker_out": "b2sgIjciCg==",
-          "memory": 835584,
+          "memory": 798720,
           "status": "AC",
           "time": 0.001
         },
         {
           "case": "random_00",
           "checker_out": "b2sgIjk5OTk2ODQ2MjgyNzMxODg2NiIK",
-          "memory": 94539776,
+          "memory": 16056320,
           "status": "AC",
-          "time": 0.804
+          "time": 0.022
         },
         {
           "case": "random_01",
           "checker_out": "b2sgIjk5OTk3ODA1OTI0MjI5NDc3NyIK",
-          "memory": 112218112,
+          "memory": 17960960,
           "status": "AC",
-          "time": 0.972
+          "time": 0.023
         },
         {
           "case": "random_02",
           "checker_out": "b2sgIjk5OTczNjI4ODA3MDg4MTYxMiIK",
-          "memory": 13651968,
+          "memory": 3260416,
           "status": "AC",
-          "time": 0.081
+          "time": 0.003
         },
         {
           "case": "random_03",
           "checker_out": "b2sgIjk5OTk3MzM3MDQ3ODY5MzE3MSIK",
-          "memory": 104124416,
+          "memory": 17076224,
           "status": "AC",
-          "time": 0.883
+          "time": 0.021
         },
         {
           "case": "random_04",
           "checker_out": "b2sgIjk5OTk1NzMwMjc2NzkzMDc2MCIK",
-          "memory": 67416064,
+          "memory": 12627968,
           "status": "AC",
-          "time": 0.512
+          "time": 0.019
         },
         {
           "case": "max_random_00",
           "checker_out": "b2sgIjk5OTk2NzY0MDAxODk3MzM5MCIK",
-          "memory": 121118720,
+          "memory": 19468288,
           "status": "AC",
-          "time": 1.066
+          "time": 0.025
         },
         {
           "case": "max_random_01",
           "checker_out": "b2sgIjk5OTk3MzkyODIwMjk1MDUyOCIK",
-          "memory": 121212928,
+          "memory": 19501056,
           "status": "AC",
-          "time": 1.068
+          "time": 0.024
         },
         {
           "case": "max_random_02",
           "checker_out": "b2sgIjk5OTk2NzA4NzE1MTk2ODExMSIK",
-          "memory": 121167872,
+          "memory": 19918848,
           "status": "AC",
-          "time": 1.109
+          "time": 0.026
         },
         {
           "case": "max_random_03",
           "checker_out": "b2sgIjk5OTk3MDEzMzg4MzcwODgzMiIK",
-          "memory": 121155584,
+          "memory": 20623360,
           "status": "AC",
-          "time": 1.067
+          "time": 0.026
         },
         {
           "case": "max_random_04",
           "checker_out": "b2sgIjk5OTk1NDc2NDUxMTQzNzM2NiIK",
-          "memory": 121135104,
+          "memory": 19140608,
           "status": "AC",
-          "time": 1.071
+          "time": 0.025
         },
         {
           "case": "small_00",
           "checker_out": "b2sgIjk4ODE3NjI5NDA5MDk1NjY5NyIK",
-          "memory": 802816,
+          "memory": 651264,
           "status": "AC",
           "time": 0.001
         },
         {
           "case": "small_01",
           "checker_out": "b2sgIjk2MTc2OTQ3MzcyNjczMTMxMCIK",
-          "memory": 569344,
+          "memory": 581632,
           "status": "AC",
-          "time": 0.001
+          "time": 0
         },
         {
           "case": "small_02",
           "checker_out": "b2sgIjg5Nzc0NzM4MjY0ODAyOTg5MCIK",
-          "memory": 802816,
+          "memory": 798720,
           "status": "AC",
-          "time": 0.001
+          "time": 0
         },
         {
           "case": "small_03",
           "checker_out": "b2sgIjk5MjEzNjA4OTYyNDMzMjEzMSIK",
-          "memory": 1093632,
+          "memory": 1048576,
           "status": "AC",
-          "time": 0.002
+          "time": 0.001
         },
         {
           "case": "small_04",
           "checker_out": "b2sgIjk3NzgxMDk1NTg1MTE2MDcxMyIK",
-          "memory": 802816,
+          "memory": 831488,
           "status": "AC",
           "time": 0.001
         },
         {
           "case": "edge_bound_00",
           "checker_out": "b2sgIjU1MDA5MzU2NjI4ODgyMDI5MiIK",
-          "memory": 121106432,
+          "memory": 40935424,
           "status": "AC",
-          "time": 0.848
+          "time": 0.086
         },
         {
           "case": "edge_bound_01",
           "checker_out": "b2sgIjU0ODk1MDI5OTgwOTQ1MDc3NCIK",
-          "memory": 120979456,
+          "memory": 40849408,
           "status": "AC",
-          "time": 0.824
+          "time": 0.086
         },
         {
           "case": "edge_bound_02",
           "checker_out": "b2sgIjU0ODI0Mzc1NzU3ODc2NDkxNyIK",
-          "memory": 121139200,
+          "memory": 40943616,
           "status": "AC",
-          "time": 0.829
+          "time": 0.086
         },
         {
           "case": "edge_bound_03",
           "checker_out": "b2sgIjU1MDA3MzYwMDAzMTM2MTk1NyIK",
-          "memory": 121159680,
+          "memory": 40947712,
           "status": "AC",
-          "time": 0.824
+          "time": 0.086
         },
         {
           "case": "edge_bound_04",
           "checker_out": "b2sgIjU0OTE1NDU1Nzk3ODk4NzAwNCIK",
-          "memory": 121163776,
+          "memory": 40857600,
           "status": "AC",
-          "time": 0.831
+          "time": 0.085
         }
       ],
-      "time_ms": 1109.0,
-      "memory_bytes": 121212928,
+      "time_ms": 86,
+      "memory_bytes": 40947712,
       "is_latest": true,
-      "source_normalization_proofs": [
-        {
-          "normalization": "generated-preamble-metadata-v2",
-          "uploaded_source_sha256": "12ac5f7adcd5a51702d011c28ab8ccb644ea1e10d81c3ff7e2c028918dc48cf4",
-          "normalized_source_sha256": "bbb37d014fbcdf062c966715e6dd37cc47745cf0f42c7898bc053fb1a9b47e50"
-        }
-      ],
-      "response_file": "api-421116.json",
       "history": [
         {
           "id": "rectangle_union_area",
-          "url": "https://judge.yosupo.jp/submission/419923",
           "status": "AC",
-          "time_ms": 1087.0,
-          "memory_bytes": 121155584,
+          "url": "https://judge.yosupo.jp/submission/421758",
+          "submission_sha256": "a8f21558ff22898245bfc7c97b0cb77d8f0ad9aa272ec0d65c84bae43d368727",
+          "uploaded_source_sha256": "8c6f733c1eb2d807c65ad7bf17e630c74ce8a7452d4cdd86d13fcf8724221097",
+          "prepared_upload_sha256": "0649e623344add0d5cf34f636dc5a3aa785667d5762be293ca7997c22f6cf941",
+          "submitted_stamp_sha256": "eb4596430eafbb0971edcd55c781dfdeaf43eee01fc18c31e431c3371bf4679f",
+          "source_hashes": {
+            "Geometry/Rectangle_Union_Area.cpp": "239fd00313bc40386cdb56889c79f83bd360f4fb32756a975a87771d851fe0e2"
+          },
+          "driver_sha256": "5b86ae2c166d678f325c22680c9c09414efa64e02d2a7a7f2a30b1ffa8b0e683",
+          "support_source_hashes": {},
+          "io_source_hashes": {},
+          "io_mode": "custom_online_io",
+          "source_match_method": "verified_stamp_and_annotation",
+          "source_match": "改行をLFにそろえ、検証済みのVerify-SHA256行と冒頭のSubmission注記を対応させて提出全文を照合した。",
+          "matched_current_generation": true,
+          "needs_resubmission": false,
+          "needs_performance_resubmission": false,
+          "needs_source_confirmation": false,
           "language": "cpp",
-          "submission_time": "2026-11-27T13:51:27.828457Z",
+          "submission_time": "2026-12-05T08:50:37.859151Z",
+          "checked_at_utc": "2026-12-05T08:54:36.858771+00:00",
           "evidence_kind": "public_judge_api",
-          "case_count": 21,
-          "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/419923",
-          "response_sha256": "795b10a895a673fde9468e83a12bf224d9e17f65421ba00a8a98d8cbbc3d0ba8",
-          "uploaded_source_sha256": "a9a597c74911a8c9d0aafa14298d4dd6724fa1780ed653d55726385e39ddfff6",
-          "source_normalization_proofs": [
+          "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421758",
+          "response_sha256": "205af580fc4347aa49907f404137d6d11bf6db78740fbe1bcfc1a281ddafd513",
+          "case_results": [
             {
-              "normalization": "generated-preamble-metadata-v2",
-              "uploaded_source_sha256": "a9a597c74911a8c9d0aafa14298d4dd6724fa1780ed653d55726385e39ddfff6",
-              "normalized_source_sha256": "b069ddc2927b0f7f14883fb0b832b2779a83eff63f3a099fbecc70016d2d4af6"
+              "case": "example_00",
+              "checker_out": "b2sgIjciCg==",
+              "memory": 565248,
+              "status": "AC",
+              "time": 0
+            },
+            {
+              "case": "random_00",
+              "checker_out": "b2sgIjk5OTk2ODQ2MjgyNzMxODg2NiIK",
+              "memory": 16302080,
+              "status": "AC",
+              "time": 0.023
+            },
+            {
+              "case": "random_01",
+              "checker_out": "b2sgIjk5OTk3ODA1OTI0MjI5NDc3NyIK",
+              "memory": 17989632,
+              "status": "AC",
+              "time": 0.031
+            },
+            {
+              "case": "random_02",
+              "checker_out": "b2sgIjk5OTczNjI4ODA3MDg4MTYxMiIK",
+              "memory": 3256320,
+              "status": "AC",
+              "time": 0.004
+            },
+            {
+              "case": "random_03",
+              "checker_out": "b2sgIjk5OTk3MzM3MDQ3ODY5MzE3MSIK",
+              "memory": 16867328,
+              "status": "AC",
+              "time": 0.021
+            },
+            {
+              "case": "random_04",
+              "checker_out": "b2sgIjk5OTk1NzMwMjc2NzkzMDc2MCIK",
+              "memory": 12791808,
+              "status": "AC",
+              "time": 0.018
+            },
+            {
+              "case": "max_random_00",
+              "checker_out": "b2sgIjk5OTk2NzY0MDAxODk3MzM5MCIK",
+              "memory": 19451904,
+              "status": "AC",
+              "time": 0.025
+            },
+            {
+              "case": "max_random_01",
+              "checker_out": "b2sgIjk5OTk3MzkyODIwMjk1MDUyOCIK",
+              "memory": 19476480,
+              "status": "AC",
+              "time": 0.025
+            },
+            {
+              "case": "max_random_02",
+              "checker_out": "b2sgIjk5OTk2NzA4NzE1MTk2ODExMSIK",
+              "memory": 19894272,
+              "status": "AC",
+              "time": 0.027
+            },
+            {
+              "case": "max_random_03",
+              "checker_out": "b2sgIjk5OTk3MDEzMzg4MzcwODgzMiIK",
+              "memory": 20647936,
+              "status": "AC",
+              "time": 0.027
+            },
+            {
+              "case": "max_random_04",
+              "checker_out": "b2sgIjk5OTk1NDc2NDUxMTQzNzM2NiIK",
+              "memory": 19058688,
+              "status": "AC",
+              "time": 0.023
+            },
+            {
+              "case": "small_00",
+              "checker_out": "b2sgIjk4ODE3NjI5NDA5MDk1NjY5NyIK",
+              "memory": 802816,
+              "status": "AC",
+              "time": 0.001
+            },
+            {
+              "case": "small_01",
+              "checker_out": "b2sgIjk2MTc2OTQ3MzcyNjczMTMxMCIK",
+              "memory": 831488,
+              "status": "AC",
+              "time": 0.001
+            },
+            {
+              "case": "small_02",
+              "checker_out": "b2sgIjg5Nzc0NzM4MjY0ODAyOTg5MCIK",
+              "memory": 569344,
+              "status": "AC",
+              "time": 0
+            },
+            {
+              "case": "small_03",
+              "checker_out": "b2sgIjk5MjEzNjA4OTYyNDMzMjEzMSIK",
+              "memory": 802816,
+              "status": "AC",
+              "time": 0.009
+            },
+            {
+              "case": "small_04",
+              "checker_out": "b2sgIjk3NzgxMDk1NTg1MTE2MDcxMyIK",
+              "memory": 618496,
+              "status": "AC",
+              "time": 0.001
+            },
+            {
+              "case": "edge_bound_00",
+              "checker_out": "b2sgIjU1MDA5MzU2NjI4ODgyMDI5MiIK",
+              "memory": 40902656,
+              "status": "AC",
+              "time": 0.095
+            },
+            {
+              "case": "edge_bound_01",
+              "checker_out": "b2sgIjU0ODk1MDI5OTgwOTQ1MDc3NCIK",
+              "memory": 41095168,
+              "status": "AC",
+              "time": 0.087
+            },
+            {
+              "case": "edge_bound_02",
+              "checker_out": "b2sgIjU0ODI0Mzc1NzU3ODc2NDkxNyIK",
+              "memory": 40943616,
+              "status": "AC",
+              "time": 0.086
+            },
+            {
+              "case": "edge_bound_03",
+              "checker_out": "b2sgIjU1MDA3MzYwMDAzMTM2MTk1NyIK",
+              "memory": 40861696,
+              "status": "AC",
+              "time": 0.086
+            },
+            {
+              "case": "edge_bound_04",
+              "checker_out": "b2sgIjU0OTE1NDU1Nzk3ODk4NzAwNCIK",
+              "memory": 40947712,
+              "status": "AC",
+              "time": 0.086
             }
           ],
-          "checked_at_utc": "2026-11-27T14:10:22+00:00",
-          "source_match_method": "generated_preamble_metadata_normalized",
-          "submission_sha256": "cc8b0b881aebb680995ca1f5987d5d7ffca69567eaa624bea337bdb4e9089cdd",
-          "source_match": "生成冒頭の定型注記を除くと全文一致。"
+          "time_ms": 95,
+          "memory_bytes": 41095168,
+          "is_latest": true,
+          "history": [
+            {
+              "id": "rectangle_union_area",
+              "status": "AC",
+              "url": "https://judge.yosupo.jp/submission/421756",
+              "submission_sha256": "7a27b9c2d0a0b6d4f940b0b5057262054d90e8c76f94829cfefb77d569a2fc5d",
+              "uploaded_source_sha256": "784628adb50087207057e03f2c09beabc121530a3ae91ed5cff61e8f7c8e9a95",
+              "prepared_upload_sha256": "f59815eb620efc878ee03de25fb8ce7ca1d9706ca61c11d54968744d0447009c",
+              "submitted_stamp_sha256": "261a1368493e264f11a81c7aecf58f9cfbf4dddef6a7f19605f35464a0d1a708",
+              "source_hashes": {
+                "Geometry/Rectangle_Union_Area.cpp": "239fd00313bc40386cdb56889c79f83bd360f4fb32756a975a87771d851fe0e2"
+              },
+              "driver_sha256": "c5e74ed4132bd92461c24e08a3bd59e070fc8b35a2cea34b85045a8fad4080ff",
+              "support_source_hashes": {},
+              "io_source_hashes": {},
+              "io_mode": "custom_online_io",
+              "source_match_method": "verified_stamp_and_annotation",
+              "source_match": "改行をLFにそろえ、検証済みのVerify-SHA256行と冒頭のSubmission注記を対応させて提出全文を照合した。",
+              "matched_current_generation": true,
+              "needs_resubmission": false,
+              "needs_performance_resubmission": false,
+              "needs_source_confirmation": false,
+              "language": "cpp",
+              "submission_time": "2026-12-05T08:40:38.051864Z",
+              "checked_at_utc": "2026-12-05T08:44:42.760018+00:00",
+              "evidence_kind": "public_judge_api",
+              "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421756",
+              "response_sha256": "dad296338220f805a693418348f95f9ea23dd71531bc98fd6e3b1f9d427334d3",
+              "case_results": [
+                {
+                  "case": "example_00",
+                  "checker_out": "b2sgIjciCg==",
+                  "memory": 835584,
+                  "status": "AC",
+                  "time": 0.001
+                },
+                {
+                  "case": "random_00",
+                  "checker_out": "b2sgIjk5OTk2ODQ2MjgyNzMxODg2NiIK",
+                  "memory": 16105472,
+                  "status": "AC",
+                  "time": 0.022
+                },
+                {
+                  "case": "random_01",
+                  "checker_out": "b2sgIjk5OTk3ODA1OTI0MjI5NDc3NyIK",
+                  "memory": 18104320,
+                  "status": "AC",
+                  "time": 0.022
+                },
+                {
+                  "case": "random_02",
+                  "checker_out": "b2sgIjk5OTczNjI4ODA3MDg4MTYxMiIK",
+                  "memory": 3379200,
+                  "status": "AC",
+                  "time": 0.004
+                },
+                {
+                  "case": "random_03",
+                  "checker_out": "b2sgIjk5OTk3MzM3MDQ3ODY5MzE3MSIK",
+                  "memory": 16834560,
+                  "status": "AC",
+                  "time": 0.022
+                },
+                {
+                  "case": "random_04",
+                  "checker_out": "b2sgIjk5OTk1NzMwMjc2NzkzMDc2MCIK",
+                  "memory": 12779520,
+                  "status": "AC",
+                  "time": 0.018
+                },
+                {
+                  "case": "max_random_00",
+                  "checker_out": "b2sgIjk5OTk2NzY0MDAxODk3MzM5MCIK",
+                  "memory": 19337216,
+                  "status": "AC",
+                  "time": 0.025
+                },
+                {
+                  "case": "max_random_01",
+                  "checker_out": "b2sgIjk5OTk3MzkyODIwMjk1MDUyOCIK",
+                  "memory": 19410944,
+                  "status": "AC",
+                  "time": 0.024
+                },
+                {
+                  "case": "max_random_02",
+                  "checker_out": "b2sgIjk5OTk2NzA4NzE1MTk2ODExMSIK",
+                  "memory": 20017152,
+                  "status": "AC",
+                  "time": 0.026
+                },
+                {
+                  "case": "max_random_03",
+                  "checker_out": "b2sgIjk5OTk3MDEzMzg4MzcwODgzMiIK",
+                  "memory": 20553728,
+                  "status": "AC",
+                  "time": 0.027
+                },
+                {
+                  "case": "max_random_04",
+                  "checker_out": "b2sgIjk5OTk1NDc2NDUxMTQzNzM2NiIK",
+                  "memory": 18989056,
+                  "status": "AC",
+                  "time": 0.023
+                },
+                {
+                  "case": "small_00",
+                  "checker_out": "b2sgIjk4ODE3NjI5NDA5MDk1NjY5NyIK",
+                  "memory": 548864,
+                  "status": "AC",
+                  "time": 0.001
+                },
+                {
+                  "case": "small_01",
+                  "checker_out": "b2sgIjk2MTc2OTQ3MzcyNjczMTMxMCIK",
+                  "memory": 806912,
+                  "status": "AC",
+                  "time": 0.001
+                },
+                {
+                  "case": "small_02",
+                  "checker_out": "b2sgIjg5Nzc0NzM4MjY0ODAyOTg5MCIK",
+                  "memory": 544768,
+                  "status": "AC",
+                  "time": 0
+                },
+                {
+                  "case": "small_03",
+                  "checker_out": "b2sgIjk5MjEzNjA4OTYyNDMzMjEzMSIK",
+                  "memory": 806912,
+                  "status": "AC",
+                  "time": 0.001
+                },
+                {
+                  "case": "small_04",
+                  "checker_out": "b2sgIjk3NzgxMDk1NTg1MTE2MDcxMyIK",
+                  "memory": 565248,
+                  "status": "AC",
+                  "time": 0.001
+                },
+                {
+                  "case": "edge_bound_00",
+                  "checker_out": "b2sgIjU1MDA5MzU2NjI4ODgyMDI5MiIK",
+                  "memory": 40914944,
+                  "status": "AC",
+                  "time": 0.085
+                },
+                {
+                  "case": "edge_bound_01",
+                  "checker_out": "b2sgIjU0ODk1MDI5OTgwOTQ1MDc3NCIK",
+                  "memory": 40939520,
+                  "status": "AC",
+                  "time": 0.085
+                },
+                {
+                  "case": "edge_bound_02",
+                  "checker_out": "b2sgIjU0ODI0Mzc1NzU3ODc2NDkxNyIK",
+                  "memory": 41070592,
+                  "status": "AC",
+                  "time": 0.085
+                },
+                {
+                  "case": "edge_bound_03",
+                  "checker_out": "b2sgIjU1MDA3MzYwMDAzMTM2MTk1NyIK",
+                  "memory": 40935424,
+                  "status": "AC",
+                  "time": 0.085
+                },
+                {
+                  "case": "edge_bound_04",
+                  "checker_out": "b2sgIjU0OTE1NDU1Nzk3ODk4NzAwNCIK",
+                  "memory": 40955904,
+                  "status": "AC",
+                  "time": 0.084
+                }
+              ],
+              "time_ms": 85,
+              "memory_bytes": 41070592,
+              "is_latest": true,
+              "history": [
+                {
+                  "id": "rectangle_union_area",
+                  "status": "AC",
+                  "url": "https://judge.yosupo.jp/submission/421746",
+                  "submission_sha256": "a8744f1b9a233dc7b0caa157279702e14ef40c8b7c5b2b2153660210aeb25881",
+                  "uploaded_source_sha256": "734149591c568644d44f28901292251babd925269779b549a5f725e042a73362",
+                  "prepared_upload_sha256": "4d6d4849db08cd6620a17c2aae1352040ad6a538928e0480c56ee86fe9290ba2",
+                  "submitted_stamp_sha256": "96c848a284eb811ba568f3c0a8b27aada42871e7ab4bb130f28b8afe580d89b8",
+                  "source_hashes": {
+                    "Geometry/Rectangle_Union_Area.cpp": "239fd00313bc40386cdb56889c79f83bd360f4fb32756a975a87771d851fe0e2"
+                  },
+                  "driver_sha256": "86d9a2f4ce3b2e53f87befb7337fcfbb99bfaed129b055f89d077149e5471d8d",
+                  "support_source_hashes": {
+                    "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                  },
+                  "io_source_hashes": {
+                    "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                  },
+                  "io_mode": "shared_fast_io",
+                  "source_match_method": "line_endings",
+                  "source_match": "公式APIの提出全文は、現行エントリから生成したハッシュ付き提出版とCRLFをLFにそろえた後にバイト単位で一致。",
+                  "matched_current_generation": true,
+                  "needs_resubmission": false,
+                  "needs_performance_resubmission": false,
+                  "needs_source_confirmation": false,
+                  "language": "cpp",
+                  "submission_time": "2026-12-05T08:05:35.639236Z",
+                  "checked_at_utc": "2026-12-05T08:08:55.628047+00:00",
+                  "evidence_kind": "supplied_api_response",
+                  "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421746",
+                  "response_sha256": "4f33b1c1bc77c83bb6750e38533fa775b895e2deca5f7b47e7d0b864b39f05ec",
+                  "case_results": [
+                    {
+                      "case": "example_00",
+                      "checker_out": "b2sgIjciCg==",
+                      "memory": 802816,
+                      "status": "AC",
+                      "time": 0.001
+                    },
+                    {
+                      "case": "random_00",
+                      "checker_out": "b2sgIjk5OTk2ODQ2MjgyNzMxODg2NiIK",
+                      "memory": 16293888,
+                      "status": "AC",
+                      "time": 0.029
+                    },
+                    {
+                      "case": "random_01",
+                      "checker_out": "b2sgIjk5OTk3ODA1OTI0MjI5NDc3NyIK",
+                      "memory": 17911808,
+                      "status": "AC",
+                      "time": 0.03
+                    },
+                    {
+                      "case": "random_02",
+                      "checker_out": "b2sgIjk5OTczNjI4ODA3MDg4MTYxMiIK",
+                      "memory": 2928640,
+                      "status": "AC",
+                      "time": 0.005
+                    },
+                    {
+                      "case": "random_03",
+                      "checker_out": "b2sgIjk5OTk3MzM3MDQ3ODY5MzE3MSIK",
+                      "memory": 16797696,
+                      "status": "AC",
+                      "time": 0.028
+                    },
+                    {
+                      "case": "random_04",
+                      "checker_out": "b2sgIjk5OTk1NzMwMjc2NzkzMDc2MCIK",
+                      "memory": 12656640,
+                      "status": "AC",
+                      "time": 0.023
+                    },
+                    {
+                      "case": "max_random_00",
+                      "checker_out": "b2sgIjk5OTk2NzY0MDAxODk3MzM5MCIK",
+                      "memory": 19451904,
+                      "status": "AC",
+                      "time": 0.033
+                    },
+                    {
+                      "case": "max_random_01",
+                      "checker_out": "b2sgIjk5OTk3MzkyODIwMjk1MDUyOCIK",
+                      "memory": 19415040,
+                      "status": "AC",
+                      "time": 0.032
+                    },
+                    {
+                      "case": "max_random_02",
+                      "checker_out": "b2sgIjk5OTk2NzA4NzE1MTk2ODExMSIK",
+                      "memory": 19775488,
+                      "status": "AC",
+                      "time": 0.033
+                    },
+                    {
+                      "case": "max_random_03",
+                      "checker_out": "b2sgIjk5OTk3MDEzMzg4MzcwODgzMiIK",
+                      "memory": 20766720,
+                      "status": "AC",
+                      "time": 0.035
+                    },
+                    {
+                      "case": "max_random_04",
+                      "checker_out": "b2sgIjk5OTk1NDc2NDUxMTQzNzM2NiIK",
+                      "memory": 18944000,
+                      "status": "AC",
+                      "time": 0.032
+                    },
+                    {
+                      "case": "small_00",
+                      "checker_out": "b2sgIjk4ODE3NjI5NDA5MDk1NjY5NyIK",
+                      "memory": 753664,
+                      "status": "AC",
+                      "time": 0.001
+                    },
+                    {
+                      "case": "small_01",
+                      "checker_out": "b2sgIjk2MTc2OTQ3MzcyNjczMTMxMCIK",
+                      "memory": 806912,
+                      "status": "AC",
+                      "time": 0.001
+                    },
+                    {
+                      "case": "small_02",
+                      "checker_out": "b2sgIjg5Nzc0NzM4MjY0ODAyOTg5MCIK",
+                      "memory": 798720,
+                      "status": "AC",
+                      "time": 0.001
+                    },
+                    {
+                      "case": "small_03",
+                      "checker_out": "b2sgIjk5MjEzNjA4OTYyNDMzMjEzMSIK",
+                      "memory": 802816,
+                      "status": "AC",
+                      "time": 0.001
+                    },
+                    {
+                      "case": "small_04",
+                      "checker_out": "b2sgIjk3NzgxMDk1NTg1MTE2MDcxMyIK",
+                      "memory": 528384,
+                      "status": "AC",
+                      "time": 0
+                    },
+                    {
+                      "case": "edge_bound_00",
+                      "checker_out": "b2sgIjU1MDA5MzU2NjI4ODgyMDI5MiIK",
+                      "memory": 44908544,
+                      "status": "AC",
+                      "time": 0.149
+                    },
+                    {
+                      "case": "edge_bound_01",
+                      "checker_out": "b2sgIjU0ODk1MDI5OTgwOTQ1MDc3NCIK",
+                      "memory": 45060096,
+                      "status": "AC",
+                      "time": 0.153
+                    },
+                    {
+                      "case": "edge_bound_02",
+                      "checker_out": "b2sgIjU0ODI0Mzc1NzU3ODc2NDkxNyIK",
+                      "memory": 45064192,
+                      "status": "AC",
+                      "time": 0.153
+                    },
+                    {
+                      "case": "edge_bound_03",
+                      "checker_out": "b2sgIjU1MDA3MzYwMDAzMTM2MTk1NyIK",
+                      "memory": 45068288,
+                      "status": "AC",
+                      "time": 0.16
+                    },
+                    {
+                      "case": "edge_bound_04",
+                      "checker_out": "b2sgIjU0OTE1NDU1Nzk3ODk4NzAwNCIK",
+                      "memory": 44879872,
+                      "status": "AC",
+                      "time": 0.152
+                    }
+                  ],
+                  "time_ms": 160,
+                  "memory_bytes": 45068288,
+                  "is_latest": true,
+                  "history": [
+                    {
+                      "id": "rectangle_union_area",
+                      "status": "AC",
+                      "url": "https://judge.yosupo.jp/submission/421742",
+                      "submission_sha256": "15e3a48128eb426cc7b83b05f7e986beaaa410de517057288f20fdd4a6309271",
+                      "uploaded_source_sha256": "dd7a5b70aace6a50a0d82c97665cd64ca00cfe019d1a497ec54a2f1948d09971",
+                      "source_hashes": {
+                        "Geometry/Rectangle_Union_Area.cpp": "9d7ad8f487dc2fea6436c82e8a397fa4be5f85cefd685671ccee026a8e084f01"
+                      },
+                      "driver_sha256": "86d9a2f4ce3b2e53f87befb7337fcfbb99bfaed129b055f89d077149e5471d8d",
+                      "support_source_hashes": {
+                        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                      },
+                      "io_source_hashes": {
+                        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                      },
+                      "io_mode": "shared_fast_io",
+                      "source_match_method": "generated_preamble_metadata_normalized",
+                      "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+                      "matched_current_generation": true,
+                      "needs_resubmission": false,
+                      "needs_performance_resubmission": false,
+                      "needs_source_confirmation": false,
+                      "language": "cpp",
+                      "submission_time": "2026-12-05T07:50:30.83606Z",
+                      "checked_at_utc": "2026-12-05T07:54:14.767148+00:00",
+                      "evidence_kind": "supplied_api_response",
+                      "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421742",
+                      "response_sha256": "67afba77c358c1a5f08478600cd8a97c7806270481125744b91774e46a26dca7",
+                      "case_results": [
+                        {
+                          "case": "example_00",
+                          "checker_out": "b2sgIjciCg==",
+                          "memory": 819200,
+                          "status": "AC",
+                          "time": 0.001
+                        },
+                        {
+                          "case": "random_00",
+                          "checker_out": "b2sgIjk5OTk2ODQ2MjgyNzMxODg2NiIK",
+                          "memory": 17502208,
+                          "status": "AC",
+                          "time": 0.035
+                        },
+                        {
+                          "case": "random_01",
+                          "checker_out": "b2sgIjk5OTk3ODA1OTI0MjI5NDc3NyIK",
+                          "memory": 17432576,
+                          "status": "AC",
+                          "time": 0.033
+                        },
+                        {
+                          "case": "random_02",
+                          "checker_out": "b2sgIjk5OTczNjI4ODA3MDg4MTYxMiIK",
+                          "memory": 3239936,
+                          "status": "AC",
+                          "time": 0.006
+                        },
+                        {
+                          "case": "random_03",
+                          "checker_out": "b2sgIjk5OTk3MzM3MDQ3ODY5MzE3MSIK",
+                          "memory": 16289792,
+                          "status": "AC",
+                          "time": 0.031
+                        },
+                        {
+                          "case": "random_04",
+                          "checker_out": "b2sgIjk5OTk1NzMwMjc2NzkzMDc2MCIK",
+                          "memory": 14176256,
+                          "status": "AC",
+                          "time": 0.031
+                        },
+                        {
+                          "case": "max_random_00",
+                          "checker_out": "b2sgIjk5OTk2NzY0MDAxODk3MzM5MCIK",
+                          "memory": 20746240,
+                          "status": "AC",
+                          "time": 0.042
+                        },
+                        {
+                          "case": "max_random_01",
+                          "checker_out": "b2sgIjk5OTk3MzkyODIwMjk1MDUyOCIK",
+                          "memory": 20230144,
+                          "status": "AC",
+                          "time": 0.039
+                        },
+                        {
+                          "case": "max_random_02",
+                          "checker_out": "b2sgIjk5OTk2NzA4NzE1MTk2ODExMSIK",
+                          "memory": 20103168,
+                          "status": "AC",
+                          "time": 0.042
+                        },
+                        {
+                          "case": "max_random_03",
+                          "checker_out": "b2sgIjk5OTk3MDEzMzg4MzcwODgzMiIK",
+                          "memory": 21073920,
+                          "status": "AC",
+                          "time": 0.042
+                        },
+                        {
+                          "case": "max_random_04",
+                          "checker_out": "b2sgIjk5OTk1NDc2NDUxMTQzNzM2NiIK",
+                          "memory": 19922944,
+                          "status": "AC",
+                          "time": 0.041
+                        },
+                        {
+                          "case": "small_00",
+                          "checker_out": "b2sgIjk4ODE3NjI5NDA5MDk1NjY5NyIK",
+                          "memory": 557056,
+                          "status": "AC",
+                          "time": 0.001
+                        },
+                        {
+                          "case": "small_01",
+                          "checker_out": "b2sgIjk2MTc2OTQ3MzcyNjczMTMxMCIK",
+                          "memory": 790528,
+                          "status": "AC",
+                          "time": 0
+                        },
+                        {
+                          "case": "small_02",
+                          "checker_out": "b2sgIjg5Nzc0NzM4MjY0ODAyOTg5MCIK",
+                          "memory": 819200,
+                          "status": "AC",
+                          "time": 0.001
+                        },
+                        {
+                          "case": "small_03",
+                          "checker_out": "b2sgIjk5MjEzNjA4OTYyNDMzMjEzMSIK",
+                          "memory": 1105920,
+                          "status": "AC",
+                          "time": 0.001
+                        },
+                        {
+                          "case": "small_04",
+                          "checker_out": "b2sgIjk3NzgxMDk1NTg1MTE2MDcxMyIK",
+                          "memory": 577536,
+                          "status": "AC",
+                          "time": 0
+                        },
+                        {
+                          "case": "edge_bound_00",
+                          "checker_out": "b2sgIjU1MDA5MzU2NjI4ODgyMDI5MiIK",
+                          "memory": 74199040,
+                          "status": "AC",
+                          "time": 0.293
+                        },
+                        {
+                          "case": "edge_bound_01",
+                          "checker_out": "b2sgIjU0ODk1MDI5OTgwOTQ1MDc3NCIK",
+                          "memory": 74252288,
+                          "status": "AC",
+                          "time": 0.293
+                        },
+                        {
+                          "case": "edge_bound_02",
+                          "checker_out": "b2sgIjU0ODI0Mzc1NzU3ODc2NDkxNyIK",
+                          "memory": 74145792,
+                          "status": "AC",
+                          "time": 0.3
+                        },
+                        {
+                          "case": "edge_bound_03",
+                          "checker_out": "b2sgIjU1MDA3MzYwMDAzMTM2MTk1NyIK",
+                          "memory": 74264576,
+                          "status": "AC",
+                          "time": 0.292
+                        },
+                        {
+                          "case": "edge_bound_04",
+                          "checker_out": "b2sgIjU0OTE1NDU1Nzk3ODk4NzAwNCIK",
+                          "memory": 74121216,
+                          "status": "AC",
+                          "time": 0.298
+                        }
+                      ],
+                      "time_ms": 300.0,
+                      "memory_bytes": 74264576,
+                      "is_latest": true,
+                      "source_normalization_proofs": [
+                        {
+                          "normalization": "generated-preamble-stamp-v1",
+                          "uploaded_source_sha256": "dd7a5b70aace6a50a0d82c97665cd64ca00cfe019d1a497ec54a2f1948d09971",
+                          "normalized_source_sha256": "cc754217919a85254690e6dff9cc4086de5a97ec937341569bf0dcc40af11785"
+                        }
+                      ],
+                      "history": [
+                        {
+                          "id": "rectangle_union_area",
+                          "status": "AC",
+                          "url": "https://judge.yosupo.jp/submission/421116",
+                          "submission_sha256": "d1b9144c289acec7b35a7d2ec382346a8b94405b6ea605e44aa1a9f28945baf3",
+                          "uploaded_source_sha256": "12ac5f7adcd5a51702d011c28ab8ccb644ea1e10d81c3ff7e2c028918dc48cf4",
+                          "source_hashes": {
+                            "Geometry/Rectangle_Union_Area.cpp": "4cee7e80b118d604a72afc239b768fd16f07babf64289eef524f7d6b7742676c"
+                          },
+                          "driver_sha256": "86d9a2f4ce3b2e53f87befb7337fcfbb99bfaed129b055f89d077149e5471d8d",
+                          "support_source_hashes": {
+                            "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                          },
+                          "io_source_hashes": {
+                            "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                          },
+                          "io_mode": "shared_fast_io",
+                          "source_match_method": "line_endings",
+                          "source_match": "CRLF/LFのみ正規化後、提出全文と現行生成コードが一致。",
+                          "matched_current_generation": true,
+                          "needs_resubmission": false,
+                          "needs_performance_resubmission": false,
+                          "needs_source_confirmation": false,
+                          "language": "cpp",
+                          "submission_time": "2026-12-02T10:48:38.347838Z",
+                          "checked_at_utc": "2026-12-02T11:04:23.507455+00:00",
+                          "evidence_kind": "public_judge_api",
+                          "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421116",
+                          "response_sha256": "bc9b3cce8397e49b8d4d27828bc7939c1a3a7ce99825ea6479ef3d39630a4fb8",
+                          "case_results": [
+                            {
+                              "case": "example_00",
+                              "checker_out": "b2sgIjciCg==",
+                              "memory": 835584,
+                              "status": "AC",
+                              "time": 0.001
+                            },
+                            {
+                              "case": "random_00",
+                              "checker_out": "b2sgIjk5OTk2ODQ2MjgyNzMxODg2NiIK",
+                              "memory": 94539776,
+                              "status": "AC",
+                              "time": 0.804
+                            },
+                            {
+                              "case": "random_01",
+                              "checker_out": "b2sgIjk5OTk3ODA1OTI0MjI5NDc3NyIK",
+                              "memory": 112218112,
+                              "status": "AC",
+                              "time": 0.972
+                            },
+                            {
+                              "case": "random_02",
+                              "checker_out": "b2sgIjk5OTczNjI4ODA3MDg4MTYxMiIK",
+                              "memory": 13651968,
+                              "status": "AC",
+                              "time": 0.081
+                            },
+                            {
+                              "case": "random_03",
+                              "checker_out": "b2sgIjk5OTk3MzM3MDQ3ODY5MzE3MSIK",
+                              "memory": 104124416,
+                              "status": "AC",
+                              "time": 0.883
+                            },
+                            {
+                              "case": "random_04",
+                              "checker_out": "b2sgIjk5OTk1NzMwMjc2NzkzMDc2MCIK",
+                              "memory": 67416064,
+                              "status": "AC",
+                              "time": 0.512
+                            },
+                            {
+                              "case": "max_random_00",
+                              "checker_out": "b2sgIjk5OTk2NzY0MDAxODk3MzM5MCIK",
+                              "memory": 121118720,
+                              "status": "AC",
+                              "time": 1.066
+                            },
+                            {
+                              "case": "max_random_01",
+                              "checker_out": "b2sgIjk5OTk3MzkyODIwMjk1MDUyOCIK",
+                              "memory": 121212928,
+                              "status": "AC",
+                              "time": 1.068
+                            },
+                            {
+                              "case": "max_random_02",
+                              "checker_out": "b2sgIjk5OTk2NzA4NzE1MTk2ODExMSIK",
+                              "memory": 121167872,
+                              "status": "AC",
+                              "time": 1.109
+                            },
+                            {
+                              "case": "max_random_03",
+                              "checker_out": "b2sgIjk5OTk3MDEzMzg4MzcwODgzMiIK",
+                              "memory": 121155584,
+                              "status": "AC",
+                              "time": 1.067
+                            },
+                            {
+                              "case": "max_random_04",
+                              "checker_out": "b2sgIjk5OTk1NDc2NDUxMTQzNzM2NiIK",
+                              "memory": 121135104,
+                              "status": "AC",
+                              "time": 1.071
+                            },
+                            {
+                              "case": "small_00",
+                              "checker_out": "b2sgIjk4ODE3NjI5NDA5MDk1NjY5NyIK",
+                              "memory": 802816,
+                              "status": "AC",
+                              "time": 0.001
+                            },
+                            {
+                              "case": "small_01",
+                              "checker_out": "b2sgIjk2MTc2OTQ3MzcyNjczMTMxMCIK",
+                              "memory": 569344,
+                              "status": "AC",
+                              "time": 0.001
+                            },
+                            {
+                              "case": "small_02",
+                              "checker_out": "b2sgIjg5Nzc0NzM4MjY0ODAyOTg5MCIK",
+                              "memory": 802816,
+                              "status": "AC",
+                              "time": 0.001
+                            },
+                            {
+                              "case": "small_03",
+                              "checker_out": "b2sgIjk5MjEzNjA4OTYyNDMzMjEzMSIK",
+                              "memory": 1093632,
+                              "status": "AC",
+                              "time": 0.002
+                            },
+                            {
+                              "case": "small_04",
+                              "checker_out": "b2sgIjk3NzgxMDk1NTg1MTE2MDcxMyIK",
+                              "memory": 802816,
+                              "status": "AC",
+                              "time": 0.001
+                            },
+                            {
+                              "case": "edge_bound_00",
+                              "checker_out": "b2sgIjU1MDA5MzU2NjI4ODgyMDI5MiIK",
+                              "memory": 121106432,
+                              "status": "AC",
+                              "time": 0.848
+                            },
+                            {
+                              "case": "edge_bound_01",
+                              "checker_out": "b2sgIjU0ODk1MDI5OTgwOTQ1MDc3NCIK",
+                              "memory": 120979456,
+                              "status": "AC",
+                              "time": 0.824
+                            },
+                            {
+                              "case": "edge_bound_02",
+                              "checker_out": "b2sgIjU0ODI0Mzc1NzU3ODc2NDkxNyIK",
+                              "memory": 121139200,
+                              "status": "AC",
+                              "time": 0.829
+                            },
+                            {
+                              "case": "edge_bound_03",
+                              "checker_out": "b2sgIjU1MDA3MzYwMDAzMTM2MTk1NyIK",
+                              "memory": 121159680,
+                              "status": "AC",
+                              "time": 0.824
+                            },
+                            {
+                              "case": "edge_bound_04",
+                              "checker_out": "b2sgIjU0OTE1NDU1Nzk3ODk4NzAwNCIK",
+                              "memory": 121163776,
+                              "status": "AC",
+                              "time": 0.831
+                            }
+                          ],
+                          "time_ms": 1109.0,
+                          "memory_bytes": 121212928,
+                          "is_latest": true,
+                          "source_normalization_proofs": [
+                            {
+                              "normalization": "generated-preamble-metadata-v2",
+                              "uploaded_source_sha256": "12ac5f7adcd5a51702d011c28ab8ccb644ea1e10d81c3ff7e2c028918dc48cf4",
+                              "normalized_source_sha256": "bbb37d014fbcdf062c966715e6dd37cc47745cf0f42c7898bc053fb1a9b47e50"
+                            }
+                          ],
+                          "response_file": "api-421116.json",
+                          "history": [
+                            {
+                              "id": "rectangle_union_area",
+                              "url": "https://judge.yosupo.jp/submission/419923",
+                              "status": "AC",
+                              "time_ms": 1087.0,
+                              "memory_bytes": 121155584,
+                              "language": "cpp",
+                              "submission_time": "2026-11-27T13:51:27.828457Z",
+                              "evidence_kind": "public_judge_api",
+                              "case_count": 21,
+                              "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/419923",
+                              "response_sha256": "795b10a895a673fde9468e83a12bf224d9e17f65421ba00a8a98d8cbbc3d0ba8",
+                              "uploaded_source_sha256": "a9a597c74911a8c9d0aafa14298d4dd6724fa1780ed653d55726385e39ddfff6",
+                              "source_normalization_proofs": [
+                                {
+                                  "normalization": "generated-preamble-metadata-v2",
+                                  "uploaded_source_sha256": "a9a597c74911a8c9d0aafa14298d4dd6724fa1780ed653d55726385e39ddfff6",
+                                  "normalized_source_sha256": "b069ddc2927b0f7f14883fb0b832b2779a83eff63f3a099fbecc70016d2d4af6"
+                                }
+                              ],
+                              "checked_at_utc": "2026-11-27T14:10:22+00:00",
+                              "source_match_method": "generated_preamble_metadata_normalized",
+                              "submission_sha256": "cc8b0b881aebb680995ca1f5987d5d7ffca69567eaa624bea337bdb4e9089cdd",
+                              "source_match": "生成冒頭の定型注記を除くと全文一致。"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
