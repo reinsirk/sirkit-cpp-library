@@ -167,7 +167,7 @@ jobs:
           retention-days: 14
 
   variant_builds:
-    name: 配布版のビルド・動作検査 (${{ matrix.compiler }}${{ startsWith(matrix.os, 'windows') && matrix.compiler == 'Clang' && ', Windows' || '' }}${{ matrix.arch == 'arm64' && ', ARM64' || '' }}${{ matrix.shards > 1 && format(', shard {0}', matrix.shard) || '' }})
+    name: 配布版のビルド・動作検査 (${{ startsWith(matrix.os, 'macos') && 'Apple Clang, macOS' || matrix.compiler }}${{ startsWith(matrix.os, 'windows') && matrix.compiler == 'Clang' && ', Windows' || '' }}${{ matrix.arch == 'arm64' && ', ARM64' || '' }}${{ matrix.shards > 1 && format(', shard {0}', matrix.shard) || '' }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -194,6 +194,14 @@ jobs:
           - {os: windows-11-vs2026-arm, compiler: Clang, arch: arm64, shard: 1, shards: 4}
           - {os: windows-11-vs2026-arm, compiler: Clang, arch: arm64, shard: 2, shards: 4}
           - {os: windows-11-vs2026-arm, compiler: Clang, arch: arm64, shard: 3, shards: 4}
+          - {os: macos-26, compiler: Clang, arch: arm64, shard: 0, shards: 4}
+          - {os: macos-26, compiler: Clang, arch: arm64, shard: 1, shards: 4}
+          - {os: macos-26, compiler: Clang, arch: arm64, shard: 2, shards: 4}
+          - {os: macos-26, compiler: Clang, arch: arm64, shard: 3, shards: 4}
+          - {os: macos-26-intel, compiler: Clang, arch: x64, shard: 0, shards: 4}
+          - {os: macos-26-intel, compiler: Clang, arch: x64, shard: 1, shards: 4}
+          - {os: macos-26-intel, compiler: Clang, arch: x64, shard: 2, shards: 4}
+          - {os: macos-26-intel, compiler: Clang, arch: x64, shard: 3, shards: 4}
     steps:
       - name: Keep source bytes for SHA verification
         if: runner.os == 'Windows'
@@ -300,10 +308,33 @@ jobs:
           python -X utf8 Scripts/verify_variants.py --compiler Clang --clang "%SIRKIT_WINDOWS_CLANG%" --clang-target "%SIRKIT_CLANG_TARGET%" --syntax-only --run-tests --jobs 2 --acl-include .verify-acl ^
             --shard-index ${{ matrix.shard }} --shard-count ${{ matrix.shards }} ^
             --output "%RUNNER_TEMP%\variant-builds.json" --summary "%GITHUB_STEP_SUMMARY%"
+      - name: Verify common and Clang-specific variants on macOS
+        if: runner.os == 'macOS'
+        env:
+          SIRKIT_MACOS_ARCH: ${{ matrix.arch == 'arm64' && 'arm64' || 'x86_64' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$SIRKIT_MACOS_ARCH"
+          clang="$(xcrun --sdk macosx --find clang++)"
+          SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
+          export SDKROOT
+          target="$("$clang" -dumpmachine)"
+          [[ "$target" == "$SIRKIT_MACOS_ARCH"-apple-darwin* ]]
+          "$clang" --target="$target" -std=c++23 -x c++ -fsyntax-only - <<'CPP'
+          #include <version>
+          #if !defined(__apple_build_version__) || !defined(_LIBCPP_VERSION)
+          #error Apple Clang with libc++ is required
+          #endif
+          CPP
+          python3 Scripts/verify_variants.py --compiler Clang --clang "$clang" --clang-target "$target" \
+            --syntax-only --run-tests --jobs 2 --acl-include .verify-acl \
+            --shard-index ${{ matrix.shard }} --shard-count ${{ matrix.shards }} \
+            --output "$RUNNER_TEMP/variant-builds.json" --summary "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: variant-builds-${{ matrix.compiler }}${{ runner.os == 'Windows' && matrix.compiler == 'Clang' && '-Windows' || '' }}${{ matrix.arch == 'arm64' && '-ARM64' || '' }}${{ matrix.shards > 1 && format('-shard-{0}', matrix.shard) || '' }}
+          name: variant-builds-${{ matrix.compiler }}${{ runner.os == 'macOS' && '-macOS' || runner.os == 'Windows' && matrix.compiler == 'Clang' && '-Windows' || '' }}${{ matrix.arch == 'arm64' && '-ARM64' || '' }}${{ matrix.shards > 1 && format('-shard-{0}', matrix.shard) || '' }}
           path: ${{ runner.temp }}/variant-builds.json
           if-no-files-found: ignore
           retention-days: 14

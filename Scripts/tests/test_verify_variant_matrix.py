@@ -22,7 +22,7 @@ class VariantMatrixTests(unittest.TestCase):
                          [("Portable", "GCC"), ("Portable", "Clang"), ("Portable", "MSVC"),
                           ("GCC", "GCC"), ("Clang", "Clang"), ("MSVC", "MSVC")])
 
-    def test_windows_shards_cover_every_configuration_once(self):
+    def test_shards_cover_every_configuration_once(self):
         manifest = json.loads((variants.ROOT / "Variants/manifest.json").read_bytes())
         for compiler in ("Clang", "MSVC"):
             with self.subTest(compiler=compiler):
