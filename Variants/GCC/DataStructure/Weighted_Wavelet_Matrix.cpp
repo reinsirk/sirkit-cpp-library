@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 // 生成版: GCC用。
 // 生成元: DataStructure/Weighted_Wavelet_Matrix.cpp
+// 参考（重み和での境界探索）: https://info.atcoder.jp/entry/algorithm_lectures/wavelet_matrix_advanced
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/weighted_wavelet_matrix.md
 //
 // API一覧
@@ -8,6 +9,9 @@
 // sum(l,r): 元の位置区間[l,r)の重み和。O(1)。
 // count_sum_less/less_equal(l,r,x): キーがx未満／以下の個数と重み和。O(1+B)。
 // count_sum(l,r,lo,hi): lo<=key<hiの個数と重み和。lo>=hiはゼロ。O(1+B)。
+// partition_prefix_by_key(l,r,pred): pred(key,{個数,重み和})をkey以下の集計に適用する。
+// KeyPrefix{first_rejected,accepted}: 全体のキー順で最初の偽のキーと、それより小さいキーの集計。
+//   すべて真ならnulloptと区間全体の集計。同じキーは一括で扱う。判定は真の後に偽が続くこと。O(1+B)。
 // size()/empty(): 要素数／空か。O(1)。Bは異なるキーの個数σに対しceil(log2(σ))、空では0。
 // 構築O(1+n log(n+1))時間、格納O(1+n(1+B))領域。キーは全順序、Sum{}は加法の単位元。
 // 整数の和は型の幅で剰余演算。その他のSumは可換な加法と減法を備える。
@@ -19,7 +23,9 @@
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <limits>
+#include <optional>
 #include <span>
 #include <stdexcept>
 #include <type_traits>
@@ -65,6 +71,12 @@ class WeightedWaveletMatrix
 public:
     using CountSum = std::pair<std::size_t, Sum>;
 
+    struct KeyPrefix
+    {
+        std::optional<Key> first_rejected;
+        CountSum accepted;
+    };
+
     WeightedWaveletMatrix() = default;
 
     WeightedWaveletMatrix(std::span<const Key> keys, std::span<const Sum> weights)
@@ -79,28 +91,24 @@ public:
             return;
         }
 
-        alphabet_.assign(keys.begin(), keys.end());
-        std::sort(alphabet_.begin(), alphabet_.end());
-        alphabet_.erase(std::unique(alphabet_.begin(), alphabet_.end()), alphabet_.end());
-
-        std::vector<Stored> ordered(n);
+        auto ranks = BuildRanks(keys);
         total_prefix_.reserve(n + 1);
         total_prefix_.emplace_back();
+        if (ranks.empty())
+        {
+            for (const auto &weight : weights)
+            {
+                total_prefix_.push_back(Add(total_prefix_.back(), Pack(weight)));
+            }
+            return;
+        }
+
+        const int height = std::bit_width(alphabet_.size() - 1);
+        std::vector<Stored> ordered(n);
         for (std::size_t i = 0; i < n; ++i)
         {
             ordered[i] = Pack(weights[i]);
             total_prefix_.push_back(Add(total_prefix_.back(), ordered[i]));
-        }
-        const int height = std::bit_width(alphabet_.size() - 1);
-        if (height == 0)
-        {
-            return;
-        }
-
-        std::vector<Index> ranks(n);
-        for (std::size_t i = 0; i < n; ++i)
-        {
-            ranks[i] = static_cast<Index>(std::lower_bound(alphabet_.begin(), alphabet_.end(), keys[i]) - alphabet_.begin());
         }
         std::vector<Index> next_ranks(n);
         std::vector<Stored> next_weights(n);
@@ -109,33 +117,43 @@ public:
         {
             levels_.emplace_back(n);
             auto &level = levels_.back();
-            for (std::size_t i = 0; i < n; ++i)
+            for (std::size_t block = 0; block + 1 < level.words.size(); ++block)
             {
-                if ((ranks[i] >> shift) & 1)
+                const std::size_t start = block * 64;
+                const std::size_t count = std::min<std::size_t>(64, n - start);
+                std::uint64_t word = 0;
+                for (std::size_t bit = 0; bit < count; ++bit)
                 {
-                    level.words[i / 64] |= std::uint64_t{1} << (i % 64);
+                    word |= static_cast<std::uint64_t>((ranks[start + bit] >> shift) & 1) << bit;
                 }
-            }
-            for (std::size_t i = 0; i + 1 < level.words.size(); ++i)
-            {
-                level.ones_before[i + 1] = level.ones_before[i] + std::popcount(level.words[i]);
+                level.words[block] = word;
+                level.ones_before[block + 1] = level.ones_before[block] + std::popcount(word);
             }
             const std::size_t zeros = n - level.ones_before.back();
             level.zero_prefix.reserve(zeros + 1);
             level.zero_prefix.emplace_back();
             std::size_t zero = 0, one = zeros;
-            for (std::size_t i = 0; i < n; ++i)
+            // 各語の下位ビットからたどって、0と1の組をそれぞれ元の順序で書き出す。
+            for (std::size_t block = 0; block + 1 < level.words.size(); ++block)
             {
-                if ((ranks[i] >> shift) & 1)
+                const std::size_t start = block * 64;
+                auto ones = level.words[block];
+                const int padding = static_cast<int>(64 - std::min<std::size_t>(64, n - start));
+                auto zero_bits = ~ones & (~std::uint64_t{0} >> padding);
+                while (zero_bits != 0)
                 {
-                    next_ranks[one] = ranks[i];
-                    next_weights[one++] = ordered[i];
-                }
-                else
-                {
+                    const auto i = start + std::countr_zero(zero_bits);
                     level.zero_prefix.push_back(Add(level.zero_prefix.back(), ordered[i]));
                     next_ranks[zero] = ranks[i];
                     next_weights[zero++] = ordered[i];
+                    zero_bits &= zero_bits - 1;
+                }
+                while (ones != 0)
+                {
+                    const auto i = start + std::countr_zero(ones);
+                    next_ranks[one] = ranks[i];
+                    next_weights[one++] = ordered[i];
+                    ones &= ones - 1;
                 }
             }
             ranks.swap(next_ranks);
@@ -215,6 +233,53 @@ public:
         return {high.first - low.first, Unpack(Subtract(high.second, low.second))};
     }
 
+    template <class Predicate>
+        requires std::predicate<Predicate &, const Key &, const CountSum &>
+    [[nodiscard]] KeyPrefix partition_prefix_by_key(std::size_t left, std::size_t right, Predicate pred) const
+    {
+        CheckRange(left, right);
+        if (alphabet_.empty())
+        {
+            return {};
+        }
+        const CountSum all{right - left, Unpack(Subtract(total_prefix_[right], total_prefix_[left]))};
+        if (std::invoke(pred, alphabet_.back(), all))
+        {
+            return {std::nullopt, all};
+        }
+        Partial accepted{};
+        std::size_t first_rank = 0;
+        auto shift = levels_.size();
+        // 現在の順位範囲の末尾まで読むと判定は偽。範囲より小さいキーの集計を accepted に保つ。
+        for (const auto &level : levels_)
+        {
+            const auto split_rank = first_rank + (std::size_t{1} << --shift);
+            const auto left_one = level.rank(left);
+            const auto right_one = level.rank(right);
+            const auto left_zero = left - left_one;
+            const auto right_zero = right - right_one;
+            if (split_rank < alphabet_.size())
+            {
+                const Partial through_zero{
+                    accepted.first + (right_zero - left_zero),
+                    Add(accepted.second, Subtract(level.zero_prefix[right_zero], level.zero_prefix[left_zero]))};
+                const CountSum candidate = Export(through_zero);
+                if (std::invoke(pred, alphabet_[split_rank - 1], candidate))
+                {
+                    accepted = through_zero;
+                    first_rank = split_rank;
+                    const auto zeros = level.zero_prefix.size() - 1;
+                    left = zeros + left_one;
+                    right = zeros + right_one;
+                    continue;
+                }
+            }
+            left = left_zero;
+            right = right_zero;
+        }
+        return {alphabet_[first_rank], Export(accepted)};
+    }
+
 private:
     using Stored = typename /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::WeightedWaveletStorage<Sum>::Type;
     using Index = std::uint32_t;
@@ -242,6 +307,59 @@ private:
     std::vector<Key> alphabet_;
     std::vector<Stored> total_prefix_;
     std::vector<Level> levels_;
+
+    std::vector<Index> BuildRanks(std::span<const Key> keys)
+    {
+        if constexpr (std::is_integral_v<Key>)
+        {
+            const Key first = keys.front();
+            if (std::all_of(keys.begin(), keys.end(), [first](Key key) { return key == first; }))
+            {
+                alphabet_.push_back(first);
+                return {};
+            }
+
+            std::vector<Index> ranks(keys.size());
+            std::vector<std::pair<Key, Index>> entries;
+            entries.reserve(keys.size());
+            for (Index i = 0; i < keys.size(); ++i)
+            {
+                entries.emplace_back(keys[i], i);
+            }
+            std::sort(entries.begin(), entries.end(), [](const auto &a, const auto &b)
+            {
+                return a.first < b.first;
+            });
+            alphabet_.reserve(keys.size());
+            alphabet_.push_back(entries.front().first);
+            for (const auto &[key, index] : entries)
+            {
+                if (alphabet_.back() != key)
+                {
+                    alphabet_.push_back(key);
+                }
+                ranks[index] = static_cast<Index>(alphabet_.size() - 1);
+            }
+            return ranks;
+        }
+        else
+        {
+            alphabet_.assign(keys.begin(), keys.end());
+            std::sort(alphabet_.begin(), alphabet_.end());
+            alphabet_.erase(std::unique(alphabet_.begin(), alphabet_.end()), alphabet_.end());
+            if (alphabet_.size() == 1)
+            {
+                return {};
+            }
+
+            std::vector<Index> ranks(keys.size());
+            for (std::size_t i = 0; i < keys.size(); ++i)
+            {
+                ranks[i] = static_cast<Index>(LowerRank(keys[i]));
+            }
+            return ranks;
+        }
+    }
 
     void Swap(WeightedWaveletMatrix &other) noexcept
     {

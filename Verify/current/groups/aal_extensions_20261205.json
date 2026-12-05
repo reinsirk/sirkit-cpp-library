@@ -1,0 +1,70 @@
+{
+  "entries": [
+    {
+      "id": "extended_gcd_abc340_f",
+      "libraries": [
+        "Math/Extended_Gcd.cpp"
+      ],
+      "driver": "Verify/current/drivers/extended_gcd_abc340_f_main.cpp",
+      "title": "S = 1",
+      "problem_url": "https://atcoder.jp/contests/abc340/tasks/abc340_f",
+      "selection_reason": "符号付き整数のBézout係数から行列式の絶対値が2になる格子点を構成する。",
+      "samples": [
+        {
+          "input": "3 5\n",
+          "output": "-2 -4\n",
+          "source": "https://atcoder.jp/contests/abc340/tasks/abc340_f",
+          "origin": "公式入力例1。出力は条件を満たす別解。"
+        },
+        {
+          "input": "-2 0\n",
+          "output": "0 1\n",
+          "source": "https://atcoder.jp/contests/abc340/tasks/abc340_f",
+          "origin": "公式入力例2。"
+        },
+        {
+          "input": "8752654402832944 -6857065241301125\n",
+          "output": "-1\n",
+          "source": "https://atcoder.jp/contests/abc340/tasks/abc340_f",
+          "origin": "公式入力例3。"
+        }
+      ],
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc340/submissions/81258942"
+      ],
+      "stamp_submission": "line"
+    },
+    {
+      "id": "weighted_wavelet_matrix_joiopen2025_b",
+      "libraries": [
+        "DataStructure/Weighted_Wavelet_Matrix.cpp",
+        "DataStructure/Sparse_Table.cpp"
+      ],
+      "driver": "Verify/current/drivers/weighted_wavelet_matrix_joiopen2025_b_main.cpp",
+      "title": "くじ引き (Lottery)",
+      "problem_url": "https://atcoder.jp/contests/joiopen2025/tasks/joiopen2025_b",
+      "interactive_transcript": true,
+      "selection_reason": "値で打ち切った総和の条件が初めて崩れるキーを探し、その手前までの個数と重み和から景品数を求める。",
+      "samples": [
+        {
+          "input": "5 3\n2 1 3 1 0\n1 1 0 2 0\n0 3\n1 4\n2 3\n",
+          "output": "2\n0\n2\n",
+          "source": "https://atcoder.jp/contests/joiopen2025/tasks/joiopen2025_b",
+          "origin": "公式採点プログラムの入力例1。"
+        },
+        {
+          "input": "6 5\n1 3 3 2 1 0\n1 2 1 1 2 1\n0 1\n1 2\n1 4\n2 5\n4 5\n",
+          "output": "2\n3\n3\n1\n1\n",
+          "source": "https://atcoder.jp/contests/joiopen2025/tasks/joiopen2025_b",
+          "origin": "公式採点プログラムの入力例2。"
+        }
+      ],
+      "submission_urls": [
+        "https://atcoder.jp/contests/joiopen2025/submissions/81258940",
+        "https://atcoder.jp/contests/joiopen2025/submissions/81258978",
+        "https://atcoder.jp/contests/joiopen2025/submissions/81264213"
+      ],
+      "stamp_submission": "line"
+    }
+  ]
+}

@@ -343,7 +343,7 @@ class StructureTests(unittest.TestCase):
         self.assertIn("Scripts/merge_ci_coverage.py", jobs["coverage"]["steps"][2]["run"])
         self.assertEqual(jobs["coverage"]["steps"][-1]["with"]["name"], "instrumented-coverage")
 
-    def test_variant_build_matrix_runs_both_compilers_on_each_native_runner(self):
+    def test_variant_build_matrix_covers_each_native_os_and_architecture(self):
         job = workflow("verify.yml")["jobs"]["variant_builds"]
         self.assertEqual(job["timeout-minutes"], 30)
         targets = [
@@ -355,6 +355,8 @@ class StructureTests(unittest.TestCase):
             ("windows-11-vs2026-arm", "MSVC", "arm64", 4),
             ("windows-2025", "Clang", "x64", 4),
             ("windows-11-vs2026-arm", "Clang", "arm64", 4),
+            ("macos-26", "Clang", "arm64", 4),
+            ("macos-26-intel", "Clang", "x64", 4),
         ]
         self.assertEqual(job["strategy"]["matrix"]["include"], [
             {"os": operating_system, "compiler": compiler, "arch": arch, "shard": index, "shards": count}
@@ -383,9 +385,19 @@ class StructureTests(unittest.TestCase):
         self.assertIn(shard_options, windows["run"])
         self.assertIn(shard_options, clang_windows["run"])
         self.assertNotIn("--shard-index", linux["run"])
+        macos = next(step for step in job["steps"] if "Clang-specific variants on macOS" in step.get("name", ""))
+        self.assertEqual(macos["if"], "runner.os == 'macOS'")
+        self.assertIn("matrix.arch == 'arm64' && 'arm64' || 'x86_64'", macos["env"]["SIRKIT_MACOS_ARCH"])
+        self.assertIn('test "$(uname -m)" = "$SIRKIT_MACOS_ARCH"', macos["run"])
+        self.assertIn("xcrun --sdk macosx --find clang++", macos["run"])
+        self.assertIn("!defined(__apple_build_version__) || !defined(_LIBCPP_VERSION)", macos["run"])
+        self.assertIn('--clang "$clang" --clang-target "$target"', macos["run"])
+        self.assertIn("--syntax-only --run-tests", macos["run"])
+        self.assertIn(shard_options, macos["run"])
         artifacts = next(step for step in job["steps"] if step.get("uses", "").startswith("actions/upload-artifact@"))
         self.assertIn("matrix.arch == 'arm64' && '-ARM64'", artifacts["with"]["name"])
         self.assertIn("runner.os == 'Windows' && matrix.compiler == 'Clang' && '-Windows'", artifacts["with"]["name"])
+        self.assertIn("runner.os == 'macOS' && '-macOS'", artifacts["with"]["name"])
         self.assertIn("matrix.shards > 1 && format('-shard-{0}', matrix.shard)", artifacts["with"]["name"])
 
     def test_windows_amd64_uses_verified_clang_before_compiling_against_msvc_stl(self):

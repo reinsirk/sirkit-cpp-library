@@ -1123,8 +1123,20 @@ def _degree_sequence(plan, data):
     return "ABSOLUTELY NO"
 
 
+def _extended_gcd(plan, data):
+    x, y = map(int, data.split())
+    assert 0 < max(abs(x), abs(y)) <= 10**17
+    if plan["scenario"] == "long_euclidean_chain":
+        assert 2 % gcd(x, y) != 0
+        return "-1"
+    assert x == -2 and y % 2 == 0
+    assert abs(x * 1 - y * 0) == 2
+    return "0 1"
+
+
 def independent(plan, data):
     oracles = {
+        "extended_gcd_abc340_f": _extended_gcd,
         "subset_xor_square_range_yuki3792": _subset_xor_square_range,
         "josephus_survivor_aoj0085": _josephus_survivor,
         "dyadic_interval_cover_abc349_d": _dyadic_interval_cover,

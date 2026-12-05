@@ -3,10 +3,12 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <optional>
 #include <random>
 #include <stdexcept>
 #include <string>
@@ -31,10 +33,112 @@ struct PairWeight
 
     bool operator==(const PairWeight &) const = default;
 };
+
+void check_packed_word_boundaries()
+{
+    using Matrix = sirkit::WeightedWaveletMatrix<>;
+    for (const std::size_t n : {63, 64, 65, 127, 128, 129})
+    {
+        std::vector<std::int64_t> keys(n, -1), weights(n);
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            if (i >= 64 || i + 1 == n)
+            {
+                keys[i] = 7;
+            }
+            weights[i] = static_cast<std::int64_t>(i) - 60;
+        }
+        const Matrix matrix(keys, weights);
+        for (std::size_t left = 0; left < n; ++left)
+        {
+            Matrix::CountSum expected{};
+            for (std::size_t right = left; right < n; ++right)
+            {
+                if (keys[right] == -1)
+                {
+                    ++expected.first;
+                    expected.second += weights[right];
+                }
+                assert(matrix.count_sum_less_equal(left, right + 1, -1) == expected);
+            }
+        }
+    }
+}
+
+void check_key_prefixes()
+{
+    using Matrix = sirkit::WeightedWaveletMatrix<int>;
+    const auto always = [](int, const Matrix::CountSum &) { return true; };
+    const auto empty = Matrix{}.partition_prefix_by_key(0, 0, always);
+    assert(!empty.first_rejected && empty.accepted == Matrix::CountSum{});
+
+    std::mt19937 rng(981374);
+    for (const int alphabet_size : {1, 2, 3, 4, 5, 7, 8, 9, 31, 32, 33, 63, 64, 65, 129})
+    {
+        std::vector<int> keys;
+        for (int key = 0; key < alphabet_size; ++key)
+        {
+            keys.insert(keys.end(), 3, key * 4 + 1);
+        }
+        std::shuffle(keys.begin(), keys.end(), rng);
+        std::vector<std::int64_t> weights(keys.size());
+        for (auto &weight : weights)
+        {
+            weight = rng() % 31;
+        }
+        const Matrix matrix(keys, weights);
+        for (std::size_t query = 0; query < 120; ++query)
+        {
+            auto left = rng() % (keys.size() + 1);
+            auto right = query % 4 == 0 ? left : rng() % (keys.size() + 1);
+            if (left > right)
+            {
+                std::swap(left, right);
+            }
+            const auto threshold = static_cast<std::int64_t>(rng() % (33 * (right - left + 1)));
+            // 候補キーと区間内で選んだ重みの両方に依存し、空区間でも偽になり得る。
+            const auto accepts = [threshold](int candidate, const Matrix::CountSum &prefix)
+            {
+                return candidate + prefix.second <= threshold;
+            };
+            std::optional<int> first_rejected;
+            Matrix::CountSum accepted{};
+            for (int rank = 0; rank < alphabet_size; ++rank)
+            {
+                const auto key = rank * 4 + 1;
+                auto next = accepted;
+                for (auto i = left; i < right; ++i)
+                {
+                    if (keys[i] == key)
+                    {
+                        ++next.first;
+                        next.second += weights[i];
+                    }
+                }
+                if (!accepts(key, next))
+                {
+                    first_rejected = key;
+                    break;
+                }
+                accepted = next;
+            }
+            std::size_t calls = 0;
+            const auto result = matrix.partition_prefix_by_key(left, right, [&](int key, const Matrix::CountSum &prefix)
+            {
+                ++calls;
+                return accepts(key, prefix);
+            });
+            assert(result.first_rejected == first_rejected && result.accepted == accepted);
+            assert(calls <= 1 + static_cast<std::size_t>(std::bit_width(static_cast<unsigned>(alphabet_size - 1))));
+        }
+    }
+}
 }
 
 int main()
 {
+    check_packed_word_boundaries();
+    check_key_prefixes();
     using Matrix = sirkit::WeightedWaveletMatrix<>;
     using I = std::int64_t;
     constexpr I kLow = std::numeric_limits<I>::min();
@@ -87,11 +191,20 @@ int main()
     assert(narrow.count_sum_less(0, 4, 3).second == 127);
 
     const std::array<std::string, 4> labels{"a", "c", "b", "a"};
+    const std::array<std::string, 2> equal_labels{"abc", "abc"};
+    const sirkit::WeightedWaveletMatrix<std::string, I> equal_strings(equal_labels, std::array<I, 2>{4, -1});
+    assert(equal_strings.count_sum_less_equal(1, 2, "abc") == (std::pair<std::size_t, I>{1, -1}));
     const std::array<PairWeight, 4> pairs{{{1, 50}, {2, -2}, {3, 10}, {4, 20}}};
     const sirkit::WeightedWaveletMatrix<std::string, PairWeight> custom(labels, pairs);
     assert((custom.sum(0, 4) == PairWeight{10, 78}));
     const auto [count, weight] = custom.count_sum_less_equal(0, 4, std::string{"b"});
     assert((count == 3 && weight == PairWeight{8, 80}));
+    const auto boundary = custom.partition_prefix_by_key(0, 4, [](const std::string &, const auto &prefix)
+    {
+        return prefix.second.mass < 8;
+    });
+    assert((boundary.first_rejected == "b" && boundary.accepted.second == PairWeight{5, 70}));
+    assert(boundary.accepted.first == 2);
 
     std::mt19937_64 rng(6284357);
     for (int trial = 0; trial < 580; ++trial)
@@ -173,6 +286,14 @@ int main()
         try
         {
             (void)matrix.sum(left, right);
+            assert(false);
+        }
+        catch (const std::out_of_range &)
+        {
+        }
+        try
+        {
+            (void)matrix.partition_prefix_by_key(left, right, [](I, const Matrix::CountSum &) { return true; });
             assert(false);
         }
         catch (const std::out_of_range &)
