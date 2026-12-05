@@ -13,4 +13,10 @@ int main()
     const auto [count, total] = matrix.count_sum_less_equal(0, 4, 1);
     assert(count == 2 && total == 17);
     assert(matrix.sum(0, 4) == 21);
+
+    const auto prefix = matrix.partition_prefix_by_key(0, 4, [](int, const auto &sum)
+    {
+        return sum.second <= 18;
+    });
+    assert(prefix.first_rejected == 3 && prefix.accepted.first == 2 && prefix.accepted.second == 17);
 }

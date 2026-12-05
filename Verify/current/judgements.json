@@ -101008,28 +101008,256 @@
     },
     {
       "id": "static_range_sum_with_upper_bound",
-      "url": "https://judge.yosupo.jp/submission/419936",
       "status": "AC",
-      "time_ms": 543.0,
-      "memory_bytes": 65318912,
+      "url": "https://judge.yosupo.jp/submission/421738",
+      "submission_sha256": "d9bc2d34898e0ef5015609a7af310f2c99f8226127c76b728500d5c12a61d85e",
+      "uploaded_source_sha256": "9cfccbbbacb8446bb3db0f677402adf771b62e6d834212b07d373997da4146c1",
+      "source_hashes": {
+        "DataStructure/Weighted_Wavelet_Matrix.cpp": "31799bff91f91954d18f75a6af0844064720a411124c948833d410e9802db14f"
+      },
+      "driver_sha256": "62f0ae3a0c6abf72eb5d11edc43c4f2341c82e526163c8b8bcfb0fd48d5c0d94",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "source_match_method": "generated_preamble_metadata_normalized",
+      "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+      "matched_current_generation": true,
+      "needs_resubmission": false,
+      "needs_performance_resubmission": false,
+      "needs_source_confirmation": false,
       "language": "cpp",
-      "submission_time": "2026-11-27T13:55:29.537095Z",
-      "evidence_kind": "public_judge_api",
-      "case_count": 10,
-      "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/419936",
-      "response_sha256": "8e7bed9a00031abf0fa0a4c1fdecc8fe7ace43a05476bb3d60b70cbc50da38cb",
-      "uploaded_source_sha256": "a1764e7d2b18f351b4f651b493b84dc076f1a4367b39c8f5eefbd88234589cbd",
-      "source_normalization_proofs": [
+      "submission_time": "2026-12-05T07:29:46.599807Z",
+      "checked_at_utc": "2026-12-05T07:33:27.471559+00:00",
+      "evidence_kind": "supplied_api_response",
+      "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421738",
+      "response_sha256": "1c1983aaeb88754bbf2408c96e05b913a0d58731514b884817cd395585ed327b",
+      "case_results": [
         {
-          "normalization": "generated-preamble-metadata-v2",
-          "uploaded_source_sha256": "a1764e7d2b18f351b4f651b493b84dc076f1a4367b39c8f5eefbd88234589cbd",
-          "normalized_source_sha256": "f772684d939c45fab980ebeb5022c70d53cff7f8947c919688abd44625b59724"
+          "case": "example_00",
+          "checker_out": "b2sgOCB0b2tlbnMK",
+          "memory": 569344,
+          "status": "AC",
+          "time": 0
+        },
+        {
+          "case": "random_00",
+          "checker_out": "b2sgODIxODQ2IHRva2Vucwo=",
+          "memory": 58785792,
+          "status": "AC",
+          "time": 0.322
+        },
+        {
+          "case": "random_01",
+          "checker_out": "b2sgODI1ODE0IHRva2Vucwo=",
+          "memory": 67538944,
+          "status": "AC",
+          "time": 0.348
+        },
+        {
+          "case": "random_02",
+          "checker_out": "b2sgNzY0Njk0IHRva2Vucwo=",
+          "memory": 13910016,
+          "status": "AC",
+          "time": 0.122
+        },
+        {
+          "case": "max_random_00",
+          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+          "memory": 73613312,
+          "status": "AC",
+          "time": 0.426
+        },
+        {
+          "case": "max_random_01",
+          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+          "memory": 73650176,
+          "status": "AC",
+          "time": 0.417
+        },
+        {
+          "case": "max_random_02",
+          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+          "memory": 73617408,
+          "status": "AC",
+          "time": 0.418
+        },
+        {
+          "case": "small_a_x_00",
+          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+          "memory": 33488896,
+          "status": "AC",
+          "time": 0.076
+        },
+        {
+          "case": "small_a_x_01",
+          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+          "memory": 33542144,
+          "status": "AC",
+          "time": 0.075
+        },
+        {
+          "case": "small_a_x_02",
+          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+          "memory": 33529856,
+          "status": "AC",
+          "time": 0.077
         }
       ],
-      "checked_at_utc": "2026-11-27T14:10:22+00:00",
-      "source_match_method": "generated_preamble_metadata_normalized",
-      "submission_sha256": "dc152323cf00bcc5b16d1d22d60be2f3a1ea86ac89895740f2043d2462964ab7",
-      "source_match": "生成冒頭の定型注記を除くと全文一致。"
+      "time_ms": 426.0,
+      "memory_bytes": 73650176,
+      "is_latest": true,
+      "source_normalization_proofs": [
+        {
+          "normalization": "generated-preamble-stamp-v1",
+          "uploaded_source_sha256": "9cfccbbbacb8446bb3db0f677402adf771b62e6d834212b07d373997da4146c1",
+          "normalized_source_sha256": "d69494dfacb1609d8dad3c15494b83e6d517bcd12fa2e847436df00f0a0ddadd"
+        }
+      ],
+      "history": [
+        {
+          "id": "static_range_sum_with_upper_bound",
+          "status": "AC",
+          "url": "https://judge.yosupo.jp/submission/421656",
+          "submission_sha256": "856ee24d0ad29ab0c1978917c5373bd18e31e6f1b670f38c99f9195a9782204f",
+          "uploaded_source_sha256": "6ec9d9932a8b3a8a636580fef305011885e3e77b4e7fd12adc75bed24fd2ab09",
+          "source_hashes": {
+            "DataStructure/Weighted_Wavelet_Matrix.cpp": "8ae478cd293108f6cd10b9ca15f60d3595d7970bb7551e070d6041c7d8773e60"
+          },
+          "driver_sha256": "62f0ae3a0c6abf72eb5d11edc43c4f2341c82e526163c8b8bcfb0fd48d5c0d94",
+          "support_source_hashes": {
+            "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+          },
+          "io_source_hashes": {
+            "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+          },
+          "io_mode": "shared_fast_io",
+          "source_match_method": "generated_preamble_metadata_normalized",
+          "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+          "matched_current_generation": true,
+          "needs_resubmission": false,
+          "needs_performance_resubmission": false,
+          "needs_source_confirmation": false,
+          "language": "cpp",
+          "submission_time": "2026-12-04T21:35:07.349307Z",
+          "checked_at_utc": "2026-12-04T21:56:20.326904+00:00",
+          "evidence_kind": "supplied_api_response",
+          "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421656",
+          "response_sha256": "b56a50cbc6ac8b788b8d6f7f0f2914cddc9eaf1e2b27235d9a54f92acb27fa75",
+          "case_results": [
+            {
+              "case": "example_00",
+              "checker_out": "b2sgOCB0b2tlbnMK",
+              "memory": 643072,
+              "status": "AC",
+              "time": 0
+            },
+            {
+              "case": "random_00",
+              "checker_out": "b2sgODIxODQ2IHRva2Vucwo=",
+              "memory": 51585024,
+              "status": "AC",
+              "time": 0.405
+            },
+            {
+              "case": "random_01",
+              "checker_out": "b2sgODI1ODE0IHRva2Vucwo=",
+              "memory": 60608512,
+              "status": "AC",
+              "time": 0.457
+            },
+            {
+              "case": "random_02",
+              "checker_out": "b2sgNzY0Njk0IHRva2Vucwo=",
+              "memory": 12918784,
+              "status": "AC",
+              "time": 0.126
+            },
+            {
+              "case": "max_random_00",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 64786432,
+              "status": "AC",
+              "time": 0.54
+            },
+            {
+              "case": "max_random_01",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 64618496,
+              "status": "AC",
+              "time": 0.531
+            },
+            {
+              "case": "max_random_02",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 65249280,
+              "status": "AC",
+              "time": 0.53
+            },
+            {
+              "case": "small_a_x_00",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 33333248,
+              "status": "AC",
+              "time": 0.086
+            },
+            {
+              "case": "small_a_x_01",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 33075200,
+              "status": "AC",
+              "time": 0.098
+            },
+            {
+              "case": "small_a_x_02",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 33308672,
+              "status": "AC",
+              "time": 0.092
+            }
+          ],
+          "time_ms": 540.0,
+          "memory_bytes": 65249280,
+          "is_latest": true,
+          "source_normalization_proofs": [
+            {
+              "normalization": "generated-preamble-stamp-v1",
+              "uploaded_source_sha256": "6ec9d9932a8b3a8a636580fef305011885e3e77b4e7fd12adc75bed24fd2ab09",
+              "normalized_source_sha256": "47cde31241987d877b8eac4419e3c1475ab872e65b2800e936db420a3d40eb4a"
+            }
+          ],
+          "history": [
+            {
+              "id": "static_range_sum_with_upper_bound",
+              "url": "https://judge.yosupo.jp/submission/419936",
+              "status": "AC",
+              "time_ms": 543.0,
+              "memory_bytes": 65318912,
+              "language": "cpp",
+              "submission_time": "2026-11-27T13:55:29.537095Z",
+              "evidence_kind": "public_judge_api",
+              "case_count": 10,
+              "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/419936",
+              "response_sha256": "8e7bed9a00031abf0fa0a4c1fdecc8fe7ace43a05476bb3d60b70cbc50da38cb",
+              "uploaded_source_sha256": "a1764e7d2b18f351b4f651b493b84dc076f1a4367b39c8f5eefbd88234589cbd",
+              "source_normalization_proofs": [
+                {
+                  "normalization": "generated-preamble-metadata-v2",
+                  "uploaded_source_sha256": "a1764e7d2b18f351b4f651b493b84dc076f1a4367b39c8f5eefbd88234589cbd",
+                  "normalized_source_sha256": "f772684d939c45fab980ebeb5022c70d53cff7f8947c919688abd44625b59724"
+                }
+              ],
+              "checked_at_utc": "2026-11-27T14:10:22+00:00",
+              "source_match_method": "generated_preamble_metadata_normalized",
+              "submission_sha256": "dc152323cf00bcc5b16d1d22d60be2f3a1ea86ac89895740f2043d2462964ab7",
+              "source_match": "生成冒頭の定型注記を除くと全文一致。"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "nim_product_64",
@@ -137818,6 +138046,81 @@
           "normalization": "generated-preamble-metadata-v2",
           "uploaded_source_sha256": "d7230d0231a51d3454ef74c95aa363272c91caa863d352c95b74b7a7dcc9be89",
           "normalized_source_sha256": "fb64ca26d0ee0c123210be054f02f6c657656e94c084dbea9f6272c9476f9ea5"
+        }
+      ]
+    },
+    {
+      "id": "extended_gcd_abc340_f",
+      "status": "AC",
+      "url": "https://atcoder.jp/contests/abc340/submissions/81258942",
+      "url_kind": "submission",
+      "submission_time": "2026-12-05T06:47:49+09:00",
+      "language": "C++23 (GCC 15.2.0)",
+      "score": 525,
+      "time_ms": 1,
+      "memory_kib": 3712,
+      "code_bytes": 13556,
+      "submission_sha256": "79ee822dc5484cdc8229aa766e1bb53061fafb642e14dd0f1e2b56c807cc9084",
+      "submitted_stamp_sha256": "56ea71189c44d9e70a0b0798fe489f4869f10f87b8c563168740c57a14c4e68a",
+      "evidence_kind": "atcoder_user_confirmed",
+      "evidence_image_sha256": "51ce6f5b587eaaffcc8597210615423f7810103116b5d814498d8c6496f26abb",
+      "submission_url_evidence": "local_submission_annotation",
+      "code_length_matches_local_crlf": true,
+      "checked_at_utc": "2026-12-04T21:53:18.026791+00:00"
+    },
+    {
+      "id": "weighted_wavelet_matrix_joiopen2025_b",
+      "status": "AC",
+      "url": "https://atcoder.jp/contests/joiopen2025/submissions/81264213",
+      "url_kind": "submission",
+      "submission_time": "2026-12-05T16:29:56+09:00",
+      "language": "C++23 (GCC 15.2.0)",
+      "score": 100,
+      "code_bytes": 27463,
+      "time_ms": 1039,
+      "memory_kib": 65768,
+      "submission_sha256": "9a802a2aba74758a91fb4942d55b7200a61bc5bbc727e880c662ce2a0cf1f4f9",
+      "submitted_stamp_sha256": "816de2bf913f4c7e50be3ecb43efdda26cf70fe55c1c025988e8437a3fa25734",
+      "evidence_kind": "atcoder_user_confirmed",
+      "evidence_image_sha256": "cb6fefd7968ce5305dfa46411435030eceda04de9e42aa0b469d1bc196092064",
+      "submission_url_evidence": "local_submission_annotation",
+      "code_length_matches_local_crlf": true,
+      "checked_at_utc": "2026-12-05T07:33:27.596547+00:00",
+      "history": [
+        {
+          "id": "weighted_wavelet_matrix_joiopen2025_b",
+          "status": "AC",
+          "url": "https://atcoder.jp/contests/joiopen2025/submissions/81258978",
+          "url_kind": "submission",
+          "submission_time": "2026-12-05T06:58:28+09:00",
+          "language": "C++23 (GCC 15.2.0)",
+          "score": 100,
+          "code_bytes": 24989,
+          "time_ms": 1156,
+          "memory_kib": 65880,
+          "submission_sha256": "8a23c8d9d20f605c19917d1b72119729ab3e8e968ff1a3313cb469cf2d8aedbf",
+          "submitted_stamp_sha256": "f8dcd1ebeccb7c7bc1585c8cfdb082e840b98888d0a417919f3cd94175fbc639",
+          "evidence_kind": "atcoder_user_confirmed",
+          "evidence_image_sha256": "a07fb86fef1f5d308838a3e2c350473d9ac5703391bef909e57cabd71c10823a",
+          "submission_url_evidence": "local_submission_annotation",
+          "code_length_matches_local_crlf": true,
+          "checked_at_utc": "2026-12-04T22:01:18.352505+00:00"
+        },
+        {
+          "id": "weighted_wavelet_matrix_joiopen2025_b",
+          "status": "TLE",
+          "url": "https://atcoder.jp/contests/joiopen2025/submissions/81258940",
+          "url_kind": "submission",
+          "submission_time": "2026-12-05T06:47:29+09:00",
+          "language": "C++23 (GCC 15.2.0)",
+          "code_bytes": 35132,
+          "submission_sha256": "e54f8d5abd16c7c77435f36a5ad24beea604033bd326c68486a383248e7e44e1",
+          "submitted_stamp_sha256": "edaa14721576de59d3e6d7b3b9f746f11a0cd5b9bcd82803f5e658129e55885c",
+          "evidence_kind": "atcoder_user_confirmed",
+          "evidence_image_sha256": "e0530a22ef32f8b56892c128c12f5463ab6d05ee816d0e8d342fa100269b9719",
+          "submission_url_evidence": "local_submission_annotation",
+          "code_length_matches_local_crlf": true,
+          "checked_at_utc": "2026-12-04T21:53:18.027307+00:00"
         }
       ]
     }

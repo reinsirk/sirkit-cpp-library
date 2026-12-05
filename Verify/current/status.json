@@ -6045,6 +6045,31 @@
       }
     },
     {
+      "id": "extended_gcd_abc340_f",
+      "title": "S = 1",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc340/tasks/abc340_f",
+      "libraries": [
+        "Math/Extended_Gcd.cpp"
+      ],
+      "source_hashes": {
+        "Math/Extended_Gcd.cpp": "d1ae2f1c0966b5f5ee976e74b393d633fbfca9365d26e2488568354ea3224b95"
+      },
+      "submission": "Verify/current/submissions/extended_gcd_abc340_f.cpp",
+      "submission_sha256": "79ee822dc5484cdc8229aa766e1bb53061fafb642e14dd0f1e2b56c807cc9084",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc340/submissions/81258942",
+        "submission_sha256": "79ee822dc5484cdc8229aa766e1bb53061fafb642e14dd0f1e2b56c807cc9084",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 1
+      }
+    },
+    {
       "id": "eytzinger_search",
       "title": "C - Counting 2",
       "status": "current_ac",
@@ -17128,20 +17153,20 @@
         "DataStructure/Weighted_Wavelet_Matrix.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Weighted_Wavelet_Matrix.cpp": "72d312f20566dc9e734fd878139023d8e085870807c031905dbe7f2f48835249"
+        "DataStructure/Weighted_Wavelet_Matrix.cpp": "31799bff91f91954d18f75a6af0844064720a411124c948833d410e9802db14f"
       },
       "submission": "Verify/current/submissions/static_range_sum_with_upper_bound.cpp",
-      "submission_sha256": "dc152323cf00bcc5b16d1d22d60be2f3a1ea86ac89895740f2043d2462964ab7",
+      "submission_sha256": "d9bc2d34898e0ef5015609a7af310f2c99f8226127c76b728500d5c12a61d85e",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/419936",
-        "submission_sha256": "dc152323cf00bcc5b16d1d22d60be2f3a1ea86ac89895740f2043d2462964ab7",
-        "uploaded_source_sha256": "a1764e7d2b18f351b4f651b493b84dc076f1a4367b39c8f5eefbd88234589cbd",
+        "url": "https://judge.yosupo.jp/submission/421738",
+        "submission_sha256": "d9bc2d34898e0ef5015609a7af310f2c99f8226127c76b728500d5c12a61d85e",
+        "uploaded_source_sha256": "9cfccbbbacb8446bb3db0f677402adf771b62e6d834212b07d373997da4146c1",
         "source_match": "exact",
-        "time_ms": 543.0
+        "time_ms": 426.0
       }
     },
     {
@@ -20315,6 +20340,33 @@
       }
     },
     {
+      "id": "weighted_wavelet_matrix_joiopen2025_b",
+      "title": "くじ引き (Lottery)",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/joiopen2025/tasks/joiopen2025_b",
+      "libraries": [
+        "DataStructure/Weighted_Wavelet_Matrix.cpp",
+        "DataStructure/Sparse_Table.cpp"
+      ],
+      "source_hashes": {
+        "DataStructure/Weighted_Wavelet_Matrix.cpp": "31799bff91f91954d18f75a6af0844064720a411124c948833d410e9802db14f",
+        "DataStructure/Sparse_Table.cpp": "8a58ed0c637d95ef291524e4679d817c9c5c3479f9e1120f54021e6b5878c7fb"
+      },
+      "submission": "Verify/current/submissions/weighted_wavelet_matrix_joiopen2025_b.cpp",
+      "submission_sha256": "9a802a2aba74758a91fb4942d55b7200a61bc5bbc727e880c662ce2a0cf1f4f9",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/joiopen2025/submissions/81264213",
+        "submission_sha256": "9a802a2aba74758a91fb4942d55b7200a61bc5bbc727e880c662ce2a0cf1f4f9",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 1039
+      }
+    },
+    {
       "id": "wildcard_pattern_matching",
       "title": "Wildcard Pattern Matching",
       "status": "current_ac",
@@ -21158,7 +21210,7 @@
     }
   ],
   "counts": {
-    "current_ac": 756,
+    "current_ac": 758,
     "source_changed": 17,
     "unsubmitted": 0,
     "non_ac": 0,
