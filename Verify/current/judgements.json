@@ -119048,20 +119048,16 @@
     {
       "id": "discrete_logarithm_fixed_mod",
       "status": "AC",
-      "url": "https://judge.yosupo.jp/submission/420400",
-      "submission_sha256": "f1fbb85b981782772c283e02c00274ab675ed4e5a06d9923308e08cdde1a342d",
-      "uploaded_source_sha256": "29fc3a2cecaba55d6e8e2f566e841b583a83140cc014fe9bb6db798b8adb7ec7",
+      "url": "https://judge.yosupo.jp/submission/421775",
+      "submission_sha256": "2d8d0ee9fe39c6e884f9b1a907d174a8506803fd1e581c4d3b5d3d7248a956af",
+      "uploaded_source_sha256": "b1507d8a8d5533a06bbce49d17f4a33540c57f4064e463457dc4b8054a8de232",
       "source_hashes": {
-        "Math/Prime_Discrete_Logarithm.cpp": "d784146622a4640692199e48d523ea81d65517a6a975006a5ba8afffd43dc978"
+        "Math/Prime_Discrete_Logarithm.cpp": "4c664510a286cf27aa46405737d05920c8d3c58ba38dc6f4b8c4a5beefe30139"
       },
-      "driver_sha256": "c97fb6449796f7348573272f31a6649a5a88e7b0834159c697f9aac310f41198",
-      "support_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-      },
-      "io_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-      },
-      "io_mode": "shared_fast_io",
+      "driver_sha256": "be015c3412091ddb70114a954ede190837dd365cfe6d310c5e46eb763b360112",
+      "support_source_hashes": {},
+      "io_source_hashes": {},
+      "io_mode": "custom_online_io",
       "source_match_method": "generated_preamble_metadata_normalized",
       "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
       "matched_current_generation": true,
@@ -119069,262 +119065,1382 @@
       "needs_performance_resubmission": false,
       "needs_source_confirmation": false,
       "language": "cpp",
-      "submission_time": "2026-11-29T14:18:30.054444Z",
-      "checked_at_utc": "2026-12-01T19:49:53.721458+00:00",
-      "evidence_kind": "public_judge_api",
-      "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/420400",
-      "response_sha256": "f89089010f2346c6b42ed1891a16d8b7fe900054917e53eb2fbf4d3dadb614a8",
+      "submission_time": "2026-12-05T10:20:36.375142Z",
+      "checked_at_utc": "2026-12-05T10:22:36.171798+00:00",
+      "evidence_kind": "supplied_api_response",
+      "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421775",
+      "response_sha256": "e08006ddb29ae3e6bd593db7cacc0a3038812b970af5dc085111b6fcafb6dd6f",
       "case_results": [
         {
           "case": "example_00",
           "checker_out": "b2sgNiB0b2tlbnMK",
-          "memory": 2899968,
+          "memory": 2936832,
           "status": "AC",
           "time": 0.002
         },
         {
           "case": "mod3_00",
           "checker_out": "b2sgMiB0b2tlbnMK",
-          "memory": 569344,
+          "memory": 565248,
           "status": "AC",
           "time": 0
         },
         {
           "case": "small_prime_00",
           "checker_out": "b2sgIjAiCg==",
-          "memory": 798720,
+          "memory": 802816,
           "status": "AC",
-          "time": 0
+          "time": 0.001
         },
         {
           "case": "small_prime_01",
           "checker_out": "b2sgNCB0b2tlbnMK",
-          "memory": 569344,
+          "memory": 561152,
           "status": "AC",
-          "time": 0.001
+          "time": 0
         },
         {
           "case": "small_prime_02",
           "checker_out": "b2sgNCB0b2tlbnMK",
-          "memory": 634880,
+          "memory": 565248,
           "status": "AC",
-          "time": 0.001
+          "time": 0
         },
         {
           "case": "small_prime_03",
           "checker_out": "b2sgNiB0b2tlbnMK",
-          "memory": 827392,
+          "memory": 802816,
           "status": "AC",
           "time": 0.001
         },
         {
           "case": "small_prime_04",
           "checker_out": "b2sgNiB0b2tlbnMK",
-          "memory": 548864,
+          "memory": 839680,
           "status": "AC",
-          "time": 0
+          "time": 0.001
         },
         {
           "case": "small_prime_05",
           "checker_out": "b2sgMTAgdG9rZW5zCg==",
-          "memory": 577536,
+          "memory": 565248,
           "status": "AC",
           "time": 0
         },
         {
           "case": "small_prime_06",
           "checker_out": "b2sgMTAgdG9rZW5zCg==",
-          "memory": 573440,
+          "memory": 802816,
           "status": "AC",
-          "time": 0
+          "time": 0.001
         },
         {
           "case": "small_prime_07",
           "checker_out": "b2sgMTAgdG9rZW5zCg==",
-          "memory": 823296,
+          "memory": 839680,
           "status": "AC",
           "time": 0.001
         },
         {
           "case": "small_prime_08",
           "checker_out": "b2sgMTAgdG9rZW5zCg==",
-          "memory": 794624,
+          "memory": 536576,
           "status": "AC",
-          "time": 0.001
+          "time": 0
         },
         {
           "case": "small_00",
           "checker_out": "b2sgNiB0b2tlbnMK",
-          "memory": 806912,
+          "memory": 561152,
           "status": "AC",
           "time": 0
         },
         {
           "case": "small_01",
           "checker_out": "b2sgNSB0b2tlbnMK",
-          "memory": 544768,
+          "memory": 577536,
           "status": "AC",
-          "time": 0
+          "time": 0.001
         },
         {
           "case": "small_02",
           "checker_out": "b2sgMTUgdG9rZW5zCg==",
-          "memory": 679936,
+          "memory": 831488,
           "status": "AC",
           "time": 0.001
         },
         {
           "case": "random_00",
           "checker_out": "b2sgOTYzMjQ5IHRva2Vucwo=",
-          "memory": 107171840,
+          "memory": 11313152,
           "status": "AC",
-          "time": 0.716
+          "time": 0.019
         },
         {
           "case": "random_01",
           "checker_out": "b2sgOTUyNzY4IHRva2Vucwo=",
-          "memory": 213766144,
+          "memory": 13651968,
           "status": "AC",
-          "time": 1.473
+          "time": 0.019
         },
         {
           "case": "random_02",
           "checker_out": "b2sgMzU3Nzc1IHRva2Vucwo=",
-          "memory": 184823808,
+          "memory": 7835648,
           "status": "AC",
-          "time": 0.929
+          "time": 0.011
         },
         {
           "case": "random_03",
           "checker_out": "b2sgMzYzNTcxIHRva2Vucwo=",
-          "memory": 209752064,
+          "memory": 8699904,
           "status": "AC",
-          "time": 1.016
+          "time": 0.021
         },
         {
           "case": "random_04",
           "checker_out": "b2sgMzUxMzQ4IHRva2Vucwo=",
-          "memory": 16531456,
+          "memory": 4325376,
           "status": "AC",
-          "time": 0.052
+          "time": 0.007
         },
         {
           "case": "max_00",
           "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-          "memory": 325574656,
+          "memory": 16338944,
           "status": "AC",
-          "time": 1.951
+          "time": 0.022
         },
         {
           "case": "max_01",
           "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-          "memory": 325361664,
+          "memory": 15736832,
           "status": "AC",
-          "time": 2.086
+          "time": 0.032
         },
         {
           "case": "max_02",
           "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-          "memory": 325447680,
+          "memory": 16183296,
           "status": "AC",
-          "time": 2.034
+          "time": 0.023
         },
         {
           "case": "max_03",
           "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-          "memory": 325570560,
+          "memory": 15736832,
           "status": "AC",
-          "time": 1.973
+          "time": 0.022
         },
         {
           "case": "max_04",
           "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-          "memory": 325570560,
+          "memory": 15765504,
           "status": "AC",
-          "time": 2.086
+          "time": 0.022
         },
         {
           "case": "big_safe_random_00",
           "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-          "memory": 325373952,
+          "memory": 16007168,
           "status": "AC",
-          "time": 1.966
+          "time": 0.022
         },
         {
           "case": "big_safe_random_01",
           "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-          "memory": 325226496,
+          "memory": 16039936,
           "status": "AC",
-          "time": 1.997
+          "time": 0.023
         },
         {
           "case": "big_safe_random_02",
           "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-          "memory": 325337088,
+          "memory": 16007168,
           "status": "AC",
-          "time": 2.056
+          "time": 0.023
         },
         {
           "case": "big_safe_random_03",
           "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-          "memory": 325332992,
+          "memory": 16273408,
           "status": "AC",
-          "time": 1.973
+          "time": 0.023
         },
         {
           "case": "big_safe_random_04",
           "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-          "memory": 325455872,
+          "memory": 16302080,
           "status": "AC",
-          "time": 1.988
+          "time": 0.022
         },
         {
           "case": "big_safe_random_g2_00",
           "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-          "memory": 325361664,
+          "memory": 15884288,
           "status": "AC",
-          "time": 2.116
+          "time": 0.022
         },
         {
           "case": "big_safe_random_g2_01",
           "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-          "memory": 325365760,
+          "memory": 15732736,
           "status": "AC",
-          "time": 1.979
+          "time": 0.023
         },
         {
           "case": "big_safe_random_g2_02",
           "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-          "memory": 325484544,
+          "memory": 16297984,
           "status": "AC",
-          "time": 1.987
+          "time": 0.022
         },
         {
           "case": "big_safe_random_g2_03",
           "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-          "memory": 325328896,
+          "memory": 16306176,
           "status": "AC",
-          "time": 2.072
+          "time": 0.022
         },
         {
           "case": "big_safe_random_g2_04",
           "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-          "memory": 325468160,
+          "memory": 16289792,
           "status": "AC",
-          "time": 1.969
+          "time": 0.022
         }
       ],
-      "time_ms": 2116.0,
-      "memory_bytes": 325574656,
+      "time_ms": 32.0,
+      "memory_bytes": 16338944,
       "is_latest": true,
       "source_normalization_proofs": [
         {
-          "normalization": "generated-preamble-metadata-v2",
-          "uploaded_source_sha256": "29fc3a2cecaba55d6e8e2f566e841b583a83140cc014fe9bb6db798b8adb7ec7",
-          "normalized_source_sha256": "a1e5ac6a132d6c3508de5ad34b230a4b095ce5589bc7b686abddbdd65293a747"
+          "normalization": "generated-preamble-stamp-v1",
+          "uploaded_source_sha256": "b1507d8a8d5533a06bbce49d17f4a33540c57f4064e463457dc4b8054a8de232",
+          "normalized_source_sha256": "832606347650057f15cfcc1938146a31f4eacd7c591dc0a908845d0ecc6eede5"
         }
       ],
-      "url_kind": "submission"
+      "history": [
+        {
+          "id": "discrete_logarithm_fixed_mod",
+          "status": "AC",
+          "url": "https://judge.yosupo.jp/submission/421771",
+          "submission_sha256": "9a564c0fa13f72554f47e76484eea60e89156661ff583b8c1abeba12ebd6287e",
+          "uploaded_source_sha256": "d681b07881bc5dea72f29b96cd48e0c91ebbd7b304434222fd866a91a0ed863e",
+          "source_hashes": {
+            "Math/Prime_Discrete_Logarithm.cpp": "1977d7363d84b9393446f340796ebadbe3430821d8e0e0853010bd88441afd4c"
+          },
+          "driver_sha256": "be015c3412091ddb70114a954ede190837dd365cfe6d310c5e46eb763b360112",
+          "support_source_hashes": {},
+          "io_source_hashes": {},
+          "io_mode": "custom_online_io",
+          "source_match_method": "generated_preamble_metadata_normalized",
+          "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+          "matched_current_generation": true,
+          "needs_resubmission": false,
+          "needs_performance_resubmission": false,
+          "needs_source_confirmation": false,
+          "language": "cpp",
+          "submission_time": "2026-12-05T09:46:33.159883Z",
+          "checked_at_utc": "2026-12-05T09:50:17.675202+00:00",
+          "evidence_kind": "supplied_api_response",
+          "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421771",
+          "response_sha256": "e91e6f40fd68ec1fabbe90b56b08383d38e7b9a90b7409f21a4c51952f230105",
+          "case_results": [
+            {
+              "case": "example_00",
+              "checker_out": "b2sgNiB0b2tlbnMK",
+              "memory": 2904064,
+              "status": "AC",
+              "time": 0.002
+            },
+            {
+              "case": "mod3_00",
+              "checker_out": "b2sgMiB0b2tlbnMK",
+              "memory": 622592,
+              "status": "AC",
+              "time": 0.001
+            },
+            {
+              "case": "small_prime_00",
+              "checker_out": "b2sgIjAiCg==",
+              "memory": 561152,
+              "status": "AC",
+              "time": 0.001
+            },
+            {
+              "case": "small_prime_01",
+              "checker_out": "b2sgNCB0b2tlbnMK",
+              "memory": 581632,
+              "status": "AC",
+              "time": 0.001
+            },
+            {
+              "case": "small_prime_02",
+              "checker_out": "b2sgNCB0b2tlbnMK",
+              "memory": 794624,
+              "status": "AC",
+              "time": 0.001
+            },
+            {
+              "case": "small_prime_03",
+              "checker_out": "b2sgNiB0b2tlbnMK",
+              "memory": 843776,
+              "status": "AC",
+              "time": 0.001
+            },
+            {
+              "case": "small_prime_04",
+              "checker_out": "b2sgNiB0b2tlbnMK",
+              "memory": 843776,
+              "status": "AC",
+              "time": 0.001
+            },
+            {
+              "case": "small_prime_05",
+              "checker_out": "b2sgMTAgdG9rZW5zCg==",
+              "memory": 798720,
+              "status": "AC",
+              "time": 0
+            },
+            {
+              "case": "small_prime_06",
+              "checker_out": "b2sgMTAgdG9rZW5zCg==",
+              "memory": 802816,
+              "status": "AC",
+              "time": 0.001
+            },
+            {
+              "case": "small_prime_07",
+              "checker_out": "b2sgMTAgdG9rZW5zCg==",
+              "memory": 561152,
+              "status": "AC",
+              "time": 0
+            },
+            {
+              "case": "small_prime_08",
+              "checker_out": "b2sgMTAgdG9rZW5zCg==",
+              "memory": 806912,
+              "status": "AC",
+              "time": 0.001
+            },
+            {
+              "case": "small_00",
+              "checker_out": "b2sgNiB0b2tlbnMK",
+              "memory": 839680,
+              "status": "AC",
+              "time": 0.009
+            },
+            {
+              "case": "small_01",
+              "checker_out": "b2sgNSB0b2tlbnMK",
+              "memory": 794624,
+              "status": "AC",
+              "time": 0.001
+            },
+            {
+              "case": "small_02",
+              "checker_out": "b2sgMTUgdG9rZW5zCg==",
+              "memory": 536576,
+              "status": "AC",
+              "time": 0
+            },
+            {
+              "case": "random_00",
+              "checker_out": "b2sgOTYzMjQ5IHRva2Vucwo=",
+              "memory": 11022336,
+              "status": "AC",
+              "time": 0.02
+            },
+            {
+              "case": "random_01",
+              "checker_out": "b2sgOTUyNzY4IHRva2Vucwo=",
+              "memory": 13045760,
+              "status": "AC",
+              "time": 0.02
+            },
+            {
+              "case": "random_02",
+              "checker_out": "b2sgMzU3Nzc1IHRva2Vucwo=",
+              "memory": 7868416,
+              "status": "AC",
+              "time": 0.02
+            },
+            {
+              "case": "random_03",
+              "checker_out": "b2sgMzYzNTcxIHRva2Vucwo=",
+              "memory": 8658944,
+              "status": "AC",
+              "time": 0.012
+            },
+            {
+              "case": "random_04",
+              "checker_out": "b2sgMzUxMzQ4IHRva2Vucwo=",
+              "memory": 4370432,
+              "status": "AC",
+              "time": 0.007
+            },
+            {
+              "case": "max_00",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 16257024,
+              "status": "AC",
+              "time": 0.022
+            },
+            {
+              "case": "max_01",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 15994880,
+              "status": "AC",
+              "time": 0.023
+            },
+            {
+              "case": "max_02",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 16261120,
+              "status": "AC",
+              "time": 0.024
+            },
+            {
+              "case": "max_03",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 15884288,
+              "status": "AC",
+              "time": 0.022
+            },
+            {
+              "case": "max_04",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 15777792,
+              "status": "AC",
+              "time": 0.022
+            },
+            {
+              "case": "big_safe_random_00",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 15904768,
+              "status": "AC",
+              "time": 0.022
+            },
+            {
+              "case": "big_safe_random_01",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 16183296,
+              "status": "AC",
+              "time": 0.022
+            },
+            {
+              "case": "big_safe_random_02",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 16289792,
+              "status": "AC",
+              "time": 0.023
+            },
+            {
+              "case": "big_safe_random_03",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 15777792,
+              "status": "AC",
+              "time": 0.022
+            },
+            {
+              "case": "big_safe_random_04",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 16269312,
+              "status": "AC",
+              "time": 0.032
+            },
+            {
+              "case": "big_safe_random_g2_00",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 16265216,
+              "status": "AC",
+              "time": 0.032
+            },
+            {
+              "case": "big_safe_random_g2_01",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 16257024,
+              "status": "AC",
+              "time": 0.023
+            },
+            {
+              "case": "big_safe_random_g2_02",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 16044032,
+              "status": "AC",
+              "time": 0.023
+            },
+            {
+              "case": "big_safe_random_g2_03",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 16261120,
+              "status": "AC",
+              "time": 0.022
+            },
+            {
+              "case": "big_safe_random_g2_04",
+              "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+              "memory": 16269312,
+              "status": "AC",
+              "time": 0.023
+            }
+          ],
+          "time_ms": 32.0,
+          "memory_bytes": 16289792,
+          "is_latest": true,
+          "source_normalization_proofs": [
+            {
+              "normalization": "generated-preamble-stamp-v1",
+              "uploaded_source_sha256": "d681b07881bc5dea72f29b96cd48e0c91ebbd7b304434222fd866a91a0ed863e",
+              "normalized_source_sha256": "c1d8dfbeeeb85e32805596769988c4a8fa79f91b169cd7ab6ce62afd3802a7e1"
+            }
+          ],
+          "history": [
+            {
+              "id": "discrete_logarithm_fixed_mod",
+              "status": "AC",
+              "url": "https://judge.yosupo.jp/submission/421767",
+              "submission_sha256": "7834296605f7154e66912057c68e8245c85ba8c480500fd3717c13aa7d543ed8",
+              "uploaded_source_sha256": "36f72e76e956acf0daebbf0dd9acc35e87b7d7a3b920e32b1bcc12ec5c813a11",
+              "source_hashes": {
+                "Math/Prime_Discrete_Logarithm.cpp": "953b0cd7585eeedfb637cb467ef3e9eab00cf47d46f5cb137ff9e72824e90ced"
+              },
+              "driver_sha256": "fc29c4892e849ab3c3dc83396a64c787feefa76a07db3930b4cc258340b1c226",
+              "support_source_hashes": {},
+              "io_source_hashes": {},
+              "io_mode": "custom_online_io",
+              "source_match_method": "generated_preamble_metadata_normalized",
+              "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+              "matched_current_generation": true,
+              "needs_resubmission": false,
+              "needs_performance_resubmission": false,
+              "needs_source_confirmation": false,
+              "language": "cpp",
+              "submission_time": "2026-12-05T09:28:37.25195Z",
+              "checked_at_utc": "2026-12-05T09:30:23.439141+00:00",
+              "evidence_kind": "supplied_api_response",
+              "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421767",
+              "response_sha256": "d86944a7fd58296fbb6c6959b63d3054e7a65a39279690ad810b94e91c53dd60",
+              "case_results": [
+                {
+                  "case": "example_00",
+                  "checker_out": "b2sgNiB0b2tlbnMK",
+                  "memory": 1880064,
+                  "status": "AC",
+                  "time": 0.002
+                },
+                {
+                  "case": "mod3_00",
+                  "checker_out": "b2sgMiB0b2tlbnMK",
+                  "memory": 577536,
+                  "status": "AC",
+                  "time": 0
+                },
+                {
+                  "case": "small_prime_00",
+                  "checker_out": "b2sgIjAiCg==",
+                  "memory": 798720,
+                  "status": "AC",
+                  "time": 0.001
+                },
+                {
+                  "case": "small_prime_01",
+                  "checker_out": "b2sgNCB0b2tlbnMK",
+                  "memory": 561152,
+                  "status": "AC",
+                  "time": 0
+                },
+                {
+                  "case": "small_prime_02",
+                  "checker_out": "b2sgNCB0b2tlbnMK",
+                  "memory": 782336,
+                  "status": "AC",
+                  "time": 0.001
+                },
+                {
+                  "case": "small_prime_03",
+                  "checker_out": "b2sgNiB0b2tlbnMK",
+                  "memory": 569344,
+                  "status": "AC",
+                  "time": 0
+                },
+                {
+                  "case": "small_prime_04",
+                  "checker_out": "b2sgNiB0b2tlbnMK",
+                  "memory": 573440,
+                  "status": "AC",
+                  "time": 0
+                },
+                {
+                  "case": "small_prime_05",
+                  "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                  "memory": 823296,
+                  "status": "AC",
+                  "time": 0.001
+                },
+                {
+                  "case": "small_prime_06",
+                  "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                  "memory": 802816,
+                  "status": "AC",
+                  "time": 0.001
+                },
+                {
+                  "case": "small_prime_07",
+                  "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                  "memory": 536576,
+                  "status": "AC",
+                  "time": 0
+                },
+                {
+                  "case": "small_prime_08",
+                  "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                  "memory": 557056,
+                  "status": "AC",
+                  "time": 0
+                },
+                {
+                  "case": "small_00",
+                  "checker_out": "b2sgNiB0b2tlbnMK",
+                  "memory": 811008,
+                  "status": "AC",
+                  "time": 0.001
+                },
+                {
+                  "case": "small_01",
+                  "checker_out": "b2sgNSB0b2tlbnMK",
+                  "memory": 573440,
+                  "status": "AC",
+                  "time": 0.001
+                },
+                {
+                  "case": "small_02",
+                  "checker_out": "b2sgMTUgdG9rZW5zCg==",
+                  "memory": 581632,
+                  "status": "AC",
+                  "time": 0
+                },
+                {
+                  "case": "random_00",
+                  "checker_out": "b2sgOTYzMjQ5IHRva2Vucwo=",
+                  "memory": 11546624,
+                  "status": "AC",
+                  "time": 0.029
+                },
+                {
+                  "case": "random_01",
+                  "checker_out": "b2sgOTUyNzY4IHRva2Vucwo=",
+                  "memory": 13627392,
+                  "status": "AC",
+                  "time": 0.029
+                },
+                {
+                  "case": "random_02",
+                  "checker_out": "b2sgMzU3Nzc1IHRva2Vucwo=",
+                  "memory": 7901184,
+                  "status": "AC",
+                  "time": 0.015
+                },
+                {
+                  "case": "random_03",
+                  "checker_out": "b2sgMzYzNTcxIHRva2Vucwo=",
+                  "memory": 8839168,
+                  "status": "AC",
+                  "time": 0.018
+                },
+                {
+                  "case": "random_04",
+                  "checker_out": "b2sgMzUxMzQ4IHRva2Vucwo=",
+                  "memory": 4190208,
+                  "status": "AC",
+                  "time": 0.014
+                },
+                {
+                  "case": "max_00",
+                  "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                  "memory": 16334848,
+                  "status": "AC",
+                  "time": 0.032
+                },
+                {
+                  "case": "max_01",
+                  "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                  "memory": 16338944,
+                  "status": "AC",
+                  "time": 0.032
+                },
+                {
+                  "case": "max_02",
+                  "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                  "memory": 16027648,
+                  "status": "AC",
+                  "time": 0.033
+                },
+                {
+                  "case": "max_03",
+                  "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                  "memory": 16519168,
+                  "status": "AC",
+                  "time": 0.032
+                },
+                {
+                  "case": "max_04",
+                  "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                  "memory": 16269312,
+                  "status": "AC",
+                  "time": 0.032
+                },
+                {
+                  "case": "big_safe_random_00",
+                  "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                  "memory": 16027648,
+                  "status": "AC",
+                  "time": 0.033
+                },
+                {
+                  "case": "big_safe_random_01",
+                  "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                  "memory": 15994880,
+                  "status": "AC",
+                  "time": 0.033
+                },
+                {
+                  "case": "big_safe_random_02",
+                  "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                  "memory": 16072704,
+                  "status": "AC",
+                  "time": 0.033
+                },
+                {
+                  "case": "big_safe_random_03",
+                  "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                  "memory": 15990784,
+                  "status": "AC",
+                  "time": 0.032
+                },
+                {
+                  "case": "big_safe_random_04",
+                  "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                  "memory": 16252928,
+                  "status": "AC",
+                  "time": 0.032
+                },
+                {
+                  "case": "big_safe_random_g2_00",
+                  "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                  "memory": 16281600,
+                  "status": "AC",
+                  "time": 0.032
+                },
+                {
+                  "case": "big_safe_random_g2_01",
+                  "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                  "memory": 16252928,
+                  "status": "AC",
+                  "time": 0.032
+                },
+                {
+                  "case": "big_safe_random_g2_02",
+                  "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                  "memory": 16310272,
+                  "status": "AC",
+                  "time": 0.032
+                },
+                {
+                  "case": "big_safe_random_g2_03",
+                  "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                  "memory": 15994880,
+                  "status": "AC",
+                  "time": 0.033
+                },
+                {
+                  "case": "big_safe_random_g2_04",
+                  "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                  "memory": 16072704,
+                  "status": "AC",
+                  "time": 0.032
+                }
+              ],
+              "time_ms": 33.0,
+              "memory_bytes": 16519168,
+              "is_latest": true,
+              "source_normalization_proofs": [
+                {
+                  "normalization": "generated-preamble-stamp-v1",
+                  "uploaded_source_sha256": "36f72e76e956acf0daebbf0dd9acc35e87b7d7a3b920e32b1bcc12ec5c813a11",
+                  "normalized_source_sha256": "91b65562ca76ad84642e98a4a5ec6a95b158a8ddfdf2dfbee110534a043578e9"
+                }
+              ],
+              "history": [
+                {
+                  "id": "discrete_logarithm_fixed_mod",
+                  "status": "AC",
+                  "url": "https://judge.yosupo.jp/submission/421760",
+                  "submission_sha256": "c8995dcf0ae47f2004eca4a39cad45271f0224bbf49d003dff9b232e444e4f82",
+                  "uploaded_source_sha256": "a067991227c3e457b0e02a6d743d2c45f9a397e34efca69090a6069a83526b0d",
+                  "source_hashes": {
+                    "Math/Prime_Discrete_Logarithm.cpp": "3af07378fe3fdac06c3139189f96e506c9c8a42df9269f123ccb5ed2b5e45f2d"
+                  },
+                  "driver_sha256": "c97fb6449796f7348573272f31a6649a5a88e7b0834159c697f9aac310f41198",
+                  "support_source_hashes": {
+                    "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                  },
+                  "io_source_hashes": {
+                    "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                  },
+                  "io_mode": "shared_fast_io",
+                  "source_match_method": "generated_preamble_metadata_normalized",
+                  "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+                  "matched_current_generation": true,
+                  "needs_resubmission": false,
+                  "needs_performance_resubmission": false,
+                  "needs_source_confirmation": false,
+                  "language": "cpp",
+                  "submission_time": "2026-12-05T09:09:24.44369Z",
+                  "checked_at_utc": "2026-12-05T09:11:29.430998+00:00",
+                  "evidence_kind": "supplied_api_response",
+                  "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421760",
+                  "response_sha256": "9adf0c85026fcecb6887a45ca343dd005bf525b1f7df5fc5293cc59f4044a838",
+                  "case_results": [
+                    {
+                      "case": "example_00",
+                      "checker_out": "b2sgNiB0b2tlbnMK",
+                      "memory": 2805760,
+                      "status": "AC",
+                      "time": 0.002
+                    },
+                    {
+                      "case": "mod3_00",
+                      "checker_out": "b2sgMiB0b2tlbnMK",
+                      "memory": 565248,
+                      "status": "AC",
+                      "time": 0.001
+                    },
+                    {
+                      "case": "small_prime_00",
+                      "checker_out": "b2sgIjAiCg==",
+                      "memory": 622592,
+                      "status": "AC",
+                      "time": 0.001
+                    },
+                    {
+                      "case": "small_prime_01",
+                      "checker_out": "b2sgNCB0b2tlbnMK",
+                      "memory": 577536,
+                      "status": "AC",
+                      "time": 0
+                    },
+                    {
+                      "case": "small_prime_02",
+                      "checker_out": "b2sgNCB0b2tlbnMK",
+                      "memory": 602112,
+                      "status": "AC",
+                      "time": 0.008
+                    },
+                    {
+                      "case": "small_prime_03",
+                      "checker_out": "b2sgNiB0b2tlbnMK",
+                      "memory": 802816,
+                      "status": "AC",
+                      "time": 0.001
+                    },
+                    {
+                      "case": "small_prime_04",
+                      "checker_out": "b2sgNiB0b2tlbnMK",
+                      "memory": 561152,
+                      "status": "AC",
+                      "time": 0.009
+                    },
+                    {
+                      "case": "small_prime_05",
+                      "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                      "memory": 827392,
+                      "status": "AC",
+                      "time": 0.001
+                    },
+                    {
+                      "case": "small_prime_06",
+                      "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                      "memory": 577536,
+                      "status": "AC",
+                      "time": 0
+                    },
+                    {
+                      "case": "small_prime_07",
+                      "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                      "memory": 798720,
+                      "status": "AC",
+                      "time": 0.001
+                    },
+                    {
+                      "case": "small_prime_08",
+                      "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                      "memory": 565248,
+                      "status": "AC",
+                      "time": 0
+                    },
+                    {
+                      "case": "small_00",
+                      "checker_out": "b2sgNiB0b2tlbnMK",
+                      "memory": 794624,
+                      "status": "AC",
+                      "time": 0.001
+                    },
+                    {
+                      "case": "small_01",
+                      "checker_out": "b2sgNSB0b2tlbnMK",
+                      "memory": 806912,
+                      "status": "AC",
+                      "time": 0.001
+                    },
+                    {
+                      "case": "small_02",
+                      "checker_out": "b2sgMTUgdG9rZW5zCg==",
+                      "memory": 536576,
+                      "status": "AC",
+                      "time": 0
+                    },
+                    {
+                      "case": "random_00",
+                      "checker_out": "b2sgOTYzMjQ5IHRva2Vucwo=",
+                      "memory": 10010624,
+                      "status": "AC",
+                      "time": 0.064
+                    },
+                    {
+                      "case": "random_01",
+                      "checker_out": "b2sgOTUyNzY4IHRva2Vucwo=",
+                      "memory": 10350592,
+                      "status": "AC",
+                      "time": 0.063
+                    },
+                    {
+                      "case": "random_02",
+                      "checker_out": "b2sgMzU3Nzc1IHRva2Vucwo=",
+                      "memory": 5259264,
+                      "status": "AC",
+                      "time": 0.026
+                    },
+                    {
+                      "case": "random_03",
+                      "checker_out": "b2sgMzYzNTcxIHRva2Vucwo=",
+                      "memory": 5283840,
+                      "status": "AC",
+                      "time": 0.028
+                    },
+                    {
+                      "case": "random_04",
+                      "checker_out": "b2sgMzUxMzQ4IHRva2Vucwo=",
+                      "memory": 3944448,
+                      "status": "AC",
+                      "time": 0.021
+                    },
+                    {
+                      "case": "max_00",
+                      "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                      "memory": 11063296,
+                      "status": "AC",
+                      "time": 0.067
+                    },
+                    {
+                      "case": "max_01",
+                      "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                      "memory": 11046912,
+                      "status": "AC",
+                      "time": 0.068
+                    },
+                    {
+                      "case": "max_02",
+                      "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                      "memory": 10833920,
+                      "status": "AC",
+                      "time": 0.067
+                    },
+                    {
+                      "case": "max_03",
+                      "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                      "memory": 10768384,
+                      "status": "AC",
+                      "time": 0.068
+                    },
+                    {
+                      "case": "max_04",
+                      "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                      "memory": 10772480,
+                      "status": "AC",
+                      "time": 0.067
+                    },
+                    {
+                      "case": "big_safe_random_00",
+                      "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                      "memory": 10747904,
+                      "status": "AC",
+                      "time": 0.068
+                    },
+                    {
+                      "case": "big_safe_random_01",
+                      "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                      "memory": 11014144,
+                      "status": "AC",
+                      "time": 0.068
+                    },
+                    {
+                      "case": "big_safe_random_02",
+                      "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                      "memory": 10838016,
+                      "status": "AC",
+                      "time": 0.068
+                    },
+                    {
+                      "case": "big_safe_random_03",
+                      "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                      "memory": 11096064,
+                      "status": "AC",
+                      "time": 0.068
+                    },
+                    {
+                      "case": "big_safe_random_04",
+                      "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                      "memory": 11018240,
+                      "status": "AC",
+                      "time": 0.068
+                    },
+                    {
+                      "case": "big_safe_random_g2_00",
+                      "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                      "memory": 10747904,
+                      "status": "AC",
+                      "time": 0.067
+                    },
+                    {
+                      "case": "big_safe_random_g2_01",
+                      "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                      "memory": 11018240,
+                      "status": "AC",
+                      "time": 0.068
+                    },
+                    {
+                      "case": "big_safe_random_g2_02",
+                      "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                      "memory": 11100160,
+                      "status": "AC",
+                      "time": 0.076
+                    },
+                    {
+                      "case": "big_safe_random_g2_03",
+                      "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                      "memory": 11071488,
+                      "status": "AC",
+                      "time": 0.068
+                    },
+                    {
+                      "case": "big_safe_random_g2_04",
+                      "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                      "memory": 10833920,
+                      "status": "AC",
+                      "time": 0.068
+                    }
+                  ],
+                  "time_ms": 76.0,
+                  "memory_bytes": 11100160,
+                  "is_latest": true,
+                  "source_normalization_proofs": [
+                    {
+                      "normalization": "generated-preamble-stamp-v1",
+                      "uploaded_source_sha256": "a067991227c3e457b0e02a6d743d2c45f9a397e34efca69090a6069a83526b0d",
+                      "normalized_source_sha256": "668163213ddc28cc33f1bc336a0cb4e22399948c5438e0bce814439c2311b826"
+                    }
+                  ],
+                  "history": [
+                    {
+                      "id": "discrete_logarithm_fixed_mod",
+                      "status": "AC",
+                      "url": "https://judge.yosupo.jp/submission/420400",
+                      "submission_sha256": "f1fbb85b981782772c283e02c00274ab675ed4e5a06d9923308e08cdde1a342d",
+                      "uploaded_source_sha256": "29fc3a2cecaba55d6e8e2f566e841b583a83140cc014fe9bb6db798b8adb7ec7",
+                      "source_hashes": {
+                        "Math/Prime_Discrete_Logarithm.cpp": "d784146622a4640692199e48d523ea81d65517a6a975006a5ba8afffd43dc978"
+                      },
+                      "driver_sha256": "c97fb6449796f7348573272f31a6649a5a88e7b0834159c697f9aac310f41198",
+                      "support_source_hashes": {
+                        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                      },
+                      "io_source_hashes": {
+                        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                      },
+                      "io_mode": "shared_fast_io",
+                      "source_match_method": "generated_preamble_metadata_normalized",
+                      "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+                      "matched_current_generation": true,
+                      "needs_resubmission": false,
+                      "needs_performance_resubmission": false,
+                      "needs_source_confirmation": false,
+                      "language": "cpp",
+                      "submission_time": "2026-11-29T14:18:30.054444Z",
+                      "checked_at_utc": "2026-12-01T19:49:53.721458+00:00",
+                      "evidence_kind": "public_judge_api",
+                      "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/420400",
+                      "response_sha256": "f89089010f2346c6b42ed1891a16d8b7fe900054917e53eb2fbf4d3dadb614a8",
+                      "case_results": [
+                        {
+                          "case": "example_00",
+                          "checker_out": "b2sgNiB0b2tlbnMK",
+                          "memory": 2899968,
+                          "status": "AC",
+                          "time": 0.002
+                        },
+                        {
+                          "case": "mod3_00",
+                          "checker_out": "b2sgMiB0b2tlbnMK",
+                          "memory": 569344,
+                          "status": "AC",
+                          "time": 0
+                        },
+                        {
+                          "case": "small_prime_00",
+                          "checker_out": "b2sgIjAiCg==",
+                          "memory": 798720,
+                          "status": "AC",
+                          "time": 0
+                        },
+                        {
+                          "case": "small_prime_01",
+                          "checker_out": "b2sgNCB0b2tlbnMK",
+                          "memory": 569344,
+                          "status": "AC",
+                          "time": 0.001
+                        },
+                        {
+                          "case": "small_prime_02",
+                          "checker_out": "b2sgNCB0b2tlbnMK",
+                          "memory": 634880,
+                          "status": "AC",
+                          "time": 0.001
+                        },
+                        {
+                          "case": "small_prime_03",
+                          "checker_out": "b2sgNiB0b2tlbnMK",
+                          "memory": 827392,
+                          "status": "AC",
+                          "time": 0.001
+                        },
+                        {
+                          "case": "small_prime_04",
+                          "checker_out": "b2sgNiB0b2tlbnMK",
+                          "memory": 548864,
+                          "status": "AC",
+                          "time": 0
+                        },
+                        {
+                          "case": "small_prime_05",
+                          "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                          "memory": 577536,
+                          "status": "AC",
+                          "time": 0
+                        },
+                        {
+                          "case": "small_prime_06",
+                          "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                          "memory": 573440,
+                          "status": "AC",
+                          "time": 0
+                        },
+                        {
+                          "case": "small_prime_07",
+                          "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                          "memory": 823296,
+                          "status": "AC",
+                          "time": 0.001
+                        },
+                        {
+                          "case": "small_prime_08",
+                          "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                          "memory": 794624,
+                          "status": "AC",
+                          "time": 0.001
+                        },
+                        {
+                          "case": "small_00",
+                          "checker_out": "b2sgNiB0b2tlbnMK",
+                          "memory": 806912,
+                          "status": "AC",
+                          "time": 0
+                        },
+                        {
+                          "case": "small_01",
+                          "checker_out": "b2sgNSB0b2tlbnMK",
+                          "memory": 544768,
+                          "status": "AC",
+                          "time": 0
+                        },
+                        {
+                          "case": "small_02",
+                          "checker_out": "b2sgMTUgdG9rZW5zCg==",
+                          "memory": 679936,
+                          "status": "AC",
+                          "time": 0.001
+                        },
+                        {
+                          "case": "random_00",
+                          "checker_out": "b2sgOTYzMjQ5IHRva2Vucwo=",
+                          "memory": 107171840,
+                          "status": "AC",
+                          "time": 0.716
+                        },
+                        {
+                          "case": "random_01",
+                          "checker_out": "b2sgOTUyNzY4IHRva2Vucwo=",
+                          "memory": 213766144,
+                          "status": "AC",
+                          "time": 1.473
+                        },
+                        {
+                          "case": "random_02",
+                          "checker_out": "b2sgMzU3Nzc1IHRva2Vucwo=",
+                          "memory": 184823808,
+                          "status": "AC",
+                          "time": 0.929
+                        },
+                        {
+                          "case": "random_03",
+                          "checker_out": "b2sgMzYzNTcxIHRva2Vucwo=",
+                          "memory": 209752064,
+                          "status": "AC",
+                          "time": 1.016
+                        },
+                        {
+                          "case": "random_04",
+                          "checker_out": "b2sgMzUxMzQ4IHRva2Vucwo=",
+                          "memory": 16531456,
+                          "status": "AC",
+                          "time": 0.052
+                        },
+                        {
+                          "case": "max_00",
+                          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                          "memory": 325574656,
+                          "status": "AC",
+                          "time": 1.951
+                        },
+                        {
+                          "case": "max_01",
+                          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                          "memory": 325361664,
+                          "status": "AC",
+                          "time": 2.086
+                        },
+                        {
+                          "case": "max_02",
+                          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                          "memory": 325447680,
+                          "status": "AC",
+                          "time": 2.034
+                        },
+                        {
+                          "case": "max_03",
+                          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                          "memory": 325570560,
+                          "status": "AC",
+                          "time": 1.973
+                        },
+                        {
+                          "case": "max_04",
+                          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                          "memory": 325570560,
+                          "status": "AC",
+                          "time": 2.086
+                        },
+                        {
+                          "case": "big_safe_random_00",
+                          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                          "memory": 325373952,
+                          "status": "AC",
+                          "time": 1.966
+                        },
+                        {
+                          "case": "big_safe_random_01",
+                          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                          "memory": 325226496,
+                          "status": "AC",
+                          "time": 1.997
+                        },
+                        {
+                          "case": "big_safe_random_02",
+                          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                          "memory": 325337088,
+                          "status": "AC",
+                          "time": 2.056
+                        },
+                        {
+                          "case": "big_safe_random_03",
+                          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                          "memory": 325332992,
+                          "status": "AC",
+                          "time": 1.973
+                        },
+                        {
+                          "case": "big_safe_random_04",
+                          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                          "memory": 325455872,
+                          "status": "AC",
+                          "time": 1.988
+                        },
+                        {
+                          "case": "big_safe_random_g2_00",
+                          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                          "memory": 325361664,
+                          "status": "AC",
+                          "time": 2.116
+                        },
+                        {
+                          "case": "big_safe_random_g2_01",
+                          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                          "memory": 325365760,
+                          "status": "AC",
+                          "time": 1.979
+                        },
+                        {
+                          "case": "big_safe_random_g2_02",
+                          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                          "memory": 325484544,
+                          "status": "AC",
+                          "time": 1.987
+                        },
+                        {
+                          "case": "big_safe_random_g2_03",
+                          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                          "memory": 325328896,
+                          "status": "AC",
+                          "time": 2.072
+                        },
+                        {
+                          "case": "big_safe_random_g2_04",
+                          "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                          "memory": 325468160,
+                          "status": "AC",
+                          "time": 1.969
+                        }
+                      ],
+                      "time_ms": 2116.0,
+                      "memory_bytes": 325574656,
+                      "is_latest": true,
+                      "source_normalization_proofs": [
+                        {
+                          "normalization": "generated-preamble-metadata-v2",
+                          "uploaded_source_sha256": "29fc3a2cecaba55d6e8e2f566e841b583a83140cc014fe9bb6db798b8adb7ec7",
+                          "normalized_source_sha256": "a1e5ac6a132d6c3508de5ad34b230a4b095ce5589bc7b686abddbdd65293a747"
+                        }
+                      ],
+                      "url_kind": "submission"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "hafnian_of_matrix",

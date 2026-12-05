@@ -1,17 +1,24 @@
 // SPDX-License-Identifier: CC0-1.0
 // 生成版: MSVC用。
 // 生成元: Math/Prime_Discrete_Logarithm.cpp
+// 参考（小さい素数の対数の関係式）: L. Adleman, FOCS 1979, §II, https://doi.org/10.1109/SFCS.1979.2
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/prime_discrete_logarithm.md
 //
 // API一覧
 // [PrimeDiscreteLogarithm]
 // PrimeDiscreteLogarithm(prime, generator, expected_queries=1): uint32_tの素数とその原始根を固定する。
 // log(value): generator^x=value mod prime となる0<=x<prime-1を返す。1<=value<prime。
-// Bは前計算する累乗の個数。O(B+sqrt(prime))の期待構築時間、1問O(prime/B+1)の期待時間。
-// 保持領域O(B)。密な表には存在ビットと累積popcountを使う。
+// 通常はB個の累乗を前計算。期待O(B+sqrt(prime))時間で構築、1問あたり期待O(prime/B+1)時間、O(B)領域。
+// prime>=2^22かつexpected_queries>=256では小さい剰余の対数を前計算し、1問O(log(prime))時間。
+// この経路の構築は期待O(prime)時間、領域は構築中・構築後ともO(sqrt(prime))。
+// 2^22<=prime<=2^30かつexpected_queries>=200000では分数と奇数の表を追加して照会O(1)。
+// 奇数の表をM要素とし、追加の構築時間・領域はO(M)（法によらない分数表の構築は初回のみ）。
+// log_batch(values): uint32_tの列を離散対数で上書きする。要素ごとの計算量と制約はlogと同じ。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <array>
+#include <span>
 #include <bit>
 #include <cmath>
 #include <cstddef>
@@ -19,6 +26,7 @@
 #include <initializer_list>
 #include <stdexcept>
 #include <vector>
+
 
 // SIRKIT_NAMESPACE_OPEN_V1
 namespace sirkit {
@@ -43,13 +51,16 @@ class PrimeDiscreteLogarithm
     };
 
     u32 prime_;
-    u32 steps_;
-    Multiplier jump_;
+    u32 steps_ = 0;
+    Multiplier jump_{};
     int hash_shift_ = 0;
     std::vector<u64> sparse_;
     std::vector<u64> present_;
     std::vector<u32> ranks_;
     std::vector<u32> exponents_;
+    std::vector<u32> odd_exponents_;
+    std::array<u32,32> powers_of_two_{};
+    u64 reciprocal_ = 0;
 
     u32 multiply(u32 left, u32 right) const noexcept
     {
@@ -186,6 +197,468 @@ class PrimeDiscreteLogarithm
         return steps_;
     }
 
+    struct Reduced
+    {
+        u32 numerator;
+        int denominator;
+    };
+
+    // 入力値に掛かる係数を追跡する。停止時は余りも係数の絶対値も bound 以下。
+    [[nodiscard]] Reduced reduce(u32 value, u32 bound) const noexcept
+    {
+        u32 larger = prime_;
+        int previous = 0, coefficient = 1;
+        while (value > bound)
+        {
+            const auto quotient = larger / value;
+            const auto remainder = larger - quotient * value;
+            const auto next = previous - static_cast<int>(quotient) * coefficient;
+            larger = value;
+            value = remainder;
+            previous = coefficient;
+            coefficient = next;
+        }
+        return {value, coefficient};
+    }
+
+    [[nodiscard]] u32 normalize(std::int64_t exponent) const noexcept
+    {
+        const auto order = static_cast<std::int64_t>(prime_ - 1);
+        if (exponent < 0)
+        {
+            exponent += order;
+        }
+        if (exponent >= order)
+        {
+            exponent -= order;
+        }
+        return static_cast<u32>(exponent);
+    }
+
+    [[nodiscard]] u32 log_fraction(u32 log_numerator, u32 log_denominator, bool negative) const noexcept
+    {
+        return normalize(static_cast<std::int64_t>(log_numerator) - log_denominator
+                         + (negative ? (prime_ - 1) / 2 : 0));
+    }
+
+    [[nodiscard]] u32 search(u32 value) const noexcept
+    {
+        for (u32 offset = 0;; offset += steps_)
+        {
+            const auto exponent = lookup(value);
+            if (exponent != steps_)
+            {
+                return offset + exponent;
+            }
+            value = multiply(value, jump_);
+        }
+    }
+
+    static constexpr std::array<u32, 21> seed_primes_ = {
+        2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73,
+    };
+    using SeedEquation = std::array<u32, seed_primes_.size() + 1>;
+
+    // 行の係数を mod (p-1) で扱い、逆元を持つ係数だけをピボットにする。
+    [[nodiscard]] u32 inverse_exponent(u32 coefficient) const noexcept
+    {
+        u32 a = prime_ - 1, b = coefficient;
+        std::int64_t left = 0, right = 1;
+        while (b != 0)
+        {
+            const auto q = a / b;
+            const auto r = a % b;
+            const auto next = left - q * right;
+            a = b;
+            b = r;
+            left = right;
+            right = next;
+        }
+        return a == 1 ? normalize(left) : 0;
+    }
+
+    template <class Fallback>
+    void build_seeds(u32 bound, Multiplier walker, u32 shift, Fallback &&fallback)
+    {
+        constexpr std::size_t count = seed_primes_.size();
+        const auto order = prime_ - 1;
+        std::vector<unsigned char> factors(static_cast<std::size_t>(bound) + 1);
+        factors[1] = static_cast<unsigned char>(count + 1);
+        for (std::size_t i = 0; i < count; ++i)
+        {
+            const auto prime = seed_primes_[i];
+            for (u32 k = 1; k <= bound / prime; ++k)
+            {
+                if (factors[k] != 0)
+                {
+                    factors[k * prime] = static_cast<unsigned char>(i + 1);
+                }
+            }
+        }
+        std::array<SeedEquation, count> basis;
+        std::array<std::size_t, count> pivots;
+        std::array<bool, count> resolved{};
+        std::size_t size = 0;
+        u32 value = 1, exponent = 0;
+        // a ≡ g^exponent * b。両辺が表の素数だけで因数分解できるときに式を1本作る。
+        for (u32 attempt = 0; attempt < 4096 && size != count; ++attempt)
+        {
+            value = multiply(value, walker);
+            exponent = normalize(static_cast<std::int64_t>(exponent) + shift);
+            auto [a, b] = reduce(value, bound);
+            auto abs_b = static_cast<u32>(b < 0 ? -b : b);
+            if (factors[a] == 0 || factors[abs_b] == 0)
+            {
+                continue;
+            }
+            SeedEquation row{};
+            row.back() = normalize(static_cast<std::int64_t>(exponent) + (b < 0 ? order / 2 : 0));
+            while (a > 1)
+            {
+                const auto index = factors[a] - 1;
+                ++row[index];
+                a /= seed_primes_[index];
+            }
+            while (abs_b > 1)
+            {
+                const auto index = factors[abs_b] - 1;
+                row[index] = normalize(static_cast<std::int64_t>(row[index]) - 1);
+                abs_b /= seed_primes_[index];
+            }
+            for (std::size_t j = 0; j < size; ++j)
+            {
+                if (const auto multiplier = row[pivots[j]]; multiplier != 0)
+                {
+                    for (std::size_t k = 0; k <= count; ++k)
+                    {
+                        row[k] = normalize(static_cast<std::int64_t>(row[k])
+                                           - static_cast<std::int64_t>(u64{multiplier} * basis[j][k] % order));
+                    }
+                }
+            }
+            for (std::size_t i = 0; i < count; ++i)
+            {
+                if (const auto inverse = inverse_exponent(row[i]); inverse != 0)
+                {
+                    for (auto &coefficient : row)
+                    {
+                        coefficient = static_cast<u32>(u64{coefficient} * inverse % order);
+                    }
+                    resolved[i] = true;
+                    pivots[size] = i;
+                    basis[size++] = row;
+                    break;
+                }
+            }
+        }
+        // 非ピボット列を先に解いてから、係数が確定した式を逆順に解く。
+        std::array<u32, count> logs{};
+        for (std::size_t i = 0; i < count; ++i)
+        {
+            if (!resolved[i])
+            {
+                logs[i] = fallback(seed_primes_[i]);
+            }
+        }
+        while (size != 0)
+        {
+            const auto &row = basis[--size];
+            const auto pivot = pivots[size];
+            auto log = row.back();
+            for (std::size_t j = 0; j < count; ++j)
+            {
+                if (j != pivot && row[j] != 0)
+                {
+                    log = normalize(static_cast<std::int64_t>(log)
+                                    - static_cast<std::int64_t>(u64{row[j]} * logs[j] % order));
+                }
+            }
+            logs[pivot] = log;
+        }
+        for (std::size_t i = 0; i < count; ++i)
+        {
+            exponents_[seed_primes_[i]] = logs[i];
+        }
+    }
+
+    // 小さい素数を順に解き、それまでの素因数だけで表せる値の対数を埋める。
+    void build_reduced(u32 generator, u32 bound)
+    {
+        constexpr u32 unknown = UINT32_MAX;
+        exponents_.assign(static_cast<std::size_t>(bound) + 1, unknown);
+        exponents_[1] = 0;
+        std::vector<bool> composite(static_cast<std::size_t>(bound) + 1);
+        const auto generator_multiplier = multiplier(generator);
+
+        constexpr u32 shift = 24641;
+        const auto walker = multiplier(power(generator, shift));
+        const auto fallback = [&](u32 value)
+        {
+            if (sparse_.empty())
+            {
+                steps_ = bound * 2;
+                jump_ = multiplier(power(generator, (prime_ - 1) - steps_));
+                build_sparse(generator_multiplier, std::bit_ceil(std::size_t{2} * steps_));
+            }
+            return search(value);
+        };
+        if (prime_ >= (1u << 26))
+        {
+            build_seeds(bound, walker, shift, fallback);
+        }
+        for (u32 prime = 2; prime <= bound; ++prime)
+        {
+            if (composite[prime])
+            {
+                continue;
+            }
+            if (prime == generator)
+            {
+                exponents_[prime] = 1;
+            }
+
+            // q * prime * k ≡ -remainder。右辺と q, k が分かる場合は素数の対数が求まる。
+            const auto first = (bound + prime - 1) / prime;
+            for (u32 k = first; k <= first + 4 && exponents_[prime] == unknown; ++k)
+            {
+                const auto product = prime * k;
+                const auto quotient = static_cast<u32>((static_cast<u64>(prime_) + product / 2) / product);
+                const auto remainder = static_cast<std::int64_t>(prime_) - static_cast<std::int64_t>(product) * quotient;
+                const auto absolute = static_cast<u32>(remainder < 0 ? -remainder : remainder);
+                if (quotient <= bound && absolute <= bound
+                    && exponents_[k] != unknown && exponents_[quotient] != unknown && exponents_[absolute] != unknown)
+                {
+                    const auto base = log_fraction(exponents_[absolute], exponents_[quotient], remainder > 0);
+                    exponents_[prime] = log_fraction(base, exponents_[k], false);
+                }
+            }
+
+            u32 cursor = prime, offset = 0;
+            for (unsigned attempt = 0; attempt < 96 && exponents_[prime] == unknown; ++attempt)
+            {
+                cursor = multiply(cursor, walker);
+                offset = normalize(static_cast<std::int64_t>(offset) + shift);
+                const auto [a, b] = reduce(cursor, bound);
+                const auto absolute = static_cast<u32>(b < 0 ? -b : b);
+                if (exponents_[a] != unknown && exponents_[absolute] != unknown)
+                {
+                    const auto known = log_fraction(exponents_[a], exponents_[absolute], b < 0);
+                    exponents_[prime] = log_fraction(known, offset, false);
+                }
+            }
+            if (exponents_[prime] == unknown)
+            {
+                // 試行回数を制限し、見つからなければ BSGS で必ず求める。
+                exponents_[prime] = fallback(prime);
+            }
+            for (u32 factor = 2; factor <= bound / prime; ++factor)
+            {
+                composite[factor * prime] = true;
+                if (exponents_[factor] != unknown)
+                {
+                    exponents_[factor * prime] = normalize(static_cast<std::int64_t>(exponents_[factor])
+                                                           + exponents_[prime]);
+                }
+            }
+        }
+        std::vector<u64>{}.swap(sparse_);
+    }
+
+    static constexpr u32 bucket_count = 1u << 18;
+    static constexpr u32 denominator_limit = 512;
+    static constexpr unsigned reciprocal_shift = 40;
+    static constexpr u32 fraction_error_denominator = 512;
+    // バケット番号のずれには、丸めと逆数の切り下げの両方を見込む。
+    static constexpr u32 bucket_margin = fraction_error_denominator / 2 + 1;
+
+    // Farey列でバケット中心を挟む二つの分数のうち、残差の上界が小さい方を採る。
+    struct FractionBuckets
+    {
+        std::vector<u32> entries;
+        u32 error = 0;
+
+        FractionBuckets() : entries(bucket_count / 2 + 1)
+        {
+            u32 a = 0, b = 1, c = 1, d = denominator_limit;
+            for (u32 i = 0; i < entries.size(); ++i)
+            {
+                while (c * bucket_count < i * d)
+                {
+                    const auto k = (denominator_limit + b) / d;
+                    const auto next_c = k * c - a, next_d = k * d - b;
+                    a = c;
+                    b = d;
+                    c = next_c;
+                    d = next_d;
+                }
+                const auto left = fraction_error_denominator * (i * b - a * bucket_count) + bucket_margin * b;
+                const auto right = fraction_error_denominator * (c * bucket_count - i * d) + bucket_margin * d;
+                entries[i] = left <= right ? (a << 16) | b : (c << 16) | d;
+                error = std::max(error, std::min(left, right));
+            }
+        }
+    };
+
+    [[nodiscard]] static const FractionBuckets &fractions()
+    {
+        static const FractionBuckets table;
+        return table;
+    }
+
+    [[nodiscard]] u32 reduced_log(u32 value) const noexcept
+    {
+        const auto [a, b] = reduce(value, static_cast<u32>(exponents_.size() - 1));
+        const auto absolute = static_cast<u32>(b < 0 ? -b : b);
+        return log_fraction(exponents_[a], exponents_[absolute], b < 0);
+    }
+
+    void build_fraction_logs(u32 bound)
+    {
+        const auto &geometry = fractions();
+        const auto scale = u64{fraction_error_denominator} * bucket_count;
+        const auto limit = static_cast<u32>((u64{geometry.error} * prime_ + scale - 1) / scale);
+        odd_exponents_.resize((limit + 1) / 2);
+        for (unsigned i = 1; i < powers_of_two_.size(); ++i)
+        {
+            powers_of_two_[i] = normalize(static_cast<std::int64_t>(powers_of_two_[i - 1]) + exponents_[2]);
+        }
+        for (u32 i = 1; i <= std::min(bound, limit); i += 2)
+        {
+            odd_exponents_[i >> 1] = exponents_[i];
+        }
+#ifdef SIRKIT_PRIME_DISCRETE_LOG_SIMD
+        const bool use_avx2 = __builtin_cpu_supports("avx2");
+#endif
+        // 最も近い偶数qを選ぶと、奇数iに対して r=q*i-p も奇数で |r|<i。
+        for (u32 i = (bound + 1) | 1u; i <= limit;)
+        {
+            const auto quotient = 2u * static_cast<u32>((u64{prime_} + i) / (2u * i));
+            auto residue = static_cast<std::int64_t>(quotient) * i - prime_;
+            const auto end = std::min(limit, prime_ / (quotient - 1));
+            const auto subtract = reduced_log(quotient);
+#ifdef SIRKIT_PRIME_DISCRETE_LOG_SIMD
+            if (use_avx2 && i + 14 <= end)
+            {
+                const auto consumed = extend_eight(i, end, residue, quotient, subtract) - i;
+                residue += static_cast<std::int64_t>(consumed) * quotient;
+                i += consumed;
+            }
+#endif
+            for (; i <= end; i += 2, residue += 2u * quotient)
+            {
+                const auto absolute = static_cast<u32>(residue < 0 ? -residue : residue);
+                odd_exponents_[i >> 1] = log_fraction(odd_exponents_[absolute >> 1], subtract, residue < 0);
+            }
+        }
+        reciprocal_ = (u64{bucket_count} << reciprocal_shift) / prime_;
+    }
+
+    [[nodiscard]] u32 fraction_log(u32 value) const noexcept
+    {
+        const bool negative = value > prime_ / 2;
+        const auto x = negative ? prime_ - value : value;
+        const auto index = (x * reciprocal_ + (u64{1} << (reciprocal_shift - 1))) >> reciprocal_shift;
+        const auto code = fractions().entries[index];
+        const auto denominator = code & 65535;
+        const auto residue = std::bit_cast<std::int32_t>(x * denominator - prime_ * (code >> 16));
+        const auto absolute = static_cast<u32>(residue < 0 ? -residue : residue);
+        const auto twos = std::countr_zero(absolute);
+        const auto log_odd = odd_exponents_[absolute >> (twos + 1)];
+        const auto numerator_log = normalize(static_cast<std::int64_t>(log_odd) + powers_of_two_[twos]);
+        return log_fraction(numerator_log, exponents_[denominator], negative != (residue < 0));
+    }
+
+#ifdef SIRKIT_PRIME_DISCRETE_LOG_SIMD
+    [[gnu::target("avx2")]] static __m256i mod_once(__m256i value, __m256i modulus)
+    {
+        return _mm256_min_epu32(value, _mm256_sub_epi32(value, modulus));
+    }
+
+    [[gnu::target("avx2")]] void fraction_batch(std::span<u32> values) const
+    {
+        const auto prime = _mm256_set1_epi32(prime_);
+        const auto order = _mm256_set1_epi32(prime_ - 1);
+        const auto half = _mm256_set1_epi32(prime_ / 2);
+        const auto scale = _mm256_set1_pd(static_cast<double>(bucket_count) / prime_);
+        const auto mask = _mm256_set1_epi32(65535);
+        const auto one = _mm256_set1_epi32(1);
+        const auto exponent_bias = _mm256_set1_epi32(127);
+        const auto *descriptors = reinterpret_cast<const int *>(fractions().entries.data());
+        const auto *odd = reinterpret_cast<const int *>(odd_exponents_.data());
+        const auto *exponents = reinterpret_cast<const int *>(exponents_.data());
+        const auto *powers = reinterpret_cast<const int *>(powers_of_two_.data());
+        const auto finish = values.size() - values.size() % 8;
+        std::size_t i = 0;
+        for (; i < finish; i += 8)
+        {
+            const auto encoded = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(values.data() + i));
+            const auto reflected = _mm256_sub_epi32(prime, encoded);
+            const auto x = _mm256_min_epu32(encoded, reflected);
+            const auto first = _mm256_mul_pd(_mm256_cvtepi32_pd(_mm256_castsi256_si128(x)), scale);
+            const auto last = _mm256_mul_pd(_mm256_cvtepi32_pd(_mm256_extracti128_si256(x, 1)), scale);
+            constexpr auto rounding = _MM_FROUND_TO_NEAREST_INT | _MM_FROUND_NO_EXC;
+            const auto first_index = _mm256_cvttpd_epi32(_mm256_round_pd(first, rounding));
+            const auto last_index = _mm256_cvttpd_epi32(_mm256_round_pd(last, rounding));
+            const auto index = _mm256_set_m128i(last_index, first_index);
+            const auto code = _mm256_i32gather_epi32(descriptors, index, 4);
+            const auto denominator = _mm256_and_si256(code, mask);
+            const auto residual = _mm256_sub_epi32(_mm256_mullo_epi32(x, denominator),
+                                                   _mm256_mullo_epi32(prime, _mm256_srli_epi32(code, 16)));
+            const auto magnitude = _mm256_abs_epi32(residual);
+            // 最下位の1だけをfloatへ変換し、指数部からそのビット位置を得る。
+            const auto low_bit = _mm256_and_si256(magnitude, _mm256_sub_epi32(_mm256_setzero_si256(), magnitude));
+            const auto twos = _mm256_sub_epi32(_mm256_srli_epi32(_mm256_castps_si256(_mm256_cvtepi32_ps(low_bit)), 23),
+                                               exponent_bias);
+            const auto odd_index = _mm256_srlv_epi32(magnitude, _mm256_add_epi32(twos, one));
+            auto result = _mm256_add_epi32(_mm256_i32gather_epi32(odd, odd_index, 4),
+                                           _mm256_i32gather_epi32(powers, twos, 4));
+            const auto sign = _mm256_xor_si256(_mm256_srai_epi32(residual, 31), _mm256_cmpgt_epi32(encoded, half));
+            result = _mm256_add_epi32(result, _mm256_and_si256(sign, half));
+            result = _mm256_add_epi32(result, _mm256_sub_epi32(order, _mm256_i32gather_epi32(exponents, denominator, 4)));
+            result = mod_once(mod_once(mod_once(result, order), order), order);
+            _mm256_storeu_si256(reinterpret_cast<__m256i *>(values.data() + i), result);
+        }
+        for (; i < values.size(); ++i)
+        {
+            values[i] = fraction_log(values[i]);
+        }
+    }
+
+    [[gnu::target("avx2")]] u32 extend_eight(u32 i, u32 end, std::int64_t residue, u32 quotient, u32 subtract)
+    {
+        const auto order = _mm256_set1_epi32(prime_ - 1);
+        const auto half = _mm256_set1_epi32(prime_ / 2);
+        const auto bias = _mm256_set1_epi32(prime_ - 1 - subtract);
+        const auto deltas = _mm256_mullo_epi32(_mm256_setr_epi32(0, 2, 4, 6, 8, 10, 12, 14), _mm256_set1_epi32(quotient));
+        auto *data = reinterpret_cast<int *>(odd_exponents_.data());
+        // 最初の残差は -i より大きい。終端の残差も i 未満なら、8個とも処理済みの位置だけを参照する。
+        for (; i + 14 <= end && residue + 14 * static_cast<std::int64_t>(quotient) < i;
+             i += 16, residue += 16u * quotient)
+        {
+            const auto residuals = _mm256_add_epi32(_mm256_set1_epi32(static_cast<int>(residue)), deltas);
+            const auto indices = _mm256_srli_epi32(_mm256_abs_epi32(residuals), 1);
+            const auto sign = _mm256_srai_epi32(residuals, 31);
+            auto logs = _mm256_add_epi32(_mm256_i32gather_epi32(data, indices, 4), bias);
+            logs = _mm256_add_epi32(logs, _mm256_and_si256(sign, half));
+            _mm256_storeu_si256(reinterpret_cast<__m256i *>(data + (i >> 1)), mod_once(mod_once(logs, order), order));
+        }
+        return i;
+    }
+#endif
+
+    [[nodiscard]] u32 find_log(u32 value) const noexcept
+    {
+        if (reciprocal_ != 0)
+        {
+            return fraction_log(value);
+        }
+        if (present_.empty() && !exponents_.empty())
+        {
+            return reduced_log(value);
+        }
+        return search(value);
+    }
+
 public:
     PrimeDiscreteLogarithm(u32 prime, u32 generator, u64 expected_queries = 1) : prime_(prime)
     {
@@ -199,6 +672,16 @@ public:
             throw std::invalid_argument("PrimeDiscreteLogarithm: primitive root required");
         }
 #endif
+        if (prime >= (1u << 22) && expected_queries >= 256)
+        {
+            const auto bound = static_cast<u32>(std::sqrt(static_cast<double>(prime)));
+            build_reduced(generator, bound);
+            if (prime <= (1u << 30) && expected_queries >= 200000)
+            {
+                build_fraction_logs(bound);
+            }
+            return;
+        }
         const auto order = static_cast<u64>(prime - 1);
         const auto effort = std::clamp(expected_queries, u64{1}, order);
         steps_ = static_cast<u32>(std::min(order, static_cast<u64>(std::sqrt(static_cast<double>(order * effort)))));
@@ -217,6 +700,27 @@ public:
         }
     }
 
+    void log_batch(std::span<u32> values) const
+    {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (std::ranges::any_of(values, [&](u32 value) { return value == 0 || value >= prime_; }))
+        {
+            throw std::out_of_range("PrimeDiscreteLogarithm: nonzero residue required");
+        }
+#endif
+#ifdef SIRKIT_PRIME_DISCRETE_LOG_SIMD
+        if (reciprocal_ != 0 && __builtin_cpu_supports("avx2"))
+        {
+            fraction_batch(values);
+            return;
+        }
+#endif
+        for (auto &value : values)
+        {
+            value = find_log(value);
+        }
+    }
+
     [[nodiscard]] u32 log(u32 value) const
     {
 #ifndef SKIP_RUNTIME_CHECKS
@@ -225,15 +729,7 @@ public:
             throw std::out_of_range("PrimeDiscreteLogarithm: nonzero residue required");
         }
 #endif
-        for (u32 offset = 0;; offset += steps_)
-        {
-            const auto exponent = lookup(value);
-            if (exponent != steps_)
-            {
-                return offset + exponent;
-            }
-            value = multiply(value, jump_);
-        }
+        return find_log(value);
     }
 };
 #endif
@@ -318,6 +814,10 @@ inline bool is_prime_u32(std::uint32_t n) noexcept
     return true;
 }
 } // namespace reinsirk::detail
+#endif
+
+#ifdef SIRKIT_PRIME_DISCRETE_LOG_SIMD
+#undef SIRKIT_PRIME_DISCRETE_LOG_SIMD
 #endif
 
 } // namespace sirkit

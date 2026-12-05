@@ -181,7 +181,7 @@
 | [directedmst](submissions/directedmst.cpp) | [Library Checker](https://judge.yosupo.jp/problem/directedmst) | 現行AC | [AC](https://judge.yosupo.jp/submission/419838) | 41 ms |
 | [dirichlet\_convolution\_and\_prefix\_sums](submissions/dirichlet_convolution_and_prefix_sums.cpp) | [Library Checker](https://judge.yosupo.jp/problem/dirichlet_convolution_and_prefix_sums) | 現行AC | [AC](https://judge.yosupo.jp/submission/420398) | 2565 ms |
 | [dirichlet\_inverse\_and\_prefix\_sums](submissions/dirichlet_inverse_and_prefix_sums.cpp) | [Library Checker](https://judge.yosupo.jp/problem/dirichlet_inverse_and_prefix_sums) | 現行AC | [AC](https://judge.yosupo.jp/submission/420428) | 2492 ms |
-| [discrete\_logarithm\_fixed\_mod](submissions/discrete_logarithm_fixed_mod.cpp) | [Library Checker](https://judge.yosupo.jp/problem/discrete_logarithm_fixed_mod) | 現行AC | [AC](https://judge.yosupo.jp/submission/420400) | 2116 ms |
+| [discrete\_logarithm\_fixed\_mod](submissions/discrete_logarithm_fixed_mod.cpp) | [Library Checker](https://judge.yosupo.jp/problem/discrete_logarithm_fixed_mod) | 現行AC | [AC](https://judge.yosupo.jp/submission/421775) | 32 ms |
 | [discrete\_logarithm\_mod](submissions/discrete_logarithm_mod.cpp) | [Library Checker](https://judge.yosupo.jp/problem/discrete_logarithm_mod) | 現行AC | [AC](https://judge.yosupo.jp/submission/419642) | 57 ms |
 | [disjoint\_sparse\_table](submissions/disjoint_sparse_table.cpp) | [Library Checker](https://judge.yosupo.jp/problem/staticrmq) | 現行AC | [AC](https://judge.yosupo.jp/submission/417217) | 65 ms |
 | [disjoint\_subarray\_max\_sum](submissions/disjoint_subarray_max_sum.cpp) | ローカル | ローカル補足 | — | — |
