@@ -216,7 +216,8 @@ private:
         if (!work.rows_ || !work.cols_) return 0;
         std::size_t rank = 0;
         for (std::size_t col = 0; col < work.cols_ && rank < work.rows_; ++col) {
-            const auto word = col / 64, mask = std::uint64_t{1} << (col % 64);
+            const std::size_t word = col / 64;
+            const std::uint64_t mask = std::uint64_t{1} << (col % 64);
             auto pivot = rank;
             while (pivot < work.rows_ && !(work.data_[pivot * work.stride_ + word] & mask)) ++pivot;
             if (pivot == work.rows_) continue;
