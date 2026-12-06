@@ -128,6 +128,7 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 - [任意法・整数畳み込み](convolution.md)
 - [多項式の多点評価・補間・Taylor shift](polynomial.md)
 - [64ビットの剰余演算・合同式・平方根](modular_arithmetic.md)
+- [拡張ユークリッドの互除法](extended_gcd.md)
 - [固有多項式](characteristic_polynomial.md)
 - [任意の法での行列式](determinant_arbitrary_mod.md)
 - [素数の個数](prime_counting.md)

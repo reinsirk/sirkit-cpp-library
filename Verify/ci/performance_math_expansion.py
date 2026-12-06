@@ -7,6 +7,7 @@ from decimal import Decimal
 from math import comb, factorial, gcd, isqrt
 
 LIBRARY_VERIFY_IDS = {
+    "Math/Extended_Gcd.cpp": "extended_gcd_abc340_f",
     "DataStructure/Subset_Xor_Square_Range.cpp": "subset_xor_square_range_yuki3792",
     "Algorithm/Josephus.cpp": "josephus_survivor_aoj0085",
     "Algorithm/Dyadic_Interval_Cover.cpp": "dyadic_interval_cover_abc349_d",
@@ -68,6 +69,11 @@ LIBRARY_VERIFY_IDS = {
     "Math/Mixed_Radix.cpp": "permutation_rank_decimal_yuki696",
 }
 PROFILES = {
+    "extended_gcd_abc340_f": (
+        ("long_euclidean_chain", {"steps": 79}, {"steps": 8},
+         "Consecutive Fibonacci numbers scaled by three have gcd 3, so no triangle has area 1."),
+        ("even_coordinate", {"y": 10**17}, {"y": 16},
+         "For X=-2 and even Y, the driver's coefficients give the point (0, 1).")),
     "subset_xor_square_range_yuki3792": (
         ("maximum_mixed_updates_and_aggregate", {"n": 500000, "q": 500000}, {"n": 12, "q": 19},
          "Half the queries change originally zero positions between zero and the highest 30-bit value; wide queries exercise repeated columns."),
@@ -390,6 +396,7 @@ PROFILES = {
          "The first three values reversed have just two nonzero Lehmer digits and rank 1+2(n-1)!+(n-2)!.")),
 }
 VALIDITY = {
+    "extended_gcd_abc340_f": "Integer coordinates in [-10^17, 10^17] with at least one nonzero.",
     "subset_xor_square_range_yuki3792": "1<=N,Q<=500000; values in [0,2^30); point sets and nonempty range queries.",
     "josephus_survivor_aoj0085": "At most 50 datasets, 1<=n,m<=999, followed by 0 0.",
     "dyadic_interval_cover_abc349_d": "0<=L<R<=2^60.",
@@ -1629,8 +1636,22 @@ def _degree_sequence(plan, inp, out):
     out.line("NO" if changed else "YES")
 
 
+def _extended_gcd(plan, inp, out):
+    dimensions = plan["dimensions"]
+    if plan["scenario"] == "long_euclidean_chain":
+        a, b = 0, 1
+        for _ in range(dimensions["steps"]):
+            a, b = b, a + b
+        inp.line(3 * a, -3 * b)
+        out.line(-1)
+    else:
+        inp.line(-2, dimensions["y"])
+        out.line(0, 1)
+
+
 def generate(plan, inp, out):
     generators = {
+        "extended_gcd_abc340_f": _extended_gcd,
         "subset_xor_square_range_yuki3792": _subset_xor_square_range,
         "josephus_survivor_aoj0085": _josephus_survivor,
         "dyadic_interval_cover_abc349_d": _dyadic_interval_cover,

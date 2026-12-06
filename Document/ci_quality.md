@@ -5,7 +5,7 @@
 | 検査 | 対象・結果 |
 | --- | --- |
 | C++23 Verify | AMD64とARM64で全対象をビルド・実行し、出力を照合する。両環境でGCC/Clang、通常/標準代替、入力検査有効/無効を試す。 |
-| 配布8版の検査 | 配布版全ファイルの単独構文と登録済みの動作テストを確認する。LinuxのAMD64・ARM64ではGCCとClang、WindowsのAMD64・ARM64ではMSVCとClangを使う。 |
+| 配布8版の検査 | 配布版全ファイルの単独構文と登録済みの動作テストを確認する。AMD64・ARM64の両方で、LinuxはGCCとClang、WindowsはMSVCとClang、macOSはApple Clangとlibc++を使う。 |
 | QEMUでの全件Verify | LoongArch64、RISC-V 64、POWER 64（リトルエンディアン）、s390x（ビッグエンディアン）で、GCCとClangで全Verifyの入力例とローカル回帰テストを実行する。 |
 | 正常系・失敗系 | 入力例・契約テストと補足テストで、正常な結果や失敗時の例外・戻り値を照合する。 |
 | Library Checker公式ケース | 全LC対象を外部キャッシュで生成し、全ケースを公式checkerで照合する。実行上限は1ケース30秒。 |
@@ -80,9 +80,9 @@ python3 Scripts/ci_verify.py --compiler clang++-21 --compile-profile atcoder-cla
 
 各処理系で共通版と専用版を検査します。配布用の通常版は入力検査を有効にした場合と省略した場合の両方で、速度優先版は配布時の設定で実行します。専用の速度優先実装を持つ11本すべてを動作テストに含め、独立した参照実装の結果と照合します。無効な入力を使う失敗系のテストは、入力検査を有効にした版で実行します。
 
-CIではWindows向け配布版を、処理系とCPUの組み合わせごとに4ジョブで検査します。パス順に並べた原本を各ジョブへ順に1本ずつ割り振り、同じ原本の全構成を同じジョブで検査します。Windows向けのArtifact名の末尾は `-shard-0` から `-shard-3` です。
+配布版の検査では、WindowsとARM64のmacOSは処理系とCPUの組み合わせごとに4ジョブ、Intel macOSは8ジョブに分けます。各ジョブの実行時間の上限は30分です。パス順に並べた原本を各ジョブへ1本ずつ順に割り振り、同じ原本の全構成を同じジョブで検査します。分割したArtifact名の末尾には、0から始まる分割番号を `-shard-N` の形で付けます。
 
-`variant-builds-` で始まるArtifactに原本・生成物・動作テストのSHAと構成別の判定を保存します。WindowsのClangは対象CPUのMSVC ABIでビルドし、同じCPUのランナーで実行します。テンプレートが使うACLのリビジョンは `Verify/current/vendor/ACL_COMMIT` に記載しています。
+`variant-builds-` で始まるArtifactに原本・生成物・動作テストのSHAと構成別の判定を保存します。WindowsのClangは対象CPUのMSVC ABIでビルドし、同じCPUのランナーで実行します。macOSは `macos-26`（ARM64）と `macos-26-intel`（AMD64）で、共通版とClang専用版の通常版・速度優先版を検査します。テンプレートが使うACLのリビジョンは `Verify/current/vendor/ACL_COMMIT` に記載しています。
 
 ```sh
 python3 Scripts/verify_variants.py --compiler GCC --compiler Clang --syntax-only --run-tests \

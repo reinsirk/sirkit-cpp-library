@@ -96,6 +96,83 @@ int main()
     {
         assert(large.log(ReferencePower(2, exponent, kLargePrime)) == exponent);
     }
+    // 999999677 では法の位数と試行の歩幅が41を共有し、関係式だけでは2の対数を一意に定められない。
+    for (const auto &[prime, root] : {std::array{4200013u, 2u}, std::array{998244353u, 3u},
+                                     std::array{999606779u, 994675387u}, std::array{999999677u, 2u},
+                                     std::array{kLargePrime, 2u}})
+    {
+        const sirkit::PrimeDiscreteLogarithm reduced(prime, root, 256);
+        for (const auto exponent : {0u, 1u, (prime - 1) / 2, prime - 2})
+        {
+            assert(reduced.log(ReferencePower(root, exponent, prime)) == exponent);
+        }
+        for (int i = 0; i < 1024; ++i)
+        {
+            const auto exponent = static_cast<std::uint32_t>(random() % (prime - 1));
+            assert(reduced.log(ReferencePower(root, exponent, prime)) == exponent);
+        }
+    }
+    // 同じ法でも原始根を変えると、前計算で得られる関係式と消去の順序が変わる。
+    for (const auto prime : {998244353u, 1000000007u})
+    {
+        const auto root = prime == 998244353u ? 3u : 5u;
+        const auto inverse_root = ReferencePower(root, prime - 2, prime);
+        const sirkit::PrimeDiscreteLogarithm reduced(prime, inverse_root, 256);
+        for (const auto exponent : {0u, 1u, 2u, (prime - 1) / 2, prime / 3, prime - 2})
+        {
+            assert(reduced.log(ReferencePower(inverse_root, exponent, prime)) == exponent);
+        }
+        for (const auto value : {2u, 3u, 31u, 73u, 77u, 127u, 4093u})
+        {
+            const auto exponent = reduced.log(value);
+            assert(exponent < prime - 1 && ReferencePower(inverse_root, exponent, prime) == value);
+        }
+    }
+    {
+        const sirkit::PrimeDiscreteLogarithm table(7, 3);
+        std::array values{1u, 2u, 3u, 4u, 5u, 6u};
+        table.log_batch(values);
+        assert((values == std::array{0u, 2u, 1u, 4u, 5u, 3u}));
+    }
+    for (const auto &[prime, root] : {std::array{998244353u, 3u}, std::array{999606779u, 994675387u},
+                                     std::array{kLargePrime, 2u}})
+    {
+        const sirkit::PrimeDiscreteLogarithm table(prime, root, 200000);
+        constexpr std::uint64_t buckets = 1u << 18;
+        std::vector<std::uint32_t> values{1, 2, prime / 2, prime / 2 + 1, prime - 2, prime - 1, 256};
+        // 分数を選び直す境界の両側と、その符号を反転した値を照合する。
+        for (std::uint64_t i = 1; i < buckets / 2; i += 2039)
+        {
+            const auto left = static_cast<std::uint32_t>((2 * i + 1) * prime / (2 * buckets));
+            values.push_back(left);
+            values.push_back(left + 1);
+            values.push_back(prime - left);
+            values.push_back(prime - left - 1);
+        }
+        const auto original = values;
+        table.log_batch(values);
+        for (std::size_t i = 0; i < values.size(); ++i)
+        {
+            assert(values[i] < prime - 1);
+            assert(ReferencePower(root, values[i], prime) == original[i]);
+            assert(table.log(original[i]) == values[i]);
+        }
+#ifndef SKIP_RUNTIME_CHECKS
+        for (const auto invalid_value : {0u, prime})
+        {
+            std::array invalid{2u, invalid_value};
+            try
+            {
+                table.log_batch(invalid);
+                assert(false);
+            }
+            catch (const std::out_of_range &)
+            {
+                assert((invalid == std::array{2u, invalid_value}));
+            }
+        }
+#endif
+    }
 #ifndef SKIP_RUNTIME_CHECKS
     assert(!sirkit::detail::is_prime_u32(1));
     for (const auto &pair : {std::array{7u, 0u}, std::array{7u, 7u}, std::array{1u, 1u}, std::array{4u, 1u},

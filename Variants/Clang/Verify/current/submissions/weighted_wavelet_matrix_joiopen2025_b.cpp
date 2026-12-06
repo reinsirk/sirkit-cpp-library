@@ -1,0 +1,736 @@
+#define SKIP_RUNTIME_CHECKS
+// Profile: Variants/Clang; online judgement is recorded separately.
+// Verify: https://atcoder.jp/contests/joiopen2025/tasks/joiopen2025_b
+
+// Library: DataStructure/Weighted_Wavelet_Matrix.cpp
+// SPDX-License-Identifier: CC0-1.0
+// 生成版: Clang用。
+// 生成元: DataStructure/Weighted_Wavelet_Matrix.cpp
+// 参考（重み和での境界探索）: https://info.atcoder.jp/entry/algorithm_lectures/wavelet_matrix_advanced
+// ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/weighted_wavelet_matrix.md
+//
+// API一覧
+// WeightedWaveletMatrix<Key,Sum>(keys,weights): 同じ長さのキー列と重み列。サイズはINT_MAX以下。
+// sum(l,r): 元の位置区間[l,r)の重み和。O(1)。
+// count_sum_less/less_equal(l,r,x): キーがx未満／以下の個数と重み和。O(1+B)。
+// count_sum(l,r,lo,hi): lo<=key<hiの個数と重み和。lo>=hiはゼロ。O(1+B)。
+// partition_prefix_by_key(l,r,pred): pred(key,{個数,重み和})をkey以下の集計に適用する。
+// KeyPrefix{first_rejected,accepted}: 全体のキー順で最初の偽のキーと、それより小さいキーの集計。
+//   すべて真ならnulloptと区間全体の集計。同じキーは一括で扱う。判定は真の後に偽が続くこと。O(1+B)。
+// size()/empty(): 要素数／空か。O(1)。Bは異なるキーの個数σに対しceil(log2(σ))、空では0。
+// 構築O(1+n log(n+1))時間、格納O(1+n(1+B))領域。キーは全順序、Sum{}は加法の単位元。
+// 整数の和は型の幅で剰余演算。その他のSumは可換な加法と減法を備える。
+
+
+// SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
+#include <algorithm>
+#include <bit>
+#include <concepts>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <limits>
+#include <optional>
+#include <span>
+#include <stdexcept>
+#include <type_traits>
+#include <utility>
+#include <vector>
+
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+#ifndef SIRKIT_WEIGHTED_WAVELET_MATRIX_DEFINED
+#define SIRKIT_WEIGHTED_WAVELET_MATRIX_DEFINED
+
+namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_REWRITE_END_V1*/
+{
+template <class S, bool Integral = std::is_integral_v<S> && !std::is_same_v<S, bool>>
+struct WeightedWaveletStorage
+{
+    using Type = S;
+};
+
+template <class S>
+struct WeightedWaveletStorage<S, true>
+{
+    using Type = std::make_unsigned_t<S>;
+};
+
+inline std::size_t CheckedWeightedWaveletSize(std::size_t count)
+{
+    if (count > static_cast<std::size_t>(std::numeric_limits<int>::max()))
+    {
+        throw std::length_error("WeightedWaveletMatrix: too many values");
+    }
+    return count;
+}
+}
+
+template <std::totally_ordered Key = std::int64_t, class Sum = std::int64_t>
+    requires std::copyable<Key> && std::copyable<Sum> && std::default_initializable<Sum>
+class WeightedWaveletMatrix
+{
+    static_assert(!std::is_same_v<Sum, bool>);
+
+public:
+    using CountSum = std::pair<std::size_t, Sum>;
+
+    struct KeyPrefix
+    {
+        std::optional<Key> first_rejected;
+        CountSum accepted;
+    };
+
+    WeightedWaveletMatrix() = default;
+
+    WeightedWaveletMatrix(std::span<const Key> keys, std::span<const Sum> weights)
+    {
+        if (keys.size() != weights.size())
+        {
+            throw std::invalid_argument("WeightedWaveletMatrix: mismatched sizes");
+        }
+        const auto n = /*SIRKIT_NS_REWRITE_V1:R:OjpyZWluc2lyazo6ZGV0YWls*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::CheckedWeightedWaveletSize(keys.size());
+        if (n == 0)
+        {
+            return;
+        }
+
+        auto ranks = BuildRanks(keys);
+        total_prefix_.reserve(n + 1);
+        total_prefix_.emplace_back();
+        if (ranks.empty())
+        {
+            for (const auto &weight : weights)
+            {
+                total_prefix_.push_back(Add(total_prefix_.back(), Pack(weight)));
+            }
+            return;
+        }
+
+        const int height = std::bit_width(alphabet_.size() - 1);
+        std::vector<Stored> ordered(n);
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            ordered[i] = Pack(weights[i]);
+            total_prefix_.push_back(Add(total_prefix_.back(), ordered[i]));
+        }
+        std::vector<Index> next_ranks(n);
+        std::vector<Stored> next_weights(n);
+        levels_.reserve(height);
+        for (int shift = height; shift-- > 0;)
+        {
+            levels_.emplace_back(n);
+            auto &level = levels_.back();
+            for (std::size_t block = 0; block + 1 < level.words.size(); ++block)
+            {
+                const std::size_t start = block * 64;
+                const std::size_t count = std::min<std::size_t>(64, n - start);
+                std::uint64_t word = 0;
+                for (std::size_t bit = 0; bit < count; ++bit)
+                {
+                    word |= static_cast<std::uint64_t>((ranks[start + bit] >> shift) & 1) << bit;
+                }
+                level.words[block] = word;
+                level.ones_before[block + 1] = level.ones_before[block] + std::popcount(word);
+            }
+            const std::size_t zeros = n - level.ones_before.back();
+            level.zero_prefix.reserve(zeros + 1);
+            level.zero_prefix.emplace_back();
+            std::size_t zero = 0, one = zeros;
+            // 各語の下位ビットからたどって、0と1の組をそれぞれ元の順序で書き出す。
+            for (std::size_t block = 0; block + 1 < level.words.size(); ++block)
+            {
+                const std::size_t start = block * 64;
+                auto ones = level.words[block];
+                const int padding = static_cast<int>(64 - std::min<std::size_t>(64, n - start));
+                auto zero_bits = ~ones & (~std::uint64_t{0} >> padding);
+                while (zero_bits != 0)
+                {
+                    const auto i = start + std::countr_zero(zero_bits);
+                    level.zero_prefix.push_back(Add(level.zero_prefix.back(), ordered[i]));
+                    next_ranks[zero] = ranks[i];
+                    next_weights[zero++] = ordered[i];
+                    zero_bits &= zero_bits - 1;
+                }
+                while (ones != 0)
+                {
+                    const auto i = start + std::countr_zero(ones);
+                    next_ranks[one] = ranks[i];
+                    next_weights[one++] = ordered[i];
+                    ones &= ones - 1;
+                }
+            }
+            ranks.swap(next_ranks);
+            ordered.swap(next_weights);
+        }
+    }
+
+    WeightedWaveletMatrix(const WeightedWaveletMatrix &) = default;
+
+    WeightedWaveletMatrix &operator=(const WeightedWaveletMatrix &other)
+    {
+        if (this != &other)
+        {
+            WeightedWaveletMatrix next(other);
+            Swap(next);
+        }
+        return *this;
+    }
+
+    WeightedWaveletMatrix(WeightedWaveletMatrix &&other) noexcept
+        : alphabet_(std::move(other.alphabet_)), total_prefix_(std::move(other.total_prefix_)),
+          levels_(std::move(other.levels_))
+    {
+        other.alphabet_.clear();
+        other.total_prefix_.clear();
+        other.levels_.clear();
+    }
+
+    WeightedWaveletMatrix &operator=(WeightedWaveletMatrix &&other) noexcept
+    {
+        if (this != &other)
+        {
+            WeightedWaveletMatrix next(std::move(other));
+            Swap(next);
+        }
+        return *this;
+    }
+
+    [[nodiscard]] std::size_t size() const noexcept
+    {
+        return total_prefix_.empty() ? 0 : total_prefix_.size() - 1;
+    }
+
+    [[nodiscard]] bool empty() const noexcept
+    {
+        return size() == 0;
+    }
+
+    [[nodiscard]] Sum sum(std::size_t left, std::size_t right) const
+    {
+        CheckRange(left, right);
+        return left == right ? Sum{} : Unpack(Subtract(total_prefix_[right], total_prefix_[left]));
+    }
+
+    [[nodiscard]] CountSum count_sum_less(std::size_t left, std::size_t right, const Key &upper) const
+    {
+        CheckRange(left, right);
+        return Export(Below(left, right, LowerRank(upper)));
+    }
+
+    [[nodiscard]] CountSum count_sum_less_equal(std::size_t left, std::size_t right, const Key &upper) const
+    {
+        CheckRange(left, right);
+        const auto limit = std::upper_bound(alphabet_.begin(), alphabet_.end(), upper) - alphabet_.begin();
+        return Export(Below(left, right, static_cast<std::size_t>(limit)));
+    }
+
+    [[nodiscard]] CountSum count_sum(std::size_t left, std::size_t right, const Key &lower, const Key &upper) const
+    {
+        CheckRange(left, right);
+        if (!(lower < upper))
+        {
+            return {};
+        }
+        const auto low = Below(left, right, LowerRank(lower));
+        const auto high = Below(left, right, LowerRank(upper));
+        return {high.first - low.first, Unpack(Subtract(high.second, low.second))};
+    }
+
+    template <class Predicate>
+        requires std::predicate<Predicate &, const Key &, const CountSum &>
+    [[nodiscard]] KeyPrefix partition_prefix_by_key(std::size_t left, std::size_t right, Predicate pred) const
+    {
+        CheckRange(left, right);
+        if (alphabet_.empty())
+        {
+            return {};
+        }
+        const CountSum all{right - left, Unpack(Subtract(total_prefix_[right], total_prefix_[left]))};
+        if (std::invoke(pred, alphabet_.back(), all))
+        {
+            return {std::nullopt, all};
+        }
+        Partial accepted{};
+        std::size_t first_rank = 0;
+        auto shift = levels_.size();
+        // 現在の順位範囲の末尾まで読むと判定は偽。範囲より小さいキーの集計を accepted に保つ。
+        for (const auto &level : levels_)
+        {
+            const auto split_rank = first_rank + (std::size_t{1} << --shift);
+            const auto left_one = level.rank(left);
+            const auto right_one = level.rank(right);
+            const auto left_zero = left - left_one;
+            const auto right_zero = right - right_one;
+            if (split_rank < alphabet_.size())
+            {
+                const Partial through_zero{
+                    accepted.first + (right_zero - left_zero),
+                    Add(accepted.second, Subtract(level.zero_prefix[right_zero], level.zero_prefix[left_zero]))};
+                const CountSum candidate = Export(through_zero);
+                if (std::invoke(pred, alphabet_[split_rank - 1], candidate))
+                {
+                    accepted = through_zero;
+                    first_rank = split_rank;
+                    const auto zeros = level.zero_prefix.size() - 1;
+                    left = zeros + left_one;
+                    right = zeros + right_one;
+                    continue;
+                }
+            }
+            left = left_zero;
+            right = right_zero;
+        }
+        return {alphabet_[first_rank], Export(accepted)};
+    }
+
+private:
+    using Stored = typename /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::WeightedWaveletStorage<Sum>::Type;
+    using Index = std::uint32_t;
+    using Partial = std::pair<std::size_t, Stored>;
+
+    struct Level
+    {
+        // nが64の倍数の場合にもrank(n)で読めるように末尾に0語を置く。
+        explicit Level(std::size_t n) : words((n + 63) / 64 + 1), ones_before(words.size())
+        {
+        }
+
+        [[nodiscard]] std::size_t rank(std::size_t index) const noexcept
+        {
+            const auto word = index / 64;
+            const auto mask = (std::uint64_t{1} << (index % 64)) - 1;
+            return ones_before[word] + std::popcount(words[word] & mask);
+        }
+
+        std::vector<std::uint64_t> words;
+        std::vector<Index> ones_before;
+        std::vector<Stored> zero_prefix;
+    };
+
+    std::vector<Key> alphabet_;
+    std::vector<Stored> total_prefix_;
+    std::vector<Level> levels_;
+
+    std::vector<Index> BuildRanks(std::span<const Key> keys)
+    {
+        if constexpr (std::is_integral_v<Key>)
+        {
+            const Key first = keys.front();
+            if (std::all_of(keys.begin(), keys.end(), [first](Key key) { return key == first; }))
+            {
+                alphabet_.push_back(first);
+                return {};
+            }
+
+            std::vector<Index> ranks(keys.size());
+            std::vector<std::pair<Key, Index>> entries;
+            entries.reserve(keys.size());
+            for (Index i = 0; i < keys.size(); ++i)
+            {
+                entries.emplace_back(keys[i], i);
+            }
+            std::sort(entries.begin(), entries.end(), [](const auto &a, const auto &b)
+            {
+                return a.first < b.first;
+            });
+            alphabet_.reserve(keys.size());
+            alphabet_.push_back(entries.front().first);
+            for (const auto &[key, index] : entries)
+            {
+                if (alphabet_.back() != key)
+                {
+                    alphabet_.push_back(key);
+                }
+                ranks[index] = static_cast<Index>(alphabet_.size() - 1);
+            }
+            return ranks;
+        }
+        else
+        {
+            alphabet_.assign(keys.begin(), keys.end());
+            std::sort(alphabet_.begin(), alphabet_.end());
+            alphabet_.erase(std::unique(alphabet_.begin(), alphabet_.end()), alphabet_.end());
+            if (alphabet_.size() == 1)
+            {
+                return {};
+            }
+
+            std::vector<Index> ranks(keys.size());
+            for (std::size_t i = 0; i < keys.size(); ++i)
+            {
+                ranks[i] = static_cast<Index>(LowerRank(keys[i]));
+            }
+            return ranks;
+        }
+    }
+
+    void Swap(WeightedWaveletMatrix &other) noexcept
+    {
+        alphabet_.swap(other.alphabet_);
+        total_prefix_.swap(other.total_prefix_);
+        levels_.swap(other.levels_);
+    }
+
+    void CheckRange(std::size_t left, std::size_t right) const
+    {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (left > right || right > size())
+        {
+            throw std::out_of_range("WeightedWaveletMatrix: invalid range");
+        }
+#else
+        (void)left;
+        (void)right;
+#endif
+    }
+
+    static Stored Pack(const Sum &value)
+    {
+        return static_cast<Stored>(value);
+    }
+
+    static Sum Unpack(const Stored &value)
+    {
+        if constexpr (std::is_integral_v<Sum> && std::is_signed_v<Sum>)
+        {
+            return std::bit_cast<Sum>(value);
+        }
+        else
+        {
+            return value;
+        }
+    }
+
+    static Stored Add(const Stored &a, const Stored &b)
+    {
+        return static_cast<Stored>(a + b);
+    }
+
+    static Stored Subtract(const Stored &a, const Stored &b)
+    {
+        return static_cast<Stored>(a - b);
+    }
+
+    [[nodiscard]] std::size_t LowerRank(const Key &key) const
+    {
+        return static_cast<std::size_t>(std::lower_bound(alphabet_.begin(), alphabet_.end(), key) - alphabet_.begin());
+    }
+
+    static CountSum Export(const Partial &value)
+    {
+        return {value.first, Unpack(value.second)};
+    }
+
+    Partial Below(std::size_t left, std::size_t right, std::size_t limit) const
+    {
+        if (left == right || limit == 0)
+        {
+            return {};
+        }
+        if (limit == alphabet_.size())
+        {
+            return {right - left, Subtract(total_prefix_[right], total_prefix_[left])};
+        }
+
+        Partial result{};
+        auto level_index = levels_.size();
+        for (const auto &level : levels_)
+        {
+            const auto shift = --level_index;
+            const auto left_one = level.rank(left);
+            const auto right_one = level.rank(right);
+            const auto left_zero = left - left_one;
+            const auto right_zero = right - right_one;
+            if ((limit >> shift) & 1)
+            {
+                result.first += right_zero - left_zero;
+                result.second = Add(result.second, Subtract(level.zero_prefix[right_zero], level.zero_prefix[left_zero]));
+                const auto zeros = level.zero_prefix.size() - 1;
+                left = zeros + left_one;
+                right = zeros + right_one;
+            }
+            else
+            {
+                left = left_zero;
+                right = right_zero;
+            }
+            if (left == right)
+            {
+                break;
+            }
+        }
+        return result;
+    }
+};
+
+#endif
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+// SIRKIT_NAMESPACE_END_V1
+
+
+// Library: DataStructure/Sparse_Table.cpp
+// SPDX-License-Identifier: CC0-1.0
+// 生成版: Clang用。
+// 生成元: DataStructure/Sparse_Table.cpp
+// 参考（数学的構成）: https://info.atcoder.jp/entry/algorithm_lectures/sparse_table
+// ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/sparse_table.md
+//
+// API一覧
+// [SparseTable<T, Op>]
+// SparseTable(vector<T>={}, identity=T{}, op=Op{}): 静的列を構築。O(n log(n+1)+1)時間・領域。
+// Op(a,b)はconst呼出可能かつ結合的かつべき等、identityは左右の単位元。可換性は不要。 演算/コピーをO(1)とする。
+// size()/empty(): 要素数/空か。get(i): const T&（T=boolは値）。prod(l,r): 半開区間[l,r)の積。all_prod(): 全積。O(1)。
+// prodの空区間・空列の全積はidentity。参照はassign/clear/交換/移動で無効になり得る。添字は0始まり。
+// max_right(l,pred)/min_left(r,pred): predが真の最大右端/最小左端。O(log(n+1))。pred(identity)==trueと境界の単調性が前提。
+// values(): 元の列をコピー、O(n+1)。assign(vector<T>): 再構築。O(旧n log(旧n+1)+n log(n+1)+1)。点更新は行わない。
+// clear()/swap(other): 空へ戻す/内容交換。O(旧n log(旧n+1)+1)/O(1)。コピーは独立、移動元は空。演算等の例外時は内容の強い保証なし。
+// SIMD: 32bit以下の整数（bool以外）の構築に条件付きAVX2経路。SIRKIT_DISABLE_SIMDで専用経路とCPU判定を除く。
+
+
+// SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
+#include <algorithm>
+#include <bit>
+#include <cstddef>
+#include <stdexcept>
+#include <type_traits>
+#include <utility>
+#include <vector>
+
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+#ifndef SIRKIT_SPARSE_TABLE_DEFINED
+#define SIRKIT_SPARSE_TABLE_DEFINED
+template<class T, class Op>
+class SparseTable {
+    [[no_unique_address]] Op op_;
+    T identity_;
+    std::vector<std::vector<T>> table_;
+#if (!defined(SIRKIT_DISABLE_SIMD)) && ((defined(__i386__)) || (defined(__x86_64__)))
+    [[gnu::target("avx2")]]
+    // 入出力は別々のvectorが所有する領域への非所有ポインタ。
+    static void fill_row_avx2(T* target, const T* left, const T* right, std::size_t count, Op& op) {
+        for (std::size_t i = 0; i < count; ++i) target[i] = T(op(left[i], right[i]));
+    }
+    static bool supports_avx2() noexcept {
+        static const bool available = [] {
+            __builtin_cpu_init();
+            return __builtin_cpu_supports("avx2") != 0;
+        }();
+        return available;
+    }
+#endif
+    void check_range(std::size_t l, std::size_t r) const {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (l > r || r > size()) throw std::out_of_range("SparseTable: range");
+#else
+        (void)l; (void)r;
+#endif
+    }
+    T range_unchecked(std::size_t l, std::size_t r) const {
+        if (l == r) return identity_;
+        const auto k = std::bit_width(r - l) - 1;
+        const auto width = std::size_t{1} << k;
+        return op_(table_[k][l], table_[k][r - width]);
+    }
+public:
+    using const_reference = typename std::vector<T>::const_reference;
+    explicit SparseTable(const std::vector<T>& values = {}, const T& identity = T{}, Op op = Op{})
+        : op_(std::move(op)), identity_(identity) {
+        const auto n = values.size();
+        if (!n) return;
+        table_.reserve(std::bit_width(n));
+        table_.push_back(values);
+        for (std::size_t width = 2; width <= n;) {
+            const auto half = width / 2;
+            const auto count = n - width + 1;
+            std::vector<T> row;
+            bool filled = false;
+#if (!defined(SIRKIT_DISABLE_SIMD)) && ((defined(__i386__)) || (defined(__x86_64__)))
+            using Result = decltype(op_(std::declval<const std::vector<T>&>()[std::size_t{}],
+                                        std::declval<const std::vector<T>&>()[std::size_t{}]));
+            if constexpr (std::is_integral_v<T> && !std::is_same_v<T, bool> && sizeof(T) <= 4 &&
+                          std::is_same_v<std::remove_cvref_t<Result>, T>) {
+                if (count >= 256 && supports_avx2()) {
+                    row = std::vector<T>(count, identity_);
+                    const auto& previous = table_.back();
+                    fill_row_avx2(row.data(), previous.data(), previous.data() + half, count, op_);
+                    filled = true;
+                }
+            }
+#endif
+            if (!filled) {
+                row.reserve(count);
+                const auto& previous = table_.back();
+                for (std::size_t i = 0; i < count; ++i) row.emplace_back(op_(previous[i], previous[i + half]));
+            }
+            table_.push_back(std::move(row));
+            if (width > n / 2) break;
+            width *= 2;
+        }
+    }
+    SparseTable(const SparseTable&) = default;
+    SparseTable& operator=(const SparseTable& other) {
+        if (this != &other) { SparseTable replacement(other); swap(replacement); }
+        return *this;
+    }
+    SparseTable(SparseTable&& other)
+        : op_(other.op_), identity_(other.identity_), table_(std::move(other.table_)) {
+        other.table_.clear();
+    }
+    SparseTable& operator=(SparseTable&& other) {
+        if (this != &other) { SparseTable replacement(std::move(other)); swap(replacement); }
+        return *this;
+    }
+    std::size_t size() const noexcept { return (table_.empty() ? 0 : table_.front().size()); }
+    bool empty() const noexcept { return size() == 0; }
+    const_reference get(std::size_t i) const {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (i >= size()) throw std::out_of_range("SparseTable: index");
+#endif
+        return table_.front()[i];
+    }
+    T prod(std::size_t l, std::size_t r) const { check_range(l, r); return range_unchecked(l, r); }
+    T all_prod() const { return range_unchecked(0, size()); }
+    template<class Pred> std::size_t max_right(std::size_t l, Pred pred) const {
+        check_range(l, l);
+#ifndef SKIP_RUNTIME_CHECKS
+        if (!pred(identity_)) throw std::invalid_argument("SparseTable: predicate(identity)");
+#endif
+        auto low = l, high = size();
+        while (low < high) {
+            const auto distance = high - low;
+            const auto middle = low + distance / 2 + distance % 2;
+            if (pred(range_unchecked(l, middle))) low = middle;
+            else high = middle - 1;
+        }
+        return low;
+    }
+    template<class Pred> std::size_t min_left(std::size_t r, Pred pred) const {
+        check_range(r, r);
+#ifndef SKIP_RUNTIME_CHECKS
+        if (!pred(identity_)) throw std::invalid_argument("SparseTable: predicate(identity)");
+#endif
+        std::size_t low = 0, high = r;
+        while (low < high) {
+            const auto middle = low + (high - low) / 2;
+            if (pred(range_unchecked(middle, r))) high = middle;
+            else low = middle + 1;
+        }
+        return low;
+    }
+    std::vector<T> values() const { return (table_.empty() ? std::vector<T>{} : table_.front()); }
+    void assign(const std::vector<T>& values) { SparseTable replacement(values, identity_, op_); swap(replacement); }
+    void clear() noexcept { table_.clear(); }
+    void swap(SparseTable& other) noexcept(std::is_nothrow_swappable_v<Op> && std::is_nothrow_swappable_v<T>) {
+        using std::swap;
+        swap(op_, other.op_); swap(identity_, other.identity_);
+        table_.swap(other.table_);
+    }
+};
+#endif
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+// SIRKIT_NAMESPACE_END_V1
+
+
+namespace sirkit {}
+using namespace sirkit;
+
+// SPDX-License-Identifier: CC0-1.0
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <utility>
+#include <vector>
+
+#if __has_include(<lottery.h>)
+#include <lottery.h>
+#else
+#include <iostream>
+#endif
+
+namespace
+{
+using Matrix = sirkit::WeightedWaveletMatrix<std::int64_t>;
+
+struct Minimum
+{
+    int operator()(int a, int b) const { return std::min(a, b); }
+};
+
+Matrix red, blue;
+sirkit::SparseTable<int, Minimum> bag_sizes;
+
+std::int64_t color_limit(const Matrix &matrix, std::size_t left, std::size_t right)
+{
+    const auto half = static_cast<std::int64_t>((right - left) / 2);
+    const auto prefix = matrix.partition_prefix_by_key(left, right, [half](std::int64_t key, const Matrix::CountSum &sum)
+    {
+        return key * (static_cast<std::int64_t>(sum.first) - half) <= sum.second;
+    });
+    const auto [count, weight] = prefix.accepted;
+    // 境界の直前では sum(min(a[i], k)) = weight + (区間長-count)*k。
+    return weight / (static_cast<std::int64_t>(count) - half);
+}
+}
+
+void init(int n, int, std::vector<int> x, std::vector<int> y)
+{
+    const std::vector<std::int64_t> red_counts(x.begin(), x.end()), blue_counts(y.begin(), y.end());
+    red = Matrix(red_counts, red_counts);
+    blue = Matrix(blue_counts, blue_counts);
+    for (int i = 0; i < n; ++i)
+    {
+        x[i] += y[i];
+    }
+    bag_sizes = sirkit::SparseTable<int, Minimum>(x, std::numeric_limits<int>::max());
+}
+
+int max_prize(int left, int right)
+{
+    return static_cast<int>(std::min({
+        static_cast<std::int64_t>(bag_sizes.prod(left, right + 1)),
+        color_limit(red, left, right + 1),
+        color_limit(blue, left, right + 1)}));
+}
+
+#if !__has_include(<lottery.h>)
+int main()
+{
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    int n = 0, q = 0;
+    if (!(std::cin >> n >> q))
+    {
+        return 0;
+    }
+    std::vector<int> x(n), y(n);
+    for (auto &count : x)
+    {
+        std::cin >> count;
+    }
+    for (auto &count : y)
+    {
+        std::cin >> count;
+    }
+    init(n, q, std::move(x), std::move(y));
+
+    // 採点側は全クエリを送った後で回答を読む。送信中にこちらから書くとパイプが詰まる。
+    std::vector<std::pair<int, int>> queries(q);
+    for (auto &[left, right] : queries)
+    {
+        std::cin >> left >> right;
+    }
+    for (const auto &[left, right] : queries)
+    {
+        std::cout << max_prize(left, right) << '\n';
+    }
+}
+#endif

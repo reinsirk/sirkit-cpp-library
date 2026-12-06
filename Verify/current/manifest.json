@@ -3,6 +3,180 @@
   "language": "C++23",
   "entries": [
     {
+      "id": "extended_gcd_abc340_f",
+      "libraries": [
+        "Math/Extended_Gcd.cpp"
+      ],
+      "driver": "Verify/current/drivers/extended_gcd_abc340_f_main.cpp",
+      "title": "S = 1",
+      "problem_url": "https://atcoder.jp/contests/abc340/tasks/abc340_f",
+      "selection_reason": "符号付き整数のBézout係数から行列式の絶対値が2になる格子点を構成する。",
+      "samples": [
+        {
+          "input": "3 5\n",
+          "output": "-2 -4\n",
+          "source": "https://atcoder.jp/contests/abc340/tasks/abc340_f",
+          "origin": "公式入力例1。出力は条件を満たす別解。"
+        },
+        {
+          "input": "-2 0\n",
+          "output": "0 1\n",
+          "source": "https://atcoder.jp/contests/abc340/tasks/abc340_f",
+          "origin": "公式入力例2。"
+        },
+        {
+          "input": "8752654402832944 -6857065241301125\n",
+          "output": "-1\n",
+          "source": "https://atcoder.jp/contests/abc340/tasks/abc340_f",
+          "origin": "公式入力例3。"
+        }
+      ],
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc340/submissions/81258942"
+      ],
+      "stamp_submission": "line",
+      "group": "aal_extensions_20261205",
+      "judge_record": {
+        "id": "extended_gcd_abc340_f",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc340/submissions/81258942",
+        "url_kind": "submission",
+        "submission_time": "2026-12-05T06:47:49+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 525,
+        "time_ms": 1,
+        "memory_kib": 3712,
+        "code_bytes": 13556,
+        "submission_sha256": "79ee822dc5484cdc8229aa766e1bb53061fafb642e14dd0f1e2b56c807cc9084",
+        "submitted_stamp_sha256": "56ea71189c44d9e70a0b0798fe489f4869f10f87b8c563168740c57a14c4e68a",
+        "evidence_kind": "atcoder_user_confirmed",
+        "evidence_image_sha256": "51ce6f5b587eaaffcc8597210615423f7810103116b5d814498d8c6496f26abb",
+        "submission_url_evidence": "local_submission_annotation",
+        "code_length_matches_local_crlf": true,
+        "checked_at_utc": "2026-12-04T21:53:18.026791+00:00"
+      },
+      "source_hashes": {
+        "Math/Extended_Gcd.cpp": "d1ae2f1c0966b5f5ee976e74b393d633fbfca9365d26e2488568354ea3224b95"
+      },
+      "submission_sha256": "79ee822dc5484cdc8229aa766e1bb53061fafb642e14dd0f1e2b56c807cc9084",
+      "submission": "Verify/current/submissions/extended_gcd_abc340_f.cpp",
+      "bytes": 13262,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "143376c15632751ad64f217eba34a6b17afdae24da76ddbced7778db0a5f9b37",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "weighted_wavelet_matrix_joiopen2025_b",
+      "libraries": [
+        "DataStructure/Weighted_Wavelet_Matrix.cpp",
+        "DataStructure/Sparse_Table.cpp"
+      ],
+      "driver": "Verify/current/drivers/weighted_wavelet_matrix_joiopen2025_b_main.cpp",
+      "title": "くじ引き (Lottery)",
+      "problem_url": "https://atcoder.jp/contests/joiopen2025/tasks/joiopen2025_b",
+      "interactive_transcript": true,
+      "selection_reason": "値で打ち切った総和の条件が初めて崩れるキーを探し、その手前までの個数と重み和から景品数を求める。",
+      "samples": [
+        {
+          "input": "5 3\n2 1 3 1 0\n1 1 0 2 0\n0 3\n1 4\n2 3\n",
+          "output": "2\n0\n2\n",
+          "source": "https://atcoder.jp/contests/joiopen2025/tasks/joiopen2025_b",
+          "origin": "公式採点プログラムの入力例1。"
+        },
+        {
+          "input": "6 5\n1 3 3 2 1 0\n1 2 1 1 2 1\n0 1\n1 2\n1 4\n2 5\n4 5\n",
+          "output": "2\n3\n3\n1\n1\n",
+          "source": "https://atcoder.jp/contests/joiopen2025/tasks/joiopen2025_b",
+          "origin": "公式採点プログラムの入力例2。"
+        }
+      ],
+      "submission_urls": [
+        "https://atcoder.jp/contests/joiopen2025/submissions/81258940",
+        "https://atcoder.jp/contests/joiopen2025/submissions/81258978",
+        "https://atcoder.jp/contests/joiopen2025/submissions/81264213"
+      ],
+      "stamp_submission": "line",
+      "group": "aal_extensions_20261205",
+      "judge_record": {
+        "id": "weighted_wavelet_matrix_joiopen2025_b",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/joiopen2025/submissions/81264213",
+        "url_kind": "submission",
+        "submission_time": "2026-12-05T16:29:56+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 100,
+        "code_bytes": 27463,
+        "time_ms": 1039,
+        "memory_kib": 65768,
+        "submission_sha256": "9a802a2aba74758a91fb4942d55b7200a61bc5bbc727e880c662ce2a0cf1f4f9",
+        "submitted_stamp_sha256": "816de2bf913f4c7e50be3ecb43efdda26cf70fe55c1c025988e8437a3fa25734",
+        "evidence_kind": "atcoder_user_confirmed",
+        "evidence_image_sha256": "cb6fefd7968ce5305dfa46411435030eceda04de9e42aa0b469d1bc196092064",
+        "submission_url_evidence": "local_submission_annotation",
+        "code_length_matches_local_crlf": true,
+        "checked_at_utc": "2026-12-05T07:33:27.596547+00:00",
+        "history": [
+          {
+            "id": "weighted_wavelet_matrix_joiopen2025_b",
+            "status": "AC",
+            "url": "https://atcoder.jp/contests/joiopen2025/submissions/81258978",
+            "url_kind": "submission",
+            "submission_time": "2026-12-05T06:58:28+09:00",
+            "language": "C++23 (GCC 15.2.0)",
+            "score": 100,
+            "code_bytes": 24989,
+            "time_ms": 1156,
+            "memory_kib": 65880,
+            "submission_sha256": "8a23c8d9d20f605c19917d1b72119729ab3e8e968ff1a3313cb469cf2d8aedbf",
+            "submitted_stamp_sha256": "f8dcd1ebeccb7c7bc1585c8cfdb082e840b98888d0a417919f3cd94175fbc639",
+            "evidence_kind": "atcoder_user_confirmed",
+            "evidence_image_sha256": "a07fb86fef1f5d308838a3e2c350473d9ac5703391bef909e57cabd71c10823a",
+            "submission_url_evidence": "local_submission_annotation",
+            "code_length_matches_local_crlf": true,
+            "checked_at_utc": "2026-12-04T22:01:18.352505+00:00"
+          },
+          {
+            "id": "weighted_wavelet_matrix_joiopen2025_b",
+            "status": "TLE",
+            "url": "https://atcoder.jp/contests/joiopen2025/submissions/81258940",
+            "url_kind": "submission",
+            "submission_time": "2026-12-05T06:47:29+09:00",
+            "language": "C++23 (GCC 15.2.0)",
+            "code_bytes": 35132,
+            "submission_sha256": "e54f8d5abd16c7c77435f36a5ad24beea604033bd326c68486a383248e7e44e1",
+            "submitted_stamp_sha256": "edaa14721576de59d3e6d7b3b9f746f11a0cd5b9bcd82803f5e658129e55885c",
+            "evidence_kind": "atcoder_user_confirmed",
+            "evidence_image_sha256": "e0530a22ef32f8b56892c128c12f5463ab6d05ee816d0e8d342fa100269b9719",
+            "submission_url_evidence": "local_submission_annotation",
+            "code_length_matches_local_crlf": true,
+            "checked_at_utc": "2026-12-04T21:53:18.027307+00:00"
+          }
+        ]
+      },
+      "source_hashes": {
+        "DataStructure/Weighted_Wavelet_Matrix.cpp": "31799bff91f91954d18f75a6af0844064720a411124c948833d410e9802db14f",
+        "DataStructure/Sparse_Table.cpp": "8a58ed0c637d95ef291524e4679d817c9c5c3479f9e1120f54021e6b5878c7fb"
+      },
+      "submission_sha256": "9a802a2aba74758a91fb4942d55b7200a61bc5bbc727e880c662ce2a0cf1f4f9",
+      "submission": "Verify/current/submissions/weighted_wavelet_matrix_joiopen2025_b.cpp",
+      "bytes": 26726,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "b589111c5eb305d0035d73b59dbc590c14d156c680bc324c275474bc47a67eb3",
+      "support_source_hashes": {},
+      "io_mode": "interactive_streams",
+      "io_source_hashes": {}
+    },
+    {
       "id": "adjacent_swap_distance",
       "libraries": [
         "Algorithm/Adjacent_Swap_Distance.cpp"
@@ -68170,12 +68344,12 @@
         "url_kind": "submission"
       },
       "source_hashes": {
-        "Math/Binary_Matrix.cpp": "c6f8537e2b2f884a06c6d3c3c2ec16098cb9deba6c40cfa34b832f5f013ab071"
+        "Math/Binary_Matrix.cpp": "19cd76d51b9de064415e5422faa6a81aeac695bd029685ac5b11932ef8884f0e"
       },
-      "submission_sha256": "c8443393ed324610f5dd013853bbb8519958395a817f30e4b2feebd005eb677f",
+      "submission_sha256": "c058c38bb2827da5ecaebdbc9e5cd16d46598a390af58760f621b2fe941f8a79",
       "submission": "Verify/current/submissions/binary_matrix_product.cpp",
-      "bytes": 33432,
-      "judge_status": "AC",
+      "bytes": 33471,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "b6ce2413e6642292160549c813e0463001e8872cb05b51f25508ef168dc79789",
@@ -68516,12 +68690,12 @@
         "url_kind": "submission"
       },
       "source_hashes": {
-        "Math/Binary_Matrix.cpp": "c6f8537e2b2f884a06c6d3c3c2ec16098cb9deba6c40cfa34b832f5f013ab071"
+        "Math/Binary_Matrix.cpp": "19cd76d51b9de064415e5422faa6a81aeac695bd029685ac5b11932ef8884f0e"
       },
-      "submission_sha256": "3bfa467e65269fc830d198dae77dc6cc8ba9f70829c1a09f4ebde6cfe2579802",
+      "submission_sha256": "347cd42251394e33ef36f0727b967e3027cbaee34c2abead31af631a23b8c731",
       "submission": "Verify/current/submissions/binary_matrix_rank.cpp",
-      "bytes": 33189,
-      "judge_status": "AC",
+      "bytes": 33228,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "8157f54a07628466f79826c0939901463cf35c4a553b99c8ac4e815f2386562f",
@@ -68863,12 +69037,12 @@
         "url_kind": "submission"
       },
       "source_hashes": {
-        "Math/Binary_Matrix.cpp": "c6f8537e2b2f884a06c6d3c3c2ec16098cb9deba6c40cfa34b832f5f013ab071"
+        "Math/Binary_Matrix.cpp": "19cd76d51b9de064415e5422faa6a81aeac695bd029685ac5b11932ef8884f0e"
       },
-      "submission_sha256": "7db7dcf8132e4a6a02dc6d490c093fddd6a536bf5466812fc0234b755b8c47d4",
+      "submission_sha256": "caab457b424584b33e925666deea60655640fa65f9325d4e6fe11b7be7e160af",
       "submission": "Verify/current/submissions/binary_matrix_det.cpp",
-      "bytes": 33201,
-      "judge_status": "AC",
+      "bytes": 33240,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "2bf86f147f3f3f546bbd92ac5ae4331fbd396d080c2b6e41b6f65821b8c50787",
@@ -69218,12 +69392,12 @@
         "url_kind": "submission"
       },
       "source_hashes": {
-        "Math/Binary_Matrix.cpp": "c6f8537e2b2f884a06c6d3c3c2ec16098cb9deba6c40cfa34b832f5f013ab071"
+        "Math/Binary_Matrix.cpp": "19cd76d51b9de064415e5422faa6a81aeac695bd029685ac5b11932ef8884f0e"
       },
-      "submission_sha256": "846777d1856e3c69222cb141b35af803859860b4c782ef22137dac24040dc720",
+      "submission_sha256": "d6de3b892b7f2b58168547d82095bc5c4ccd229290bbaded593853b4f10bce88",
       "submission": "Verify/current/submissions/binary_matrix_inverse.cpp",
-      "bytes": 33351,
-      "judge_status": "AC",
+      "bytes": 33390,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "cca0b3ad95afb1d51ba22189706158302566c7c2fcffa0191293dfc483cc7e3b",
@@ -69568,12 +69742,12 @@
         "url_kind": "submission"
       },
       "source_hashes": {
-        "Math/Binary_Matrix.cpp": "c6f8537e2b2f884a06c6d3c3c2ec16098cb9deba6c40cfa34b832f5f013ab071"
+        "Math/Binary_Matrix.cpp": "19cd76d51b9de064415e5422faa6a81aeac695bd029685ac5b11932ef8884f0e"
       },
-      "submission_sha256": "ff3bbcbd56ecfe091a3a33791d0234bf457545e8163864f1de23dd350b98afe8",
+      "submission_sha256": "79a394a9ee1165f5d13048fc2cf899606cdcf44f3f253fad5b944c654a1a3f94",
       "submission": "Verify/current/submissions/binary_matrix_solve.cpp",
-      "bytes": 33691,
-      "judge_status": "AC",
+      "bytes": 33730,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "f7df9a30802eab609035c40a247b652c0a2eccffb272d28c2ce1fc278005fb71",
@@ -74475,6 +74649,8 @@
       "driver": "Verify/current/drivers/rectangle_union_area_main.cpp",
       "title": "Area of Union of Rectangles",
       "problem_url": "https://judge.yosupo.jp/problem/area_of_union_of_rectangles",
+      "gcc_optimization": "O3",
+      "allow_custom_io": true,
       "selection_reason": "軸に平行な長方形を重ねたときの面積を求めます。重複部分は1回だけ数えます。",
       "samples": [
         {
@@ -74486,242 +74662,1169 @@
       ],
       "submission_urls": [
         "https://judge.yosupo.jp/submission/419923",
-        "https://judge.yosupo.jp/submission/421116"
+        "https://judge.yosupo.jp/submission/421116",
+        "https://judge.yosupo.jp/submission/421742",
+        "https://judge.yosupo.jp/submission/421746",
+        "https://judge.yosupo.jp/submission/421756",
+        "https://judge.yosupo.jp/submission/421758",
+        "https://judge.yosupo.jp/submission/421759"
       ],
       "group": "expansion_20261127",
       "judge_record": {
         "id": "rectangle_union_area",
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/421116",
-        "submission_sha256": "d1b9144c289acec7b35a7d2ec382346a8b94405b6ea605e44aa1a9f28945baf3",
-        "uploaded_source_sha256": "12ac5f7adcd5a51702d011c28ab8ccb644ea1e10d81c3ff7e2c028918dc48cf4",
+        "url": "https://judge.yosupo.jp/submission/421759",
+        "submission_sha256": "0f5f8eba1416dccb9284f616cd3299ff70466ec018e754321cfd8f3471740ad3",
+        "uploaded_source_sha256": "f1d824bc5e8a81e2ee4e130518e862127ee034928c33e75b8bc1e8ee62ebcbab",
+        "prepared_upload_sha256": "0649e623344add0d5cf34f636dc5a3aa785667d5762be293ca7997c22f6cf941",
+        "submitted_stamp_sha256": "eb4596430eafbb0971edcd55c781dfdeaf43eee01fc18c31e431c3371bf4679f",
         "source_hashes": {
-          "Geometry/Rectangle_Union_Area.cpp": "4cee7e80b118d604a72afc239b768fd16f07babf64289eef524f7d6b7742676c"
+          "Geometry/Rectangle_Union_Area.cpp": "239fd00313bc40386cdb56889c79f83bd360f4fb32756a975a87771d851fe0e2"
         },
-        "driver_sha256": "86d9a2f4ce3b2e53f87befb7337fcfbb99bfaed129b055f89d077149e5471d8d",
-        "support_source_hashes": {
-          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-        },
-        "io_source_hashes": {
-          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-        },
-        "io_mode": "shared_fast_io",
-        "source_match_method": "line_endings",
-        "source_match": "CRLF/LFのみ正規化後、提出全文と現行生成コードが一致。",
+        "driver_sha256": "5b86ae2c166d678f325c22680c9c09414efa64e02d2a7a7f2a30b1ffa8b0e683",
+        "support_source_hashes": {},
+        "io_source_hashes": {},
+        "io_mode": "custom_online_io",
+        "source_match_method": "verified_stamp_and_annotation",
+        "source_match": "改行をLFにそろえ、検証済みのVerify-SHA256行と冒頭のSubmission注記を対応させて提出全文を照合した。",
         "matched_current_generation": true,
         "needs_resubmission": false,
         "needs_performance_resubmission": false,
         "needs_source_confirmation": false,
         "language": "cpp",
-        "submission_time": "2026-12-02T10:48:38.347838Z",
-        "checked_at_utc": "2026-12-02T11:04:23.507455+00:00",
+        "submission_time": "2026-12-05T08:51:15.59616Z",
+        "checked_at_utc": "2026-12-05T08:54:36.858771+00:00",
         "evidence_kind": "public_judge_api",
-        "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421116",
-        "response_sha256": "bc9b3cce8397e49b8d4d27828bc7939c1a3a7ce99825ea6479ef3d39630a4fb8",
+        "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421759",
+        "response_sha256": "ee9334e1e1289f74c9ab7d0d0ce83d44bc94fa7aa448ebe33df940d3ed1cdcfb",
         "case_results": [
           {
             "case": "example_00",
             "checker_out": "b2sgIjciCg==",
-            "memory": 835584,
+            "memory": 798720,
             "status": "AC",
             "time": 0.001
           },
           {
             "case": "random_00",
             "checker_out": "b2sgIjk5OTk2ODQ2MjgyNzMxODg2NiIK",
-            "memory": 94539776,
+            "memory": 16056320,
             "status": "AC",
-            "time": 0.804
+            "time": 0.022
           },
           {
             "case": "random_01",
             "checker_out": "b2sgIjk5OTk3ODA1OTI0MjI5NDc3NyIK",
-            "memory": 112218112,
+            "memory": 17960960,
             "status": "AC",
-            "time": 0.972
+            "time": 0.023
           },
           {
             "case": "random_02",
             "checker_out": "b2sgIjk5OTczNjI4ODA3MDg4MTYxMiIK",
-            "memory": 13651968,
+            "memory": 3260416,
             "status": "AC",
-            "time": 0.081
+            "time": 0.003
           },
           {
             "case": "random_03",
             "checker_out": "b2sgIjk5OTk3MzM3MDQ3ODY5MzE3MSIK",
-            "memory": 104124416,
+            "memory": 17076224,
             "status": "AC",
-            "time": 0.883
+            "time": 0.021
           },
           {
             "case": "random_04",
             "checker_out": "b2sgIjk5OTk1NzMwMjc2NzkzMDc2MCIK",
-            "memory": 67416064,
+            "memory": 12627968,
             "status": "AC",
-            "time": 0.512
+            "time": 0.019
           },
           {
             "case": "max_random_00",
             "checker_out": "b2sgIjk5OTk2NzY0MDAxODk3MzM5MCIK",
-            "memory": 121118720,
+            "memory": 19468288,
             "status": "AC",
-            "time": 1.066
+            "time": 0.025
           },
           {
             "case": "max_random_01",
             "checker_out": "b2sgIjk5OTk3MzkyODIwMjk1MDUyOCIK",
-            "memory": 121212928,
+            "memory": 19501056,
             "status": "AC",
-            "time": 1.068
+            "time": 0.024
           },
           {
             "case": "max_random_02",
             "checker_out": "b2sgIjk5OTk2NzA4NzE1MTk2ODExMSIK",
-            "memory": 121167872,
+            "memory": 19918848,
             "status": "AC",
-            "time": 1.109
+            "time": 0.026
           },
           {
             "case": "max_random_03",
             "checker_out": "b2sgIjk5OTk3MDEzMzg4MzcwODgzMiIK",
-            "memory": 121155584,
+            "memory": 20623360,
             "status": "AC",
-            "time": 1.067
+            "time": 0.026
           },
           {
             "case": "max_random_04",
             "checker_out": "b2sgIjk5OTk1NDc2NDUxMTQzNzM2NiIK",
-            "memory": 121135104,
+            "memory": 19140608,
             "status": "AC",
-            "time": 1.071
+            "time": 0.025
           },
           {
             "case": "small_00",
             "checker_out": "b2sgIjk4ODE3NjI5NDA5MDk1NjY5NyIK",
-            "memory": 802816,
+            "memory": 651264,
             "status": "AC",
             "time": 0.001
           },
           {
             "case": "small_01",
             "checker_out": "b2sgIjk2MTc2OTQ3MzcyNjczMTMxMCIK",
-            "memory": 569344,
+            "memory": 581632,
             "status": "AC",
-            "time": 0.001
+            "time": 0
           },
           {
             "case": "small_02",
             "checker_out": "b2sgIjg5Nzc0NzM4MjY0ODAyOTg5MCIK",
-            "memory": 802816,
+            "memory": 798720,
             "status": "AC",
-            "time": 0.001
+            "time": 0
           },
           {
             "case": "small_03",
             "checker_out": "b2sgIjk5MjEzNjA4OTYyNDMzMjEzMSIK",
-            "memory": 1093632,
+            "memory": 1048576,
             "status": "AC",
-            "time": 0.002
+            "time": 0.001
           },
           {
             "case": "small_04",
             "checker_out": "b2sgIjk3NzgxMDk1NTg1MTE2MDcxMyIK",
-            "memory": 802816,
+            "memory": 831488,
             "status": "AC",
             "time": 0.001
           },
           {
             "case": "edge_bound_00",
             "checker_out": "b2sgIjU1MDA5MzU2NjI4ODgyMDI5MiIK",
-            "memory": 121106432,
+            "memory": 40935424,
             "status": "AC",
-            "time": 0.848
+            "time": 0.086
           },
           {
             "case": "edge_bound_01",
             "checker_out": "b2sgIjU0ODk1MDI5OTgwOTQ1MDc3NCIK",
-            "memory": 120979456,
+            "memory": 40849408,
             "status": "AC",
-            "time": 0.824
+            "time": 0.086
           },
           {
             "case": "edge_bound_02",
             "checker_out": "b2sgIjU0ODI0Mzc1NzU3ODc2NDkxNyIK",
-            "memory": 121139200,
+            "memory": 40943616,
             "status": "AC",
-            "time": 0.829
+            "time": 0.086
           },
           {
             "case": "edge_bound_03",
             "checker_out": "b2sgIjU1MDA3MzYwMDAzMTM2MTk1NyIK",
-            "memory": 121159680,
+            "memory": 40947712,
             "status": "AC",
-            "time": 0.824
+            "time": 0.086
           },
           {
             "case": "edge_bound_04",
             "checker_out": "b2sgIjU0OTE1NDU1Nzk3ODk4NzAwNCIK",
-            "memory": 121163776,
+            "memory": 40857600,
             "status": "AC",
-            "time": 0.831
+            "time": 0.085
           }
         ],
-        "time_ms": 1109.0,
-        "memory_bytes": 121212928,
+        "time_ms": 86,
+        "memory_bytes": 40947712,
         "is_latest": true,
-        "source_normalization_proofs": [
-          {
-            "normalization": "generated-preamble-metadata-v2",
-            "uploaded_source_sha256": "12ac5f7adcd5a51702d011c28ab8ccb644ea1e10d81c3ff7e2c028918dc48cf4",
-            "normalized_source_sha256": "bbb37d014fbcdf062c966715e6dd37cc47745cf0f42c7898bc053fb1a9b47e50"
-          }
-        ],
-        "response_file": "api-421116.json",
         "history": [
           {
             "id": "rectangle_union_area",
-            "url": "https://judge.yosupo.jp/submission/419923",
             "status": "AC",
-            "time_ms": 1087.0,
-            "memory_bytes": 121155584,
+            "url": "https://judge.yosupo.jp/submission/421758",
+            "submission_sha256": "a8f21558ff22898245bfc7c97b0cb77d8f0ad9aa272ec0d65c84bae43d368727",
+            "uploaded_source_sha256": "8c6f733c1eb2d807c65ad7bf17e630c74ce8a7452d4cdd86d13fcf8724221097",
+            "prepared_upload_sha256": "0649e623344add0d5cf34f636dc5a3aa785667d5762be293ca7997c22f6cf941",
+            "submitted_stamp_sha256": "eb4596430eafbb0971edcd55c781dfdeaf43eee01fc18c31e431c3371bf4679f",
+            "source_hashes": {
+              "Geometry/Rectangle_Union_Area.cpp": "239fd00313bc40386cdb56889c79f83bd360f4fb32756a975a87771d851fe0e2"
+            },
+            "driver_sha256": "5b86ae2c166d678f325c22680c9c09414efa64e02d2a7a7f2a30b1ffa8b0e683",
+            "support_source_hashes": {},
+            "io_source_hashes": {},
+            "io_mode": "custom_online_io",
+            "source_match_method": "verified_stamp_and_annotation",
+            "source_match": "改行をLFにそろえ、検証済みのVerify-SHA256行と冒頭のSubmission注記を対応させて提出全文を照合した。",
+            "matched_current_generation": true,
+            "needs_resubmission": false,
+            "needs_performance_resubmission": false,
+            "needs_source_confirmation": false,
             "language": "cpp",
-            "submission_time": "2026-11-27T13:51:27.828457Z",
+            "submission_time": "2026-12-05T08:50:37.859151Z",
+            "checked_at_utc": "2026-12-05T08:54:36.858771+00:00",
             "evidence_kind": "public_judge_api",
-            "case_count": 21,
-            "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/419923",
-            "response_sha256": "795b10a895a673fde9468e83a12bf224d9e17f65421ba00a8a98d8cbbc3d0ba8",
-            "uploaded_source_sha256": "a9a597c74911a8c9d0aafa14298d4dd6724fa1780ed653d55726385e39ddfff6",
-            "source_normalization_proofs": [
+            "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421758",
+            "response_sha256": "205af580fc4347aa49907f404137d6d11bf6db78740fbe1bcfc1a281ddafd513",
+            "case_results": [
               {
-                "normalization": "generated-preamble-metadata-v2",
-                "uploaded_source_sha256": "a9a597c74911a8c9d0aafa14298d4dd6724fa1780ed653d55726385e39ddfff6",
-                "normalized_source_sha256": "b069ddc2927b0f7f14883fb0b832b2779a83eff63f3a099fbecc70016d2d4af6"
+                "case": "example_00",
+                "checker_out": "b2sgIjciCg==",
+                "memory": 565248,
+                "status": "AC",
+                "time": 0
+              },
+              {
+                "case": "random_00",
+                "checker_out": "b2sgIjk5OTk2ODQ2MjgyNzMxODg2NiIK",
+                "memory": 16302080,
+                "status": "AC",
+                "time": 0.023
+              },
+              {
+                "case": "random_01",
+                "checker_out": "b2sgIjk5OTk3ODA1OTI0MjI5NDc3NyIK",
+                "memory": 17989632,
+                "status": "AC",
+                "time": 0.031
+              },
+              {
+                "case": "random_02",
+                "checker_out": "b2sgIjk5OTczNjI4ODA3MDg4MTYxMiIK",
+                "memory": 3256320,
+                "status": "AC",
+                "time": 0.004
+              },
+              {
+                "case": "random_03",
+                "checker_out": "b2sgIjk5OTk3MzM3MDQ3ODY5MzE3MSIK",
+                "memory": 16867328,
+                "status": "AC",
+                "time": 0.021
+              },
+              {
+                "case": "random_04",
+                "checker_out": "b2sgIjk5OTk1NzMwMjc2NzkzMDc2MCIK",
+                "memory": 12791808,
+                "status": "AC",
+                "time": 0.018
+              },
+              {
+                "case": "max_random_00",
+                "checker_out": "b2sgIjk5OTk2NzY0MDAxODk3MzM5MCIK",
+                "memory": 19451904,
+                "status": "AC",
+                "time": 0.025
+              },
+              {
+                "case": "max_random_01",
+                "checker_out": "b2sgIjk5OTk3MzkyODIwMjk1MDUyOCIK",
+                "memory": 19476480,
+                "status": "AC",
+                "time": 0.025
+              },
+              {
+                "case": "max_random_02",
+                "checker_out": "b2sgIjk5OTk2NzA4NzE1MTk2ODExMSIK",
+                "memory": 19894272,
+                "status": "AC",
+                "time": 0.027
+              },
+              {
+                "case": "max_random_03",
+                "checker_out": "b2sgIjk5OTk3MDEzMzg4MzcwODgzMiIK",
+                "memory": 20647936,
+                "status": "AC",
+                "time": 0.027
+              },
+              {
+                "case": "max_random_04",
+                "checker_out": "b2sgIjk5OTk1NDc2NDUxMTQzNzM2NiIK",
+                "memory": 19058688,
+                "status": "AC",
+                "time": 0.023
+              },
+              {
+                "case": "small_00",
+                "checker_out": "b2sgIjk4ODE3NjI5NDA5MDk1NjY5NyIK",
+                "memory": 802816,
+                "status": "AC",
+                "time": 0.001
+              },
+              {
+                "case": "small_01",
+                "checker_out": "b2sgIjk2MTc2OTQ3MzcyNjczMTMxMCIK",
+                "memory": 831488,
+                "status": "AC",
+                "time": 0.001
+              },
+              {
+                "case": "small_02",
+                "checker_out": "b2sgIjg5Nzc0NzM4MjY0ODAyOTg5MCIK",
+                "memory": 569344,
+                "status": "AC",
+                "time": 0
+              },
+              {
+                "case": "small_03",
+                "checker_out": "b2sgIjk5MjEzNjA4OTYyNDMzMjEzMSIK",
+                "memory": 802816,
+                "status": "AC",
+                "time": 0.009
+              },
+              {
+                "case": "small_04",
+                "checker_out": "b2sgIjk3NzgxMDk1NTg1MTE2MDcxMyIK",
+                "memory": 618496,
+                "status": "AC",
+                "time": 0.001
+              },
+              {
+                "case": "edge_bound_00",
+                "checker_out": "b2sgIjU1MDA5MzU2NjI4ODgyMDI5MiIK",
+                "memory": 40902656,
+                "status": "AC",
+                "time": 0.095
+              },
+              {
+                "case": "edge_bound_01",
+                "checker_out": "b2sgIjU0ODk1MDI5OTgwOTQ1MDc3NCIK",
+                "memory": 41095168,
+                "status": "AC",
+                "time": 0.087
+              },
+              {
+                "case": "edge_bound_02",
+                "checker_out": "b2sgIjU0ODI0Mzc1NzU3ODc2NDkxNyIK",
+                "memory": 40943616,
+                "status": "AC",
+                "time": 0.086
+              },
+              {
+                "case": "edge_bound_03",
+                "checker_out": "b2sgIjU1MDA3MzYwMDAzMTM2MTk1NyIK",
+                "memory": 40861696,
+                "status": "AC",
+                "time": 0.086
+              },
+              {
+                "case": "edge_bound_04",
+                "checker_out": "b2sgIjU0OTE1NDU1Nzk3ODk4NzAwNCIK",
+                "memory": 40947712,
+                "status": "AC",
+                "time": 0.086
               }
             ],
-            "checked_at_utc": "2026-11-27T14:10:22+00:00",
-            "source_match_method": "generated_preamble_metadata_normalized",
-            "submission_sha256": "cc8b0b881aebb680995ca1f5987d5d7ffca69567eaa624bea337bdb4e9089cdd",
-            "source_match": "生成冒頭の定型注記を除くと全文一致。"
+            "time_ms": 95,
+            "memory_bytes": 41095168,
+            "is_latest": true,
+            "history": [
+              {
+                "id": "rectangle_union_area",
+                "status": "AC",
+                "url": "https://judge.yosupo.jp/submission/421756",
+                "submission_sha256": "7a27b9c2d0a0b6d4f940b0b5057262054d90e8c76f94829cfefb77d569a2fc5d",
+                "uploaded_source_sha256": "784628adb50087207057e03f2c09beabc121530a3ae91ed5cff61e8f7c8e9a95",
+                "prepared_upload_sha256": "f59815eb620efc878ee03de25fb8ce7ca1d9706ca61c11d54968744d0447009c",
+                "submitted_stamp_sha256": "261a1368493e264f11a81c7aecf58f9cfbf4dddef6a7f19605f35464a0d1a708",
+                "source_hashes": {
+                  "Geometry/Rectangle_Union_Area.cpp": "239fd00313bc40386cdb56889c79f83bd360f4fb32756a975a87771d851fe0e2"
+                },
+                "driver_sha256": "c5e74ed4132bd92461c24e08a3bd59e070fc8b35a2cea34b85045a8fad4080ff",
+                "support_source_hashes": {},
+                "io_source_hashes": {},
+                "io_mode": "custom_online_io",
+                "source_match_method": "verified_stamp_and_annotation",
+                "source_match": "改行をLFにそろえ、検証済みのVerify-SHA256行と冒頭のSubmission注記を対応させて提出全文を照合した。",
+                "matched_current_generation": true,
+                "needs_resubmission": false,
+                "needs_performance_resubmission": false,
+                "needs_source_confirmation": false,
+                "language": "cpp",
+                "submission_time": "2026-12-05T08:40:38.051864Z",
+                "checked_at_utc": "2026-12-05T08:44:42.760018+00:00",
+                "evidence_kind": "public_judge_api",
+                "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421756",
+                "response_sha256": "dad296338220f805a693418348f95f9ea23dd71531bc98fd6e3b1f9d427334d3",
+                "case_results": [
+                  {
+                    "case": "example_00",
+                    "checker_out": "b2sgIjciCg==",
+                    "memory": 835584,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "random_00",
+                    "checker_out": "b2sgIjk5OTk2ODQ2MjgyNzMxODg2NiIK",
+                    "memory": 16105472,
+                    "status": "AC",
+                    "time": 0.022
+                  },
+                  {
+                    "case": "random_01",
+                    "checker_out": "b2sgIjk5OTk3ODA1OTI0MjI5NDc3NyIK",
+                    "memory": 18104320,
+                    "status": "AC",
+                    "time": 0.022
+                  },
+                  {
+                    "case": "random_02",
+                    "checker_out": "b2sgIjk5OTczNjI4ODA3MDg4MTYxMiIK",
+                    "memory": 3379200,
+                    "status": "AC",
+                    "time": 0.004
+                  },
+                  {
+                    "case": "random_03",
+                    "checker_out": "b2sgIjk5OTk3MzM3MDQ3ODY5MzE3MSIK",
+                    "memory": 16834560,
+                    "status": "AC",
+                    "time": 0.022
+                  },
+                  {
+                    "case": "random_04",
+                    "checker_out": "b2sgIjk5OTk1NzMwMjc2NzkzMDc2MCIK",
+                    "memory": 12779520,
+                    "status": "AC",
+                    "time": 0.018
+                  },
+                  {
+                    "case": "max_random_00",
+                    "checker_out": "b2sgIjk5OTk2NzY0MDAxODk3MzM5MCIK",
+                    "memory": 19337216,
+                    "status": "AC",
+                    "time": 0.025
+                  },
+                  {
+                    "case": "max_random_01",
+                    "checker_out": "b2sgIjk5OTk3MzkyODIwMjk1MDUyOCIK",
+                    "memory": 19410944,
+                    "status": "AC",
+                    "time": 0.024
+                  },
+                  {
+                    "case": "max_random_02",
+                    "checker_out": "b2sgIjk5OTk2NzA4NzE1MTk2ODExMSIK",
+                    "memory": 20017152,
+                    "status": "AC",
+                    "time": 0.026
+                  },
+                  {
+                    "case": "max_random_03",
+                    "checker_out": "b2sgIjk5OTk3MDEzMzg4MzcwODgzMiIK",
+                    "memory": 20553728,
+                    "status": "AC",
+                    "time": 0.027
+                  },
+                  {
+                    "case": "max_random_04",
+                    "checker_out": "b2sgIjk5OTk1NDc2NDUxMTQzNzM2NiIK",
+                    "memory": 18989056,
+                    "status": "AC",
+                    "time": 0.023
+                  },
+                  {
+                    "case": "small_00",
+                    "checker_out": "b2sgIjk4ODE3NjI5NDA5MDk1NjY5NyIK",
+                    "memory": 548864,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "small_01",
+                    "checker_out": "b2sgIjk2MTc2OTQ3MzcyNjczMTMxMCIK",
+                    "memory": 806912,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "small_02",
+                    "checker_out": "b2sgIjg5Nzc0NzM4MjY0ODAyOTg5MCIK",
+                    "memory": 544768,
+                    "status": "AC",
+                    "time": 0
+                  },
+                  {
+                    "case": "small_03",
+                    "checker_out": "b2sgIjk5MjEzNjA4OTYyNDMzMjEzMSIK",
+                    "memory": 806912,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "small_04",
+                    "checker_out": "b2sgIjk3NzgxMDk1NTg1MTE2MDcxMyIK",
+                    "memory": 565248,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "edge_bound_00",
+                    "checker_out": "b2sgIjU1MDA5MzU2NjI4ODgyMDI5MiIK",
+                    "memory": 40914944,
+                    "status": "AC",
+                    "time": 0.085
+                  },
+                  {
+                    "case": "edge_bound_01",
+                    "checker_out": "b2sgIjU0ODk1MDI5OTgwOTQ1MDc3NCIK",
+                    "memory": 40939520,
+                    "status": "AC",
+                    "time": 0.085
+                  },
+                  {
+                    "case": "edge_bound_02",
+                    "checker_out": "b2sgIjU0ODI0Mzc1NzU3ODc2NDkxNyIK",
+                    "memory": 41070592,
+                    "status": "AC",
+                    "time": 0.085
+                  },
+                  {
+                    "case": "edge_bound_03",
+                    "checker_out": "b2sgIjU1MDA3MzYwMDAzMTM2MTk1NyIK",
+                    "memory": 40935424,
+                    "status": "AC",
+                    "time": 0.085
+                  },
+                  {
+                    "case": "edge_bound_04",
+                    "checker_out": "b2sgIjU0OTE1NDU1Nzk3ODk4NzAwNCIK",
+                    "memory": 40955904,
+                    "status": "AC",
+                    "time": 0.084
+                  }
+                ],
+                "time_ms": 85,
+                "memory_bytes": 41070592,
+                "is_latest": true,
+                "history": [
+                  {
+                    "id": "rectangle_union_area",
+                    "status": "AC",
+                    "url": "https://judge.yosupo.jp/submission/421746",
+                    "submission_sha256": "a8744f1b9a233dc7b0caa157279702e14ef40c8b7c5b2b2153660210aeb25881",
+                    "uploaded_source_sha256": "734149591c568644d44f28901292251babd925269779b549a5f725e042a73362",
+                    "prepared_upload_sha256": "4d6d4849db08cd6620a17c2aae1352040ad6a538928e0480c56ee86fe9290ba2",
+                    "submitted_stamp_sha256": "96c848a284eb811ba568f3c0a8b27aada42871e7ab4bb130f28b8afe580d89b8",
+                    "source_hashes": {
+                      "Geometry/Rectangle_Union_Area.cpp": "239fd00313bc40386cdb56889c79f83bd360f4fb32756a975a87771d851fe0e2"
+                    },
+                    "driver_sha256": "86d9a2f4ce3b2e53f87befb7337fcfbb99bfaed129b055f89d077149e5471d8d",
+                    "support_source_hashes": {
+                      "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                    },
+                    "io_source_hashes": {
+                      "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                    },
+                    "io_mode": "shared_fast_io",
+                    "source_match_method": "line_endings",
+                    "source_match": "公式APIの提出全文は、現行エントリから生成したハッシュ付き提出版とCRLFをLFにそろえた後にバイト単位で一致。",
+                    "matched_current_generation": true,
+                    "needs_resubmission": false,
+                    "needs_performance_resubmission": false,
+                    "needs_source_confirmation": false,
+                    "language": "cpp",
+                    "submission_time": "2026-12-05T08:05:35.639236Z",
+                    "checked_at_utc": "2026-12-05T08:08:55.628047+00:00",
+                    "evidence_kind": "supplied_api_response",
+                    "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421746",
+                    "response_sha256": "4f33b1c1bc77c83bb6750e38533fa775b895e2deca5f7b47e7d0b864b39f05ec",
+                    "case_results": [
+                      {
+                        "case": "example_00",
+                        "checker_out": "b2sgIjciCg==",
+                        "memory": 802816,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "random_00",
+                        "checker_out": "b2sgIjk5OTk2ODQ2MjgyNzMxODg2NiIK",
+                        "memory": 16293888,
+                        "status": "AC",
+                        "time": 0.029
+                      },
+                      {
+                        "case": "random_01",
+                        "checker_out": "b2sgIjk5OTk3ODA1OTI0MjI5NDc3NyIK",
+                        "memory": 17911808,
+                        "status": "AC",
+                        "time": 0.03
+                      },
+                      {
+                        "case": "random_02",
+                        "checker_out": "b2sgIjk5OTczNjI4ODA3MDg4MTYxMiIK",
+                        "memory": 2928640,
+                        "status": "AC",
+                        "time": 0.005
+                      },
+                      {
+                        "case": "random_03",
+                        "checker_out": "b2sgIjk5OTk3MzM3MDQ3ODY5MzE3MSIK",
+                        "memory": 16797696,
+                        "status": "AC",
+                        "time": 0.028
+                      },
+                      {
+                        "case": "random_04",
+                        "checker_out": "b2sgIjk5OTk1NzMwMjc2NzkzMDc2MCIK",
+                        "memory": 12656640,
+                        "status": "AC",
+                        "time": 0.023
+                      },
+                      {
+                        "case": "max_random_00",
+                        "checker_out": "b2sgIjk5OTk2NzY0MDAxODk3MzM5MCIK",
+                        "memory": 19451904,
+                        "status": "AC",
+                        "time": 0.033
+                      },
+                      {
+                        "case": "max_random_01",
+                        "checker_out": "b2sgIjk5OTk3MzkyODIwMjk1MDUyOCIK",
+                        "memory": 19415040,
+                        "status": "AC",
+                        "time": 0.032
+                      },
+                      {
+                        "case": "max_random_02",
+                        "checker_out": "b2sgIjk5OTk2NzA4NzE1MTk2ODExMSIK",
+                        "memory": 19775488,
+                        "status": "AC",
+                        "time": 0.033
+                      },
+                      {
+                        "case": "max_random_03",
+                        "checker_out": "b2sgIjk5OTk3MDEzMzg4MzcwODgzMiIK",
+                        "memory": 20766720,
+                        "status": "AC",
+                        "time": 0.035
+                      },
+                      {
+                        "case": "max_random_04",
+                        "checker_out": "b2sgIjk5OTk1NDc2NDUxMTQzNzM2NiIK",
+                        "memory": 18944000,
+                        "status": "AC",
+                        "time": 0.032
+                      },
+                      {
+                        "case": "small_00",
+                        "checker_out": "b2sgIjk4ODE3NjI5NDA5MDk1NjY5NyIK",
+                        "memory": 753664,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "small_01",
+                        "checker_out": "b2sgIjk2MTc2OTQ3MzcyNjczMTMxMCIK",
+                        "memory": 806912,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "small_02",
+                        "checker_out": "b2sgIjg5Nzc0NzM4MjY0ODAyOTg5MCIK",
+                        "memory": 798720,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "small_03",
+                        "checker_out": "b2sgIjk5MjEzNjA4OTYyNDMzMjEzMSIK",
+                        "memory": 802816,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "small_04",
+                        "checker_out": "b2sgIjk3NzgxMDk1NTg1MTE2MDcxMyIK",
+                        "memory": 528384,
+                        "status": "AC",
+                        "time": 0
+                      },
+                      {
+                        "case": "edge_bound_00",
+                        "checker_out": "b2sgIjU1MDA5MzU2NjI4ODgyMDI5MiIK",
+                        "memory": 44908544,
+                        "status": "AC",
+                        "time": 0.149
+                      },
+                      {
+                        "case": "edge_bound_01",
+                        "checker_out": "b2sgIjU0ODk1MDI5OTgwOTQ1MDc3NCIK",
+                        "memory": 45060096,
+                        "status": "AC",
+                        "time": 0.153
+                      },
+                      {
+                        "case": "edge_bound_02",
+                        "checker_out": "b2sgIjU0ODI0Mzc1NzU3ODc2NDkxNyIK",
+                        "memory": 45064192,
+                        "status": "AC",
+                        "time": 0.153
+                      },
+                      {
+                        "case": "edge_bound_03",
+                        "checker_out": "b2sgIjU1MDA3MzYwMDAzMTM2MTk1NyIK",
+                        "memory": 45068288,
+                        "status": "AC",
+                        "time": 0.16
+                      },
+                      {
+                        "case": "edge_bound_04",
+                        "checker_out": "b2sgIjU0OTE1NDU1Nzk3ODk4NzAwNCIK",
+                        "memory": 44879872,
+                        "status": "AC",
+                        "time": 0.152
+                      }
+                    ],
+                    "time_ms": 160,
+                    "memory_bytes": 45068288,
+                    "is_latest": true,
+                    "history": [
+                      {
+                        "id": "rectangle_union_area",
+                        "status": "AC",
+                        "url": "https://judge.yosupo.jp/submission/421742",
+                        "submission_sha256": "15e3a48128eb426cc7b83b05f7e986beaaa410de517057288f20fdd4a6309271",
+                        "uploaded_source_sha256": "dd7a5b70aace6a50a0d82c97665cd64ca00cfe019d1a497ec54a2f1948d09971",
+                        "source_hashes": {
+                          "Geometry/Rectangle_Union_Area.cpp": "9d7ad8f487dc2fea6436c82e8a397fa4be5f85cefd685671ccee026a8e084f01"
+                        },
+                        "driver_sha256": "86d9a2f4ce3b2e53f87befb7337fcfbb99bfaed129b055f89d077149e5471d8d",
+                        "support_source_hashes": {
+                          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                        },
+                        "io_source_hashes": {
+                          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                        },
+                        "io_mode": "shared_fast_io",
+                        "source_match_method": "generated_preamble_metadata_normalized",
+                        "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+                        "matched_current_generation": true,
+                        "needs_resubmission": false,
+                        "needs_performance_resubmission": false,
+                        "needs_source_confirmation": false,
+                        "language": "cpp",
+                        "submission_time": "2026-12-05T07:50:30.83606Z",
+                        "checked_at_utc": "2026-12-05T07:54:14.767148+00:00",
+                        "evidence_kind": "supplied_api_response",
+                        "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421742",
+                        "response_sha256": "67afba77c358c1a5f08478600cd8a97c7806270481125744b91774e46a26dca7",
+                        "case_results": [
+                          {
+                            "case": "example_00",
+                            "checker_out": "b2sgIjciCg==",
+                            "memory": 819200,
+                            "status": "AC",
+                            "time": 0.001
+                          },
+                          {
+                            "case": "random_00",
+                            "checker_out": "b2sgIjk5OTk2ODQ2MjgyNzMxODg2NiIK",
+                            "memory": 17502208,
+                            "status": "AC",
+                            "time": 0.035
+                          },
+                          {
+                            "case": "random_01",
+                            "checker_out": "b2sgIjk5OTk3ODA1OTI0MjI5NDc3NyIK",
+                            "memory": 17432576,
+                            "status": "AC",
+                            "time": 0.033
+                          },
+                          {
+                            "case": "random_02",
+                            "checker_out": "b2sgIjk5OTczNjI4ODA3MDg4MTYxMiIK",
+                            "memory": 3239936,
+                            "status": "AC",
+                            "time": 0.006
+                          },
+                          {
+                            "case": "random_03",
+                            "checker_out": "b2sgIjk5OTk3MzM3MDQ3ODY5MzE3MSIK",
+                            "memory": 16289792,
+                            "status": "AC",
+                            "time": 0.031
+                          },
+                          {
+                            "case": "random_04",
+                            "checker_out": "b2sgIjk5OTk1NzMwMjc2NzkzMDc2MCIK",
+                            "memory": 14176256,
+                            "status": "AC",
+                            "time": 0.031
+                          },
+                          {
+                            "case": "max_random_00",
+                            "checker_out": "b2sgIjk5OTk2NzY0MDAxODk3MzM5MCIK",
+                            "memory": 20746240,
+                            "status": "AC",
+                            "time": 0.042
+                          },
+                          {
+                            "case": "max_random_01",
+                            "checker_out": "b2sgIjk5OTk3MzkyODIwMjk1MDUyOCIK",
+                            "memory": 20230144,
+                            "status": "AC",
+                            "time": 0.039
+                          },
+                          {
+                            "case": "max_random_02",
+                            "checker_out": "b2sgIjk5OTk2NzA4NzE1MTk2ODExMSIK",
+                            "memory": 20103168,
+                            "status": "AC",
+                            "time": 0.042
+                          },
+                          {
+                            "case": "max_random_03",
+                            "checker_out": "b2sgIjk5OTk3MDEzMzg4MzcwODgzMiIK",
+                            "memory": 21073920,
+                            "status": "AC",
+                            "time": 0.042
+                          },
+                          {
+                            "case": "max_random_04",
+                            "checker_out": "b2sgIjk5OTk1NDc2NDUxMTQzNzM2NiIK",
+                            "memory": 19922944,
+                            "status": "AC",
+                            "time": 0.041
+                          },
+                          {
+                            "case": "small_00",
+                            "checker_out": "b2sgIjk4ODE3NjI5NDA5MDk1NjY5NyIK",
+                            "memory": 557056,
+                            "status": "AC",
+                            "time": 0.001
+                          },
+                          {
+                            "case": "small_01",
+                            "checker_out": "b2sgIjk2MTc2OTQ3MzcyNjczMTMxMCIK",
+                            "memory": 790528,
+                            "status": "AC",
+                            "time": 0
+                          },
+                          {
+                            "case": "small_02",
+                            "checker_out": "b2sgIjg5Nzc0NzM4MjY0ODAyOTg5MCIK",
+                            "memory": 819200,
+                            "status": "AC",
+                            "time": 0.001
+                          },
+                          {
+                            "case": "small_03",
+                            "checker_out": "b2sgIjk5MjEzNjA4OTYyNDMzMjEzMSIK",
+                            "memory": 1105920,
+                            "status": "AC",
+                            "time": 0.001
+                          },
+                          {
+                            "case": "small_04",
+                            "checker_out": "b2sgIjk3NzgxMDk1NTg1MTE2MDcxMyIK",
+                            "memory": 577536,
+                            "status": "AC",
+                            "time": 0
+                          },
+                          {
+                            "case": "edge_bound_00",
+                            "checker_out": "b2sgIjU1MDA5MzU2NjI4ODgyMDI5MiIK",
+                            "memory": 74199040,
+                            "status": "AC",
+                            "time": 0.293
+                          },
+                          {
+                            "case": "edge_bound_01",
+                            "checker_out": "b2sgIjU0ODk1MDI5OTgwOTQ1MDc3NCIK",
+                            "memory": 74252288,
+                            "status": "AC",
+                            "time": 0.293
+                          },
+                          {
+                            "case": "edge_bound_02",
+                            "checker_out": "b2sgIjU0ODI0Mzc1NzU3ODc2NDkxNyIK",
+                            "memory": 74145792,
+                            "status": "AC",
+                            "time": 0.3
+                          },
+                          {
+                            "case": "edge_bound_03",
+                            "checker_out": "b2sgIjU1MDA3MzYwMDAzMTM2MTk1NyIK",
+                            "memory": 74264576,
+                            "status": "AC",
+                            "time": 0.292
+                          },
+                          {
+                            "case": "edge_bound_04",
+                            "checker_out": "b2sgIjU0OTE1NDU1Nzk3ODk4NzAwNCIK",
+                            "memory": 74121216,
+                            "status": "AC",
+                            "time": 0.298
+                          }
+                        ],
+                        "time_ms": 300.0,
+                        "memory_bytes": 74264576,
+                        "is_latest": true,
+                        "source_normalization_proofs": [
+                          {
+                            "normalization": "generated-preamble-stamp-v1",
+                            "uploaded_source_sha256": "dd7a5b70aace6a50a0d82c97665cd64ca00cfe019d1a497ec54a2f1948d09971",
+                            "normalized_source_sha256": "cc754217919a85254690e6dff9cc4086de5a97ec937341569bf0dcc40af11785"
+                          }
+                        ],
+                        "history": [
+                          {
+                            "id": "rectangle_union_area",
+                            "status": "AC",
+                            "url": "https://judge.yosupo.jp/submission/421116",
+                            "submission_sha256": "d1b9144c289acec7b35a7d2ec382346a8b94405b6ea605e44aa1a9f28945baf3",
+                            "uploaded_source_sha256": "12ac5f7adcd5a51702d011c28ab8ccb644ea1e10d81c3ff7e2c028918dc48cf4",
+                            "source_hashes": {
+                              "Geometry/Rectangle_Union_Area.cpp": "4cee7e80b118d604a72afc239b768fd16f07babf64289eef524f7d6b7742676c"
+                            },
+                            "driver_sha256": "86d9a2f4ce3b2e53f87befb7337fcfbb99bfaed129b055f89d077149e5471d8d",
+                            "support_source_hashes": {
+                              "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                            },
+                            "io_source_hashes": {
+                              "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                            },
+                            "io_mode": "shared_fast_io",
+                            "source_match_method": "line_endings",
+                            "source_match": "CRLF/LFのみ正規化後、提出全文と現行生成コードが一致。",
+                            "matched_current_generation": true,
+                            "needs_resubmission": false,
+                            "needs_performance_resubmission": false,
+                            "needs_source_confirmation": false,
+                            "language": "cpp",
+                            "submission_time": "2026-12-02T10:48:38.347838Z",
+                            "checked_at_utc": "2026-12-02T11:04:23.507455+00:00",
+                            "evidence_kind": "public_judge_api",
+                            "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421116",
+                            "response_sha256": "bc9b3cce8397e49b8d4d27828bc7939c1a3a7ce99825ea6479ef3d39630a4fb8",
+                            "case_results": [
+                              {
+                                "case": "example_00",
+                                "checker_out": "b2sgIjciCg==",
+                                "memory": 835584,
+                                "status": "AC",
+                                "time": 0.001
+                              },
+                              {
+                                "case": "random_00",
+                                "checker_out": "b2sgIjk5OTk2ODQ2MjgyNzMxODg2NiIK",
+                                "memory": 94539776,
+                                "status": "AC",
+                                "time": 0.804
+                              },
+                              {
+                                "case": "random_01",
+                                "checker_out": "b2sgIjk5OTk3ODA1OTI0MjI5NDc3NyIK",
+                                "memory": 112218112,
+                                "status": "AC",
+                                "time": 0.972
+                              },
+                              {
+                                "case": "random_02",
+                                "checker_out": "b2sgIjk5OTczNjI4ODA3MDg4MTYxMiIK",
+                                "memory": 13651968,
+                                "status": "AC",
+                                "time": 0.081
+                              },
+                              {
+                                "case": "random_03",
+                                "checker_out": "b2sgIjk5OTk3MzM3MDQ3ODY5MzE3MSIK",
+                                "memory": 104124416,
+                                "status": "AC",
+                                "time": 0.883
+                              },
+                              {
+                                "case": "random_04",
+                                "checker_out": "b2sgIjk5OTk1NzMwMjc2NzkzMDc2MCIK",
+                                "memory": 67416064,
+                                "status": "AC",
+                                "time": 0.512
+                              },
+                              {
+                                "case": "max_random_00",
+                                "checker_out": "b2sgIjk5OTk2NzY0MDAxODk3MzM5MCIK",
+                                "memory": 121118720,
+                                "status": "AC",
+                                "time": 1.066
+                              },
+                              {
+                                "case": "max_random_01",
+                                "checker_out": "b2sgIjk5OTk3MzkyODIwMjk1MDUyOCIK",
+                                "memory": 121212928,
+                                "status": "AC",
+                                "time": 1.068
+                              },
+                              {
+                                "case": "max_random_02",
+                                "checker_out": "b2sgIjk5OTk2NzA4NzE1MTk2ODExMSIK",
+                                "memory": 121167872,
+                                "status": "AC",
+                                "time": 1.109
+                              },
+                              {
+                                "case": "max_random_03",
+                                "checker_out": "b2sgIjk5OTk3MDEzMzg4MzcwODgzMiIK",
+                                "memory": 121155584,
+                                "status": "AC",
+                                "time": 1.067
+                              },
+                              {
+                                "case": "max_random_04",
+                                "checker_out": "b2sgIjk5OTk1NDc2NDUxMTQzNzM2NiIK",
+                                "memory": 121135104,
+                                "status": "AC",
+                                "time": 1.071
+                              },
+                              {
+                                "case": "small_00",
+                                "checker_out": "b2sgIjk4ODE3NjI5NDA5MDk1NjY5NyIK",
+                                "memory": 802816,
+                                "status": "AC",
+                                "time": 0.001
+                              },
+                              {
+                                "case": "small_01",
+                                "checker_out": "b2sgIjk2MTc2OTQ3MzcyNjczMTMxMCIK",
+                                "memory": 569344,
+                                "status": "AC",
+                                "time": 0.001
+                              },
+                              {
+                                "case": "small_02",
+                                "checker_out": "b2sgIjg5Nzc0NzM4MjY0ODAyOTg5MCIK",
+                                "memory": 802816,
+                                "status": "AC",
+                                "time": 0.001
+                              },
+                              {
+                                "case": "small_03",
+                                "checker_out": "b2sgIjk5MjEzNjA4OTYyNDMzMjEzMSIK",
+                                "memory": 1093632,
+                                "status": "AC",
+                                "time": 0.002
+                              },
+                              {
+                                "case": "small_04",
+                                "checker_out": "b2sgIjk3NzgxMDk1NTg1MTE2MDcxMyIK",
+                                "memory": 802816,
+                                "status": "AC",
+                                "time": 0.001
+                              },
+                              {
+                                "case": "edge_bound_00",
+                                "checker_out": "b2sgIjU1MDA5MzU2NjI4ODgyMDI5MiIK",
+                                "memory": 121106432,
+                                "status": "AC",
+                                "time": 0.848
+                              },
+                              {
+                                "case": "edge_bound_01",
+                                "checker_out": "b2sgIjU0ODk1MDI5OTgwOTQ1MDc3NCIK",
+                                "memory": 120979456,
+                                "status": "AC",
+                                "time": 0.824
+                              },
+                              {
+                                "case": "edge_bound_02",
+                                "checker_out": "b2sgIjU0ODI0Mzc1NzU3ODc2NDkxNyIK",
+                                "memory": 121139200,
+                                "status": "AC",
+                                "time": 0.829
+                              },
+                              {
+                                "case": "edge_bound_03",
+                                "checker_out": "b2sgIjU1MDA3MzYwMDAzMTM2MTk1NyIK",
+                                "memory": 121159680,
+                                "status": "AC",
+                                "time": 0.824
+                              },
+                              {
+                                "case": "edge_bound_04",
+                                "checker_out": "b2sgIjU0OTE1NDU1Nzk3ODk4NzAwNCIK",
+                                "memory": 121163776,
+                                "status": "AC",
+                                "time": 0.831
+                              }
+                            ],
+                            "time_ms": 1109.0,
+                            "memory_bytes": 121212928,
+                            "is_latest": true,
+                            "source_normalization_proofs": [
+                              {
+                                "normalization": "generated-preamble-metadata-v2",
+                                "uploaded_source_sha256": "12ac5f7adcd5a51702d011c28ab8ccb644ea1e10d81c3ff7e2c028918dc48cf4",
+                                "normalized_source_sha256": "bbb37d014fbcdf062c966715e6dd37cc47745cf0f42c7898bc053fb1a9b47e50"
+                              }
+                            ],
+                            "response_file": "api-421116.json",
+                            "history": [
+                              {
+                                "id": "rectangle_union_area",
+                                "url": "https://judge.yosupo.jp/submission/419923",
+                                "status": "AC",
+                                "time_ms": 1087.0,
+                                "memory_bytes": 121155584,
+                                "language": "cpp",
+                                "submission_time": "2026-11-27T13:51:27.828457Z",
+                                "evidence_kind": "public_judge_api",
+                                "case_count": 21,
+                                "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/419923",
+                                "response_sha256": "795b10a895a673fde9468e83a12bf224d9e17f65421ba00a8a98d8cbbc3d0ba8",
+                                "uploaded_source_sha256": "a9a597c74911a8c9d0aafa14298d4dd6724fa1780ed653d55726385e39ddfff6",
+                                "source_normalization_proofs": [
+                                  {
+                                    "normalization": "generated-preamble-metadata-v2",
+                                    "uploaded_source_sha256": "a9a597c74911a8c9d0aafa14298d4dd6724fa1780ed653d55726385e39ddfff6",
+                                    "normalized_source_sha256": "b069ddc2927b0f7f14883fb0b832b2779a83eff63f3a099fbecc70016d2d4af6"
+                                  }
+                                ],
+                                "checked_at_utc": "2026-11-27T14:10:22+00:00",
+                                "source_match_method": "generated_preamble_metadata_normalized",
+                                "submission_sha256": "cc8b0b881aebb680995ca1f5987d5d7ffca69567eaa624bea337bdb4e9089cdd",
+                                "source_match": "生成冒頭の定型注記を除くと全文一致。"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       "source_hashes": {
-        "Geometry/Rectangle_Union_Area.cpp": "4cee7e80b118d604a72afc239b768fd16f07babf64289eef524f7d6b7742676c"
+        "Geometry/Rectangle_Union_Area.cpp": "239fd00313bc40386cdb56889c79f83bd360f4fb32756a975a87771d851fe0e2"
       },
-      "submission_sha256": "d1b9144c289acec7b35a7d2ec382346a8b94405b6ea605e44aa1a9f28945baf3",
+      "submission_sha256": "0f5f8eba1416dccb9284f616cd3299ff70466ec018e754321cfd8f3471740ad3",
       "submission": "Verify/current/submissions/rectangle_union_area.cpp",
-      "bytes": 17914,
+      "bytes": 53028,
       "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "86d9a2f4ce3b2e53f87befb7337fcfbb99bfaed129b055f89d077149e5471d8d",
-      "support_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-      },
-      "io_mode": "shared_fast_io",
-      "io_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      "driver_sha256": "5b86ae2c166d678f325c22680c9c09414efa64e02d2a7a7f2a30b1ffa8b0e683",
+      "support_source_hashes": {},
+      "io_mode": "custom_online_io",
+      "io_source_hashes": {},
+      "compile_settings": {
+        "gcc_optimization": "O3"
       }
     },
     {
@@ -82737,40 +83840,270 @@
         }
       ],
       "submission_urls": [
-        "https://judge.yosupo.jp/submission/419936"
+        "https://judge.yosupo.jp/submission/419936",
+        "https://judge.yosupo.jp/submission/421656",
+        "https://judge.yosupo.jp/submission/421738"
       ],
       "group": "expansion_20261127",
       "judge_record": {
         "id": "static_range_sum_with_upper_bound",
-        "url": "https://judge.yosupo.jp/submission/419936",
         "status": "AC",
-        "time_ms": 543.0,
-        "memory_bytes": 65318912,
+        "url": "https://judge.yosupo.jp/submission/421738",
+        "submission_sha256": "d9bc2d34898e0ef5015609a7af310f2c99f8226127c76b728500d5c12a61d85e",
+        "uploaded_source_sha256": "9cfccbbbacb8446bb3db0f677402adf771b62e6d834212b07d373997da4146c1",
+        "source_hashes": {
+          "DataStructure/Weighted_Wavelet_Matrix.cpp": "31799bff91f91954d18f75a6af0844064720a411124c948833d410e9802db14f"
+        },
+        "driver_sha256": "62f0ae3a0c6abf72eb5d11edc43c4f2341c82e526163c8b8bcfb0fd48d5c0d94",
+        "support_source_hashes": {
+          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        },
+        "io_source_hashes": {
+          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        },
+        "io_mode": "shared_fast_io",
+        "source_match_method": "generated_preamble_metadata_normalized",
+        "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+        "matched_current_generation": true,
+        "needs_resubmission": false,
+        "needs_performance_resubmission": false,
+        "needs_source_confirmation": false,
         "language": "cpp",
-        "submission_time": "2026-11-27T13:55:29.537095Z",
-        "evidence_kind": "public_judge_api",
-        "case_count": 10,
-        "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/419936",
-        "response_sha256": "8e7bed9a00031abf0fa0a4c1fdecc8fe7ace43a05476bb3d60b70cbc50da38cb",
-        "uploaded_source_sha256": "a1764e7d2b18f351b4f651b493b84dc076f1a4367b39c8f5eefbd88234589cbd",
-        "source_normalization_proofs": [
+        "submission_time": "2026-12-05T07:29:46.599807Z",
+        "checked_at_utc": "2026-12-05T07:33:27.471559+00:00",
+        "evidence_kind": "supplied_api_response",
+        "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421738",
+        "response_sha256": "1c1983aaeb88754bbf2408c96e05b913a0d58731514b884817cd395585ed327b",
+        "case_results": [
           {
-            "normalization": "generated-preamble-metadata-v2",
-            "uploaded_source_sha256": "a1764e7d2b18f351b4f651b493b84dc076f1a4367b39c8f5eefbd88234589cbd",
-            "normalized_source_sha256": "f772684d939c45fab980ebeb5022c70d53cff7f8947c919688abd44625b59724"
+            "case": "example_00",
+            "checker_out": "b2sgOCB0b2tlbnMK",
+            "memory": 569344,
+            "status": "AC",
+            "time": 0
+          },
+          {
+            "case": "random_00",
+            "checker_out": "b2sgODIxODQ2IHRva2Vucwo=",
+            "memory": 58785792,
+            "status": "AC",
+            "time": 0.322
+          },
+          {
+            "case": "random_01",
+            "checker_out": "b2sgODI1ODE0IHRva2Vucwo=",
+            "memory": 67538944,
+            "status": "AC",
+            "time": 0.348
+          },
+          {
+            "case": "random_02",
+            "checker_out": "b2sgNzY0Njk0IHRva2Vucwo=",
+            "memory": 13910016,
+            "status": "AC",
+            "time": 0.122
+          },
+          {
+            "case": "max_random_00",
+            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+            "memory": 73613312,
+            "status": "AC",
+            "time": 0.426
+          },
+          {
+            "case": "max_random_01",
+            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+            "memory": 73650176,
+            "status": "AC",
+            "time": 0.417
+          },
+          {
+            "case": "max_random_02",
+            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+            "memory": 73617408,
+            "status": "AC",
+            "time": 0.418
+          },
+          {
+            "case": "small_a_x_00",
+            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+            "memory": 33488896,
+            "status": "AC",
+            "time": 0.076
+          },
+          {
+            "case": "small_a_x_01",
+            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+            "memory": 33542144,
+            "status": "AC",
+            "time": 0.075
+          },
+          {
+            "case": "small_a_x_02",
+            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+            "memory": 33529856,
+            "status": "AC",
+            "time": 0.077
           }
         ],
-        "checked_at_utc": "2026-11-27T14:10:22+00:00",
-        "source_match_method": "generated_preamble_metadata_normalized",
-        "submission_sha256": "dc152323cf00bcc5b16d1d22d60be2f3a1ea86ac89895740f2043d2462964ab7",
-        "source_match": "生成冒頭の定型注記を除くと全文一致。"
+        "time_ms": 426.0,
+        "memory_bytes": 73650176,
+        "is_latest": true,
+        "source_normalization_proofs": [
+          {
+            "normalization": "generated-preamble-stamp-v1",
+            "uploaded_source_sha256": "9cfccbbbacb8446bb3db0f677402adf771b62e6d834212b07d373997da4146c1",
+            "normalized_source_sha256": "d69494dfacb1609d8dad3c15494b83e6d517bcd12fa2e847436df00f0a0ddadd"
+          }
+        ],
+        "history": [
+          {
+            "id": "static_range_sum_with_upper_bound",
+            "status": "AC",
+            "url": "https://judge.yosupo.jp/submission/421656",
+            "submission_sha256": "856ee24d0ad29ab0c1978917c5373bd18e31e6f1b670f38c99f9195a9782204f",
+            "uploaded_source_sha256": "6ec9d9932a8b3a8a636580fef305011885e3e77b4e7fd12adc75bed24fd2ab09",
+            "source_hashes": {
+              "DataStructure/Weighted_Wavelet_Matrix.cpp": "8ae478cd293108f6cd10b9ca15f60d3595d7970bb7551e070d6041c7d8773e60"
+            },
+            "driver_sha256": "62f0ae3a0c6abf72eb5d11edc43c4f2341c82e526163c8b8bcfb0fd48d5c0d94",
+            "support_source_hashes": {
+              "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+            },
+            "io_source_hashes": {
+              "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+            },
+            "io_mode": "shared_fast_io",
+            "source_match_method": "generated_preamble_metadata_normalized",
+            "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+            "matched_current_generation": true,
+            "needs_resubmission": false,
+            "needs_performance_resubmission": false,
+            "needs_source_confirmation": false,
+            "language": "cpp",
+            "submission_time": "2026-12-04T21:35:07.349307Z",
+            "checked_at_utc": "2026-12-04T21:56:20.326904+00:00",
+            "evidence_kind": "supplied_api_response",
+            "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421656",
+            "response_sha256": "b56a50cbc6ac8b788b8d6f7f0f2914cddc9eaf1e2b27235d9a54f92acb27fa75",
+            "case_results": [
+              {
+                "case": "example_00",
+                "checker_out": "b2sgOCB0b2tlbnMK",
+                "memory": 643072,
+                "status": "AC",
+                "time": 0
+              },
+              {
+                "case": "random_00",
+                "checker_out": "b2sgODIxODQ2IHRva2Vucwo=",
+                "memory": 51585024,
+                "status": "AC",
+                "time": 0.405
+              },
+              {
+                "case": "random_01",
+                "checker_out": "b2sgODI1ODE0IHRva2Vucwo=",
+                "memory": 60608512,
+                "status": "AC",
+                "time": 0.457
+              },
+              {
+                "case": "random_02",
+                "checker_out": "b2sgNzY0Njk0IHRva2Vucwo=",
+                "memory": 12918784,
+                "status": "AC",
+                "time": 0.126
+              },
+              {
+                "case": "max_random_00",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 64786432,
+                "status": "AC",
+                "time": 0.54
+              },
+              {
+                "case": "max_random_01",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 64618496,
+                "status": "AC",
+                "time": 0.531
+              },
+              {
+                "case": "max_random_02",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 65249280,
+                "status": "AC",
+                "time": 0.53
+              },
+              {
+                "case": "small_a_x_00",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 33333248,
+                "status": "AC",
+                "time": 0.086
+              },
+              {
+                "case": "small_a_x_01",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 33075200,
+                "status": "AC",
+                "time": 0.098
+              },
+              {
+                "case": "small_a_x_02",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 33308672,
+                "status": "AC",
+                "time": 0.092
+              }
+            ],
+            "time_ms": 540.0,
+            "memory_bytes": 65249280,
+            "is_latest": true,
+            "source_normalization_proofs": [
+              {
+                "normalization": "generated-preamble-stamp-v1",
+                "uploaded_source_sha256": "6ec9d9932a8b3a8a636580fef305011885e3e77b4e7fd12adc75bed24fd2ab09",
+                "normalized_source_sha256": "47cde31241987d877b8eac4419e3c1475ab872e65b2800e936db420a3d40eb4a"
+              }
+            ],
+            "history": [
+              {
+                "id": "static_range_sum_with_upper_bound",
+                "url": "https://judge.yosupo.jp/submission/419936",
+                "status": "AC",
+                "time_ms": 543.0,
+                "memory_bytes": 65318912,
+                "language": "cpp",
+                "submission_time": "2026-11-27T13:55:29.537095Z",
+                "evidence_kind": "public_judge_api",
+                "case_count": 10,
+                "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/419936",
+                "response_sha256": "8e7bed9a00031abf0fa0a4c1fdecc8fe7ace43a05476bb3d60b70cbc50da38cb",
+                "uploaded_source_sha256": "a1764e7d2b18f351b4f651b493b84dc076f1a4367b39c8f5eefbd88234589cbd",
+                "source_normalization_proofs": [
+                  {
+                    "normalization": "generated-preamble-metadata-v2",
+                    "uploaded_source_sha256": "a1764e7d2b18f351b4f651b493b84dc076f1a4367b39c8f5eefbd88234589cbd",
+                    "normalized_source_sha256": "f772684d939c45fab980ebeb5022c70d53cff7f8947c919688abd44625b59724"
+                  }
+                ],
+                "checked_at_utc": "2026-11-27T14:10:22+00:00",
+                "source_match_method": "generated_preamble_metadata_normalized",
+                "submission_sha256": "dc152323cf00bcc5b16d1d22d60be2f3a1ea86ac89895740f2043d2462964ab7",
+                "source_match": "生成冒頭の定型注記を除くと全文一致。"
+              }
+            ]
+          }
+        ]
       },
       "source_hashes": {
-        "DataStructure/Weighted_Wavelet_Matrix.cpp": "72d312f20566dc9e734fd878139023d8e085870807c031905dbe7f2f48835249"
+        "DataStructure/Weighted_Wavelet_Matrix.cpp": "31799bff91f91954d18f75a6af0844064720a411124c948833d410e9802db14f"
       },
-      "submission_sha256": "dc152323cf00bcc5b16d1d22d60be2f3a1ea86ac89895740f2043d2462964ab7",
+      "submission_sha256": "d9bc2d34898e0ef5015609a7af310f2c99f8226127c76b728500d5c12a61d85e",
       "submission": "Verify/current/submissions/static_range_sum_with_upper_bound.cpp",
-      "bytes": 22289,
+      "bytes": 27360,
       "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -109329,6 +110662,7 @@
       "driver": "Verify/current/drivers/discrete_logarithm_fixed_mod_main.cpp",
       "title": "Discrete Logarithm (Fixed Mod)",
       "problem_url": "https://judge.yosupo.jp/problem/discrete_logarithm_fixed_mod",
+      "allow_custom_io": true,
       "selection_reason": "同じ素数法と原始根で、多数の離散対数を求める操作を照合します。",
       "samples": [
         {
@@ -109338,26 +110672,26 @@
         }
       ],
       "submission_urls": [
-        "https://judge.yosupo.jp/submission/420400"
+        "https://judge.yosupo.jp/submission/420400",
+        "https://judge.yosupo.jp/submission/421760",
+        "https://judge.yosupo.jp/submission/421767",
+        "https://judge.yosupo.jp/submission/421771",
+        "https://judge.yosupo.jp/submission/421775"
       ],
       "group": "math_expansion_20261128",
       "judge_record": {
         "id": "discrete_logarithm_fixed_mod",
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/420400",
-        "submission_sha256": "f1fbb85b981782772c283e02c00274ab675ed4e5a06d9923308e08cdde1a342d",
-        "uploaded_source_sha256": "29fc3a2cecaba55d6e8e2f566e841b583a83140cc014fe9bb6db798b8adb7ec7",
+        "url": "https://judge.yosupo.jp/submission/421775",
+        "submission_sha256": "2d8d0ee9fe39c6e884f9b1a907d174a8506803fd1e581c4d3b5d3d7248a956af",
+        "uploaded_source_sha256": "b1507d8a8d5533a06bbce49d17f4a33540c57f4064e463457dc4b8054a8de232",
         "source_hashes": {
-          "Math/Prime_Discrete_Logarithm.cpp": "d784146622a4640692199e48d523ea81d65517a6a975006a5ba8afffd43dc978"
+          "Math/Prime_Discrete_Logarithm.cpp": "4c664510a286cf27aa46405737d05920c8d3c58ba38dc6f4b8c4a5beefe30139"
         },
-        "driver_sha256": "c97fb6449796f7348573272f31a6649a5a88e7b0834159c697f9aac310f41198",
-        "support_source_hashes": {
-          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-        },
-        "io_source_hashes": {
-          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-        },
-        "io_mode": "shared_fast_io",
+        "driver_sha256": "be015c3412091ddb70114a954ede190837dd365cfe6d310c5e46eb763b360112",
+        "support_source_hashes": {},
+        "io_source_hashes": {},
+        "io_mode": "custom_online_io",
         "source_match_method": "generated_preamble_metadata_normalized",
         "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
         "matched_current_generation": true,
@@ -109365,280 +110699,1396 @@
         "needs_performance_resubmission": false,
         "needs_source_confirmation": false,
         "language": "cpp",
-        "submission_time": "2026-11-29T14:18:30.054444Z",
-        "checked_at_utc": "2026-12-01T19:49:53.721458+00:00",
-        "evidence_kind": "public_judge_api",
-        "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/420400",
-        "response_sha256": "f89089010f2346c6b42ed1891a16d8b7fe900054917e53eb2fbf4d3dadb614a8",
+        "submission_time": "2026-12-05T10:20:36.375142Z",
+        "checked_at_utc": "2026-12-05T10:22:36.171798+00:00",
+        "evidence_kind": "supplied_api_response",
+        "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421775",
+        "response_sha256": "e08006ddb29ae3e6bd593db7cacc0a3038812b970af5dc085111b6fcafb6dd6f",
         "case_results": [
           {
             "case": "example_00",
             "checker_out": "b2sgNiB0b2tlbnMK",
-            "memory": 2899968,
+            "memory": 2936832,
             "status": "AC",
             "time": 0.002
           },
           {
             "case": "mod3_00",
             "checker_out": "b2sgMiB0b2tlbnMK",
-            "memory": 569344,
+            "memory": 565248,
             "status": "AC",
             "time": 0
           },
           {
             "case": "small_prime_00",
             "checker_out": "b2sgIjAiCg==",
-            "memory": 798720,
+            "memory": 802816,
             "status": "AC",
-            "time": 0
+            "time": 0.001
           },
           {
             "case": "small_prime_01",
             "checker_out": "b2sgNCB0b2tlbnMK",
-            "memory": 569344,
+            "memory": 561152,
             "status": "AC",
-            "time": 0.001
+            "time": 0
           },
           {
             "case": "small_prime_02",
             "checker_out": "b2sgNCB0b2tlbnMK",
-            "memory": 634880,
+            "memory": 565248,
             "status": "AC",
-            "time": 0.001
+            "time": 0
           },
           {
             "case": "small_prime_03",
             "checker_out": "b2sgNiB0b2tlbnMK",
-            "memory": 827392,
+            "memory": 802816,
             "status": "AC",
             "time": 0.001
           },
           {
             "case": "small_prime_04",
             "checker_out": "b2sgNiB0b2tlbnMK",
-            "memory": 548864,
+            "memory": 839680,
             "status": "AC",
-            "time": 0
+            "time": 0.001
           },
           {
             "case": "small_prime_05",
             "checker_out": "b2sgMTAgdG9rZW5zCg==",
-            "memory": 577536,
+            "memory": 565248,
             "status": "AC",
             "time": 0
           },
           {
             "case": "small_prime_06",
             "checker_out": "b2sgMTAgdG9rZW5zCg==",
-            "memory": 573440,
+            "memory": 802816,
             "status": "AC",
-            "time": 0
+            "time": 0.001
           },
           {
             "case": "small_prime_07",
             "checker_out": "b2sgMTAgdG9rZW5zCg==",
-            "memory": 823296,
+            "memory": 839680,
             "status": "AC",
             "time": 0.001
           },
           {
             "case": "small_prime_08",
             "checker_out": "b2sgMTAgdG9rZW5zCg==",
-            "memory": 794624,
+            "memory": 536576,
             "status": "AC",
-            "time": 0.001
+            "time": 0
           },
           {
             "case": "small_00",
             "checker_out": "b2sgNiB0b2tlbnMK",
-            "memory": 806912,
+            "memory": 561152,
             "status": "AC",
             "time": 0
           },
           {
             "case": "small_01",
             "checker_out": "b2sgNSB0b2tlbnMK",
-            "memory": 544768,
+            "memory": 577536,
             "status": "AC",
-            "time": 0
+            "time": 0.001
           },
           {
             "case": "small_02",
             "checker_out": "b2sgMTUgdG9rZW5zCg==",
-            "memory": 679936,
+            "memory": 831488,
             "status": "AC",
             "time": 0.001
           },
           {
             "case": "random_00",
             "checker_out": "b2sgOTYzMjQ5IHRva2Vucwo=",
-            "memory": 107171840,
+            "memory": 11313152,
             "status": "AC",
-            "time": 0.716
+            "time": 0.019
           },
           {
             "case": "random_01",
             "checker_out": "b2sgOTUyNzY4IHRva2Vucwo=",
-            "memory": 213766144,
+            "memory": 13651968,
             "status": "AC",
-            "time": 1.473
+            "time": 0.019
           },
           {
             "case": "random_02",
             "checker_out": "b2sgMzU3Nzc1IHRva2Vucwo=",
-            "memory": 184823808,
+            "memory": 7835648,
             "status": "AC",
-            "time": 0.929
+            "time": 0.011
           },
           {
             "case": "random_03",
             "checker_out": "b2sgMzYzNTcxIHRva2Vucwo=",
-            "memory": 209752064,
+            "memory": 8699904,
             "status": "AC",
-            "time": 1.016
+            "time": 0.021
           },
           {
             "case": "random_04",
             "checker_out": "b2sgMzUxMzQ4IHRva2Vucwo=",
-            "memory": 16531456,
+            "memory": 4325376,
             "status": "AC",
-            "time": 0.052
+            "time": 0.007
           },
           {
             "case": "max_00",
             "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-            "memory": 325574656,
+            "memory": 16338944,
             "status": "AC",
-            "time": 1.951
+            "time": 0.022
           },
           {
             "case": "max_01",
             "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-            "memory": 325361664,
+            "memory": 15736832,
             "status": "AC",
-            "time": 2.086
+            "time": 0.032
           },
           {
             "case": "max_02",
             "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-            "memory": 325447680,
+            "memory": 16183296,
             "status": "AC",
-            "time": 2.034
+            "time": 0.023
           },
           {
             "case": "max_03",
             "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-            "memory": 325570560,
+            "memory": 15736832,
             "status": "AC",
-            "time": 1.973
+            "time": 0.022
           },
           {
             "case": "max_04",
             "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-            "memory": 325570560,
+            "memory": 15765504,
             "status": "AC",
-            "time": 2.086
+            "time": 0.022
           },
           {
             "case": "big_safe_random_00",
             "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-            "memory": 325373952,
+            "memory": 16007168,
             "status": "AC",
-            "time": 1.966
+            "time": 0.022
           },
           {
             "case": "big_safe_random_01",
             "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-            "memory": 325226496,
+            "memory": 16039936,
             "status": "AC",
-            "time": 1.997
+            "time": 0.023
           },
           {
             "case": "big_safe_random_02",
             "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-            "memory": 325337088,
+            "memory": 16007168,
             "status": "AC",
-            "time": 2.056
+            "time": 0.023
           },
           {
             "case": "big_safe_random_03",
             "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-            "memory": 325332992,
+            "memory": 16273408,
             "status": "AC",
-            "time": 1.973
+            "time": 0.023
           },
           {
             "case": "big_safe_random_04",
             "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-            "memory": 325455872,
+            "memory": 16302080,
             "status": "AC",
-            "time": 1.988
+            "time": 0.022
           },
           {
             "case": "big_safe_random_g2_00",
             "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-            "memory": 325361664,
+            "memory": 15884288,
             "status": "AC",
-            "time": 2.116
+            "time": 0.022
           },
           {
             "case": "big_safe_random_g2_01",
             "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-            "memory": 325365760,
+            "memory": 15732736,
             "status": "AC",
-            "time": 1.979
+            "time": 0.023
           },
           {
             "case": "big_safe_random_g2_02",
             "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-            "memory": 325484544,
+            "memory": 16297984,
             "status": "AC",
-            "time": 1.987
+            "time": 0.022
           },
           {
             "case": "big_safe_random_g2_03",
             "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-            "memory": 325328896,
+            "memory": 16306176,
             "status": "AC",
-            "time": 2.072
+            "time": 0.022
           },
           {
             "case": "big_safe_random_g2_04",
             "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
-            "memory": 325468160,
+            "memory": 16289792,
             "status": "AC",
-            "time": 1.969
+            "time": 0.022
           }
         ],
-        "time_ms": 2116.0,
-        "memory_bytes": 325574656,
+        "time_ms": 32.0,
+        "memory_bytes": 16338944,
         "is_latest": true,
         "source_normalization_proofs": [
           {
-            "normalization": "generated-preamble-metadata-v2",
-            "uploaded_source_sha256": "29fc3a2cecaba55d6e8e2f566e841b583a83140cc014fe9bb6db798b8adb7ec7",
-            "normalized_source_sha256": "a1e5ac6a132d6c3508de5ad34b230a4b095ce5589bc7b686abddbdd65293a747"
+            "normalization": "generated-preamble-stamp-v1",
+            "uploaded_source_sha256": "b1507d8a8d5533a06bbce49d17f4a33540c57f4064e463457dc4b8054a8de232",
+            "normalized_source_sha256": "832606347650057f15cfcc1938146a31f4eacd7c591dc0a908845d0ecc6eede5"
           }
         ],
-        "url_kind": "submission"
+        "history": [
+          {
+            "id": "discrete_logarithm_fixed_mod",
+            "status": "AC",
+            "url": "https://judge.yosupo.jp/submission/421771",
+            "submission_sha256": "9a564c0fa13f72554f47e76484eea60e89156661ff583b8c1abeba12ebd6287e",
+            "uploaded_source_sha256": "d681b07881bc5dea72f29b96cd48e0c91ebbd7b304434222fd866a91a0ed863e",
+            "source_hashes": {
+              "Math/Prime_Discrete_Logarithm.cpp": "1977d7363d84b9393446f340796ebadbe3430821d8e0e0853010bd88441afd4c"
+            },
+            "driver_sha256": "be015c3412091ddb70114a954ede190837dd365cfe6d310c5e46eb763b360112",
+            "support_source_hashes": {},
+            "io_source_hashes": {},
+            "io_mode": "custom_online_io",
+            "source_match_method": "generated_preamble_metadata_normalized",
+            "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+            "matched_current_generation": true,
+            "needs_resubmission": false,
+            "needs_performance_resubmission": false,
+            "needs_source_confirmation": false,
+            "language": "cpp",
+            "submission_time": "2026-12-05T09:46:33.159883Z",
+            "checked_at_utc": "2026-12-05T09:50:17.675202+00:00",
+            "evidence_kind": "supplied_api_response",
+            "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421771",
+            "response_sha256": "e91e6f40fd68ec1fabbe90b56b08383d38e7b9a90b7409f21a4c51952f230105",
+            "case_results": [
+              {
+                "case": "example_00",
+                "checker_out": "b2sgNiB0b2tlbnMK",
+                "memory": 2904064,
+                "status": "AC",
+                "time": 0.002
+              },
+              {
+                "case": "mod3_00",
+                "checker_out": "b2sgMiB0b2tlbnMK",
+                "memory": 622592,
+                "status": "AC",
+                "time": 0.001
+              },
+              {
+                "case": "small_prime_00",
+                "checker_out": "b2sgIjAiCg==",
+                "memory": 561152,
+                "status": "AC",
+                "time": 0.001
+              },
+              {
+                "case": "small_prime_01",
+                "checker_out": "b2sgNCB0b2tlbnMK",
+                "memory": 581632,
+                "status": "AC",
+                "time": 0.001
+              },
+              {
+                "case": "small_prime_02",
+                "checker_out": "b2sgNCB0b2tlbnMK",
+                "memory": 794624,
+                "status": "AC",
+                "time": 0.001
+              },
+              {
+                "case": "small_prime_03",
+                "checker_out": "b2sgNiB0b2tlbnMK",
+                "memory": 843776,
+                "status": "AC",
+                "time": 0.001
+              },
+              {
+                "case": "small_prime_04",
+                "checker_out": "b2sgNiB0b2tlbnMK",
+                "memory": 843776,
+                "status": "AC",
+                "time": 0.001
+              },
+              {
+                "case": "small_prime_05",
+                "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                "memory": 798720,
+                "status": "AC",
+                "time": 0
+              },
+              {
+                "case": "small_prime_06",
+                "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                "memory": 802816,
+                "status": "AC",
+                "time": 0.001
+              },
+              {
+                "case": "small_prime_07",
+                "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                "memory": 561152,
+                "status": "AC",
+                "time": 0
+              },
+              {
+                "case": "small_prime_08",
+                "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                "memory": 806912,
+                "status": "AC",
+                "time": 0.001
+              },
+              {
+                "case": "small_00",
+                "checker_out": "b2sgNiB0b2tlbnMK",
+                "memory": 839680,
+                "status": "AC",
+                "time": 0.009
+              },
+              {
+                "case": "small_01",
+                "checker_out": "b2sgNSB0b2tlbnMK",
+                "memory": 794624,
+                "status": "AC",
+                "time": 0.001
+              },
+              {
+                "case": "small_02",
+                "checker_out": "b2sgMTUgdG9rZW5zCg==",
+                "memory": 536576,
+                "status": "AC",
+                "time": 0
+              },
+              {
+                "case": "random_00",
+                "checker_out": "b2sgOTYzMjQ5IHRva2Vucwo=",
+                "memory": 11022336,
+                "status": "AC",
+                "time": 0.02
+              },
+              {
+                "case": "random_01",
+                "checker_out": "b2sgOTUyNzY4IHRva2Vucwo=",
+                "memory": 13045760,
+                "status": "AC",
+                "time": 0.02
+              },
+              {
+                "case": "random_02",
+                "checker_out": "b2sgMzU3Nzc1IHRva2Vucwo=",
+                "memory": 7868416,
+                "status": "AC",
+                "time": 0.02
+              },
+              {
+                "case": "random_03",
+                "checker_out": "b2sgMzYzNTcxIHRva2Vucwo=",
+                "memory": 8658944,
+                "status": "AC",
+                "time": 0.012
+              },
+              {
+                "case": "random_04",
+                "checker_out": "b2sgMzUxMzQ4IHRva2Vucwo=",
+                "memory": 4370432,
+                "status": "AC",
+                "time": 0.007
+              },
+              {
+                "case": "max_00",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 16257024,
+                "status": "AC",
+                "time": 0.022
+              },
+              {
+                "case": "max_01",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 15994880,
+                "status": "AC",
+                "time": 0.023
+              },
+              {
+                "case": "max_02",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 16261120,
+                "status": "AC",
+                "time": 0.024
+              },
+              {
+                "case": "max_03",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 15884288,
+                "status": "AC",
+                "time": 0.022
+              },
+              {
+                "case": "max_04",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 15777792,
+                "status": "AC",
+                "time": 0.022
+              },
+              {
+                "case": "big_safe_random_00",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 15904768,
+                "status": "AC",
+                "time": 0.022
+              },
+              {
+                "case": "big_safe_random_01",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 16183296,
+                "status": "AC",
+                "time": 0.022
+              },
+              {
+                "case": "big_safe_random_02",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 16289792,
+                "status": "AC",
+                "time": 0.023
+              },
+              {
+                "case": "big_safe_random_03",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 15777792,
+                "status": "AC",
+                "time": 0.022
+              },
+              {
+                "case": "big_safe_random_04",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 16269312,
+                "status": "AC",
+                "time": 0.032
+              },
+              {
+                "case": "big_safe_random_g2_00",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 16265216,
+                "status": "AC",
+                "time": 0.032
+              },
+              {
+                "case": "big_safe_random_g2_01",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 16257024,
+                "status": "AC",
+                "time": 0.023
+              },
+              {
+                "case": "big_safe_random_g2_02",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 16044032,
+                "status": "AC",
+                "time": 0.023
+              },
+              {
+                "case": "big_safe_random_g2_03",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 16261120,
+                "status": "AC",
+                "time": 0.022
+              },
+              {
+                "case": "big_safe_random_g2_04",
+                "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                "memory": 16269312,
+                "status": "AC",
+                "time": 0.023
+              }
+            ],
+            "time_ms": 32.0,
+            "memory_bytes": 16289792,
+            "is_latest": true,
+            "source_normalization_proofs": [
+              {
+                "normalization": "generated-preamble-stamp-v1",
+                "uploaded_source_sha256": "d681b07881bc5dea72f29b96cd48e0c91ebbd7b304434222fd866a91a0ed863e",
+                "normalized_source_sha256": "c1d8dfbeeeb85e32805596769988c4a8fa79f91b169cd7ab6ce62afd3802a7e1"
+              }
+            ],
+            "history": [
+              {
+                "id": "discrete_logarithm_fixed_mod",
+                "status": "AC",
+                "url": "https://judge.yosupo.jp/submission/421767",
+                "submission_sha256": "7834296605f7154e66912057c68e8245c85ba8c480500fd3717c13aa7d543ed8",
+                "uploaded_source_sha256": "36f72e76e956acf0daebbf0dd9acc35e87b7d7a3b920e32b1bcc12ec5c813a11",
+                "source_hashes": {
+                  "Math/Prime_Discrete_Logarithm.cpp": "953b0cd7585eeedfb637cb467ef3e9eab00cf47d46f5cb137ff9e72824e90ced"
+                },
+                "driver_sha256": "fc29c4892e849ab3c3dc83396a64c787feefa76a07db3930b4cc258340b1c226",
+                "support_source_hashes": {},
+                "io_source_hashes": {},
+                "io_mode": "custom_online_io",
+                "source_match_method": "generated_preamble_metadata_normalized",
+                "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+                "matched_current_generation": true,
+                "needs_resubmission": false,
+                "needs_performance_resubmission": false,
+                "needs_source_confirmation": false,
+                "language": "cpp",
+                "submission_time": "2026-12-05T09:28:37.25195Z",
+                "checked_at_utc": "2026-12-05T09:30:23.439141+00:00",
+                "evidence_kind": "supplied_api_response",
+                "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421767",
+                "response_sha256": "d86944a7fd58296fbb6c6959b63d3054e7a65a39279690ad810b94e91c53dd60",
+                "case_results": [
+                  {
+                    "case": "example_00",
+                    "checker_out": "b2sgNiB0b2tlbnMK",
+                    "memory": 1880064,
+                    "status": "AC",
+                    "time": 0.002
+                  },
+                  {
+                    "case": "mod3_00",
+                    "checker_out": "b2sgMiB0b2tlbnMK",
+                    "memory": 577536,
+                    "status": "AC",
+                    "time": 0
+                  },
+                  {
+                    "case": "small_prime_00",
+                    "checker_out": "b2sgIjAiCg==",
+                    "memory": 798720,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "small_prime_01",
+                    "checker_out": "b2sgNCB0b2tlbnMK",
+                    "memory": 561152,
+                    "status": "AC",
+                    "time": 0
+                  },
+                  {
+                    "case": "small_prime_02",
+                    "checker_out": "b2sgNCB0b2tlbnMK",
+                    "memory": 782336,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "small_prime_03",
+                    "checker_out": "b2sgNiB0b2tlbnMK",
+                    "memory": 569344,
+                    "status": "AC",
+                    "time": 0
+                  },
+                  {
+                    "case": "small_prime_04",
+                    "checker_out": "b2sgNiB0b2tlbnMK",
+                    "memory": 573440,
+                    "status": "AC",
+                    "time": 0
+                  },
+                  {
+                    "case": "small_prime_05",
+                    "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                    "memory": 823296,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "small_prime_06",
+                    "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                    "memory": 802816,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "small_prime_07",
+                    "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                    "memory": 536576,
+                    "status": "AC",
+                    "time": 0
+                  },
+                  {
+                    "case": "small_prime_08",
+                    "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                    "memory": 557056,
+                    "status": "AC",
+                    "time": 0
+                  },
+                  {
+                    "case": "small_00",
+                    "checker_out": "b2sgNiB0b2tlbnMK",
+                    "memory": 811008,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "small_01",
+                    "checker_out": "b2sgNSB0b2tlbnMK",
+                    "memory": 573440,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "small_02",
+                    "checker_out": "b2sgMTUgdG9rZW5zCg==",
+                    "memory": 581632,
+                    "status": "AC",
+                    "time": 0
+                  },
+                  {
+                    "case": "random_00",
+                    "checker_out": "b2sgOTYzMjQ5IHRva2Vucwo=",
+                    "memory": 11546624,
+                    "status": "AC",
+                    "time": 0.029
+                  },
+                  {
+                    "case": "random_01",
+                    "checker_out": "b2sgOTUyNzY4IHRva2Vucwo=",
+                    "memory": 13627392,
+                    "status": "AC",
+                    "time": 0.029
+                  },
+                  {
+                    "case": "random_02",
+                    "checker_out": "b2sgMzU3Nzc1IHRva2Vucwo=",
+                    "memory": 7901184,
+                    "status": "AC",
+                    "time": 0.015
+                  },
+                  {
+                    "case": "random_03",
+                    "checker_out": "b2sgMzYzNTcxIHRva2Vucwo=",
+                    "memory": 8839168,
+                    "status": "AC",
+                    "time": 0.018
+                  },
+                  {
+                    "case": "random_04",
+                    "checker_out": "b2sgMzUxMzQ4IHRva2Vucwo=",
+                    "memory": 4190208,
+                    "status": "AC",
+                    "time": 0.014
+                  },
+                  {
+                    "case": "max_00",
+                    "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                    "memory": 16334848,
+                    "status": "AC",
+                    "time": 0.032
+                  },
+                  {
+                    "case": "max_01",
+                    "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                    "memory": 16338944,
+                    "status": "AC",
+                    "time": 0.032
+                  },
+                  {
+                    "case": "max_02",
+                    "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                    "memory": 16027648,
+                    "status": "AC",
+                    "time": 0.033
+                  },
+                  {
+                    "case": "max_03",
+                    "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                    "memory": 16519168,
+                    "status": "AC",
+                    "time": 0.032
+                  },
+                  {
+                    "case": "max_04",
+                    "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                    "memory": 16269312,
+                    "status": "AC",
+                    "time": 0.032
+                  },
+                  {
+                    "case": "big_safe_random_00",
+                    "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                    "memory": 16027648,
+                    "status": "AC",
+                    "time": 0.033
+                  },
+                  {
+                    "case": "big_safe_random_01",
+                    "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                    "memory": 15994880,
+                    "status": "AC",
+                    "time": 0.033
+                  },
+                  {
+                    "case": "big_safe_random_02",
+                    "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                    "memory": 16072704,
+                    "status": "AC",
+                    "time": 0.033
+                  },
+                  {
+                    "case": "big_safe_random_03",
+                    "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                    "memory": 15990784,
+                    "status": "AC",
+                    "time": 0.032
+                  },
+                  {
+                    "case": "big_safe_random_04",
+                    "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                    "memory": 16252928,
+                    "status": "AC",
+                    "time": 0.032
+                  },
+                  {
+                    "case": "big_safe_random_g2_00",
+                    "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                    "memory": 16281600,
+                    "status": "AC",
+                    "time": 0.032
+                  },
+                  {
+                    "case": "big_safe_random_g2_01",
+                    "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                    "memory": 16252928,
+                    "status": "AC",
+                    "time": 0.032
+                  },
+                  {
+                    "case": "big_safe_random_g2_02",
+                    "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                    "memory": 16310272,
+                    "status": "AC",
+                    "time": 0.032
+                  },
+                  {
+                    "case": "big_safe_random_g2_03",
+                    "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                    "memory": 15994880,
+                    "status": "AC",
+                    "time": 0.033
+                  },
+                  {
+                    "case": "big_safe_random_g2_04",
+                    "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                    "memory": 16072704,
+                    "status": "AC",
+                    "time": 0.032
+                  }
+                ],
+                "time_ms": 33.0,
+                "memory_bytes": 16519168,
+                "is_latest": true,
+                "source_normalization_proofs": [
+                  {
+                    "normalization": "generated-preamble-stamp-v1",
+                    "uploaded_source_sha256": "36f72e76e956acf0daebbf0dd9acc35e87b7d7a3b920e32b1bcc12ec5c813a11",
+                    "normalized_source_sha256": "91b65562ca76ad84642e98a4a5ec6a95b158a8ddfdf2dfbee110534a043578e9"
+                  }
+                ],
+                "history": [
+                  {
+                    "id": "discrete_logarithm_fixed_mod",
+                    "status": "AC",
+                    "url": "https://judge.yosupo.jp/submission/421760",
+                    "submission_sha256": "c8995dcf0ae47f2004eca4a39cad45271f0224bbf49d003dff9b232e444e4f82",
+                    "uploaded_source_sha256": "a067991227c3e457b0e02a6d743d2c45f9a397e34efca69090a6069a83526b0d",
+                    "source_hashes": {
+                      "Math/Prime_Discrete_Logarithm.cpp": "3af07378fe3fdac06c3139189f96e506c9c8a42df9269f123ccb5ed2b5e45f2d"
+                    },
+                    "driver_sha256": "c97fb6449796f7348573272f31a6649a5a88e7b0834159c697f9aac310f41198",
+                    "support_source_hashes": {
+                      "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                    },
+                    "io_source_hashes": {
+                      "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                    },
+                    "io_mode": "shared_fast_io",
+                    "source_match_method": "generated_preamble_metadata_normalized",
+                    "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+                    "matched_current_generation": true,
+                    "needs_resubmission": false,
+                    "needs_performance_resubmission": false,
+                    "needs_source_confirmation": false,
+                    "language": "cpp",
+                    "submission_time": "2026-12-05T09:09:24.44369Z",
+                    "checked_at_utc": "2026-12-05T09:11:29.430998+00:00",
+                    "evidence_kind": "supplied_api_response",
+                    "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/421760",
+                    "response_sha256": "9adf0c85026fcecb6887a45ca343dd005bf525b1f7df5fc5293cc59f4044a838",
+                    "case_results": [
+                      {
+                        "case": "example_00",
+                        "checker_out": "b2sgNiB0b2tlbnMK",
+                        "memory": 2805760,
+                        "status": "AC",
+                        "time": 0.002
+                      },
+                      {
+                        "case": "mod3_00",
+                        "checker_out": "b2sgMiB0b2tlbnMK",
+                        "memory": 565248,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "small_prime_00",
+                        "checker_out": "b2sgIjAiCg==",
+                        "memory": 622592,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "small_prime_01",
+                        "checker_out": "b2sgNCB0b2tlbnMK",
+                        "memory": 577536,
+                        "status": "AC",
+                        "time": 0
+                      },
+                      {
+                        "case": "small_prime_02",
+                        "checker_out": "b2sgNCB0b2tlbnMK",
+                        "memory": 602112,
+                        "status": "AC",
+                        "time": 0.008
+                      },
+                      {
+                        "case": "small_prime_03",
+                        "checker_out": "b2sgNiB0b2tlbnMK",
+                        "memory": 802816,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "small_prime_04",
+                        "checker_out": "b2sgNiB0b2tlbnMK",
+                        "memory": 561152,
+                        "status": "AC",
+                        "time": 0.009
+                      },
+                      {
+                        "case": "small_prime_05",
+                        "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                        "memory": 827392,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "small_prime_06",
+                        "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                        "memory": 577536,
+                        "status": "AC",
+                        "time": 0
+                      },
+                      {
+                        "case": "small_prime_07",
+                        "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                        "memory": 798720,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "small_prime_08",
+                        "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                        "memory": 565248,
+                        "status": "AC",
+                        "time": 0
+                      },
+                      {
+                        "case": "small_00",
+                        "checker_out": "b2sgNiB0b2tlbnMK",
+                        "memory": 794624,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "small_01",
+                        "checker_out": "b2sgNSB0b2tlbnMK",
+                        "memory": 806912,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "small_02",
+                        "checker_out": "b2sgMTUgdG9rZW5zCg==",
+                        "memory": 536576,
+                        "status": "AC",
+                        "time": 0
+                      },
+                      {
+                        "case": "random_00",
+                        "checker_out": "b2sgOTYzMjQ5IHRva2Vucwo=",
+                        "memory": 10010624,
+                        "status": "AC",
+                        "time": 0.064
+                      },
+                      {
+                        "case": "random_01",
+                        "checker_out": "b2sgOTUyNzY4IHRva2Vucwo=",
+                        "memory": 10350592,
+                        "status": "AC",
+                        "time": 0.063
+                      },
+                      {
+                        "case": "random_02",
+                        "checker_out": "b2sgMzU3Nzc1IHRva2Vucwo=",
+                        "memory": 5259264,
+                        "status": "AC",
+                        "time": 0.026
+                      },
+                      {
+                        "case": "random_03",
+                        "checker_out": "b2sgMzYzNTcxIHRva2Vucwo=",
+                        "memory": 5283840,
+                        "status": "AC",
+                        "time": 0.028
+                      },
+                      {
+                        "case": "random_04",
+                        "checker_out": "b2sgMzUxMzQ4IHRva2Vucwo=",
+                        "memory": 3944448,
+                        "status": "AC",
+                        "time": 0.021
+                      },
+                      {
+                        "case": "max_00",
+                        "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                        "memory": 11063296,
+                        "status": "AC",
+                        "time": 0.067
+                      },
+                      {
+                        "case": "max_01",
+                        "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                        "memory": 11046912,
+                        "status": "AC",
+                        "time": 0.068
+                      },
+                      {
+                        "case": "max_02",
+                        "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                        "memory": 10833920,
+                        "status": "AC",
+                        "time": 0.067
+                      },
+                      {
+                        "case": "max_03",
+                        "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                        "memory": 10768384,
+                        "status": "AC",
+                        "time": 0.068
+                      },
+                      {
+                        "case": "max_04",
+                        "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                        "memory": 10772480,
+                        "status": "AC",
+                        "time": 0.067
+                      },
+                      {
+                        "case": "big_safe_random_00",
+                        "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                        "memory": 10747904,
+                        "status": "AC",
+                        "time": 0.068
+                      },
+                      {
+                        "case": "big_safe_random_01",
+                        "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                        "memory": 11014144,
+                        "status": "AC",
+                        "time": 0.068
+                      },
+                      {
+                        "case": "big_safe_random_02",
+                        "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                        "memory": 10838016,
+                        "status": "AC",
+                        "time": 0.068
+                      },
+                      {
+                        "case": "big_safe_random_03",
+                        "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                        "memory": 11096064,
+                        "status": "AC",
+                        "time": 0.068
+                      },
+                      {
+                        "case": "big_safe_random_04",
+                        "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                        "memory": 11018240,
+                        "status": "AC",
+                        "time": 0.068
+                      },
+                      {
+                        "case": "big_safe_random_g2_00",
+                        "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                        "memory": 10747904,
+                        "status": "AC",
+                        "time": 0.067
+                      },
+                      {
+                        "case": "big_safe_random_g2_01",
+                        "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                        "memory": 11018240,
+                        "status": "AC",
+                        "time": 0.068
+                      },
+                      {
+                        "case": "big_safe_random_g2_02",
+                        "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                        "memory": 11100160,
+                        "status": "AC",
+                        "time": 0.076
+                      },
+                      {
+                        "case": "big_safe_random_g2_03",
+                        "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                        "memory": 11071488,
+                        "status": "AC",
+                        "time": 0.068
+                      },
+                      {
+                        "case": "big_safe_random_g2_04",
+                        "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                        "memory": 10833920,
+                        "status": "AC",
+                        "time": 0.068
+                      }
+                    ],
+                    "time_ms": 76.0,
+                    "memory_bytes": 11100160,
+                    "is_latest": true,
+                    "source_normalization_proofs": [
+                      {
+                        "normalization": "generated-preamble-stamp-v1",
+                        "uploaded_source_sha256": "a067991227c3e457b0e02a6d743d2c45f9a397e34efca69090a6069a83526b0d",
+                        "normalized_source_sha256": "668163213ddc28cc33f1bc336a0cb4e22399948c5438e0bce814439c2311b826"
+                      }
+                    ],
+                    "history": [
+                      {
+                        "id": "discrete_logarithm_fixed_mod",
+                        "status": "AC",
+                        "url": "https://judge.yosupo.jp/submission/420400",
+                        "submission_sha256": "f1fbb85b981782772c283e02c00274ab675ed4e5a06d9923308e08cdde1a342d",
+                        "uploaded_source_sha256": "29fc3a2cecaba55d6e8e2f566e841b583a83140cc014fe9bb6db798b8adb7ec7",
+                        "source_hashes": {
+                          "Math/Prime_Discrete_Logarithm.cpp": "d784146622a4640692199e48d523ea81d65517a6a975006a5ba8afffd43dc978"
+                        },
+                        "driver_sha256": "c97fb6449796f7348573272f31a6649a5a88e7b0834159c697f9aac310f41198",
+                        "support_source_hashes": {
+                          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                        },
+                        "io_source_hashes": {
+                          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                        },
+                        "io_mode": "shared_fast_io",
+                        "source_match_method": "generated_preamble_metadata_normalized",
+                        "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+                        "matched_current_generation": true,
+                        "needs_resubmission": false,
+                        "needs_performance_resubmission": false,
+                        "needs_source_confirmation": false,
+                        "language": "cpp",
+                        "submission_time": "2026-11-29T14:18:30.054444Z",
+                        "checked_at_utc": "2026-12-01T19:49:53.721458+00:00",
+                        "evidence_kind": "public_judge_api",
+                        "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/420400",
+                        "response_sha256": "f89089010f2346c6b42ed1891a16d8b7fe900054917e53eb2fbf4d3dadb614a8",
+                        "case_results": [
+                          {
+                            "case": "example_00",
+                            "checker_out": "b2sgNiB0b2tlbnMK",
+                            "memory": 2899968,
+                            "status": "AC",
+                            "time": 0.002
+                          },
+                          {
+                            "case": "mod3_00",
+                            "checker_out": "b2sgMiB0b2tlbnMK",
+                            "memory": 569344,
+                            "status": "AC",
+                            "time": 0
+                          },
+                          {
+                            "case": "small_prime_00",
+                            "checker_out": "b2sgIjAiCg==",
+                            "memory": 798720,
+                            "status": "AC",
+                            "time": 0
+                          },
+                          {
+                            "case": "small_prime_01",
+                            "checker_out": "b2sgNCB0b2tlbnMK",
+                            "memory": 569344,
+                            "status": "AC",
+                            "time": 0.001
+                          },
+                          {
+                            "case": "small_prime_02",
+                            "checker_out": "b2sgNCB0b2tlbnMK",
+                            "memory": 634880,
+                            "status": "AC",
+                            "time": 0.001
+                          },
+                          {
+                            "case": "small_prime_03",
+                            "checker_out": "b2sgNiB0b2tlbnMK",
+                            "memory": 827392,
+                            "status": "AC",
+                            "time": 0.001
+                          },
+                          {
+                            "case": "small_prime_04",
+                            "checker_out": "b2sgNiB0b2tlbnMK",
+                            "memory": 548864,
+                            "status": "AC",
+                            "time": 0
+                          },
+                          {
+                            "case": "small_prime_05",
+                            "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                            "memory": 577536,
+                            "status": "AC",
+                            "time": 0
+                          },
+                          {
+                            "case": "small_prime_06",
+                            "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                            "memory": 573440,
+                            "status": "AC",
+                            "time": 0
+                          },
+                          {
+                            "case": "small_prime_07",
+                            "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                            "memory": 823296,
+                            "status": "AC",
+                            "time": 0.001
+                          },
+                          {
+                            "case": "small_prime_08",
+                            "checker_out": "b2sgMTAgdG9rZW5zCg==",
+                            "memory": 794624,
+                            "status": "AC",
+                            "time": 0.001
+                          },
+                          {
+                            "case": "small_00",
+                            "checker_out": "b2sgNiB0b2tlbnMK",
+                            "memory": 806912,
+                            "status": "AC",
+                            "time": 0
+                          },
+                          {
+                            "case": "small_01",
+                            "checker_out": "b2sgNSB0b2tlbnMK",
+                            "memory": 544768,
+                            "status": "AC",
+                            "time": 0
+                          },
+                          {
+                            "case": "small_02",
+                            "checker_out": "b2sgMTUgdG9rZW5zCg==",
+                            "memory": 679936,
+                            "status": "AC",
+                            "time": 0.001
+                          },
+                          {
+                            "case": "random_00",
+                            "checker_out": "b2sgOTYzMjQ5IHRva2Vucwo=",
+                            "memory": 107171840,
+                            "status": "AC",
+                            "time": 0.716
+                          },
+                          {
+                            "case": "random_01",
+                            "checker_out": "b2sgOTUyNzY4IHRva2Vucwo=",
+                            "memory": 213766144,
+                            "status": "AC",
+                            "time": 1.473
+                          },
+                          {
+                            "case": "random_02",
+                            "checker_out": "b2sgMzU3Nzc1IHRva2Vucwo=",
+                            "memory": 184823808,
+                            "status": "AC",
+                            "time": 0.929
+                          },
+                          {
+                            "case": "random_03",
+                            "checker_out": "b2sgMzYzNTcxIHRva2Vucwo=",
+                            "memory": 209752064,
+                            "status": "AC",
+                            "time": 1.016
+                          },
+                          {
+                            "case": "random_04",
+                            "checker_out": "b2sgMzUxMzQ4IHRva2Vucwo=",
+                            "memory": 16531456,
+                            "status": "AC",
+                            "time": 0.052
+                          },
+                          {
+                            "case": "max_00",
+                            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                            "memory": 325574656,
+                            "status": "AC",
+                            "time": 1.951
+                          },
+                          {
+                            "case": "max_01",
+                            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                            "memory": 325361664,
+                            "status": "AC",
+                            "time": 2.086
+                          },
+                          {
+                            "case": "max_02",
+                            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                            "memory": 325447680,
+                            "status": "AC",
+                            "time": 2.034
+                          },
+                          {
+                            "case": "max_03",
+                            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                            "memory": 325570560,
+                            "status": "AC",
+                            "time": 1.973
+                          },
+                          {
+                            "case": "max_04",
+                            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                            "memory": 325570560,
+                            "status": "AC",
+                            "time": 2.086
+                          },
+                          {
+                            "case": "big_safe_random_00",
+                            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                            "memory": 325373952,
+                            "status": "AC",
+                            "time": 1.966
+                          },
+                          {
+                            "case": "big_safe_random_01",
+                            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                            "memory": 325226496,
+                            "status": "AC",
+                            "time": 1.997
+                          },
+                          {
+                            "case": "big_safe_random_02",
+                            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                            "memory": 325337088,
+                            "status": "AC",
+                            "time": 2.056
+                          },
+                          {
+                            "case": "big_safe_random_03",
+                            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                            "memory": 325332992,
+                            "status": "AC",
+                            "time": 1.973
+                          },
+                          {
+                            "case": "big_safe_random_04",
+                            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                            "memory": 325455872,
+                            "status": "AC",
+                            "time": 1.988
+                          },
+                          {
+                            "case": "big_safe_random_g2_00",
+                            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                            "memory": 325361664,
+                            "status": "AC",
+                            "time": 2.116
+                          },
+                          {
+                            "case": "big_safe_random_g2_01",
+                            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                            "memory": 325365760,
+                            "status": "AC",
+                            "time": 1.979
+                          },
+                          {
+                            "case": "big_safe_random_g2_02",
+                            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                            "memory": 325484544,
+                            "status": "AC",
+                            "time": 1.987
+                          },
+                          {
+                            "case": "big_safe_random_g2_03",
+                            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                            "memory": 325328896,
+                            "status": "AC",
+                            "time": 2.072
+                          },
+                          {
+                            "case": "big_safe_random_g2_04",
+                            "checker_out": "b2sgMTAwMDAwMCB0b2tlbnMK",
+                            "memory": 325468160,
+                            "status": "AC",
+                            "time": 1.969
+                          }
+                        ],
+                        "time_ms": 2116.0,
+                        "memory_bytes": 325574656,
+                        "is_latest": true,
+                        "source_normalization_proofs": [
+                          {
+                            "normalization": "generated-preamble-metadata-v2",
+                            "uploaded_source_sha256": "29fc3a2cecaba55d6e8e2f566e841b583a83140cc014fe9bb6db798b8adb7ec7",
+                            "normalized_source_sha256": "a1e5ac6a132d6c3508de5ad34b230a4b095ce5589bc7b686abddbdd65293a747"
+                          }
+                        ],
+                        "url_kind": "submission"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "source_hashes": {
-        "Math/Prime_Discrete_Logarithm.cpp": "d784146622a4640692199e48d523ea81d65517a6a975006a5ba8afffd43dc978"
+        "Math/Prime_Discrete_Logarithm.cpp": "4c664510a286cf27aa46405737d05920c8d3c58ba38dc6f4b8c4a5beefe30139"
       },
-      "submission_sha256": "f1fbb85b981782772c283e02c00274ab675ed4e5a06d9923308e08cdde1a342d",
+      "submission_sha256": "2d8d0ee9fe39c6e884f9b1a907d174a8506803fd1e581c4d3b5d3d7248a956af",
       "submission": "Verify/current/submissions/discrete_logarithm_fixed_mod.cpp",
-      "bytes": 23158,
+      "bytes": 46212,
       "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "c97fb6449796f7348573272f31a6649a5a88e7b0834159c697f9aac310f41198",
-      "support_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-      },
-      "io_mode": "shared_fast_io",
-      "io_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-      }
+      "driver_sha256": "be015c3412091ddb70114a954ede190837dd365cfe6d310c5e46eb763b360112",
+      "support_source_hashes": {},
+      "io_mode": "custom_online_io",
+      "io_source_hashes": {}
     },
     {
       "id": "hafnian_of_matrix",

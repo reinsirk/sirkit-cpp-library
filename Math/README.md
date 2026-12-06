@@ -30,6 +30,7 @@
 | [Convolution.cpp](Convolution.cpp) | [Convolution (Mod 1,000,000,007)](../Verify/current/submissions/convolution_any_mod.cpp)・[G - Fine Triplets](../Verify/current/submissions/convolution_integer_triplets.cpp) |
 | [Polynomial.cpp](Polynomial.cpp) | [Multipoint Evaluation](../Verify/current/submissions/multipoint_evaluation.cpp)・[Polynomial Interpolation](../Verify/current/submissions/polynomial_interpolation.cpp)・[Polynomial Taylor Shift](../Verify/current/submissions/polynomial_taylor_shift.cpp) |
 | [Modular_Arithmetic.cpp](Modular_Arithmetic.cpp) | [Sqrt Mod](../Verify/current/submissions/modular_sqrt.cpp)・[050 - Power](../Verify/current/submissions/modular_power.cpp)・[E - Throne](../Verify/current/submissions/linear_congruence.cpp)・[E - Oversleeping](../Verify/current/submissions/chinese_remainder.cpp) |
+| [Extended_Gcd.cpp](Extended_Gcd.cpp) | [S = 1](../Verify/current/submissions/extended_gcd_abc340_f.cpp) |
 | [Floor_Sum.cpp](Floor_Sum.cpp) | [Sum of Floor of Linear](../Verify/current/submissions/floor_sum.cpp)・[Min of Mod of Linear](../Verify/current/submissions/min_of_mod_of_linear.cpp) |
 | [Floor_Quotients.cpp](Floor_Quotients.cpp) | [Enumerate Quotients](../Verify/current/submissions/enumerate_quotients.cpp) |
 | [Integer_Root.cpp](Integer_Root.cpp) | [Kth Root Integer](../Verify/current/submissions/kth_root_integer.cpp) |
