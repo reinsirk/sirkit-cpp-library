@@ -41,6 +41,7 @@ CIバッジはVerify、ASan/UBSan、カバレッジ、通常版の作法検査�
 | [String](String/README.md) | ハッシュ・接尾辞・文字列照合・オートマトン |
 | [Geometry](Geometry/README.md) | 点・直線／線分・多角形・円・最近点対・偏角ソート |
 | [Algorithm](Algorithm/README.md) | LIS・Radix Sort・組合せ列挙・行列変換・Mo |
+| [Auto](Auto/README.md) | 愚直解からのアルゴリズム推定・合成 |
 | [Internal](Internal/README.md) | 内部用の軽量ハッシュ表 |
 | [ライブラリの使い方](Document/README.md) | API・計算量・利用前提 |
 
