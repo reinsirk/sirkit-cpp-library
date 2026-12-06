@@ -596,6 +596,38 @@ for (const [query, source] of Object.entries({json.dumps(cases, ensure_ascii=Fal
             self.assertIn("```cpp\n[i](x)\n```", rendered)
             self.assertIn("`[i](x)`", rendered)
 
+    def test_auto_guides_render_links_into_the_site(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "Auto").mkdir()
+            (root / "Auto/README.md").write_text("# Auto\n[合成](synthesis.md#samples)\n", encoding="utf-8")
+            (root / "Auto/synthesis.md").write_text(
+                "# 合成\n## サンプル\n[使用例](examples/synthesis.cpp)\n", encoding="utf-8")
+            output = root / "jekyll"
+            pages.write_auto_guides(root, output, set(), "recorded-revision")
+            overview = (output / "auto/index.md").read_text(encoding="utf-8")
+            synthesis = (output / "auto/synthesis.md").read_text(encoding="utf-8")
+            self.assertIn("permalink: /auto/index.html", overview)
+            self.assertIn("{{ '/auto/synthesis.html' | relative_url }}#samples", overview)
+            self.assertIn("{{ '/auto/index.html' | relative_url }}", synthesis)
+            self.assertIn("/blob/recorded-revision/Auto/examples/synthesis.cpp", synthesis)
+
+    def test_auto_navigation_requires_a_link_to_the_local_guide(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory)
+            (site / "auto").mkdir()
+            (site / "auto/index.html").write_text("<h1>Auto</h1>", encoding="utf-8")
+            (site / "quality.html").write_text("<h1>品質</h1>", encoding="utf-8")
+            expected = {"index": {"auto/index.html"}}
+            (site / "index.html").write_text('<a href="/preview/auto/index.html">Auto</a>', encoding="utf-8")
+            result = pages.validate_site(site, {"auto/index"}, "/preview", expected_navigation=expected)
+            self.assertTrue(result["passed"])
+            (site / "index.html").write_text(
+                '<a href="https://example.net/preview/auto/index.html">Auto</a>', encoding="utf-8")
+            result = pages.validate_site(site, {"auto/index"}, "/preview", expected_navigation=expected)
+            self.assertFalse(result["passed"])
+            self.assertEqual(result["missing_navigation_links"], [{"page": "index", "url": "/preview/auto/index.html"}])
+
     def test_symlink_library_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

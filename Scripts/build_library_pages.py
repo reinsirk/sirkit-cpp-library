@@ -43,6 +43,7 @@ SOURCE_GROUPS = {"DataStructure": "データ構造", "Graph": "グラフ", "Math
                  "Geometry": "幾何", "Algorithm": "アルゴリズム", "Internal": "内部部品"}
 VARIANT_MANIFEST = "Variants/manifest.json"
 VARIANT_GUIDE = "Document/fast_variants.md"
+AUTO_GUIDES = {"Auto/README.md": "auto/index.html", "Auto/synthesis.md": "auto/synthesis.html"}
 PAGE_KEYWORDS = ".competitive-verifier/page-keywords.json"
 SEARCH_INDEX = "assets/library-search.json"
 SEARCH_SCRIPT = "assets/library-search.mjs"
@@ -184,7 +185,8 @@ def validate_site(site: Path, pages: set[str], baseurl: str,
                   expected_apis: dict[str, str] | None = None,
                   expected_downloads: dict[str, dict[str, str]] | None = None,
                   expected_version_links: dict[str, set[str]] | None = None, *,
-                  expected_search: list[dict] | None = None) -> dict:
+                  expected_search: list[dict] | None = None,
+                  expected_navigation: dict[str, set[str]] | None = None) -> dict:
     class Links(HTMLParser):
         def __init__(self):
             super().__init__()
@@ -226,14 +228,22 @@ def validate_site(site: Path, pages: set[str], baseurl: str,
     broken, api_mismatches, download_link_mismatches, count = [], [], [], 0
     downloads = expected_downloads or {}
     versions = expected_version_links or {}
+    navigation = expected_navigation or {}
     search_pages = {"index", *downloads.keys()} if expected_search is not None else set()
     search_mismatches = []
+    missing_navigation = []
     version_link_mismatches, version_anchors = [], {}
     for path in site.rglob("*.html"):
         count += 1
         links = Links()
         links.feed(path.read_text(encoding="utf-8"))
         source = path.relative_to(site).as_posix().removesuffix(".html")
+        if source in navigation:
+            actual = {unquote(parts.path) for url in links.urls
+                      if not (parts := urlsplit(url)).scheme and not parts.netloc}
+            missing_navigation.extend({"page": source, "url": baseurl + "/" + target}
+                                      for target in sorted(navigation[source])
+                                      if baseurl + "/" + target not in actual)
         if source in search_pages and (links.search_indexes != [f"{baseurl}/{SEARCH_INDEX}"]
                                        or f"{baseurl}/{SEARCH_SCRIPT}" not in links.urls):
             search_mismatches.append(source)
@@ -283,8 +293,10 @@ def validate_site(site: Path, pages: set[str], baseurl: str,
             "download_mismatches": download_mismatches, "download_link_mismatches": download_link_mismatches,
             "downloads_checked": len(assets), "version_link_mismatches": version_link_mismatches,
             "missing_version_anchors": missing_version_anchors, "search_mismatches": search_mismatches,
+            "missing_navigation_links": missing_navigation,
             "passed": not (missing or broken or api_mismatches or download_mismatches or download_link_mismatches
-                           or version_link_mismatches or missing_version_anchors or search_mismatches)}
+                           or version_link_mismatches or missing_version_anchors or search_mismatches
+                           or missing_navigation)}
 
 
 def source_paths(root: Path) -> list[str]:
@@ -427,6 +439,7 @@ def write_version_lists(jekyll: Path, variants: dict[str, dict[tuple[str, bool],
             title = f"{profile}・{label}のライブラリ一覧"
             lines = ["---", "layout: default", f"permalink: /{page}.html", f"title: {title}", "---", "",
                      f'<nav><a href="{site_link("")}">版を選び直す</a> · '
+                     f'<a href="{site_link(AUTO_GUIDES["Auto/README.md"])}">Auto の使い方</a> · '
                      f'<a href="{site_link("quality.html")}">テスト・性能</a> · '
                      f'<a href="{site_link("licenses/index.html")}">ライセンス</a></nav>',
                      f'<h1>{title}</h1>', f'<p>{version_profile_note(fast)}</p>',
@@ -527,8 +540,12 @@ def rewrite_links(text: str, document: str, root: Path, sources: set[str], revis
         if not resolved.is_relative_to(root.resolve()):
             return label + "(" + github_link(document, revision) + ")"
         relative = resolved.relative_to(root.resolve()).as_posix()
-        url = (site_link(relative + ".html") if relative in sources
-               else github_link(relative, revision, directory=resolved.is_dir()))
+        if relative in AUTO_GUIDES:
+            url = site_link(AUTO_GUIDES[relative])
+        elif relative in sources:
+            url = site_link(relative + ".html")
+        else:
+            url = github_link(relative, revision, directory=resolved.is_dir())
         if parts.fragment:
             url += "#" + quote(parts.fragment, safe="-_")
         return label + "(" + url + ")"
@@ -690,6 +707,22 @@ def isolated_index(root: Path, paths: list[str]):
         yield environment
 
 
+def write_auto_guides(root: Path, jekyll: Path, sources: set[str], revision: str) -> None:
+    for document, permalink in AUTO_GUIDES.items():
+        text = (root / document).read_text(encoding="utf-8")
+        title = text.splitlines()[0].removeprefix("# ")
+        content = rewrite_links(literal_liquid(protect_reference_literals(text)), document, root, sources, revision)
+        page = jekyll / Path(permalink).with_suffix(".md")
+        page.parent.mkdir(parents=True, exist_ok=True)
+        navigation = "[ライブラリページ](" + site_link("") + ")"
+        if document != "Auto/README.md":
+            navigation += " · [Auto の使い方](" + site_link(AUTO_GUIDES["Auto/README.md"]) + ")"
+        page.write_text(
+            "---\nlayout: default\npermalink: /" + permalink
+            + "\ntitle: " + json.dumps(title, ensure_ascii=False) + "\n---\n\n"
+            + navigation + "\n\n" + content, encoding="utf-8")
+
+
 def upstream_license_sources() -> dict:
     return {"version": VERIFIER_VERSION, "revision": VERIFIER_REVISION, "files": [
         {"filename": name, "url": "https://raw.githubusercontent.com/competitive-verifier/"
@@ -773,7 +806,7 @@ def build(root: Path, output: Path, reports: list[Path], *, production: bool = F
         if path.resolve() != path or not path.is_file():
             raise ValueError("コンパイラ別版の入力が見つからないか、symlinkです: " + name)
     watched_paths.update(variant_inputs)
-    for pattern in ("Document/**/*.md", "Verify/current/drivers/*", "Verify/current/common/*",
+    for pattern in ("Document/**/*.md", *AUTO_GUIDES, "Verify/current/drivers/*", "Verify/current/common/*",
                     "Verify/current/groups/*.json", "Verify/current/submissions/*.cpp"):
         for path in root.glob(pattern):
             if path.is_symlink() or not path.resolve().is_relative_to(root):
@@ -909,6 +942,7 @@ def build(root: Path, output: Path, reports: list[Path], *, production: bool = F
     (output / "jekyll/fast-guide.md").write_text(
         "---\nlayout: default\npermalink: /fast-guide.html\ntitle: 通常版と速度優先版\n---\n\n"
         "[版を選ぶ](" + site_link("") + ")\n\n" + guide, encoding="utf-8")
+    write_auto_guides(root, output / "jekyll", source_set, revision)
     downloads, version_links = write_version_lists(output / "jekyll", variants, titles, verification)
     assets = output / "jekyll/assets"
     assets.mkdir(parents=True, exist_ok=True)
@@ -940,8 +974,16 @@ def build(root: Path, output: Path, reports: list[Path], *, production: bool = F
         subprocess.run(["bundle", "config", "set", "--local", "path", str(output / "bundle")], cwd=output / "jekyll", check=True)
         subprocess.run(["bundle", "install", "--jobs", "4", "--retry", "2"], cwd=output / "jekyll", check=True)
         subprocess.run(["bundle", "exec", "jekyll", "build", "--destination", str(output / "site")], cwd=output / "jekyll", check=True)
-        validation = validate_site(output / "site", set(files) | set(downloads) | {"fast-guide", "licenses/index"}, baseurl,
-                                   page_apis, downloads, version_links, expected_search=index)
+        auto_pages = {page.removesuffix(".html") for page in AUTO_GUIDES.values()}
+        auto_home = AUTO_GUIDES["Auto/README.md"]
+        auto_details = AUTO_GUIDES["Auto/synthesis.md"]
+        navigation = {page: {auto_home} for page in ("index", *downloads)}
+        navigation[auto_home.removesuffix(".html")] = {auto_details}
+        navigation[auto_details.removesuffix(".html")] = {auto_home}
+        validation = validate_site(output / "site",
+                                   set(files) | set(downloads) | auto_pages | {"fast-guide", "licenses/index"}, baseurl,
+                                   page_apis, downloads, version_links, expected_search=index,
+                                   expected_navigation=navigation)
         dump(output / "reports/html-validation.json", validation)
         if not validation["passed"]:
             raise ValueError("ページ・リンク・コードの生成結果が不整合です。reports/html-validation.jsonを確認してください")
