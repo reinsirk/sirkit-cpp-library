@@ -24,14 +24,14 @@ class VariantMatrixTests(unittest.TestCase):
 
     def test_shards_cover_every_configuration_once(self):
         manifest = json.loads((variants.ROOT / "Variants/manifest.json").read_bytes())
-        for compiler in ("Clang", "MSVC"):
-            with self.subTest(compiler=compiler):
+        for compiler, count in (("Clang", 4), ("Clang", 8), ("MSVC", 4)):
+            with self.subTest(compiler=compiler, count=count):
                 work_items = variants.selected_variants(manifest["entries"], (compiler,), None)
                 assigned = Counter()
                 sources_by_shard = []
-                for index in range(4):
-                    shard = variants.shard_variants(work_items, index, 4)
-                    self.assertEqual(shard, list(reversed(variants.shard_variants(work_items[::-1], index, 4))))
+                for index in range(count):
+                    shard = variants.shard_variants(work_items, index, count)
+                    self.assertEqual(shard, list(reversed(variants.shard_variants(work_items[::-1], index, count))))
                     assigned.update((name, entry["path"]) for name, entry in shard)
                     sources_by_shard.append({entry["source"] for _, entry in shard})
                 self.assertEqual(assigned, Counter((name, entry["path"]) for name, entry in work_items))

@@ -356,7 +356,7 @@ class StructureTests(unittest.TestCase):
             ("windows-2025", "Clang", "x64", 4),
             ("windows-11-vs2026-arm", "Clang", "arm64", 4),
             ("macos-26", "Clang", "arm64", 4),
-            ("macos-26-intel", "Clang", "x64", 4),
+            ("macos-26-intel", "Clang", "x64", 8),
         ]
         self.assertEqual(job["strategy"]["matrix"]["include"], [
             {"os": operating_system, "compiler": compiler, "arch": arch, "shard": index, "shards": count}
