@@ -61,6 +61,39 @@ int main()
     check(patterns.maximum_query_length <= 7, "query horizon for dimension four");
     check(patterns.oracle_calls < 255, "dimension four should use fewer calls than full depth-seven enumeration");
 
+    const std::string first_holdout(512, 'a');
+    const auto second_holdout = first_holdout + "ba";
+    const auto third_holdout = first_holdout + "bb";
+    const std::array<std::string_view, 3> related_words{second_holdout, first_holdout, third_holdout};
+    const auto count_aba = [](std::string_view word) {
+        Field a{}, ab{}, aba{};
+        for (const char symbol : word) {
+            if (symbol == 'a') {
+                aba += ab;
+                a += 1;
+            } else {
+                ab += a;
+            }
+        }
+        return aba;
+    };
+    auto verification = exact;
+    verification.validation_words = related_words;
+    const auto shared = recover_weighted_automaton<Field>("ab", 6, count_aba, verification);
+    verification.max_matrix_elements = 1024; // Fits the model and basis but not the prefix state stack.
+    const auto rolling = recover_weighted_automaton<Field>("ab", 6, count_aba, verification);
+    check(shared.oracle_calls > 64 && shared.oracle_calls == rolling.oracle_calls,
+          "verification must use every sample with or without a prefix state stack");
+    check(serialize_weighted_automaton(shared.automaton) == serialize_weighted_automaton(rolling.automaton),
+          "verification strategy must not affect the recovered model");
+    verification = exact;
+    verification.validation_words = related_words;
+    check_throws<std::domain_error>([&] {
+        (void)recover_weighted_automaton<Field>("ab", 6, [&](std::string_view word) {
+            return count_aba(word) + Field(word == third_holdout);
+        }, verification);
+    }, "prefix sharing must still validate previously unknown words");
+
     // The shortest nonzero value can occur at the full observation depth.
     const auto singleton = [](std::string_view word) { return Field(word == "abba" ? 1 : 0); };
     const auto delayed = recover_weighted_automaton<Field>("ab", 5, singleton, exact);

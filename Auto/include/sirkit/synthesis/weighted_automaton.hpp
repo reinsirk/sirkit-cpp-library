@@ -15,6 +15,7 @@
 #define SIRKIT_SYNTHESIS_WEIGHTED_AUTOMATON_HPP
 
 #include <Math/Gaussian_Elimination.cpp>
+#include <String/String_Radix_Order.cpp>
 
 #include "assurance.hpp"
 #include "field.hpp"
@@ -60,6 +61,29 @@ inline SymbolTable index_alphabet(std::string_view alphabet)
     return indices;
 }
 
+template<class Field>
+void advance_state(std::span<const Field> state, const Matrix<Field> &matrix, std::span<Field> next)
+{
+    std::fill(next.begin(), next.end(), Field{0});
+    for (std::size_t i = 0; i < state.size(); ++i)
+    {
+        if (state[i] == Field{0})
+            continue;
+        const auto row = matrix.row(i);
+        for (std::size_t j = 0; j < next.size(); ++j)
+            next[j] += state[i] * row[j];
+    }
+}
+
+template<class Field>
+[[nodiscard]] Field weighted_output(std::span<const Field> state, std::span<const Field> final)
+{
+    Field result{0};
+    for (std::size_t i = 0; i < state.size(); ++i)
+        result += state[i] * final[i];
+    return result;
+}
+
 } // namespace weighted_detail
 
 template<class Field>
@@ -93,21 +117,10 @@ public:
             const auto index = indices_[static_cast<unsigned char>(letter)];
             if (index == std::string_view::npos)
                 throw std::invalid_argument("weighted automaton: word contains a symbol outside the alphabet");
-            const auto &matrix = transitions_[index];
-            std::fill(next.begin(), next.end(), Field{0});
-            for (std::size_t i = 0; i < state_count(); ++i)
-            {
-                if (state[i] == Field{0})
-                    continue;
-                for (std::size_t j = 0; j < state_count(); ++j)
-                    next[j] += state[i] * matrix(i, j);
-            }
+            weighted_detail::advance_state<Field>(state, transitions_[index], next);
             state.swap(next);
         }
-        Field result{0};
-        for (std::size_t i = 0; i < state_count(); ++i)
-            result += state[i] * final_[i];
-        return result;
+        return weighted_detail::weighted_output<Field>(state, final_);
     }
 
 private:
@@ -141,6 +154,63 @@ struct WeightedRecovery
 };
 
 namespace weighted_detail {
+
+template<class Field>
+[[nodiscard]] bool verify_samples(const WeightedAutomaton<Field> &model, const SymbolTable &indices,
+                                  const std::unordered_map<std::string, Field> &samples,
+                                  std::size_t maximum_length, std::size_t max_matrix_elements)
+{
+    const auto rank = model.state_count();
+    if (rank == 0)
+        return std::ranges::all_of(samples, [](const auto &sample) { return sample.second == Field{0}; });
+
+    if (samples.size() < 64 || maximum_length >= max_matrix_elements / rank)
+    {
+        std::vector<Field> state(rank), next(rank);
+        for (const auto &[word, expected] : samples)
+        {
+            std::ranges::copy(model.initial(), state.begin());
+            for (const unsigned char symbol : word)
+            {
+                advance_state<Field>(state, model.transitions()[indices[symbol]], next);
+                state.swap(next);
+            }
+            if (weighted_output<Field>(state, model.final()) != expected)
+                return false;
+        }
+        return true;
+    }
+
+    // Adjacent words in lexical order reuse the states of their common prefix.
+    std::vector<std::string_view> words;
+    std::vector<const Field*> expected;
+    words.reserve(samples.size());
+    expected.reserve(samples.size());
+    for (const auto &[word, value] : samples)
+    {
+        words.emplace_back(word);
+        expected.push_back(&value);
+    }
+    const auto order = ::sirkit::string_radix_order(std::span<const std::string_view>(words), model.alphabet());
+    std::vector<Field> states((maximum_length + 1) * rank);
+    auto at_depth = [&](std::size_t depth) { return std::span<Field>(states).subspan(depth * rank, rank); };
+    std::ranges::copy(model.initial(), states.begin());
+    std::string_view previous;
+    for (const auto index : order)
+    {
+        const auto word = words[index];
+        const auto shared = std::ranges::mismatch(previous, word).in2 - word.begin();
+        for (auto depth = static_cast<std::size_t>(shared); depth < word.size(); ++depth)
+        {
+            const auto symbol = static_cast<unsigned char>(word[depth]);
+            advance_state<Field>(at_depth(depth), model.transitions()[indices[symbol]], at_depth(depth + 1));
+        }
+        if (weighted_output<Field>(at_depth(word.size()), model.final()) != *expected[index])
+            return false;
+        previous = word;
+    }
+    return true;
+}
 
 inline void charge_words(std::size_t &remaining_bytes, std::size_t bytes)
 {
@@ -264,6 +334,9 @@ template<class Field, class Oracle>
     auto remaining_bytes = options.max_word_bytes;
     const auto suffixes = weighted_detail::make_suffixes(alphabet, state_bound, options, remaining_bytes);
     std::unordered_map<std::string, Field> cache;
+    // The empty-prefix row asks for every suffix before any other row.
+    if (suffixes.size() > 32)
+        cache.reserve(std::min(suffixes.size(), options.max_oracle_calls));
     std::size_t maximum_query_length = 0;
     const auto remember = [&](std::string word, Field value) {
         maximum_query_length = std::max(maximum_query_length, word.size());
@@ -370,9 +443,8 @@ template<class Field, class Oracle>
                                    std::move(transitions), std::move(final));
     for (const auto word : options.validation_words)
         query(std::string(word));
-    for (const auto &[word, expected] : cache)
-        if (model.evaluate(word) != expected)
-            throw std::domain_error("weighted automaton: model disagrees with an oracle sample");
+    if (!weighted_detail::verify_samples(model, indices, cache, maximum_query_length, options.max_matrix_elements))
+        throw std::domain_error("weighted automaton: model disagrees with an oracle sample");
 
     const auto assurance = options.assume_state_bound || alphabet.empty() ? Assurance::proven
                                                                           : Assurance::empirically_verified;
