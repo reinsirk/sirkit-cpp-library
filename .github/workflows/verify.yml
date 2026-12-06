@@ -29,8 +29,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Generated source and Verify synchronization
-        run: python3 -c 'from pathlib import Path; from Scripts.package_revised_libraries import check_generated; check_generated(Path.cwd())'
+      - name: Generate and verify the release archives
+        run: python3 Scripts/package_release.py "$RUNNER_TEMP/distribution"
       - name: Require search keywords for every library
         run: python3 -c 'from Scripts import build_library_pages as pages; pages.page_keywords(pages.ROOT, pages.source_paths(pages.ROOT))'
       - name: README and online status synchronization
@@ -953,7 +953,7 @@ jobs:
           set -euo pipefail
           {
             printf '## Verify\n\n| 検査 | 結果 |\n| --- | --- |\n'
-            printf '| 生成物・README集計 | %s |\n' "$GENERATED_RESULT"
+            printf '| 配布ZIP・生成物・README集計 | %s |\n' "$GENERATED_RESULT"
             printf '| Pythonテスト（2分割） | %s |\n' "$PYTHON_TESTS_RESULT"
             printf '| C++23 Verify（AMD64・ARM64） | %s |\n' "$VERIFY_RESULT"
             printf '| 配布8版の単独ビルド・動作検査 | %s |\n' "$VARIANT_BUILDS_RESULT"
