@@ -212,6 +212,10 @@ def collect_normal(value: dict, root: Path, entries: dict, append) -> None:
         raise ReportError("入力例照合のコンパイラ・設定が不正です")
     identifiers = value.get("plan", {}).get("selected_ids")
     rows = value.get("results")
+    if value.get("status") == "SKIPPED":
+        if identifiers != [] or rows != []:
+            raise ReportError("対象なしの入力例照合に結果があります")
+        return
     if not isinstance(identifiers, list) or not identifiers or len(set(identifiers)) != len(identifiers):
         raise ReportError("入力例照合の対象が空または重複しています")
     if not all(isinstance(x, str) and x in entries for x in identifiers) or not isinstance(rows, list):
@@ -331,6 +335,11 @@ def collect_contracts(value: dict, root: Path, entries: dict, append) -> None:
 
 def collect_instrumented(value: dict, root: Path, entries: dict, append) -> None:
     mode = value["mode"]
+    if value.get("status") == "SKIPPED":
+        if (value.get("checked") is not True or value.get("scope_sources") != []
+                or value.get("selected_ids") != [] or value.get("results") != []):
+            raise ReportError("対象なしの計測に結果があります")
+        return
     if value.get("checked") is not True or value.get("status") not in {"PASS", "FAIL", "running"}:
         raise ReportError("計測はchecked実行が必要です")
     recorded = hashes(value.get("all_source_hashes")); library_hashes = hashes(value.get("library_source_hashes"))

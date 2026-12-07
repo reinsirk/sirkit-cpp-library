@@ -239,7 +239,7 @@ class RunTests(unittest.TestCase):
         with patch.object(ci.prepare_verify, "run_tests") as run:
             ci.run_selected(self.entries, {"selected_ids": []}, "g++", False, self.output)
         run.assert_not_called()
-        self.assertEqual(json.loads(self.output.read_text())["status"], "PASS")
+        self.assertEqual(json.loads(self.output.read_text())["status"], "SKIPPED")
 
 
 class CommandLineTests(unittest.TestCase):

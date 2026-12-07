@@ -1,23 +1,25 @@
 # CIの品質検査
 
-`main`向けPRでは毎回全件のローカルVerifyを実行し、オンラインACとは別に結果を記録します。各ジョブの結果はActionsのSummaryで確認できます。詳しいJSON、HTML、診断結果はArtifactに14日間保存します。
+`main` 向けPRでは、PRのベースコミットと実際にテストするマージ版を比較します。ライブラリ本体やVerifyが変わった場合、変更箇所と依存関係から対象を選びます。CIスクリプト、コンパイラ設定、共有する検証資材など、検査全体に影響するファイルの変更では全件を選びます。配布ZIPと生成物の整合性、Pythonテスト、共通のAPI契約は毎回確認します。
+
+ワークフローはPRごとに起動し、最終チェック `Verify result` が各ジョブの結果を集約します。差分検査の対象がないジョブは、その旨を結果に記録します。各ジョブのSummaryとArtifactで対象や診断を確認できます。Artifactの保存期間は14日間です。
 
 | 検査 | 対象・結果 |
 | --- | --- |
-| C++23 Verify | AMD64とARM64で全対象をビルド・実行し、出力を照合する。両環境でGCC/Clang、通常/標準代替、入力検査有効/無効を試す。 |
-| 配布8版の検査 | 配布版全ファイルの単独構文と登録済みの動作テストを確認する。AMD64・ARM64の両方で、LinuxはGCCとClang、WindowsはMSVCとClang、macOSはApple Clangとlibc++を使う。 |
-| QEMUでの全件Verify | LoongArch64、RISC-V 64、POWER 64（リトルエンディアン）、s390x（ビッグエンディアン）で、GCCとClangで全Verifyの入力例とローカル回帰テストを実行する。 |
+| C++23 Verify | AMD64とARM64で対象の出力を照合する。両環境でGCC/Clang、通常/標準代替、入力検査有効/無効を試す。 |
+| 配布8版の検査 | 対象原本の配布版で単独構文と登録済みの動作テストを確認する。AMD64・ARM64の両方で、LinuxはGCCとClang、WindowsはMSVCとClang、macOSはApple Clangとlibc++を使う。 |
+| QEMU Verify | LoongArch64、RISC-V 64、POWER 64（リトルエンディアン）、s390x（ビッグエンディアン）で、対象Verifyの入力例と共通の移植性テストを実行する。 |
 | 正常系・失敗系 | 入力例・契約テストと補足テストで、正常な結果や失敗時の例外・戻り値を照合する。 |
-| Library Checker公式ケース | 全LC対象を外部キャッシュで生成し、全ケースを公式checkerで照合する。実行上限は1ケース30秒。 |
+| Library Checker公式ケース | 選んだVerifyの全ケースを生成し、公式checkerで照合する。実行上限は1ケース30秒。 |
 | 決定的Max・構造ケース | Unionfind、永続UFのNo.2295、2次元・3次元累積和を独立参照と照合する。実行上限は1ケース60秒。 |
 | ASan/UBSan | 通常版のchecked実行で、範囲外アクセス・解放後の参照・未定義動作を検出する。 |
-| カバレッジ | checked実行で通常版本体の行・直接分岐を測定し、両方100%を必須にする。未計測も失敗。 |
+| カバレッジ | 対象の通常版本体をchecked実行で計測し、行と直接分岐に100%を求める。対象の計測が欠けた場合も失敗。 |
 | 作法 | 通常版をCore Guidelines・Google Styleの2プロファイルで検査する。`Fast/`は対象外。 |
 | 日本語文書 | PRで変更したMarkdownとサイトのHTMLテンプレートをyomiyasuで検査する。 |
 
 GitHub Actionsでは、正答と実行上限を検査します。変更前後の時間は[手元の性能測定](#性能退行の検査)で比較できます。
 
-各ライブラリの結果は[ライブラリページ](https://reinsirk.github.io/sirkit-cpp-library/)にも表示します。ソースSHAが合わない記録は未検証です。Library Checker欄は、対応するVerifyの登録がなければ「無し」、登録済みで結果がなければ「未測定」と表示します。[生成・公開・外部問題資産の扱い](library_pages.md)を参照してください。
+各ライブラリの結果はライブラリページにも表示します。今回選ばれなかったライブラリは、該当する計測がなければ「未測定」と表示します。Library Checkerに対応するVerifyの登録がなければ「無し」と表示します。オンラインACは提出記録に基づきます。[ライブラリページ](https://reinsirk.github.io/sirkit-cpp-library/)・[生成と公開](library_pages.md)
 
 ```sh
 python3 Scripts/ci_contracts.py --compiler g++ --output /tmp/contracts
@@ -62,10 +64,10 @@ Verifyごとに設定されたGCC用の`#pragma GCC optimize`は生成ソース�
 
 ### AtCoder設定
 
-AMD64ではローカルVerify全件をGCC・Clangの一般設定とAtCoder設定で実行します。
+AMD64では選んだローカルVerifyをGCC・Clangの一般設定とAtCoder設定で実行します。
 
 - GCCの`atcoder`はGCC 15を使い、`-fmodules`とGCC用のconstexpr上限を指定します。`-flto=auto`は2026年6月の公式更新でGCC設定から削除されました。[更新のお知らせ](https://atcoder.jp/posts/language_update20260616_jp)
-- Clangの`atcoder-clang`はUbuntuのClang 21とlibc++を使い、`-fconstexpr-steps=524288`、`-flto=auto`、`lld`、`compiler-rt`、`libunwind`を指定します。Verify全件を検査有効・省略の両方で実行します。[AtCoderの言語設定](https://img.atcoder.jp/file/language-update/2025-10/language-list.html)
+- Clangの`atcoder-clang`はUbuntuのClang 21とlibc++を使い、`-fconstexpr-steps=524288`、`-flto=auto`、`lld`、`compiler-rt`、`libunwind`を指定します。選んだVerifyは検査有効・省略の両方で実行します。[AtCoderの言語設定](https://img.atcoder.jp/file/language-update/2025-10/language-list.html)
 
 両設定で`-std=gnu++23 -O2 -Wall -Wextra -march=native`、`ATCODER`・`ONLINE_JUDGE`・`NOMINMAX`、自動変数のゼロ初期化、OpenMPなどを指定します。実行環境はUbuntuのCIランナーです。AtCoder固有の検索パス、Verifyで使わない外部ライブラリやプリコンパイル済み標準モジュールは省きます。
 
@@ -91,13 +93,13 @@ python3 Scripts/verify_variants.py --compiler GCC --compiler Clang --syntax-only
 
 Visual Studioの開発者コマンドプロンプトでは`--compiler MSVC`を指定し、出力先をWindowsのパスに置き換えます。
 
-GCCとClangで全Verifyを各アーキテクチャ向けに静的リンクし、標準C++の代替経路で入力検査の有効・省略を試します。累積和、永続配列、高速入出力、動的ビット集合の独立テストも対象です。実行件数はActionsのSummaryに表示し、Verifyごとの結果は `qemu-verify-<コンパイラ>-<アーキテクチャ>` に保存します。
+GCCとClangで対象のVerifyを各アーキテクチャ向けに静的リンクし、標準C++の代替経路で入力検査の有効・省略を試します。累積和、永続配列、高速入出力、動的ビット集合の独立テストは毎回実行します。実行件数はActionsのSummaryに表示し、Verifyごとの結果は `qemu-verify-<コンパイラ>-<アーキテクチャ>` に保存します。
 
 ## Max・難ケースの範囲
 
 公式データ生成だけは子プロセスのスタックを512MiB以上（環境の上限内）にし、公式正解の深い再帰に対応します。提出プログラムの実行条件は変更しません。生成失敗時は終了コード・シグナル・ログSHAを記録し、生ログや公式入力は成果物へ含めません。
 
-毎PRでLC対象全件の公式ケースを実行し、`info.toml`の件数と入出力の集合・SHAを確認します。最大ランダムや専用TLE対策を名前で除外せず、最後のケースまで必要です。ただし`max_random`という名前だけでN・Qの両方が最大とは判断しません。
+PRでは選んだ各Verifyの公式ケースをすべて実行し、`info.toml`の件数と入出力の集合・SHAを確認します。最大ランダムと専用TLE対策のケースも照合します。ただし`max_random`という名前だけでN・Qの両方が最大とは判断しません。
 
 Convolution (Large)は、固定した公式ジェネレーターと正解プログラムで1ケースずつ入出力を生成し、SHAの確認と判定を終えてから削除します。性能測定では先に公式入力のバイト数を1件ずつ調べ、最大入力と各系列の代表ケースを選んで再生成します。
 
@@ -114,9 +116,9 @@ python3 Scripts/ci_instrumented.py --mode coverage --compiler clang++-18 \
   --gcc g++-15 --gcov gcov-15 --output /tmp/coverage
 ```
 
-`--id`で個別指定できます。指定を省くとオンライン向けVerifyと独立参照を含むローカル補足の全件です。入力検査とassertを有効にし、失敗や結果の欠落はCI失敗にします。
+`--id` で個別指定し、`--base` で変更範囲を選べます。どちらも省くと全件を検査します。入力検査とassertを有効にし、失敗や結果の欠落はCI失敗にします。
 
-PRではカバレッジ計測を4ジョブで並列実行します。全件の計測がそろい、ソースが計測時と一致することを確認してから、行・分岐の100%判定と公開用レポートの生成を行います。
+PRでは対象原本を使うテストと、同一の共有部品の計測を補うテストを選びます。4ジョブの結果がそろい、ソースが計測時と一致することを確認してから、対象原本の行・分岐に100%を求めます。ある分割に対象がなくても、その分割の結果を集約時に照合します。
 
 カバレッジはプログラム別に計測し、原本の行・分岐位置ごとに到達結果をまとめます。分岐は原本に直接書かれた条件のtrue/falseを数え、マクロ展開内部を除きます。driver・標準ライブラリ・vendor・生成された派生版も除きます。入力例だけで全入力を網羅したとは扱いません。実体化されていないテンプレートや、テストから呼ばれていないAPIには、行カバレッジだけでは検出できない不足があります。
 

@@ -41,6 +41,29 @@ class UnitTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ci.select_entries(entries, ["unknown"])
 
+    def test_scoped_coverage_uses_shared_copies_without_expanding_the_gate(self):
+        name = self.entry["libraries"][0]
+        other = {**self.entry, "id": "other", "libraries": ["Algorithm/Other.cpp"]}
+        copies = [[(str(self.root / name), 1, 4), (str(self.root / "Algorithm/Other.cpp"), 9, 12)]]
+        with (patch.object(ci.ci_verify, "git_changed_paths", return_value=[name]),
+              patch.object(ci, "shared_coverage_blocks", return_value=copies)):
+            coverage_entries, targets = ci.select_for_base([self.entry, other], "base", self.root, coverage=True)
+            sanitizer_entries, _ = ci.select_for_base([self.entry, other], "base", self.root, coverage=False)
+        self.assertEqual(coverage_entries, [self.entry, other])
+        self.assertEqual(sanitizer_entries, [self.entry])
+        self.assertEqual(targets, {name})
+
+    def test_registry_supplement_selects_only_its_own_source(self):
+        name = self.entry["libraries"][0]
+        old = {"format": 1, "tests": {"single_test.cpp": [name]}}
+        new = {**old, "gcc_line_tests": ["single_test.cpp"]}
+        registry = self.root / ci.COVERAGE_TESTS
+        registry.parent.mkdir(parents=True)
+        registry.write_text(json.dumps(new))
+        previous = subprocess.CompletedProcess([], 0, stdout=json.dumps(old).encode())
+        with patch.object(ci.subprocess, "run", return_value=previous):
+            self.assertEqual(ci.registry_affected_sources("base", self.root), {name})
+
     def test_coverage_registration_uses_driver_include_order_and_tracks_support(self):
         registry = self.root / ci.COVERAGE_TESTS
         registry.parent.mkdir(parents=True)
@@ -520,6 +543,29 @@ def toolchain(coverage):
 
 
 class CoverageIntegrationTests(unittest.TestCase):
+    def test_scoped_coverage_merges_empty_shards_but_requires_every_report(self):
+        compiler, profdata, cov = toolchain(True)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            entry = fixture(root)
+            entry["samples"].append({"input": "0\n", "output": "0\n"})
+            targets = set(entry["libraries"])
+            other = root / "Algorithm/Other.cpp"
+            other.write_text("int uncalled(int x) { return x > 0 ? 1 : 0; }\n")
+            entry["libraries"].append("Algorithm/Other.cpp")
+            for index in range(4):
+                partial = ci.run([entry] if index == 0 else [], root=root, output=root / f"coverage-part-{index}",
+                                 mode="coverage", compiler=compiler, llvm_profdata=profdata, llvm_cov=cov,
+                                 available=[entry], coverage_shard=(index, 4), scope_sources=targets)
+                self.assertEqual(partial["status"], "PASS" if index == 0 else "SKIPPED", partial)
+            report = merge_ci_coverage.merge([entry], root, root, root / "merged", 4, {}, scope_sources=targets)
+            self.assertEqual(report["status"], "PASS", report)
+            result = json.loads((root / "merged/coverage.json").read_text())
+            self.assertEqual({file["filename"] for file in result["files"]}, {str(root / name) for name in targets})
+            (root / "coverage-part-3/results.json").unlink()
+            with self.assertRaises(FileNotFoundError):
+                merge_ci_coverage.merge([entry], root, root, root / "missing", 4, {}, scope_sources=targets)
+
     def test_coverage_shards_use_the_same_full_gate_and_reject_missing_exports(self):
         compiler, profdata, cov = toolchain(True)
         with tempfile.TemporaryDirectory() as temporary:

@@ -11,6 +11,7 @@ permissions:
 env:
   PYTHONDONTWRITEBYTECODE: "1"
   SIRKIT_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+  SIRKIT_PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
   SIRKIT_COVERAGE_SHARDS: "4"
 
 concurrency:
@@ -129,7 +130,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          args=(--all --compiler "$VERIFY_COMPILER" --compile-profile "$VERIFY_COMPILE_PROFILE"
+          args=(--base "$SIRKIT_PR_BASE_SHA" --compiler "$VERIFY_COMPILER" --compile-profile "$VERIFY_COMPILE_PROFILE"
                 --jobs 4 --skip-sync --results "$VERIFY_RESULTS/result.json")
           if [[ "$VERIFY_ARITHMETIC" == portable ]]; then
             args+=(--fallback)
@@ -212,6 +213,7 @@ jobs:
         run: git config --global core.autocrlf false
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
@@ -280,7 +282,7 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: >-
-          python3 Scripts/verify_variants.py --compiler "${{ matrix.compiler }}"
+          python3 Scripts/verify_variants.py --base "$SIRKIT_PR_BASE_SHA" --compiler "${{ matrix.compiler }}"
           --gcc g++-15 --clang clang++-18
           --gcc-install-dir "$(dirname "$(g++-15 -print-libgcc-file-name)")"
           --syntax-only --run-tests --jobs 4 --acl-include .verify-acl
@@ -294,7 +296,7 @@ jobs:
           call "%SIRKIT_VCVARS%" %SIRKIT_MSVC_ARCH% || exit /b 1
           where cl | findstr /I /L /C:"\Host%SIRKIT_MSVC_ARCH%\%SIRKIT_MSVC_ARCH%\cl.exe" >nul || exit /b 1
           cd /d "%GITHUB_WORKSPACE%"
-          python -X utf8 Scripts/verify_variants.py --compiler MSVC --syntax-only --run-tests --jobs 2 --acl-include .verify-acl ^
+          python -X utf8 Scripts/verify_variants.py --base "%SIRKIT_PR_BASE_SHA%" --compiler MSVC --syntax-only --run-tests --jobs 2 --acl-include .verify-acl ^
             --shard-index ${{ matrix.shard }} --shard-count ${{ matrix.shards }} ^
             --output "%RUNNER_TEMP%\variant-builds.json" --summary "%GITHUB_STEP_SUMMARY%"
       - name: Verify common and Clang-specific variants on Windows
@@ -309,7 +311,7 @@ jobs:
           > "%RUNNER_TEMP%\clang-stl-probe.cpp" echo #include ^<version^>
           "%SIRKIT_WINDOWS_CLANG%" --target="%SIRKIT_CLANG_TARGET%" -std=c++23 -fsyntax-only "%RUNNER_TEMP%\clang-stl-probe.cpp" || exit /b 1
           cd /d "%GITHUB_WORKSPACE%"
-          python -X utf8 Scripts/verify_variants.py --compiler Clang --clang "%SIRKIT_WINDOWS_CLANG%" --clang-target "%SIRKIT_CLANG_TARGET%" --syntax-only --run-tests --jobs 2 --acl-include .verify-acl ^
+          python -X utf8 Scripts/verify_variants.py --base "%SIRKIT_PR_BASE_SHA%" --compiler Clang --clang "%SIRKIT_WINDOWS_CLANG%" --clang-target "%SIRKIT_CLANG_TARGET%" --syntax-only --run-tests --jobs 2 --acl-include .verify-acl ^
             --shard-index ${{ matrix.shard }} --shard-count ${{ matrix.shards }} ^
             --output "%RUNNER_TEMP%\variant-builds.json" --summary "%GITHUB_STEP_SUMMARY%"
       - name: Verify common and Clang-specific variants on macOS
@@ -331,7 +333,7 @@ jobs:
           #error Apple Clang with libc++ is required
           #endif
           CPP
-          python3 Scripts/verify_variants.py --compiler Clang --clang "$clang" --clang-target "$target" \
+          python3 Scripts/verify_variants.py --base "$SIRKIT_PR_BASE_SHA" --compiler Clang --clang "$clang" --clang-target "$target" \
             --syntax-only --run-tests --jobs 2 --acl-include .verify-acl \
             --shard-index ${{ matrix.shard }} --shard-count ${{ matrix.shards }} \
             --output "$RUNNER_TEMP/variant-builds.json" --summary "$GITHUB_STEP_SUMMARY"
@@ -360,6 +362,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Install cross compiler and emulator
         env:
@@ -370,7 +373,7 @@ jobs:
           packages=("g++-15-$SIRKIT_CROSS_TOOLCHAIN" qemu-user libboost-dev)
           if [[ "$SIRKIT_COMPILER" == Clang ]]; then packages+=(clang-18); fi
           sudo apt-get install -y --no-install-recommends "${packages[@]}"
-      - name: Run all local Verify in QEMU
+      - name: Run affected local Verify in QEMU
         env:
           SIRKIT_CROSS_TOOLCHAIN: ${{ matrix.toolchain }}
           SIRKIT_CROSS_TARGET: ${{ matrix.target }}
@@ -388,7 +391,7 @@ jobs:
           fi
           verify_args=()
           for arg in "${compiler_args[@]}"; do verify_args+=("--compiler-arg=$arg"); done
-          python3 Scripts/ci_verify.py --all --compiler "$compiler" "${verify_args[@]}" \
+          python3 Scripts/ci_verify.py --base "$SIRKIT_PR_BASE_SHA" --compiler "$compiler" "${verify_args[@]}" \
             --qemu "qemu-$SIRKIT_CROSS_TARGET" --fallback --jobs 4 --skip-sync \
             --results "$RUNNER_TEMP/qemu-verify/result.json"
 
@@ -435,6 +438,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Install LLVM
         run: |
@@ -501,7 +505,7 @@ jobs:
             options+=(--shard-index "$VERIFY_SHARD" --shard-count "$SIRKIT_COVERAGE_SHARDS")
           fi
           python3 Scripts/ci_instrumented.py \
-            --mode "$VERIFY_MODE" --compiler clang++-18 \
+            --mode "$VERIFY_MODE" --base "$SIRKIT_PR_BASE_SHA" --compiler clang++-18 \
             --gcc-install-dir "$(dirname "$(g++-15 -print-libgcc-file-name)")" \
             --llvm-profdata llvm-profdata-18 --llvm-cov llvm-cov-18 \
             --gcc g++-15 --gcov gcov-15 "${options[@]}" \
@@ -549,17 +553,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
           pattern: coverage-part-*
           path: ${{ runner.temp }}/coverage-parts
           merge-multiple: false
-      - name: Combine all checked coverage and require 100%
+      - name: Combine coverage shards and require 100% for affected sources
         shell: bash
         run: |
           set -euo pipefail
-          python3 Scripts/merge_ci_coverage.py --parts "$RUNNER_TEMP/coverage-parts" \
+          python3 Scripts/merge_ci_coverage.py --base "$SIRKIT_PR_BASE_SHA" --parts "$RUNNER_TEMP/coverage-parts" \
             --shard-count "$SIRKIT_COVERAGE_SHARDS" --output "$RUNNER_TEMP/coverage" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
@@ -581,6 +586,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Install clang-tidy
         run: |
@@ -591,6 +597,7 @@ jobs:
           CPP_GUIDE: ${{ matrix.guide }}
         run: >-
           python3 Scripts/ci_cpp_guidelines.py
+          --base "$SIRKIT_PR_BASE_SHA"
           --clang-tidy clang-tidy-18
           --gcc-install-dir "$(dirname "$(g++-15 -print-libgcc-file-name)")"
           --guide "$CPP_GUIDE" --jobs 4
@@ -619,6 +626,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Install compiler
         run: |
@@ -626,7 +634,7 @@ jobs:
           sudo apt-get install -y g++-15
       - name: Run deterministic full-size cases
         run: >-
-          python3 Scripts/ci_stress.py --compiler g++-15
+          python3 Scripts/ci_stress.py --base "$SIRKIT_PR_BASE_SHA" --compiler g++-15
           --case-timeout 60
           --output "$RUNNER_TEMP/stress-cases"
       - name: Summarize Max and structural cases
@@ -745,13 +753,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y g++-15
-      - name: Run all official full cases
+      - name: Run official full cases for affected Verify IDs
         env:
-          VERIFY_PR_BASE: ${{ github.event.pull_request.base.sha }}
           VERIFY_SHARD: ${{ matrix.shard }}
         run: >-
-          python3 Scripts/ci_library_checker.py --all --discard-test-data
-          --base "$VERIFY_PR_BASE"
+          python3 Scripts/ci_library_checker.py --discard-test-data
+          --base "$SIRKIT_PR_BASE_SHA"
           --shard-index "$VERIFY_SHARD" --shard-count 8
           --compiler g++-15
           --case-timeout 30
@@ -957,15 +964,15 @@ jobs:
             printf '| Pythonテスト（2分割） | %s |\n' "$PYTHON_TESTS_RESULT"
             printf '| C++23 Verify（AMD64・ARM64） | %s |\n' "$VERIFY_RESULT"
             printf '| 配布8版の単独ビルド・動作検査 | %s |\n' "$VARIANT_BUILDS_RESULT"
-            printf '| 4アーキテクチャのQEMU全件Verify | %s |\n' "$CROSS_ARCH_RESULT"
+            printf '| 4アーキテクチャのQEMU Verify | %s |\n' "$CROSS_ARCH_RESULT"
             printf '| ASan/UBSan・カバレッジの分割計測（checked） | %s |\n' "$INSTRUMENTED_RESULT"
-            printf '| 行・分岐カバレッジの全件100%%判定 | %s |\n' "$COVERAGE_RESULT"
+            printf '| 対象原本の行・分岐カバレッジ100%%判定 | %s |\n' "$COVERAGE_RESULT"
             printf '| Core Guidelines・Google Style（通常版のみ） | %s |\n' "$GUIDELINES_RESULT"
             printf '| checked正常系・期待した失敗系 | %s |\n' "$CONTRACT_RESULT"
             printf '| 公式Library Checkerケース（ローカル） | %s |\n' "$LIBRARY_CHECKER_RESULT"
             printf '| 決定的Max・構造ケース | %s |\n' "$STRESS_RESULT"
             printf '| 日本語文書の書式・表現（yomiyasu） | %s |\n' "$YOMIYASU_RESULT"
             printf '| ライブラリページのプレビュー | %s |\n' "$DOCUMENTATION_RESULT"
-            printf '\nローカル検証の結果です。オンラインACはREADMEのVerify一覧で別に管理します。\n'
+            printf '\n各ジョブのSummaryに差分検査の対象と実行結果を表示します。オンラインACはREADMEのVerify一覧で管理します。\n'
           } >> "$GITHUB_STEP_SUMMARY"
           [[ "$GENERATED_RESULT" == success && "$PYTHON_TESTS_RESULT" == success && "$VERIFY_RESULT" == success && "$VARIANT_BUILDS_RESULT" == success && "$CROSS_ARCH_RESULT" == success && "$INSTRUMENTED_RESULT" == success && "$COVERAGE_RESULT" == success && "$GUIDELINES_RESULT" == success && "$CONTRACT_RESULT" == success && "$LIBRARY_CHECKER_RESULT" == success && "$STRESS_RESULT" == success && "$YOMIYASU_RESULT" == success && "$DOCUMENTATION_RESULT" == success ]]

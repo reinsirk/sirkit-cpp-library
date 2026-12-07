@@ -18,16 +18,17 @@ import sys
 import tempfile
 
 try:
-    from . import ci_contracts, prepare_verify
+    from . import ci_contracts, ci_verify, prepare_verify
     from .ci_verify_summary import inline_code
 except ImportError:
     import ci_contracts
+    import ci_verify
     import prepare_verify
     from ci_verify_summary import inline_code
 
 ROOT = Path(__file__).resolve().parents[1]
 LIBRARY_DIRS = {"Algorithm", "DataStructure", "Geometry", "Graph", "Internal", "Math", "String"}
-COVERAGE_TESTS = "Verify/ci/coverage_tests.json"
+COVERAGE_TESTS = ci_verify.COVERAGE_REGISTRY
 COVERAGE_EXCLUSIONS = "Verify/ci/coverage_exclusions.json"
 X86_BASELINE_CPU = "Nehalem,-popcnt"
 X86_AVX2_CPU = "Haswell-noTSX"
@@ -175,6 +176,71 @@ def select_entries(entries: list[dict], requested: list[str] | None) -> list[dic
             raise ValueError("存在しないVerify ID: " + ", ".join(sorted(unknown)))
         return [entry for entry in entries if entry["id"] in requested]
     return list(entries)
+
+
+def registry_affected_sources(base: str, root: Path) -> set[str] | None:
+    previous = subprocess.run(["git", "show", "--end-of-options", f"{base}:{COVERAGE_TESTS}"],
+                              cwd=root, capture_output=True)
+    if previous.returncode:
+        return None
+    old = json.loads(previous.stdout)
+    new = json.loads((root / COVERAGE_TESTS).read_text(encoding="utf-8"))
+    lists = {"gcc_line_tests", "gcc_unchecked_line_tests", "clang_unchecked_tests", "i386_tests",
+             "x86_avx2_tests", "x86_binary128_tests", "x86_baseline_tests"}
+    if any(old.get(key) != new.get(key)
+           for key in (old.keys() | new.keys()) - lists - {"tests", "failure_tests", "support"}):
+        return None
+    affected_tests = set()
+    for key in ("tests", "support"):
+        before, after = old.get(key, {}), new.get(key, {})
+        affected_tests.update(name for name in before.keys() | after.keys() if before.get(name) != after.get(name))
+    for key in lists:
+        affected_tests.update(set(old.get(key, [])) ^ set(new.get(key, [])))
+    before, after = old.get("failure_tests", {}), new.get("failure_tests", {})
+    affected_sources = {name for name in before.keys() | after.keys() if before.get(name) != after.get(name)}
+    for registry in (old, new):
+        for name in affected_tests:
+            affected_sources.update(registry["tests"].get(name, []))
+    return affected_sources
+
+
+def select_for_base(entries: list[dict], base: str, root: Path, *, coverage: bool) -> tuple[list[dict], set[str] | None]:
+    changed = ci_verify.git_changed_paths(base, root)
+    paths, global_inputs = ci_verify.affected_paths(changed, root)
+    if global_inputs or ci_verify.removed_library(changed, root):
+        return entries, None
+    known_sources = {source for entry in entries for source in entry["libraries"]}
+    targets = paths & known_sources
+    targets.update(source for source in known_sources if ci_verify.family_affected(source, paths))
+    if coverage and COVERAGE_TESTS in changed:
+        affected = registry_affected_sources(base, root)
+        if affected is None:
+            return entries, None
+        if affected - known_sources:
+            raise ValueError("変更した補足テストの原本に対応する計測がありません: "
+                             + ", ".join(sorted(affected - known_sources)))
+        targets.update(affected)
+    driver_paths = {entry["driver"] for entry in entries}
+    support_paths = {name for entry in entries for name in entry.get("support_source_hashes", {})}
+    if coverage and any(path.startswith("Verify/current/tests/") and path not in driver_paths | support_paths
+                        for path in changed):
+        return entries, None
+    changed_verify = [path for path in changed if path.startswith(("Verify/current/drivers/",
+                       "Verify/current/groups/", "Verify/current/tests/", "Verify/current/common/"))
+                      or path in support_paths]
+    changed_verify += sorted(path for path in paths if path.startswith("Verify/current/submissions/"))
+    ids = set()
+    if changed_verify:
+        ids = set(ci_verify.select_entries(entries, changed_verify, root=root)["selected_ids"])
+        targets.update(source for entry in entries if entry["id"] in ids for source in entry["libraries"])
+    donors = set(targets)
+    if coverage and targets:
+        for group in shared_coverage_blocks(root):
+            sources = {Path(name).relative_to(root).as_posix() for name, _, _ in group}
+            if sources & targets:
+                donors.update(sources)
+    selected = [entry for entry in entries if entry["id"] in ids or donors.intersection(entry["libraries"])]
+    return selected, targets
 
 
 def library_paths(entries: list[dict], root: Path) -> list[Path]:
@@ -453,7 +519,8 @@ def union_shared_coverage(combined: dict, shared: list[list[tuple[str, int, int]
 
 
 def coverage_union(exports: list[dict], shared: list[list[tuple[str, int, int]]] | None = None, *,
-                   direct_exclusions: dict[str, set[tuple]] | None = None) -> dict:
+                   direct_exclusions: dict[str, set[tuple]] | None = None,
+                   included_paths: set[str] | None = None) -> dict:
     combined = {}
     for export in exports:
         for item in export["files"]:
@@ -478,6 +545,8 @@ def coverage_union(exports: list[dict], shared: list[list[tuple[str, int, int]]]
         return {"count": count, "covered": covered, "percent": 100 * covered / count if count else 0}
     files = []
     for name, item in sorted(combined.items()):
+        if included_paths is not None and name not in included_paths:
+            continue
         llvm_lines = item["lines"]
         checked = item.get("gcov_line_counts", {})
         unchecked = item.get("gcov_unchecked_line_counts", {})
@@ -792,6 +861,8 @@ def summary_markdown(report: dict) -> str:
     lines = ["### " + title, "", "状態: " + report["status"], "",
              f"checked実行: {executed}/{len(report['selected_ids'])} ID（うちローカル補足 {local}件）。",
              compiler + "通常版・C++23・assert有効。オンライン提出の判定は含みません。"]
+    if "scope_sources" in report:
+        lines += ["", f"差分検査の対象原本: {len(report['scope_sources'])}件。"]
     if report["mode"] == "coverage":
         gate = report.get("coverage_gate")
         lines += ["", "ビルド・入力照合・計測: " + report.get("execution_status", "running")]
@@ -929,7 +1000,9 @@ def run_clang_supplement(entry: dict, output: Path, binary: Path, command: list[
 
 def write_coverage(report: dict, exports: list[dict], root: Path, output: Path,
                    shared: list[list[tuple[str, int, int]]], exclusions: dict) -> dict:
-    measured = coverage_union(exports, shared, direct_exclusions=direct_exclusion_coordinates(root, exclusions))
+    targets = report.get("scope_sources")
+    measured = coverage_union(exports, shared, direct_exclusions=direct_exclusion_coordinates(root, exclusions),
+                              included_paths=None if targets is None else {str(root / name) for name in targets})
     coverage = apply_coverage_exclusions(measured, root, report["library_source_hashes"], exclusions)
     report["coverage_raw_totals"] = coverage["raw_totals"]
     report["coverage_folded_sides"] = 2 * sum(len(item.get("folded_branches", [])) for item in coverage["files"])
@@ -948,7 +1021,7 @@ def run(entries: list[dict], *, root: Path, output: Path, mode: str, compiler: s
         x86_baseline_sysroot: Path | None = None,
         i386_compiler_args: list[str] | None = None, i386_sysroot: str | None = None, timeout: float = 120,
         compile_timeout: float = 180, available: list[dict] | None = None, jobs: int = 1,
-        coverage_shard: tuple[int, int] | None = None) -> dict:
+        coverage_shard: tuple[int, int] | None = None, scope_sources: set[str] | None = None) -> dict:
     root, output = root.resolve(), output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     report = {"format": 1, "mode": mode, "status": "running", "execution_status": "running", "checked": True,
@@ -964,7 +1037,15 @@ def run(entries: list[dict], *, root: Path, output: Path, mode: str, compiler: s
     if coverage_shard is not None:
         shard_index, shard_count = coverage_shard
         report["coverage_shard"] = {"index": shard_index, "count": shard_count}
-    if mode == "coverage" and coverage_shard is None:
+    if scope_sources is not None:
+        report["scope_sources"] = sorted(scope_sources)
+        if not entries:
+            if scope_sources and coverage_shard is None:
+                raise ValueError("変更された原本に対応するテストがありません")
+            report.update(status="SKIPPED", execution_status="SKIPPED", coverage_complete=True)
+            write_report(output, report)
+            return report
+    if mode == "coverage" and coverage_shard is None and (scope_sources is None or scope_sources):
         report["coverage_gate"] = coverage_gate(coverage, allowed, expected_translation_units=len(entries),
                                                 measured_translation_units=0)
     if mode == "sanitizers":
@@ -1217,8 +1298,9 @@ def run(entries: list[dict], *, root: Path, output: Path, mode: str, compiler: s
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         report.update(status="FAIL", execution_status="FAIL", error=str(error))
     finally:
-        if mode == "coverage" and coverage_shard is None:
-            report["coverage_gate"] = coverage_gate(coverage, allowed, expected_translation_units=len(entries),
+        if mode == "coverage" and coverage_shard is None and (scope_sources is None or scope_sources):
+            expected_sources = allowed if scope_sources is None else [root / name for name in sorted(scope_sources)]
+            report["coverage_gate"] = coverage_gate(coverage, expected_sources, expected_translation_units=len(entries),
                                                     measured_translation_units=len(coverage_exports))
             report["unmapped_sources"] = report["coverage_gate"]["unmapped_sources"]
             if report["coverage_gate"]["status"] != "PASS":
@@ -1246,6 +1328,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--i386-compiler-arg", action="append", help="別のi386クロス環境を使う場合のClang引数")
     parser.add_argument("--i386-sysroot", help="別のi386クロス環境を使う場合のQEMUのライブラリルート")
     parser.add_argument("--id", action="append", help="対象ID。省略時はローカル補足を含む全件")
+    parser.add_argument("--base", help="変更と依存関係から計測対象を選ぶ比較元コミット")
     parser.add_argument("--shard-index", type=int, default=0)
     parser.add_argument("--shard-count", type=int, default=1)
     parser.add_argument("--output", type=Path, required=True, help="未作成の出力ディレクトリ")
@@ -1254,6 +1337,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--jobs", type=int, default=1, help="同時にビルド・実行するテストの数")
     parser.add_argument("--cpu", type=int)
     args = parser.parse_args(argv)
+    if args.id and args.base:
+        parser.error("--idと--baseは同時に指定できません")
     try:
         if args.timeout <= 0 or args.compile_timeout <= 0:
             raise ValueError("timeoutは正数で指定してください")
@@ -1264,14 +1349,18 @@ def main(argv: list[str] | None = None) -> int:
         available = prepare_verify.collect()
         if args.mode == "coverage":
             available += coverage_tests(ROOT)
+        scope_sources = None
         entries = select_entries(available, args.id)
-        if not 0 <= args.shard_index < args.shard_count <= len(entries):
+        if args.base:
+            entries, scope_sources = select_for_base(entries, args.base, ROOT, coverage=args.mode == "coverage")
+        if not 0 <= args.shard_index < args.shard_count or (scope_sources is None and args.shard_count > len(entries)):
             raise ValueError("分割の番号または分割数が不正です")
         coverage_shard = None
         if args.shard_count > 1:
             if args.mode != "coverage" or args.id:
-                raise ValueError("分割できるのは全件カバレッジ計測です")
+                raise ValueError("分割できるのは全件または差分のカバレッジ計測です")
             coverage_shard = (args.shard_index, args.shard_count)
+            available = entries
             entries = entries[args.shard_index::args.shard_count]
         report = run(entries, root=ROOT, output=args.output, mode=args.mode, compiler=args.compiler,
                      llvm_profdata=args.llvm_profdata, llvm_cov=args.llvm_cov,
@@ -1280,8 +1369,8 @@ def main(argv: list[str] | None = None) -> int:
                      i386_compiler_args=args.i386_compiler_arg,
                      i386_sysroot=args.i386_sysroot, timeout=args.timeout,
                      compile_timeout=args.compile_timeout, available=available, jobs=args.jobs,
-                     coverage_shard=coverage_shard)
-        return int(report["status"] != "PASS")
+                     coverage_shard=coverage_shard, scope_sources=scope_sources)
+        return int(report["status"] not in {"PASS", "SKIPPED"})
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         print(str(error), file=sys.stderr)
         return 1
