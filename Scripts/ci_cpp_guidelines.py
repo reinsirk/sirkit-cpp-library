@@ -352,7 +352,9 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("存在しないVerify ID: " + ", ".join(sorted(unknown)))
         entries = [e for e in entries if e["id"] in args.id]
     elif args.base:
-        plan = ci_verify.select_entries(entries, ci_verify.git_changed_paths(args.base))
+        changed = ci_verify.git_changed_paths(args.base)
+        check_all = bool({".clang-tidy", "Scripts/ci_cpp_guidelines_exceptions.json"} & set(changed))
+        plan = ci_verify.select_entries(entries, changed, all_entries=check_all, base=args.base)
         selected = set(plan["selected_ids"])
         entries = [entry for entry in entries if entry["id"] in selected]
     report = run(entries, args.clang_tidy, args.output, args.gcc_install_dir, guide=args.guide, jobs=args.jobs,

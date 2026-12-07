@@ -200,7 +200,7 @@ def run(args: argparse.Namespace) -> int:
     if args.case:
         plans = [plan for plan in plans if plan["name"] in args.case]
     elif args.base:
-        plan = ci_verify.select_entries(prepare_verify.collect(), ci_verify.git_changed_paths(args.base))
+        plan = ci_verify.select_entries(prepare_verify.collect(), ci_verify.git_changed_paths(args.base), base=args.base)
         ids = set(plan["selected_ids"])
         plans = [case for case in plans if case["verify_id"] in ids]
     report = {"type": "sirkit.stress", "format": 1, "status": "running",

@@ -53,6 +53,22 @@ class UnitTests(unittest.TestCase):
         self.assertEqual(sanitizer_entries, [self.entry])
         self.assertEqual(targets, {name})
 
+    def test_coverage_exclusion_changes_select_their_source(self):
+        name = self.entry["libraries"][0]
+        other = {**self.entry, "id": "other", "libraries": ["Algorithm/Other.cpp"]}
+        path = self.root / ci.COVERAGE_EXCLUSIONS
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"files": {name: {"regions": [1]}}}))
+        prior = subprocess.CompletedProcess([], 0, stdout=b'{"files": {}}')
+        with (patch.object(ci.ci_verify, "git_changed_paths", return_value=[ci.COVERAGE_EXCLUSIONS]),
+              patch.object(ci.subprocess, "run", return_value=prior),
+              patch.object(ci, "shared_coverage_blocks", return_value=[])):
+            entries, targets = ci.select_for_base([self.entry, other], "base", self.root, coverage=True)
+            sanitizer_entries, _ = ci.select_for_base([self.entry, other], "base", self.root, coverage=False)
+        self.assertEqual(entries, [self.entry])
+        self.assertEqual(targets, {name})
+        self.assertEqual(sanitizer_entries, [])
+
     def test_registry_supplement_selects_only_its_own_source(self):
         name = self.entry["libraries"][0]
         old = {"format": 1, "tests": {"single_test.cpp": [name]}}

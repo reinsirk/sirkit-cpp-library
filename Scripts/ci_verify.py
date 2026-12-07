@@ -20,8 +20,9 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parents[1]
 LIBRARY_DIRS = {"Algorithm", "DataStructure", "Geometry", "Graph", "Internal", "Math", "String"}
-GLOBAL_INPUTS = {".clang-tidy", "temp.cpp", "temp2.cpp", "Bellman-Ford_SFPA.cpp"}
-GLOBAL_PREFIXES = ("Scripts/", ".github/", "Verify/ci/", "Verify/current/vendor/")
+GLOBAL_INPUTS = {"Scripts/ci_compile_profiles.py", "Scripts/prepare_verify.py",
+                 "temp.cpp", "temp2.cpp", "Bellman-Ford_SFPA.cpp"}
+GLOBAL_PREFIXES = ("Verify/current/vendor/",)
 COVERAGE_REGISTRY = "Verify/ci/coverage_tests.json"
 EMBEDDED_DEPENDENTS = {
     "Geometry/Circle.cpp": {"Geometry/Circle_Tangents.cpp"},
@@ -154,8 +155,7 @@ def dependencies(entry: dict, root: Path = ROOT) -> set[str]:
 def affected_paths(changed: list[str], root: Path = ROOT) -> tuple[set[str], set[str]]:
     """Return expanded paths and the changes requiring a full run."""
     paths = set(changed)
-    universal = {p for p in paths if p != COVERAGE_REGISTRY
-                 and (p in GLOBAL_INPUTS or p.startswith(GLOBAL_PREFIXES))}
+    universal = {p for p in paths if p in GLOBAL_INPUTS or p.startswith(GLOBAL_PREFIXES)}
     expanded = set(paths)
     for path in paths:
         parts = PurePosixPath(path).parts
@@ -186,9 +186,25 @@ def affected_paths(changed: list[str], root: Path = ROOT) -> tuple[set[str], set
     return expanded, universal
 
 
-def family_affected(source: str, paths: set[str]) -> bool:
-    return ((source.startswith("Math/") and any(p.startswith("Math/") and "/components/" in p for p in paths))
-            or (source.startswith("Geometry/") and any(p.startswith("Geometry/components/") for p in paths)))
+def family_inputs(paths: set[str], root: Path) -> dict[str, set[str]]:
+    math = set()
+    for path in paths:
+        before, found, _ = path.partition("/components/")
+        if found and path.startswith("Math/") and not (root / (before + ".cpp")).is_file():
+            math.add(path)
+    return {"Math": math, "Geometry": {p for p in paths if p.startswith("Geometry/components/")}}
+
+
+def changed_group_ids(path: str, base: str | None, root: Path) -> set[str] | None:
+    if base is None:
+        return None
+    previous = subprocess.run(["git", "show", "--end-of-options", f"{base}:{path}"],
+                              cwd=root, capture_output=True)
+    if previous.returncode:
+        return None
+    old = {row["id"]: row for row in json.loads(previous.stdout)["entries"]}
+    current = json.loads((root / path).read_text(encoding="utf-8"))["entries"]
+    return {row["id"] for row in current if row != old.get(row["id"])}
 
 
 def removed_library(paths: list[str], root: Path) -> bool:
@@ -197,7 +213,7 @@ def removed_library(paths: list[str], root: Path) -> bool:
 
 
 def select_entries(entries: list[dict], changed: list[str], *, requested: list[str] | None = None,
-                   all_entries: bool = False, root: Path = ROOT) -> dict:
+                   all_entries: bool = False, root: Path = ROOT, base: str | None = None) -> dict:
     ids = {entry["id"] for entry in entries}
     if len(ids) != len(entries):
         raise ValueError("Verify IDが重複しています")
@@ -216,22 +232,20 @@ def select_entries(entries: list[dict], changed: list[str], *, requested: list[s
             for reason in reasons.values():
                 reason.update(universal)
         # 分割部品の参照が複数の単独版へ波及するため、同じ用途群を保守的に確認する。
-        math_parts = {p for p in paths if p.startswith("Math/") and "/components/" in p}
-        geometry_parts = {p for p in paths if p.startswith("Geometry/components/")}
+        families = family_inputs(paths, root)
         group_paths = {p for p in paths if p.startswith("Verify/current/groups/") and p.endswith(".json")}
         current_groups = {"Verify/current/groups/" + e["group"] + ".json" for e in entries if e.get("group")}
         deleted_groups = group_paths - current_groups
         if deleted_groups:
             for reason in reasons.values():
                 reason.update(deleted_groups)
+        group_ids = {path: changed_group_ids(path, base, root) for path in group_paths & current_groups}
         for entry in entries:
             relevant = dependencies(entry, root) & expanded
-            if math_parts and any(p.startswith("Math/") for p in entry["libraries"]):
-                relevant.update(math_parts)
-            if geometry_parts and any(p.startswith("Geometry/") for p in entry["libraries"]):
-                relevant.update(geometry_parts)
+            for source in entry["libraries"]:
+                relevant.update(families.get(source.partition("/")[0], ()))
             group = "Verify/current/groups/" + entry.get("group", "") + ".json"
-            if group in group_paths:
+            if group in group_ids and (group_ids[group] is None or entry["id"] in group_ids[group]):
                 relevant.add(group)
             reasons[entry["id"]].update(relevant)
         covered = {name for entry in entries for name in entry["libraries"]}
@@ -330,7 +344,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         changed = [] if args.all or args.id else git_changed_paths(args.base)
         entries = prepare_verify.collect()
-        plan = select_entries(entries, changed, requested=args.id, all_entries=args.all)
+        plan = select_entries(entries, changed, requested=args.id, all_entries=args.all, base=args.base)
         if args.list:
             print(json.dumps(plan, ensure_ascii=False, indent=2))
             return 0

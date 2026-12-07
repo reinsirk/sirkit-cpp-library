@@ -211,7 +211,18 @@ def select_for_base(entries: list[dict], base: str, root: Path, *, coverage: boo
         return entries, None
     known_sources = {source for entry in entries for source in entry["libraries"]}
     targets = paths & known_sources
-    targets.update(source for source in known_sources if ci_verify.family_affected(source, paths))
+    families = ci_verify.family_inputs(paths, root)
+    targets.update(source for source in known_sources if families.get(source.partition("/")[0]))
+    if coverage and COVERAGE_EXCLUSIONS in changed:
+        prior = subprocess.run(["git", "show", "--end-of-options", f"{base}:{COVERAGE_EXCLUSIONS}"],
+                               cwd=root, capture_output=True)
+        if prior.returncode:
+            return entries, None
+        before = json.loads(prior.stdout)["files"]
+        path = root / COVERAGE_EXCLUSIONS
+        after = json.loads(path.read_text(encoding="utf-8"))["files"] if path.exists() else {}
+        targets.update(source for source in known_sources & (before.keys() | after.keys())
+                       if before.get(source) != after.get(source))
     if coverage and COVERAGE_TESTS in changed:
         affected = registry_affected_sources(base, root)
         if affected is None:
@@ -231,7 +242,7 @@ def select_for_base(entries: list[dict], base: str, root: Path, *, coverage: boo
     changed_verify += sorted(path for path in paths if path.startswith("Verify/current/submissions/"))
     ids = set()
     if changed_verify:
-        ids = set(ci_verify.select_entries(entries, changed_verify, root=root)["selected_ids"])
+        ids = set(ci_verify.select_entries(entries, changed_verify, root=root, base=base)["selected_ids"])
         targets.update(source for entry in entries if entry["id"] in ids for source in entry["libraries"])
     donors = set(targets)
     if coverage and targets:

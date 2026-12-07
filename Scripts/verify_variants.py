@@ -88,8 +88,9 @@ def sources_for_base(base: str, entries: list[dict], root: Path = ROOT) -> set[s
     paths, global_inputs = ci_verify.affected_paths(changed, root)
     if global_inputs or ci_verify.removed_library(changed, root):
         return None
+    families = ci_verify.family_inputs(paths, root)
     return {entry["source"] for entry in entries if {entry["source"], entry["origin"], entry["path"]} & paths
-            or ci_verify.family_affected(entry["source"], paths)} | {
+            or families.get(entry["source"].partition("/")[0])} | {
         source for fixtures in (RUNTIME_TESTS, FAST_RUNTIME_TESTS)
         for source, (fixture, _) in fixtures.items() if "Verify/current/tests/" + fixture in paths}
 
