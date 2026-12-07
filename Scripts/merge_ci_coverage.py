@@ -28,8 +28,9 @@ def merge_maps(target: dict, current: dict) -> None:
             raise ValueError(f"分割で記録した値が一致しません: {key}")
 
 
-def merge(entries: list[dict], root: Path, parts: Path, output: Path, count: int, provenance: dict) -> dict:
-    if not 2 <= count <= len(entries):
+def merge(entries: list[dict], root: Path, parts: Path, output: Path, count: int, provenance: dict,
+          *, scope_sources: set[str] | None = None) -> dict:
+    if count < 2 or (scope_sources is None and count > len(entries)):
         raise ValueError("分割数が不正です")
     root = root.resolve()
     ids = [entry["id"] for entry in entries]
@@ -45,14 +46,20 @@ def merge(entries: list[dict], root: Path, parts: Path, output: Path, count: int
         directory = parts / f"coverage-part-{index}"
         shard = read_json(directory / "results.json")
         selected = ids[index::count]
+        expected_status = "PASS" if selected else "SKIPPED"
         if (shard.get("format") != 1 or shard.get("mode") != "coverage" or shard.get("checked") is not True
                 or shard.get("coverage_shard") != {"index": index, "count": count}
                 or shard.get("selected_ids") != selected or shard.get("available_entries") != len(ids)
+                or shard.get("scope_sources") != (None if scope_sources is None else sorted(scope_sources))
                 or shard.get("coverage_complete") is not True
-                or shard.get("status") != "PASS" or shard.get("execution_status") != "PASS"):
+                or shard.get("status") != expected_status or shard.get("execution_status") != expected_status):
             raise ValueError(f"分割 {index} の計測が不足しています")
         if any(shard.get("provenance", {}).get(key) != value for key, value in provenance.items()):
             raise ValueError(f"分割 {index} の実行来歴が一致しません")
+        if not selected:
+            if shard["results"] or shard["commands"]:
+                raise ValueError(f"対象なしの分割 {index} に実行結果があります")
+            continue
         source_hashes = shard["all_source_hashes"]
         library_names = {name for entry in entries[index::count] for name in entry["libraries"]}
         if (source_hashes != shard.get("source_hashes_after") or vendor_hashes != shard.get("vendor_source_hashes")
@@ -103,13 +110,21 @@ def merge(entries: list[dict], root: Path, parts: Path, output: Path, count: int
               "library_source_hashes": library_hashes, "vendor_source_hashes": vendor_hashes,
               "provenance": {**provenance, "github_run_attempt": os.getenv("GITHUB_RUN_ATTEMPT"),
                              "github_job": os.getenv("GITHUB_JOB")}}
+    if scope_sources is not None:
+        report["scope_sources"] = sorted(scope_sources)
     output.mkdir(parents=True)
     for directory in input_reports:
         for name in ("sources", "logs", "coverage_entries"):
             shutil.copytree(directory / name, output / name, dirs_exist_ok=True)
+    if scope_sources == set():
+        status = "PASS" if entries else "SKIPPED"
+        report.update(status=status, execution_status=status)
+        ci.write_report(output, report)
+        return report
     shared = ci.shared_coverage_blocks(root)
     coverage = ci.write_coverage(report, exports, root, output, shared, ci.load_coverage_exclusions(root, shared))
-    gate = ci.coverage_gate(coverage, allowed, expected_translation_units=len(entries),
+    expected_sources = allowed if scope_sources is None else [root / name for name in sorted(scope_sources)]
+    gate = ci.coverage_gate(coverage, expected_sources, expected_translation_units=len(entries),
                             measured_translation_units=len(exports))
     report.update(status=gate["status"], coverage_gate=gate, unmapped_sources=gate["unmapped_sources"])
     ci.write_report(output, report)
@@ -121,6 +136,7 @@ def main() -> int:
     parser.add_argument("--parts", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--shard-count", type=int, required=True)
+    parser.add_argument("--base", help="各分割と同じ差分比較元コミット")
     args = parser.parse_args()
     try:
         provenance = {key.lower(): os.environ[key] for key in ("GITHUB_SHA", "GITHUB_RUN_ID", "GITHUB_REPOSITORY")
@@ -128,9 +144,13 @@ def main() -> int:
         if "SIRKIT_PR_HEAD_SHA" in os.environ:
             provenance["pull_request_head_sha"] = os.environ["SIRKIT_PR_HEAD_SHA"]
         entries = ci.prepare_verify.collect() + ci.coverage_tests(ci.ROOT)
-        report = merge(entries, ci.ROOT, args.parts, args.output, args.shard_count, provenance)
+        scope_sources = None
+        if args.base:
+            entries, scope_sources = ci.select_for_base(entries, args.base, ci.ROOT, coverage=True)
+        report = merge(entries, ci.ROOT, args.parts, args.output, args.shard_count, provenance,
+                       scope_sources=scope_sources)
         print(ci.summary_markdown(report))
-        return int(report["status"] != "PASS")
+        return int(report["status"] not in {"PASS", "SKIPPED"})
     except (OSError, ValueError, KeyError, TypeError) as error:
         print(error, file=sys.stderr)
         return 1

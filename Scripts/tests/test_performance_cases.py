@@ -28,11 +28,13 @@ class PerformanceCaseTests(unittest.TestCase):
     def test_all_non_library_checker_libraries_have_two_meaningful_profiles(self):
         all_libraries = {p for e in self.entries.values() for p in e["libraries"]}
         lc_libraries = {p for e in self.entries.values() if "judge.yosupo.jp/problem/" in (e.get("problem_url") or "") for p in e["libraries"]}
-        self.assertEqual(set(cases.LIBRARY_VERIFY_IDS), all_libraries - lc_libraries)
+        # A library with an LC fixture can also have deterministic cases for other APIs.
+        self.assertEqual((all_libraries - lc_libraries) - cases.LIBRARY_VERIFY_IDS.keys(), set())
         full = [p for library in cases.LIBRARY_VERIFY_IDS for p in cases.plans_for_library(library)]
         self.assertEqual(len({p["name"] for p in full}), len(full))
         for library, identifier in cases.LIBRARY_VERIFY_IDS.items():
             self.assertEqual(self.entries[identifier]["libraries"][0], library)
+            self.assertNotIn("judge.yosupo.jp/problem/", self.entries[identifier].get("problem_url") or "")
             self.assertEqual(len(cases.plans_for_library(library)), 2)
             for p in cases.plans_for_library(library):
                 self.assertEqual(p["scale_claim"], "CI_workload_not_problem_max")

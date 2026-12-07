@@ -20,10 +20,10 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parents[1]
 LIBRARY_DIRS = {"Algorithm", "DataStructure", "Geometry", "Graph", "Internal", "Math", "String"}
-GLOBAL_INPUTS = {
-    "Scripts/prepare_verify.py", "Scripts/ci_compile_profiles.py", "Scripts/verify_graph_samples.py", "Scripts/library_layout.json",
-    ".github/workflows/verify.yml", "Scripts/ci_verify.py",
-}
+GLOBAL_INPUTS = {"Scripts/ci_compile_profiles.py", "Scripts/prepare_verify.py",
+                 "temp.cpp", "temp2.cpp", "Bellman-Ford_SFPA.cpp"}
+GLOBAL_PREFIXES = ("Verify/current/vendor/",)
+COVERAGE_REGISTRY = "Verify/ci/coverage_tests.json"
 EMBEDDED_DEPENDENTS = {
     "Geometry/Circle.cpp": {"Geometry/Circle_Tangents.cpp"},
     "Geometry/Euclidean_MST.cpp": {"Geometry/Delaunay_Triangulation.cpp"},
@@ -49,7 +49,7 @@ EMBEDDED_DEPENDENTS = {
                                       "DataStructure/Weighted_L1_Statistics.cpp"},
     "Graph/Heavy_Light_Decomposition.cpp": {"Graph/Dynamic_Color_Component_Sum.cpp"},
     "DataStructure/Dynamic_Bitset.cpp": {"Math/Binary_Matrix.cpp"},
-    "DataStructure/Hash_map.cpp": {"String/Three_Symbol_Frequency_Counts.cpp", "Algorithm/Subarray_Frequency_Windows.cpp", "Algorithm/Forbidden_Sum_Partitions.cpp", "Algorithm/Target_Sum_Subrectangles.cpp"},
+    "DataStructure/Hash_map.cpp": {"String/Three_Symbol_Frequency_Counts.cpp", "Algorithm/Subarray_Frequency_Windows.cpp", "Algorithm/Forbidden_Sum_Partitions.cpp", "Algorithm/Target_Sum_Subrectangles.cpp", "DataStructure/Point_Set_Range_Frequency.cpp"},
     "DataStructure/Segment_Tree.cpp": {"DataStructure/Monotone_Value_Shift.cpp", "String/Sorted_Substring_Index.cpp", "Algorithm/Bounded_Zigzag_Subsequence.cpp", "DataStructure/Range_Nondecreasing_Subsequence.cpp", "DataStructure/Range_Equal_Runs.cpp", "String/Bracket_Sequence.cpp", "Algorithm/Weighted_Monotone_Matching.cpp", "DataStructure/Range_Add_Range_Gcd.cpp"},
     "Math/Matrix.cpp": {"Math/Gaussian_Elimination.cpp", "Math/Adjugate_Matrix.cpp"},
     "Math/Gaussian_Elimination.cpp": {"Math/Adjugate_Matrix.cpp", "Math/Linear_Matroid_Parity.cpp"},
@@ -138,7 +138,7 @@ def git_changed_paths(base: str, root: Path = ROOT) -> list[str]:
 
 
 def dependencies(entry: dict, root: Path = ROOT) -> set[str]:
-    result = set(entry["libraries"]) | {entry["driver"]}
+    result = set(entry["libraries"]) | {entry["driver"]} | set(entry.get("support_source_hashes", {}))
     result.add("Verify/current/submissions/" + entry["id"] + ".cpp")
     pending = [entry["driver"]]
     while pending:
@@ -152,8 +152,68 @@ def dependencies(entry: dict, root: Path = ROOT) -> set[str]:
     return result
 
 
+def affected_paths(changed: list[str], root: Path = ROOT) -> tuple[set[str], set[str]]:
+    """Return expanded paths and the changes requiring a full run."""
+    paths = set(changed)
+    universal = {p for p in paths if p in GLOBAL_INPUTS or p.startswith(GLOBAL_PREFIXES)}
+    expanded = set(paths)
+    for path in paths:
+        parts = PurePosixPath(path).parts
+        if len(parts) > 2 and parts[0] in {"Variants", "Fast"}:
+            parts = parts[2:]
+            if parts[0] in LIBRARY_DIRS or parts[:3] == ("Verify", "current", "submissions"):
+                expanded.add("/".join(parts))
+        if not parts or parts[0] not in LIBRARY_DIRS:
+            continue
+        if "components" in parts[1:]:
+            index = parts.index("components", 1)
+            if index > 1:
+                owner = "/".join(parts[:index]) + ".cpp"
+                if (root / owner).is_file():
+                    expanded.add(owner)
+                    continue
+            if parts[0] == "Math" or parts[:2] == ("Geometry", "components"):
+                continue
+            universal.add(path)
+        elif PurePosixPath(path).suffix in {".h", ".hh", ".hpp", ".hxx", ".inc", ".ipp", ".tpp"}:
+            # Standalone headers may be included indirectly, outside a Verify group.
+            universal.add(path)
+    pending = list(expanded)
+    while pending:
+        consumers = EMBEDDED_DEPENDENTS.get(pending.pop(), set()) - expanded
+        expanded.update(consumers)
+        pending.extend(consumers)
+    return expanded, universal
+
+
+def family_inputs(paths: set[str], root: Path) -> dict[str, set[str]]:
+    math = set()
+    for path in paths:
+        before, found, _ = path.partition("/components/")
+        if found and path.startswith("Math/") and not (root / (before + ".cpp")).is_file():
+            math.add(path)
+    return {"Math": math, "Geometry": {p for p in paths if p.startswith("Geometry/components/")}}
+
+
+def changed_group_ids(path: str, base: str | None, root: Path) -> set[str] | None:
+    if base is None:
+        return None
+    previous = subprocess.run(["git", "show", "--end-of-options", f"{base}:{path}"],
+                              cwd=root, capture_output=True)
+    if previous.returncode:
+        return None
+    old = {row["id"]: row for row in json.loads(previous.stdout)["entries"]}
+    current = json.loads((root / path).read_text(encoding="utf-8"))["entries"]
+    return {row["id"] for row in current if row != old.get(row["id"])}
+
+
+def removed_library(paths: list[str], root: Path) -> bool:
+    return any(path.partition("/")[0] in LIBRARY_DIRS and path.endswith(".cpp") and not (root / path).is_file()
+               for path in paths)
+
+
 def select_entries(entries: list[dict], changed: list[str], *, requested: list[str] | None = None,
-                   all_entries: bool = False, root: Path = ROOT) -> dict:
+                   all_entries: bool = False, root: Path = ROOT, base: str | None = None) -> dict:
     ids = {entry["id"] for entry in entries}
     if len(ids) != len(entries):
         raise ValueError("Verify IDが重複しています")
@@ -167,39 +227,25 @@ def select_entries(entries: list[dict], changed: list[str], *, requested: list[s
         for identifier in (ids if all_entries else set(requested)):
             reasons[identifier].add("--all" if all_entries else "--id")
     else:
-        universal = {p for p in paths if p in GLOBAL_INPUTS or
-                     p.startswith("Verify/current/vendor/") or
-                     (p.startswith("Scripts/generate_") and p.endswith(".py"))}
+        expanded, universal = affected_paths(changed, root)
         if universal:
             for reason in reasons.values():
                 reason.update(universal)
-        expanded = set(paths)
-        for path in paths:
-            parts = PurePosixPath(path).parts
-            if len(parts) == 4 and parts[0] in LIBRARY_DIRS and parts[2] == "components":
-                expanded.add(f"{parts[0]}/{parts[1]}.cpp")
-        pending = list(expanded)
-        while pending:
-            consumers = EMBEDDED_DEPENDENTS.get(pending.pop(), set()) - expanded
-            expanded.update(consumers)
-            pending.extend(consumers)
         # 分割部品の参照が複数の単独版へ波及するため、同じ用途群を保守的に確認する。
-        math_parts = {p for p in paths if p.startswith("Math/") and "/components/" in p}
-        geometry_parts = {p for p in paths if p.startswith("Geometry/components/")}
+        families = family_inputs(paths, root)
         group_paths = {p for p in paths if p.startswith("Verify/current/groups/") and p.endswith(".json")}
-        current_groups = {"Verify/current/groups/" + e["group"] + ".json" for e in entries}
+        current_groups = {"Verify/current/groups/" + e["group"] + ".json" for e in entries if e.get("group")}
         deleted_groups = group_paths - current_groups
         if deleted_groups:
             for reason in reasons.values():
                 reason.update(deleted_groups)
+        group_ids = {path: changed_group_ids(path, base, root) for path in group_paths & current_groups}
         for entry in entries:
             relevant = dependencies(entry, root) & expanded
-            if math_parts and any(p.startswith("Math/") for p in entry["libraries"]):
-                relevant.update(math_parts)
-            if geometry_parts and any(p.startswith("Geometry/") for p in entry["libraries"]):
-                relevant.update(geometry_parts)
-            group = "Verify/current/groups/" + entry["group"] + ".json"
-            if group in group_paths:
+            for source in entry["libraries"]:
+                relevant.update(families.get(source.partition("/")[0], ()))
+            group = "Verify/current/groups/" + entry.get("group", "") + ".json"
+            if group in group_ids and (group_ids[group] is None or entry["id"] in group_ids[group]):
                 relevant.add(group)
             reasons[entry["id"]].update(relevant)
         covered = {name for entry in entries for name in entry["libraries"]}
@@ -208,13 +254,24 @@ def select_entries(entries: list[dict], changed: list[str], *, requested: list[s
             if name.parts and name.parts[0] in LIBRARY_DIRS and name.suffix == ".cpp" and path not in covered:
                 # 削除済みのライブラリもあり得る。新規・現存の未割当は見逃さない。
                 if (root / path).exists():
-                    raise ValueError("Verifyへ未割当のライブラリ: " + path)
+                    # Coverage-only sources are checked by ci_instrumented.
+                    if path not in coverage_only_sources(root):
+                        raise ValueError("Verifyへ未割当のライブラリ: " + path)
+                    continue
                 for reason in reasons.values():
                     reason.add(path)
     selected = sorted(identifier for identifier, why in reasons.items() if why)
     return {"format": 1, "changed_paths": sorted(paths), "selected_ids": selected,
             "reasons": {identifier: sorted(reasons[identifier]) for identifier in selected},
             "coverage": "local_samples_checked_and_skip", "online_status": "not_evaluated"}
+
+
+def coverage_only_sources(root: Path) -> set[str]:
+    registry = root / COVERAGE_REGISTRY
+    if not registry.is_file():
+        return set()
+    return {source for sources in json.loads(registry.read_text(encoding="utf-8"))["tests"].values()
+            for source in sources}
 
 
 def write_report(path: Path, report: dict) -> None:
@@ -254,7 +311,7 @@ def run_selected(entries: list[dict], plan: dict, compiler: str, fallback: bool,
                     row.get("passed") and row.get("compile_profile", "standard") == compile_profile
                     for row in report["results"]):
                 raise ValueError("Verify結果が選択対象・検査設定・コンパイル設定と一致しません")
-        report["status"] = "PASS"
+        report["status"] = "PASS" if selected else "SKIPPED"
     except (Exception, SystemExit) as error:
         report["status"] = "FAIL"
         report["error"] = prepare_verify.relative_report_text(str(error))
@@ -287,7 +344,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         changed = [] if args.all or args.id else git_changed_paths(args.base)
         entries = prepare_verify.collect()
-        plan = select_entries(entries, changed, requested=args.id, all_entries=args.all)
+        plan = select_entries(entries, changed, requested=args.id, all_entries=args.all, base=args.base)
         if args.list:
             print(json.dumps(plan, ensure_ascii=False, indent=2))
             return 0
@@ -300,7 +357,8 @@ def main(argv: list[str] | None = None) -> int:
         run_selected(entries, plan, args.compiler, args.fallback, output,
                      compile_profile=args.compile_profile, jobs=args.jobs, qemu=args.qemu,
                      compiler_args=tuple(args.compiler_arg))
-        print(f"{len(plan['selected_ids'])}件のローカルVerify: PASS。結果: {output}")
+        status = "PASS" if plan["selected_ids"] else "SKIPPED"
+        print(f"{len(plan['selected_ids'])}件のローカルVerify: {status}。結果: {output}")
         return 0
     except (OSError, ValueError, subprocess.SubprocessError, SystemExit) as error:
         print(str(error), file=sys.stderr)

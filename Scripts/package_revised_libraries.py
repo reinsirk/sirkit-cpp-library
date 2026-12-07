@@ -34,6 +34,7 @@ LIBRARIES = {
     "internal_hash_map_example.cpp": "Internal/Nyaan_hash_map_min.cpp",
     "erasable_priority_queue_example.cpp": "DataStructure/erasable-priority-queue.cpp",
     "eratosthenes_example.cpp": "Math/Eratosthenes.cpp",
+    "extended_gcd_example.cpp": "Math/Extended_Gcd.cpp",
     "fraction_example.cpp": "Math/Fraction.cpp",
     "floyd_warshall_example.cpp": "Graph/Floyd-Warshall.cpp",
     "rolling_hash_example.cpp": "String/RollingHash.cpp",
@@ -121,6 +122,7 @@ LIBRARIES = {
     "berlekamp_massey_example.cpp": "Math/Berlekamp_Massey.cpp",
     "linear_recurrence_example.cpp": "Math/Linear_Recurrence.cpp",
     "link_cut_tree_example.cpp": "DataStructure/Link_Cut_Tree.cpp",
+    "dynamic_affine_sequence_example.cpp": "DataStructure/Dynamic_Affine_Sequence.cpp",
     "link_cut_tree_composite_example.cpp": "DataStructure/Link_Cut_Tree.cpp",
     "link_cut_tree_lazy_example.cpp": "DataStructure/Link_Cut_Tree.cpp",
     "dual_segment_tree_example.cpp": "DataStructure/Dual_Segment_Tree.cpp",
@@ -566,7 +568,17 @@ LIBRARIES = {
 }
 
 
+def check_package_examples(root: Path) -> None:
+    directory = root / "Examples"
+    sources = {path.relative_to(directory).as_posix() for path in directory.rglob("*.cpp") if path.is_file()}
+    unregistered = sorted(sources - LIBRARIES.keys())
+    missing = sorted(LIBRARIES.keys() - sources)
+    if unregistered or missing:
+        raise ValueError(f"Examples/ and the release registry differ: {unregistered=} {missing=}")
+
+
 def check_generated(root: Path) -> None:
+    check_package_examples(root)
     subprocess.run([sys.executable, str(root / "Scripts" / "generate_persistent_union_find.py"), "--check"], check=True)
     for generator in ("generate_geometry.py", "generate_zeta.py", "generate_combination.py", "generate_formal_power_series.py", "generate_linear_recurrence.py", "generate_gaussian_elimination.py", "generate_binary_matrix.py", "generate_convolution.py", "generate_polynomial.py", "generate_tree_distance_frequency.py", "generate_incremental_scc.py", "generate_incremental_minimum_spanning_forest.py", "generate_all_furthest_neighbors.py", "generate_concave_min_plus_convolution.py", "generate_factorization_helpers.py", "generate_sparse_matrix_determinant.py", "generate_shared_sources.py", "generate_substring_comparison.py", "generate_graph_expansion.py"):
         subprocess.run([sys.executable, str(root / "Scripts" / generator), "--check"], check=True)
@@ -610,6 +622,11 @@ def package(output: Path) -> None:
     for directory in ("Graph", "DataStructure", "Math", "String", "Geometry", "Algorithm", "Internal", "Document"):
         for source_path in sorted((root / directory).rglob("*")):
             if source_path.is_file() and source_path.suffix in (".cpp", ".md", ".inc", ".txt"):
+                entries[source_path.relative_to(root).as_posix()] = source_path.read_bytes()
+    for pattern in ("Auto/CMakeLists.txt", "Auto/*.md", "Auto/include/**/*.hpp", "Auto/examples/*.cpp",
+                    "Auto/tests/*.cpp", "Auto/benchmarks/*.cpp"):
+        for source_path in sorted(root.glob(pattern)):
+            if source_path.is_file():
                 entries[source_path.relative_to(root).as_posix()] = source_path.read_bytes()
     for directory in ("Variants", "Fast"):
         for source_path in sorted((root / directory).rglob("*")):

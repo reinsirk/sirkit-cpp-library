@@ -85,6 +85,8 @@ def summarize(report: object) -> Summary:
     reported_status = report.get("status")
     if reported_status == "FAIL":
         status = "FAIL"
+    elif reported_status == "SKIPPED" and not malformed and not selected and not rows:
+        status = "対象なし"
     elif malformed or reported_status not in ("PASS", "running"):
         status = "不正な結果"
     elif reported_status == "running" or seen != expected:

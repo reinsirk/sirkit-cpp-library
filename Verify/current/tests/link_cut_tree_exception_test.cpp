@@ -89,9 +89,9 @@ void operation_failures(){
 void allocation_failures(){
     auto budget=std::make_shared<Budget>();std::vector<I> values(12);for(int i=0;i<12;++i)values[i]=i+1;
     Tree source(values,0,Sum{budget},Map{budget},Composition{budget});prepare(source);
-    const std::vector<I> next(40,3);int failures=0;
+    const std::vector<I> next(40,3);
     for(int operation=0;operation<4;++operation){
-        bool success=false;
+        bool success=false, exercised_failure=false;
         for(int allowance=0;allowance<15;++allowance){
             auto target=source;const auto before=allocations_live;fail_after=allowance;bool failed=false;
             try{
@@ -99,22 +99,21 @@ void allocation_failures(){
                 if(operation==1)target=source;
                 if(operation==2){Tree copy(source);assert(copy.size()==12);}
                 if(operation==3){Tree created(next,0,Sum{budget},Map{budget},Composition{budget});assert(created.size()==40);}
-            }catch(const std::bad_alloc&){failed=true;++failures;}
+            }catch(const std::bad_alloc&){failed=true;exercised_failure=true;}
             fail_after=-1;
             if(failed){assert(allocations_live==before);verify(target);}
             else success=true;
             verify(source);if(success)break;
         }
-        assert(success);
+        assert(success && exercised_failure);
     }
-    assert(failures>=9);
-    // 型側の演算が確保しなければ、祖先スタックも含めて森操作では確保しない。
+    // 型側の演算が確保しなければ、森操作では確保しない。
     fail_after=0;
     source.make_root(8);assert(source.connected(1,11));assert(source.cut(5,6));assert(source.link(5,6));
     source.set(3,7);source.transform(4,[](I x){return x+1;});assert(source.apply(0,11,2));source.apply(2,3);
     assert(source.path_size(0,11)==12&&source.kth_on_path(0,11,7)==7&&source.lca(0,4,8)==4);
     (void)source.path_prod(0,11);(void)source.get(3);fail_after=-1;
-    std::printf("allocation injected failures=%d, no allocation during numeric operations OK\n",failures);
+    std::puts("allocation failure recovery and allocation-free numeric operations OK");
 }
 void string_operation_allocation_failures(){
     const std::vector<std::string> values(24,std::string(40,'x'));

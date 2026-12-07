@@ -15,8 +15,9 @@ import sys
 import tempfile
 
 try:
-    from . import prepare_verify
+    from . import ci_verify, prepare_verify
 except ImportError:
+    import ci_verify
     import prepare_verify
 
 
@@ -259,13 +260,17 @@ def save(output: Path, report: dict) -> None:
 
 
 def run(entries: list[dict], tidy: str, output: Path, gcc_install_dir: str | None = None,
-        *, root: Path = ROOT, guide: str = "both", jobs: int = 1) -> dict:
+        *, root: Path = ROOT, guide: str = "both", jobs: int = 1, allow_empty: bool = False) -> dict:
     active_strict = GUIDE_STRICT_CHECKS.get(guide, frozenset())
     report = {"format": 1, "status": "running", "guide": guide, "policy": POLICY,
               "strict_checks": sorted(active_strict), "runs": [], "diagnostics": [], "jobs": jobs,
               "online_status": "not_evaluated"}
     output.mkdir(parents=True, exist_ok=True)
     (output / "raw").mkdir(exist_ok=True)
+    if allow_empty and not entries:
+        report["status"] = "SKIPPED"
+        save(output, report)
+        return report
     save(output, report)
     try:
         if not entries:
@@ -332,9 +337,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--gcc-install-dir")
     parser.add_argument("--guide", choices=sorted(GUIDE_CHECKS), default="both")
     parser.add_argument("--id", action="append", help="省略時は通常版の全Verify")
+    parser.add_argument("--base", help="変更された実装を参照するVerifyに絞る比較元コミット")
     parser.add_argument("--jobs", type=int, default=1, help="同時に実行するclang-tidyの数")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.id and args.base:
+        parser.error("--idと--baseは同時に指定できません")
     if args.jobs < 1:
         parser.error("jobsは正の整数で指定してください")
     entries = prepare_verify.collect()
@@ -343,9 +351,16 @@ def main(argv: list[str] | None = None) -> int:
         if unknown:
             parser.error("存在しないVerify ID: " + ", ".join(sorted(unknown)))
         entries = [e for e in entries if e["id"] in args.id]
-    report = run(entries, args.clang_tidy, args.output, args.gcc_install_dir, guide=args.guide, jobs=args.jobs)
+    elif args.base:
+        changed = ci_verify.git_changed_paths(args.base)
+        check_all = bool({".clang-tidy", "Scripts/ci_cpp_guidelines_exceptions.json"} & set(changed))
+        plan = ci_verify.select_entries(entries, changed, all_entries=check_all, base=args.base)
+        selected = set(plan["selected_ids"])
+        entries = [entry for entry in entries if entry["id"] in selected]
+    report = run(entries, args.clang_tidy, args.output, args.gcc_install_dir, guide=args.guide, jobs=args.jobs,
+                 allow_empty=bool(args.base))
     print(markdown(report))
-    return int(report["status"] != "PASS")
+    return int(report["status"] not in {"PASS", "SKIPPED"})
 
 
 if __name__ == "__main__":

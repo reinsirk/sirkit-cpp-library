@@ -1,6 +1,6 @@
 # Link Cut Tree
 
-`LinkCutTree<T,Op>`は、辺を追加・削除する森で頂点の値とパスの和などを管理します。頂点番号は0始まりで、番号の大小に親子関係の意味はありません。構築直後は各頂点が孤立し、辺はlinkで追加します。[基本例](../Examples/link_cut_tree_example.cpp)・[非可換合成](../Examples/link_cut_tree_composite_example.cpp)・[遅延作用](../Examples/link_cut_tree_lazy_example.cpp)を参照してください。
+`LinkCutTree<T,Op>`は、辺を追加・削除する森で頂点の値とパスの和などを管理します。頂点番号は0始まりです。孤立頂点から `link` で辺を足す方法と、親の一覧から森を一括構築する方法があります。 [基本例](../Examples/link_cut_tree_example.cpp)・[非可換合成](../Examples/link_cut_tree_composite_example.cpp)・[遅延作用](../Examples/link_cut_tree_lazy_example.cpp)
 
 以下、Nは要素数です。値の演算・コピーをO(1)として計算量を記します。
 
@@ -18,6 +18,16 @@ LinkCutTree(LinkCutTree&& other) noexcept;
 **制約:** 冒頭の値型・演算の前提を満たすこと。指定する列長は内部容量の上限内です。
 
 **計算量:** N要素にO(N+1)時間・領域。 ムーブ構築はO(1)、コピーは保持領域に比例。
+
+## from_parents
+
+```text
+static LinkCutTree from_parents(std::span<const T> values, std::span<const int> parents,
+                                const T& identity = T{}, Op op = Op{},
+                                Mapping mapping = Mapping{}, Composition composition = Composition{});
+```
+
+`parents[v]` に頂点 `v` の親を指定します。根には `-1` を渡します。値の列と親の列は同じ長さです。親の範囲を外れた場合は `std::out_of_range`、列長の不一致や閉路がある場合は `std::invalid_argument` を送出します。初期化は $O(N+1)$ 時間・領域です。
 
 ## link
 

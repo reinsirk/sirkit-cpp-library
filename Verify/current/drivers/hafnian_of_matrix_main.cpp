@@ -1,23 +1,20 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "Verify/current/common/fast_io.hpp"
-#include "Verify/current/common/matrix_field.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <vector>
 
 int main()
 {
-    std::size_t n{};
-    verify_in >> n;
-    std::vector<std::vector<VerifyMatrixField>> matrix(n, std::vector<VerifyMatrixField>(n));
+    std::size_t order{};
+    verify_in >> order;
+    std::vector<std::vector<std::uint32_t>> matrix(order, std::vector<std::uint32_t>(order));
     for (auto &row : matrix)
     {
-        for (auto &entry : row)
+        for (auto &value : row)
         {
-            std::uint32_t residue{};
-            verify_in >> residue;
-            entry = residue;
+            verify_in >> value;
         }
     }
-    verify_out << sirkit::hafnian(matrix).get() << '\n';
+    verify_out << sirkit::hafnian_mod_998244353(matrix) << '\n';
 }

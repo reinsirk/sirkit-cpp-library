@@ -349,6 +349,27 @@ private:
         }
         return false;
     }
+    enum class ReverseLevels { found, unreachable, budget_exhausted };
+    ReverseLevels reverse_levels(int source, int sink, std::uint64_t scans_left) {
+        std::fill(level_.begin(), level_.end(), -1);
+        int front = 0, end = 0;
+        queue_[end++] = sink;
+        // 終点からの距離を反転させ、従来のレベル増加方向へ流せるようにする。
+        level_[sink] = size() - 1;
+        while (front != end) {
+            const int v = queue_[front++];
+            if (graph_[v].size() > scans_left) return ReverseLevels::budget_exhausted;
+            scans_left -= graph_[v].size();
+            for (const auto& edge : graph_[v]) {
+                const int u = edge.to;
+                if (level_[u] != -1 || graph_[u][edge.reverse].residual == 0) continue;
+                level_[u] = level_[v] - 1;
+                if (u == source) return ReverseLevels::found;
+                queue_[end++] = u;
+            }
+        }
+        return ReverseLevels::unreachable;
+    }
     Cap blocking_flow(int source, int sink, Cap limit) {
         frames_.clear(); frames_.push_back({source, limit, 0});
         for (;;) {
@@ -376,32 +397,52 @@ private:
             if (edge.residual == 0 || level_[edge.to] == -1) ++next_[parent.vertex];
         }
     }
-    Cap unit_flow(int source, int sink) {
-        std::fill(level_.begin(), level_.end(), -1);
+    template<bool Sparse>
+    int unit_flow(int source, int sink) {
+        if constexpr (!Sparse) std::fill(level_.begin(), level_.end(), -1);
+        std::size_t scans_left = 128;
         int front = 0, tail = 0;
         queue_[tail++] = source;
-        level_[source] = source;
+        level_[source] = Sparse ? 0 : source;
         while (front != tail) {
             const int v = queue_[front++];
+            if constexpr (Sparse) {
+                // 残余を書き換える前に打ち切り、通常のBFSで探し直す。
+                if (graph_[v].size() > scans_left) return -1;
+                scans_left -= graph_[v].size();
+            }
             for (int index = 0; index != static_cast<int>(graph_[v].size()); ++index) {
                 const auto& edge = graph_[v][index];
                 const int u = edge.to;
-                if (edge.residual == 0 || level_[u] != -1) continue;
-                level_[u] = v;
-                next_[u] = index;
+                if (edge.residual == 0) continue;
+                if constexpr (Sparse) {
+                    // 古い添字は現在のキューの頂点と一致したときだけ訪問印になる。
+                    const int slot = level_[u];
+                    if (static_cast<unsigned>(slot) < static_cast<unsigned>(tail) && queue_[slot] == u) continue;
+                    level_[u] = tail;
+                    next_[u] = edge.reverse;
+                } else {
+                    if (level_[u] != -1) continue;
+                    level_[u] = v;
+                    next_[u] = index;
+                }
                 if (u == sink) {
-                    for (int to = sink; to != source; to = level_[to]) {
-                        auto& arc = graph_[level_[to]][next_[to]];
+                    for (int to = sink; to != source;) {
+                        const int predecessor = Sparse ? graph_[to][next_[to]].to : level_[to];
+                        const int forward = Sparse ? graph_[to][next_[to]].reverse : next_[to];
+                        auto& arc = graph_[predecessor][forward];
                         --arc.residual;
                         ++graph_[to][arc.reverse].residual;
+                        to = predecessor;
                     }
-                    return Cap{1};
+                    return 1;
                 }
                 queue_[tail++] = u;
             }
         }
-        return Cap{0};
+        return 0;
     }
+    template<bool Highest>
     Cap preflow(int source, int sink, Cap limit) {
         const std::size_t n = graph_.size();
         const std::uint32_t virtual_height = static_cast<std::uint32_t>(n + 1);
@@ -409,23 +450,31 @@ private:
         // 確保失敗時は、残余を変更する前に退出する。
         std::vector<std::uint32_t> height(n);
         std::vector<Cap> excess(n, Cap{0});
-        std::vector<int> cursor(n, 0), fifo(n);
+        std::vector<int> cursor(n, 0), pending(n);
         std::vector<unsigned char> active(n, 0);
+        std::vector<int> heads(Highest ? 2 * n + 2 : 0, -1);
+        std::uint32_t highest = 0;
         std::size_t front = 0, back = 0, count = 0;
         auto enqueue = [&](int v) {
             if (v == sink || active[v] || excess[v] == 0) return;
             active[v] = 1;
-            fifo[back] = v;
-            if (++back == n) back = 0;
+            if constexpr (Highest) {
+                const auto h = height[v];
+                pending[v] = heads[h];
+                heads[h] = v;
+                highest = std::max(highest, h);
+            } else {
+                pending[back] = v;
+                if (++back == n) back = 0;
+            }
             ++count;
         };
         auto relabel_all = [&] {
-            // activeは再構築中だけBFSの訪問印として使う。
-            std::fill(active.begin(), active.end(), 0);
+            // 0と1はキューの状態。BFS中は訪問済みの頂点だけを2にする。
             auto assign_height = [&](int v, std::uint32_t value) {
                 if (height[v] != value) cursor[v] = 0;
                 height[v] = value;
-                active[v] = 1;
+                active[v] = 2;
             };
             int head = 0, tail = 0;
             queue_[tail++] = sink;
@@ -434,14 +483,14 @@ private:
                 const int v = queue_[head++];
                 for (const auto& edge : graph_[v]) {
                     const int u = edge.to;
-                    if (!active[u] && graph_[u][edge.reverse].residual != 0) {
+                    if (active[u] != 2 && graph_[u][edge.reverse].residual != 0) {
                         assign_height(u, height[v] + 1);
                         queue_[tail++] = u;
                     }
                 }
             }
             // tへ届かない余剰も、s経由で仮想始点へ戻して流量保存を回復する。
-            if (!active[source]) {
+            if (active[source] != 2) {
                 head = tail = 0;
                 assign_height(source, virtual_height + 1);
                 queue_[tail++] = source;
@@ -449,30 +498,49 @@ private:
                     const int v = queue_[head++];
                     for (const auto& edge : graph_[v]) {
                         const int u = edge.to;
-                        if (!active[u] && graph_[u][edge.reverse].residual != 0) {
+                        if (active[u] != 2 && graph_[u][edge.reverse].residual != 0) {
                             assign_height(u, height[v] + 1);
                             queue_[tail++] = u;
                         }
                     }
                 }
             }
-            for (std::size_t v = 0; v < n; ++v) {
-                if (!active[v] && height[v] != unseen) {
+            if constexpr (Highest) {
+                std::fill(heads.begin(), heads.end(), -1);
+                highest = 0;
+            }
+            front = count = 0;
+            for (int v = 0; v < static_cast<int>(n); ++v) {
+                if (active[v] != 2 && height[v] != unseen) {
                     height[v] = unseen;
                     cursor[v] = 0;
                 }
-                active[v] = 0;
+                if constexpr (Highest) {
+                    active[v] = 0;
+                    enqueue(v);
+                } else {
+                    const bool queued = v != sink && excess[v] != 0;
+                    active[v] = queued;
+                    if (queued) pending[count++] = v;
+                }
             }
-            front = back = count = 0;
-            for (int v = 0; v < static_cast<int>(n); ++v) enqueue(v);
+            back = count;
         };
         excess[source] = limit;
         relabel_all();
         std::uint64_t work = 0;
-        const std::uint64_t budget = static_cast<std::uint64_t>(positions_.size()) + n;
+        const std::uint64_t budget =
+            (Highest ? 8 : 1) * (static_cast<std::uint64_t>(positions_.size()) + n);
         while (count != 0) {
-            const int v = fifo[front];
-            if (++front == n) front = 0;
+            int v;
+            if constexpr (Highest) {
+                while (heads[highest] == -1) --highest;
+                v = heads[highest];
+                heads[highest] = pending[v];
+            } else {
+                v = pending[front];
+                if (++front == n) front = 0;
+            }
             --count;
             active[v] = 0;
             for (;;) {
@@ -578,16 +646,42 @@ public:
         vertex(source); vertex(sink); nonnegative(limit);
 #endif
         if (source == sink || limit == 0) return 0;
-        if (limit == Cap{1}) return unit_flow(source, sink);
+        if (limit == Cap{1}) {
+            if (graph_.size() >= 1024 && graph_[source].size() <= 8) {
+                const int sent = unit_flow<true>(source, sink);
+                if (sent >= 0) return static_cast<Cap>(sent);
+            }
+            return static_cast<Cap>(unit_flow<false>(source, sink));
+        }
         frames_.reserve(graph_.size());
         Cap result = 0;
         int phases = 0;
         // 最大頂点数では高さの上限と未発見印が同じ値になるため、Dinicを続ける。
         bool allow_preflow = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::MaxFlowCanUsePreflow(graph_.size());
-        while (result != limit && levels(source, sink)) {
+        const auto source_degree = graph_[source].size();
+        const auto reverse_budget = 4 * static_cast<std::uint64_t>(source_degree);
+        const auto& sink_arcs = graph_[sink];
+        bool search_from_sink = source_degree >= 128 && source_degree / 8 >= sink_arcs.size();
+        // 終点の唯一の隣接頂点を調べるだけで予算を使い切る場合は、始点から探す。
+        if (search_from_sink && sink_arcs.size() == 1)
+            search_from_sink = graph_[sink_arcs.front().to].size() < reverse_budget;
+        while (result != limit) {
+            if (search_from_sink) {
+                const auto status = reverse_levels(source, sink, reverse_budget);
+                if (status == ReverseLevels::unreachable) break;
+                search_from_sink = status == ReverseLevels::found;
+            }
+            if (!search_from_sink && !levels(source, sink)) break;
             if (allow_preflow && phases >= 4) {
-                try { return result + preflow(source, sink, static_cast<Cap>(limit - result)); }
-                catch (const std::bad_alloc&) { allow_preflow = false; }
+                try {
+                    const auto remaining = static_cast<Cap>(limit - result);
+                    const auto n = graph_.size();
+                    // 端点の次数が小さく、辺がハブに集中する場合は、高さの大きい頂点から処理する。
+                    if (n >= 2048 && n <= 8192 && source_degree <= 2 && sink_arcs.size() <= 2 &&
+                        std::any_of(graph_.begin(), graph_.end(), [n](const auto& arcs) { return arcs.size() >= (n + 7) / 8; }))
+                        return result + preflow<true>(source, sink, remaining);
+                    return result + preflow<false>(source, sink, remaining);
+                } catch (const std::bad_alloc&) { allow_preflow = false; }
             }
             std::fill(next_.begin(), next_.end(), 0);
             result += blocking_flow(source, sink, static_cast<Cap>(limit - result));

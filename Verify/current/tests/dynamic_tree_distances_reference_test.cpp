@@ -37,8 +37,91 @@ std::optional<std::int64_t> brute(int n, const std::vector<Edge> &edges, int sta
 }
 } // namespace
 
+static void check_vertex_sums()
+{
+    using Weight = std::int64_t;
+    using VertexSums = sirkit::DynamicTreeVertexSums<Weight>;
+    std::mt19937 random(591743);
+    for (int trial = 0; trial < 400; ++trial)
+    {
+        const int n = 1 + random() % 36;
+        std::vector<std::pair<int, int>> edges;
+        std::vector<std::vector<int>> adjacency(n);
+        std::vector<Weight> weights(n);
+        for (int v = 0; v < n; ++v)
+        {
+            weights[v] = static_cast<int>(random() % 101) - 50;
+            if (v != 0 && random() % 4 != 0)
+            {
+                const int p = random() % v;
+                edges.emplace_back(v, p);
+                adjacency[v].push_back(p);
+                adjacency[p].push_back(v);
+            }
+        }
+        sirkit::DynamicTreeVertexSums sums(weights, edges, random() % n);
+        assert(sums.size() == static_cast<std::size_t>(n));
+        for (int i = 0; i < 100; ++i)
+        {
+            const int start = random() % n, target = random() % n;
+            const auto amount = static_cast<int>(random() % 101) - 50;
+            weights[start] += amount;
+            sums.add_weight(start, amount);
+            assert(sums.weight(start) == weights[start]);
+
+            std::vector<std::optional<Weight>> value(n);
+            std::vector<int> pending{start};
+            value[start] = weights[start];
+            for (std::size_t next = 0; next < pending.size(); ++next)
+            {
+                const int vertex = pending[next];
+                for (const int neighbor : adjacency[vertex])
+                {
+                    if (!value[neighbor])
+                    {
+                        value[neighbor] = *value[vertex] + weights[neighbor];
+                        pending.push_back(neighbor);
+                    }
+                }
+            }
+            assert(sums.path_sum(start, target) == value[target]);
+        }
+    }
+    const std::array edge{std::pair{0, 1}};
+    const std::array<Weight, 2> weights{std::numeric_limits<Weight>::max(), 1};
+    VertexSums sums(weights, edge);
+    assert(sums.path_sum(0, 1) == std::numeric_limits<Weight>::min());
+    VertexSums copy({}, {});
+    copy = sums;
+    copy.add_weight(0, 1);
+    assert(copy.weight(0) == std::numeric_limits<Weight>::min());
+    assert(sums.weight(0) == std::numeric_limits<Weight>::max());
+    auto moved = std::move(copy);
+    assert(copy.size() == 0);
+    assert(moved.path_sum(0, 1) == std::numeric_limits<Weight>::min() + 1);
+
+    const std::array<std::int16_t, 2> short_weights{32767, 1};
+    sirkit::DynamicTreeVertexSums<std::int16_t> narrow(short_weights, edge);
+    assert(narrow.path_sum(0, 1) == -32768);
+    narrow.add_weight(1, -2);
+    assert(narrow.path_sum(1, 0) == 32766);
+#ifndef SKIP_RUNTIME_CHECKS
+    bool rejected = false;
+    try
+    {
+        sums.add_weight(-1, 5);
+    }
+    catch (const std::out_of_range &)
+    {
+        rejected = true;
+    }
+    assert(rejected && sums.weight(0) == std::numeric_limits<Weight>::max());
+#endif
+}
+
 int main()
 {
+    check_vertex_sums();
     const sirkit::DynamicTreeDistances<> empty(0, {});
     assert(empty.size() == 0 && empty.edge_count() == 0);
     sirkit::DynamicTreeDistances<> one(1, {});

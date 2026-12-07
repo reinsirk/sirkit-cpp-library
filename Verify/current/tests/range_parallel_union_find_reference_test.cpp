@@ -67,6 +67,80 @@ int main()
         assert(interrupted.same(i, i + 8) && interrupted.size(i) == 2);
     }
 
+    constexpr int kPeriodVertices = 1536;
+    RangeParallelUnionFind periods(kPeriodVertices);
+    std::vector<int> direct(kPeriodVertices);
+    std::iota(direct.begin(), direct.end(), 0);
+    const auto check_periods = [&](int a, int b, int length)
+    {
+        int changes = 0;
+        for (int i = 0; i < length; ++i)
+        {
+            const auto from = direct[a + i], to = direct[b + i];
+            if (from != to)
+            {
+                std::replace(direct.begin(), direct.end(), from, to);
+                ++changes;
+            }
+        }
+        assert(periods.merge_range(a, b, length) == changes);
+        std::vector<int> by_actual(kPeriodVertices, -1), by_reference(kPeriodVertices, -1);
+        for (int i = 0; i < kPeriodVertices; ++i)
+        {
+            const auto actual = periods.root(i), reference = direct[i];
+            assert(by_actual[actual] < 0 || by_actual[actual] == reference);
+            assert(by_reference[reference] < 0 || by_reference[reference] == actual);
+            by_actual[actual] = reference;
+            by_reference[reference] = actual;
+        }
+    };
+    check_periods(0, 100, 230);
+    check_periods(215, 295, 190); // 重なりはあるが周期を合成するには短い。
+    check_periods(768, 812, 420);
+    check_periods(771, 815, 280); // 既知の周期に完全に含まれる。
+    check_periods(788, 838, 448); // 44と50から周期2を得る。
+    check_periods(728, 746, 500); // 左端だけ周期の範囲外。
+    check_periods(768, 784, 520); // 右端だけ周期の範囲外。
+    check_periods(300, 370, 250);
+    check_periods(0, 1, kPeriodVertices - 1);
+
+    RangeParallelUnionFind extend(429);
+    assert(extend.merge(328, 428));
+    assert(extend.merge_range(0, 100, 328) == 328);
+    assert(extend.merge_range(1, 101, 328) == 0);
+
+    RangeParallelUnionFind separate(3072);
+    for (const int start : {0, 512, 1024, 1536})
+    {
+        assert(separate.merge_range(start, start + 20, 200) == 200);
+    }
+    assert(separate.merge_range(2048, 2071, 128) == 128);
+    assert(!separate.same(0, 512));
+
+    RangeParallelUnionFind replay(520);
+    assert(replay.merge_range(0, 8, 400) == 400);
+    int callbacks = 0;
+    try
+    {
+        replay.merge_range(0, 6, 402, [&](int, int)
+        {
+            if (++callbacks == 2)
+            {
+                throw std::runtime_error("callback in a certified period");
+            }
+        });
+        assert(false);
+    }
+    catch (const std::runtime_error &)
+    {
+    }
+    assert(callbacks == 2);
+    assert(replay.merge_range(0, 6, 402) == 4);
+    for (int i = 0; i + 2 < 408; ++i)
+    {
+        assert(replay.same(i, i + 2));
+    }
+
     std::mt19937 rng(299311);
     for (int trial = 0; trial < 700; ++trial)
     {

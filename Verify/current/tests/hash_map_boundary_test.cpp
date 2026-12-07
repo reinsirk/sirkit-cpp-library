@@ -112,10 +112,16 @@ int main() {
     throws<std::out_of_range>([&] { (void)table.at(-1); });
     const auto& empty_view = table;
     assert(empty_view.count(-1) == 0);
+    assert(empty_view.cbegin() == empty_view.cend());
     throws<std::out_of_range>([&] { (void)empty_view.at(-1); });
     throws<std::length_error>([&] { table.reserve(std::numeric_limits<std::size_t>::max()); });
     throws<std::length_error>([&] { table.rehash(std::numeric_limits<std::size_t>::max()); });
     assert(table.empty());
+    table.try_emplace(4, 15);
+    const auto& sparse_view = table;
+    auto first = sparse_view.cbegin();
+    assert(first != sparse_view.cend() && first->first == 4 && first->second == 15);
+    assert(++first == sparse_view.cend());
     HashMap<int, int> never_inserted;
     never_inserted.clear();
     assert(never_inserted.empty() && never_inserted.capacity() == 0);

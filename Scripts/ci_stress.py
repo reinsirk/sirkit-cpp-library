@@ -19,8 +19,9 @@ import tempfile
 import time
 
 try:
-    from . import prepare_verify
+    from . import ci_verify, prepare_verify
 except ImportError:
+    import ci_verify
     import prepare_verify
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -198,6 +199,10 @@ def run(args: argparse.Namespace) -> int:
     plans = stress_cases.case_plans(args.quick)
     if args.case:
         plans = [plan for plan in plans if plan["name"] in args.case]
+    elif args.base:
+        plan = ci_verify.select_entries(prepare_verify.collect(), ci_verify.git_changed_paths(args.base), base=args.base)
+        ids = set(plan["selected_ids"])
+        plans = [case for case in plans if case["verify_id"] in ids]
     report = {"type": "sirkit.stress", "format": 1, "status": "running",
               "scope": "dedicated_max_and_structural_verify", "online_status": "not_evaluated",
               "size_profile": "quick_smoke" if args.quick else "full",
@@ -208,6 +213,10 @@ def run(args: argparse.Namespace) -> int:
               "case_timeout_seconds": args.case_timeout,
               "timing_scope": "whole_program_wall_time_including_startup_and_io; generator/oracle/compiler excluded"}
     frozen = None
+    if args.base and not plans:
+        report["status"] = "SKIPPED"
+        write_report(output, report)
+        return 0
     write_report(output, report)
     try:
         if not plans:
@@ -303,12 +312,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--plan", action="store_true", help="入力生成・コンパイルなしで計画JSONだけ表示")
     parser.add_argument("--quick", action="store_true", help="縮小入力。問題Maxの実行とはみなさない")
     parser.add_argument("--case", action="append", choices=[p["name"] for p in stress_cases.case_plans()])
+    parser.add_argument("--base", help="関連するケースを選ぶ比較元コミット")
     parser.add_argument("--compiler", default="g++")
     parser.add_argument("--case-timeout", type=float, default=60)
     parser.add_argument("--compile-timeout", type=float, default=300)
     parser.add_argument("--generation-timeout", type=float, default=60)
     parser.add_argument("--memory-mib", type=int, default=512)
     args = parser.parse_args(argv)
+    if args.base and (args.case or args.plan):
+        parser.error("--baseと--caseまたは--planは同時に指定できません")
     if not all(0 < value <= 600 for value in (args.case_timeout, args.compile_timeout, args.generation_timeout)):
         parser.error("timeouts must be in (0,600] seconds")
     if not 64 <= args.memory_mib <= 2048:
@@ -324,7 +336,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--output is required unless --plan is used")
     try:
         return run(args)
-    except (OSError, StressError) as error:
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
         print(str(error), file=sys.stderr)
         return 1
 

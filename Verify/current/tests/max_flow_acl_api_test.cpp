@@ -146,8 +146,105 @@ template<class Cap>void limits() {
     g.change_edge(first,max,0);check(g.flow(0,1,max)==max);check(g.get_edge(first).flow==max);
     const auto cut=g.min_cut(0);check(cut[0]&&!cut[1]);
 }
+void sparse_unit_search() {
+    constexpr int sink = 2047;
+    G graph(sink + 1);
+    graph.add_edge(0, 0, 7);
+    graph.add_edge(0, 1, 3);
+    graph.add_edge(0, 1, 3);
+    graph.add_edge(0, 3, 0);
+    graph.add_edge(1, 2, 6);
+    graph.add_edge(2, sink, 6);
+    check(graph.flow(0, sink, 1) == 1);
+    check(graph.flow(0, sink, 2) == 2);
+    check(graph.flow(0, sink, 1) == 1);
+    check(graph.flow(0, sink, 1) == 1);
+    check(graph.flow(0, sink, 1) == 1);
+    check(graph.flow(0, sink, 1) == 0);
+    state(graph, 0, sink, 6);
+    for (int v = 4; v <= 8; ++v) graph.add_edge(0, v, 1);
+    graph.add_edge(4, sink, 1);
+    check(graph.flow(0, sink, 1) == 1);
+    state(graph, 0, sink, 7);
+
+    G long_path(sink + 1);
+    for (int v = 0; v < sink; ++v) long_path.add_edge(v, v + 1, 2);
+    check(long_path.flow(0, sink, 1) == 1);
+    check(long_path.flow(0, sink, 1) == 1);
+    check(long_path.flow(0, sink, 1) == 0);
+    state(long_path, 0, sink, 2);
+}
+void reverse_level_search() {
+    G graph(180);
+    for (int v = 10; v < 170; ++v) graph.add_edge(0, v, 7);
+    graph.add_edge(0, 2, 2);
+    graph.add_edge(2, 1, 4);
+    graph.add_edge(0, 3, 5);
+    graph.add_edge(3, 4, 5);
+    graph.add_edge(4, 1, 5);
+    graph.add_edge(1, 5, 7);
+    graph.add_edge(2, 4, 1);
+    check(graph.flow(0, 1, 3) == 3);
+    check(graph.flow(0, 1) == 4);
+    check(graph.flow(0, 1) == 0);
+    state(graph, 0, 1, 7);
+    for (int v = 10; v < 40; ++v) graph.add_edge(1, v, 7);
+    check(graph.flow(0, 1) == 0);
+}
+void reverse_level_search_budget() {
+    for (bool single_sink_arc : {false, true}) {
+        G graph(1024);
+        for (int v = 10; v < 145; ++v) graph.add_edge(0, v, 7);
+        graph.add_edge(0, 3, 8);
+        graph.add_edge(3, 2, 8);
+        graph.add_edge(2, 1, 8);
+        if (!single_sink_arc) graph.add_edge(1, 4, 1);
+        for (int v = 200; v < 900; ++v) graph.add_edge(v, 2, 3);
+        check(graph.flow(0, 1, 3) == 3);
+        check(graph.flow(0, 1) == 5);
+        check(graph.flow(0, 1) == 0);
+        state(graph, 0, 1, 8);
+    }
+}
+void preflow_queue_orders() {
+    for (int n : {1024, 2500, 8200}) {
+        for (int topology = 0; topology < (n == 2500 ? 4 : 1); ++topology) {
+            G graph(n);
+            graph.add_edge(0, 2, 32);
+            graph.add_edge(3, 1, 32);
+            int next = 4;
+            for (int length = 1; length <= 8; ++length) {
+                int from = 2;
+                for (int step = 1; step < length; ++step) {
+                    graph.add_edge(from, next, 2);
+                    from = next++;
+                }
+                graph.add_edge(from, 3, 2);
+            }
+            if (topology != 1)
+                for (int v = 100; v < 600; ++v) graph.add_edge(2, v, 1);
+            if (topology == 2) {
+                graph.add_edge(0, 700, 1);
+                graph.add_edge(0, 701, 1);
+            }
+            if (topology == 3) {
+                graph.add_edge(702, 1, 1);
+                graph.add_edge(703, 1, 1);
+            }
+            check(graph.flow(0, 1, 13) == 13);
+            check(graph.flow(0, 1) == 3);
+            check(graph.flow(0, 1) == 0);
+            check(!graph.min_cut(0)[1]);
+            state(graph, 0, 1, 16);
+        }
+    }
+}
 }
 int main() {
     primary();capacity_boundaries();limits<int>();limits<I>();limits<std::uint8_t>();limits<std::uint64_t>();
+    sparse_unit_search();
+    reverse_level_search();
+    reverse_level_search_budget();
+    preflow_queue_orders();
     std::printf("mf_graph ACL API checks=%" PRIu64 "\n",checks);
 }

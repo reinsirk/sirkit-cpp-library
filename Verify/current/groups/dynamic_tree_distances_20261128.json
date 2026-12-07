@@ -45,9 +45,31 @@
       "submission_urls": [
         "https://atcoder.jp/contests/abc294/submissions/81192155",
         "https://atcoder.jp/contests/abc294/submissions/81228138",
-        "https://atcoder.jp/contests/abc294/submissions/81257119"
+        "https://atcoder.jp/contests/abc294/submissions/81257119",
+        "https://atcoder.jp/contests/abc294/submissions/81344628"
       ],
       "stamp_submission": "line"
+    },
+    {
+      "id": "dynamic_tree_vertex_sums",
+      "libraries": [
+        "Graph/Dynamic_Tree_Distances.cpp"
+      ],
+      "driver": "Verify/current/drivers/dynamic_tree_vertex_sums_main.cpp",
+      "title": "Vertex Add Path Sum (DynamicTreeVertexSums)",
+      "problem_url": "https://judge.yosupo.jp/problem/vertex_add_path_sum",
+      "selection_reason": "点加算と両端を含むパスの頂点重みの和を検証する。",
+      "samples": [
+        {
+          "input": "5 5\n1 10 100 1000 10000\n0 1\n1 2\n2 3\n1 4\n1 0 3\n1 2 4\n0 1 100000\n1 1 3\n1 3 2\n",
+          "output": "1111\n10110\n101110\n1100\n",
+          "source": "https://raw.githubusercontent.com/yosupo06/library-checker-problems/master/tree/vertex_add_path_sum/gen/example_00.in"
+        }
+      ],
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://judge.yosupo.jp/submission/422073"
+      ]
     }
   ]
 }

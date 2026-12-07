@@ -17,10 +17,10 @@ CIバッジはVerify、ASan/UBSan、カバレッジ、通常版の作法検査�
 
 | 提出先 | 対象 | 現行AC | 現行未照合 | 未提出 | 非AC |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Library Checker | 332 | 327 | 5 | 0 | 0 |
+| Library Checker | 334 | 329 | 5 | 0 | 0 |
 | AOJ | 14 | 14 | 0 | 0 | 0 |
 | Yukicoder | 107 | 107 | 0 | 0 | 0 |
-| AtCoder | 322 | 305 | 17 | 0 | 0 |
+| AtCoder | 322 | 303 | 19 | 0 | 0 |
 
 説明変更のみの再提出免除: 0件、移行前の参考検証: 17件。いずれも再提出対象から除き、現行ACへの新規照合とは区別します。
 
@@ -41,6 +41,7 @@ CIバッジはVerify、ASan/UBSan、カバレッジ、通常版の作法検査�
 | [String](String/README.md) | ハッシュ・接尾辞・文字列照合・オートマトン |
 | [Geometry](Geometry/README.md) | 点・直線／線分・多角形・円・最近点対・偏角ソート |
 | [Algorithm](Algorithm/README.md) | LIS・Radix Sort・組合せ列挙・行列変換・Mo |
+| [Auto](Auto/README.md) | 愚直解からのアルゴリズム推定・合成 |
 | [Internal](Internal/README.md) | 内部用の軽量ハッシュ表 |
 | [ライブラリの使い方](Document/README.md) | API・計算量・利用前提 |
 

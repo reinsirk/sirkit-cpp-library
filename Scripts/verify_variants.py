@@ -15,8 +15,10 @@ import tempfile
 import time
 
 try:
+    from . import ci_verify
     from .ci_instrumented import gcc_install_arguments, make_acl_overlay
 except ImportError:
+    import ci_verify
     from ci_instrumented import gcc_install_arguments, make_acl_overlay
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,13 +83,26 @@ def selected_variants(entries: list[dict], compilers: tuple[str, ...], sources: 
             for compiler in compilers if entry["compiler"] in ("Portable", compiler)]
 
 
-def shard_variants(work_items: list[tuple[str, dict]], index: int, count: int) -> list[tuple[str, dict]]:
+def sources_for_base(base: str, entries: list[dict], root: Path = ROOT) -> set[str] | None:
+    changed = ci_verify.git_changed_paths(base, root)
+    paths, global_inputs = ci_verify.affected_paths(changed, root)
+    if global_inputs or ci_verify.removed_library(changed, root):
+        return None
+    families = ci_verify.family_inputs(paths, root)
+    return {entry["source"] for entry in entries if {entry["source"], entry["origin"], entry["path"]} & paths
+            or families.get(entry["source"].partition("/")[0])} | {
+        source for fixtures in (RUNTIME_TESTS, FAST_RUNTIME_TESTS)
+        for source, (fixture, _) in fixtures.items() if "Verify/current/tests/" + fixture in paths}
+
+
+def shard_variants(work_items: list[tuple[str, dict]], index: int, count: int,
+                   *, allow_empty: bool = False) -> list[tuple[str, dict]]:
     if not 0 <= index < count:
         raise ValueError("分割番号は0以上、分割数未満を指定してください")
     if count == 1:
         return work_items
     sources = sorted({entry["source"] for _, entry in work_items})
-    if count > len(sources):
+    if count > len(sources) and not allow_empty:
         raise ValueError("分割数が対象ライブラリ数を超えています")
     selected = set(sources[index::count])
     return [(compiler, entry) for compiler, entry in work_items if entry["source"] in selected]
@@ -176,7 +191,7 @@ def verify(output: Path, cpu: int | None, selected: set[str] | None = None, resu
            syntax_only: bool = False, jobs: int = 1, gcc_install_dir: str | None = None,
            acl_include: Path | None = None, run_tests: bool = False,
            gcc: str = "g++", clang: str = "clang++", clang_target: str | None = None,
-           shard_index: int = 0, shard_count: int = 1) -> dict:
+           shard_index: int = 0, shard_count: int = 1, base: str | None = None) -> dict:
     if cpu is not None:
         os.sched_setaffinity(0, {cpu})
 
@@ -192,8 +207,11 @@ def verify(output: Path, cpu: int | None, selected: set[str] | None = None, resu
     manifest_path = ROOT / "Variants/manifest.json"
     manifest_data = manifest_path.read_bytes()
     manifest = json.loads(manifest_data)
+    if base:
+        selected = sources_for_base(base, manifest["entries"])
     work_items = selected_variants(manifest["entries"], compilers, selected)
-    if not work_items:
+    scoped = base is not None and selected is not None
+    if not work_items and not scoped:
         raise ValueError("対象の配布版がありません")
     if run_tests:
         test_sources = set(RUNTIME_TESTS) if selected is None else RUNTIME_TESTS.keys() & selected
@@ -201,9 +219,9 @@ def verify(output: Path, cpu: int | None, selected: set[str] | None = None, resu
                     for edition in ("Portable", compiler) for fast in (False, True) for source in test_sources}
         actual = {(compiler, entry["compiler"], entry["fast"], entry["source"])
                   for compiler, entry in work_items if entry["source"] in test_sources}
-        if not expected or actual != expected:
+        if actual != expected:
             raise ValueError("動作テストに必要な配布版がそろっていません")
-    work_items = shard_variants(work_items, shard_index, shard_count)
+    work_items = shard_variants(work_items, shard_index, shard_count, allow_empty=scoped)
     result = {"status": "running", "cpu": cpu, "performance_measurement": False,
               "syntax_only": syntax_only, "run_tests": run_tests, "manifest_sha256": digest(manifest_data),
               "shard_index": shard_index, "shard_count": shard_count,
@@ -212,6 +230,11 @@ def verify(output: Path, cpu: int | None, selected: set[str] | None = None, resu
 
     def save() -> None:
         output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    if not work_items:
+        result["status"] = "skipped"
+        save()
+        return result
 
     with tempfile.TemporaryDirectory(prefix="sirkit_variants_") as temporary:
         work = Path(temporary)
@@ -333,6 +356,8 @@ def verify(output: Path, cpu: int | None, selected: set[str] | None = None, resu
 
 
 def summary_markdown(report: dict) -> str:
+    if report.get("status") == "skipped":
+        return "## 配布版の検査\n\nこの分割に差分検査の対象はありません。\n"
     groups: dict[tuple[str, str], list[dict]] = {}
     for row in report["results"]:
         profile = "/".join(Path(row["path"]).parts[:2])
@@ -353,6 +378,7 @@ def main() -> int:
     parser.add_argument("--summary", type=Path, help="配布版別の集計をMarkdownで追記")
     parser.add_argument("--cpu", type=int, help="Linuxで使用するCPU番号")
     parser.add_argument("--source", action="append")
+    parser.add_argument("--base", help="変更と依存関係から配布版を選ぶ比較元コミット")
     parser.add_argument("--compiler", choices=COMPILERS, action="append")
     parser.add_argument("--syntax-only", action="store_true", help="既定と検査省略の単独構文検査")
     parser.add_argument("--run-tests", action="store_true", help="各配布版で登録済みの動作テストを実行")
@@ -367,6 +393,8 @@ def main() -> int:
     parser.add_argument("--resume", action="store_true", help="同じソース・コンパイラの成功済み照合を再利用")
     parser.add_argument("--pause-file", type=Path, help="このファイルがある間は新しいコンパイルを停止")
     options = parser.parse_args()
+    if options.source and options.base:
+        parser.error("--sourceと--baseは同時に指定できません")
     if options.jobs < 1 or (options.pause_file and options.jobs != 1):
         parser.error("--jobsは正の整数を指定し、--pause-file使用時は1を指定してください")
     if options.cpu is not None and not hasattr(os, "sched_setaffinity"):
@@ -377,15 +405,16 @@ def main() -> int:
                         options.pause_file, compilers=compilers, syntax_only=options.syntax_only,
                         jobs=options.jobs, gcc_install_dir=options.gcc_install_dir, acl_include=options.acl_include,
                         run_tests=options.run_tests, gcc=options.gcc, clang=options.clang,
-                        clang_target=options.clang_target, shard_index=options.shard_index, shard_count=options.shard_count)
+                        clang_target=options.clang_target, shard_index=options.shard_index, shard_count=options.shard_count,
+                        base=options.base)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, str(error) + "\n")
     if options.summary:
         with options.summary.open("a", encoding="utf-8") as summary:
             summary.write(summary_markdown(report))
     counts = sum(row["passed"] for row in report["results"])
-    passed = report["status"] == "passed"
-    status = "PASS" if passed else "FAIL"
+    passed = report["status"] in {"passed", "skipped"}
+    status = {"passed": "PASS", "failed": "FAIL", "skipped": "SKIPPED"}[report["status"]]
     print(f"{counts}/{len(report['results'])} configurations: {status}")
     return int(not passed)
 

@@ -145,8 +145,37 @@ void connectivity_capacity_boundaries() {
     require(CheckedConnectivitySum(5, 3, 8, "test overflow") == 8);
     rejected([] { (void)CheckedConnectivitySum(5, 4, 8, "test overflow"); });
 }
+void persistent_vertex_updates_after_split() {
+    OfflineDynamicConnectivity graph(std::array<std::int64_t, 4>{1, 2, 4, 8});
+    const auto left = graph.add_edge(0, 1);
+    const auto right = graph.add_edge(2, 3);
+    graph.query_component_sum(0);
+
+    const auto bridge = graph.add_edge(0, 2);
+    graph.add_vertex(3, 10);
+    graph.add_vertex(0, -3);
+    graph.query_component_sum(1);
+    graph.add_vertex(1, 5);
+    graph.query_component_sum(3);
+    graph.remove_edge(bridge);
+    graph.query_component_sum(0);
+    graph.query_component_sum(2);
+
+    graph.remove_edge(right);
+    graph.query_component_sum(3);
+    graph.remove_edge(left);
+    graph.add_vertex(1, -11);
+    const std::vector<std::int64_t> expected{3, 22, 27, 5, 22, 18};
+    require(graph.solve() == expected);
+    graph.query_component_sum(1);
+    const std::vector<std::int64_t> after_append{3, 22, 27, 5, 22, 18, -4};
+    require(graph.solve() == after_append);
+    require(graph.solve() == after_append);
+}
+
 int main(){
     connectivity_capacity_boundaries();
+    persistent_vertex_updates_after_split();
     functional_tests();connectivity_tests();
     std::cout<<"connectivity/functional independent checks="<<checks<<'\n';
 }

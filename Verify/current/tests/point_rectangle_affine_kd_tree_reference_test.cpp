@@ -42,6 +42,17 @@ int main()
     pending.range_affine({0, 0, 1, 1}, 1, 5);
     pending.set(1, 3);
     assert(pending.all_sum() == 12);
+    pending.set(1, 0);
+    pending.set(1, 3);
+    assert(pending.all_sum() == 12);
+
+    std::array<Tree::Point, 40> two_leaves{};
+    two_leaves.back() = {1, 1};
+    Tree delayed(two_leaves);
+    delayed.set(0, 8);
+    delayed.range_affine({0, 0, 2, 2}, 1, 7);
+    delayed.set(1, 4);
+    assert(delayed.range_sum({0, 0, 2, 2}) == 19);
 
     constexpr auto kLow = std::numeric_limits<std::int64_t>::min();
     constexpr auto kHigh = std::numeric_limits<std::int64_t>::max();
@@ -178,6 +189,62 @@ int main()
             assert(candidate.range_sum(rectangle) == expected % kMod);
             assert(candidate.all_sum() == all % kMod && candidate.active_count() == active);
             assert(candidate.is_active(id) == values[id].has_value());
+        }
+    }
+
+    // Exercise both slab directions, the ordinary KD layout above the
+    // slab cutoff, and delayed activation under a partially covered leaf.
+    constexpr std::int64_t kWide = std::int64_t{1} << 42;
+    for (int shape = 0; shape < 3; ++shape)
+    {
+        constexpr int n = 1365;
+        std::vector<Tree::Point> positions;
+        std::vector<std::optional<std::uint32_t>> values(n);
+        for (int i = 0; i < n; ++i)
+        {
+            const auto x = shape == 0 ? i % 7 : kWide + i / 2;
+            const auto y = shape == 1 ? i % 11 : -kWide + (i * 37) % n;
+            positions.push_back({x, y});
+        }
+        Tree candidate(positions);
+        for (int i = 0; i < n; ++i)
+        {
+            if (i % 3 != 0)
+            {
+                candidate.set(i, i * 11);
+                values[i] = i * 11;
+            }
+        }
+        for (int step = 0; step < 100; ++step)
+        {
+            const auto left = (shape == 0 ? 0 : kWide) + step * (shape == 0 ? 1 : 7) % (shape == 0 ? 8 : 699);
+            const auto bottom = (shape == 1 ? 0 : -kWide) + step * 19 % (shape == 1 ? 11 : n);
+            const Tree::Rectangle rect{left, bottom, kWide + 2 * n, bottom + (step * 23) % n + 1};
+            const auto a = Normalize(coefficient());
+            const auto b = Normalize(coefficient());
+            candidate.range_affine(rect, a, b);
+            const int id = 3 * step;
+            candidate.set(id, -step);
+            values[id] = Normalize(-step);
+            std::uint64_t expected = 0, total = 0;
+            for (int i = 0; i < n; ++i)
+            {
+                if (!values[i])
+                {
+                    continue;
+                }
+                if (Inside(positions[i], rect))
+                {
+                    if (i != id)
+                    {
+                        values[i] = static_cast<std::uint32_t>((std::uint64_t{a} * *values[i] + b) % kMod);
+                    }
+                    expected += *values[i];
+                }
+                total += *values[i];
+            }
+            assert(candidate.range_sum(rect) == expected % kMod);
+            assert(candidate.all_sum() == total % kMod);
         }
     }
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "Verify/current/common/fast_io.hpp"
-#include "Verify/current/common/matrix_field.hpp"
+#include "Verify/current/common/dirichlet_residue.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -13,9 +13,9 @@ int main()
     {
         std::uint64_t n{};
         verify_in >> n;
-        const sirkit::DirichletPrefixSums<VerifyMatrixField> layout(n);
+        const sirkit::DirichletPrefixSums<VerifyDirichletResidue> layout(n);
         const auto size = static_cast<std::size_t>(layout.size());
-        std::vector<VerifyMatrixField> left(size), right(size);
+        std::vector<VerifyDirichletResidue> left(size), right(size);
         for (auto *table : {&left, &right})
         {
             for (auto &value : *table)

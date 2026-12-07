@@ -538,6 +538,26 @@
       ]
     },
     {
+      "id": "dynamic_affine_sequence",
+      "libraries": [
+        "DataStructure/Dynamic_Affine_Sequence.cpp"
+      ],
+      "driver": "Verify/current/drivers/dynamic_affine_sequence_main.cpp",
+      "problem_url": "https://judge.yosupo.jp/problem/dynamic_sequence_range_affine_range_sum",
+      "title": "Dynamic Sequence Range Affine Range Sum (DynamicAffineSequence)",
+      "selection_reason": "大小の反転と挿入・削除を交ぜ、AVL木の分割・結合と区間アフィン写像を検証する。",
+      "stamp_submission": "line",
+      "samples": [
+        {
+          "input": "5 6\n1 10 100 1000 10000\n4 1 4\n0 2 100000\n1 3\n4 2 5\n2 2 5\n4 0 4\n",
+          "output": "1110\n111000\n11011\n"
+        }
+      ],
+      "submission_urls": [
+        "https://judge.yosupo.jp/submission/422071"
+      ]
+    },
+    {
       "id": "implicit_treap_deque",
       "libraries": [
         "DataStructure/implicit_treap.cpp"

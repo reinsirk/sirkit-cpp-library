@@ -11,6 +11,10 @@
 // root_distance(v): 成分の根からvへの重みの総和。O(log(n+1))。
 // distance(u,v): uとvを結ぶパスの重みの総和。別成分ならnullopt。O(log(n+1))。
 //   Tはboolを除く64ビット以下の整数型。計算は型幅で周回する。
+// DynamicTreeVertexSums<T=int64_t>(weights,edges,root=0): 頂点重み付き無向森。edgesは端点の組の列。
+//   構築時間・領域はDynamicTreeDistancesと同じ。std::vectorからTを推論できる。
+// size()/weight(v): 頂点数/頂点の重み。O(1)。add_weight(v,delta): 頂点の重みに加算。O(log(n+1))。
+// path_sum(u,v): 両端を含む頂点重みの和。別成分ならnullopt。O(log(n+1))。計算はTの幅で周回する。
 
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。

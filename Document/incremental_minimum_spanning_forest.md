@@ -27,6 +27,8 @@ IncrementalMsfInsertion add_edge(int from, int to, std::int64_t weight);
 
 結果の `edge_id` は0始まりの入力辺番号、`selected` は採否、`removed_edge` は置換した辺番号です。置換がなければ `removed_edge` は `std::nullopt` です。自己辺は採用せず、多重辺は個別に扱います。同重みの場合は既存の辺を保ちます。償却 $O(\log(n+1))$ 時間です。
 
+内部の木では、どの二点間でも経路の最大重みが一致するように親子関係を組み替えます。元の森で採用・除外した辺は入力番号で報告します。
+
 ## `total_weight`
 
 ```text

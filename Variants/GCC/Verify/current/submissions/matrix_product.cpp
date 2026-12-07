@@ -7,6 +7,7 @@
 // 生成版: GCC用。
 // 生成元: Math/Matrix.cpp
 // 参考（用途・Verify問題）: https://nyaannyaan.github.io/library/matrix/matrix.hpp
+// 参考（大きい正方行列積）: V. Strassen, Gaussian elimination is not optimal, https://doi.org/10.1007/BF02165411
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/matrix.md
 //
 // API一覧
@@ -21,6 +22,8 @@
 // copy/move/代入/swap: 独立コピー/所有移譲。コピーO(r*c)、move/swapはO(1)、移動元は0x0。
 // +=/-=/+/-: 同形行列の加減。O(r*c)。==/!=は形状と値を比較する。
 // */*=: (r,k)*(k,c)の行列積。O(r*c*(1+k))時間・O(r*c)追加領域。入力は変更しない（*=は左辺を更新）。
+// MatrixProductMod<Mod>(a,b): uint32_tの剰余行列の積。Mod>0、入力の各係数はMod未満。
+// O(r*c*(1+k))時間・O(1+r*c)追加領域。入力検査にO(r*k+k*c)時間を加える。
 // transposed(): 転置の独立コピー。O(r*c)時間・領域。assign(r,c,value): 新しい一様行列へ置換する。
 // MatrixIdentity<T>(n): nxn単位行列。O(n²)。MatrixPower(a,k): 正方行列の非負整数乗、O(n³ log(k+2))。
 // MatrixApply(a,x): a*xの列ベクトルを返す。O(rows*(1+cols))時間・O(rows)領域。
@@ -32,9 +35,11 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+#include <limits>
 #include <span>
 #include <stdexcept>
 #include <type_traits>
@@ -56,6 +61,166 @@ namespace sirkit {
 #define SIRKIT_MATRIX_U32_SIMD_DETAIL_DEFINED
 namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_REWRITE_END_V1*/ {
 inline bool matrix_u32_avx2_available() noexcept { return __builtin_cpu_supports("avx2")!=0; }
+
+template<std::uint32_t Mod, std::size_t Terms, std::size_t Rows>
+__attribute__((target("avx2"), optimize("O3,unroll-loops"))) inline void matrix_mod_block_avx2(
+    const std::uint32_t *left, const std::uint32_t *packed_right, std::uint32_t *output,
+    std::size_t inner, std::size_t columns, std::size_t count)
+{
+    __m256i lo_even[Rows]{}, lo_odd[Rows]{}, hi_even[Rows]{}, hi_odd[Rows]{};
+    const auto mask = _mm256_set1_epi64x(0xffffffff);
+    for (std::size_t start = 0; start < count;)
+    {
+        const auto end = start + std::min(Terms, count - start);
+        __m256i even[Rows]{}, odd[Rows]{};
+        for (auto k = start; k < end; ++k)
+        {
+            const auto rhs = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(packed_right + k * 8));
+            const auto high = _mm256_srli_epi64(rhs, 32);
+            for (std::size_t r = 0; r < Rows; ++r)
+            {
+                const auto lhs = _mm256_set1_epi32(std::bit_cast<std::int32_t>(left[r * inner + k]));
+                even[r] = _mm256_add_epi64(even[r], _mm256_mul_epu32(lhs, rhs));
+                odd[r] = _mm256_add_epi64(odd[r], _mm256_mul_epu32(lhs, high));
+            }
+        }
+        // 各区間の和を上下32ビットに分ける。512項までなら片側ずつ64ビットに収まる。
+        for (std::size_t r = 0; r < Rows; ++r)
+        {
+            lo_even[r] = _mm256_add_epi64(lo_even[r], _mm256_and_si256(even[r], mask));
+            lo_odd[r] = _mm256_add_epi64(lo_odd[r], _mm256_and_si256(odd[r], mask));
+            hi_even[r] = _mm256_add_epi64(hi_even[r], _mm256_srli_epi64(even[r], 32));
+            hi_odd[r] = _mm256_add_epi64(hi_odd[r], _mm256_srli_epi64(odd[r], 32));
+        }
+        start = end;
+    }
+    // (Mod-1) * (2^32 mod Mod) <= 2^62。下位の和と前の剰余を足してもオーバーフローしない。
+    constexpr auto radix = (std::uint64_t{1} << 32) % Mod;
+    for (std::size_t r = 0; r < Rows; ++r)
+    {
+        std::uint64_t even_low[4], odd_low[4], even_high[4], odd_high[4];
+        _mm256_storeu_si256(reinterpret_cast<__m256i *>(even_low), lo_even[r]);
+        _mm256_storeu_si256(reinterpret_cast<__m256i *>(odd_low), lo_odd[r]);
+        _mm256_storeu_si256(reinterpret_cast<__m256i *>(even_high), hi_even[r]);
+        _mm256_storeu_si256(reinterpret_cast<__m256i *>(odd_high), hi_odd[r]);
+        for (std::size_t lane = 0; lane < 4; ++lane)
+        {
+            auto *destination = output + r * columns + 2 * lane;
+            destination[0] = (even_high[lane] % Mod * radix + even_low[lane] + destination[0]) % Mod;
+            destination[1] = (odd_high[lane] % Mod * radix + odd_low[lane] + destination[1]) % Mod;
+        }
+    }
+}
+inline constexpr std::size_t matrix_mod_strassen_leaf = 256;
+
+template<std::uint32_t Mod, bool Subtract>
+__attribute__((target("avx2"))) inline void matrix_mod_combine_avx2(std::uint32_t *out, std::size_t out_stride,
+                               const std::uint32_t *a, std::size_t a_stride,
+                               const std::uint32_t *b, std::size_t b_stride, std::size_t n)
+{
+    const auto modulus = _mm256_set1_epi32(static_cast<int>(Mod));
+    const auto sign = _mm256_set1_epi32(std::numeric_limits<std::int32_t>::min());
+    const auto limit = _mm256_set1_epi32(std::bit_cast<std::int32_t>((Mod - 1) ^ 0x80000000U));
+    for (std::size_t i = 0; i < n; ++i)
+    {
+        const auto *left = a + i * a_stride;
+        const auto *right = b + i * b_stride;
+        auto *destination = out + i * out_stride;
+        for (std::size_t j = 0; j < n; j += 8)
+        {
+            const auto x = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(left + j));
+            const auto y = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(right + j));
+            __m256i z;
+            if constexpr (Subtract)
+            {
+                const auto wrap = _mm256_cmpgt_epi32(y, x);
+                z = _mm256_add_epi32(_mm256_sub_epi32(x, y), _mm256_and_si256(wrap, modulus));
+            }
+            else
+            {
+                const auto sum = _mm256_add_epi32(x, y);
+                const auto wrap = _mm256_cmpgt_epi32(_mm256_xor_si256(sum, sign), limit);
+                z = _mm256_sub_epi32(sum, _mm256_and_si256(wrap, modulus));
+            }
+            _mm256_storeu_si256(reinterpret_cast<__m256i *>(destination + j), z);
+        }
+    }
+}
+
+template<std::uint32_t Mod, std::size_t Terms>
+__attribute__((target("avx2"))) inline void matrix_mod_strassen_avx2(
+    const std::uint32_t *a, std::size_t as, const std::uint32_t *b, std::size_t bs,
+    std::uint32_t *c, std::size_t cs, std::size_t n, std::uint32_t *work)
+{
+    constexpr std::size_t leaf = matrix_mod_strassen_leaf;
+    if (n <= leaf)
+    {
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            std::fill_n(c + i * cs, n, 0);
+        }
+        std::array<std::uint32_t, leaf * 8> packed;
+        for (std::size_t j = 0; j < n; j += 8)
+        {
+            for (std::size_t k = 0; k < n; ++k)
+            {
+                std::copy_n(b + k * bs + j, 8, packed.data() + k * 8);
+            }
+            for (std::size_t i = 0; i < n; i += 2)
+            {
+                matrix_mod_block_avx2<Mod, Terms, 2>(a + i * as, packed.data(), c + i * cs + j, as, cs, n);
+            }
+        }
+        return;
+    }
+    const auto h = n / 2;
+    // 一段で h×h の行列3枚を使い、残りの領域を7回の子呼び出しで再利用する。
+    auto *x = work;
+    auto *y = x + h * h;
+    auto *p = y + h * h;
+    auto *next = p + h * h;
+    const auto *a11 = a, *a12 = a + h, *a21 = a + h * as, *a22 = a21 + h;
+    const auto *b11 = b, *b12 = b + h, *b21 = b + h * bs, *b22 = b21 + h;
+    auto *c11 = c, *c12 = c + h, *c21 = c + h * cs, *c22 = c21 + h;
+
+    // 7個の積を順に求め、必要な出力ブロックへ直ちに加減する。
+    matrix_mod_combine_avx2<Mod, false>(x, h, a11, as, a22, as, h);
+    matrix_mod_combine_avx2<Mod, false>(y, h, b11, bs, b22, bs, h);
+    matrix_mod_strassen_avx2<Mod, Terms>(x, h, y, h, c11, cs, h, next);
+    for (std::size_t i = 0; i < h; ++i)
+    {
+        std::copy_n(c11 + i * cs, h, c22 + i * cs);
+    }
+
+    matrix_mod_combine_avx2<Mod, false>(x, h, a21, as, a22, as, h);
+    matrix_mod_strassen_avx2<Mod, Terms>(x, h, b11, bs, c21, cs, h, next);
+    matrix_mod_combine_avx2<Mod, true>(c22, cs, c22, cs, c21, cs, h);
+
+    matrix_mod_combine_avx2<Mod, true>(y, h, b12, bs, b22, bs, h);
+    matrix_mod_strassen_avx2<Mod, Terms>(a11, as, y, h, c12, cs, h, next);
+    matrix_mod_combine_avx2<Mod, false>(c22, cs, c22, cs, c12, cs, h);
+
+    matrix_mod_combine_avx2<Mod, true>(y, h, b21, bs, b11, bs, h);
+    matrix_mod_strassen_avx2<Mod, Terms>(a22, as, y, h, p, h, h, next);
+    matrix_mod_combine_avx2<Mod, false>(c11, cs, c11, cs, p, h, h);
+    matrix_mod_combine_avx2<Mod, false>(c21, cs, c21, cs, p, h, h);
+
+    matrix_mod_combine_avx2<Mod, false>(x, h, a11, as, a12, as, h);
+    matrix_mod_strassen_avx2<Mod, Terms>(x, h, b22, bs, p, h, h, next);
+    matrix_mod_combine_avx2<Mod, true>(c11, cs, c11, cs, p, h, h);
+    matrix_mod_combine_avx2<Mod, false>(c12, cs, c12, cs, p, h, h);
+
+    matrix_mod_combine_avx2<Mod, true>(x, h, a21, as, a11, as, h);
+    matrix_mod_combine_avx2<Mod, false>(y, h, b11, bs, b12, bs, h);
+    matrix_mod_strassen_avx2<Mod, Terms>(x, h, y, h, p, h, h, next);
+    matrix_mod_combine_avx2<Mod, false>(c22, cs, c22, cs, p, h, h);
+
+    matrix_mod_combine_avx2<Mod, true>(x, h, a12, as, a22, as, h);
+    matrix_mod_combine_avx2<Mod, false>(y, h, b21, bs, b22, bs, h);
+    matrix_mod_strassen_avx2<Mod, Terms>(x, h, y, h, p, h, h, next);
+    matrix_mod_combine_avx2<Mod, false>(c11, cs, c11, cs, p, h, h);
+}
+
 __attribute__((target("avx2"))) inline void matrix_u32_tiled_avx2(
     const std::uint32_t* left,const std::uint32_t* right,std::uint32_t* output,
     std::size_t rows,std::size_t inner,std::size_t columns) noexcept {
@@ -286,6 +451,118 @@ Matrix<T> operator*(const Matrix<T>& a,const Matrix<T>& b) {
         for(std::size_t k=0;k<a.cols();++k) {
             const T multiplier=left[k];const auto right=b.row(k);
             for(std::size_t j=0;j<b.cols();++j)destination[j]+=multiplier*right[j];
+        }
+    }
+    return result;
+}
+
+template<std::uint32_t Mod>
+Matrix<std::uint32_t> MatrixProductMod(const Matrix<std::uint32_t> &a, const Matrix<std::uint32_t> &b)
+{
+    static_assert(Mod > 0);
+#ifndef SKIP_RUNTIME_CHECKS
+    if (a.cols() != b.rows())
+    {
+        throw std::invalid_argument("MatrixProductMod: shape mismatch");
+    }
+    if (std::any_of(a.values().begin(), a.values().end(), [](auto x) { return x >= Mod; })
+        || std::any_of(b.values().begin(), b.values().end(), [](auto x) { return x >= Mod; }))
+    {
+        throw std::invalid_argument("MatrixProductMod: noncanonical coefficient");
+    }
+#endif
+    Matrix<std::uint32_t> result(a.rows(), b.cols());
+    if (result.empty() || a.cols() == 0)
+    {
+        return result;
+    }
+    if constexpr (Mod > 1)
+    {
+        // 内積の区切りごとに、前の剰余を加える余裕を残す。
+        constexpr std::uint64_t upper = Mod - 1;
+        constexpr auto capacity = (std::numeric_limits<std::uint64_t>::max() - upper) / (upper * upper);
+        constexpr auto terms = static_cast<std::size_t>(std::min<std::uint64_t>(capacity, 128));
+        const auto rows = a.rows();
+        const auto inner = a.cols();
+        const auto columns = b.cols();
+        std::size_t vector_end = 0;
+#if (!defined(SIRKIT_DISABLE_SIMD)) && ((defined(__x86_64__)) || (defined(__i386__)))
+        if constexpr (Mod <= (std::uint32_t{1} << 31))
+        {
+            if (rows > ::sirkit::detail::matrix_mod_strassen_leaf && rows == inner && inner == columns
+                && std::has_single_bit(rows) && ::sirkit::detail::matrix_u32_avx2_available())
+            {
+                // 3(n/2)^2 + 3(n/4)^2 + … は n^2 未満。
+                std::vector<std::uint32_t> work(result.size());
+                ::sirkit::detail::matrix_mod_strassen_avx2<Mod, terms>(
+                    a.values().data(), inner, b.values().data(), columns, result.values().data(),
+                    columns, rows, work.data());
+                return result;
+            }
+        }
+        if (columns >= 8 && inner >= 8 && ::sirkit::detail::matrix_u32_avx2_available())
+        {
+            vector_end = columns - columns % 8;
+            constexpr std::size_t panel = 512;
+            const auto *left = a.values().data();
+            const auto *right = b.values().data();
+            auto *destination = result.values().data();
+            for (std::size_t k = 0; k < inner;)
+            {
+                const auto count = std::min(panel, inner - k);
+                for (std::size_t j = 0; j < vector_end; j += 8)
+                {
+                    std::array<std::uint32_t, panel * 8> packed;
+                    for (std::size_t t = 0; t < count; ++t)
+                    {
+                        std::copy_n(right + (k + t) * columns + j, 8, packed.data() + t * 8);
+                    }
+                    std::size_t i = 0;
+                    for (; rows - i >= 2; i += 2)
+                    {
+                        ::sirkit::detail::matrix_mod_block_avx2<Mod, terms, 2>(
+                            left + i * inner + k, packed.data(),
+                            destination + i * columns + j, inner, columns, count);
+                    }
+                    for (; i < rows; ++i)
+                    {
+                        ::sirkit::detail::matrix_mod_block_avx2<Mod, terms, 1>(
+                            left + i * inner + k, packed.data(),
+                            destination + i * columns + j, inner, columns, count);
+                    }
+                }
+                k += count;
+            }
+        }
+#endif
+        constexpr std::size_t tile = 32;
+        for (std::size_t i = 0; i < rows; ++i)
+        {
+            const auto left = a.row(i);
+            auto destination = result.row(i);
+            for (std::size_t j = vector_end; j < columns;)
+            {
+                const auto width = std::min(tile, columns - j);
+                for (std::size_t k = 0; k < inner;)
+                {
+                    const auto end = k + std::min(terms, inner - k);
+                    std::array<std::uint64_t, tile> sum{};
+                    for (; k < end; ++k)
+                    {
+                        const auto right = b.row(k).subspan(j, width);
+                        const auto coefficient = static_cast<std::uint64_t>(left[k]);
+                        for (std::size_t column = 0; column < width; ++column)
+                        {
+                            sum[column] += coefficient * right[column];
+                        }
+                    }
+                    for (std::size_t column = 0; column < width; ++column)
+                    {
+                        destination[j + column] = (sum[column] + destination[j + column]) % Mod;
+                    }
+                }
+                j += width;
+            }
         }
     }
     return result;
@@ -598,41 +875,198 @@ inline VerifyInput verify_in;
 inline VerifyOutput verify_out;
 #endif
 
-// Verify support: Verify/current/common/matrix_field.hpp
-// SPDX-License-Identifier: CC0-1.0
-#include <cstdint>
-#include <stdexcept>
-#ifndef SIRKIT_VERIFY_MATRIX_FIELD_DEFINED
-#define SIRKIT_VERIFY_MATRIX_FIELD_DEFINED
-struct VerifyMatrixField {
-    static constexpr std::uint32_t modulus=998244353;
-    std::uint32_t value=0;
-    VerifyMatrixField()=default;
-    VerifyMatrixField(std::uint64_t input):value(static_cast<std::uint32_t>(input%modulus)){}
-    std::uint32_t get()const noexcept{return value;}
-    VerifyMatrixField& operator+=(VerifyMatrixField b)noexcept{value+=b.value;if(value>=modulus)value-=modulus;return *this;}
-    VerifyMatrixField& operator-=(VerifyMatrixField b)noexcept{value=value>=b.value?value-b.value:value+modulus-b.value;return *this;}
-    VerifyMatrixField& operator*=(VerifyMatrixField b)noexcept{value=static_cast<std::uint32_t>(std::uint64_t{value}*b.value%modulus);return *this;}
-    friend VerifyMatrixField operator+(VerifyMatrixField a,VerifyMatrixField b)noexcept{return a+=b;}
-    friend VerifyMatrixField operator-(VerifyMatrixField a,VerifyMatrixField b)noexcept{return a-=b;}
-    friend VerifyMatrixField operator*(VerifyMatrixField a,VerifyMatrixField b)noexcept{return a*=b;}
-    friend bool operator==(VerifyMatrixField,VerifyMatrixField)=default;
-    friend VerifyMatrixField operator/(VerifyMatrixField a,VerifyMatrixField b){
-        if(b.value==0)throw std::domain_error("verification field: zero divisor");
-        VerifyMatrixField inverse{1};std::uint32_t exponent=modulus-2;
-        while(exponent){if(exponent&1)inverse*=b;b*=b;exponent>>=1;}return a*inverse;
-    }
-};
-#endif
 
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <charconv>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <span>
 #include <vector>
-int main(){
-    std::size_t n{},m{},k{};if(!(verify_in>>n>>m>>k))return 0;
-    Matrix<VerifyMatrixField>a(n,m),b(m,k);
-    for(auto& value:a.values()){std::uint32_t raw{};verify_in>>raw;value=VerifyMatrixField{raw};}
-    for(auto& value:b.values()){std::uint32_t raw{};verify_in>>raw;value=VerifyMatrixField{raw};}
-    const auto result=a*b;
-    for(std::size_t i=0;i<result.rows();++i)for(std::size_t j=0;j<result.cols();++j)verify_out<<result(i,j).get()<<(j+1==result.cols()?'\n':' ');
+
+// 問題の入力は10桁未満の非負整数と空白からなる。
+#ifdef SKIP_RUNTIME_CHECKS
+namespace
+{
+class MatrixProductInput
+{
+    static constexpr std::size_t block = 128 * 1024;
+    static constexpr std::size_t lookahead = 10;
+    std::array<unsigned char, block + lookahead> buffer_;
+    std::size_t position_ = 0;
+    std::size_t end_ = 0;
+    bool eof_ = false;
+
+    void refill()
+    {
+        const auto remaining = end_ - position_;
+        std::memmove(buffer_.data(), buffer_.data() + position_, remaining);
+        const auto read = std::fread(buffer_.data() + remaining, 1, block - remaining, stdin);
+        position_ = 0;
+        end_ = remaining + read;
+        eof_ = read < block - remaining;
+        std::fill_n(buffer_.data() + end_, lookahead, 0);
+    }
+
+    static std::uint32_t parse(const unsigned char *&cursor)
+    {
+        std::uint32_t value = 0;
+        if constexpr (std::endian::native == std::endian::little)
+        {
+            std::uint64_t word;
+            std::memcpy(&word, cursor, sizeof(word));
+            constexpr std::uint64_t zero = 0x3030303030303030ULL;
+            constexpr std::uint64_t bias = 0x4646464646464646ULL;
+            constexpr std::uint64_t high = 0x8080808080808080ULL;
+            // 連続する8桁を、2桁・4桁のまとまりに順に変換する。
+            if ((((word - zero) | (word + bias)) & high) == 0)
+            {
+                const auto digits = word & 0x0f0f0f0f0f0f0f0fULL;
+                const auto pairs = (digits * 10 + (digits >> 8)) & 0x00ff00ff00ff00ffULL;
+                const auto quads = (pairs * 100 + (pairs >> 16)) & 0x0000ffff0000ffffULL;
+                value = static_cast<std::uint32_t>(quads) * 10000 + static_cast<std::uint32_t>(quads >> 32);
+                cursor += 8;
+            }
+        }
+        while (static_cast<unsigned>(*cursor - '0') < 10)
+        {
+            value = value * 10 + (*cursor - '0');
+            ++cursor;
+        }
+        return value;
+    }
+
+public:
+    bool read(std::span<std::uint32_t> values)
+    {
+        auto *out = values.data();
+        std::size_t written = 0;
+        while (written < values.size())
+        {
+            if (!eof_ && end_ - position_ < lookahead)
+            {
+                refill();
+            }
+            const auto *cursor = buffer_.data() + position_;
+            const auto *end = buffer_.data() + (eof_ ? end_ : end_ - lookahead + 1);
+            while (cursor < end && written < values.size())
+            {
+                if (*cursor <= ' ')
+                {
+                    ++cursor;
+                    continue;
+                }
+                const auto *start = cursor;
+                out[written] = parse(cursor);
+                if (cursor == start)
+                {
+                    return false;
+                }
+                ++written;
+                if (cursor < buffer_.data() + end_)
+                {
+                    ++cursor;
+                }
+            }
+            position_ = static_cast<std::size_t>(cursor - buffer_.data());
+            if (eof_ && position_ == end_)
+            {
+                break;
+            }
+        }
+        return written == values.size();
+    }
+};
+
+inline constexpr auto matrix_decimal_chunks = []
+{
+    std::array<std::array<char, 4>, 10000> table{};
+    for (std::size_t i = 0; i < table.size(); ++i)
+    {
+        table[i] = {static_cast<char>('0' + i / 1000), static_cast<char>('0' + i / 100 % 10),
+                    static_cast<char>('0' + i / 10 % 10), static_cast<char>('0' + i % 10)};
+    }
+    return table;
+}();
+
+void write_matrix(const Matrix<std::uint32_t> &values)
+{
+    if (values.empty())
+    {
+        return;
+    }
+    std::vector<char> line(values.cols() * 11);
+    for (std::size_t i = 0; i < values.rows(); ++i)
+    {
+        auto *out = line.data();
+        const auto row = values.row(i);
+        for (std::size_t j = 0; j < row.size(); ++j)
+        {
+            const auto value = row[j];
+            // 法は998244353なので、9桁の値は先頭1桁と4桁ずつに分けられる。
+            if (value >= 100000000)
+            {
+                const auto upper = value / 10000;
+                *out = static_cast<char>('0' + upper / 10000);
+                std::memcpy(out + 1, matrix_decimal_chunks[upper % 10000].data(), 4);
+                std::memcpy(out + 5, matrix_decimal_chunks[value % 10000].data(), 4);
+                out += 9;
+            }
+            else
+            {
+                out = std::to_chars(out, line.data() + line.size(), value).ptr;
+            }
+            *out++ = j + 1 == row.size() ? '\n' : ' ';
+        }
+        std::fwrite(line.data(), 1, static_cast<std::size_t>(out - line.data()), stdout);
+    }
+}
+}
+#endif
+
+int main()
+{
+#ifdef SKIP_RUNTIME_CHECKS
+    MatrixProductInput input;
+    const auto read = [&](std::span<std::uint32_t> values) { return input.read(values); };
+#else
+    const auto read = [](std::span<std::uint32_t> values)
+    {
+        for (auto &value : values)
+        {
+            if (!(verify_in >> value))
+            {
+                return false;
+            }
+        }
+        return true;
+    };
+#endif
+    std::array<std::uint32_t, 3> shape;
+    if (!read(shape))
+    {
+        return 0;
+    }
+    const auto [n, m, k] = shape;
+    Matrix<std::uint32_t> a(n, m), b(m, k);
+    if (!read(a.values()) || !read(b.values()))
+    {
+        return 0;
+    }
+    const auto result = MatrixProductMod<998244353>(a, b);
+#ifdef SKIP_RUNTIME_CHECKS
+    write_matrix(result);
+#else
+    for (std::size_t i = 0; i < result.rows(); ++i)
+    {
+        const auto row = result.row(i);
+        for (std::size_t j = 0; j < row.size(); ++j)
+        {
+            verify_out << row[j] << (j + 1 == row.size() ? '\n' : ' ');
+        }
+    }
+#endif
 }

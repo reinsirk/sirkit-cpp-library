@@ -60,6 +60,20 @@ frequency.count(1, 4, 4); // 2
 frequency.get(3);        // 4
 ```
 
+## 操作がすべてそろっている場合
+
+`PointSetRangeFrequencyOperation<T>::set(i, value)` と `count(l, r, value)` で操作を作ります。`point_set_range_frequencies<T>(values, operations)` に初期列と操作列を渡すと、照会の答えだけを元の順に `std::vector<std::uint32_t>` で返します。位置と区間の規則は `PointSetRangeFrequency` と同じです。
+
+```cpp
+using Operation = sirkit::PointSetRangeFrequencyOperation<int>;
+const std::vector<int> values{4, 7, 4, 2};
+const std::vector<Operation> operations{Operation::count(1, 4, 4),
+                                        Operation::set(3, 4), Operation::count(1, 4, 4)};
+auto counts = sirkit::point_set_range_frequencies<int>(values, operations); // {1, 2}
+```
+
+操作数を $q$ とし、$n+2q\le 2^{32}-3$ が必要です。ハッシュによる値の分類を含めて期待 $O((n+q+1)\log(n+2))$ 時間、追加領域は $O(n+q+1)$ です。
+
 [使用例](../Examples/point_set_range_frequency_example.cpp) ／ [Verify](../Verify/current/submissions/point_set_range_frequency.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/point_set_range_frequency)
 
 [アルゴリズム解説](algorithms/point_set_range_frequency.md)

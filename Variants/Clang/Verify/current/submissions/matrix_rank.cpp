@@ -35,6 +35,8 @@
 // copy/move/代入/swap: 独立コピー/所有移譲。コピーO(r*c)、move/swapはO(1)、移動元は0x0。
 // +=/-=/+/-: 同形行列の加減。O(r*c)。==/!=は形状と値を比較する。
 // */*=: (r,k)*(k,c)の行列積。O(r*c*(1+k))時間・O(r*c)追加領域。入力は変更しない（*=は左辺を更新）。
+// MatrixProductMod<Mod>(a,b): uint32_tの剰余行列の積。Mod>0、入力の各係数はMod未満。
+// O(r*c*(1+k))時間・O(1+r*c)追加領域。入力検査にO(r*k+k*c)時間を加える。
 // transposed(): 転置の独立コピー。O(r*c)時間・領域。assign(r,c,value): 新しい一様行列へ置換する。
 // MatrixIdentity<T>(n): nxn単位行列。O(n²)。MatrixPower(a,k): 正方行列の非負整数乗、O(n³ log(k+2))。
 // MatrixApply(a,x): a*xの列ベクトルを返す。O(rows*(1+cols))時間・O(rows)領域。
@@ -46,9 +48,11 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+#include <limits>
 #include <span>
 #include <stdexcept>
 #include <type_traits>
@@ -182,6 +186,69 @@ Matrix<T> operator*(const Matrix<T>& a,const Matrix<T>& b) {
         for(std::size_t k=0;k<a.cols();++k) {
             const T multiplier=left[k];const auto right=b.row(k);
             for(std::size_t j=0;j<b.cols();++j)destination[j]+=multiplier*right[j];
+        }
+    }
+    return result;
+}
+
+template<std::uint32_t Mod>
+Matrix<std::uint32_t> MatrixProductMod(const Matrix<std::uint32_t> &a, const Matrix<std::uint32_t> &b)
+{
+    static_assert(Mod > 0);
+#ifndef SKIP_RUNTIME_CHECKS
+    if (a.cols() != b.rows())
+    {
+        throw std::invalid_argument("MatrixProductMod: shape mismatch");
+    }
+    if (std::any_of(a.values().begin(), a.values().end(), [](auto x) { return x >= Mod; })
+        || std::any_of(b.values().begin(), b.values().end(), [](auto x) { return x >= Mod; }))
+    {
+        throw std::invalid_argument("MatrixProductMod: noncanonical coefficient");
+    }
+#endif
+    Matrix<std::uint32_t> result(a.rows(), b.cols());
+    if (result.empty() || a.cols() == 0)
+    {
+        return result;
+    }
+    if constexpr (Mod > 1)
+    {
+        // 内積の区切りごとに、前の剰余を加える余裕を残す。
+        constexpr std::uint64_t upper = Mod - 1;
+        constexpr auto capacity = (std::numeric_limits<std::uint64_t>::max() - upper) / (upper * upper);
+        constexpr auto terms = static_cast<std::size_t>(std::min<std::uint64_t>(capacity, 128));
+        const auto rows = a.rows();
+        const auto inner = a.cols();
+        const auto columns = b.cols();
+        std::size_t vector_end = 0;
+        constexpr std::size_t tile = 32;
+        for (std::size_t i = 0; i < rows; ++i)
+        {
+            const auto left = a.row(i);
+            auto destination = result.row(i);
+            for (std::size_t j = vector_end; j < columns;)
+            {
+                const auto width = std::min(tile, columns - j);
+                for (std::size_t k = 0; k < inner;)
+                {
+                    const auto end = k + std::min(terms, inner - k);
+                    std::array<std::uint64_t, tile> sum{};
+                    for (; k < end; ++k)
+                    {
+                        const auto right = b.row(k).subspan(j, width);
+                        const auto coefficient = static_cast<std::uint64_t>(left[k]);
+                        for (std::size_t column = 0; column < width; ++column)
+                        {
+                            sum[column] += coefficient * right[column];
+                        }
+                    }
+                    for (std::size_t column = 0; column < width; ++column)
+                    {
+                        destination[j + column] = (sum[column] + destination[j + column]) % Mod;
+                    }
+                }
+                j += width;
+            }
         }
     }
     return result;

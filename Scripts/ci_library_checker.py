@@ -93,14 +93,15 @@ def problem_id(entry: dict) -> str | None:
 
 
 def selection(entries: list[dict], changed: list[str], requested: list[str] | None,
-              all_entries: bool, shard_index: int, shard_count: int, root: Path = ROOT) -> dict:
+              all_entries: bool, shard_index: int, shard_count: int, root: Path = ROOT,
+              *, base: str | None = None) -> dict:
     if shard_count < 1 or not 0 <= shard_index < shard_count:
         raise ValueError("shardは0 <= index < countの範囲にしてください")
     if any(not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", e["id"]) for e in entries):
         raise ValueError("Verify IDにパスや特殊文字は指定できません")
     universal = bool(set(changed) & OWN_INPUTS)
     plan = ci_verify.select_entries(entries, changed, requested=requested,
-                                   all_entries=all_entries or (universal and not requested), root=root)
+                                   all_entries=all_entries or (universal and not requested), root=root, base=base)
     by_id = {entry["id"]: entry for entry in entries}
     candidates = [identifier for identifier in plan["selected_ids"] if problem_id(by_id[identifier])]
     excluded = [identifier for identifier in plan["selected_ids"] if identifier not in candidates]
@@ -535,7 +536,7 @@ def main(argv: list[str] | None = None) -> int:
         pin = load_pin()
         entries = prepare_verify.collect()
         changed = [] if args.all or args.id else ci_verify.git_changed_paths(args.base)
-        plan = selection(entries, changed, args.id, args.all, args.shard_index, args.shard_count)
+        plan = selection(entries, changed, args.id, args.all, args.shard_index, args.shard_count, base=args.base)
         cache.mkdir(parents=True, exist_ok=True)
         cache, output = external_cache(cache, output)
         with cache_lock(cache):

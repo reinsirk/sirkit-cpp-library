@@ -7,8 +7,11 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import yaml
+
+from Scripts import package_revised_libraries
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,6 +19,24 @@ WORKFLOW = yaml.safe_load((ROOT / ".github/workflows/release.yml").read_text())
 
 
 class ReleaseWorkflowTest(unittest.TestCase):
+    def test_pull_requests_validate_the_same_archives_as_release(self):
+        verify = yaml.safe_load((ROOT / ".github/workflows/verify.yml").read_text())
+        steps = verify["jobs"]["generated"]["steps"]
+        command = next(step["run"] for step in steps if "Scripts/package_release.py" in step.get("run", ""))
+        release_step = next(step for step in WORKFLOW["jobs"]["package"]["steps"]
+                            if "Scripts/package_release.py" in step.get("run", ""))
+        self.assertIn(command, release_step["run"].splitlines())
+
+    def test_package_checks_for_unregistered_and_missing_examples(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            examples = root / "Examples"
+            examples.mkdir()
+            (examples / "new_example.cpp").touch()
+            with patch.object(package_revised_libraries, "LIBRARIES", {"old_example.cpp": "Math/Old.cpp"}):
+                with self.assertRaisesRegex(ValueError, r"unregistered=\['new_example.cpp'\] missing=\['old_example.cpp'\]"):
+                    package_revised_libraries.check_package_examples(root)
+
     def test_release_checks_out_the_merged_main_commit(self):
         events = WORKFLOW.get("on", WORKFLOW.get(True))
         self.assertEqual(set(events), {"push", "workflow_dispatch"})

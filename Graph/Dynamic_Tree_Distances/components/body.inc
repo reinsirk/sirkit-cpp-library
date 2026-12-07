@@ -128,6 +128,108 @@ template <std::integral T, class Allocator>
 DynamicTreeDistances(int, const std::vector<DynamicTreeDistanceEdge<T>, Allocator> &, int = 0)
     -> DynamicTreeDistances<T>;
 
+template <std::integral T = std::int64_t>
+    requires(!std::same_as<T, bool> && sizeof(T) <= sizeof(std::uint64_t))
+class DynamicTreeVertexSums
+{
+    struct Vertex
+    {
+        int first, last;
+        T weight;
+    };
+
+    LCA lca_;
+    std::vector<Vertex> vertices_;
+    fenwick_tree<std::uint64_t> differences_;
+
+    void check_vertex([[maybe_unused]] int vertex) const
+    {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (static_cast<std::size_t>(vertex) >= size())
+        {
+            throw std::out_of_range("dynamic tree vertex sums: vertex out of range");
+        }
+#endif
+    }
+
+    [[nodiscard]] std::uint64_t root_sum(int vertex)
+    {
+        return differences_.sum(0, vertices_[vertex].first + 1);
+    }
+
+public:
+    DynamicTreeVertexSums(std::span<const T> weights, std::span<const std::pair<int, int>> edges, int root = 0)
+    {
+        detail::CheckLcaVertexCount(weights.size());
+        const int n = static_cast<int>(weights.size());
+        lca_.build(n, edges, root);
+        vertices_.reserve(n);
+        std::vector<std::uint64_t> initial(n);
+        for (int vertex = 0; vertex < n; ++vertex)
+        {
+            const auto [first, last] = lca_.subtree_range(vertex);
+            const auto weight = weights[vertex];
+            vertices_.push_back({first, last, weight});
+            initial[first] += static_cast<std::uint64_t>(weight);
+            if (last != n)
+            {
+                initial[last] -= static_cast<std::uint64_t>(weight);
+            }
+        }
+        differences_ = fenwick_tree<std::uint64_t>(initial);
+    }
+
+    DynamicTreeVertexSums(const DynamicTreeVertexSums &) = default;
+    DynamicTreeVertexSums(DynamicTreeVertexSums &&) noexcept = default;
+
+    DynamicTreeVertexSums &operator=(DynamicTreeVertexSums other) noexcept
+    {
+        lca_.swap(other.lca_);
+        vertices_.swap(other.vertices_);
+        differences_.swap(other.differences_);
+        return *this;
+    }
+
+    [[nodiscard]] std::size_t size() const noexcept
+    {
+        return lca_.size();
+    }
+
+    [[nodiscard]] T weight(int vertex) const
+    {
+        check_vertex(vertex);
+        return vertices_[vertex].weight;
+    }
+
+    void add_weight(int vertex, T amount)
+    {
+        check_vertex(vertex);
+        auto &entry = vertices_[vertex];
+        const auto delta = static_cast<std::uint64_t>(amount);
+        differences_.add(entry.first, delta);
+        if (entry.last != differences_.size())
+        {
+            differences_.add(entry.last, std::uint64_t{0} - delta);
+        }
+        entry.weight = static_cast<T>(static_cast<std::uint64_t>(entry.weight) + delta);
+    }
+
+    [[nodiscard]] std::optional<T> path_sum(int u, int v)
+    {
+        const int common = lca_.get(u, v);
+        if (common == -1)
+        {
+            return std::nullopt;
+        }
+        return static_cast<T>(root_sum(u) + root_sum(v) - 2 * root_sum(common) +
+                              static_cast<std::uint64_t>(vertices_[common].weight));
+    }
+};
+
+template <std::integral T, class Allocator>
+DynamicTreeVertexSums(const std::vector<T, Allocator> &, std::span<const std::pair<int, int>>, int = 0)
+    -> DynamicTreeVertexSums<T>;
+
 #endif
 
 } // namespace sirkit

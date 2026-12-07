@@ -25,6 +25,24 @@ auto power = MatrixPower(a, 0); // 2次単位行列。
 
 Tは0/1から構築でき、必要な加減乗算とコピーを提供する型です。整数でも使えますが、中間計算を含むオーバーフローや浮動小数点誤差は利用側で管理します。`bool`は使わず、0/1行列には[BinaryMatrix](binary_matrix.md)も使えます。Mintは利用側で用意します。
 
+### `MatrixProductMod<Mod>(a,b)`
+
+```text
+Matrix<std::uint32_t> MatrixProductMod<Mod>(
+    const Matrix<std::uint32_t>& a, const Matrix<std::uint32_t>& b);
+```
+
+各係数が `[0, Mod)` にある2つの行列を掛け、同じ範囲の剰余を返します。`Mod` は正の `uint32_t` のコンパイル時定数で、合成数でも使えます。検査有効時は形状と入力係数を検査します。
+
+```cpp
+Matrix<std::uint32_t> a{{3, 4}, {1, 2}}, b{{2, 1}, {4, 3}};
+auto product = MatrixProductMod<6>(a, b); // {{4, 3}, {4, 1}}
+```
+
+$r\times k$ と $k\times c$ の積は $O(rc(1+k))$ 時間と $O(1+rc)$ 追加領域を使います。入力検査には $O(rk+kc)$ 時間を加えます。GCCのx86向けではCPUが対応していればAVX2を使います。`SIRKIT_DISABLE_SIMD` を定義すると標準C++の実装で計算します。
+
+AVX2版では、法が $2^{31}$ 以下で、行列の一辺が512以上の2のべき乗になる正方行列同士の積にStrassen法を使います。256次まで分割し、一辺を $n$ として $O(n^{\log_2 7})$ 時間と $O(n^2)$ 追加領域で計算します。
+
 ## 消去のAPIと戻り値
 
 | API | 動作 |

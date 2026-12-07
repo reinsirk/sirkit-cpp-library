@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "Verify/current/common/fast_io.hpp"
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -9,24 +10,42 @@ namespace
 class Residue
 {
     static constexpr std::uint32_t kModulus = 469762049;
+    static constexpr std::uint32_t kNegativeInverse = []
+    {
+        auto inverse = kModulus;
+        for (int i = 0; i < 5; ++i)
+        {
+            inverse *= 2 - kModulus * inverse;
+        }
+        return 0u - inverse;
+    }();
+    static constexpr auto kRadix = (std::uint64_t{1} << 32) % kModulus;
+    static constexpr auto kRadixSquared = kRadix * kRadix % kModulus;
     std::uint32_t value_;
 
+    static std::uint32_t reduce(std::uint64_t product) noexcept
+    {
+        const auto correction = static_cast<std::uint32_t>(product) * kNegativeInverse;
+        return static_cast<std::uint32_t>((product + std::uint64_t{correction} * kModulus) >> 32);
+    }
+
 public:
-    Residue(std::uint64_t value = 0) : value_(static_cast<std::uint32_t>(value % kModulus))
+    // Store Montgomery residues below 2P, and normalize only at output.
+    Residue(std::uint64_t value = 0) : value_(reduce(value % kModulus * kRadixSquared))
     {
     }
 
     Residue &operator+=(Residue other)
     {
-        value_ += other.value_;
-        value_ -= value_ >= kModulus ? kModulus : 0;
+        const auto sum = value_ + other.value_;
+        value_ = std::min(sum, sum - 2 * kModulus);
         return *this;
     }
 
     Residue &operator-=(Residue other)
     {
-        value_ += value_ < other.value_ ? kModulus : 0;
-        value_ -= other.value_;
+        const auto difference = value_ - other.value_;
+        value_ = std::min(difference, difference + 2 * kModulus);
         return *this;
     }
 
@@ -42,12 +61,14 @@ public:
 
     friend Residue operator*(Residue left, Residue right)
     {
-        return Residue{static_cast<std::uint64_t>(left.value_) * right.value_};
+        left.value_ = reduce(std::uint64_t{left.value_} * right.value_);
+        return left;
     }
 
     [[nodiscard]] std::uint32_t value() const
     {
-        return value_;
+        const auto canonical = reduce(value_);
+        return std::min(canonical, canonical - kModulus);
     }
 };
 

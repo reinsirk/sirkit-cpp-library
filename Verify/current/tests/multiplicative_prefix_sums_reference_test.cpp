@@ -140,6 +140,66 @@ void CheckDividendWidth()
         assert(all[i] == Triangular(sieve.quotient(i)));
     }
 }
+
+void CheckDivisorCounts()
+{
+    using u64 = std::uint64_t;
+    constexpr u64 n = 16777259;
+    const sirkit::MultiplicativePrefixSums sieve(n);
+    auto prime_sums = sieve.prime_prefix_sums([](u64) { return u64{1}; },
+                                             [](u64 value) { return value; });
+    for (auto &value : prime_sums)
+    {
+        value *= 2;
+    }
+    // Each divisor d is counted for all floor(n/d) multiples of d.
+    u64 expected = 0;
+    for (u64 first = 1; first <= n;)
+    {
+        const auto quotient = n / first;
+        const auto last = n / quotient;
+        expected += quotient * (last - first + 1);
+        first = last + 1;
+    }
+    assert(sieve.prefix_sum(prime_sums, [](u64, unsigned exponent) { return u64{exponent} + 1; }) == expected);
+}
+
+struct SubtractableWeight
+{
+    std::uint64_t value;
+
+    SubtractableWeight &operator-=(SubtractableWeight other)
+    {
+        value -= other.value;
+        return *this;
+    }
+
+    friend SubtractableWeight operator-(SubtractableWeight left, SubtractableWeight right)
+    {
+        return left -= right;
+    }
+
+    friend SubtractableWeight operator*(SubtractableWeight left, SubtractableWeight right)
+    {
+        return {left.value * right.value};
+    }
+};
+
+void CheckSubtractionOnlyWeight()
+{
+    const sirkit::MultiplicativePrefixSums sieve(std::uint64_t{1} << 24);
+    const auto counts = sieve.prime_prefix_sums(
+        [](std::uint64_t) { return std::uint64_t{1}; },
+        [](std::uint64_t value) { return value; });
+    const auto wrapped = sieve.prime_prefix_sums(
+        [](std::uint64_t) { return SubtractableWeight{1}; },
+        [](std::uint64_t value) { return SubtractableWeight{value}; });
+    assert(counts.size() == wrapped.size());
+    for (std::size_t i = 0; i < counts.size(); ++i)
+    {
+        assert(counts[i] == wrapped[i].value);
+    }
+}
 }
 
 int main()
@@ -150,6 +210,8 @@ int main()
     }
     Check(4097, std::numeric_limits<unsigned>::max() - 2, std::numeric_limits<unsigned>::max() - 3);
     CheckDividendWidth();
+    CheckDivisorCounts();
+    CheckSubtractionOnlyWeight();
 #ifndef SKIP_RUNTIME_CHECKS
     using Sieve = sirkit::MultiplicativePrefixSums;
     try

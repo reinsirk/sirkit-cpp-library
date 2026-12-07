@@ -75,10 +75,31 @@ class SelectionTests(unittest.TestCase):
         self.entries[1]["libraries"] = ["Math/Polynomial.cpp"]
         self.assertEqual(self.choose("Math/NTT.cpp")["selected_ids"], ["alpha", "beta"])
 
-    def test_global_renderer_vendor_and_generator_select_all(self):
-        for path in ("Scripts/prepare_verify.py", "Scripts/verify_graph_samples.py",
-                     "Scripts/generate_binary_matrix.py", "Verify/current/vendor/atcoder/modint.hpp"):
+    def test_shared_renderer_profile_and_vendor_select_all(self):
+        for path in ("Scripts/prepare_verify.py", "Scripts/ci_compile_profiles.py",
+                     "Verify/current/vendor/atcoder/modint.hpp"):
             self.assertEqual(self.choose(path)["selected_ids"], ["alpha", "beta", "gamma"])
+
+    def test_workflow_and_tool_changes_keep_selection_scoped(self):
+        result = self.choose(".github/workflows/verify.yml", "Scripts/ci_verify.py",
+                             "Scripts/tests/test_ci_verify.py", "Scripts/generate_binary_matrix.py",
+                             "Verify/ci/coverage_exclusions.json", "DataStructure/A.cpp")
+        self.assertEqual(result["reasons"], {"alpha": ["DataStructure/A.cpp"]})
+
+    def test_owned_math_component_does_not_select_whole_family(self):
+        self.entries[0]["libraries"] = ["Math/A.cpp"]
+        self.write("Math/A.cpp", "")
+        self.assertEqual(self.choose("Math/A/components/body.inc")["selected_ids"], ["alpha"])
+
+    def test_base_comparison_selects_changed_group_entries(self):
+        path = "Verify/current/groups/first.json"
+        self.entries[1]["group"] = "first"
+        before = {"entries": [{"id": "alpha", "samples": [1]}, {"id": "beta", "samples": [2]}]}
+        after = {"entries": [{"id": "alpha", "samples": [3]}, {"id": "beta", "samples": [2]}]}
+        self.write(path, json.dumps(after))
+        prior = subprocess.CompletedProcess([], 0, stdout=json.dumps(before).encode())
+        with patch.object(ci.subprocess, "run", return_value=prior):
+            self.assertEqual(self.choose(path, base="base")["selected_ids"], ["alpha"])
 
     def test_group_addition_and_removal(self):
         self.assertEqual(self.choose("Verify/current/groups/first.json")["selected_ids"], ["alpha"])
@@ -239,7 +260,7 @@ class RunTests(unittest.TestCase):
         with patch.object(ci.prepare_verify, "run_tests") as run:
             ci.run_selected(self.entries, {"selected_ids": []}, "g++", False, self.output)
         run.assert_not_called()
-        self.assertEqual(json.loads(self.output.read_text())["status"], "PASS")
+        self.assertEqual(json.loads(self.output.read_text())["status"], "SKIPPED")
 
 
 class CommandLineTests(unittest.TestCase):

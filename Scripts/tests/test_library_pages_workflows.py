@@ -234,10 +234,10 @@ class StructureTests(unittest.TestCase):
         jobs = workflow("verify.yml")["jobs"]
         self.assertEqual(jobs["contracts"]["strategy"]["matrix"], {"compiler": ["g++", "clang++"], "arithmetic": ["native", "portable"]})
         self.assertEqual(jobs["library_checker"]["strategy"]["matrix"]["shard"], list(range(8)))
-        command = next(step["run"] for step in jobs["library_checker"]["steps"] if step.get("name") == "Run all official full cases")
-        self.assertIn('--base "$VERIFY_PR_BASE"', command)
+        command = next(step["run"] for step in jobs["library_checker"]["steps"] if "Scripts/ci_library_checker.py" in step.get("run", ""))
+        self.assertIn('--base "$SIRKIT_PR_BASE_SHA"', command)
         self.assertIn("--shard-count 8", command)
-        self.assertIn("--all", command)
+        self.assertNotIn("--all", command)
         self.assertIn("--discard-test-data", command)
         self.assertIn("--case-timeout 30", command)
         self.assertIn("--compiler g++-15", command)
@@ -259,6 +259,19 @@ class StructureTests(unittest.TestCase):
             self.assertIn('"$' + variable + '" == success', command)
         self.assertEqual(gate["steps"][0]["env"]["YOMIYASU_RESULT"], "${{ needs.yomiyasu.result }}")
         self.assertEqual(gate["steps"][0]["env"]["CROSS_ARCH_RESULT"], "${{ needs.cross_architecture.result }}")
+
+    def test_workflow_suites_share_the_pull_request_base_and_keep_final_gate(self):
+        value = workflow("verify.yml")
+        self.assertEqual(value["env"]["SIRKIT_PR_BASE_SHA"], "${{ github.event.pull_request.base.sha }}")
+        for name in ("examples", "cross_architecture", "variant_builds", "instrumented",
+                     "coverage", "library_checker", "guidelines", "stress"):
+            with self.subTest(name=name):
+                steps = value["jobs"][name]["steps"]
+                checkout = next(step for step in steps if step.get("uses", "").startswith("actions/checkout@"))
+                self.assertEqual(checkout["with"]["fetch-depth"], 0)
+                self.assertTrue(any("--base" in step.get("run", "") and "SIRKIT_PR_BASE_SHA" in step["run"]
+                                    for step in steps))
+        self.assertEqual(value["jobs"]["result"]["if"], "always()")
 
     def test_yomiyasu_uses_latest_public_release_and_checks_pr_changes(self):
         steps = workflow("verify.yml")["jobs"]["yomiyasu"]["steps"]
@@ -305,7 +318,7 @@ class StructureTests(unittest.TestCase):
         self.assertEqual(run["env"]["VERIFY_COMPILE_PROFILE"], "${{ matrix.compile_profile }}")
         self.assertIn("matrix.compile_profile == 'atcoder-clang' && 'clang++-21'", run["env"]["VERIFY_COMPILER"])
         self.assertIn('--compile-profile "$VERIFY_COMPILE_PROFILE"', run["run"])
-        self.assertIn("args=(--all", run["run"])
+        self.assertIn('args=(--base "$SIRKIT_PR_BASE_SHA"', run["run"])
         upload = next(step for step in job["steps"] if step.get("name") == "Upload local Verify report")
         self.assertIn("'atcoder-local-verify' || 'local-verify'", upload["with"]["name"])
         self.assertIn("matrix.architecture == 'arm64' && '-arm64' || ''", upload["with"]["name"])
@@ -423,8 +436,8 @@ class StructureTests(unittest.TestCase):
             {"target": "ppc64le", "toolchain": "powerpc64le-linux-gnu"},
             {"target": "s390x", "toolchain": "s390x-linux-gnu"},
         ])
-        full = next(step for step in job["steps"] if step.get("name") == "Run all local Verify in QEMU")
-        self.assertIn("Scripts/ci_verify.py --all", full["run"])
+        full = next(step for step in job["steps"] if step.get("name") == "Run affected local Verify in QEMU")
+        self.assertIn('Scripts/ci_verify.py --base "$SIRKIT_PR_BASE_SHA"', full["run"])
         self.assertIn('--qemu "qemu-$SIRKIT_CROSS_TARGET" --fallback', full["run"])
         self.assertIn("compiler=clang++-18", full["run"])
         self.assertIn("--target=$SIRKIT_CROSS_TOOLCHAIN", full["run"])
