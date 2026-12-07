@@ -453,7 +453,13 @@ template <std::integral T>
 [[nodiscard]] std::vector<std::uint32_t> point_set_range_frequencies(
     std::span<const T> values, std::span<const PointSetRangeFrequencyOperation<T>> operations)
 {
-    using namespace reinsirk::detail;
+    using reinsirk::detail::CheckPointSetRangeFrequencySize;
+    using reinsirk::detail::kPointFrequencyErase;
+    using reinsirk::detail::kPointFrequencyInsert;
+    using reinsirk::detail::PointFrequencyBits;
+    using reinsirk::detail::PointFrequencyEvent;
+    using reinsirk::detail::PointFrequencyIndex;
+    using reinsirk::detail::PointFrequencyRun;
     using Index = PointFrequencyIndex;
     constexpr auto limit = kPointFrequencyErase - 1;
     CheckPointSetRangeFrequencySize(values.size(), limit);

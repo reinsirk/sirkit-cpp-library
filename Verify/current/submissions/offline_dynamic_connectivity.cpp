@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 1041eec448ab05fda01b2af4414c8bf346308212d920365e48329397d12ee0af
+// Verify-SHA256: 80a8509fe75bdd2d7dedf4f1539a3f0416f7e307ebf99c1498b2a09ac078a7d0
 // Verify: https://judge.yosupo.jp/problem/dynamic_graph_vertex_add_component_sum
 // Submission: https://judge.yosupo.jp/submission/422084
 
@@ -237,7 +237,8 @@ public:
                 case Kind::same: answers[index] = uf.same(query.u, query.v); break;
                 case Kind::size: answers[index] = uf.size(query.u); break;
                 case Kind::count: answers[index] = uf.components(); break;
-                case Kind::sum: answers[index] = uf.sum(query.u); break;
+                default: /* Kind::sum is the only remaining query kind. */
+                    answers[index] = uf.sum(query.u); break;
                 }
             }
             uf.rollback(saved);

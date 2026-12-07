@@ -281,13 +281,12 @@ private:
 
     void CheckIndex(int i) const
     {
+        (void)i;
 #ifndef SKIP_RUNTIME_CHECKS
         if (i < 0 || i >= size())
         {
             throw std::out_of_range("RangeParallelUnionFind: invalid vertex");
         }
-#else
-        (void)i;
 #endif
     }
 

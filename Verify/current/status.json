@@ -57,51 +57,47 @@
     {
       "id": "adjacent_swap_distance",
       "title": "Swaps 2",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/arc120/tasks/arc120_c",
       "libraries": [
         "Algorithm/Adjacent_Swap_Distance.cpp"
       ],
       "source_hashes": {
-        "Algorithm/Adjacent_Swap_Distance.cpp": "bd6b1c996d1b3a5bd1aa7ed0d1e6b88a9bbd30db53773c821e361fb6f9e204df"
+        "Algorithm/Adjacent_Swap_Distance.cpp": "026f573093bf8dddf16b348c10b6e9dbe13b5a70139516ec331f7c3ab3df4863"
       },
       "submission": "Verify/current/submissions/adjacent_swap_distance.cpp",
-      "submission_sha256": "9e43835307f94f79c4053dbcb2abdbe36e77cc7c031f7dcb703a9c05ccd4933d",
-      "submission_required": false,
+      "submission_sha256": "957731976626884e9ca63bb0cfab6ff91d1b7acf69caf7e30d6e96e9c80604fa",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://atcoder.jp/contests/arc120/submissions/81344597",
-        "submission_sha256": "9e43835307f94f79c4053dbcb2abdbe36e77cc7c031f7dcb703a9c05ccd4933d",
-        "source_match": "atcoder_user_confirmed",
-        "time_ms": 75
+        "submission_sha256": "9e43835307f94f79c4053dbcb2abdbe36e77cc7c031f7dcb703a9c05ccd4933d"
       }
     },
     {
       "id": "adjacent_swap_parity_arc214_e",
       "title": "Swap K times",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/arc214/tasks/arc214_e",
       "libraries": [
         "Algorithm/Adjacent_Swap_Parity.cpp"
       ],
       "source_hashes": {
-        "Algorithm/Adjacent_Swap_Parity.cpp": "8838057e4981a77ac84773dd79cc5005eec692d4dfbe41210cf6782fe3d61b89"
+        "Algorithm/Adjacent_Swap_Parity.cpp": "8622a42f798d6a2bc4d442f902c82b5d96c6691215fd4ecfc0d314f6ab195f29"
       },
       "submission": "Verify/current/submissions/adjacent_swap_parity_arc214_e.cpp",
-      "submission_sha256": "47a728cba78404ee11f5fc5e372866b3efb46b07391edefa0c5390e5e3234ef0",
-      "submission_required": false,
+      "submission_sha256": "8f5c68e35932e0d629b437af43bb9b60653d62aaa491b957870e42aa834c45f7",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://atcoder.jp/contests/arc214/submissions/81344602",
-        "submission_sha256": "47a728cba78404ee11f5fc5e372866b3efb46b07391edefa0c5390e5e3234ef0",
-        "source_match": "atcoder_user_confirmed",
-        "time_ms": 132
+        "submission_sha256": "47a728cba78404ee11f5fc5e372866b3efb46b07391edefa0c5390e5e3234ef0"
       }
     },
     {
@@ -10474,7 +10470,7 @@
     {
       "id": "manacher",
       "title": "Enumerate Palindromes",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/enumerate_palindromes",
       "libraries": [
@@ -10484,17 +10480,15 @@
         "String/Manacher.cpp": "1d1ffc01e325d62529d6e434cc75e0d3f27ecc38d9c2a3401d31b3c0c6143618"
       },
       "submission": "Verify/current/submissions/manacher.cpp",
-      "submission_sha256": "b8bfe8eedfcd49bcd8a7d20db5625d1d65ec26f71226f28c689c666e6d056d26",
-      "submission_required": false,
+      "submission_sha256": "a77ff8a9d85787a7bcc684e790807f3a97a8ce6e2a75c2069749cabcb80c803c",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/422079",
         "submission_sha256": "756bd2bcb3b1cc90bd28f37f1aade444fc73b381cf9965ec3dbc06a233fdf5fc",
-        "uploaded_source_sha256": "1412a812434d0879c3a86253f4153388d25ca6ea8bc615f2e7108039460e7bfd",
-        "source_match": "generated_preamble_metadata_normalized",
-        "time_ms": 14.0
+        "uploaded_source_sha256": "1412a812434d0879c3a86253f4153388d25ca6ea8bc615f2e7108039460e7bfd"
       }
     },
     {
@@ -12416,7 +12410,7 @@
     {
       "id": "offline_dynamic_connectivity",
       "title": "Dynamic Graph Vertex Add Component Sum",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/dynamic_graph_vertex_add_component_sum",
       "libraries": [
@@ -12424,21 +12418,19 @@
         "DataStructure/Hash_map.cpp"
       ],
       "source_hashes": {
-        "Graph/Offline_Dynamic_Connectivity.cpp": "05e181e2131bff668b54c2cef21a4493b37a66474df05de00bca698d949afaad",
+        "Graph/Offline_Dynamic_Connectivity.cpp": "7f9111afb3eace8aa086cbfb097e49ff87765a94a01e86160445e6224fe4239a",
         "DataStructure/Hash_map.cpp": "a627f70bccbbbb39af5a6d769d82ef4ba1aef7274aaac32697c8c6576890544e"
       },
       "submission": "Verify/current/submissions/offline_dynamic_connectivity.cpp",
-      "submission_sha256": "3ad72ae122b6cfa4fa05db596eb843db47a86766d27e0b75edec78edcdb170c7",
-      "submission_required": false,
+      "submission_sha256": "67d0caf4dbf96fef04a94cfe19e02a3aadcf914bef470648c0083ecb323337da",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/422084",
         "submission_sha256": "f381c7e86011cb6ded20efbb5555f62c8dca69514838bd566f6b97f4b9f6b300",
-        "uploaded_source_sha256": "9fd6807963561194c73c741c729163dbac3a2b8594af0888517d71b829a9d58d",
-        "source_match": "generated_preamble_metadata_normalized",
-        "time_ms": 81.0
+        "uploaded_source_sha256": "9fd6807963561194c73c741c729163dbac3a2b8594af0888517d71b829a9d58d"
       }
     },
     {
@@ -13830,27 +13822,25 @@
     {
       "id": "point_set_range_frequency",
       "title": "Point Set Range Frequency",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/point_set_range_frequency",
       "libraries": [
         "DataStructure/Point_Set_Range_Frequency.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Point_Set_Range_Frequency.cpp": "5721abb7f538009d757d904390d1efdd88ccfbe5a6d3a86bcb43c20a596739c1"
+        "DataStructure/Point_Set_Range_Frequency.cpp": "4e523018e5eb63f7fc18515d3e6d66e7959a94dced648357e3aaff8eb87e9a6d"
       },
       "submission": "Verify/current/submissions/point_set_range_frequency.cpp",
-      "submission_sha256": "2d00e0954a4d436eb93ead316cd33b5ec8646d485615c80032c8e6a2380c150b",
-      "submission_required": false,
+      "submission_sha256": "6b3c526e0f4b9f8c761adf188352a8cf4ca67d9e7fdc657f75b60a6bb40f39ad",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/422085",
         "submission_sha256": "3d6b1cfacc1e1d38b8277b5f1f194ebb4ae23604d60d37b2eec75b979996e0e6",
-        "uploaded_source_sha256": "eed50011f14222bf0dbf397c31d6994a68592b91f8d7de1dde4070098086f4bd",
-        "source_match": "generated_preamble_metadata_normalized",
-        "time_ms": 40.0
+        "uploaded_source_sha256": "eed50011f14222bf0dbf397c31d6994a68592b91f8d7de1dde4070098086f4bd"
       }
     },
     {
@@ -15492,27 +15482,25 @@
     {
       "id": "range_parallel_unionfind",
       "title": "Range Parallel Unionfind",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/range_parallel_unionfind",
       "libraries": [
         "DataStructure/Range_Parallel_Union_Find.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Range_Parallel_Union_Find.cpp": "fc8d4a60b198314b362caf17b766ff69fcb568f7f2a0fb5d574279f61d78322f"
+        "DataStructure/Range_Parallel_Union_Find.cpp": "6e26a6eb98efec062360bedfb8b1d9324463b7bd4422ec77854164c19ca4bc31"
       },
       "submission": "Verify/current/submissions/range_parallel_unionfind.cpp",
-      "submission_sha256": "f6cc3833b523f9abf099ac10b7c0afaff8d753d546b21fee2ff7c751c6825bf2",
-      "submission_required": false,
+      "submission_sha256": "4a7c36b058351a8c7932962799a30f7602cccc68f9a83b8ccbf4e77ad67fc635",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/422087",
         "submission_sha256": "b26bd181ca0c8c7fc0e841199fe09aded5dfb51c7e13b45173bf7f46de72783a",
-        "uploaded_source_sha256": "30d4982f478ee04a223b9c3449110dcaab13966186eb0792a23cf471187652c6",
-        "source_match": "generated_preamble_metadata_normalized",
-        "time_ms": 82.0
+        "uploaded_source_sha256": "30d4982f478ee04a223b9c3449110dcaab13966186eb0792a23cf471187652c6"
       }
     },
     {
@@ -17096,27 +17084,25 @@
     {
       "id": "static_range_inversions_query",
       "title": "Static Range Inversions Query",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/static_range_inversions_query",
       "libraries": [
         "Algorithm/Range_Inversions.cpp"
       ],
       "source_hashes": {
-        "Algorithm/Range_Inversions.cpp": "68a72a1779c09f523551b224fc84429184739de19a80a4fc4000c623259d97bb"
+        "Algorithm/Range_Inversions.cpp": "8236e6515a22539dd3cce16cacc1dc62e9b5d771a1c25258c81aa1caf1bdc14e"
       },
       "submission": "Verify/current/submissions/static_range_inversions_query.cpp",
-      "submission_sha256": "ca3258dbcacaf44b3c5a83b65e61db022fe5624ab2ec8d4b8a4aa311bfbd407b",
-      "submission_required": false,
+      "submission_sha256": "c950505240c00ddf6d244ade855a17d3239290bb43c51f10dde2b5ce66442927",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/422088",
         "submission_sha256": "0a101926cb43a6337802ef1c97d081e43af853dd3a3874732c3e5cb17964e65f",
-        "uploaded_source_sha256": "117e9c8f130aab0c6eb7561e29afa7e3027de58dda2721cf08974830c32b0a0a",
-        "source_match": "generated_preamble_metadata_normalized",
-        "time_ms": 42.0
+        "uploaded_source_sha256": "117e9c8f130aab0c6eb7561e29afa7e3027de58dda2721cf08974830c32b0a0a"
       }
     },
     {
@@ -21264,8 +21250,8 @@
     }
   ],
   "counts": {
-    "current_ac": 760,
-    "source_changed": 17,
+    "current_ac": 753,
+    "source_changed": 24,
     "unsubmitted": 0,
     "non_ac": 0,
     "local_only": 67

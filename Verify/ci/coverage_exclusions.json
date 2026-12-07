@@ -887,7 +887,7 @@
       ]
     },
     "Algorithm/Adjacent_Swap_Parity.cpp": {
-      "sha256": "8838057e4981a77ac84773dd79cc5005eec692d4dfbe41210cf6782fe3d61b89",
+      "sha256": "8622a42f798d6a2bc4d442f902c82b5d96c6691215fd4ecfc0d314f6ab195f29",
       "regions": [
         {"line": 144, "reason": "原本の行は空行またはコメントのみで、実行時の文を持たない。"},
         {"line": 145, "reason": "原本の行は空行またはコメントのみで、実行時の文を持たない。"},
@@ -898,12 +898,6 @@
       "sha256": "1d1ffc01e325d62529d6e434cc75e0d3f27ecc38d9c2a3401d31b3c0c6143618",
       "regions": [
         {"line": 75, "reason": "原本の行はコメントのみで、実行時の文や初期化を持たない。"}
-      ]
-    },
-    "Graph/Offline_Dynamic_Connectivity.cpp": {
-      "sha256": "05e181e2131bff668b54c2cef21a4493b37a66474df05de00bca698d949afaad",
-      "regions": [
-        {"region": [230, 25, 230, 35], "side": "false", "reason": "このswitchの計測位置は列挙子に対応しない値への入口。非公開Queryのkindを設定するのは四つのquery_*だけで、いずれも列挙された値で生成する。"}
       ]
     },
     "Math/Zeta_Mebius.cpp": {

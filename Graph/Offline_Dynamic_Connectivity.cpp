@@ -231,7 +231,8 @@ public:
                 case Kind::same: answers[index] = uf.same(query.u, query.v); break;
                 case Kind::size: answers[index] = uf.size(query.u); break;
                 case Kind::count: answers[index] = uf.components(); break;
-                case Kind::sum: answers[index] = uf.sum(query.u); break;
+                default: /* Kind::sum is the only remaining query kind. */
+                    answers[index] = uf.sum(query.u); break;
                 }
             }
             uf.rollback(saved);

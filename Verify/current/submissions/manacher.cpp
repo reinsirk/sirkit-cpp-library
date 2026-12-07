@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: c4f58d6b070190df0017e6adec97ea514b5ea1332ee02254815cbed7bc736d95
+// Verify-SHA256: 288ebf3e2062cc84492264a90f07418d27b310b7cbf1327cf52a5c7ea9433830
 // Verify: https://judge.yosupo.jp/problem/enumerate_palindromes
 // Submission: https://judge.yosupo.jp/submission/422079
 
@@ -447,12 +447,13 @@ int main() {
     }
     static constexpr auto quads = [] {
         std::array<std::array<char, 4>, 10000> result{};
-        for (int i = 0; i < 10000; ++i) {
-            int value = i;
-            for (int digit = 3; digit >= 0; --digit) {
-                result[i][digit] = static_cast<char>('0' + value % 10);
-                value /= 10;
-            }
+        for (int i = 0; i < static_cast<int>(result.size()); ++i) {
+            result[i] = {
+                static_cast<char>('0' + i / 1000),
+                static_cast<char>('0' + i / 100 % 10),
+                static_cast<char>('0' + i / 10 % 10),
+                static_cast<char>('0' + i % 10),
+            };
         }
         return result;
     }();

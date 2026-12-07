@@ -448,12 +448,13 @@ int main() {
     }
     static constexpr auto quads = [] {
         std::array<std::array<char, 4>, 10000> result{};
-        for (int i = 0; i < 10000; ++i) {
-            int value = i;
-            for (int digit = 3; digit >= 0; --digit) {
-                result[i][digit] = static_cast<char>('0' + value % 10);
-                value /= 10;
-            }
+        for (int i = 0; i < static_cast<int>(result.size()); ++i) {
+            result[i] = {
+                static_cast<char>('0' + i / 1000),
+                static_cast<char>('0' + i / 100 % 10),
+                static_cast<char>('0' + i / 10 % 10),
+                static_cast<char>('0' + i % 10),
+            };
         }
         return result;
     }();

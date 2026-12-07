@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: e457b1a7f748b97b7c000d29608a04c8bd395e0fd17994fb950da9cefbe41132
+// Verify-SHA256: a29306b5f85af6a1b4d1a879e8b25454ee40077af75f2d6f6962b1dcafcdd621
 // Verify: https://atcoder.jp/contests/arc214/tasks/arc214_e
 // Submission: https://atcoder.jp/contests/arc214/submissions/81344602
 
@@ -96,10 +96,10 @@ void small_range_inversion_counts(
     std::vector<std::uint64_t> &result)
 {
     constexpr auto stride = range_inversion_table_limit + 1;
-    std::array<unsigned short, stride * stride> table{};
+    std::array<std::uint16_t, stride * stride> table{};
     for (std::size_t right = 1; right <= values.size(); ++right)
     {
-        unsigned short added = 0;
+        std::uint16_t added = 0;
         for (auto left = right - 1; left > 0;)
         {
             --left;
