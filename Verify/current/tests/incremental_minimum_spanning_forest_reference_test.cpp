@@ -146,6 +146,25 @@ int main()
         check(n, edges, unique);
     }
 
+    // Sequential insertions can leave a deep transformed tree. Break the
+    // endpoint order and check both a long path and a short path with deep ancestors.
+    std::vector<Edge> chain;
+    for (int vertex = 0; vertex < 127; ++vertex)
+    {
+        chain.push_back({vertex, vertex + 1, 1000 - 2 * vertex});
+    }
+    auto join_components = chain;
+    join_components.push_back({0, 128, -10});
+    check(129, join_components, true);
+    auto long_path = chain;
+    long_path.push_back({10, 100, 999});
+    long_path.push_back({0, 117, -1});
+    check(128, long_path, true);
+    chain.push_back({4, 5, -2});
+    chain.push_back({5, 7, -3});
+    chain.push_back({7, 3, -4});
+    check(128, chain, true);
+
     constexpr auto kMin = std::numeric_limits<std::int64_t>::min();
     constexpr auto kMax = std::numeric_limits<std::int64_t>::max();
     Forest limits(3);

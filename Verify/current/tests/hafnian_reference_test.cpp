@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <random>
 #include <stdexcept>
 #include <vector>
@@ -48,6 +49,47 @@ int main()
             assert(sirkit::hafnian(matrix) == Direct(matrix, (1u << n) - 1));
         }
     }
+    using ResidueMatrix = std::vector<std::vector<std::uint32_t>>;
+    constexpr std::uint32_t kModulus = 998244353;
+    for (std::size_t n = 0; n <= 12; n += 2)
+    {
+        for (int attempt = 0; attempt < 20; ++attempt)
+        {
+            Matrix small(n, std::vector<std::int64_t>(n, 91));
+            ResidueMatrix residues(n, std::vector<std::uint32_t>(n, std::numeric_limits<std::uint32_t>::max()));
+            for (std::size_t i = 0; i < n; ++i)
+            {
+                for (std::size_t j = i + 1; j < n; ++j)
+                {
+                    small[i][j] = static_cast<int>(random() % 7) - 3;
+                    residues[i][j] = static_cast<std::uint32_t>(small[i][j] + 4LL * kModulus);
+                }
+            }
+            const auto direct = Direct(small, (1u << n) - 1) % kModulus;
+            assert(sirkit::hafnian_mod_998244353(residues) == (direct + kModulus) % kModulus);
+        }
+    }
+    for (const auto n : {18u, 26u, 34u, 40u})
+    {
+        // Every matching has the same product (-1)^(n/2). There are
+        // (n-1)!! matchings, by choosing a partner for the first vertex.
+        const ResidueMatrix residues(n, std::vector<std::uint32_t>(n, kModulus - 1));
+        std::uint64_t expected = 1;
+        for (unsigned i = 1; i < n; i += 2)
+        {
+            expected = expected * i % kModulus;
+        }
+        if ((n / 2) % 2 != 0)
+        {
+            expected = kModulus - expected;
+        }
+        assert(sirkit::hafnian_mod_998244353(residues) == expected);
+    }
+    assert(sirkit::hafnian_mod_998244353(ResidueMatrix(3, std::vector<std::uint32_t>(3, 1))) == 0);
+    const ResidueMatrix independent{{0, 2, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 3}, {0, 0, 0, 0}};
+    assert(sirkit::hafnian_mod_998244353(independent) == 6);
+    const ResidueMatrix isolated{{0, 2, 1, 0}, {0, 0, 3, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}};
+    assert(sirkit::hafnian_mod_998244353(isolated) == 0);
     assert(sirkit::hafnian(Matrix(3, std::vector<std::int64_t>(3, 1))) == 0);
     try
     {

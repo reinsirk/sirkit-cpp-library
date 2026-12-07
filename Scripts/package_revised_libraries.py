@@ -122,6 +122,7 @@ LIBRARIES = {
     "berlekamp_massey_example.cpp": "Math/Berlekamp_Massey.cpp",
     "linear_recurrence_example.cpp": "Math/Linear_Recurrence.cpp",
     "link_cut_tree_example.cpp": "DataStructure/Link_Cut_Tree.cpp",
+    "dynamic_affine_sequence_example.cpp": "DataStructure/Dynamic_Affine_Sequence.cpp",
     "link_cut_tree_composite_example.cpp": "DataStructure/Link_Cut_Tree.cpp",
     "link_cut_tree_lazy_example.cpp": "DataStructure/Link_Cut_Tree.cpp",
     "dual_segment_tree_example.cpp": "DataStructure/Dual_Segment_Tree.cpp",

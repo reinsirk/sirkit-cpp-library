@@ -17,6 +17,14 @@ const std::vector<std::vector<std::int64_t>> weights{
 const auto weight_sum = sirkit::hafnian(weights); // 28
 ```
 
+## `hafnian_mod_998244353`
+
+```text
+std::uint32_t hafnian_mod_998244353(const std::vector<std::vector<std::uint32_t>> &matrix)
+```
+
+行列の上三角に重みを指定し、同じ和を法 $998244353$ で返します。重みは `std::uint32_t` の全範囲を受け付けます。行列の形と $N$ の上限、空行列および奇数次の扱いは `hafnian` と共通です。固定した頂点対から交互閉路の重みを求め、集合の畳み込みで合成します。時間は $O(N^2 2^{N/2})$、作業領域は $O(N2^{N/2})$ です。
+
 [使用例](../Examples/hafnian_example.cpp) ／ [Verify](../Verify/current/submissions/hafnian_of_matrix.cpp)
 
 [アルゴリズム解説](algorithms/hafnian.md)

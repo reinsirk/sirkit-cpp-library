@@ -9,6 +9,7 @@ using namespace sirkit;
 #include <algorithm>
 #include <cassert>
 #include <iostream>
+#include <limits>
 #include <queue>
 #include <random>
 #include <string>
@@ -46,7 +47,15 @@ void sum_tests(){
     for(int iteration=0;iteration<100;++iteration){
         const int n=1+static_cast<int>(rng()%33);
         std::vector<I> values(n);for(auto& value:values)value=static_cast<I>(rng()%101)-50;
-        SumTree tree(values,0);Forest reference(n);
+        Forest reference(n);
+        std::vector<int> parents(n, -1);
+        for (int i = 1; i < n; ++i) {
+            if (i % 5 != 0) {
+                parents[i] = static_cast<int>(rng() % i);
+                assert(reference.link(i, parents[i]));
+            }
+        }
+        auto tree = SumTree::from_parents(values, parents, 0);
         for(int step=0;step<2500;++step){
             int u=static_cast<int>(rng()%n),v=static_cast<int>(rng()%n),r=static_cast<int>(rng()%n);
             const auto path=reference.path(u,v);
@@ -154,14 +163,32 @@ void boundaries(){
     const ::sirkit::detail::NoLinkCutAction idle;
     const auto propagated = ::sirkit::detail::NoLinkCutComposition{}(idle, idle);
     (void)propagated;
-    ::sirkit::detail::CheckLinkCutCapacity(2, 3, 2);
-    const auto rejected_capacity = [](std::size_t size, std::size_t nodes, std::size_t ancestors) {
-        try { ::sirkit::detail::CheckLinkCutCapacity(size, nodes, ancestors); }
+    ::sirkit::detail::CheckLinkCutCapacity(2, 3);
+    const auto rejected_capacity = [](std::size_t size, std::size_t nodes) {
+        try { ::sirkit::detail::CheckLinkCutCapacity(size, nodes); }
         catch (const std::length_error&) { return true; }
         return false;
     };
-    assert(rejected_capacity(2, 2, 4));
-    assert(rejected_capacity(2, 3, 1));
+    assert(rejected_capacity(2, 2));
+    assert(rejected_capacity(static_cast<std::size_t>(std::numeric_limits<int>::max()) + 1,
+                             std::numeric_limits<std::size_t>::max()));
+    using Tree = LinkCutTree<>;
+    assert(Tree::from_parents({}, {}).empty());
+    const std::vector<I> values{1, 2, 3, 4};
+    auto rooted = Tree::from_parents(values, std::vector<int>{2, 0, -1, -1});
+    assert(rooted.find_root(1) == 2 && rooted.find_root(3) == 3);
+    assert(rooted.path_prod(1, 2) == 6 && !rooted.path_prod(1, 3));
+    try { static_cast<void>(Tree::from_parents(values, {})); assert(false); } catch (const std::invalid_argument&) {}
+    for (int parent : {-2, 4}) {
+        try {
+            static_cast<void>(Tree::from_parents(values, std::vector<int>{-1, parent, -1, -1}));
+            assert(false);
+        } catch (const std::out_of_range&) {}
+    }
+    try {
+        static_cast<void>(Tree::from_parents(values, std::vector<int>{1, 2, 0, -1}));
+        assert(false);
+    } catch (const std::invalid_argument&) {}
     LinkCutTree<> empty;assert(empty.empty()&&empty.usable());empty.clear();
     LinkCutTree<bool,BoolOr> bits(std::vector<bool>{false,true,false},false);assert(bits.link(2,0)&&bits.link(0,1));assert(bits.path_prod(2,1)==true);bits.set(1,false);assert(bits.path_prod(1,2)==false);
     LinkCutTree<> single(std::vector<I>{42});assert(single.get(0)==42&&!single.link(0,0)&&!single.cut(0,0));assert(single.path_prod(0,0)==42&&single.path_length(0,0)==0&&single.path_size(0,0)==1);assert(single.kth_on_path(0,0,0)==0&&!single.kth_on_path(0,0,1));assert(single.lca(0,0,0)==0);

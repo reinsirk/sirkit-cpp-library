@@ -4,6 +4,8 @@
 
 `Point{x,y}` は登録する点、`Rectangle{left,bottom,right,top}` は半開長方形 `[left,right) × [bottom,top)` です。IDは登録順の0始まり添字です。同じ座標もIDごとに扱います。座標・重み・係数は符号付き64ビット整数です。入力検査が有効な場合、左右または上下が逆の長方形には `std::invalid_argument` を送出します。法 `Mod` は正の符号なし32ビット整数で、既定値は998244353です。
 
+x86-64でAVX2を利用できる場合は、葉にまとめた点の座標比較と和の計算に使います。法が $2^{30}$ 以下なら葉の重み更新にも使います。`SIRKIT_DISABLE_SIMD` で標準C++の処理を選べます。
+
 ## `PointRectangleAffineKDTree`
 
 ```text

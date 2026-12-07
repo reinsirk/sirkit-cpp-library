@@ -86,4 +86,45 @@ int main()
     check<998244353, 3>(sparse, dense, 32);
     check<998244353, 3>(dense, sparse, 32);
     check<998244353, 3>(std::vector<std::uint32_t>(64), dense, 32);
+    check<998244353, 3>(std::vector<std::uint32_t>(65, 2), dense, 128);
+    check<2013265921, 31>(dense, std::vector<std::uint32_t>(67, kMax), 128);
+    check<998244353, 3>(std::vector<std::uint32_t>(35, 39), std::vector<std::uint32_t>(53, 17), 128);
+    std::vector<std::uint32_t> long_sparse(3311), short_dense(37);
+    std::iota(short_dense.begin(), short_dense.end(), 5);
+    long_sparse[531] = kMax;
+    long_sparse.back() = 19;
+    check<998244353, 3>(short_dense, long_sparse, 1024);
+    check<998244353, 3>(long_sparse, short_dense, 1024);
+    check<998244353, 3>(short_dense, dense, 1024);
+
+    // Exercise both packed transform lengths and the block fallback.
+    check<998244353, 3>(dense, dense, 256);
+    check<998244353, 3>(dense, dense, 128);
+    check<998244353, 3>(dense, dense, 64);
+    std::vector<std::uint32_t> short_left(65, kMax), short_right(65, 2);
+    short_left.back() = 7;
+    short_right.front() = 8;
+    check<998244353, 3>(short_left, short_right, 128);
+    check<2013265921, 31>(dense, dense, 256);
+    check<2013265921, 31>(dense, dense, 128);
+    std::vector<std::uint32_t> sparse_blocks(129);
+    sparse_blocks[64] = 5;
+    check<998244353, 3>(sparse_blocks, dense, 128);
+    check<998244353, 3>(dense, sparse_blocks, 128);
+
+    constexpr std::size_t long_length = 1 << 18;
+    std::vector<std::uint32_t> first(long_length + 17, 1), second(long_length - 14, 1);
+    // The perturbations keep the large mixed-radix path in use.
+    first.front() = 2;
+    second.back() = 3;
+    const auto product = sirkit::convolution_mod_large(first, second, long_length);
+    assert(product.size() == first.size() + second.size() - 1);
+    for (std::size_t i = 0; i < product.size(); ++i)
+    {
+        auto expected = std::min({i + 1, first.size(), second.size(), product.size() - i});
+        expected += i < second.size();
+        expected += i + 1 >= second.size() ? 2 : 0;
+        expected += i + 1 == second.size() ? 2 : 0;
+        assert(product[i] == expected);
+    }
 }

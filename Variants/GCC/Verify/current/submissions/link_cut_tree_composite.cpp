@@ -6,6 +6,8 @@
 // SPDX-License-Identifier: CC0-1.0
 // 生成版: GCC用。
 // 生成元: DataStructure/Link_Cut_Tree.cpp
+// 参考（スプレー木による動的木）: https://www.cs.cmu.edu/~sleator/papers/Self-Adjusting.htm
+// 参考（補助木の親と経路の親を符号で区別）: https://judge.yosupo.jp/submission/419210
 // 参考（数学的構成・機能）: https://nyaannyaan.github.io/library/lct/link-cut-base.hpp
 // 参考（数学的構成・機能）: https://ei1333.github.io/library/structure/dynamic-tree/lazy-link-cut-tree.hpp
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/link_cut_tree.md
@@ -13,6 +15,8 @@
 // API一覧
 // [LinkCutTree<T=int64_t, Op=plus<T>, Action=内部の作用なし型, Mapping=内部既定型, Composition=内部既定型>]
 // LinkCutTree(values={}, identity=T{}, op=Op{}, mapping=Mapping{}, composition=Composition{}): vector/spanの各値を持つ孤立頂点を構築。O(n+1)時間・領域。
+// from_parents(values,parents,identity=T{},op=Op{},mapping=Mapping{},composition=Composition{}): 親列から森を線形時間で構築。根は-1。
+// 親列の長さ・添字・閉路を検査する。時間・追加領域はO(n+1)。
 // Tはcopyable、Opはconst呼出可能な結合演算、identityは左右の単位元。非可換でも可。演算・コピー等をO(1)とする。
 // 作用を使う場合はAction/Mapping/Compositionを指定。mapping(f,積,頂点数)、composition(new,old)はnewを後に作用。
 // 作用は全頂点へ同じように適用でき、積に分配し、反転と可換であること。値・演算の数値範囲も利用者の前提。
@@ -65,9 +69,9 @@ struct NoLinkCutComposition {
 };
 template<class Action, bool Enabled> struct LinkCutLazyState { std::optional<Action> pending; };
 template<class Action> struct LinkCutLazyState<Action, false> {};
-inline void CheckLinkCutCapacity(std::size_t n, std::size_t nodes, std::size_t ancestors) {
+inline void CheckLinkCutCapacity(std::size_t n, std::size_t nodes) {
     const auto int_limit = static_cast<std::size_t>(std::numeric_limits<int>::max());
-    if (n >= nodes || n > std::min(int_limit, ancestors)) throw std::length_error("LinkCutTree: capacity");
+    if (n >= nodes || n > int_limit) throw std::length_error("LinkCutTree: capacity");
 }
 }
 #endif
@@ -96,25 +100,33 @@ class LinkCutTree {
             : identity(id), op(std::move(operation)), mapping(std::move(map)), composition(std::move(compose)) {}
     };
     struct Node {
+        // Positive for an auxiliary-tree edge. Negative for the
+        // represented-tree parent of the first vertex on this path.
         int parent = 0, child[2]{0, 0};
-        bool reversed = false;
-        std::size_t count = 1;
+        static constexpr std::uint32_t kReverse = std::uint32_t{1} << 31;
+        static constexpr std::uint32_t kCount = kReverse - 1;
+        std::uint32_t count_and_reverse;
         T value, forward, backward;
         [[no_unique_address]] /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::LinkCutLazyState<Action, has_action> lazy;
-        explicit Node(const T& input, std::size_t length = 1)
-            : count(length), value(input), forward(input), backward(input) {}
+        std::size_t count() const noexcept { return count_and_reverse & kCount; }
+        bool reversed() const noexcept { return (count_and_reverse & kReverse) != 0; }
+        void set_count(std::size_t n) noexcept {
+            count_and_reverse = (count_and_reverse & kReverse) | static_cast<std::uint32_t>(n);
+        }
+        void flip() noexcept { count_and_reverse ^= kReverse; }
+        explicit Node(const T& input, std::uint32_t length = 1)
+            : count_and_reverse(length), value(input), forward(input), backward(input) {}
     };
     // 親子は非所有の配列添字。設定と頂点配列が所有する。
     std::shared_ptr<const Config> config_;
     std::vector<Node> nodes_;
-    std::vector<int> ancestors_;
     std::size_t size_ = 0;
     bool failed_ = false;
 
     template<class Values> void initialize(const Values& values) {
         const auto n = values.size();
-        detail::CheckLinkCutCapacity(n, nodes_.max_size(), ancestors_.max_size());
-        nodes_.reserve(n + 1); ancestors_.reserve(n);
+        detail::CheckLinkCutCapacity(n, nodes_.max_size());
+        nodes_.reserve(n + 1);
         nodes_.emplace_back(config_->identity, 0);
         for (std::size_t i = 0; i < n; ++i) nodes_.emplace_back(values[i]);
         size_ = n;
@@ -133,33 +145,39 @@ class LinkCutTree {
         try { return std::forward<Fn>(operation)(); }
         catch (...) { failed_ = true; throw; }
     }
-    bool auxiliary_root(int vertex) const noexcept {
-        const int parent = nodes_[vertex].parent;
-        return parent == 0 || (nodes_[parent].child[0] != vertex && nodes_[parent].child[1] != vertex);
-    }
     void pull(int vertex) {
         auto& node = nodes_[vertex];
         const int left = node.child[0], right = node.child[1];
-        node.count = nodes_[left].count + 1 + nodes_[right].count;
+        node.set_count(nodes_[left].count() + 1 + nodes_[right].count());
+        if constexpr (requires {
+            config_->op.path_aggregate(nodes_[left].forward, nodes_[left].backward, node.value,
+                                       nodes_[right].forward, nodes_[right].backward);
+        }) {
+            auto [forward, backward] = config_->op.path_aggregate(nodes_[left].forward, nodes_[left].backward,
+                node.value, nodes_[right].forward, nodes_[right].backward);
+            node.forward = std::move(forward);
+            node.backward = std::move(backward);
+        } else {
         T forward = left == 0 ? node.value : std::invoke(config_->op, nodes_[left].forward, node.value);
         if (right != 0) forward = std::invoke(config_->op, forward, nodes_[right].forward);
         T backward = right == 0 ? node.value : std::invoke(config_->op, nodes_[right].backward, node.value);
         if (left != 0) backward = std::invoke(config_->op, backward, nodes_[left].backward);
         node.forward = std::move(forward); node.backward = std::move(backward);
+        }
     }
     void reverse(int vertex) {
         if (vertex == 0) return;
         auto& node = nodes_[vertex];
         using std::swap;
         swap(node.child[0], node.child[1]); swap(node.forward, node.backward);
-        node.reversed = !node.reversed;
+        node.flip();
     }
     void apply_node(int vertex, const Action& action) requires(has_action) {
         if (vertex == 0) return;
         auto& node = nodes_[vertex];
         T value = std::invoke(config_->mapping, action, node.value, std::size_t{1});
-        T forward = std::invoke(config_->mapping, action, node.forward, node.count);
-        T backward = std::invoke(config_->mapping, action, node.backward, node.count);
+        T forward = std::invoke(config_->mapping, action, node.forward, node.count());
+        T backward = std::invoke(config_->mapping, action, node.backward, node.count());
         std::optional<Action> pending;
         if (node.lazy.pending) pending.emplace(std::invoke(config_->composition, action, *node.lazy.pending));
         else pending.emplace(action);
@@ -168,8 +186,8 @@ class LinkCutTree {
     }
     void push(int vertex) {
         auto& node = nodes_[vertex];
-        if (node.reversed) {
-            reverse(node.child[0]); reverse(node.child[1]); node.reversed = false;
+        if (node.reversed()) {
+            reverse(node.child[0]); reverse(node.child[1]); node.flip();
         }
         if constexpr (has_action) {
             if (node.lazy.pending) {
@@ -178,41 +196,81 @@ class LinkCutTree {
             }
         }
     }
-    void rotate(int vertex) {
-        const int parent = nodes_[vertex].parent, grandparent = nodes_[parent].parent;
-        const int side = nodes_[parent].child[1] == vertex;
-        const int middle = nodes_[vertex].child[side ^ 1];
-        if (!auxiliary_root(parent)) nodes_[grandparent].child[nodes_[grandparent].child[1] == parent] = vertex;
-        nodes_[vertex].parent = grandparent;
-        nodes_[parent].child[side] = middle;
-        if (middle != 0) nodes_[middle].parent = parent;
-        nodes_[vertex].child[side ^ 1] = parent; nodes_[parent].parent = vertex;
-        pull(parent); pull(vertex);
+    void attach_child(int parent, int side, int child) noexcept {
+        nodes_[parent].child[side] = child;
+        if (child != 0) nodes_[child].parent = parent;
+    }
+    void replace_auxiliary_top(int vertex, int old) noexcept {
+        const int above = nodes_[old].parent;
+        if (above > 0) nodes_[above].child[nodes_[above].child[1] == old] = vertex;
+        nodes_[vertex].parent = above;
+    }
+    // Rotation changes the shape of this interval while preserving its
+    // order, so the new top can inherit the aggregate of the old top.
+    void transfer_aggregate(int vertex, int previous) {
+        auto &top = nodes_[vertex];
+        auto &old = nodes_[previous];
+        top.set_count(old.count());
+        top.forward = old.forward;
+        top.backward = old.backward;
     }
     void splay(int vertex) {
-        ancestors_.clear();
-        int current = vertex;
-        ancestors_.push_back(current);
-        while (!auxiliary_root(current)) { current = nodes_[current].parent; ancestors_.push_back(current); }
-        for (auto i = ancestors_.size(); i != 0; --i) push(ancestors_[i - 1]);
-        while (!auxiliary_root(vertex)) {
-            const int parent = nodes_[vertex].parent, grandparent = nodes_[parent].parent;
-            if (!auxiliary_root(parent)) {
-                if ((nodes_[parent].child[0] == vertex) == (nodes_[grandparent].child[0] == parent)) rotate(parent);
-                else rotate(vertex);
+        // Tags above the rotated subtree still cover the same vertices.
+        // Push only the two or three nodes whose child links will change.
+        while (nodes_[vertex].parent > 0) {
+            const int parent = nodes_[vertex].parent;
+            const int grandparent = nodes_[parent].parent;
+            if (grandparent <= 0) {
+                push(parent);
+                push(vertex);
+                const int side = nodes_[parent].child[1] == vertex;
+                transfer_aggregate(vertex, parent);
+                replace_auxiliary_top(vertex, parent);
+                attach_child(parent, side, nodes_[vertex].child[side ^ 1]);
+                attach_child(vertex, side ^ 1, parent);
+                pull(parent);
+                return;
             }
-            rotate(vertex);
+            push(grandparent);
+            push(parent);
+            push(vertex);
+            const int top_side = nodes_[grandparent].child[1] == parent;
+            const int side = nodes_[parent].child[1] == vertex;
+            transfer_aggregate(vertex, grandparent);
+            replace_auxiliary_top(vertex, grandparent);
+            if (side == top_side) {
+                attach_child(grandparent, side, nodes_[parent].child[side ^ 1]);
+                attach_child(parent, side, nodes_[vertex].child[side ^ 1]);
+                attach_child(parent, side ^ 1, grandparent);
+                attach_child(vertex, side ^ 1, parent);
+            } else {
+                attach_child(grandparent, top_side, nodes_[vertex].child[side]);
+                attach_child(parent, side, nodes_[vertex].child[top_side]);
+                attach_child(vertex, top_side, parent);
+                attach_child(vertex, side, grandparent);
+            }
+            pull(grandparent);
+            pull(parent);
         }
+        push(vertex);
     }
+    void prefer(int vertex, int branch) {
+        const int old = nodes_[vertex].child[1];
+        if (old == branch) return;
+        if (old != 0) nodes_[old].parent = -vertex;
+        attach_child(vertex, 1, branch);
+        pull(vertex);
+    }
+    template <bool SplayLast = true>
     int access(int vertex) {
         int last = 0;
-        for (int current = vertex; current != 0; current = nodes_[current].parent) {
+        for (int current = vertex; current != 0; current = -nodes_[current].parent) {
             splay(current);
-            nodes_[current].child[1] = last;
-            if (last != 0) nodes_[last].parent = current;
-            pull(current); last = current;
+            prefer(current, last);
+            last = current;
         }
-        splay(vertex); return last;
+        if constexpr (SplayLast) splay(vertex);
+        return last;
     }
     void make_root_impl(int vertex) { access(vertex); reverse(vertex); }
     int find_root_impl(int vertex) {
@@ -229,19 +287,45 @@ public:
     explicit LinkCutTree(std::span<const T> values = {}, const T& identity = T{}, Op op = Op{},
                          Mapping mapping = Mapping{}, Composition composition = Composition{})
         : config_(std::make_shared<Config>(identity, std::move(op), std::move(mapping), std::move(composition))) { initialize(values); }
+    [[nodiscard]] static LinkCutTree from_parents(std::span<const T> values, std::span<const int> parents,
+                                                   const T& identity = T{}, Op op = Op{},
+                                                   Mapping mapping = Mapping{}, Composition composition = Composition{}) {
+        if (parents.size() != values.size()) throw std::invalid_argument("LinkCutTree: parent count");
+        LinkCutTree tree(values, identity, std::move(op), std::move(mapping), std::move(composition));
+        const int n = static_cast<int>(values.size());
+        for (const int parent : parents) {
+            if (parent < -1 || parent >= n) throw std::out_of_range("LinkCutTree: parent");
+        }
+        // A chain can enter a finished chain, reach a root, or revisit
+        // the current chain. Only the last of those is a cycle.
+        std::vector<std::uint8_t> visited(values.size());
+        for (int child = 0; child < n; ++child) {
+            int current = child;
+            while (current >= 0 && visited[current] == 0) {
+                visited[current] = 1;
+                current = parents[current];
+            }
+            if (current >= 0 && visited[current] == 1) throw std::invalid_argument("LinkCutTree: parent cycle");
+            for (current = child; current >= 0 && visited[current] == 1; current = parents[current]) {
+                visited[current] = 2;
+                tree.nodes_[current + 1].parent = -(parents[current] + 1);
+            }
+        }
+        return tree;
+    }
     explicit LinkCutTree(const std::vector<T>& values, const T& identity = T{}, Op op = Op{},
                          Mapping mapping = Mapping{}, Composition composition = Composition{})
         : config_(std::make_shared<Config>(identity, std::move(op), std::move(mapping), std::move(composition))) { initialize(values); }
     LinkCutTree(const LinkCutTree& other)
-        : config_(other.config_), nodes_(other.nodes_), size_(other.size_), failed_(other.failed_) { ancestors_.reserve(size_); }
+        : config_(other.config_), nodes_(other.nodes_), size_(other.size_), failed_(other.failed_) {}
     LinkCutTree& operator=(const LinkCutTree& other) {
         if (this != &other) { LinkCutTree replacement(other); swap(replacement); }
         return *this;
     }
     LinkCutTree(LinkCutTree&& other) noexcept
-        : config_(other.config_), nodes_(std::move(other.nodes_)), ancestors_(std::move(other.ancestors_)),
+        : config_(other.config_), nodes_(std::move(other.nodes_)),
           size_(std::exchange(other.size_, 0)), failed_(std::exchange(other.failed_, false)) {
-        other.nodes_.clear(); other.ancestors_.clear();
+        other.nodes_.clear();
     }
     LinkCutTree& operator=(LinkCutTree&& other) noexcept {
         if (this != &other) { LinkCutTree replacement(std::move(other)); swap(replacement); }
@@ -253,11 +337,11 @@ public:
     void reset(std::span<const T> values) { LinkCutTree replacement(values, config_); swap(replacement); }
     void reset(const std::vector<T>& values) { LinkCutTree replacement(values, config_); swap(replacement); }
     void clear() noexcept {
-        std::vector<Node>().swap(nodes_); std::vector<int>().swap(ancestors_);
+        std::vector<Node>().swap(nodes_);
         size_ = 0; failed_ = false;
     }
     void swap(LinkCutTree& other) noexcept {
-        config_.swap(other.config_); nodes_.swap(other.nodes_); ancestors_.swap(other.ancestors_);
+        config_.swap(other.config_); nodes_.swap(other.nodes_);
         std::swap(size_, other.size_); std::swap(failed_, other.failed_);
     }
     friend void swap(LinkCutTree& first, LinkCutTree& second) noexcept { first.swap(second); }
@@ -271,43 +355,92 @@ public:
         check_vertex(first); check_vertex(last);
         return operate([&] {
             const int u = first + 1, v = last + 1;
-            if (expose(u, v)) return false;
-            nodes_[u].parent = v; return true;
+            if (u == v) return false;
+            if (nodes_[u].parent != 0 || nodes_[u].child[0] != 0) make_root_impl(u);
+            const int top = access<false>(v);
+            if (top == u || nodes_[u].parent != 0) return false;
+            nodes_[u].parent = -v;
+            return true;
         });
     }
     bool cut(int first, int last) {
         check_vertex(first); check_vertex(last);
         return operate([&] {
             const int u = first + 1, v = last + 1;
-            if (!expose(u, v) || nodes_[v].child[0] != u || nodes_[u].child[1] != 0) return false;
-            nodes_[v].child[0] = 0; nodes_[u].parent = 0; pull(v); return true;
+            if (u == v) return false;
+            // A path-parent pointer identifies an actual adjacent edge only
+            // when the child is first in its auxiliary path.
+            splay(u);
+            if (nodes_[u].parent == -v && nodes_[u].child[0] == 0) {
+                nodes_[u].parent = 0;
+                return true;
+            }
+            splay(v);
+            if (nodes_[v].parent == -u && nodes_[v].child[0] == 0) {
+                nodes_[v].parent = 0;
+                return true;
+            }
+            // After splaying u, its successor is leftmost in u's right
+            // subtree and its predecessor is rightmost in u's left subtree.
+            // Splaying either one puts u beside it with no vertex between.
+            if (nodes_[v].child[0] == u && nodes_[u].child[1] == 0) {
+                nodes_[u].parent = nodes_[v].parent;
+                nodes_[v].parent = nodes_[v].child[0] = 0;
+                pull(v);
+                return true;
+            }
+            if (nodes_[v].child[1] == u && nodes_[u].child[0] == 0) {
+                nodes_[v].child[1] = nodes_[u].parent = 0;
+                pull(v);
+                return true;
+            }
+            return false;
         });
     }
     T get(int vertex) {
         check_vertex(vertex);
-        return operate([&] { access(vertex + 1); return nodes_[vertex + 1].value; });
+        return operate([&] { splay(vertex + 1); return nodes_[vertex + 1].value; });
     }
     void set(int vertex, const T& value) {
         check_vertex(vertex);
-        operate([&] { const int u = vertex + 1; access(u); nodes_[u].value = value; pull(u); });
+        operate([&] { const int u = vertex + 1; splay(u); nodes_[u].value = value; pull(u); });
     }
     template<class Fn> void transform(int vertex, Fn&& function) {
         check_vertex(vertex);
         operate([&] {
-            const int u = vertex + 1; access(u);
+            const int u = vertex + 1; splay(u);
             nodes_[u].value = std::invoke(std::forward<Fn>(function), std::as_const(nodes_[u].value)); pull(u);
         });
     }
     std::optional<T> path_prod(int first, int last) {
         check_vertex(first); check_vertex(last);
         return operate([&]() -> std::optional<T> {
-            if (!expose(first + 1, last + 1)) return std::nullopt;
-            return nodes_[last + 1].forward;
+            const int u = first + 1, v = last + 1;
+            if (u == v) { splay(u); return nodes_[u].value; }
+            access(u);
+            int lower = 0;
+            for (int current = v;; current = -nodes_[current].parent) {
+                splay(current);
+                const auto &node = nodes_[current];
+                if (node.parent == 0) {
+                    if (current != u && nodes_[u].parent == 0) return std::nullopt;
+                    // The two preferred paths meet here at their LCA.
+                    // The old right branch leads to u and lower leads to v.
+                    const int toward_first = node.child[1];
+                    T result = toward_first == 0
+                        ? node.value : std::invoke(config_->op, nodes_[toward_first].backward, node.value);
+                    if (lower != 0) result = std::invoke(config_->op, result, nodes_[lower].forward);
+                    prefer(current, lower);
+                    return result;
+                }
+                prefer(current, lower);
+                lower = current;
+            }
         });
     }
     std::size_t path_size(int first, int last) {
         check_vertex(first); check_vertex(last);
-        return operate([&] { return expose(first + 1, last + 1) ? nodes_[last + 1].count : std::size_t{0}; });
+        return operate([&] { return expose(first + 1, last + 1) ? nodes_[last + 1].count() : std::size_t{0}; });
     }
     std::optional<std::size_t> path_length(int first, int last) {
         const auto count = path_size(first, last);
@@ -316,11 +449,11 @@ public:
     std::optional<int> kth_on_path(int first, int last, std::size_t k) {
         check_vertex(first); check_vertex(last);
         return operate([&]() -> std::optional<int> {
-            if (!expose(first + 1, last + 1) || k >= nodes_[last + 1].count) return std::nullopt;
+            if (!expose(first + 1, last + 1) || k >= nodes_[last + 1].count()) return std::nullopt;
             int current = last + 1;
             for (;;) {
                 push(current);
-                const auto left = nodes_[nodes_[current].child[0]].count;
+                const auto left = nodes_[nodes_[current].child[0]].count();
                 if (k < left) current = nodes_[current].child[0];
                 else if (k == left) { splay(current); return current - 1; }
                 else { k -= left + 1; current = nodes_[current].child[1]; }
@@ -633,24 +766,240 @@ inline VerifyInput verify_in;
 inline VerifyOutput verify_out;
 #endif
 
+// Verify support: Verify/current/common/unsigned_block_input.hpp
+// SPDX-License-Identifier: CC0-1.0
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cstddef>
 #include <cstdint>
-#include <vector>
-struct Affine {std::uint32_t a,b;};
-struct Compose {
-    static constexpr std::uint64_t mod=998244353;
-    Affine operator()(const Affine&first,const Affine&second)const noexcept{
-        return {static_cast<std::uint32_t>(std::uint64_t{first.a}*second.a%mod),static_cast<std::uint32_t>((std::uint64_t{first.b}*second.a+second.b)%mod)};
+#include <cstdio>
+#include <cstring>
+#include <span>
+
+#ifndef SIRKIT_VERIFY_UNSIGNED_BLOCK_INPUT_DEFINED
+#define SIRKIT_VERIFY_UNSIGNED_BLOCK_INPUT_DEFINED
+
+// Reads whitespace-delimited unsigned 32-bit decimal fields, up to ten digits each.
+class VerifyUnsignedBlockInput
+{
+    static constexpr std::size_t block = 128 * 1024;
+    static constexpr std::size_t lookahead = 10;
+    std::FILE *file_;
+    std::array<unsigned char, block + lookahead> buffer_;
+    std::size_t position_ = 0;
+    std::size_t end_ = 0;
+    bool eof_ = false;
+
+    void refill()
+    {
+        const auto remaining = end_ - position_;
+        std::memmove(buffer_.data(), buffer_.data() + position_, remaining);
+        const auto read = std::fread(buffer_.data() + remaining, 1, block - remaining, file_);
+        position_ = 0;
+        end_ = remaining + read;
+        eof_ = read < block - remaining;
+        std::fill_n(buffer_.data() + end_, lookahead, 0);
+    }
+
+    static std::uint32_t parse(const unsigned char *&cursor)
+    {
+        std::uint32_t value = 0;
+        if constexpr (std::endian::native == std::endian::little)
+        {
+            std::uint64_t word;
+            std::memcpy(&word, cursor, sizeof(word));
+            constexpr std::uint64_t zero = 0x3030303030303030ULL;
+            constexpr std::uint64_t bias = 0x4646464646464646ULL;
+            constexpr std::uint64_t high = 0x8080808080808080ULL;
+            // 連続する8桁を、2桁・4桁のまとまりに順に変換する。
+            if ((((word - zero) | (word + bias)) & high) == 0)
+            {
+                const auto digits = word & 0x0f0f0f0f0f0f0f0fULL;
+                const auto pairs = (digits * 10 + (digits >> 8)) & 0x00ff00ff00ff00ffULL;
+                const auto quads = (pairs * 100 + (pairs >> 16)) & 0x0000ffff0000ffffULL;
+                value = static_cast<std::uint32_t>(quads) * 10000 + static_cast<std::uint32_t>(quads >> 32);
+                cursor += 8;
+            }
+        }
+        while (static_cast<unsigned>(*cursor - '0') < 10)
+        {
+            value = value * 10 + (*cursor - '0');
+            ++cursor;
+        }
+        return value;
+    }
+
+public:
+    explicit VerifyUnsignedBlockInput(std::FILE *file = stdin) : file_(file) {}
+
+    bool read(std::span<std::uint32_t> values)
+    {
+        auto *out = values.data();
+        std::size_t written = 0;
+        while (written < values.size())
+        {
+            if (!eof_ && end_ - position_ < lookahead)
+            {
+                refill();
+            }
+            const auto *cursor = buffer_.data() + position_;
+            const auto *end = buffer_.data() + (eof_ ? end_ : end_ - lookahead + 1);
+            while (cursor < end && written < values.size())
+            {
+                if (*cursor <= ' ')
+                {
+                    ++cursor;
+                    continue;
+                }
+                const auto *start = cursor;
+                out[written] = parse(cursor);
+                if (cursor == start)
+                {
+                    return false;
+                }
+                ++written;
+                if (cursor < buffer_.data() + end_)
+                {
+                    ++cursor;
+                }
+            }
+            position_ = static_cast<std::size_t>(cursor - buffer_.data());
+            if (eof_ && position_ == end_)
+            {
+                break;
+            }
+        }
+        return written == values.size();
     }
 };
-int main(){
-    int n{},q{};verify_in>>n>>q;
-    std::vector<Affine> values(n);for(auto& value:values)verify_in>>value.a>>value.b;
-    LinkCutTree<Affine,Compose> tree(values,Affine{1,0});
-    for(int i=1;i<n;++i){int u{},v{};verify_in>>u>>v;tree.link(u,v);}
-    while(q--){
-        int type{};verify_in>>type;
-        if(type==0){int u{},v{},w{},x{};verify_in>>u>>v>>w>>x;tree.cut(u,v);tree.link(w,x);}
-        else if(type==1){int vertex{};Affine value{};verify_in>>vertex>>value.a>>value.b;tree.set(vertex,value);}
-        else{int u{},v{};std::uint64_t x{};verify_in>>u>>v>>x;const auto result=*tree.path_prod(u,v);verify_out<<(std::uint64_t{result.a}*x+result.b)%Compose::mod<<'\n';}
+#endif
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+namespace
+{
+struct Affine
+{
+    std::uint32_t a, b;
+};
+
+struct Compose
+{
+    static constexpr std::uint64_t mod = 998244353;
+
+    Affine operator()(Affine first, Affine second) const noexcept
+    {
+        return {
+            static_cast<std::uint32_t>(std::uint64_t{first.a} * second.a % mod),
+            static_cast<std::uint32_t>((std::uint64_t{first.b} * second.a + second.b) % mod)
+        };
+    }
+};
+
+class Input
+{
+#ifdef SKIP_RUNTIME_CHECKS
+    VerifyUnsignedBlockInput input_;
+    std::array<std::uint32_t, 512> buffer_{};
+    std::size_t next_ = buffer_.size();
+#endif
+
+public:
+    std::uint32_t operator()()
+    {
+#ifdef SKIP_RUNTIME_CHECKS
+        if (next_ == buffer_.size())
+        {
+            input_.read(buffer_);
+            next_ = 0;
+        }
+        return buffer_[next_++];
+#else
+        std::uint32_t value{};
+        verify_in >> value;
+        return value;
+#endif
+    }
+};
+
+std::vector<int> ReadParents(int n, Input &read)
+{
+    std::vector<int> parents(n, -1), degree(n), neighbors(n), leaves;
+    leaves.reserve(n);
+    for (int i = 1; i < n; ++i)
+    {
+        const auto u = static_cast<int>(read()), v = static_cast<int>(read());
+        ++degree[u];
+        ++degree[v];
+        neighbors[u] ^= v;
+        neighbors[v] ^= u;
+    }
+    for (int v = 0; v < n; ++v)
+    {
+        if (degree[v] == 1)
+        {
+            leaves.push_back(v);
+        }
+    }
+    // A leaf has exactly one remaining neighbor. Peeling the leaf
+    // records that neighbor as its parent and leaves one root.
+    for (std::size_t i = 0; i < leaves.size(); ++i)
+    {
+        const auto u = leaves[i];
+        if (degree[u] == 1)
+        {
+            const auto v = neighbors[u];
+            parents[u] = v;
+            degree[u] = 0;
+            neighbors[v] ^= u;
+            if (--degree[v] == 1)
+            {
+                leaves.push_back(v);
+            }
+        }
+    }
+    return parents;
+}
+}
+
+int main()
+{
+    Input read;
+    const auto n = static_cast<int>(read());
+    auto count = read();
+    std::vector<Affine> values(n);
+    for (auto &value : values)
+    {
+        value = {read(), read()};
+    }
+    const auto parents = ReadParents(n, read);
+    auto tree = LinkCutTree<Affine, Compose>::from_parents(values, parents, Affine{1, 0});
+    while (count-- != 0)
+    {
+        const auto type = read();
+        const auto first = static_cast<int>(read());
+        if (type == 0)
+        {
+            const auto last = static_cast<int>(read());
+            const auto from = static_cast<int>(read());
+            const auto to = static_cast<int>(read());
+            tree.cut(first, last);
+            tree.link(from, to);
+        }
+        else if (type == 1)
+        {
+            tree.set(first, {read(), read()});
+        }
+        else
+        {
+            const auto last = static_cast<int>(read());
+            const auto x = read();
+            const auto result = *tree.path_prod(first, last);
+            verify_out << (std::uint64_t{result.a} * x + result.b) % Compose::mod << '\n';
+        }
     }
 }

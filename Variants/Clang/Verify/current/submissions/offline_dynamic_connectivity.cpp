@@ -18,14 +18,14 @@
 // query_same(u,v) / query_size(v) / query_component_count() / query_component_sum(v):
 //   現時点の照会を記録し回答添字を返す。償却O(1)。sameの回答は0/1。
 // solve() const: 照会順のvector<int64_t>。記録は消さず、追記・再実行可。空照会は空vector。
-//   E=追加辺数、A=頂点加算数、Q=照会数としてO(n+(E+A+Q)log(Q+1)log(n+1))時間、
-//   O(n+(E+A)log(Q+1)+Q)作業領域。rollbackは内部処理で、外部への状態巻戻しAPIではない。
+//   E=追加辺数、A=頂点加算数、Q=照会数としてO(n+1+(E log(Q+1)+A+Q)log(n+2))時間、
+//   O(n+1+E log(Q+1)+Q)作業領域。頂点加算は時刻順に一度ずつ処理する。
 // size()/empty(), edge_count()/query_count()/addition_count(): O(1)。edge_countは削除済みも含む。
 // reserve_edges/additions/queries(cap): 対応する記録領域を予約。O(現在の記録数)。
 // clear_history(): 初期頂点値を維持し全記録を消去。reset(n)/reset(weights): 初期化。clear(): 0頂点。
 // copyは全記録を独立所有。move元は0頂点で再利用可。swapはO(1)。
 // 確保失敗時は内容を維持。solveは常に元オブジェクトを維持。span引数との自己参照可。
-// 頂点値と成分和は、内部の加算順を含め全てint64_tに収まること。
+// 頂点値と照会する成分和はint64_tに収まること。
 
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
@@ -67,9 +67,9 @@ inline std::size_t CheckedConnectivitySum(std::size_t current, std::size_t extra
 }
 
 class ConnectivityRollbackState {
-    struct Change { int root, child, root_size, child_size; std::int64_t root_sum; };
+    struct Change { int child, child_size; };
     std::vector<int> parent_;
-    std::vector<std::int64_t> sum_;
+    std::vector<std::uint64_t> sum_;
     std::vector<Change> history_;
     int components_;
 public:
@@ -80,25 +80,32 @@ public:
     int leader(int v) const noexcept { while (parent_[v] >= 0) v = parent_[v]; return v; }
     bool same(int u, int v) const noexcept { return leader(u) == leader(v); }
     int size(int v) const noexcept { return -parent_[leader(v)]; }
-    std::int64_t sum(int v) const noexcept { return sum_[leader(v)]; }
+    std::int64_t sum(int v) const noexcept { return static_cast<std::int64_t>(sum_[leader(v)]); }
     int components() const noexcept { return components_; }
     std::size_t snapshot() const noexcept { return history_.size(); }
     void merge(int u, int v) {
         u = leader(u); v = leader(v);
         if (u == v) return;
         if (parent_[u] > parent_[v]) std::swap(u, v);
-        history_.push_back({u, v, parent_[u], parent_[v], sum_[u]});
+        history_.push_back({v, parent_[v]});
         parent_[u] += parent_[v]; parent_[v] = u; sum_[u] += sum_[v]; --components_;
     }
-    void add(int v, std::int64_t delta) {
-        v = leader(v);
-        history_.push_back({v, -1, 0, 0, sum_[v]});
-        sum_[v] += delta;
+    void add(int v, std::int64_t delta) noexcept {
+        // Keep each union subtree's sum current while it is attached.
+        const auto increment = static_cast<std::uint64_t>(delta);
+        for (; v >= 0; v = parent_[v]) {
+            sum_[v] += increment;
+        }
     }
     void rollback(std::size_t snapshot) noexcept {
         while (history_.size() != snapshot) {
-            const auto c = history_.back(); history_.pop_back(); sum_[c.root] = c.root_sum;
-            if (c.child != -1) { parent_[c.root] = c.root_size; parent_[c.child] = c.child_size; ++components_; }
+            const auto [child, child_size] = history_.back();
+            history_.pop_back();
+            const int root = parent_[child];
+            sum_[root] -= sum_[child];
+            parent_[root] -= child_size;
+            parent_[child] = child_size;
+            ++components_;
         }
     }
 };
@@ -129,16 +136,13 @@ class OfflineDynamicConnectivity {
     }
     template<class F> void intervals(std::size_t base, F&& f) const {
         const auto q = queries_.size();
-        const auto visit = [&](std::size_t id, std::size_t first, std::size_t last) {
-            for (auto l = first + base, r = last + base; l < r; l >>= 1, r >>= 1) {
-                if (l & 1) f(l++, id);
-                if (r & 1) f(--r, id);
+        for (const auto& edge : edges_) {
+            const auto last = edge.last == ongoing ? q : edge.last;
+            for (auto l = edge.first + base, r = last + base; l < r; l >>= 1, r >>= 1) {
+                if (l & 1) f(l++, edge);
+                if (r & 1) f(--r, edge);
             }
-        };
-        for (std::size_t i = 0; i < edges_.size(); ++i) {
-            const auto& e = edges_[i]; visit(i, e.first, e.last == ongoing ? q : e.last);
         }
-        for (std::size_t i = 0; i < additions_.size(); ++i) visit(edges_.size() + i, additions_[i].first, q);
     }
 public:
     explicit OfflineDynamicConnectivity(int n = 0) {
@@ -186,58 +190,557 @@ public:
     std::size_t query_component_sum(int v) { check_vertex(v); return query(Kind::sum, v); }
     std::vector<std::int64_t> solve() const {
         const auto q = queries_.size(); if (!q) return {};
-        const auto limit = std::vector<std::size_t>().max_size();
+        const auto timeline_limit = std::vector<std::size_t>().max_size();
+        const auto placement_limit = std::vector<std::pair<int, int>>().max_size();
         using /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::CheckedConnectivitySum;
-        const auto base = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ConnectivityTimelineBase(q, limit);
-        (void)CheckedConnectivitySum(edges_.size(), additions_.size(), ongoing, "OfflineDynamicConnectivity capacity");
+        const auto base = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ConnectivityTimelineBase(q, timeline_limit);
+
         const auto nodes = base * 2;
         std::vector<std::size_t> offsets(nodes + 1);
-        intervals(base, [&](std::size_t node, std::size_t) {
-            auto& count = offsets[node + 1];
-            count = CheckedConnectivitySum(count, 1, limit, "OfflineDynamicConnectivity intervals");
+        intervals(base, [&](std::size_t node, const Edge&) {
+            auto& count = offsets[node];
+            count = CheckedConnectivitySum(count, 1, placement_limit, "OfflineDynamicConnectivity intervals");
         });
         for (std::size_t i = 1; i <= nodes; ++i) {
-            offsets[i] = CheckedConnectivitySum(offsets[i - 1], offsets[i], limit, "OfflineDynamicConnectivity intervals");
+            offsets[i] = CheckedConnectivitySum(offsets[i - 1], offsets[i], placement_limit,
+                                                "OfflineDynamicConnectivity intervals");
         }
-        std::vector<std::size_t> ids(offsets.back()), cursor(offsets.begin(), offsets.end() - 1);
-        intervals(base, [&](std::size_t node, std::size_t id) { ids[cursor[node]++] = id; });
+        std::vector<std::pair<int, int>> endpoints(offsets.back());
+        // Fill each bucket from its end so the cursor becomes its start.
+        intervals(base, [&](std::size_t node, const Edge& edge) {
+            endpoints[--offsets[node]] = {edge.u, edge.v};
+        });
         const auto merge_bound = std::min(edges_.size(), initial_.empty() ? std::size_t{0} : initial_.size() - 1);
-        /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ConnectivityRollbackState uf(initial_, merge_bound + additions_.size());
-        struct Frame { std::size_t node, snapshot; bool exit; };
-        std::vector<Frame> stack; stack.reserve(2 * std::bit_width(base) + 1); stack.push_back({1, 0, false});
+        /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ConnectivityRollbackState uf(initial_, merge_bound);
         std::vector<std::int64_t> answers(q);
-        while (!stack.empty()) {
-            const auto frame = stack.back(); stack.pop_back();
-            if (frame.exit) { uf.rollback(frame.snapshot); continue; }
-            const auto state = uf.snapshot();
-            for (auto i = offsets[frame.node]; i < offsets[frame.node + 1]; ++i) {
-                const auto id = ids[i];
-                if (id < edges_.size()) { const auto& e = edges_[id]; uf.merge(e.u, e.v); }
-                else { const auto& a = additions_[id - edges_.size()]; uf.add(a.v, a.delta); }
+        std::size_t addition = 0;
+        const auto walk = [&](const auto& visit, std::size_t node, std::size_t index, std::size_t width) -> void {
+            if (index >= q) {
+                return;
             }
-            if (frame.node >= base) {
-                const auto index = frame.node - base;
-                if (index < q) {
-                    const auto& x = queries_[index];
-                    switch (x.kind) {
-                    case Kind::same: answers[index] = uf.same(x.u, x.v); break;
-                    case Kind::size: answers[index] = uf.size(x.u); break;
-                    case Kind::count: answers[index] = uf.components(); break;
-                    case Kind::sum: answers[index] = uf.sum(x.u); break;
-                    }
-                }
-                uf.rollback(state);
+            const auto saved = uf.snapshot();
+            for (auto i = offsets[node]; i < offsets[node + 1]; ++i) {
+                const auto [u, v] = endpoints[i];
+                uf.merge(u, v);
+            }
+            if (width != 1) {
+                // Queries at the leaves are visited chronologically.
+                const auto half = width / 2;
+                visit(visit, 2 * node, index, half);
+                visit(visit, 2 * node + 1, index + half, half);
             } else {
-                stack.push_back({frame.node, state, true});
-                stack.push_back({frame.node * 2 + 1, 0, false}); stack.push_back({frame.node * 2, 0, false});
+                while (addition < additions_.size() && additions_[addition].first <= index) {
+                    const auto& update = additions_[addition++];
+                    uf.add(update.v, update.delta);
+                }
+                const auto& query = queries_[index];
+                switch (query.kind) {
+                case Kind::same: answers[index] = uf.same(query.u, query.v); break;
+                case Kind::size: answers[index] = uf.size(query.u); break;
+                case Kind::count: answers[index] = uf.components(); break;
+                case Kind::sum: answers[index] = uf.sum(query.u); break;
+                }
             }
-        }
+            uf.rollback(saved);
+        };
+        walk(walk, 1, 0, base);
         return answers;
     }
     void clear_history() noexcept { edges_.clear(); additions_.clear(); queries_.clear(); }
     void reset(int n = 0) { OfflineDynamicConnectivity next(n); swap(next); }
     void reset(std::span<const std::int64_t> weights) { OfflineDynamicConnectivity next(weights); swap(next); }
     void clear() noexcept { initial_.clear(); clear_history(); }
+};
+#endif
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+// SIRKIT_NAMESPACE_END_V1
+
+
+// Library: DataStructure/Hash_map.cpp
+// SPDX-License-Identifier: CC0-1.0 AND LicenseRef-SplitMix64-Public-Domain
+// 生成版: Clang用。
+// 生成元: DataStructure/Hash_map.cpp
+// SplitMix64部分（GenericHash::mix）はCC0ではなく、原著者のPD提供声明・無条件許諾に従う。
+// CC0-1.0はそれ以外の部分に適用する。SplitMix64の提供条件:
+// https://github.com/reinsirk/sirkit-cpp-library/blob/main/LICENSES/LicenseRef-SplitMix64-Public-Domain.txt
+// Original Source（GenericHash::mixのみ。Sebastiano Vigna、PD提供声明・無条件許諾）:
+// https://prng.di.unimi.it/splitmix64.c
+// 参考: https://nyaannyaan.github.io/library/hashmap/hashmap.hpp
+// ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/hash_map.md
+//
+// API一覧
+// [HashMap<Key,Val,Hasher,KeyEqual>]
+// Flat table。検索・追加と次要素を探さない削除は期待償却O(1)。列キーのハッシュ計算は列長に比例する。
+// 次iteratorを返す削除は空きバケットを走査し、最悪O(capacity)。返却iteratorを順に使う全削除はO(capacity)。
+// 再配置・clear・swap・ムーブでiterator/参照は無効。eraseは対象だけを無効にする。
+// Key/Valはコピー可能、またはvalue_typeのムーブ構築がnoexceptであること。
+// Hasher/KeyEqualは同値なキーに同じハッシュ値を返し、格納中に規則を変えないこと。
+// string_view等の借用キーは登録中、参照先の寿命と内容を保つ。削除後は参照先を解放できる。
+// 再配置を伴う新規追加の引数には、本表の要素への参照を渡さず先にコピーする。
+// HashMap(): 空の表を構築する。必要になるまで配列は確保しない。
+// HashMap(n, hash, equal): n要素分を予約し、指定したハッシュ・同値判定で構築する。
+// operator[](key): 未登録ならVal{}で追加し、値の参照を返す。
+// find(key): 対応するiteratorを返す。未登録はend()。const版は変更できない。
+// contain(key)/contains(key): 登録済みならtrueを返す。追加はしない。
+// count(key): 登録済みなら1、未登録なら0を返す。
+// at(key): 値の参照を返す。未登録はout_of_range。const版は変更できない。
+// insert({key, value})/emplace(key, value): 未登録なら追加し、対応するiteratorを返す。
+// try_emplace(key, args...): 未登録時だけ値を構築し、{iterator, 追加の有無}を返す。
+// insert_or_assign(key, value): 追加または上書きし、{iterator, 追加の有無}を返す。
+// get_or_default(key, fallback): 登録値またはfallbackのコピーを返す。追加はしない。
+// erase(it, next=true): 対象を削除し次のiteratorを返す。false指定ならend()。
+// erase(key): キーを削除し、次のiteratorを返す。未登録・erase(end())はend()。
+// erase(key, next): falseなら次要素を探さず削除してend()、trueならerase(key)と同じ。
+// begin()/end()/cbegin()/cend(): 格納要素を順序不定で列挙する。キーは変更できない。
+// 空表のbeginはO(1)、それ以外は先頭要素まで走査。全列挙はO(C)、C=バケット数、N=登録数。
+// size()/empty(): 登録数・空かどうかをO(1)で返す。
+// clear(): 全要素を破棄し容量を再利用。O(C)、要素も墓石もなければO(1)。
+// reserve(n): n要素分を予約し縮小しない。予約済みはO(1)、再配置は期待O(C+C')。
+// rehash(n): nバケット以上・登録数に足りる容量C'へ再配置し墓石を除く。期待O(C+C')。
+// 再配置の最悪時間は衝突によりO(C+C'+N^2)。ハッシュ・要素操作をO(1)とした費用。
+// capacity()/load_factor(): バケット数・使用率をO(1)で返す。
+// swap(other): 内容とハッシュ・同値判定を交換する。コピーは独立した複製。
+// swapはHasher/KeyEqualのswapが例外を送出しないことを要求する。
+//
+// [GenericHash]
+// GenericHash(): 実行時に選んだ種で構築する。同じオブジェクトでは結果は一定。
+// GenericHash(seed): 指定した種で構築する。std::hash対応型の結果はその実装にも依存する。
+// operator()(x): 整数・列挙・浮動小数・tuple・range・std::hash対応型を再帰的にハッシュ化する。
+// unorderedコンテナの要素順は無視する。独自の同値関係には対応するHasherも用意する。
+
+
+// SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
+#include <algorithm>
+#include <bit>
+#include <chrono>
+#include <concepts>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <iterator>
+#include <limits>
+#include <memory>
+#include <optional>
+#include <stdexcept>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+#include <vector>
+
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+#ifndef SIRKIT_GENERIC_HASH_DEFINED
+#define SIRKIT_GENERIC_HASH_DEFINED
+struct GenericHash {
+private:
+    std::uint64_t seed_;
+    static constexpr std::uint64_t mix(std::uint64_t x) noexcept {
+        x = (x ^ (x >> 30)) * UINT64_C(0xbf58476d1ce4e5b9);
+        x = (x ^ (x >> 27)) * UINT64_C(0x94d049bb133111eb);
+        return x ^ (x >> 31);
+    }
+    template <class> static constexpr bool dependent_false = false;
+    template <class T> static constexpr bool integral_pair = requires (const T& value) {
+        value.first; value.second;
+        requires std::is_integral_v<std::remove_cvref_t<decltype(value.first)>>;
+        requires std::is_integral_v<std::remove_cvref_t<decltype(value.second)>>;
+    };
+    template <class T>
+    std::uint64_t raw(const T& value) const {
+        using U = std::remove_cvref_t<T>;
+        if constexpr (std::is_integral_v<U>) {
+            static_assert(sizeof(U) <= sizeof(std::uint64_t), "GenericHash: integer exceeds 64 bits");
+            return static_cast<std::uint64_t>(value);
+        } else if constexpr (std::is_enum_v<U>) {
+            return static_cast<std::uint64_t>(static_cast<std::underlying_type_t<U>>(value));
+        } else if constexpr (requires { typename std::tuple_size<U>::type; }) {
+            std::uint64_t result = seed_;
+            std::apply([&](const auto&... elements) {
+                ((result = result * UINT64_C(11995408973635179863) + raw(elements)), ...);
+            }, value);
+            return mix(result ^ std::tuple_size_v<U>);
+        } else if constexpr (requires { typename U::hasher; typename U::key_equal; std::begin(value); std::end(value); }) {
+            // 同じ要素集合は列挙順にかかわらず同じ値になる。
+            std::uint64_t sum = 0, second = 0, count = 0;
+            for (const auto& element : value) {
+                const auto h = mix(raw(element) + seed_);
+                sum += h;
+                second += h * h;
+                ++count;
+            }
+            return mix(sum ^ std::rotl(second, 23) ^ count);
+        } else if constexpr (requires { { std::hash<U>{}(value) } -> std::convertible_to<std::size_t>; }) {
+            // 浮動小数の+0/-0もstd::hashに従い等しい値にする。
+            return static_cast<std::uint64_t>(std::hash<U>{}(value));
+        } else if constexpr (requires { std::begin(value); std::end(value); }) {
+            std::uint64_t result = seed_, count = 0;
+            for (const auto& element : value) {
+                result = result * UINT64_C(11995408973635179863) + raw(element);
+                ++count;
+            }
+            return mix(result ^ count);
+        } else {
+            static_assert(dependent_false<U>, "GenericHash: provide std::hash or a custom Hasher for this key");
+        }
+    }
+public:
+    GenericHash() : GenericHash(static_cast<std::uint64_t>(
+        std::chrono::steady_clock::now().time_since_epoch().count())) {}
+    explicit constexpr GenericHash(std::uint64_t seed) noexcept : seed_(mix(seed) | 1) {}
+    template <class T>
+    std::uint64_t operator()(const T& value) const noexcept(
+        std::is_integral_v<T> || std::is_enum_v<T> || integral_pair<T>) {
+        using U = std::remove_cvref_t<T>;
+        if constexpr (std::is_integral_v<U> || std::is_enum_v<U>) {
+            return (raw(value) ^ seed_) * UINT64_C(11995408973635179863);
+        } else if constexpr (integral_pair<U>) {
+            return (raw(value.first) ^ seed_) * UINT64_C(11995408973635179863) +
+                   (raw(value.second) ^ seed_) * UINT64_C(10150724397891781847);
+        } else return raw(value) * seed_;
+    }
+};
+#endif
+
+#ifndef SIRKIT_HASH_CAPACITY_DEFINED
+#define SIRKIT_HASH_CAPACITY_DEFINED
+namespace detail {
+inline void CheckHashCapacity(std::size_t requested, std::size_t maximum, const char* message) {
+    if (requested > maximum) throw std::length_error(message);
+}
+}
+#endif
+
+#ifndef SIRKIT_HASH_MAP_DEFINED
+#define SIRKIT_HASH_MAP_DEFINED
+template <class Key, class Val, class Hasher = GenericHash, class KeyEqual = std::equal_to<Key>>
+class HashMap {
+public:
+    using key_type = Key;
+    using mapped_type = Val;
+    using value_type = std::pair<const Key, Val>;
+    using Data = value_type;
+    using size_type = std::size_t;
+private:
+    // 自明にコピー・破棄できる型は、GCCのx86では登録時に構築する。
+    // 構築に失敗しうる型はoptionalで未構築状態を管理する。
+    struct CompactSlot {
+        value_type value{};
+        value_type& operator*() noexcept { return value; }
+        const value_type& operator*() const noexcept { return value; }
+        value_type* operator->() noexcept { return std::addressof(value); }
+        const value_type* operator->() const noexcept { return std::addressof(value); }
+        template <class... Args> void emplace(Args&&... args) {
+            value_type next(std::forward<Args>(args)...);
+            std::destroy_at(std::addressof(value));
+            std::construct_at(std::addressof(value), std::move(next));
+        }
+        void reset() noexcept {} // 自明な破棄なので、削除状態だけをstate_で変更する。
+    };
+    using Slot = std::conditional_t<
+        std::is_nothrow_default_constructible_v<value_type> &&
+        std::is_nothrow_move_constructible_v<value_type> &&
+        std::is_trivially_copy_constructible_v<value_type> &&
+        std::is_trivially_destructible_v<value_type>, CompactSlot, std::optional<value_type>>;
+    static_assert(std::is_copy_constructible_v<value_type> ||
+                  std::is_nothrow_move_constructible_v<value_type>,
+                  "HashMap: entries must be copyable or nothrow movable");
+    static_assert(std::is_copy_constructible_v<Hasher> && std::is_copy_constructible_v<KeyEqual> &&
+                  std::is_nothrow_swappable_v<Hasher> && std::is_nothrow_swappable_v<KeyEqual>,
+                  "HashMap: Hasher and KeyEqual must be copyable and nothrow swappable");
+    std::vector<Slot> slots_;
+    std::vector<std::uint8_t> state_; // 0=空、1=登録済み、2=削除済み
+    size_type size_ = 0, occupied_ = 0;
+    unsigned shift_ = 64;
+    [[no_unique_address]] Hasher hash_;
+    [[no_unique_address]] KeyEqual equal_;
+#ifndef SKIP_RUNTIME_CHECKS
+    size_type generation_ = 0;
+#endif
+    void invalidate() noexcept {
+#ifndef SKIP_RUNTIME_CHECKS
+        ++generation_;
+#endif
+    }
+    size_type max_capacity() const noexcept {
+        return std::bit_floor(std::min(slots_.max_size(), state_.max_size()));
+    }
+    static size_type threshold(size_type capacity) noexcept { return capacity == 0 ? 0 : (capacity - 1) / 2; }
+    size_type bucket(const Key& key, unsigned shift) const noexcept(
+        std::is_nothrow_invocable_v<const Hasher&, const Key&>) {
+        const auto h = static_cast<std::uint64_t>(hash_(key));
+        if constexpr (std::is_same_v<Hasher, GenericHash>) return static_cast<size_type>(h >> shift);
+        else return static_cast<size_type>((h * UINT64_C(11995408973635179863)) >> shift);
+    }
+    size_type locate(const Key& key) const {
+        if (slots_.empty()) return 0;
+        size_type p = bucket(key, shift_);
+        while (state_[p] == 1) {
+            if (equal_(slots_[p]->first, key)) return p;
+            p = (p + 1) & (slots_.size() - 1);
+        }
+        if (state_[p] == 0) return slots_.size();
+        while (state_[p]) {
+            if constexpr (std::is_same_v<Slot, CompactSlot> && std::is_integral_v<Key> &&
+                          (std::is_same_v<KeyEqual, std::equal_to<Key>> ||
+                           std::is_same_v<KeyEqual, std::equal_to<void>>)) {
+                if (equal_(slots_[p]->first, key)) return state_[p] == 1 ? p : slots_.size();
+            } else if (state_[p] == 1 && equal_(slots_[p]->first, key)) return p;
+            p = (p + 1) & (slots_.size() - 1);
+        }
+        return slots_.size();
+    }
+    void rebuild(size_type capacity) {
+        detail::CheckHashCapacity(capacity, max_capacity(), "HashMap: capacity overflow");
+        std::vector<Slot> next(capacity);
+        std::vector<std::uint8_t> state(capacity, 0);
+        const auto shift = static_cast<unsigned>(64 - std::countr_zero(capacity));
+        if constexpr (std::is_nothrow_move_constructible_v<value_type> &&
+                      std::is_nothrow_invocable_v<const Hasher&, const Key&>) {
+            for (size_type i = 0; i < slots_.size(); ++i) {
+                if (state_[i] != 1) continue;
+                size_type p = bucket(slots_[i]->first, shift);
+                while (state[p]) p = (p + 1) & (capacity - 1);
+                next[p].emplace(std::move(*slots_[i]));
+                state[p] = 1;
+            }
+        } else {
+            // 例外を送出しうるハッシュは、移動を始める前に全移動先を計算する。
+            std::vector<std::pair<size_type, size_type>> positions;
+            positions.reserve(size_);
+            for (size_type i = 0; i < slots_.size(); ++i) {
+                if (state_[i] != 1) continue;
+                size_type p = bucket(slots_[i]->first, shift);
+                while (state[p]) p = (p + 1) & (capacity - 1);
+                state[p] = 1;
+                positions.emplace_back(i, p);
+            }
+            for (const auto& [old, dest] : positions) {
+                if constexpr (std::is_nothrow_move_constructible_v<value_type>)
+                    next[dest].emplace(std::move(*slots_[old]));
+                else next[dest].emplace(*slots_[old]);
+            }
+        }
+        slots_.swap(next);
+        state_.swap(state);
+        occupied_ = size_;
+        shift_ = shift;
+        invalidate();
+    }
+    size_type insertion_slot(const Key& key) {
+        if (slots_.empty()) rebuild(8);
+        size_type p = bucket(key, shift_), first_deleted = slots_.size();
+        while (state_[p]) {
+            if constexpr (std::is_same_v<Slot, CompactSlot> && std::is_integral_v<Key> &&
+                          (std::is_same_v<KeyEqual, std::equal_to<Key>> ||
+                           std::is_same_v<KeyEqual, std::equal_to<void>>)) {
+                // 外部参照のない整数と標準比較だけ、同値キーの墓石で止める。
+                if (equal_(slots_[p]->first, key)) return p;
+            } else if (state_[p] == 1 && equal_(slots_[p]->first, key)) return p;
+            if (state_[p] == 2 && first_deleted == slots_.size()) first_deleted = p;
+            p = (p + 1) & (slots_.size() - 1);
+        }
+        if (size_ == threshold(slots_.size())) {
+            detail::CheckHashCapacity(slots_.size(), max_capacity() / 2, "HashMap: capacity overflow");
+            rebuild(slots_.size() * 2);
+            return insertion_slot(key);
+        }
+        if (first_deleted != slots_.size()) return first_deleted;
+        if (occupied_ == threshold(slots_.size())) {
+            rebuild(slots_.size());
+            return insertion_slot(key);
+        }
+        return p;
+    }
+    void mark_inserted(size_type p) noexcept {
+        if (state_[p] == 0) ++occupied_;
+        state_[p] = 1;
+        ++size_;
+    }
+public:
+    template <bool Const>
+    class BasicIterator {
+        friend class HashMap;
+        template <bool> friend class BasicIterator;
+        using Owner = std::conditional_t<Const, const HashMap, HashMap>;
+        Owner* owner_ = nullptr;
+        size_type index_ = 0;
+#ifndef SKIP_RUNTIME_CHECKS
+        size_type generation_ = 0;
+#endif
+        BasicIterator(Owner* owner, size_type index) noexcept : owner_(owner), index_(index) {
+#ifndef SKIP_RUNTIME_CHECKS
+            generation_ = owner->generation_;
+#endif
+        }
+        void check(bool element) const {
+#ifndef SKIP_RUNTIME_CHECKS
+            if (!owner_ || generation_ != owner_->generation_ || index_ > owner_->slots_.size() ||
+                (element && index_ == owner_->slots_.size()) ||
+                (index_ < owner_->slots_.size() && owner_->state_[index_] != 1))
+                throw std::out_of_range("HashMap: invalid iterator");
+#else
+            (void)element;
+#endif
+        }
+    public:
+        using iterator_category = std::bidirectional_iterator_tag;
+        using iterator_concept = std::bidirectional_iterator_tag;
+        using value_type = typename HashMap::value_type;
+        using difference_type = std::ptrdiff_t;
+        using reference = std::conditional_t<Const, const value_type&, value_type&>;
+        using pointer = std::conditional_t<Const, const value_type*, value_type*>;
+        BasicIterator() noexcept = default;
+        template <bool Other> requires (Const && !Other)
+        BasicIterator(const BasicIterator<Other>& other) noexcept : owner_(other.owner_), index_(other.index_) {
+#ifndef SKIP_RUNTIME_CHECKS
+            generation_ = other.generation_;
+#endif
+        }
+        reference operator*() const { check(true); return *owner_->slots_[index_]; }
+        pointer operator->() const { return std::addressof(operator*()); }
+        BasicIterator& operator++() {
+            check(true);
+            do { ++index_; } while (index_ < owner_->slots_.size() && owner_->state_[index_] != 1);
+            return *this;
+        }
+        BasicIterator operator++(int) { auto copy = *this; ++*this; return copy; }
+        BasicIterator& operator--() {
+            check(false);
+            auto p = index_;
+            while (p != 0) { --p; if (owner_->state_[p] == 1) { index_ = p; return *this; } }
+#ifndef SKIP_RUNTIME_CHECKS
+            throw std::out_of_range("HashMap: iterator before begin");
+#else
+            index_ = 0;
+            return *this;
+#endif
+        }
+        BasicIterator operator--(int) { auto copy = *this; --*this; return copy; }
+        template <bool Other> bool operator==(const BasicIterator<Other>& other) const noexcept {
+            return owner_ == other.owner_ && index_ == other.index_;
+        }
+    };
+    using iterator = BasicIterator<false>;
+    using const_iterator = BasicIterator<true>;
+    using itr = iterator;
+
+    HashMap() = default;
+    explicit HashMap(size_type expected, Hasher hash = {}, KeyEqual equal = {})
+        : hash_(std::move(hash)), equal_(std::move(equal)) { reserve(expected); }
+    HashMap(const HashMap&) = default;
+    HashMap(HashMap&& other) noexcept(std::is_nothrow_copy_constructible_v<Hasher> &&
+                                    std::is_nothrow_copy_constructible_v<KeyEqual> &&
+                                    std::is_nothrow_swappable_v<Hasher> &&
+                                    std::is_nothrow_swappable_v<KeyEqual>)
+        : hash_(other.hash_), equal_(other.equal_) { swap(other); }
+    HashMap& operator=(HashMap other) { swap(other); return *this; }
+    void swap(HashMap& other) noexcept(std::is_nothrow_swappable_v<Hasher> && std::is_nothrow_swappable_v<KeyEqual>) {
+        static_assert(std::is_nothrow_swappable_v<Hasher> && std::is_nothrow_swappable_v<KeyEqual>,
+                      "HashMap: Hasher and KeyEqual must be nothrow swappable");
+        using std::swap;
+        swap(hash_, other.hash_); swap(equal_, other.equal_);
+        slots_.swap(other.slots_); state_.swap(other.state_);
+        swap(size_, other.size_); swap(occupied_, other.occupied_); swap(shift_, other.shift_);
+        invalidate(); other.invalidate();
+    }
+    iterator begin() noexcept {
+        if (size_ == 0) return end();
+        size_type p = 0; while (state_[p] != 1) ++p;
+        return iterator(this, p);
+    }
+    const_iterator begin() const noexcept {
+        if (size_ == 0) return end();
+        size_type p = 0; while (state_[p] != 1) ++p;
+        return const_iterator(this, p);
+    }
+    iterator end() noexcept { return iterator(this, slots_.size()); }
+    const_iterator end() const noexcept { return const_iterator(this, slots_.size()); }
+    const_iterator cbegin() const noexcept { return begin(); }
+    const_iterator cend() const noexcept { return end(); }
+    iterator find(const Key& key) { return iterator(this, locate(key)); }
+    const_iterator find(const Key& key) const { return const_iterator(this, locate(key)); }
+    bool contains(const Key& key) const { return locate(key) != slots_.size(); }
+    bool contain(const Key& key) const { return contains(key); }
+    int count(const Key& key) const { return contains(key) ? 1 : 0; }
+    size_type size() const noexcept { return size_; }
+    bool empty() const noexcept { return size_ == 0; }
+    size_type capacity() const noexcept { return slots_.size(); }
+    double load_factor() const noexcept { return slots_.empty() ? 0.0 : static_cast<double>(size_) / slots_.size(); }
+    Val& at(const Key& key) {
+        const auto p = locate(key);
+        if (p == slots_.size()) throw std::out_of_range("HashMap::at: missing key");
+        return slots_[p]->second;
+    }
+    const Val& at(const Key& key) const {
+        const auto p = locate(key);
+        if (p == slots_.size()) throw std::out_of_range("HashMap::at: missing key");
+        return slots_[p]->second;
+    }
+    Val get_or_default(const Key& key, Val fallback = Val{}) const {
+        const auto p = locate(key);
+        return p == slots_.size() ? std::move(fallback) : slots_[p]->second;
+    }
+    template <class... Args>
+    std::pair<iterator, bool> try_emplace(const Key& key, Args&&... args) {
+        const auto p = insertion_slot(key);
+        if (state_[p] == 1) return {iterator(this, p), false};
+        slots_[p].emplace(std::piecewise_construct, std::forward_as_tuple(key),
+                          std::forward_as_tuple(std::forward<Args>(args)...));
+        mark_inserted(p);
+        return {iterator(this, p), true};
+    }
+    Val& operator[](const Key& key) { return try_emplace(key).first->second; }
+    iterator insert(const value_type& entry) { return try_emplace(entry.first, entry.second).first; }
+    iterator insert(value_type&& entry) { return try_emplace(entry.first, std::move(entry.second)).first; }
+    iterator emplace(const Key& key, const Val& value) { return try_emplace(key, value).first; }
+    template <class V>
+    std::pair<iterator, bool> insert_or_assign(const Key& key, V&& value) {
+        auto result = try_emplace(key, std::forward<V>(value));
+        if (!result.second) result.first->second = std::forward<V>(value);
+        return result;
+    }
+    iterator erase(const_iterator it, bool get_next = true) {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (it.owner_ != this || it.generation_ != generation_ || it.index_ > slots_.size())
+            throw std::out_of_range("HashMap::erase: foreign or stale iterator");
+#endif
+        if (it.index_ == slots_.size()) return end();
+#ifndef SKIP_RUNTIME_CHECKS
+        if (state_[it.index_] != 1)
+            throw std::out_of_range("HashMap::erase: invalid iterator");
+#endif
+        const auto p = it.index_;
+        slots_[p].reset(); state_[p] = 2; --size_;
+        if (!get_next) return end();
+        auto next = p;
+        do { ++next; } while (next < slots_.size() && state_[next] != 1);
+        return iterator(this, next);
+    }
+    iterator erase(iterator it, bool get_next = true) { return erase(const_iterator(it), get_next); }
+    iterator erase(const Key& key) { return erase(find(key)); }
+    iterator erase(const Key& key, bool get_next) { return erase(find(key), get_next); }
+    void clear() noexcept {
+        if (occupied_ == 0) { invalidate(); return; }
+        for (size_type i = 0; i < slots_.size(); ++i) if (state_[i] == 1) slots_[i].reset();
+        std::fill(state_.begin(), state_.end(), std::uint8_t{0});
+        size_ = occupied_ = 0; invalidate();
+    }
+    void reserve(size_type count) {
+        if (count <= threshold(slots_.size())) return;
+        if (count > threshold(max_capacity())) throw std::length_error("HashMap::reserve: capacity overflow");
+        size_type capacity = 8;
+        while (count > threshold(capacity)) capacity *= 2;
+        rebuild(capacity);
+    }
+    void rehash(size_type requested) {
+        if (requested > max_capacity()) throw std::length_error("HashMap::rehash: capacity overflow");
+        size_type capacity = 8;
+        while (requested > capacity || size_ > threshold(capacity)) capacity *= 2;
+        rebuild(capacity);
+    }
 };
 #endif
 
@@ -253,7 +756,6 @@ using namespace sirkit;
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <map>
 #include <utility>
 #include <vector>
 // Verify I/O: Verify/current/common/fast_io.hpp
@@ -538,19 +1040,27 @@ int main() {
     verify_in >> q;
     std::vector<std::int64_t> weights(static_cast<std::size_t>(n));
     for (auto& value : weights) verify_in >> value;
-    OfflineDynamicConnectivity graph(weights);
-    std::map<std::pair<int, int>, std::size_t> edges;
-    for (int i = 0; i < q; ++i) {
-        int type{}, u{};
-        verify_in >> type; verify_in >> u;
-        if (type < 2) {
-            int v{}; verify_in >> v;
-            const std::pair<int, int> endpoints = std::minmax(u, v);
-            if (type == 0) edges[endpoints] = graph.add_edge(u, v);
-            else { graph.remove_edge(edges.at(endpoints)); edges.erase(endpoints); }
-        } else if (type == 2) {
-            std::int64_t delta{}; verify_in >> delta; graph.add_vertex(u, delta);
-        } else graph.query_component_sum(u);
+    sirkit::OfflineDynamicConnectivity graph(weights);
+    graph.reserve_edges(static_cast<std::size_t>(q) / 2 + 1);
+    {
+        sirkit::HashMap<std::uint64_t, std::size_t> edges(static_cast<std::size_t>(q) / 3);
+        for (int i = 0; i < q; ++i) {
+            int type{}, u{};
+            verify_in >> type; verify_in >> u;
+            if (type < 2) {
+                int v{}; verify_in >> v;
+                const auto [a, b] = std::minmax(u, v);
+                const auto endpoints = (static_cast<std::uint64_t>(a) << 32) | static_cast<std::uint32_t>(b);
+                if (type == 0) edges[endpoints] = graph.add_edge(u, v);
+                else {
+                    const auto edge = edges.find(endpoints);
+                    graph.remove_edge(edge->second);
+                    edges.erase(edge, false);
+                }
+            } else if (type == 2) {
+                std::int64_t delta{}; verify_in >> delta; graph.add_vertex(u, delta);
+            } else graph.query_component_sum(u);
+        }
     }
     for (const auto answer : graph.solve()) verify_out << answer << '\n';
 }

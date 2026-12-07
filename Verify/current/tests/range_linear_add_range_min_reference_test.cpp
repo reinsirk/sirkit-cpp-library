@@ -103,6 +103,69 @@ int main()
         }
     }
 
+    // Exercise partial leaves and padding beyond the last real block.
+    // Switch to wide arithmetic after some nodes already have narrow tags.
+    constexpr int kBlockTestSize = 18437;
+    std::vector<I> values(kBlockTestSize);
+    for (int i = 0; i < kBlockTestSize; ++i)
+    {
+        values[i] = (i % 43) * (i % 43) - i % 7;
+    }
+    RangeLinearAddRangeMin blocks(values);
+    const auto check_update = [&](int left, int right, I b, I c)
+    {
+        blocks.range_add(left, right, b, c);
+        for (int i = left; i < right; ++i)
+        {
+            values[i] += b * i + c;
+        }
+        assert(blocks.range_min(left, right) == *std::min_element(values.begin() + left, values.begin() + right));
+        assert(blocks.range_min(0, kBlockTestSize) == *std::min_element(values.begin(), values.end()));
+    };
+    check_update(1, 2, -3, 11);
+    check_update(3, 16, 2, -7);
+    check_update(0, kBlockTestSize, -2, 103);
+    check_update(kBlockTestSize - 132, kBlockTestSize, 5, -2013);
+    check_update(5, kBlockTestSize - 2, -19, -22);
+    check_update(kBlockTestSize - 333, kBlockTestSize, 3, 12);
+    check_update(17, 18, 0, I{1} << 49);
+    check_update(0, kBlockTestSize, 19, -(I{1} << 53));
+    check_update(kBlockTestSize - 4, kBlockTestSize, -11, 100);
+    for (int i = 0; i < 220; ++i)
+    {
+        const auto [left, right] = std::minmax({static_cast<int>(rng() % kBlockTestSize), static_cast<int>(rng() % kBlockTestSize)});
+        check_update(left, right + 1, static_cast<I>(rng() % 97) - 50, static_cast<I>(rng() % 47) - 13);
+    }
+
+    // Cancel different initial slopes in disjoint parts. Verify both
+    // sides of each boundary, then widen the data with a large update.
+    constexpr int kTiltPart = 16384;
+    constexpr I slopes[]{91, -73, 87, -69};
+    std::vector<I> tilted(4 * kTiltPart);
+    for (int i = 0; i < 4 * kTiltPart; ++i)
+    {
+        tilted[i] = i * slopes[i / kTiltPart] + i % 29;
+    }
+    RangeLinearAddRangeMin tilted_data(tilted);
+    for (int part = 0; part < 4; ++part)
+    {
+        const int begin = part * kTiltPart, end = begin + kTiltPart;
+        tilted_data.range_add(begin, end, -slopes[part], 0);
+        assert(tilted_data.range_min(begin, end) == 0);
+        const auto expected = std::min({(begin + 3) % 29, (begin + 4) % 29, (begin + 5) % 29});
+        assert(tilted_data.range_min(begin + 3, begin + 6) == expected);
+    }
+    assert(tilted_data.range_min(0, 4 * kTiltPart) == 0);
+    tilted_data.range_add(0, 4 * kTiltPart, 7, I{1} << 52);
+    assert(tilted_data.range_min(0, 4 * kTiltPart) == (I{1} << 52));
+    std::array<I, 33> near_limit{};
+    for (std::size_t i = 0; i < near_limit.size(); ++i)
+    {
+        near_limit[i] = static_cast<I>(i) << 40;
+    }
+    RangeLinearAddRangeMin near_limit_data(near_limit);
+    assert(near_limit_data.range_min(1, 18) == (I{1} << 40));
+
     sirkit::detail::CheckRangeLinearAddRangeMinSize(std::numeric_limits<int>::max());
     try
     {

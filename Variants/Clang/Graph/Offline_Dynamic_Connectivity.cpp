@@ -13,14 +13,14 @@
 // query_same(u,v) / query_size(v) / query_component_count() / query_component_sum(v):
 //   現時点の照会を記録し回答添字を返す。償却O(1)。sameの回答は0/1。
 // solve() const: 照会順のvector<int64_t>。記録は消さず、追記・再実行可。空照会は空vector。
-//   E=追加辺数、A=頂点加算数、Q=照会数としてO(n+(E+A+Q)log(Q+1)log(n+1))時間、
-//   O(n+(E+A)log(Q+1)+Q)作業領域。rollbackは内部処理で、外部への状態巻戻しAPIではない。
+//   E=追加辺数、A=頂点加算数、Q=照会数としてO(n+1+(E log(Q+1)+A+Q)log(n+2))時間、
+//   O(n+1+E log(Q+1)+Q)作業領域。頂点加算は時刻順に一度ずつ処理する。
 // size()/empty(), edge_count()/query_count()/addition_count(): O(1)。edge_countは削除済みも含む。
 // reserve_edges/additions/queries(cap): 対応する記録領域を予約。O(現在の記録数)。
 // clear_history(): 初期頂点値を維持し全記録を消去。reset(n)/reset(weights): 初期化。clear(): 0頂点。
 // copyは全記録を独立所有。move元は0頂点で再利用可。swapはO(1)。
 // 確保失敗時は内容を維持。solveは常に元オブジェクトを維持。span引数との自己参照可。
-// 頂点値と成分和は、内部の加算順を含め全てint64_tに収まること。
+// 頂点値と照会する成分和はint64_tに収まること。
 
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
@@ -62,9 +62,9 @@ inline std::size_t CheckedConnectivitySum(std::size_t current, std::size_t extra
 }
 
 class ConnectivityRollbackState {
-    struct Change { int root, child, root_size, child_size; std::int64_t root_sum; };
+    struct Change { int child, child_size; };
     std::vector<int> parent_;
-    std::vector<std::int64_t> sum_;
+    std::vector<std::uint64_t> sum_;
     std::vector<Change> history_;
     int components_;
 public:
@@ -75,25 +75,32 @@ public:
     int leader(int v) const noexcept { while (parent_[v] >= 0) v = parent_[v]; return v; }
     bool same(int u, int v) const noexcept { return leader(u) == leader(v); }
     int size(int v) const noexcept { return -parent_[leader(v)]; }
-    std::int64_t sum(int v) const noexcept { return sum_[leader(v)]; }
+    std::int64_t sum(int v) const noexcept { return static_cast<std::int64_t>(sum_[leader(v)]); }
     int components() const noexcept { return components_; }
     std::size_t snapshot() const noexcept { return history_.size(); }
     void merge(int u, int v) {
         u = leader(u); v = leader(v);
         if (u == v) return;
         if (parent_[u] > parent_[v]) std::swap(u, v);
-        history_.push_back({u, v, parent_[u], parent_[v], sum_[u]});
+        history_.push_back({v, parent_[v]});
         parent_[u] += parent_[v]; parent_[v] = u; sum_[u] += sum_[v]; --components_;
     }
-    void add(int v, std::int64_t delta) {
-        v = leader(v);
-        history_.push_back({v, -1, 0, 0, sum_[v]});
-        sum_[v] += delta;
+    void add(int v, std::int64_t delta) noexcept {
+        // Keep each union subtree's sum current while it is attached.
+        const auto increment = static_cast<std::uint64_t>(delta);
+        for (; v >= 0; v = parent_[v]) {
+            sum_[v] += increment;
+        }
     }
     void rollback(std::size_t snapshot) noexcept {
         while (history_.size() != snapshot) {
-            const auto c = history_.back(); history_.pop_back(); sum_[c.root] = c.root_sum;
-            if (c.child != -1) { parent_[c.root] = c.root_size; parent_[c.child] = c.child_size; ++components_; }
+            const auto [child, child_size] = history_.back();
+            history_.pop_back();
+            const int root = parent_[child];
+            sum_[root] -= sum_[child];
+            parent_[root] -= child_size;
+            parent_[child] = child_size;
+            ++components_;
         }
     }
 };
@@ -124,16 +131,13 @@ class OfflineDynamicConnectivity {
     }
     template<class F> void intervals(std::size_t base, F&& f) const {
         const auto q = queries_.size();
-        const auto visit = [&](std::size_t id, std::size_t first, std::size_t last) {
-            for (auto l = first + base, r = last + base; l < r; l >>= 1, r >>= 1) {
-                if (l & 1) f(l++, id);
-                if (r & 1) f(--r, id);
+        for (const auto& edge : edges_) {
+            const auto last = edge.last == ongoing ? q : edge.last;
+            for (auto l = edge.first + base, r = last + base; l < r; l >>= 1, r >>= 1) {
+                if (l & 1) f(l++, edge);
+                if (r & 1) f(--r, edge);
             }
-        };
-        for (std::size_t i = 0; i < edges_.size(); ++i) {
-            const auto& e = edges_[i]; visit(i, e.first, e.last == ongoing ? q : e.last);
         }
-        for (std::size_t i = 0; i < additions_.size(); ++i) visit(edges_.size() + i, additions_[i].first, q);
     }
 public:
     explicit OfflineDynamicConnectivity(int n = 0) {
@@ -181,52 +185,60 @@ public:
     std::size_t query_component_sum(int v) { check_vertex(v); return query(Kind::sum, v); }
     std::vector<std::int64_t> solve() const {
         const auto q = queries_.size(); if (!q) return {};
-        const auto limit = std::vector<std::size_t>().max_size();
+        const auto timeline_limit = std::vector<std::size_t>().max_size();
+        const auto placement_limit = std::vector<std::pair<int, int>>().max_size();
         using /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::CheckedConnectivitySum;
-        const auto base = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ConnectivityTimelineBase(q, limit);
-        (void)CheckedConnectivitySum(edges_.size(), additions_.size(), ongoing, "OfflineDynamicConnectivity capacity");
+        const auto base = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ConnectivityTimelineBase(q, timeline_limit);
+
         const auto nodes = base * 2;
         std::vector<std::size_t> offsets(nodes + 1);
-        intervals(base, [&](std::size_t node, std::size_t) {
-            auto& count = offsets[node + 1];
-            count = CheckedConnectivitySum(count, 1, limit, "OfflineDynamicConnectivity intervals");
+        intervals(base, [&](std::size_t node, const Edge&) {
+            auto& count = offsets[node];
+            count = CheckedConnectivitySum(count, 1, placement_limit, "OfflineDynamicConnectivity intervals");
         });
         for (std::size_t i = 1; i <= nodes; ++i) {
-            offsets[i] = CheckedConnectivitySum(offsets[i - 1], offsets[i], limit, "OfflineDynamicConnectivity intervals");
+            offsets[i] = CheckedConnectivitySum(offsets[i - 1], offsets[i], placement_limit,
+                                                "OfflineDynamicConnectivity intervals");
         }
-        std::vector<std::size_t> ids(offsets.back()), cursor(offsets.begin(), offsets.end() - 1);
-        intervals(base, [&](std::size_t node, std::size_t id) { ids[cursor[node]++] = id; });
+        std::vector<std::pair<int, int>> endpoints(offsets.back());
+        // Fill each bucket from its end so the cursor becomes its start.
+        intervals(base, [&](std::size_t node, const Edge& edge) {
+            endpoints[--offsets[node]] = {edge.u, edge.v};
+        });
         const auto merge_bound = std::min(edges_.size(), initial_.empty() ? std::size_t{0} : initial_.size() - 1);
-        /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ConnectivityRollbackState uf(initial_, merge_bound + additions_.size());
-        struct Frame { std::size_t node, snapshot; bool exit; };
-        std::vector<Frame> stack; stack.reserve(2 * std::bit_width(base) + 1); stack.push_back({1, 0, false});
+        /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ConnectivityRollbackState uf(initial_, merge_bound);
         std::vector<std::int64_t> answers(q);
-        while (!stack.empty()) {
-            const auto frame = stack.back(); stack.pop_back();
-            if (frame.exit) { uf.rollback(frame.snapshot); continue; }
-            const auto state = uf.snapshot();
-            for (auto i = offsets[frame.node]; i < offsets[frame.node + 1]; ++i) {
-                const auto id = ids[i];
-                if (id < edges_.size()) { const auto& e = edges_[id]; uf.merge(e.u, e.v); }
-                else { const auto& a = additions_[id - edges_.size()]; uf.add(a.v, a.delta); }
+        std::size_t addition = 0;
+        const auto walk = [&](const auto& visit, std::size_t node, std::size_t index, std::size_t width) -> void {
+            if (index >= q) {
+                return;
             }
-            if (frame.node >= base) {
-                const auto index = frame.node - base;
-                if (index < q) {
-                    const auto& x = queries_[index];
-                    switch (x.kind) {
-                    case Kind::same: answers[index] = uf.same(x.u, x.v); break;
-                    case Kind::size: answers[index] = uf.size(x.u); break;
-                    case Kind::count: answers[index] = uf.components(); break;
-                    case Kind::sum: answers[index] = uf.sum(x.u); break;
-                    }
-                }
-                uf.rollback(state);
+            const auto saved = uf.snapshot();
+            for (auto i = offsets[node]; i < offsets[node + 1]; ++i) {
+                const auto [u, v] = endpoints[i];
+                uf.merge(u, v);
+            }
+            if (width != 1) {
+                // Queries at the leaves are visited chronologically.
+                const auto half = width / 2;
+                visit(visit, 2 * node, index, half);
+                visit(visit, 2 * node + 1, index + half, half);
             } else {
-                stack.push_back({frame.node, state, true});
-                stack.push_back({frame.node * 2 + 1, 0, false}); stack.push_back({frame.node * 2, 0, false});
+                while (addition < additions_.size() && additions_[addition].first <= index) {
+                    const auto& update = additions_[addition++];
+                    uf.add(update.v, update.delta);
+                }
+                const auto& query = queries_[index];
+                switch (query.kind) {
+                case Kind::same: answers[index] = uf.same(query.u, query.v); break;
+                case Kind::size: answers[index] = uf.size(query.u); break;
+                case Kind::count: answers[index] = uf.components(); break;
+                case Kind::sum: answers[index] = uf.sum(query.u); break;
+                }
             }
-        }
+            uf.rollback(saved);
+        };
+        walk(walk, 1, 0, base);
         return answers;
     }
     void clear_history() noexcept { edges_.clear(); additions_.clear(); queries_.clear(); }

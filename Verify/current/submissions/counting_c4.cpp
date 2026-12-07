@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/counting_c4
-// Submission: https://judge.yosupo.jp/submission/419828
+// Submission: https://judge.yosupo.jp/submission/422037
 
 // Library: Graph/Count_Four_Cycles.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -14,6 +14,7 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <numeric>
@@ -28,6 +29,15 @@ namespace sirkit {
 #define SIRKIT_COUNT_FOUR_CYCLES_DEFINED
 namespace detail
 {
+using FourCycleEndpoints = std::pair<int, int>;
+
+struct FourCycleGroup
+{
+    FourCycleEndpoints endpoints;
+    std::uint64_t multiplicity = 0;
+    std::uint64_t answer = 0;
+};
+
 inline void CheckFourCycleEdgeCount(std::size_t count)
 {
     constexpr std::size_t kMaxEdges = 4'000'000;
@@ -35,6 +45,144 @@ inline void CheckFourCycleEdgeCount(std::size_t count)
     {
         // 固定した1辺に対し、残り3辺の組合せの上界をuint64_tに収める。
         throw std::length_error("count_four_cycles_per_edge: too many edges");
+    }
+}
+
+inline void CountDenseSimpleFourCycles(int n, std::span<FourCycleGroup> groups)
+{
+    const std::size_t words = (n + 63) / 64;
+    std::vector<std::uint64_t> adjacency(n * words);
+    std::vector<int> degree(n);
+    for (const auto &group : groups)
+    {
+        const auto [u, v] = group.endpoints;
+        adjacency[u * words + v / 64] |= std::uint64_t{1} << (v % 64);
+        adjacency[v * words + u / 64] |= std::uint64_t{1} << (u % 64);
+        ++degree[u];
+        ++degree[v];
+    }
+    const auto stride = static_cast<std::size_t>(n);
+    std::vector<std::uint16_t> common(stride * stride);
+    std::vector<std::uint32_t> totals(n);
+    for (int u = 0; u < n; ++u)
+    {
+        totals[u] += degree[u];
+        common[u * stride + u] = degree[u];
+        for (int v = u + 1; v < n; ++v)
+        {
+            unsigned count = 0;
+            for (std::size_t w = 0; w < words; ++w)
+            {
+                count += std::popcount(adjacency[u * words + w] & adjacency[v * words + w]);
+            }
+            common[u * stride + v] = common[v * stride + u] = count;
+            totals[u] += count;
+            totals[v] += count;
+        }
+    }
+
+    std::vector<std::uint32_t> sum(n);
+    for (auto next = groups.begin(); next != groups.end();)
+    {
+        const auto u = next->endpoints.first;
+        const bool use_complement = degree[u] > n / 2;
+        std::fill(sum.begin() + u + 1, sum.end(), 0);
+        for (int x = 0; x < n; ++x)
+        {
+            const bool adjacent = (adjacency[u * words + x / 64] >> (x % 64)) & 1;
+            if (adjacent != use_complement)
+            {
+                const auto *row = common.data() + x * stride;
+                for (int v = u + 1; v < n; ++v)
+                {
+                    sum[v] += row[v];
+                }
+            }
+        }
+        do
+        {
+            const auto v = next->endpoints.second;
+            const auto paths = use_complement ? totals[v] - sum[v] : sum[v];
+            // x=v の項と、途中で u に戻る歩道を除く。
+            next->answer = paths - degree[v] - (degree[u] - 1);
+            ++next;
+        } while (next != groups.end() && next->endpoints.first == u);
+    }
+}
+
+inline void CountSparseFourCycles(int n, std::span<FourCycleGroup> groups, std::vector<std::size_t> &offset)
+{
+    std::partial_sum(offset.begin(), offset.end(), offset.begin());
+    struct Arc
+    {
+        int to;
+        std::uint32_t group;
+    };
+    std::vector<Arc> arcs(offset.back());
+    auto next = offset;
+    for (std::uint32_t id = 0; id < groups.size(); ++id)
+    {
+        const auto [u, v] = groups[id].endpoints;
+        arcs[next[u]++] = {v, id};
+        arcs[next[v]++] = {u, id};
+    }
+    std::vector<std::uint64_t> keys(n);
+    for (int v = 0; v < n; ++v)
+    {
+        keys[v] = (static_cast<std::uint64_t>(offset[v + 1] - offset[v]) << 32) | static_cast<unsigned>(v);
+    }
+    std::vector<std::uint64_t> paths(n);
+    std::vector<int> touched;
+    for (int u = 0; u < n; ++u)
+    {
+        const auto key = keys[u];
+        // 各四角形は(次数, 頂点番号)が最大の頂点uで処理する。
+        const auto visit_wedges = [&](auto action)
+        {
+            for (auto i = offset[u]; i < offset[u + 1]; ++i)
+            {
+                const auto [middle, first] = arcs[i];
+                if (keys[middle] >= key)
+                {
+                    continue;
+                }
+                for (auto j = offset[middle]; j < offset[middle + 1]; ++j)
+                {
+                    const auto [opposite, second] = arcs[j];
+                    if (keys[opposite] < key)
+                    {
+                        action(opposite, groups[first], groups[second]);
+                    }
+                }
+            }
+        };
+        bool has_alternatives = false;
+        visit_wedges([&](int v, const FourCycleGroup &first, const FourCycleGroup &second)
+                     {
+                         if (paths[v] == 0)
+                         {
+                             touched.push_back(v);
+                         }
+                         else
+                         {
+                             has_alternatives = true;
+                         }
+                         paths[v] += first.multiplicity * second.multiplicity;
+                     });
+        if (has_alternatives)
+        {
+            visit_wedges([&](int v, FourCycleGroup &first, FourCycleGroup &second)
+                         {
+                             const auto alternatives = paths[v] - first.multiplicity * second.multiplicity;
+                             first.answer += second.multiplicity * alternatives;
+                             second.answer += first.multiplicity * alternatives;
+                         });
+        }
+        for (const int v : touched)
+        {
+            paths[v] = 0;
+        }
+        touched.clear();
     }
 }
 }
@@ -48,10 +196,11 @@ inline std::vector<std::uint64_t> count_four_cycles_per_edge(int n, std::span<co
     }
 #endif
     detail::CheckFourCycleEdgeCount(edges.size());
-    using Endpoints = std::pair<int, int>;
-    std::vector<std::pair<Endpoints, std::size_t>> sorted;
+    using Endpoints = detail::FourCycleEndpoints;
+    std::vector<std::pair<Endpoints, std::uint32_t>> sorted;
     sorted.reserve(edges.size());
-    for (std::size_t i = 0; i < edges.size(); ++i)
+    const auto edge_count = static_cast<std::uint32_t>(edges.size());
+    for (std::uint32_t i = 0; i < edge_count; ++i)
     {
         auto [u, v] = edges[i];
 #ifndef SKIP_RUNTIME_CHECKS
@@ -66,93 +215,56 @@ inline std::vector<std::uint64_t> count_four_cycles_per_edge(int n, std::span<co
         }
     }
     std::sort(sorted.begin(), sorted.end());
-    struct Group
-    {
-        Endpoints endpoints;
-        std::uint64_t multiplicity = 0;
-        std::uint64_t answer = 0;
-    };
-    std::vector<Group> groups;
-    std::vector<std::size_t> assignment(edges.size(), edges.size());
+    std::vector<detail::FourCycleGroup> groups;
+    std::vector<std::uint32_t> assignment(edge_count, edge_count);
     std::vector<std::size_t> offset(static_cast<std::size_t>(n) + 1);
+    int active = 0;
+    bool simple = true;
     for (const auto &[endpoints, id] : sorted)
     {
         if (groups.empty() || groups.back().endpoints != endpoints)
         {
             groups.push_back({endpoints});
-            ++offset[endpoints.first + 1];
-            ++offset[endpoints.second + 1];
+            active += offset[endpoints.first + 1]++ == 0;
+            active += offset[endpoints.second + 1]++ == 0;
+        }
+        else
+        {
+            simple = false;
         }
         ++groups.back().multiplicity;
-        assignment[id] = groups.size() - 1;
+        assignment[id] = static_cast<std::uint32_t>(groups.size() - 1);
     }
-    std::partial_sum(offset.begin(), offset.end(), offset.begin());
-    struct Arc
+    // 密な場合に限って共通近傍表を使い、領域を O(m) に抑える。
+    if (simple && active >= 32 && active <= 2048 && groups.size() * 8 >= static_cast<std::size_t>(active) * active)
     {
-        int to;
-        std::size_t group;
-    };
-    std::vector<Arc> arcs(offset.back());
-    auto next = offset;
-    for (std::size_t id = 0; id < groups.size(); ++id)
-    {
-        const auto [u, v] = groups[id].endpoints;
-        arcs[next[u]++] = {v, id};
-        arcs[next[v]++] = {u, id};
-    }
-    const auto vertex_key = [&](int v)
-    {
-        return std::pair{offset[v + 1] - offset[v], v};
-    };
-    std::vector<std::uint64_t> paths(n);
-    std::vector<int> touched;
-    for (int u = 0; u < n; ++u)
-    {
-        const auto key = vertex_key(u);
-        // 各四角形は(次数, 頂点番号)が最大の頂点uで処理する。
-        const auto visit_wedges = [&](auto action)
+        if (active != n)
         {
-            for (auto i = offset[u]; i < offset[u + 1]; ++i)
+            // 番号の大小を保って詰めるので、辺の整列順も変わらない。
+            int rank = 0;
+            for (int v = 0; v < n; ++v)
             {
-                const auto [middle, first] = arcs[i];
-                if (vertex_key(middle) >= key)
-                {
-                    continue;
-                }
-                for (auto j = offset[middle]; j < offset[middle + 1]; ++j)
-                {
-                    const auto [opposite, second] = arcs[j];
-                    if (vertex_key(opposite) < key)
-                    {
-                        action(opposite, groups[first], groups[second]);
-                    }
-                }
+                const bool incident = offset[v + 1] != 0;
+                offset[v] = rank;
+                rank += incident;
             }
-        };
-        visit_wedges([&](int v, const Group &first, const Group &second)
-                     {
-                         if (paths[v] == 0)
-                         {
-                             touched.push_back(v);
-                         }
-                         paths[v] += first.multiplicity * second.multiplicity;
-                     });
-        visit_wedges([&](int v, Group &first, Group &second)
-                     {
-                         const auto alternatives = paths[v] - first.multiplicity * second.multiplicity;
-                         first.answer += second.multiplicity * alternatives;
-                         second.answer += first.multiplicity * alternatives;
-                     });
-        for (const int v : touched)
-        {
-            paths[v] = 0;
+            for (auto &group : groups)
+            {
+                auto &[u, v] = group.endpoints;
+                u = static_cast<int>(offset[u]);
+                v = static_cast<int>(offset[v]);
+            }
         }
-        touched.clear();
+        detail::CountDenseSimpleFourCycles(active, groups);
+    }
+    else
+    {
+        detail::CountSparseFourCycles(n, groups, offset);
     }
     std::vector<std::uint64_t> answer(edges.size());
     for (std::size_t i = 0; i < edges.size(); ++i)
     {
-        if (assignment[i] != edges.size())
+        if (assignment[i] != edge_count)
         {
             answer[i] = groups[assignment[i]].answer;
         }

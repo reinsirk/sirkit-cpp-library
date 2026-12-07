@@ -136,4 +136,55 @@ int main()
     assert(sirkit::wildcard_pattern_matching(text, pattern) == std::vector<bool>{false});
     text[kMaxLength / 2] = '*';
     assert(sirkit::wildcard_pattern_matching(text, pattern) == std::vector<bool>{true});
+
+    compare("baab**baaa*b*", "aaaa");
+    std::string periodic;
+    for (int i = 0; i < 256; ++i)
+    {
+        periodic += "ab*a*c*b";
+    }
+    auto partial = periodic.substr(0, 761);
+    compare(periodic, partial);
+    assert(!sirkit::detail::WildcardProbe(periodic, partial));
+    periodic[1023] = 'z';
+    compare(periodic, partial);
+    assert(!sirkit::detail::WildcardPeriodicText(periodic, partial));
+    assert(!sirkit::detail::WildcardPeriodicText("ab", "a"));
+    assert(sirkit::detail::WildcardProbe("a*b", "*b") == reference("a*b", "*b"));
+    const auto block = partial.substr(0, 32);
+    assert(sirkit::detail::WildcardProbe(periodic, block) == reference(periodic, block));
+    std::string mostly_wild(4096, 'a'), distant(1107, '*');
+    mostly_wild[3] = 'c';
+    distant.replace(192, 230, std::string(230, 'b'));
+    assert(!sirkit::detail::WildcardProbe(mostly_wild, distant));
+    compare(mostly_wild, distant);
+    std::string long_periodic;
+    for (int i = 0; i < 4096; ++i)
+    {
+        long_periodic += "ab";
+    }
+    const auto aligned = long_periodic.substr(0, 1024);
+    long_periodic.back() = 'z';
+    compare(long_periodic, aligned);
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && \
+    (defined(__x86_64__) || defined(__i386__))
+    if (sirkit::detail::ntt_avx2_available())
+    {
+        assert(sirkit::detail::WildcardProbeBatches(mostly_wild, distant) == reference(mostly_wild, distant));
+        assert(!sirkit::detail::WildcardProbeBatches("abcdef", "ab"));
+        assert(!sirkit::detail::WildcardProbeBatches(mostly_wild, std::string(200, 'a')));
+        assert(!sirkit::detail::WildcardProbeBatches(std::string(4096, '*'), distant));
+        std::string last_block(401, '*');
+        last_block[392] = 'a';
+        last_block.back() = 'b';
+        const std::string same_letters(433, 'a');
+        assert(sirkit::detail::WildcardProbeBatches(same_letters, last_block) ==
+               reference(same_letters, last_block));
+        mostly_wild.replace(800 + 192, 230, std::string(230, 'b'));
+        const auto matched = sirkit::detail::WildcardProbeBatches(mostly_wild, distant);
+        assert(matched == reference(mostly_wild, distant));
+        assert((*matched)[800]);
+    }
+#endif
+    assert(sirkit::detail::WildcardCyclic("xxabca*abca", "*abca") == reference("xxabca*abca", "*abca"));
 }

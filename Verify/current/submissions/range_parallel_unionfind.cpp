@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/range_parallel_unionfind
-// Submission: https://judge.yosupo.jp/submission/419919
+// Submission: https://judge.yosupo.jp/submission/422087
 
 // Library: DataStructure/Range_Parallel_Union_Find.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -14,13 +14,18 @@
 // root(i)/leader(i)、same(a,b)/issame(a,b)、size(i)は通常のUnionFindと同じ。償却O(α(n+1))。
 // size()/empty()/component_count(): 全頂点数、空判定、成分数。各O(1)。
 // 最大処理区間長K、操作数QでO((n log(K+2)+Q)α(n+1))時間、O(n log(K+2))領域。
-// レベルhは2^h長の有効開始位置n-2^h+1個を確保する。空区間・重なった区間も可。
+// レベルhは8^h長の有効開始位置n-8^h+1個を確保する。既知の周期で結合済みの範囲を省く。
+// 空区間・重なった区間も可。
 
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
+#include <algorithm>
+#include <array>
 #include <bit>
 #include <cstddef>
+#include <cstdint>
 #include <limits>
+#include <numeric>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -48,7 +53,8 @@ public:
     RangeParallelUnionFind &operator=(const RangeParallelUnionFind &) = default;
 
     RangeParallelUnionFind(RangeParallelUnionFind &&other) noexcept
-        : levels_(std::move(other.levels_)), components_(std::exchange(other.components_, 0))
+        : levels_(std::move(other.levels_)), components_(std::exchange(other.components_, 0)),
+          periods_(std::exchange(other.periods_, {})), recent_(std::exchange(other.recent_, 0))
     {
         other.levels_.clear();
     }
@@ -59,6 +65,8 @@ public:
         {
             levels_ = std::move(other.levels_);
             components_ = std::exchange(other.components_, 0);
+            periods_ = std::exchange(other.periods_, {});
+            recent_ = std::exchange(other.recent_, 0);
             other.levels_.clear();
         }
         return *this;
@@ -73,21 +81,57 @@ public:
             return 0;
         }
 
-        const auto level = static_cast<unsigned>(std::bit_width(static_cast<unsigned>(length)) - 1);
-        const int n = size();
-        while (levels_.size() <= level)
+        if (length < 128)
         {
-            const auto next_length = std::size_t{1} << levels_.size();
-            levels_.emplace_back(static_cast<std::size_t>(n) - next_length + 1, -1);
+            return MergeSpan(a, b, length, on_merge);
         }
 
-        // 先頭と末尾のブロックで区間全体を覆う。重なる部分の再結合は起きない。
-        int result = MergeBlock(level, a, b, on_merge);
-        const int tail = length - (1 << level);
-        if (tail != 0)
+        const int first = std::min(a, b), second = std::max(a, b);
+        const int distance = second - first, end = second + length;
+        int prefix = 0, suffix = 0, representatives = 0, saved = 0;
+        std::size_t best = recent_, weakest = recent_;
+        for (std::size_t step = 0; step < periods_.size(); ++step)
         {
-            result += MergeBlock(level, a + tail, b + tail, on_merge);
+            const auto slot = (recent_ + step) % periods_.size();
+            const auto &period = periods_[slot];
+            if (period.pair_count() < periods_[weakest].pair_count())
+            {
+                weakest = slot;
+            }
+            const int left = std::clamp(period.start - first, 0, length);
+            const int right = std::clamp(period.end - second, 0, length);
+            if (right - left <= saved)
+            {
+                continue;
+            }
+            // Inside this interval the pair of components repeats every period.step.
+            const int needed = distance % period.step == 0 ? 0 : std::min(period.step, right - left);
+            if (right - left - needed > saved)
+            {
+                prefix = left;
+                suffix = right;
+                representatives = needed;
+                saved = right - left - needed;
+                best = slot;
+                if (saved == length)
+                {
+                    recent_ = best;
+                    return 0;
+                }
+            }
         }
+
+        int result;
+        if (saved != 0)
+        {
+            result = MergeSpan(a, b, prefix + representatives, on_merge);
+            result += MergeSpan(a + suffix, b + suffix, length - suffix, on_merge);
+        }
+        else
+        {
+            result = MergeSpan(a, b, length, on_merge);
+        }
+        RememberPeriod({first, end, distance}, best, weakest);
         return result;
     }
 
@@ -153,8 +197,92 @@ public:
     }
 
 private:
+    static constexpr unsigned kBranchBits = 3;
+    struct Period
+    {
+        int start = 0, end = 0, step = 1;
+        [[nodiscard]] int pair_count() const noexcept { return end - start - step; }
+    };
+
     std::vector<std::vector<int>> levels_;
     int components_ = 0;
+    std::array<Period, 4> periods_{};
+    std::size_t recent_ = 0;
+
+    void ExtendPeriod(Period &period) noexcept
+    {
+        auto &parents = levels_.front();
+        while (period.start > 0 && Find(parents, period.start - 1) == Find(parents, period.start + period.step - 1))
+        {
+            --period.start;
+        }
+        const int n = size();
+        while (period.end < n && Find(parents, period.end - period.step) == Find(parents, period.end))
+        {
+            ++period.end;
+        }
+    }
+
+    void RememberPeriod(Period addition, std::size_t preferred, std::size_t weakest) noexcept
+    {
+        // Callbacks have completed. Both spans are now known to be periodic.
+        for (std::size_t step = 0; step < periods_.size(); ++step)
+        {
+            const auto slot = (preferred + step) % periods_.size();
+            auto &period = periods_[slot];
+            const auto overlap = std::min(addition.end, period.end) - std::max(addition.start, period.start);
+            if (overlap < std::max(addition.step, period.step))
+            {
+                continue;
+            }
+            int common = std::min(addition.step, period.step);
+            const auto larger = std::max(addition.step, period.step);
+            const auto remainder = larger % common;
+            if (remainder != 0)
+            {
+                // Fine–Wilf guarantees the gcd period at this overlap length.
+                if (overlap < std::int64_t{larger} + common - 1)
+                {
+                    continue;
+                }
+                common = std::gcd(common, remainder);
+            }
+            period = {std::min(period.start, addition.start), std::max(period.end, addition.end), common};
+            ExtendPeriod(period);
+            recent_ = slot;
+            return;
+        }
+        if (addition.pair_count() > periods_[weakest].pair_count())
+        {
+            ExtendPeriod(addition);
+            periods_[weakest] = addition;
+            recent_ = weakest;
+        }
+    }
+
+    template <class OnMerge>
+    int MergeSpan(int a, int b, int length, OnMerge &on_merge)
+    {
+        if (length == 0)
+        {
+            return 0;
+        }
+        const auto level = (std::bit_width(static_cast<unsigned>(length)) - 1) / kBranchBits;
+        const int n = size();
+        while (levels_.size() <= level)
+        {
+            const auto width = std::size_t{1} << (kBranchBits * levels_.size());
+            levels_.emplace_back(static_cast<std::size_t>(n) - width + 1, -1);
+        }
+        const int width = 1 << (kBranchBits * level);
+        const int tail = length - width;
+        int result = 0;
+        for (int offset = 0; offset < tail; offset += width)
+        {
+            result += MergeBlock(level, a + offset, b + offset, on_merge);
+        }
+        return result + MergeBlock(level, a + tail, b + tail, on_merge);
+    }
 
     void CheckIndex(int i) const
     {
@@ -217,9 +345,17 @@ private:
         {
             // 通知が例外を送出しても、未完了のブロックを結合済みにしない。
             const unsigned child = level - 1;
-            const int half = 1 << child;
-            count = MergeBlock(child, a, b, on_merge);
-            count += MergeBlock(child, a + half, b + half, on_merge);
+            const int width = 1 << (kBranchBits * child);
+            count = 0;
+            for (int i = 0; i < (1 << kBranchBits); ++i)
+            {
+                const int offset = i * width;
+                count += MergeBlock(child, a + offset, b + offset, on_merge);
+                if (components_ == 1)
+                {
+                    break;
+                }
+            }
         }
 
         parents[keep] += parents[absorbed];
@@ -519,37 +655,167 @@ inline VerifyInput verify_in;
 inline VerifyOutput verify_out;
 #endif
 
-
+// Verify support: Verify/current/common/unsigned_block_input.hpp
+// SPDX-License-Identifier: CC0-1.0
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cstddef>
 #include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <span>
+
+#ifndef SIRKIT_VERIFY_UNSIGNED_BLOCK_INPUT_DEFINED
+#define SIRKIT_VERIFY_UNSIGNED_BLOCK_INPUT_DEFINED
+
+// Reads whitespace-delimited unsigned 32-bit decimal fields, up to ten digits each.
+class VerifyUnsignedBlockInput
+{
+    static constexpr std::size_t block = 128 * 1024;
+    static constexpr std::size_t lookahead = 10;
+    std::FILE *file_;
+    std::array<unsigned char, block + lookahead> buffer_;
+    std::size_t position_ = 0;
+    std::size_t end_ = 0;
+    bool eof_ = false;
+
+    void refill()
+    {
+        const auto remaining = end_ - position_;
+        std::memmove(buffer_.data(), buffer_.data() + position_, remaining);
+        const auto read = std::fread(buffer_.data() + remaining, 1, block - remaining, file_);
+        position_ = 0;
+        end_ = remaining + read;
+        eof_ = read < block - remaining;
+        std::fill_n(buffer_.data() + end_, lookahead, 0);
+    }
+
+    static std::uint32_t parse(const unsigned char *&cursor)
+    {
+        std::uint32_t value = 0;
+        if constexpr (std::endian::native == std::endian::little)
+        {
+            std::uint64_t word;
+            std::memcpy(&word, cursor, sizeof(word));
+            constexpr std::uint64_t zero = 0x3030303030303030ULL;
+            constexpr std::uint64_t bias = 0x4646464646464646ULL;
+            constexpr std::uint64_t high = 0x8080808080808080ULL;
+            // 連続する8桁を、2桁・4桁のまとまりに順に変換する。
+            if ((((word - zero) | (word + bias)) & high) == 0)
+            {
+                const auto digits = word & 0x0f0f0f0f0f0f0f0fULL;
+                const auto pairs = (digits * 10 + (digits >> 8)) & 0x00ff00ff00ff00ffULL;
+                const auto quads = (pairs * 100 + (pairs >> 16)) & 0x0000ffff0000ffffULL;
+                value = static_cast<std::uint32_t>(quads) * 10000 + static_cast<std::uint32_t>(quads >> 32);
+                cursor += 8;
+            }
+        }
+        while (static_cast<unsigned>(*cursor - '0') < 10)
+        {
+            value = value * 10 + (*cursor - '0');
+            ++cursor;
+        }
+        return value;
+    }
+
+public:
+    explicit VerifyUnsignedBlockInput(std::FILE *file = stdin) : file_(file) {}
+
+    bool read(std::span<std::uint32_t> values)
+    {
+        auto *out = values.data();
+        std::size_t written = 0;
+        while (written < values.size())
+        {
+            if (!eof_ && end_ - position_ < lookahead)
+            {
+                refill();
+            }
+            const auto *cursor = buffer_.data() + position_;
+            const auto *end = buffer_.data() + (eof_ ? end_ : end_ - lookahead + 1);
+            while (cursor < end && written < values.size())
+            {
+                if (*cursor <= ' ')
+                {
+                    ++cursor;
+                    continue;
+                }
+                const auto *start = cursor;
+                out[written] = parse(cursor);
+                if (cursor == start)
+                {
+                    return false;
+                }
+                ++written;
+                if (cursor < buffer_.data() + end_)
+                {
+                    ++cursor;
+                }
+            }
+            position_ = static_cast<std::size_t>(cursor - buffer_.data());
+            if (eof_ && position_ == end_)
+            {
+                break;
+            }
+        }
+        return written == values.size();
+    }
+};
+#endif
+
+
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <span>
 #include <vector>
 
 int main()
 {
-    constexpr int kMod = 998244353;
-    int n = 0, q = 0;
-    verify_in >> n >> q;
-    std::vector<int> sums(n);
-    for (auto &value : sums)
+    constexpr std::uint32_t kMod = 998244353;
+    VerifyUnsignedBlockInput input;
+    std::array<std::uint32_t, 2> dimensions{};
+    if (!input.read(dimensions))
     {
-        verify_in >> value;
+        return 0;
     }
+    const auto [n, q] = dimensions;
+    std::vector<std::uint32_t> sums(n);
+    if (!input.read(sums))
+    {
+        return 0;
+    }
+
     RangeParallelUnionFind uf(n);
-    int answer = 0;
+    std::uint32_t answer = 0;
     const auto joined = [&](int keep, int absorbed)
     {
-        const auto product = static_cast<std::int64_t>(sums[keep]) * sums[absorbed];
-        answer = static_cast<int>((answer + product) % kMod);
+        const auto product = std::uint64_t{sums[keep]} * sums[absorbed];
+        answer = static_cast<std::uint32_t>((answer + product) % kMod);
         sums[keep] += sums[absorbed];
         if (sums[keep] >= kMod)
         {
             sums[keep] -= kMod;
         }
     };
-    while (q-- > 0)
+    constexpr std::size_t batch = 2048;
+    std::array<std::uint32_t, 3 * batch> operations;
+    for (std::size_t remaining = q; remaining != 0;)
     {
-        int length = 0, a = 0, b = 0;
-        verify_in >> length >> a >> b;
-        uf.merge_range(a, b, length, joined);
-        verify_out << answer << '\n';
+        const auto count = std::min(batch, remaining);
+        const auto current = std::span(operations).first(3 * count);
+        if (!input.read(current))
+        {
+            return 0;
+        }
+        for (std::size_t i = 0; i < current.size(); i += 3)
+        {
+            uf.merge_range(static_cast<int>(current[i + 1]), static_cast<int>(current[i + 2]),
+                           static_cast<int>(current[i]), joined);
+            verify_out << answer << '\n';
+        }
+        remaining -= count;
     }
 }

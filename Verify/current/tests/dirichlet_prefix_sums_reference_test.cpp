@@ -96,6 +96,10 @@ int main()
     assert(largest.quotient(largest.size() - 1) == std::numeric_limits<std::uint64_t>::max());
     assert(largest.quotient(4294967294ULL) == 4294967295ULL);
     assert(largest.quotient(4294967295ULL) == 4294967297ULL);
+    const sirkit::DirichletPrefixSums<std::uint64_t> wrapping(10);
+    const std::vector<std::uint64_t> unit(wrapping.size(), 1);
+    const std::vector<std::uint64_t> arbitrary{1, 2, 4, 8, 16};
+    assert(wrapping.divide(arbitrary, unit, 1) == arbitrary);
 #ifndef SKIP_RUNTIME_CHECKS
     const Layout layout(5);
     try
@@ -126,6 +130,23 @@ int main()
     {
         const std::vector<std::int64_t> wrong_inverse(layout.size(), 2);
         static_cast<void>(layout.inverse(wrong_inverse, 1));
+        assert(false);
+    }
+    catch (const std::invalid_argument &)
+    {
+    }
+    try
+    {
+        const std::vector<std::int64_t> signed_unit(layout.size(), -1);
+        static_cast<void>(layout.inverse(signed_unit, 1));
+        assert(false);
+    }
+    catch (const std::invalid_argument &)
+    {
+    }
+    try
+    {
+        static_cast<void>(wrapping.inverse(unit, 2));
         assert(false);
     }
     catch (const std::invalid_argument &)

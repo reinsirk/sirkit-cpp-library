@@ -2,6 +2,7 @@
 #include "../../../DataStructure/Point_Set_Range_Frequency.cpp"
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <cstdint>
 #include <limits>
@@ -77,6 +78,47 @@ int main()
         }
     }
 
+    using Operation = sirkit::PointSetRangeFrequencyOperation<Value>;
+    const std::vector<Value> batch_initial(128, kLow);
+    auto batch_values = batch_initial;
+    std::vector<Operation> operations{Operation::count(0, 128, 1), Operation::count(32, 32, kLow)};
+    std::vector<std::uint32_t> answers{0, 0};
+    for (int i = 0; i < 600; ++i)
+    {
+        const auto index = rng() % batch_values.size();
+        const auto value = i % 3 == 0 ? kLow : i % 5 == 0 ? kHigh : static_cast<Value>(rng() % 19);
+        operations.push_back(Operation::set(index, value));
+        batch_values[index] = value;
+        const auto [left, right] = std::minmax({rng() % 129, rng() % 129});
+        operations.push_back(Operation::count(left, right, value));
+        answers.push_back(static_cast<std::uint32_t>(std::count(batch_values.begin() + left, batch_values.begin() + right, value)));
+    }
+    // This value has a large event group with no query.
+    for (std::size_t i = 0; i < 128; ++i)
+    {
+        operations.push_back(Operation::set(i, -400));
+    }
+    assert(sirkit::point_set_range_frequencies<Value>(batch_initial, operations) == answers);
+    const std::vector<Value> unqueried(8192, kLow);
+    std::vector<Operation> one_value{Operation::count(0, unqueried.size(), kHigh)};
+    for (std::size_t i = 0; i < 84; ++i)
+    {
+        one_value.push_back(Operation::set(i, kHigh));
+        one_value.push_back(Operation::set(i + 200, 1));
+    }
+    one_value.push_back(Operation::count(0, unqueried.size(), kHigh));
+    one_value.push_back(Operation::set(63, kLow));
+    one_value.push_back(Operation::count(62, 65, kHigh));
+    assert((sirkit::point_set_range_frequencies<Value>(unqueried, one_value) ==
+            std::vector<std::uint32_t>{0, 84, 2}));
+
+    const std::vector<Operation> only_queries(256, Operation::count(0, 128, kLow));
+    assert(sirkit::point_set_range_frequencies<Value>(batch_initial, only_queries) ==
+           std::vector<std::uint32_t>(only_queries.size(), 128));
+    assert(sirkit::point_set_range_frequencies<Value>({}, std::array{Operation::count(0, 0, kHigh)}) ==
+           std::vector<std::uint32_t>{0});
+    assert(sirkit::point_set_range_frequencies<Value>({}, {}).empty());
+
     sirkit::detail::CheckPointSetRangeFrequencySize(9, 9);
     try
     {
@@ -109,6 +151,17 @@ int main()
         try
         {
             (void)frequency.count(left, right, 0);
+            assert(false);
+        }
+        catch (const std::out_of_range &)
+        {
+        }
+    }
+    for (const auto operation : {Operation::set(5, 1), Operation::count(2, 1, 4), Operation::count(0, 6, 4)})
+    {
+        try
+        {
+            (void)sirkit::point_set_range_frequencies<Value>(initial, std::array{operation});
             assert(false);
         }
         catch (const std::out_of_range &)

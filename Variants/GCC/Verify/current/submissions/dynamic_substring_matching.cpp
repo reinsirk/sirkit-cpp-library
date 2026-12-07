@@ -25,7 +25,9 @@
 #include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <numeric>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -100,7 +102,7 @@ public:
 
     [[nodiscard]] bool contains(std::string_view pattern) const
     {
-        return pattern.empty() || scan(pattern, [](std::size_t, std::uint64_t) { return true; });
+        return pattern.empty() || scan<true>(pattern, [](std::size_t, std::uint64_t) {});
     }
 
     [[nodiscard]] std::size_t count(std::string_view pattern) const
@@ -112,7 +114,6 @@ public:
         std::size_t result = 0;
         scan(pattern, [&](std::size_t, std::uint64_t candidates) {
             result += static_cast<std::size_t>(std::popcount(candidates));
-            return false;
         });
         return result;
     }
@@ -132,7 +133,6 @@ public:
                 result.push_back(base + static_cast<std::size_t>(std::countr_zero(candidates)));
                 candidates &= candidates - 1;
             } while (candidates != 0);
-            return false;
         });
         return result;
     }
@@ -169,15 +169,21 @@ private:
         }
     };
 
-    template<class Consume>
+    template<bool StopAfterFirst = false, class Consume>
     bool scan(std::string_view pattern, Consume consume) const
     {
         if (pattern.size() > size())
         {
             return false;
         }
-        std::vector<Constraint> constraints;
-        constraints.reserve(pattern.size());
+        std::array<Constraint, 32> short_pattern;
+        std::unique_ptr<Constraint[]> long_pattern;
+        auto* constraints = short_pattern.data();
+        if (pattern.size() > short_pattern.size())
+        {
+            long_pattern = std::make_unique_for_overwrite<Constraint[]>(pattern.size());
+            constraints = long_pattern.get();
+        }
         std::size_t rarest = 0;
         auto smallest_frequency = size();
         for (std::size_t i = 0; i < pattern.size(); ++i)
@@ -192,17 +198,57 @@ private:
                 rarest = i;
                 smallest_frequency = frequency_[byte];
             }
-            constraints.push_back({positions_[byte].data() + i / kWordBits, static_cast<unsigned>(i % kWordBits)});
+            constraints[i] = {positions_[byte].data() + i / kWordBits, static_cast<unsigned>(i % kWordBits)};
         }
-        std::swap(constraints.front(), constraints[rarest]);
+        std::swap(constraints[0], constraints[rarest]);
+        const std::span<const Constraint> view(constraints, pattern.size());
 
         const auto last_start = size() - pattern.size();
         const auto last_block = last_start / kWordBits;
+        const auto compare_budget = last_block / 4;
+        // The length bound keeps the multiplication in range.
+        if (smallest_frequency <= 8 && pattern.size() <= compare_budget
+            && smallest_frequency * pattern.size() <= compare_budget)
+        {
+            const auto &anchor = positions_[static_cast<unsigned char>(pattern[rarest])];
+            const auto last_position = last_start + rarest;
+            const auto last_anchor_block = last_position / kWordBits;
+            auto block = rarest / kWordBits;
+            auto candidates = anchor[block] & (~std::uint64_t{0} << (rarest % kWordBits));
+            for (;;)
+            {
+                if (block == last_anchor_block)
+                {
+                    candidates &= ~std::uint64_t{0} >> ((kWordBits - 1) - last_position % kWordBits);
+                }
+                while (candidates != 0)
+                {
+                    const auto start = block * kWordBits + std::countr_zero(candidates) - rarest;
+                    if (text_.compare(start, pattern.size(), pattern) == 0)
+                    {
+                        if constexpr (StopAfterFirst)
+                        {
+                            return true;
+                        }
+                        else
+                        {
+                            consume(start, std::uint64_t{1});
+                        }
+                    }
+                    candidates &= candidates - 1;
+                }
+                if (block == last_anchor_block)
+                {
+                    return false;
+                }
+                candidates = anchor[++block];
+            }
+        }
         const auto tail_mask = ~std::uint64_t{0} >> ((kWordBits - 1) - last_start % kWordBits);
         for (std::size_t block = 0; block <= last_block; ++block)
         {
             auto candidates = block == last_block ? tail_mask : ~std::uint64_t{0};
-            for (const auto &constraint : constraints)
+            for (const auto &constraint : view)
             {
                 candidates &= constraint.at(block);
                 if (candidates == 0)
@@ -210,9 +256,16 @@ private:
                     break;
                 }
             }
-            if (candidates != 0 && consume(block * kWordBits, candidates))
+            if (candidates != 0)
             {
-                return true;
+                if constexpr (StopAfterFirst)
+                {
+                    return true;
+                }
+                else
+                {
+                    consume(block * kWordBits, candidates);
+                }
             }
         }
         return false;

@@ -71,6 +71,45 @@ int main()
 {
     check(0, {});
     check(6, {{0, 0}, {0, 1}, {1, 2}, {2, 3}, {3, 0}, {3, 0}});
+    std::vector<Edge> path;
+    for (int v = 1; v < 32; ++v)
+    {
+        path.emplace_back(v - 1, v);
+    }
+    check(32, path);
+    std::vector<Edge> star;
+    for (int v = 1; v <= 2048; ++v)
+    {
+        star.emplace_back(0, v);
+    }
+    assert(sirkit::count_four_cycles_per_edge(2049, star) == std::vector<std::uint64_t>(star.size()));
+    std::vector<Edge> complete;
+    std::vector<Edge> bipartite;
+    for (int u = 0; u < 32; ++u)
+    {
+        for (int v = u + 1; v < 32; ++v)
+        {
+            complete.emplace_back(v, u);
+            if (u < 16 && v >= 16)
+            {
+                bipartite.emplace_back(u, v);
+            }
+        }
+    }
+    complete.emplace_back(3, 3);
+    check(32, complete);
+    for (auto &[u, v] : complete)
+    {
+        u *= 2;
+        v *= 2;
+    }
+    check(63, complete);
+    check(32, bipartite);
+    bipartite.erase(bipartite.begin() + 1);
+    bipartite.emplace_back(0, 1);
+    check(32, bipartite);
+    bipartite.emplace_back(1, 0);
+    check(32, bipartite);
     std::mt19937 random(7091);
     for (int n = 1; n <= 10; ++n)
     {

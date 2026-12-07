@@ -7,7 +7,8 @@
 // API一覧
 // convolution_mod_large<Mod=998244353,Root=3>(a,b[,transform_length]): 長さを分割し、法Modの畳み込みを返す。
 // a,bはuint32_t列で、値はModで正規化。空列を含めば空列。変換長Lの既定はNTT<Mod,Root>::max_length()。
-// Lは2以上の対応する2冪。短辺16以下ならO(|a||b|)、結果長がL以下なら通常のNTT畳み込み。
+// Lは2以上の対応する2冪。短辺16以下ならO(|a||b|)、定数列との積はO(|a|+|b|)。
+// 長さに大きな差がある場合は短辺mに比例する変換長で長い列を分割し、O(n log(m+1))時間。
 // 各列をP,Q個のブロックに分けるとO((P+Q)L log L+PQL)時間、O((P+Q)L)領域。
 //
 // [同梱NTT]
@@ -405,6 +406,7 @@ namespace sirkit {
 #define SIRKIT_LARGE_CONVOLUTION_DEFINED
 namespace detail
 {
+
 template <std::uint32_t Mod, std::uint32_t Root>
 auto LargeConvolutionSpectra(std::span<const std::uint32_t> input, std::size_t block, std::size_t length,
                              NTT<Mod, Root> &transform)
@@ -484,6 +486,89 @@ std::vector<std::uint32_t> LargeConvolutionNaive(std::span<const std::uint32_t> 
     return result;
 }
 
+inline bool LargeConvolutionIsConstant(std::span<const std::uint32_t> values)
+{
+    return std::ranges::all_of(values.subspan(1), [first = values.front()](auto value) { return value == first; });
+}
+
+template <std::uint32_t Mod>
+std::vector<std::uint32_t> LargeConvolutionConstant(std::span<const std::uint32_t> values, std::size_t width,
+                                                     std::uint32_t scale, std::size_t output)
+{
+    std::vector<std::uint32_t> result(output);
+    scale %= Mod;
+    if (scale == 0)
+    {
+        return result;
+    }
+    if (LargeConvolutionIsConstant(values))
+    {
+        const auto shorter = std::min(values.size(), width);
+        const auto longer = std::max(values.size(), width);
+        const auto step = static_cast<std::uint32_t>(std::uint64_t{scale} * values.front() % Mod);
+        std::uint32_t current = 0;
+        for (std::size_t i = 0; i < shorter; ++i)
+        {
+            current += step;
+            current = std::min(current, current - Mod);
+            result[i] = current;
+        }
+        std::fill(result.begin() + shorter, result.begin() + longer, current);
+        std::reverse_copy(result.begin(), result.begin() + shorter - 1, result.begin() + longer);
+        return result;
+    }
+
+    std::uint32_t window = 0;
+    for (std::size_t i = 0; i < output; ++i)
+    {
+        if (i < values.size())
+        {
+            window += values[i] % Mod;
+            window = std::min(window, window - Mod);
+        }
+        if (i >= width)
+        {
+            window += Mod - values[i - width] % Mod;
+            window = std::min(window, window - Mod);
+        }
+        result[i] = static_cast<std::uint32_t>(std::uint64_t{scale} * window % Mod);
+    }
+    return result;
+}
+
+template <std::uint32_t Mod, std::uint32_t Root>
+std::vector<std::uint32_t> LargeConvolutionOverlap(std::span<const std::uint32_t> narrow,
+                                                 std::span<const std::uint32_t> wide,
+                                                 std::size_t size, std::size_t length, NTT<Mod, Root> &transform)
+{
+    const auto block = length - narrow.size() + 1;
+    std::vector<std::uint32_t> result(size), fixed(narrow.size()), chunk;
+    chunk.reserve(length);
+    std::ranges::transform(narrow, fixed.begin(), [](auto coefficient) { return coefficient % Mod; });
+    for (std::size_t offset = 0; offset < wide.size();)
+    {
+        const auto part = wide.subspan(offset, std::min(block, wide.size() - offset));
+        chunk.resize(part.size());
+        std::uint32_t nonzero = 0;
+        for (std::size_t i = 0; i < part.size(); ++i)
+        {
+            chunk[i] = part[i] % Mod;
+            nonzero |= chunk[i];
+        }
+        if (nonzero != 0)
+        {
+            chunk = transform.convolution_normalized(std::move(chunk), fixed);
+            for (std::size_t i = 0; i < chunk.size(); ++i)
+            {
+                const auto sum = result[offset + i] + chunk[i];
+                result[offset + i] = std::min(sum, sum - Mod);
+            }
+        }
+        offset += part.size();
+    }
+    return result;
+}
+
 template <std::uint32_t Mod, std::uint32_t Root>
 std::vector<std::uint32_t> LargeConvolutionMod(std::span<const std::uint32_t> left,
                                                std::span<const std::uint32_t> right, std::size_t transform_length)
@@ -503,6 +588,22 @@ std::vector<std::uint32_t> LargeConvolutionMod(std::span<const std::uint32_t> le
     if (shorter <= 16)
     {
         return LargeConvolutionNaive<Mod>(left, right, size);
+    }
+    if (LargeConvolutionIsConstant(left))
+    {
+        return LargeConvolutionConstant<Mod>(right, left.size(), left.front(), size);
+    }
+    if (LargeConvolutionIsConstant(right))
+    {
+        return LargeConvolutionConstant<Mod>(left, right.size(), right.front(), size);
+    }
+    const auto longer = std::max(left.size(), right.size());
+    if (shorter > 32 && shorter <= length / 16 && longer / shorter >= 64)
+    {
+        const auto block_length = std::bit_ceil(8 * shorter);
+        return left.size() < right.size()
+            ? LargeConvolutionOverlap<Mod, Root>(left, right, size, block_length, transform)
+            : LargeConvolutionOverlap<Mod, Root>(right, left, size, block_length, transform);
     }
     if (size <= length)
     {

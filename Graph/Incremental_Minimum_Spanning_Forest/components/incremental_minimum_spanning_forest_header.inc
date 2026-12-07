@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
-// 参考（Link-Cut Tree）: https://doi.org/10.1016/0022-0000(83)90006-5
+// 参考（Lazy AM-tree）: https://arxiv.org/abs/2504.04619
+// 参考（親ポインタによる経路最大の更新）: https://arxiv.org/abs/2611.05713
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/incremental_minimum_spanning_forest.md
 //
 // API一覧

@@ -74,6 +74,51 @@ int main()
         const auto duplicate = index;
         check(duplicate, bytes, bytes);
     }
+    {
+        std::string bytes(5000, 'a');
+        const char rare = static_cast<char>(0xff);
+        for (const std::size_t position : {0, 2, 4998, 4999})
+        {
+            bytes[position] = rare;
+        }
+        std::string pattern("aaxa");
+        pattern[2] = rare;
+        sirkit::DynamicSubstringMatching index(bytes);
+        check(index, bytes, pattern);
+        bytes[3] = 'b';
+        index.set(3, 'b');
+        check(index, bytes, pattern); // 範囲内の候補をすべて照合しても一致しない。
+        bytes[3] = 'a';
+        index.set(3, 'a');
+        bytes.back() = 'a';
+        index.set(bytes.size() - 1, 'a');
+        check(index, bytes, pattern);
+        bytes[3] = rare;
+        index.set(3, rare);
+        check(index, bytes, pattern);
+        bytes[67] = rare;
+        index.set(67, rare); // 頻度5では長さ4の候補列挙の予算を超える。
+        check(index, bytes, pattern);
+        check(index, bytes, std::string(130, 'a') + rare);
+        for (const std::size_t length : {31, 32, 33})
+        {
+            check(index, bytes, bytes.substr(64, length));
+        }
+    }
+    {
+        std::string bytes(100000, 'a');
+        std::string pattern(69, 'a');
+        pattern[67] = '\0';
+        for (const std::size_t position : {2, 67, 128, 99998, 99999})
+        {
+            bytes[position] = '\0';
+        }
+        sirkit::DynamicSubstringMatching index(bytes);
+        check(index, bytes, pattern);
+        bytes.back() = 'a';
+        index.set(bytes.size() - 1, 'a');
+        check(index, bytes, pattern);
+    }
     sirkit::DynamicSubstringMatching original("ababa");
     auto moved = std::move(original);
     check(original, "", "");

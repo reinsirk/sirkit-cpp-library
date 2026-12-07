@@ -106,6 +106,27 @@ class MultiplicativePrefixSums
     }
 
     template <class T>
+    static void subtract_equal_correction(T *end, std::size_t count, const T &correction)
+    {
+        // Apply equal corrections to adjacent quotient coordinates in fixed
+        // groups so simple arithmetic types can use compiler vectorization.
+        constexpr std::size_t width = 16;
+        for (; count >= width; count -= width)
+        {
+            auto *block = end - width;
+            for (std::size_t offset = width; offset > 0; --offset)
+            {
+                block[offset - 1] -= correction;
+            }
+            end = block;
+        }
+        for (; count > 0; --count)
+        {
+            *--end -= correction;
+        }
+    }
+
+    template <class T>
     struct CachedPrime
     {
         u64 prime;
@@ -123,27 +144,27 @@ class MultiplicativePrefixSums
     template <class T, class PrimePower>
     [[nodiscard]] T sum_without_one(u64 value, u64 denominator, std::size_t first,
                                     const std::vector<CachedPrime<T>> &rows, const std::vector<T> &prime_sums,
-                                    const PrimePower &prime_power) const
+                                    const PrimePower &prime_power, const std::vector<T> &semiprime_terms,
+                                    const std::vector<T> &large_terms) const
     {
         const auto below = first == 0 ? T{} : rows[first - 1].prefix;
         T answer = prime_sums[divisor_rank(value, denominator)] - below;
-        for (auto i = first; i < rows.size(); ++i)
+        if (denominator < large_terms.size())
+        {
+            answer += large_terms[denominator];
+        }
+        auto i = first;
+        for (; i < rows.size(); ++i)
         {
             const auto &row = rows[i];
             const auto prime = row.prime;
-            if (row.square > value)
+            const auto divided = compact_quotient(value, prime);
+            if (row.square > divided)
             {
                 break;
             }
-            const auto divided = compact_quotient(value, prime);
             const auto next_denominator = denominator * prime;
-            if (divided < row.square)
-            {
-                answer += row.first_power * (prime_sums[divisor_rank(divided, next_denominator)] - row.prefix) + row.second_power;
-                continue;
-            }
-
-            answer += row.first_power * sum_without_one(divided, next_denominator, i + 1, rows, prime_sums, prime_power) + row.second_power;
+            answer += row.first_power * sum_without_one(divided, next_denominator, i + 1, rows, prime_sums, prime_power, semiprime_terms, large_terms) + row.second_power;
             auto current = compact_quotient(divided, prime);
             auto divisor = next_denominator * prime;
             auto power = row.second_power;
@@ -156,14 +177,188 @@ class MultiplicativePrefixSums
                 }
                 else
                 {
-                    answer += power * sum_without_one(current, divisor, i + 1, rows, prime_sums, prime_power) + next_power;
+                    answer += power * sum_without_one(current, divisor, i + 1, rows, prime_sums, prime_power, semiprime_terms, large_terms) + next_power;
                 }
                 current = compact_quotient(current, prime);
                 divisor *= prime;
                 power = next_power;
             }
         }
+        // Once p^3 exceeds value, only p^2 and p*q with q>p remain.
+        // The p^2 term and the lower-prime correction are prefix sums.
+        const auto start = i;
+        const auto direct = large_ / denominator;
+        for (; i < rows.size() && rows[i].square <= value && rows[i].prime <= direct; ++i)
+        {
+            const auto &row = rows[i];
+            answer += row.first_power * prime_sums[size() - denominator * row.prime];
+        }
+        for (; i < rows.size() && rows[i].square <= value; ++i)
+        {
+            const auto &row = rows[i];
+            const auto divided = compact_quotient(value, row.prime);
+            answer += row.first_power * prime_sums[divided - 1];
+        }
+        answer += semiprime_terms[i] - semiprime_terms[start];
         return answer;
+    }
+
+    template <class T>
+    static void add_weight(T &target, const T &amount)
+    {
+        if constexpr (requires { target += amount; })
+        {
+            target += amount;
+        }
+        else
+        {
+            target -= T{} - amount;
+        }
+    }
+
+    [[nodiscard]] u64 batched_prime_floor() const noexcept
+    {
+        if (small_ < 4096)
+        {
+            return small_;
+        }
+        // At most three prime factors larger than sqrt(small_) fit.
+        const auto power = (3 * std::bit_width(n_)) / 10;
+        return std::max(square_root(small_), (u64{1} << power) / 4);
+    }
+
+    template <class T, class Weight, class Power, class Collect>
+    void calculate_large_prime_products(const std::vector<T> &sums, u64 cutoff, const Weight &weight,
+                                        const Power &power, const Collect &collect) const
+    {
+        struct Row
+        {
+            u64 p;
+            u64 square;
+            T first;
+            T second;
+        };
+        const auto first = std::upper_bound(primes_.begin(), primes_.end(), cutoff);
+        if (first == primes_.end())
+        {
+            return;
+        }
+        std::vector<Row> rows;
+        rows.reserve(static_cast<std::size_t>(primes_.end() - first));
+        for (auto it = first; it != primes_.end(); ++it)
+        {
+            const u64 p = *it;
+            const auto first_weight = weight(p);
+            rows.push_back({p, p * p, first_weight, power(p, 2, first_weight, first_weight)});
+        }
+
+        // Build a suffix difference table for products of two primes in
+        // the stored low prefix. Outside it, only the second prime can lie.
+        const auto extent = n_ / rows.front().square;
+        const auto total = size();
+        std::vector<T> pairs(extent + 1), tail(extent + 1);
+        for (std::size_t i = 0; i < rows.size(); ++i)
+        {
+            const auto &row = rows[i];
+            const auto numerator = n_ / row.p;
+            const auto split = std::max(row.p, 3 * square_root(numerator));
+            auto j = i + 1;
+            for (; j < rows.size() && rows[j].p <= split; ++j)
+            {
+                const auto &other = rows[j];
+                add_weight(pairs[compact_quotient(numerator, other.p)], row.first * other.first);
+            }
+            add_weight(pairs[compact_quotient(numerator, row.p)], row.second);
+            if (j == rows.size())
+            {
+                continue;
+            }
+            const auto threshold = rows[j].p;
+            const auto full = compact_quotient(numerator, small_);
+            const auto lower = sums[threshold - 2];
+            add_weight(pairs[full], row.first * (sums[small_ - 1] - lower));
+            const auto end = compact_quotient(numerator, threshold);
+            for (auto d = full + 1; d <= end; ++d)
+            {
+                const auto upper = compact_quotient(numerator, d);
+                add_weight(tail[d], row.first * (sums[upper - 1] - lower));
+            }
+        }
+        T suffix{};
+        for (auto d = extent; d != 0; --d)
+        {
+            add_weight(suffix, pairs[d]);
+            pairs[d] = suffix;
+            add_weight(pairs[d], tail[d]);
+        }
+
+        // Every cofactor of a triple's smallest prime fits in the
+        // pair table. Evaluate the shorter side of the prime index split.
+        const auto triples_extent = extent / rows.front().p;
+        std::vector<T> triples(triples_extent + 1);
+        const auto triple_end = static_cast<std::size_t>(std::partition_point(rows.begin(), rows.end(), [this](const Row &row) {
+            return row.square <= n_ / row.p;
+        }) - rows.begin());
+        for (std::size_t i = 0; i < triple_end; ++i)
+        {
+            const auto &row = rows[i];
+            const auto numerator = n_ / row.p;
+            const auto end = numerator / row.square;
+            const auto cube = power(row.p, 3, row.first, row.second);
+            auto j = static_cast<std::size_t>(std::partition_point(rows.begin(), rows.end(), [numerator](const auto &x) {
+                return x.square <= numerator;
+            }) - rows.begin());
+            for (u64 d = 1; d <= end; ++d)
+            {
+                const auto v = compact_quotient(numerator, d);
+                while (rows[j - 1].square > v)
+                {
+                    --j;
+                }
+                const auto pair_start = i + 1;
+                const auto excluded = pair_start < j - pair_start;
+                const auto lo = excluded ? 0 : pair_start;
+                const auto hi = excluded ? pair_start : j;
+                T selected{};
+                for (auto k = lo; k < hi; ++k)
+                {
+                    const auto &q = rows[k];
+                    const auto last = compact_quotient(v, q.p);
+                    add_weight(selected, q.first * (sums[last - 1] - sums[q.p - 1]));
+                    add_weight(selected, q.second);
+                }
+                if (excluded)
+                {
+                    selected = pairs[d * row.p] - selected;
+                }
+                const auto upper = compact_quotient(v, row.p);
+                add_weight(triples[d], row.first * selected);
+                add_weight(triples[d], row.second * (sums[upper - 1] - sums[row.p - 1]));
+                add_weight(triples[d], cube);
+            }
+        }
+
+        const auto low = sums[small_ - 1];
+        // Sweep from small quotients toward large ones. The sieve can
+        // subtract the contribution in place before a larger quotient uses it.
+        for (auto d = extent; d != 0; --d)
+        {
+            auto value = pairs[d];
+            if (d <= triples_extent)
+            {
+                add_weight(value, triples[d]);
+            }
+            const auto max_p = large_ / d;
+            for (const auto &row : rows)
+            {
+                if (row.p > max_p)
+                {
+                    break;
+                }
+                add_weight(value, row.first * (sums[total - d * row.p] - low));
+            }
+            collect(d, value);
+        }
     }
 
 public:
@@ -225,8 +420,13 @@ public:
         {
             values[index] = prefix(coordinate(index)) - T{1};
         }
+        const auto cutoff = batched_prime_floor();
         for (const u64 prime : primes_)
         {
+            if (prime > cutoff)
+            {
+                break;
+            }
             const auto lower_primes = values[prime - 2];
             const auto prime_weight = weight(prime);
             const auto end = std::min(large_, compact_quotient(n_, prime * prime));
@@ -249,10 +449,8 @@ public:
                 const auto source = compact_quotient(numerator, d);
                 const auto last = std::min(end, compact_quotient(numerator, source)); // 同じ商になる範囲の右端。
                 const auto correction = prime_weight * (values[source - 1] - lower_primes);
-                for (; d <= last; ++d)
-                {
-                    values[total - d] -= correction;
-                }
+                subtract_equal_correction(values.data() + (total - d + 1), static_cast<std::size_t>(last - d + 1), correction);
+                d = last + 1;
             }
 
             auto remaining = small_;
@@ -260,12 +458,15 @@ public:
             {
                 const auto first = source * prime;
                 const auto correction = prime_weight * (values[source - 1] - lower_primes);
-                for (; remaining >= first; --remaining)
-                {
-                    values[remaining - 1] -= correction;
-                }
+                subtract_equal_correction(values.data() + remaining, static_cast<std::size_t>(remaining - first + 1), correction);
+                remaining = first - 1;
             }
         }
+        calculate_large_prime_products(values, cutoff, weight,
+                                       [](u64, unsigned, const T &first, const T &previous)
+                                       { return first * previous; },
+                                       [&](u64 denominator, const T &amount)
+                                       { values[total - denominator] -= amount; });
         return values;
     }
 
@@ -273,13 +474,35 @@ public:
     [[nodiscard]] T prefix_sum(const std::vector<T> &prime_sums, const PrimePower &prime_power) const
     {
         check_prime_table_size(prime_sums.size());
-        std::vector<CachedPrime<T>> rows;
-        rows.reserve(primes_.size());
-        for (const u64 prime : primes_)
+        const auto cutoff = batched_prime_floor();
+        const auto first_large = std::upper_bound(primes_.begin(), primes_.end(), cutoff);
+        std::vector<T> large_terms;
+        if (first_large != primes_.end())
         {
-            rows.push_back({prime, prime * prime, prime_sums[prime - 1], prime_power(prime, 1), prime_power(prime, 2)});
+            const u64 first = *first_large;
+            large_terms.resize(n_ / (first * first) + 1);
+            calculate_large_prime_products(prime_sums, cutoff,
+                                           [&](u64 prime) { return prime_power(prime, 1); },
+                                           [&](u64 prime, unsigned exponent, const T &, const T &)
+                                           { return prime_power(prime, exponent); },
+                                           [&](u64 denominator, const T &amount)
+                                           { large_terms[denominator] = amount; });
         }
-        return T{1} + sum_without_one(n_, 1, 0, rows, prime_sums, prime_power);
+        std::vector<CachedPrime<T>> rows;
+        const auto small_count = static_cast<std::size_t>(first_large - primes_.begin());
+        rows.reserve(small_count);
+        std::vector<T> semiprime_terms(small_count + 1);
+        for (auto it = primes_.begin(); it != first_large; ++it)
+        {
+            const u64 prime = *it;
+            const auto prefix = prime_sums[prime - 1];
+            const auto first = prime_power(prime, 1);
+            const auto second = prime_power(prime, 2);
+            semiprime_terms[rows.size() + 1] = semiprime_terms[rows.size()] + (second - first * prefix);
+            rows.push_back({prime, prime * prime, prefix, first, second
+            });
+        }
+        return T{1} + sum_without_one(n_, 1, 0, rows, prime_sums, prime_power, semiprime_terms, large_terms);
     }
 
     template <class T, class PrimePower>

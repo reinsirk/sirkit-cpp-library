@@ -20,6 +20,7 @@
 #include <limits>
 #include <span>
 #include <stdexcept>
+#include <type_traits>
 #include <vector>
 
 // SIRKIT_NAMESPACE_OPEN_V1
@@ -30,6 +31,34 @@ template <class T>
 class DirichletPrefixSums
 {
     using u64 = std::uint64_t;
+
+    static constexpr bool kSignedWord = std::is_integral_v<T> && std::is_signed_v<T>;
+
+    template <class Integer>
+    using UnsignedWord = std::conditional_t<(sizeof(Integer) < sizeof(std::uint32_t)), std::uint32_t,
+                                            std::make_unsigned_t<Integer>>;
+
+    template <class Word>
+    static std::vector<T> signed_values(const std::vector<Word> &source)
+    {
+        std::vector<T> values;
+        values.reserve(source.size());
+        for (const auto value : source)
+        {
+            values.push_back(std::bit_cast<T>(static_cast<std::make_unsigned_t<T>>(value)));
+        }
+        return values;
+    }
+
+    static void check_signed_unit([[maybe_unused]] T value, [[maybe_unused]] T inverse)
+    {
+#ifndef SKIP_RUNTIME_CHECKS
+        if ((value != T{1} && value != T{-1}) || value != inverse)
+        {
+            throw std::invalid_argument("DirichletPrefixSums: invalid inverse_at_one");
+        }
+#endif
+    }
 
     u64 n_;
     u64 small_;
@@ -83,55 +112,147 @@ class DirichletPrefixSums
         return result;
     }
 
-    std::vector<T> diagonal_prefix(const std::vector<T> &left, const std::vector<T> &right) const
+    class ReciprocalQuotients
     {
-        std::vector<T> result(static_cast<std::size_t>(small_) + 1);
-        for (u64 i = 1; i <= small_; ++i)
+#if defined(__SIZEOF_INT128__) && !defined(SIRKIT_FORCE_STANDARD_ARITHMETIC)
+        std::vector<u64> inverse_;
+#endif
+
+    public:
+        explicit ReciprocalQuotients([[maybe_unused]] u64 size)
+#if defined(__SIZEOF_INT128__) && !defined(SIRKIT_FORCE_STANDARD_ARITHMETIC)
+            : inverse_(size + 1)
+#endif
         {
-            result[i] = result[i - 1] + left[i] * right[i];
+#if defined(__SIZEOF_INT128__) && !defined(SIRKIT_FORCE_STANDARD_ARITHMETIC)
+            for (u64 divisor = 1; divisor <= size; ++divisor)
+            {
+                inverse_[divisor] = std::numeric_limits<u64>::max() / divisor;
+            }
+#endif
         }
-        return result;
+
+        [[nodiscard]] u64 divide(u64 dividend, u64 divisor) const noexcept
+        {
+#if defined(__SIZEOF_INT128__) && !defined(SIRKIT_FORCE_STANDARD_ARITHMETIC)
+            // The high half rounds down at most one quotient below exact.
+            const auto estimate = static_cast<u64>((static_cast<__uint128_t>(dividend) * inverse_[divisor]) >> 64);
+            return estimate + (dividend - estimate * divisor >= divisor);
+#else
+            return dividend / divisor;
+#endif
+        }
+    };
+
+    struct ScalarProductSum
+    {
+        T sum{};
+
+        void add(const T &a, const T &b, const T &c, const T &d)
+        {
+            sum += a * b + c * d;
+        }
+
+        [[nodiscard]] T finish() const
+        {
+            return sum;
+        }
+    };
+
+    [[nodiscard]] static auto product_sum()
+    {
+        if constexpr (requires { typename T::DirichletProductSum; })
+        {
+            return typename T::DirichletProductSum{};
+        }
+        else
+        {
+            return ScalarProductSum{};
+        }
     }
 
-    // 出力座標がx=n/zのとき、max(a,b)<=zとなる項を区間加算する。
-    std::vector<T> small_pairs(const std::vector<T> &left, const std::vector<T> &right) const
+    [[nodiscard]] static T product_pair(const T &a, const T &b, const T &c, const T &d)
+    {
+        auto sum = product_sum();
+        sum.add(a, b, c, d);
+        return sum.finish();
+    }
+
+    static T block_row(u64 b, u64 limit, std::span<const T> left, std::span<const T> right,
+                       const std::vector<T> &f, const std::vector<T> &g)
+    {
+        return product_pair(f[b], prefix(right, limit), g[b], prefix(left, limit)) -
+               (b == limit ? f[b] * g[b] : T{});
+    }
+
+    std::vector<T> small_pairs(std::span<const T> left, std::span<const T> right,
+                               const std::vector<T> &f, const std::vector<T> &g,
+                               const ReciprocalQuotients &quotients) const
     {
         std::vector<T> differences(static_cast<std::size_t>(large_) + 1);
+        // Contributions with ab <= floor(sqrt(n)) are already present
+        // at the first large coordinate. Each row ends when z crosses b.
+        T initial{};
         for (u64 b = 1; b <= large_; ++b)
         {
-            const u64 after = large_ - b + 1;
-            const u64 limit = std::min(b, n_ / b / b);
-            T total{};
-            for (u64 a = 1; a <= limit; ++a)
+            const auto limit = std::min(b, n_ / b / b);
+            const auto dense_limit = std::min(limit, small_ / b);
+            initial += block_row(b, dense_limit, left, right, f, g);
+            differences[large_ - b + 1] -= block_row(b, limit, left, right, f, g);
+        }
+        differences[0] = initial;
+        // Scatter the remaining products in increasing order of the
+        // larger factor. Each starts at z = floor(n / (ab)).
+        for (u64 a = 1; a <= large_; ++a)
+        {
+            const auto numerator = n_ / a;
+            const auto end = std::min(large_, square_root(numerator));
+            if (a > end)
             {
-                const auto product = a * b;
-                const auto first = product <= small_ ? 0 : large_ - n_ / product;
-                const auto value = a == b ? left[a] * right[b] : left[a] * right[b] + left[b] * right[a];
-                differences[first] += value;
-                total += value;
+                break;
             }
-            differences[after] -= total;
+            const auto begin = small_ / a + 1;
+            const auto f_a = f[a];
+            const auto g_a = g[a];
+            if (a >= begin)
+            {
+                differences[large_ - quotients.divide(numerator, a)] += f_a * g_a;
+            }
+            for (u64 b = std::max(begin, a + 1); b <= end; ++b)
+            {
+                const auto d = quotients.divide(numerator, b);
+                differences[large_ - d] += product_pair(f_a, g[b], g_a, f[b]);
+            }
         }
         return differences;
     }
 
-    // 残りのmax(a,b)>zの項を、小さい方の添字ごとに区間和でまとめる。
-    T large_pairs(u64 z, u64 x, u64 first, std::span<const T> left, std::span<const T> right,
-                  const std::vector<T> &left_coefficients, const std::vector<T> &right_coefficients,
-                  const std::vector<T> &diagonal) const
+    T large_pairs(u64 z, u64 x, u64 root, u64 first, std::span<const T> left, std::span<const T> right,
+                  const std::vector<T> &f, const std::vector<T> &g,
+                  const ReciprocalQuotients &quotients) const
     {
-        const u64 root = square_root(x);
         const u64 limit = std::min(root, x / (z + 1));
-        const u64 large_limit = large_ / z;
-        T value = root > z ? diagonal[root] - diagonal[z] : T{};
-        for (u64 a = first; a <= limit; ++a)
+        const u64 direct = std::min(limit, large_ / z);
+        // Subtract the shared lower endpoints in bulk. If z<root, the
+        // two prefix rectangles overlap, leaving two square corrections.
+        const auto excluded = root > z
+                                  ? product_pair(prefix(left, root), prefix(right, root), prefix(left, z), prefix(right, z))
+                                  : product_pair(prefix(left, limit), prefix(right, z), prefix(right, limit), prefix(left, z));
+        auto positive = product_sum();
+        const auto accumulate = [&](u64 a, u64 high)
         {
-            const auto low = std::max(a, z);
-            const auto high = a <= large_limit ? size() - a * z + 1 : x / a;
-            value += left_coefficients[a] * (prefix(right, high) - prefix(right, low)) +
-                     right_coefficients[a] * (prefix(left, high) - prefix(left, low));
+            positive.add(f[a], prefix(right, high), g[a], prefix(left, high));
+        };
+        const auto top = size() + 1;
+        for (u64 a = first, high = top - first * z; a <= direct; ++a, high -= z)
+        {
+            accumulate(a, high);
         }
-        return value;
+        for (u64 a = std::max(first, direct + 1); a <= limit; ++a)
+        {
+            accumulate(a, quotients.divide(x, a));
+        }
+        return positive.finish() - excluded;
     }
 
     template <class Product>
@@ -161,17 +282,23 @@ class DirichletPrefixSums
                 pending[i * j] += solved[i] * divisor_coefficients[j];
             }
         }
-        const auto diagonal = diagonal_prefix(divisor_coefficients, solved);
-        const auto differences = small_pairs(divisor_coefficients, solved);
+        const ReciprocalQuotients quotients(small_);
+        const auto differences = small_pairs(divisor, answer, divisor_coefficients, solved, quotients);
         T fixed{};
+        u64 root = 0;
         for (u64 offset = 0; offset < large_; ++offset)
         {
             const auto z = large_ - offset;
             const auto rank = small_ + offset + 1;
             fixed += differences[offset];
-            const auto tail = large_pairs(z, n_ / z, 2, divisor, answer, divisor_coefficients, solved, diagonal);
+            const auto x = n_ / z;
+            while (root < small_ && (root + 1) * (root + 1) <= x)
+            {
+                ++root;
+            }
+            const auto tail = large_pairs(z, x, root, 2, divisor, answer, divisor_coefficients, solved, quotients);
             // 大きい累積和で未知なのは、divisor(1)と掛かるanswer(rank)だけ。
-            const auto cross = solved[1] * (prefix(divisor, rank) - prefix(divisor, z)) - divisor_coefficients[1] * prefix(answer, z);
+            const auto cross = solved[1] * prefix(divisor, rank);
             answer[rank - 1] = (product(rank) - fixed - tail - cross) * inverse_at_one;
         }
         return answer;
@@ -208,9 +335,16 @@ public:
 
     [[nodiscard]] std::vector<T> convolution(std::span<const T> left, std::span<const T> right) const
     {
-        const auto count = table_size();
         check_shape(left);
         check_shape(right);
+        if constexpr (kSignedWord)
+        {
+            using Word = UnsignedWord<T>;
+            const DirichletPrefixSums<Word> arithmetic(n_);
+            const std::vector<Word> a(left.begin(), left.end()), b(right.begin(), right.end());
+            return signed_values(arithmetic.convolution(a, b));
+        }
+        const auto count = table_size();
         const auto left_coefficients = coefficients(left);
         const auto right_coefficients = coefficients(right);
         std::vector<T> answer(count);
@@ -225,15 +359,21 @@ public:
         {
             answer[i] += answer[i - 1];
         }
-        const auto diagonal = diagonal_prefix(left_coefficients, right_coefficients);
-        const auto differences = small_pairs(left_coefficients, right_coefficients);
+        const ReciprocalQuotients quotients(small_);
+        const auto differences = small_pairs(left, right, left_coefficients, right_coefficients, quotients);
         T fixed{};
+        u64 root = 0;
         for (u64 offset = 0; offset < large_; ++offset)
         {
             const auto z = large_ - offset;
             fixed += differences[offset];
-            answer[small_ + offset] = fixed + large_pairs(z, n_ / z, 1, left, right, left_coefficients,
-                                                          right_coefficients, diagonal);
+            const auto x = n_ / z;
+            while (root < small_ && (root + 1) * (root + 1) <= x)
+            {
+                ++root;
+            }
+            answer[small_ + offset] = fixed + large_pairs(z, x, root, 1, left, right, left_coefficients,
+                                                          right_coefficients, quotients);
         }
         return answer;
     }
@@ -241,14 +381,36 @@ public:
     [[nodiscard]] std::vector<T> divide(std::span<const T> product, std::span<const T> divisor, T inverse_at_one) const
     {
         check_shape(product);
-        return solve(divisor, inverse_at_one, [product](u64 rank)
-                     {
-                         return prefix(product, rank);
-                     });
+        if constexpr (kSignedWord)
+        {
+            check_shape(divisor);
+            check_signed_unit(divisor.front(), inverse_at_one);
+            using Word = UnsignedWord<T>;
+            const DirichletPrefixSums<Word> arithmetic(n_);
+            const std::vector<Word> a(product.begin(), product.end()), b(divisor.begin(), divisor.end());
+            return signed_values(arithmetic.divide(a, b, static_cast<Word>(inverse_at_one)));
+        }
+        else
+        {
+            const auto get_product_prefix = [product](u64 rank)
+            {
+                return prefix(product, rank);
+            };
+            return solve(divisor, inverse_at_one, get_product_prefix);
+        }
     }
 
     [[nodiscard]] std::vector<T> inverse(std::span<const T> divisor, T inverse_at_one) const
     {
+        if constexpr (kSignedWord)
+        {
+            check_shape(divisor);
+            check_signed_unit(divisor.front(), inverse_at_one);
+            using Word = UnsignedWord<T>;
+            const DirichletPrefixSums<Word> arithmetic(n_);
+            const std::vector<Word> values(divisor.begin(), divisor.end());
+            return signed_values(arithmetic.inverse(values, static_cast<Word>(inverse_at_one)));
+        }
         return solve(divisor, inverse_at_one, [](u64)
                      {
                          return T{1};
