@@ -21,7 +21,7 @@ Affine id() { return {1, 0}; } // x -> x。Sの単位元e()とは別。
 bool at_most_five(Sum sum) { return sum.value <= 5; }
 
 int main() {
-    using Tree = lazy_segtree<Sum, op, e, Affine, mapping, composition, id>;
+    using Tree = LazySegmentTree<Sum, op, e, Affine, mapping, composition, id>;
     Tree tree(std::vector<Sum>{{1, 1}, {2, 1}, {3, 1}, {4, 1}, {5, 1}});
     tree.apply(1, 4, Affine{1, 3}); // 加算: 1 5 6 7 5
     tree.apply(2, 5, Affine{0, 2}); // 代入: 1 5 2 2 2

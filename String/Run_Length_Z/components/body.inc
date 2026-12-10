@@ -54,7 +54,7 @@ public:
         }
 
         const auto first = packed.front();
-        const auto equal_runs = z_algorithm(std::span<const Run>(packed).subspan(1));
+        const auto equal_runs = build_z_array(std::span<const Run>(packed).subspan(1));
         for (std::size_t i = 0; i < equal_runs.size(); ++i)
         {
             if (packed[i].byte != first.byte || packed[i].count < first.count)

@@ -57,7 +57,7 @@ class LowerBoundFlow
 
     struct Residual
     {
-        mf_graph<Cap> graph;
+        MaxFlowGraph<Cap> graph;
         Cap value;
     };
 
@@ -134,7 +134,7 @@ private:
     {
         const int super_source = n_;
         const int super_sink = n_ + 1;
-        mf_graph<Cap> graph(n_ + 2);
+        MaxFlowGraph<Cap> graph(n_ + 2);
         graph.reserve_edges(edges_.size());
         std::vector<Cap> incoming(n_), outgoing(n_);
         for (const auto &[from, to, lower, upper] : edges_)
@@ -178,7 +178,7 @@ private:
         return Residual{std::move(graph), base};
     }
 
-    [[nodiscard]] std::vector<Cap> extract(const mf_graph<Cap> &graph) const
+    [[nodiscard]] std::vector<Cap> extract(const MaxFlowGraph<Cap> &graph) const
     {
         std::vector<Cap> flow;
         flow.reserve(edges_.size());

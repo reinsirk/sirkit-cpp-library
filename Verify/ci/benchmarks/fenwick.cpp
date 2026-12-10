@@ -2,9 +2,20 @@
 #include "benchmark_common.hpp"
 #include "library.hpp"
 #include <algorithm>
+#include <type_traits>
 #include <vector>
 
+// 実装名が異なる改名前の基準版にも同じ処理を測る。
+namespace sirkit {
+template<class T> class FenwickTree;
+template<class T> class fenwick_tree;
+}
+
 namespace sirkit::detail::benchmark_fenwick {
+template<class T>
+using BenchmarkTree = std::conditional_t<requires { sizeof(FenwickTree<T>); },
+                                         FenwickTree<T>, fenwick_tree<T>>;
+
 struct Input {
     std::size_t pattern = 0;
     std::vector<std::int64_t> values;
@@ -59,7 +70,7 @@ std::uint64_t reference(const Input& input) {
     return checksum;
 }
 std::uint64_t kernel(const Input& input) {
-    fenwick_tree<std::int64_t> tree(static_cast<int>(input.values.size()));
+    BenchmarkTree<std::int64_t> tree(static_cast<int>(input.values.size()));
     if (input.pattern == 3) {
         std::uint64_t checksum = 0;
         for (int i = 0; i < tree.size(); ++i) {

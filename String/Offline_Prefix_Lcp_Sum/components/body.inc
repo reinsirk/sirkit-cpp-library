@@ -128,7 +128,7 @@ inline std::vector<std::uint64_t> offline_prefix_lcp_sum(std::span<const std::st
     }
 
     // 1字の追加で増える接頭辞の種類は一つ。その頂点の部分木の答えを+1する。
-    fenwick_tree<std::int64_t> changes(size);
+    FenwickTree<std::int64_t> changes(size);
     std::vector<std::uint64_t> answer;
     for (const auto [node, append] : events)
     {

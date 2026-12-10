@@ -83,7 +83,7 @@ inline std::vector<std::int64_t> orthogonal_polygon_coverage(
     std::sort(ys.begin(), ys.end());
     ys.erase(std::unique(ys.begin(), ys.end()), ys.end());
     ::reinsirk::detail::CheckedFenwickStorageSize(ys.size(), std::vector<std::uint64_t>{}.max_size());
-    fenwick_tree<std::int64_t> active(static_cast<int>(ys.size()));
+    FenwickTree<std::int64_t> active(static_cast<int>(ys.size()));
 
     const auto rank = [&](std::int64_t y)
     {

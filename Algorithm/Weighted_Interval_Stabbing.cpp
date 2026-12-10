@@ -14,8 +14,8 @@
 // O(1+m*log(m+1)+(m+d)*log(d+2)*log(W+2))時間・O(m+d+1)領域。nに比例する領域を使わない。
 //
 // [同梱の遅延セグメント木]
-// [lazy_segtree<S,op,e,F,mapping,composition,id>]
-// lazy_segtree()/lazy_segtree(int n)/lazy_segtree(vector<S>): 空列/e()のn要素/列から構築。O(n+1)時間・領域。
+// [LazySegmentTree<S,op,e,F,mapping,composition,id>]
+// LazySegmentTree()/LazySegmentTree(int n)/LazySegmentTree(vector<S>): 空列/e()のn要素/列から構築。O(n+1)時間・領域。
 // op(S,S)は結合的でe()が左右の単位元。mapping(F,S)は作用、composition(newer,older)はolderの後にnewerを適用し、id()は恒等作用。
 // mapping(F,S,size_t length)も拡張として使用可。両方呼べる場合は2引数を使う。演算・コピーはO(1)とする。
 // 添字・区間端・nはint、0<=n<=INT_MAXで、内部容量にも収まること。区間は0始まりの半開。size()/empty(): 要素数/空か、O(1)。
@@ -66,7 +66,7 @@ inline int CheckedSegmentArrayCount(std::size_t count, const char* error) {
 #ifndef SIRKIT_LAZY_SEGMENT_TREE_DEFINED
 #define SIRKIT_LAZY_SEGMENT_TREE_DEFINED
 template<class S, auto op, auto e, class F, auto mapping, auto composition, auto id>
-class lazy_segtree {
+class LazySegmentTree {
     static_assert(std::is_invocable_r_v<S, decltype(op), const S&, const S&>);
     static_assert(std::is_invocable_r_v<S, decltype(e)>);
     static_assert(std::is_invocable_r_v<S, decltype(mapping), const F&, const S&>
@@ -82,27 +82,27 @@ class lazy_segtree {
     static std::size_t leaf_base(std::size_t n) {
         const auto limit = std::min({std::vector<S>{}.max_size() / 2,
                                      std::vector<F>{}.max_size(), std::vector<std::uint8_t>{}.max_size()});
-        return detail::CheckedSegmentLeafBase(n, limit, "lazy_segtree: size");
+        return detail::CheckedSegmentLeafBase(n, limit, "LazySegmentTree: size");
     }
     static std::size_t checked_size(int n) {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (n < 0) throw std::invalid_argument("lazy_segtree: size");
+        if (n < 0) throw std::invalid_argument("LazySegmentTree: size");
 #endif
         return static_cast<std::size_t>(n);
     }
     static int vector_size(const std::vector<S>& values) {
-        return detail::CheckedSegmentArrayCount(values.size(), "lazy_segtree: size");
+        return detail::CheckedSegmentArrayCount(values.size(), "LazySegmentTree: size");
     }
     void check_index(int i) const {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (i < 0 || static_cast<std::size_t>(i) >= n_) throw std::out_of_range("lazy_segtree: index");
+        if (i < 0 || static_cast<std::size_t>(i) >= n_) throw std::out_of_range("LazySegmentTree: index");
 #else
         (void)i;
 #endif
     }
     void check_range(int l, int r) const {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (l < 0 || l > r || static_cast<std::size_t>(r) > n_) throw std::out_of_range("lazy_segtree: range");
+        if (l < 0 || l > r || static_cast<std::size_t>(r) > n_) throw std::out_of_range("LazySegmentTree: range");
 #else
         (void)l; (void)r;
 #endif
@@ -141,30 +141,30 @@ class lazy_segtree {
         for (leaf >>= 1; leaf; leaf >>= 1) pull(leaf);
     }
 public:
-    lazy_segtree() : lazy_segtree(0) {}
-    explicit lazy_segtree(int n)
+    LazySegmentTree() : LazySegmentTree(0) {}
+    explicit LazySegmentTree(int n)
         : value_identity_(std::invoke(e)), update_identity_(std::invoke(id)), n_(checked_size(n)), base_(leaf_base(n_)),
           data_(n_ ? 2 * base_ : 0, value_identity_), lazy_(n_ ? base_ : 0, update_identity_), pending_(n_ ? base_ : 0, 0) {
         for (auto p = base_; p > 1; p >>= 1) ++height_;
     }
-    explicit lazy_segtree(const std::vector<S>& values) : lazy_segtree(vector_size(values)) {
+    explicit LazySegmentTree(const std::vector<S>& values) : LazySegmentTree(vector_size(values)) {
         if (!n_) return;
         std::copy(values.begin(), values.end(), data_.begin() + base_);
         for (auto p = base_; p > 1;) pull(--p);
     }
-    lazy_segtree(const lazy_segtree&) = default;
-    lazy_segtree& operator=(const lazy_segtree& other) {
-        if (this != &other) { lazy_segtree replacement(other); swap(replacement); }
+    LazySegmentTree(const LazySegmentTree&) = default;
+    LazySegmentTree& operator=(const LazySegmentTree& other) {
+        if (this != &other) { LazySegmentTree replacement(other); swap(replacement); }
         return *this;
     }
-    lazy_segtree(lazy_segtree&& other)
+    LazySegmentTree(LazySegmentTree&& other)
         : value_identity_(other.value_identity_), update_identity_(other.update_identity_),
           n_(other.n_), base_(other.base_), height_(other.height_), data_(std::move(other.data_)),
           lazy_(std::move(other.lazy_)), pending_(std::move(other.pending_)) {
         other.clear();
     }
-    lazy_segtree& operator=(lazy_segtree&& other) {
-        if (this != &other) { lazy_segtree replacement(std::move(other)); swap(replacement); }
+    LazySegmentTree& operator=(LazySegmentTree&& other) {
+        if (this != &other) { LazySegmentTree replacement(std::move(other)); swap(replacement); }
         return *this;
     }
     int size() const noexcept { return static_cast<int>(n_); }
@@ -253,7 +253,7 @@ public:
     template<class Pred> int max_right(int l, Pred pred) {
         check_range(l, l);
 #ifndef SKIP_RUNTIME_CHECKS
-        if (!pred(value_identity_)) throw std::invalid_argument("lazy_segtree: predicate(identity)");
+        if (!pred(value_identity_)) throw std::invalid_argument("LazySegmentTree: predicate(identity)");
 #endif
         if (static_cast<std::size_t>(l) == n_) return size();
         auto node = base_ + l;
@@ -282,7 +282,7 @@ public:
     template<class Pred> int min_left(int r, Pred pred) {
         check_range(r, r);
 #ifndef SKIP_RUNTIME_CHECKS
-        if (!pred(value_identity_)) throw std::invalid_argument("lazy_segtree: predicate(identity)");
+        if (!pred(value_identity_)) throw std::invalid_argument("LazySegmentTree: predicate(identity)");
 #endif
         if (r == 0) return 0;
         auto node = base_ + r;
@@ -312,10 +312,10 @@ public:
         return std::vector<S>(data_.begin() + base_, data_.begin() + base_ + n_);
     }
     void assign(const std::vector<S>& values) {
-        lazy_segtree replacement(values); swap(replacement);
+        LazySegmentTree replacement(values); swap(replacement);
     }
     void reset(int n) {
-        lazy_segtree replacement(n); swap(replacement);
+        LazySegmentTree replacement(n); swap(replacement);
     }
     void reset() {
         std::fill(data_.begin(), data_.end(), value_identity_);
@@ -325,7 +325,7 @@ public:
     void clear() noexcept {
         data_.clear(); lazy_.clear(); pending_.clear(); n_ = 0; base_ = 1; height_ = 0;
     }
-    void swap(lazy_segtree& other) noexcept(std::is_nothrow_swappable_v<S> && std::is_nothrow_swappable_v<F>) {
+    void swap(LazySegmentTree& other) noexcept(std::is_nothrow_swappable_v<S> && std::is_nothrow_swappable_v<F>) {
         using std::swap;
         swap(value_identity_, other.value_identity_); swap(update_identity_, other.update_identity_);
         swap(n_, other.n_); swap(base_, other.base_); swap(height_, other.height_);
@@ -518,7 +518,7 @@ inline PenalizedStabbingState RunPenalizedStabbing(
     const StabbingEvents &events, std::int64_t penalty, std::span<int> previous = {})
 {
     const int states = static_cast<int>(events.heads.size());
-    lazy_segtree<PenalizedStabbingChoice, BestPenalizedStabbing<PreferMore>, EmptyPenalizedStabbing,
+    LazySegmentTree<PenalizedStabbingChoice, BestPenalizedStabbing<PreferMore>, EmptyPenalizedStabbing,
                  std::int64_t, ApplyPenalizedStabbingWeight, AddStabbingWeight, EmptyStabbingWeight> tree(states);
     tree.set(0, PenalizedStabbingState{0, 0, 0});
     for (int end = 1; end < states; ++end)
@@ -565,7 +565,7 @@ inline std::vector<int> StabbingPointsWithCount(std::vector<int> low, std::vecto
     /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::CheckStabbingSize(point_count);
     const int states = point_count + 1;
     const /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::StabbingEvents events(point_count, intervals);
-    lazy_segtree</*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::StabbingState,
+    LazySegmentTree</*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::StabbingState,
                  /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::BestStabbingState, /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::EmptyStabbingState,
                  std::int64_t, /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ApplyStabbingWeight, /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::AddStabbingWeight,
                  /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::EmptyStabbingWeight> tree(states);

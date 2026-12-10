@@ -1,18 +1,18 @@
 # 2-SAT
 
-`two_sat`は、bool変数に「条件Aまたは条件B」という制約を加え、全制約を同時に満たす値があるか求めます。[本体](../Graph/Two_SAT.cpp)・[使用例](../Examples/two_sat_example.cpp)を参照してください。
+`TwoSat`は、bool変数に「条件Aまたは条件B」という制約を加え、全制約を同時に満たす値があるか求めます。[本体](../Graph/Two_SAT.cpp)・[使用例](../Examples/two_sat_example.cpp)を参照してください。
 
-型名・コンストラクタ・`add_clause`・`satisfiable`・`answer`の呼び出しと戻り値は[ACL](https://atcoder.github.io/ac-library/production/document_ja/twosat.html)に合わせています。型は`sirkit::two_sat`です。
+コンストラクタ・`add_clause`・`satisfiable`・`answer`の呼び出しと戻り値は[ACL](https://atcoder.github.io/ac-library/production/document_ja/twosat.html)に合わせています。型は`sirkit::TwoSat`です。
 
 ## API
 
-### two_sat
+### TwoSat
 
 ```text
-two_sat();
-explicit two_sat(int n);
-two_sat(const two_sat&);
-two_sat(two_sat&& other) noexcept;
+TwoSat();
+explicit TwoSat(int n);
+TwoSat(const TwoSat&);
+TwoSat(TwoSat&& other) noexcept;
 ```
 
 空、またはn個のbool変数を持つ制約なしのモデルを作ります。
@@ -156,7 +156,7 @@ void reset(int n = 0);
 ### swap
 
 ```text
-void swap(two_sat& other) noexcept;
+void swap(TwoSat& other) noexcept;
 ```
 
 保持するグラフ・結果・状態を交換します。
@@ -167,7 +167,7 @@ void swap(two_sat& other) noexcept;
 
 
 ```cpp
-two_sat constraints(2);
+TwoSat constraints(2);
 constraints.add_clause(0,true,1,true); // x0かx1の少なくとも一方がtrue。
 constraints.force(0,false);
 if (constraints.satisfiable()) {
@@ -191,7 +191,7 @@ N変数・M節に対し、構築はO(1)、制約追加は償却O(1)、`satisfiab
 ### operator=
 
 ```text
-two_sat& operator=(two_sat other) noexcept;
+TwoSat& operator=(TwoSat other) noexcept;
 ```
 
 コピー／ムーブ代入し、自身への参照を返します。

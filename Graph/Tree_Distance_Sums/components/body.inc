@@ -51,7 +51,7 @@ class TreeDistanceSums
         return {};
     }
 
-    using Aggregates = lazy_segtree<Moments, combine, identity, Number, update, compose, zero>;
+    using Aggregates = LazySegmentTree<Moments, combine, identity, Number, update, compose, zero>;
 
 public:
     TreeDistanceSums(int n, std::span<const TreeDistanceSumEdge<T>> edges,

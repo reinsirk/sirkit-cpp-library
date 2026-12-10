@@ -27,14 +27,14 @@ bool bool_op(bool a,bool b){return a&&b;}
 bool bool_e(){return true;}
 void word_case(int n){
  std::vector<Word> a;for(int i=0;i<n;++i)a.emplace_back(std::to_string(i)+",");
- segtree<Word,word_op,word_e> tree(a);
+ SegmentTree<Word,word_op,word_e> tree(a);
  for(int l=0;l<=n;++l){std::string expected;for(int r=l;r<=n;++r){check(tree.prod(l,r).text==expected);if(r<n)expected+=a[r].text;}}
  if(n){tree.set(n/2,Word("changed,"));a[n/2]=Word("changed,");for(int l=0;l<=n;++l){std::string expected;for(int r=l;r<=n;++r){check(tree.prod(l,r).text==expected);if(r<n)expected+=a[r].text;}}}
  auto copied=tree;auto moved=std::move(copied);check(copied.prod(0,0).text.empty());check(moved.prod(0,n).text==tree.prod(0,n).text);
 }
 void bool_case(int n){
  std::vector<bool>a(n,true);for(int i=2;i<n;i+=7)a[i]=false;
- segtree<bool,bool_op,bool_e> tree(a);
+ SegmentTree<bool,bool_op,bool_e> tree(a);
  for(int l=0;l<=n;++l){bool expected=true;for(int r=l;r<=n;++r){check(tree.prod(l,r)==expected);if(r<n)expected=expected&&a[r];}}
 }
 struct Partition {

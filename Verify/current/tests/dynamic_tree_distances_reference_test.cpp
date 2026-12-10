@@ -237,7 +237,7 @@ int main()
     assert(small.distance(0, 2) == -32766);
 
     // 同じ翻訳単位でも公開のFenwick APIをそのまま使える。
-    sirkit::fenwick_tree<std::uint64_t> fenwick(2);
+    sirkit::FenwickTree<std::uint64_t> fenwick(2);
     fenwick.set(1, 4);
     assert(fenwick.get(1) == 4 && fenwick.sum(0, 2) == 4);
 

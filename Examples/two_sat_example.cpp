@@ -5,7 +5,7 @@
 
 using namespace sirkit;
 int main(){
- two_sat constraints(3);
+ TwoSat constraints(3);
  constraints.add_clause(0,true,1,true);constraints.imply(1,true,2,false);constraints.add_xor(0,2);constraints.force(0,true);
  assert(constraints.satisfiable());assert(constraints.value(0)&&!constraints.value(2));
  const auto answer=constraints.answer();

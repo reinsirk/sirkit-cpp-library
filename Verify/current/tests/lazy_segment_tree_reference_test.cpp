@@ -49,7 +49,7 @@ Affine affine_identity() { return {}; }
 std::string empty_string() { return {}; }
 Assign assign_identity() { return {}; }
 bool false_value() { return false; }
-using Tree = lazy_segtree<std::int64_t, std::plus<std::int64_t>{}, zero,
+using Tree = LazySegmentTree<std::int64_t, std::plus<std::int64_t>{}, zero,
                           Affine, Mapping{}, Compose{}, affine_identity>;
 }
 int main() {
@@ -114,7 +114,7 @@ int main() {
     }
     for (const std::size_t n : {0, 1, 2, 3, 7, 8, 9, 31, 32, 33, 65}) {
         std::vector<std::string> words(n); for (auto& s : words) s = std::string(1, static_cast<char>('a' + random() % 26));
-        lazy_segtree<std::string, std::plus<std::string>{}, empty_string, Assign, AssignMapping{}, AssignCompose{}, assign_identity> tree(words);
+        LazySegmentTree<std::string, std::plus<std::string>{}, empty_string, Assign, AssignMapping{}, AssignCompose{}, assign_identity> tree(words);
         for (int rep = 0; rep < 700; ++rep) {
             std::size_t l = random() % (n + 1), r = random() % (n + 1); if (l > r) std::swap(l, r);
             if (random() % 2 == 0) {
@@ -128,12 +128,12 @@ int main() {
         }
     }
     std::vector<bool> bits{true, false, true, false, false};
-    lazy_segtree<bool, Xor{}, false_value, bool, XorMapping{}, Xor{}, false_value> binary(bits);
+    LazySegmentTree<bool, Xor{}, false_value, bool, XorMapping{}, Xor{}, false_value> binary(bits);
     for (std::size_t l = 0; l <= bits.size(); ++l) for (auto r = l; r <= bits.size(); ++r) {
         binary.apply(l, r, true); for (auto i = l; i < r; ++i) bits[i] = !bits[i];
         bool expected = false; for (const auto bit : bits) expected = expected != bit;
         check(binary.all_prod() == expected); check(binary.values() == bits);
     }
     expect<std::invalid_argument>([] { Tree invalid(-1); });
-    std::printf("lazy_segtree checks=%ju\n", static_cast<std::uintmax_t>(checks));
+    std::printf("LazySegmentTree checks=%ju\n", static_cast<std::uintmax_t>(checks));
 }

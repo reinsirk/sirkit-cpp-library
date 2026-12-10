@@ -42,7 +42,7 @@ class SortedSubstringIndex
 {
     std::string text_;
     std::array<std::set<int>, Alphabet> positions_;
-    segtree<unsigned char, reinsirk::detail::JoinSortedDescents, reinsirk::detail::EmptySortedDescents> descents_;
+    SegmentTree<unsigned char, reinsirk::detail::JoinSortedDescents, reinsirk::detail::EmptySortedDescents> descents_;
 
     static std::string make_text(std::string_view text)
     {

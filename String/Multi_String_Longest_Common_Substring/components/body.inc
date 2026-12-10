@@ -61,8 +61,8 @@ inline LongestCommonSubstring longest_common_substring(std::span<const std::stri
         encoded.push_back(static_cast<int>(owner));
         owners.push_back(static_cast<int>(owner));
     }
-    const auto suffixes = suffix_array(encoded, alphabet_base + 255);
-    const auto lcp = lcp_array(encoded, suffixes);
+    const auto suffixes = build_suffix_array(encoded, alphabet_base + 255);
+    const auto lcp = build_lcp_array(encoded, suffixes);
 
     std::vector<int> frequencies(texts.size());
     std::deque<std::size_t> minima;

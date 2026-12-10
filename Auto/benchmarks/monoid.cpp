@@ -53,7 +53,7 @@ int main()
         std::vector<Monoid::Node> leaves;
         leaves.reserve(values.size());
         for (const auto v : values) leaves.push_back(Monoid::lift(v));
-        sirkit::segtree<Monoid::Node, Monoid::op, Monoid::e> segment(leaves);
+        sirkit::SegmentTree<Monoid::Node, Monoid::op, Monoid::e> segment(leaves);
         std::vector<Int> output;
         output.reserve(q);
         const auto start = Clock::now();

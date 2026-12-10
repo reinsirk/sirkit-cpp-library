@@ -26,7 +26,7 @@ int main()
                         expected += term / m - (term % m < 0);
                         minimum = std::min(minimum, (term % m + m) % m);
                     }
-                    assert(sirkit::floor_sum(n, m, a, b) == expected);
+                    assert(sirkit::sum_floor_linear(n, m, a, b) == expected);
                     if (n != 0)
                     {
                         assert(sirkit::min_of_mod_of_linear(n, m, a, b) == minimum);
@@ -39,10 +39,10 @@ int main()
     constexpr auto kMin = std::numeric_limits<std::int64_t>::min();
     constexpr auto kMax = std::numeric_limits<std::int64_t>::max();
     constexpr auto kN = kLimit - 1;
-    assert(sirkit::floor_sum(kN, kN, kN - 1, kN - 1) == kN * ((kN - 1) / 2));
-    assert(sirkit::floor_sum(3, 1, kMin, kMin) == 0);
-    assert(sirkit::floor_sum(2, 1, kMax, kMax) == kMax - 2);
-    assert(sirkit::floor_sum(1, 3, kMin, kMin) == kMin / 3 - 1);
+    assert(sirkit::sum_floor_linear(kN, kN, kN - 1, kN - 1) == kN * ((kN - 1) / 2));
+    assert(sirkit::sum_floor_linear(3, 1, kMin, kMin) == 0);
+    assert(sirkit::sum_floor_linear(2, 1, kMax, kMax) == kMax - 2);
+    assert(sirkit::sum_floor_linear(1, 3, kMin, kMin) == kMin / 3 - 1);
     assert(sirkit::min_of_mod_of_linear(kN, kN, kN - 1, kN - 1) == 0);
     assert(sirkit::min_of_mod_of_linear(kN, kN - 1, 4, 3) == 1);
     assert(sirkit::min_of_mod_of_linear(1, 3, kMin, kMin) == 1);
@@ -51,7 +51,7 @@ int main()
     {
         try
         {
-            sirkit::floor_sum(n, m, 0, 0);
+            sirkit::sum_floor_linear(n, m, 0, 0);
         }
         catch (const std::invalid_argument &)
         {

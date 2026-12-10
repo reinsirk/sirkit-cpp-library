@@ -108,11 +108,11 @@ int main() {
         catch (const std::length_error&) { rejected = true; }
         check(rejected);
         rejected = false;
-        try { scc_graph invalid(-1); }
+        try { SccGraph invalid(-1); }
         catch (const std::length_error&) { rejected = true; }
         check(rejected);
 #ifndef SKIP_RUNTIME_CHECKS
-        scc_graph graph(2);
+        SccGraph graph(2);
         rejected = false;
         try { graph.add_edge(-1, 1); }
         catch (const std::out_of_range&) { rejected = true; }

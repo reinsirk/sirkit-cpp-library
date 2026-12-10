@@ -61,7 +61,7 @@ template <class T>
 class RangeEqualRuns
 {
     static_assert(std::is_nothrow_swappable_v<T>);
-    using Tree = segtree<EqualRunLengths, reinsirk::detail::JoinEqualRunEdges, reinsirk::detail::EmptyEqualRun>;
+    using Tree = SegmentTree<EqualRunLengths, reinsirk::detail::JoinEqualRunEdges, reinsirk::detail::EmptyEqualRun>;
     std::vector<T> values_;
     Tree edges_;
 

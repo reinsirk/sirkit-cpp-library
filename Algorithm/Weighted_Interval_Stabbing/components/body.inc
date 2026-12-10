@@ -194,7 +194,7 @@ inline PenalizedStabbingState RunPenalizedStabbing(
     const StabbingEvents &events, std::int64_t penalty, std::span<int> previous = {})
 {
     const int states = static_cast<int>(events.heads.size());
-    lazy_segtree<PenalizedStabbingChoice, BestPenalizedStabbing<PreferMore>, EmptyPenalizedStabbing,
+    LazySegmentTree<PenalizedStabbingChoice, BestPenalizedStabbing<PreferMore>, EmptyPenalizedStabbing,
                  std::int64_t, ApplyPenalizedStabbingWeight, AddStabbingWeight, EmptyStabbingWeight> tree(states);
     tree.set(0, PenalizedStabbingState{0, 0, 0});
     for (int end = 1; end < states; ++end)
@@ -241,7 +241,7 @@ inline std::vector<int> StabbingPointsWithCount(std::vector<int> low, std::vecto
     reinsirk::detail::CheckStabbingSize(point_count);
     const int states = point_count + 1;
     const reinsirk::detail::StabbingEvents events(point_count, intervals);
-    lazy_segtree<reinsirk::detail::StabbingState,
+    LazySegmentTree<reinsirk::detail::StabbingState,
                  reinsirk::detail::BestStabbingState, reinsirk::detail::EmptyStabbingState,
                  std::int64_t, reinsirk::detail::ApplyStabbingWeight, reinsirk::detail::AddStabbingWeight,
                  reinsirk::detail::EmptyStabbingWeight> tree(states);

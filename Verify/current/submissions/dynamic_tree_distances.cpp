@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 38ca8254315b6544bba39f6f3f198c7ad1a68528aa322fdcf53e467904681da2
+// Verify-SHA256: 3e8a83b4b765d817778043a0eeabe56280bcba8f0b6378f9a98b8007ec531409
 // Verify: https://atcoder.jp/contests/abc294/tasks/abc294_g
 // Submission: https://atcoder.jp/contests/abc294/submissions/81344628
 
@@ -733,13 +733,13 @@ template<> struct FenwickStorage<unsigned __int128> { using type = unsigned __in
 namespace detail {
 inline std::size_t CheckedFenwickStorageSize(std::size_t n, std::size_t limit) {
     if (n > static_cast<std::size_t>(std::numeric_limits<int>::max()) || n >= limit)
-        throw std::length_error("fenwick_tree: size");
+        throw std::length_error("FenwickTree: size");
     return n == 0 ? 0 : n + 1;
 }
 }
 
 template<class T>
-class fenwick_tree {
+class FenwickTree {
     // HLD所有時の読取り専用接続。通常のFenwick操作には使わない。
     using HldFenwickTag = void;
     template<class> friend struct /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::HldFenwickAccess;
@@ -772,7 +772,7 @@ class fenwick_tree {
     }
     static std::size_t checked_size(int n) {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (n < 0) throw std::invalid_argument("fenwick_tree: negative size");
+        if (n < 0) throw std::invalid_argument("FenwickTree: negative size");
 #endif
         return static_cast<std::size_t>(n);
     }
@@ -782,20 +782,20 @@ class fenwick_tree {
         if (!uses_padding(n)) return ordinary;
         const auto extent = offset<true>(n);
         if (extent >= limit)
-            throw std::length_error("fenwick_tree: size");
+            throw std::length_error("FenwickTree: size");
         return extent + 1;
     }
     static std::size_t lowbit(std::size_t x) noexcept { return x & (~x + 1); }
     void check_index(int i) const {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (i < 0 || i >= size()) throw std::out_of_range("fenwick_tree: index");
+        if (i < 0 || i >= size()) throw std::out_of_range("FenwickTree: index");
 #else
         (void)i;
 #endif
     }
     void check_range(int l, int r) const {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (l < 0 || l > r || r > size()) throw std::out_of_range("fenwick_tree: range");
+        if (l < 0 || l > r || r > size()) throw std::out_of_range("FenwickTree: range");
 #else
         (void)l; (void)r;
 #endif
@@ -871,17 +871,17 @@ class fenwick_tree {
         return std::vector<T>(tree_.begin() + 1, tree_.end());
     }
 public:
-    fenwick_tree() = default;
-    explicit fenwick_tree(int n) : tree_(storage_size(checked_size(n)), Storage{}), size_(stored_size(n)) {}
+    FenwickTree() = default;
+    explicit FenwickTree(int n) : tree_(storage_size(checked_size(n)), Storage{}), size_(stored_size(n)) {}
     template<class Values> requires std::is_same_v<Values, std::vector<T>>
-    explicit fenwick_tree(const Values& values) : tree_(storage_size(values.size()), Storage{}), size_(stored_size(static_cast<int>(values.size()))) {
+    explicit FenwickTree(const Values& values) : tree_(storage_size(values.size()), Storage{}), size_(stored_size(static_cast<int>(values.size()))) {
         if (uses_padding(values.size())) build<true>(values);
         else build<false>(values);
     }
-    fenwick_tree(const fenwick_tree&) = default;
-    fenwick_tree& operator=(const fenwick_tree&) = default;
-    fenwick_tree(fenwick_tree&& other) noexcept : tree_(std::move(other.tree_)), size_(std::exchange(other.size_, StoredSize{})) { other.tree_.clear(); }
-    fenwick_tree& operator=(fenwick_tree&& other) noexcept {
+    FenwickTree(const FenwickTree&) = default;
+    FenwickTree& operator=(const FenwickTree&) = default;
+    FenwickTree(FenwickTree&& other) noexcept : tree_(std::move(other.tree_)), size_(std::exchange(other.size_, StoredSize{})) { other.tree_.clear(); }
+    FenwickTree& operator=(FenwickTree&& other) noexcept {
         if (this != &other) { tree_ = std::move(other.tree_); size_ = std::exchange(other.size_, StoredSize{}); other.tree_.clear(); }
         return *this;
     }
@@ -941,7 +941,7 @@ public:
     }
     void reset() { std::fill(tree_.begin(), tree_.end(), Storage{}); }
     void clear() noexcept { tree_.clear(); size_ = StoredSize{}; }
-    void swap(fenwick_tree& other) noexcept { tree_.swap(other.tree_); std::swap(size_, other.size_); }
+    void swap(FenwickTree& other) noexcept { tree_.swap(other.tree_); std::swap(size_, other.size_); }
 };
 #endif
 
@@ -1002,7 +1002,7 @@ public:
         {
             initial[i] -= initial[i - 1];
         }
-        differences_ = fenwick_tree<std::uint64_t>(initial);
+        differences_ = FenwickTree<std::uint64_t>(initial);
     }
 
     [[nodiscard]] std::size_t size() const noexcept
@@ -1066,7 +1066,7 @@ private:
     }
 
     LCA lca_;
-    fenwick_tree<std::uint64_t> differences_;
+    FenwickTree<std::uint64_t> differences_;
     std::vector<T> weights_;
     std::vector<std::pair<int, int>> ranges_;
 };
@@ -1102,7 +1102,7 @@ class DynamicTreeVertexSums
     std::vector<RmqEntry> rmq_;
     std::vector<std::uint32_t> minimum_;
     std::uint32_t blocks_ = 0;
-    fenwick_tree<std::uint64_t> differences_;
+    FenwickTree<std::uint64_t> differences_;
 
     void check_vertex([[maybe_unused]] int vertex) const
     {
@@ -1278,7 +1278,7 @@ public:
             initial[vertex.end] -= weight;
         }
         initial.pop_back();
-        differences_ = fenwick_tree<std::uint64_t>(initial);
+        differences_ = FenwickTree<std::uint64_t>(initial);
 
         if (has_internal_fork)
         {

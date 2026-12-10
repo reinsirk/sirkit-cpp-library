@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: c5094220da8c962667fdb6df9250a9863e50b6fd6e8ce470effa11a329ac803c
+// Verify-SHA256: aeffaf054e280dc978cccffa67982cd6e0d97b584ee817b6b5f4e0d2955cb2bc
 // Verify: https://atcoder.jp/contests/ttpc2022/tasks/ttpc2022_h
 // Submission: https://atcoder.jp/contests/ttpc2022/submissions/81341347
 
@@ -173,7 +173,7 @@ inline int SccVertexCount(std::size_t vertices) {
 
 #ifndef SIRKIT_SCC_GRAPH_DEFINED
 #define SIRKIT_SCC_GRAPH_DEFINED
-class scc_graph {
+class SccGraph {
     int n_ = 0, count_ = 0;
     std::vector<std::pair<int, int>> edges_;
     std::vector<int> ids_;
@@ -187,26 +187,26 @@ class scc_graph {
     }
 #endif
 public:
-    scc_graph() = default;
-    explicit scc_graph(int n) : n_(n) {
+    SccGraph() = default;
+    explicit SccGraph(int n) : n_(n) {
         if (n < 0) throw std::length_error("SCC: negative size");
     }
-    explicit scc_graph(const Graph& g)
+    explicit SccGraph(const Graph& g)
         : n_(/*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::SccVertexCount(g.size())) {
         for (int u = 0; u < n_; ++u) for (int v : g[u]) add_edge(u, v);
         build();
     }
-    scc_graph(const scc_graph&) = default;
-    scc_graph(scc_graph&& other) noexcept { swap(other); }
-    scc_graph& operator=(scc_graph other) noexcept { swap(other); return *this; }
-    void swap(scc_graph& other) noexcept {
+    SccGraph(const SccGraph&) = default;
+    SccGraph(SccGraph&& other) noexcept { swap(other); }
+    SccGraph& operator=(SccGraph other) noexcept { swap(other); return *this; }
+    void swap(SccGraph& other) noexcept {
         std::swap(n_, other.n_); std::swap(count_, other.count_);
         edges_.swap(other.edges_); ids_.swap(other.ids_);
 #ifndef SKIP_RUNTIME_CHECKS
         std::swap(built_, other.built_);
 #endif
     }
-    void reset(int n = 0) { scc_graph replacement(n); swap(replacement); }
+    void reset(int n = 0) { SccGraph replacement(n); swap(replacement); }
     int size() const noexcept { return n_; }
     std::size_t edge_count() const noexcept { return edges_.size(); }
     void reserve_edges(std::size_t count) { edges_.reserve(count); }
@@ -303,9 +303,9 @@ namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_R
 inline void CheckMaxFlowAppendCapacity(std::size_t edges, std::size_t from_degree,
                                        std::size_t to_degree, bool loop) {
     constexpr auto maximum = static_cast<std::size_t>(std::numeric_limits<int>::max());
-    if (edges >= maximum) throw std::length_error("mf_graph: too many edges");
+    if (edges >= maximum) throw std::length_error("MaxFlowGraph: too many edges");
     if (from_degree >= maximum || to_degree >= maximum || (loop && from_degree >= maximum - 1))
-        throw std::length_error("mf_graph: too many incident edges");
+        throw std::length_error("MaxFlowGraph: too many incident edges");
 }
 
 constexpr bool MaxFlowCanUsePreflow(std::size_t vertices) noexcept {
@@ -317,7 +317,7 @@ constexpr bool MaxFlowCanUsePreflow(std::size_t vertices) noexcept {
 #define SIRKIT_MAX_FLOW_DEFINED
 
 template<class Cap = std::int64_t>
-class mf_graph {
+class MaxFlowGraph {
     static_assert(std::is_integral_v<Cap> && !std::is_same_v<Cap, bool>, "capacity must be a non-bool integer");
 public:
     struct edge { int from; int to; Cap cap; Cap flow; };
@@ -329,18 +329,18 @@ private:
     std::vector<int> level_, next_, queue_;
     std::vector<Frame> frames_;
     static std::size_t checked_size(int n) {
-        if (n < 0) throw std::length_error("mf_graph: negative vertex count");
+        if (n < 0) throw std::length_error("MaxFlowGraph: negative vertex count");
         return static_cast<std::size_t>(n);
     }
 #ifndef SKIP_RUNTIME_CHECKS
     void vertex(int v) const {
-        if (v < 0 || v >= size()) throw std::out_of_range("mf_graph: vertex out of range");
+        if (v < 0 || v >= size()) throw std::out_of_range("MaxFlowGraph: vertex out of range");
     }
     void edge_id(int id) const {
-        if (id < 0 || static_cast<std::size_t>(id) >= positions_.size()) throw std::out_of_range("mf_graph: edge out of range");
+        if (id < 0 || static_cast<std::size_t>(id) >= positions_.size()) throw std::out_of_range("MaxFlowGraph: edge out of range");
     }
     static void nonnegative(Cap value) {
-        if constexpr (std::is_signed_v<Cap>) if (value < 0) throw std::invalid_argument("mf_graph: negative capacity");
+        if constexpr (std::is_signed_v<Cap>) if (value < 0) throw std::invalid_argument("MaxFlowGraph: negative capacity");
     }
 #endif
     bool levels(int source, int sink) {
@@ -593,21 +593,21 @@ private:
         return excess[sink];
     }
 public:
-    mf_graph() = default;
-    explicit mf_graph(int n) : graph_(checked_size(n)), level_(graph_.size()), next_(graph_.size()), queue_(graph_.size()) {}
-    mf_graph(const mf_graph&) = default;
-    mf_graph(mf_graph&& other) noexcept { swap(other); }
-    mf_graph& operator=(mf_graph other) noexcept { swap(other); return *this; }
-    void swap(mf_graph& other) noexcept {
+    MaxFlowGraph() = default;
+    explicit MaxFlowGraph(int n) : graph_(checked_size(n)), level_(graph_.size()), next_(graph_.size()), queue_(graph_.size()) {}
+    MaxFlowGraph(const MaxFlowGraph&) = default;
+    MaxFlowGraph(MaxFlowGraph&& other) noexcept { swap(other); }
+    MaxFlowGraph& operator=(MaxFlowGraph other) noexcept { swap(other); return *this; }
+    void swap(MaxFlowGraph& other) noexcept {
         graph_.swap(other.graph_); positions_.swap(other.positions_); level_.swap(other.level_);
         next_.swap(other.next_); queue_.swap(other.queue_); frames_.swap(other.frames_);
     }
-    void reset(int n = 0) { mf_graph replacement(n); swap(replacement); }
+    void reset(int n = 0) { MaxFlowGraph replacement(n); swap(replacement); }
     int size() const noexcept { return static_cast<int>(graph_.size()); }
     std::size_t edge_count() const noexcept { return positions_.size(); }
     void reserve_edges(std::size_t count) {
         if (count > static_cast<std::size_t>(std::numeric_limits<int>::max()))
-            throw std::length_error("mf_graph: too many edges");
+            throw std::length_error("MaxFlowGraph: too many edges");
         positions_.reserve(count);
     }
     int add_edge(int from, int to, Cap capacity) {
@@ -643,7 +643,7 @@ public:
     void change_edge(int id, Cap capacity, Cap sent) {
 #ifndef SKIP_RUNTIME_CHECKS
         edge_id(id); nonnegative(capacity); nonnegative(sent);
-        if (sent > capacity) throw std::invalid_argument("mf_graph: flow exceeds capacity");
+        if (sent > capacity) throw std::invalid_argument("MaxFlowGraph: flow exceeds capacity");
 #endif
         const auto [from, position] = positions_[id]; auto& edge = graph_[from][position];
         edge.residual = capacity - sent; graph_[edge.to][edge.reverse].residual = sent;
@@ -733,7 +733,7 @@ inline void check_chain_cover_network_size(std::size_t components)
 inline std::vector<std::vector<int>> minimum_reachability_chain_cover(
     int n, std::span<const std::pair<int, int>> edges)
 {
-    scc_graph graph(n);
+    SccGraph graph(n);
     graph.reserve_edges(edges.size());
     for (const auto &[u, v] : edges)
     {
@@ -746,7 +746,7 @@ inline std::vector<std::vector<int>> minimum_reachability_chain_cover(
 
     // 各成分だけを通る流量1の歩道から始め、残余グラフで歩道同士をつなぐ。
     const int cancel_from = 2 * count, cancel_to = cancel_from + 1;
-    mf_graph<int> residual(cancel_to + 1);
+    MaxFlowGraph<int> residual(cancel_to + 1);
     std::vector<int> cancel_starts(count), cancel_ends(count);
     struct Transit
     {

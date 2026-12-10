@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 0f5940bb6c2fff28e7a60266cac08df8ce603918141fd51caed74766f950a2b6
+// Verify-SHA256: bb37245a6ba74bf74bf3579502c2c6d617c1847833aa9a7003dbb61d86d91461
 // Verify: https://atcoder.jp/contests/abc465/tasks/abc465_g
 // Submission: https://atcoder.jp/contests/abc465/submissions/81193715
 
@@ -17,7 +17,7 @@
 // 構築とsumはO(1)、コピーはO(r+1)。法0はinvalid_argument、範囲外の値はout_of_range。
 //
 // [同梱のFloor Sum]
-// floor_sum(n,m,a,b): i=0..n-1 の floor((a*i+b)/m) の総和。a,bは負でもよい。
+// sum_floor_linear(n,m,a,b): i=0..n-1 の floor((a*i+b)/m) の総和。a,bは負でもよい。
 // 0<=n<2^32、1<=m<2^32。ACLと同じく結果は2^64を法とする符号付き64ビット値。
 // min_of_mod_of_linear(n,m,a,b): i=0..n-1 の (a*i+b) mod m の最小値。1<=n<2^32。
 // 両方ともO(log(m+1))時間・O(1)領域。検査有効時、n,mが範囲外ならstd::invalid_argument。
@@ -39,13 +39,13 @@ namespace sirkit {
 #ifndef SIRKIT_FLOOR_SUM_DEFINED
 #define SIRKIT_FLOOR_SUM_DEFINED
 
-inline std::int64_t floor_sum(std::int64_t n, std::int64_t m, std::int64_t a, std::int64_t b)
+inline std::int64_t sum_floor_linear(std::int64_t n, std::int64_t m, std::int64_t a, std::int64_t b)
 {
 #ifndef SKIP_RUNTIME_CHECKS
     constexpr std::int64_t kLimit = std::int64_t{1} << 32;
     if (n < 0 || n >= kLimit || m <= 0 || m >= kLimit)
     {
-        throw std::invalid_argument("floor_sum: n or m");
+        throw std::invalid_argument("sum_floor_linear: n or m");
     }
 #endif
     if (n == 0)
@@ -317,7 +317,7 @@ private:
     [[nodiscard]] std::uint64_t FloorWithOffset(std::int64_t offset) const
     {
         const auto [count, modulus, slope, phase] = progression_;
-        return static_cast<std::uint64_t>(floor_sum(count, modulus, slope, offset + phase));
+        return static_cast<std::uint64_t>(sum_floor_linear(count, modulus, slope, offset + phase));
     }
 
     [[nodiscard]] std::uint64_t MissingOneSum(std::uint32_t missing) const

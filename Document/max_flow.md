@@ -1,6 +1,6 @@
 # 最大流
 
-`mf_graph<Cap>`は、非負整数容量の有向グラフの最大流を求める。型名・辺の型・引数と戻り値・呼び出し形式は[ACLの最大流](https://atcoder.github.io/ac-library/production/document_ja/maxflow.html)に合わせている。型は`sirkit::mf_graph`。`Graph/Max_Flow.cpp`を単独で貼り付けられる。
+`MaxFlowGraph<Cap>`は、非負整数容量の有向グラフの最大流を求める。辺の型・引数と戻り値・呼び出し形式は[ACLの最大流](https://atcoder.github.io/ac-library/production/document_ja/maxflow.html)に合わせている。型は`sirkit::MaxFlowGraph`。`Graph/Max_Flow.cpp`を単独で貼り付けられる。
 
 `Cap`には容量と追加流量が収まる整数型を渡す。ACLの`int`・`std::int64_t`に加え、bool以外の符号なし整数型・小さい整数型も使用できる。省略時は`std::int64_t`。
 
@@ -8,13 +8,13 @@
 
 `n`は頂点数、`m`は追加した元辺の数。頂点は`[0,n)`、元辺番号は追加順の`[0,m)`で、`m <= INT_MAX`。
 
-### mf_graph
+### MaxFlowGraph
 
 ```text
-mf_graph();
-explicit mf_graph(int n);
-mf_graph(const mf_graph&);
-mf_graph(mf_graph&& other) noexcept;
+MaxFlowGraph();
+explicit MaxFlowGraph(int n);
+MaxFlowGraph(const MaxFlowGraph&);
+MaxFlowGraph(MaxFlowGraph&& other) noexcept;
 ```
 
 空またはn頂点のグラフを作ります。コピーは残余を独立に保持し、ムーブ元は空になります。
@@ -150,7 +150,7 @@ void reset(int n = 0);
 ### swap
 
 ```text
-void swap(mf_graph& other) noexcept;
+void swap(MaxFlowGraph& other) noexcept;
 ```
 
 保持するグラフ・結果・状態を交換します。
@@ -165,7 +165,7 @@ void swap(mf_graph& other) noexcept;
 ## 使用例
 
 ```cpp
-mf_graph<std::int64_t> graph(4);
+MaxFlowGraph<std::int64_t> graph(4);
 const int id = graph.add_edge(0, 1, 5);
 graph.add_edge(1, 3, 5);
 const auto first = graph.flow(0, 3, 2); // 2だけ流す
@@ -192,7 +192,7 @@ const auto cut = graph.min_cut(0);     // cut[0] == true, cut[3] == false
 ### operator=
 
 ```text
-mf_graph& operator=(mf_graph other) noexcept;
+MaxFlowGraph& operator=(MaxFlowGraph other) noexcept;
 ```
 
 コピー／ムーブ代入し、自身への参照を返します。

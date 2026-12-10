@@ -2,7 +2,7 @@
 #include "Verify/current/common/fast_io.hpp"
 #include <vector>
 int main(){
- int n{},m{};verify_in>>n>>m;scc_graph graph(n);
+ int n{},m{};verify_in>>n>>m;SccGraph graph(n);
  for(int i=0;i<m;++i){int u{},v{};verify_in>>u>>v;graph.add_edge(u,v);}
  const int count=graph.build();const auto& ids=graph.ids();
  // 成分が1個なら全頂点を直接並べる。

@@ -109,7 +109,7 @@ inline std::uint64_t CountSignedSubarraySums(const std::vector<std::int64_t> &pr
         ranks.push_back(static_cast<int>(rank));
     }
 
-    fenwick_tree<std::int64_t> active(size);
+    FenwickTree<std::int64_t> active(size);
     std::uint64_t answer = 0;
     for (std::size_t right = bounds.minimum_length; right < prefix.size(); ++right)
     {

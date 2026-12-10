@@ -16,13 +16,13 @@ class SubstringComparison
 
     static Data prepare(std::string_view text)
     {
-        const auto suffixes = suffix_array(text);
+        const auto suffixes = build_suffix_array(text);
         std::vector<int> rank(suffixes.size());
         for (std::size_t i = 0; i < suffixes.size(); ++i)
         {
             rank[suffixes[i]] = static_cast<int>(i);
         }
-        return {std::move(rank), StaticRangeMinimum<int>(lcp_array(text, suffixes))};
+        return {std::move(rank), StaticRangeMinimum<int>(build_lcp_array(text, suffixes))};
     }
 
     void check_range(std::size_t first, std::size_t length) const

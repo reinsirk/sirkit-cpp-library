@@ -86,7 +86,7 @@ int main()
         check(n, edges);
     }
 
-    sirkit::scc_graph scc(3);
+    sirkit::SccGraph scc(3);
     scc.add_edge(0, 1);
     assert(scc.build() == 3 && scc.condensation()[0].size() <= 1);
 

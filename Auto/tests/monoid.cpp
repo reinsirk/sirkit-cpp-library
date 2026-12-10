@@ -192,7 +192,7 @@ void test_segtree()
     with_interval_monoid(kind, [&]<class M> {
         std::vector<typename M::Node> nodes;
         for (const auto x : values) nodes.push_back(M::lift(x));
-        sirkit::segtree<typename M::Node, M::op, M::e> tree(nodes);
+        sirkit::SegmentTree<typename M::Node, M::op, M::e> tree(nodes);
         auto verify_ranges = [&] {
             for (int l = 0; l <= tree.size(); ++l) {
                 for (int r = l; r <= tree.size(); ++r) {

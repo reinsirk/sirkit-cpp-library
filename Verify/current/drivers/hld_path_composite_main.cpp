@@ -16,7 +16,7 @@ int main(){
  for(int i=0;i+1<n;++i){verify_in>>ends[2*i]>>ends[2*i+1];++degree[ends[2*i]];++degree[ends[2*i+1]];}
  for(int v=0;v<n;++v)graph[v].reserve(degree[v]);
  for(int i=0;i+1<n;++i){graph[ends[2*i]].push_back(ends[2*i+1]);graph[ends[2*i+1]].push_back(ends[2*i]);}
- using Range=segtree<Affine,append_affine,identity_affine>;
+ using Range=SegmentTree<Affine,append_affine,identity_affine>;
  auto hld=HeavyLightDecomposition(graph).with_values<Range,true>(value);
  while(q--){int type{};verify_in>>type;if(type==0){int p{};Affine f{};verify_in>>p>>f.a>>f.b;hld.set(p,f);}else{int u{},v{};std::uint32_t x{};verify_in>>u>>v>>x;const auto f=hld.path_prod(u,v);verify_out<<(std::uint64_t(f.a)*x+f.b)%modulus<<'\n';}}
 }

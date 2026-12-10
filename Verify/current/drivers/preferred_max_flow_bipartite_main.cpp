@@ -76,7 +76,7 @@ int main() {
         right = static_cast<int>(right_ids.size());
     }
     const int source = left + right, sink = source + 1;
-    mf_graph<int> network(sink + 1);
+    MaxFlowGraph<int> network(sink + 1);
     network.reserve_edges(static_cast<std::size_t>(left) + right + m);
     for (int i = 0; i < left; ++i)
         if (!omit_isolated || left_index[i] != 0) network.add_edge(source, i, 1);

@@ -54,20 +54,20 @@ int main(){const auto initial_live=live.load();{
  const auto reference=[](const std::string&text){std::vector<int>order(text.size());std::iota(order.begin(),order.end(),0);std::sort(order.begin(),order.end(),[&](int x,int y){return std::string_view(text).substr(x)<std::string_view(text).substr(y);});return order;};
  const auto expected_patterned=reference(patterned),expected_distinct_lms=reference(distinct_lms);
  for(int kind=0;kind<14;++kind)for(int allowance=0;allowance<80;++allowance){const auto owned=live.load();budget=allowance;try{
-  if(kind==0){auto z=z_algorithm(s);budget=-1;check(z[0]==129&&z.back()==1);}
+  if(kind==0){auto z=build_z_array(s);budget=-1;check(z[0]==129&&z.back()==1);}
   if(kind==1){auto matches=ZMatches(pattern,s);budget=-1;check(matches.size()==97&&matches.front()==0&&matches.back()==96);}
   if(kind==2){PalindromeRadii p(s);budget=-1;check(p.count()==129*130/2);}
   if(kind==3){auto lengths=PalindromicLengths(s);budget=-1;check(lengths.size()==257&&lengths[128]==129);}
-  if(kind==4){auto sa=suffix_array(s);budget=-1;check(sa.size()==129&&sa[0]==128&&sa.back()==0);}
-  if(kind==5){auto sa=suffix_array(numbers);budget=-1;check(sa.size()==129&&sa[0]==128&&sa.back()==0);}
+  if(kind==4){auto sa=build_suffix_array(s);budget=-1;check(sa.size()==129&&sa[0]==128&&sa.back()==0);}
+  if(kind==5){auto sa=build_suffix_array(numbers);budget=-1;check(sa.size()==129&&sa[0]==128&&sa.back()==0);}
   if(kind==6){NTT<> e;auto c=e.convolution(a,b);budget=-1;check(c.size()==225&&c[0]==1&&c[96]==97&&c.back()==1);}
   if(kind==7){NTT<> e;auto c=e.square(a);budget=-1;check(c.size()==257&&c[128]==129&&c.back()==1);}
-  if(kind==8){auto sa=suffix_array(s);auto lcp=lcp_array(s,sa);budget=-1;check(lcp.size()==128&&lcp[0]==1&&lcp.back()==128);}
+  if(kind==8){auto sa=build_suffix_array(s);auto lcp=build_lcp_array(s,sa);budget=-1;check(lcp.size()==128&&lcp[0]==1&&lcp.back()==128);}
   if(kind==9){auto c=ConvolutionMod(a,b);budget=-1;check(c.size()==225&&c[0]==1&&c[96]==97&&c.back()==1);}
-  if(kind==10){auto sa=suffix_array(unique_numbers);budget=-1;check(sa.size()==129&&sa.front()==128&&sa.back()==0);}
-  if(kind==11){auto sa=suffix_array(unique_words);budget=-1;check(sa.size()==129&&sa.front()==128&&sa.back()==0);}
-  if(kind==12){auto sa=suffix_array(patterned);budget=-1;check(sa==expected_patterned);}
-  if(kind==13){auto sa=suffix_array(distinct_lms);budget=-1;check(sa==expected_distinct_lms);}
+  if(kind==10){auto sa=build_suffix_array(unique_numbers);budget=-1;check(sa.size()==129&&sa.front()==128&&sa.back()==0);}
+  if(kind==11){auto sa=build_suffix_array(unique_words);budget=-1;check(sa.size()==129&&sa.front()==128&&sa.back()==0);}
+  if(kind==12){auto sa=build_suffix_array(patterned);budget=-1;check(sa==expected_patterned);}
+  if(kind==13){auto sa=build_suffix_array(distinct_lms);budget=-1;check(sa==expected_distinct_lms);}
  }catch(const std::bad_alloc&){budget=-1;++failures;}check(live.load()==owned);check(a==saved_a&&b==saved_b);check(unique_numbers==saved_unique_numbers&&unique_words==saved_unique_words);check(patterned==saved_patterned&&distinct_lms==saved_distinct_lms);}
  for(int allowance=0;allowance<4;++allowance){PalindromeRadii p(std::string("abba"));const auto old_odd=p.odd,old_even=p.even;budget=allowance;try{p.assign(s);budget=-1;check(p.size()==129);}catch(const std::bad_alloc&){budget=-1;++failures;check(p.odd==old_odd&&p.even==old_even);}}
  // size()がintでも、出力長の倍化を符号付き演算で行わない。

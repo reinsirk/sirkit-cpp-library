@@ -41,7 +41,7 @@ class WalkWeightCongruence
 public:
     WalkWeightCongruence(int n, std::span<const WalkCongruenceEdge> edges)
     {
-        scc_graph components(n);
+        SccGraph components(n);
         components.reserve_edges(edges.size());
         for (const auto &[u, v, weight] : edges)
         {

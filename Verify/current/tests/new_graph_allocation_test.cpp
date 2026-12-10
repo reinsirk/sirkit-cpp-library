@@ -36,7 +36,7 @@ void operator delete[](void*p,std::size_t)noexcept{::operator delete(p);}
 
 void max_flow_preflow_allocation_failure() {
     constexpr int kPaths = 6, kVertices = 2 + kPaths * (kPaths - 1) / 2;
-    mf_graph<> graph(kVertices);
+    MaxFlowGraph<> graph(kVertices);
     int next_vertex = 2;
     for (int length = 1; length <= kPaths; ++length) {
         int from = 0;
@@ -59,31 +59,31 @@ int main(){
  const auto initial=owned.load();std::size_t failures=0,successes=0;
  for(int b=0;b<80;++b){
   {
-   scc_graph graph(8);graph.add_edge(0,1);graph.add_edge(1,0);graph.build();auto ids=graph.ids();const auto before=owned.load();
+   SccGraph graph(8);graph.add_edge(0,1);graph.add_edge(1,0);graph.build();auto ids=graph.ids();const auto before=owned.load();
    budget=b;try{graph.build();budget=-1;++successes;}catch(const std::bad_alloc&){budget=-1;++failures;assert(graph.ids()==ids);assert(owned==before);}assert(graph.size()==8&&graph.edge_count()==2);
   }
   {
-   scc_graph graph(8);graph.add_edge(0,1);graph.add_edge(1,0);const auto expected=graph.scc();const auto before=owned.load();
+   SccGraph graph(8);graph.add_edge(0,1);graph.add_edge(1,0);const auto expected=graph.scc();const auto before=owned.load();
    budget=b;try{auto groups=graph.scc();budget=-1;assert(groups==expected);++successes;}catch(const std::bad_alloc&){budget=-1;++failures;assert(owned==before);assert(graph.component_count()==7);}
    assert(graph.size()==8&&graph.edge_count()==2);
   }
   {
-   scc_graph graph(8);graph.add_edge(0,1);graph.add_edge(1,0);for(int i=0;i<100;++i)graph.add_edge(1,2);graph.add_edge(3,4);graph.build();
+   SccGraph graph(8);graph.add_edge(0,1);graph.add_edge(1,0);for(int i=0;i<100;++i)graph.add_edge(1,2);graph.add_edge(3,4);graph.build();
    const auto expected=graph.condensation(),multi=graph.condensation(false);const auto ids=graph.ids();const auto before=owned.load();
    budget=b;try{auto result=graph.condensation();auto all=graph.condensation(false);budget=-1;assert(result==expected&&all==multi);++successes;}catch(const std::bad_alloc&){budget=-1;++failures;assert(owned==before);}
    assert(graph.ids()==ids&&graph.edge_count()==103);
   }
   {
-   scc_graph graph(8);const auto expected=graph.scc();const auto before=owned.load();budget=b;
+   SccGraph graph(8);const auto expected=graph.scc();const auto before=owned.load();budget=b;
    try{auto groups=graph.scc();budget=-1;assert(groups==expected);++successes;}catch(const std::bad_alloc&){budget=-1;++failures;assert(owned==before);}
    assert(graph.component_count()==8&&graph.edge_count()==0);
   }
   {
-   two_sat sat(3);sat.force(0,true);sat.force(1,false);assert(sat.satisfiable());auto answer=sat.answer();const auto before=owned.load();budget=b;
+   TwoSat sat(3);sat.force(0,true);sat.force(1,false);assert(sat.satisfiable());auto answer=sat.answer();const auto before=owned.load();budget=b;
    try{sat.satisfiable();budget=-1;++successes;}catch(const std::bad_alloc&){budget=-1;++failures;assert(sat.answer()==answer);assert(owned==before);}assert(sat.clause_count()==2);
   }
   for(bool exclusive:{false,true}){
-   two_sat sat(3);sat.force(0,true);sat.force(1,false);assert(sat.satisfiable());const auto before=owned.load();budget=b;
+   TwoSat sat(3);sat.force(0,true);sat.force(1,false);assert(sat.satisfiable());const auto before=owned.load();budget=b;
    try{if(exclusive)sat.add_xor(1,2);else sat.add_clause(1,false,2,true);budget=-1;++successes;}catch(const std::bad_alloc&){budget=-1;++failures;assert(sat.clause_count()==2);assert(sat.value(0));assert(!sat.value(1));assert(owned==before);}
   }
   for(bool inverse:{false,true}){
@@ -97,19 +97,19 @@ int main(){
    try{h.build(large,39);budget=-1;++successes;}catch(const std::bad_alloc&){budget=-1;++failures;assert(h.size()==2&&h.root()==0&&h.jump(0,1,1)==1);assert(owned==before);}
   }
   for(bool self:{false,true}){
-   mf_graph<> graph(4);graph.add_edge(0,1,7);graph.add_edge(1,3,7);assert(graph.flow(0,3)==7);const auto before=owned.load();budget=b;
+   MaxFlowGraph<> graph(4);graph.add_edge(0,1,7);graph.add_edge(1,3,7);assert(graph.flow(0,3)==7);const auto before=owned.load();budget=b;
    try{graph.add_edge(0,self?0:3,5);budget=-1;++successes;}catch(const std::bad_alloc&){budget=-1;++failures;assert(graph.edge_count()==2);assert(graph.get_edge(0).flow==7&&graph.get_edge(1).flow==7);assert(owned==before);}
   }
   {
-   mf_graph<> graph(4);graph.add_edge(0,1,7);graph.add_edge(1,3,7);const auto before=owned.load();budget=b;
+   MaxFlowGraph<> graph(4);graph.add_edge(0,1,7);graph.add_edge(1,3,7);const auto before=owned.load();budget=b;
    try{auto total=graph.flow(0,3);budget=-1;assert(total==7);++successes;}catch(const std::bad_alloc&){budget=-1;++failures;assert(graph.get_edge(0).flow==0&&graph.get_edge(1).flow==0);assert(owned==before);}
   }
   {
-   scc_graph a(3),other(100);other.add_edge(0,1);other.build();a.build();const auto before=owned.load();budget=b;
+   SccGraph a(3),other(100);other.add_edge(0,1);other.build();a.build();const auto before=owned.load();budget=b;
    try{a=other;budget=-1;++successes;}catch(const std::bad_alloc&){budget=-1;++failures;assert(a.size()==3&&a.edge_count()==0&&a.component_count()==3);assert(owned==before);}
   }
   {
-   two_sat a(3),other(100);a.force(0,true);a.satisfiable();other.force(0,false);other.satisfiable();const auto before=owned.load();budget=b;
+   TwoSat a(3),other(100);a.force(0,true);a.satisfiable();other.force(0,false);other.satisfiable();const auto before=owned.load();budget=b;
    try{a=other;budget=-1;++successes;}catch(const std::bad_alloc&){budget=-1;++failures;assert(a.size()==3&&a.value(0));assert(owned==before);}
   }
   {
@@ -117,7 +117,7 @@ int main(){
    try{a=other;budget=-1;++successes;}catch(const std::bad_alloc&){budget=-1;++failures;assert(a.size()==2&&a.root()==0&&a.jump(0,1,1)==1);assert(owned==before);}
   }
   {
-   mf_graph<> a(2),other(8);a.add_edge(0,1,5);a.flow(0,1);for(int i=1;i<8;++i)other.add_edge(i-1,i,3);const auto before=owned.load();budget=b;
+   MaxFlowGraph<> a(2),other(8);a.add_edge(0,1,5);a.flow(0,1);for(int i=1;i<8;++i)other.add_edge(i-1,i,3);const auto before=owned.load();budget=b;
    try{a=other;budget=-1;++successes;}catch(const std::bad_alloc&){budget=-1;++failures;assert(a.size()==2&&a.edge_count()==1&&a.get_edge(0).flow==5);assert(owned==before);}
   }
   assert(owned==initial);

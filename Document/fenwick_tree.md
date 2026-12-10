@@ -1,15 +1,15 @@
 # Fenwick Tree
 
-`fenwick_tree<T>`は、点への加算と区間和を扱います。添字は0始まり、区間は左端を含み右端を含まない[l,r)です。公開名・基本操作はACL形式で、`atcoder::`は付けません。[使用例](../Examples/fenwick_tree_example.cpp)を参照してください。
+`FenwickTree<T>`は、点への加算と区間和を扱います。添字は0始まり、区間は左端を含み右端を含まない[l,r)です。公開名・基本操作はACL形式で、`atcoder::`は付けません。[使用例](../Examples/fenwick_tree_example.cpp)を参照してください。
 
 以下、Nは要素数です。値の演算・コピーをO(1)として計算量を記します。
 
 ## コンストラクタ
 
 ```text
-fenwick_tree();
-explicit fenwick_tree(int n);
-explicit fenwick_tree(const std::vector<T>& values);
+FenwickTree();
+explicit FenwickTree(int n);
+explicit FenwickTree(const std::vector<T>& values);
 ```
 
 空列、0をn個並べた列、または指定したvectorから構築します。
@@ -156,7 +156,7 @@ void clear() noexcept;
 ## swap
 
 ```text
-void swap(fenwick_tree& other) noexcept;
+void swap(FenwickTree& other) noexcept;
 ```
 
 内容と設定を交換します。
@@ -166,7 +166,7 @@ void swap(fenwick_tree& other) noexcept;
 **計算量:** O(1)。値型・比較器のswapの費用は別です。
 
 ```cpp
-fenwick_tree<std::int64_t> sums(std::vector<std::int64_t>{2,0,3,5});
+FenwickTree<std::int64_t> sums(std::vector<std::int64_t>{2,0,3,5});
 sums.add(1,4);                // [2,4,3,5]。
 sums.set(3,1);                // [2,4,3,1]。
 auto total = sums.sum(1,4);   // 8。
@@ -188,8 +188,8 @@ bool以外の整数型は内部を同幅の符号なし型で保持し、型幅�
 ## operator=
 
 ```text
-fenwick_tree& operator=(const fenwick_tree&) = default;
-fenwick_tree& operator=(fenwick_tree&& other) noexcept;
+FenwickTree& operator=(const FenwickTree&) = default;
+FenwickTree& operator=(FenwickTree&& other) noexcept;
 ```
 
 コピーまたはムーブで内容を置き換え、自身への参照を返します。コピーは独立した内容を持ちます。

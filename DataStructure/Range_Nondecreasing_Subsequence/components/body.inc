@@ -73,7 +73,7 @@ template <std::size_t Alphabet>
 class RangeNondecreasingSubsequence
 {
     using Summary = reinsirk::detail::MonotoneSubsequenceSummary<Alphabet>;
-    using Tree = segtree<Summary, reinsirk::detail::JoinMonotoneSubsequences<Alphabet>, reinsirk::detail::EmptyMonotoneSubsequence<Alphabet>>;
+    using Tree = SegmentTree<Summary, reinsirk::detail::JoinMonotoneSubsequences<Alphabet>, reinsirk::detail::EmptyMonotoneSubsequence<Alphabet>>;
 
     Tree tree_;
 

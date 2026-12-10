@@ -17,7 +17,7 @@ std::vector<IncrementalSccMerge> incremental_scc_merges(
 
 時刻 `time` は追加した辺の本数を表します。頂点番号は0始まりで、時刻0では各頂点が自分の成分の代表です。`{time, leader, absorbed}` は、代表が `absorbed` の成分を `leader` の成分に併合する操作です。同じ時刻の操作も返却順に適用します。自己辺と重複辺を渡せます。
 
-頂点数を $n$、追加する辺数を $m$ とすると $O(n+m\log(m+1))$ 時間・$O(n+m)$ 領域です。このファイルは `scc_graph` と `UnionFind` も同梱しています。 [SCC](scc.md) ／ [UnionFind](union_find.md)
+頂点数を $n$、追加する辺数を $m$ とすると $O(n+m\log(m+1))$ 時間・$O(n+m)$ 領域です。このファイルは `SccGraph` と `UnionFind` も同梱しています。 [SCC](scc.md) ／ [UnionFind](union_find.md)
 
 [使用例](../Examples/incremental_scc_example.cpp) ／ [Verify](../Verify/current/submissions/incremental_scc.cpp) ／ [時刻分割・縮約の参考文献](https://doi.org/10.4230/LIPIcs.SWAT.2026.17)
 

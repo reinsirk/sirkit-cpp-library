@@ -6,7 +6,7 @@
 using namespace sirkit;
 int main() {
     const std::string text = "ababa", pattern = "aba";
-    for (int length : z_algorithm(text)) std::cout << length << ' ';
+    for (int length : build_z_array(text)) std::cout << length << ' ';
     std::cout << '\n';
     for (int position : ZMatches(pattern, text)) std::cout << position << ' ';
     std::cout << '\n';

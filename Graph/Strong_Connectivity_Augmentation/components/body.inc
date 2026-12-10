@@ -8,7 +8,7 @@
     {
         throw std::length_error("strong_connectivity_augmentation: vertex count");
     }
-    scc_graph graph(n);
+    SccGraph graph(n);
     graph.reserve_edges(edges.size());
     for (const auto &[from, to] : edges)
     {

@@ -60,8 +60,8 @@ public:
                 previous = sum;
             }
             differences[n] = Storage{} - previous;
-            occurrences_[color] = fenwick_tree<int>(counts);
-            potentials_[color] = fenwick_tree<Storage>(differences);
+            occurrences_[color] = FenwickTree<int>(counts);
+            potentials_[color] = FenwickTree<Storage>(differences);
         }
     }
 
@@ -138,9 +138,9 @@ private:
     HeavyLightDecomposition layout_;
     std::vector<Storage> weights_;
     std::vector<unsigned char> colors_;
-    // fenwick_tree::sumはACL互換の宣言上は非constだが、照会で内容を変えない。
-    mutable std::array<fenwick_tree<int>, 2> occurrences_;
-    mutable std::array<fenwick_tree<Storage>, 2> potentials_;
+    // FenwickTree::sumはACL互換の宣言上は非constだが、照会で内容を変えない。
+    mutable std::array<FenwickTree<int>, 2> occurrences_;
+    mutable std::array<FenwickTree<Storage>, 2> potentials_;
 
     static Graph MakeGraph(std::size_t n, std::span<const Edge> edges)
     {

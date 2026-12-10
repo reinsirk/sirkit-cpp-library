@@ -55,7 +55,7 @@ public:
         {
             initial[i] -= initial[i - 1];
         }
-        differences_ = fenwick_tree<std::uint64_t>(initial);
+        differences_ = FenwickTree<std::uint64_t>(initial);
     }
 
     [[nodiscard]] std::size_t size() const noexcept
@@ -119,7 +119,7 @@ private:
     }
 
     LCA lca_;
-    fenwick_tree<std::uint64_t> differences_;
+    FenwickTree<std::uint64_t> differences_;
     std::vector<T> weights_;
     std::vector<std::pair<int, int>> ranges_;
 };
@@ -155,7 +155,7 @@ class DynamicTreeVertexSums
     std::vector<RmqEntry> rmq_;
     std::vector<std::uint32_t> minimum_;
     std::uint32_t blocks_ = 0;
-    fenwick_tree<std::uint64_t> differences_;
+    FenwickTree<std::uint64_t> differences_;
 
     void check_vertex([[maybe_unused]] int vertex) const
     {
@@ -331,7 +331,7 @@ public:
             initial[vertex.end] -= weight;
         }
         initial.pop_back();
-        differences_ = fenwick_tree<std::uint64_t>(initial);
+        differences_ = FenwickTree<std::uint64_t>(initial);
 
         if (has_internal_fork)
         {

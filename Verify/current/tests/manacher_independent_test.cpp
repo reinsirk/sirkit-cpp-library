@@ -35,7 +35,7 @@ struct LcpQueries {
     int base=1;
     std::vector<int> rank,tree;
     explicit LcpQueries(const std::vector<int>& data) {
-        const auto sa=suffix_array(data,256),lcp=lcp_array(data,sa);
+        const auto sa=build_suffix_array(data,256),lcp=build_lcp_array(data,sa);
         rank.resize(data.size());
         for(int i=0;i<static_cast<int>(sa.size());++i)rank[sa[i]]=i;
         while(base<static_cast<int>(lcp.size()))base*=2;

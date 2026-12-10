@@ -1,15 +1,15 @@
 # Z配列と文字列検索
 
-各位置から始まる接尾辞と、列の先頭との共通接頭辞長を求めます。`sirkit::z_algorithm`は名前空間以外をACLの呼び出し形式に合わせています。
+各位置から始まる接尾辞と、列の先頭との共通接頭辞長を求めます。`sirkit::build_z_array`は名前空間以外をACLの呼び出し形式に合わせています。
 
 ## API
 
-### z_algorithm
+### build_z_array
 
 ```text
-template<class T> std::vector<int> z_algorithm(const std::vector<T>& s);
-inline std::vector<int> z_algorithm(const std::string& s);
-template<class Sequence> requires requires(const Sequence& s) { s.size(); s[0] == s[0]; } std::vector<int> z_algorithm(const Sequence& s);
+template<class T> std::vector<int> build_z_array(const std::vector<T>& s);
+inline std::vector<int> build_z_array(const std::string& s);
+template<class Sequence> requires requires(const Sequence& s) { s.size(); s[0] == s[0]; } std::vector<int> build_z_array(const Sequence& s);
 ```
 
 各位置からの接尾辞と列の先頭との共通接頭辞長を返します。非空ならz[0]=n、空なら空です。
@@ -47,7 +47,7 @@ nは入力列またはtext、mはpatternの長さです。比較・添字アク�
 
 ```cpp
 const std::string text = "ababa", pattern = "aba";
-auto z = z_algorithm(text);                     // {5,0,3,0,1}
+auto z = build_z_array(text);                     // {5,0,3,0,1}
 auto positions = ZMatches(pattern,text);         // {0,2}
 auto lengths = PrefixMatches(pattern,text);     // {3,0,3,0,1}
 ```

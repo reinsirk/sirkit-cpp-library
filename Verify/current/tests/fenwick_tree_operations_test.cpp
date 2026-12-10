@@ -28,7 +28,7 @@ struct Group {
 };
 
 template<class T>
-void check_intervals(fenwick_tree<T>& tree, const std::vector<T>& values) {
+void check_intervals(FenwickTree<T>& tree, const std::vector<T>& values) {
     require(tree.size() == values.size());
     require(tree.empty() == values.empty());
     require(tree.values() == values);
@@ -51,7 +51,7 @@ void check_intervals(fenwick_tree<T>& tree, const std::vector<T>& values) {
 
 template<class T>
 void check_operations(std::vector<T> values) {
-    fenwick_tree<T> tree(values);
+    FenwickTree<T> tree(values);
     check_intervals(tree, values);
     for (std::size_t i = 0; i < values.size(); ++i) {
         const T delta = values[values.size() - 1 - i];
@@ -85,7 +85,7 @@ void check_operations(std::vector<T> values) {
 }
 
 void check_signed_limits(const std::vector<std::int64_t>& values) {
-    fenwick_tree<std::int64_t> tree(values);
+    FenwickTree<std::int64_t> tree(values);
     require(tree.values() == values);
     for (std::size_t i = 0; i < values.size(); ++i) require(tree.get(i) == values[i]);
 #if defined(__SIZEOF_INT128__)
@@ -103,7 +103,7 @@ void check_signed_limits(const std::vector<std::int64_t>& values) {
 }
 
 void check_bounds(const std::vector<std::int64_t>& values) {
-    fenwick_tree<std::int64_t> tree(values);
+    FenwickTree<std::int64_t> tree(values);
     std::int64_t total = 0;
     for (auto value : values) total += value;
     for (std::int64_t target = -1; target <= total + 1; ++target) {
@@ -140,7 +140,7 @@ void check_layout(int size) {
     const std::array positions{0, 510, 511, 512, 513, size - 2, size - 1};
     for (int position : positions) values[position] = 2;
 
-    using Tree = fenwick_tree<T>;
+    using Tree = FenwickTree<T>;
     Tree tree(values);
     require(tree.size() == size && !tree.empty());
     require(tree.values() == values);
@@ -198,7 +198,7 @@ int main() {
         check_layout<std::int32_t>(size);
     }
     std::vector<CopyOnlySum> copy_only{CopyOnlySum(3), CopyOnlySum(5)};
-    const auto recovered = fenwick_tree<CopyOnlySum>(copy_only).values();
+    const auto recovered = FenwickTree<CopyOnlySum>(copy_only).values();
     require(recovered[0].value == 3 && recovered[1].value == 5);
     check_operations<std::uint32_t>({});
     check_operations<Group>({});
@@ -222,17 +222,17 @@ int main() {
     check_signed_limits({high, 0, -high, -1});
     const std::vector<std::int64_t> cancellation{0, 0, 0, 0, -high, 0, high, 0, -2};
     check_signed_limits(cancellation);
-    require(fenwick_tree<std::int64_t>(cancellation).sum(7, 9) == -2);
+    require(FenwickTree<std::int64_t>(cancellation).sum(7, 9) == -2);
 #ifndef SKIP_RUNTIME_CHECKS
     bool rejected = false;
-    try { fenwick_tree<std::int64_t> invalid(-1); }
+    try { FenwickTree<std::int64_t> invalid(-1); }
     catch (const std::exception&) { rejected = true; }
     require(rejected);
-    fenwick_tree<std::int64_t> retained(std::vector<std::int64_t>{1, 2, 3});
+    FenwickTree<std::int64_t> retained(std::vector<std::int64_t>{1, 2, 3});
     rejected = false;
     try { retained.reset(-1); }
     catch (const std::exception&) { rejected = true; }
     require(rejected); require(retained.values() == std::vector<std::int64_t>({1, 2, 3}));
 #endif
-    std::printf("fenwick_tree supplemental checks=%ju\n", static_cast<std::uintmax_t>(checks));
+    std::printf("FenwickTree supplemental checks=%ju\n", static_cast<std::uintmax_t>(checks));
 }

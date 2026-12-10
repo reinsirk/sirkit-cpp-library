@@ -50,7 +50,7 @@ inline WeightedMonotoneMatching maximum_weight_monotone_matching(std::span<const
     std::sort(right_coordinates.begin(), right_coordinates.end());
     right_coordinates.erase(std::unique(right_coordinates.begin(), right_coordinates.end()), right_coordinates.end());
     const auto width = detail::CheckedSegmentArrayCount(right_coordinates.size(), "weighted_monotone_matching: too many positions");
-    segtree<detail::WeightedChainEnd, detail::choose_heavier_chain, detail::empty_weighted_chain> best(width);
+    SegmentTree<detail::WeightedChainEnd, detail::choose_heavier_chain, detail::empty_weighted_chain> best(width);
 
     std::vector<std::size_t> order(n), previous(n);
     std::iota(order.begin(), order.end(), std::size_t{0});

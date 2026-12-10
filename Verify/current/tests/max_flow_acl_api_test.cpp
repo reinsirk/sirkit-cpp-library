@@ -20,7 +20,7 @@ using namespace sirkit;
 #include <vector>
 namespace {
 using I=std::int64_t;
-using G=mf_graph<I>;
+using G=MaxFlowGraph<I>;
 using E=G::edge;
 static_assert(std::is_default_constructible_v<G>);
 static_assert(std::is_constructible_v<G,int>);
@@ -40,7 +40,7 @@ static_assert(std::is_same_v<decltype(E::cap),I> && std::is_same_v<decltype(E::f
 std::uint64_t checks=0;
 void check(bool ok,const std::source_location where=std::source_location::current()) {
     ++checks;
-    if(!ok){std::fprintf(stderr,"mf_graph API failed %s:%u\n",where.file_name(),where.line());std::abort();}
+    if(!ok){std::fprintf(stderr,"MaxFlowGraph API failed %s:%u\n",where.file_name(),where.line());std::abort();}
 }
 template<class Exception,class Fn> void expect(Fn&& fn) {
     bool caught=false;
@@ -138,7 +138,7 @@ void capacity_boundaries() {
     check(!sirkit::detail::MaxFlowCanUsePreflow(kLimit));
 }
 template<class Cap>void limits() {
-    const Cap max=std::numeric_limits<Cap>::max();mf_graph<Cap> g(2);
+    const Cap max=std::numeric_limits<Cap>::max();MaxFlowGraph<Cap> g(2);
     const int first=g.add_edge(0,1,max),second=g.add_edge(0,1,max);
     check(first==0&&second==1);check(g.flow(0,1)==max);check(g.flow(0,1)==max);check(g.flow(0,1)==0);
     check(g.get_edge(first).cap==max&&g.get_edge(first).flow==max);
@@ -246,5 +246,5 @@ int main() {
     reverse_level_search();
     reverse_level_search_budget();
     preflow_queue_orders();
-    std::printf("mf_graph ACL API checks=%" PRIu64 "\n",checks);
+    std::printf("MaxFlowGraph ACL API checks=%" PRIu64 "\n",checks);
 }

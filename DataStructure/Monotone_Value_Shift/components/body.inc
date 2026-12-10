@@ -26,7 +26,7 @@ class MonotoneValueShift
     using Value = std::int64_t;
     using Key = std::uint64_t;
     static constexpr Key kSignBit = Key{1} << 63;
-    segtree<Key, reinsirk::detail::AddMonotoneValueDifferences, reinsirk::detail::EmptyMonotoneValueDifference> differences_;
+    SegmentTree<Key, reinsirk::detail::AddMonotoneValueDifferences, reinsirk::detail::EmptyMonotoneValueDifference> differences_;
 
     static constexpr Key key(Value value) noexcept
     {

@@ -17,10 +17,10 @@ CIバッジはVerify、ASan/UBSan、カバレッジ、通常版の作法検査�
 
 | 提出先 | 対象 | 現行AC | 現行未照合 | 未提出 | 非AC |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Library Checker | 334 | 258 | 76 | 0 | 0 |
-| AOJ | 14 | 14 | 0 | 0 | 0 |
-| Yukicoder | 107 | 102 | 5 | 0 | 0 |
-| AtCoder | 322 | 280 | 42 | 0 | 0 |
+| Library Checker | 334 | 236 | 98 | 0 | 0 |
+| AOJ | 14 | 12 | 2 | 0 | 0 |
+| Yukicoder | 107 | 88 | 19 | 0 | 0 |
+| AtCoder | 322 | 236 | 86 | 0 | 0 |
 
 説明変更のみの再提出免除: 0件、移行前の参考検証: 17件。いずれも再提出対象から除き、現行ACへの新規照合とは区別します。
 
@@ -29,7 +29,7 @@ CIバッジはVerify、ASan/UBSan、カバレッジ、通常版の作法検査�
 
 各ソースの冒頭に、公開APIの引数・戻り値・計算量・前提をまとめています。詳しい説明は、API一覧の直上にあるDocumentへのリンクから参照できます。
 
-公開APIは`sirkit`名前空間内です。競プロ用mainでは`using namespace sirkit;`、名前を明示したいコードでは`sirkit::segtree`等で利用します。共有の無限大定数は`sirkit::kInf`です。
+公開APIは`sirkit`名前空間内です。競プロ用mainでは`using namespace sirkit;`、名前を明示したいコードでは`sirkit::SegmentTree`等で利用します。共有の無限大定数は`sirkit::kInf`です。[AtCoder Libraryとの併用と移行表](Document/acl_coexistence.md)
 
 ## ライブラリの配置とVerify
 

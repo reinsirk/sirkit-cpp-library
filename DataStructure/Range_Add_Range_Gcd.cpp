@@ -10,8 +10,8 @@
 // Mを値・階差の絶対値の上限とし、構築O(n(1+log(M+1)))時間・O(n)領域、add/gcdはO(log(n+1)(1+log(M+1)))時間。
 //
 // [同梱のFenwick木]
-// [fenwick_tree<T>]
-// fenwick_tree()/fenwick_tree(int n)/fenwick_tree(vector<T>): 空列/n要素の0/列から構築。O(n+1)時間・領域。
+// [FenwickTree<T>]
+// FenwickTree()/FenwickTree(int n)/FenwickTree(vector<T>): 空列/n要素の0/列から構築。O(n+1)時間・領域。
 // add(int p,T x): 点加算。sum(int l,int r): 半開区間[l,r)の和をT値で返す。O(log(n+1))、空区間はT{}。
 // 点添字は0<=p<size()、区間は0<=l<=r<=size()。
 // ACL形式の公開APIをsirkit内に定義する。bool以外の整数は内部を符号なしにして型幅のmod 2^bitで計算する。
@@ -24,8 +24,8 @@
 // 添字・区間は既定で検査しSKIP_RUNTIME_CHECKSで除く。容量・添字のオーバーフロー対策は残す。
 //
 // [同梱のセグメント木]
-// [segtree<S, op, e>（ACL形式、sirkit内に定義）]
-// segtree()/segtree(int n)/segtree(vector<S>): 空列/n個の単位元/列から構築。0<=n<=INT_MAX、O(n+1)時間・領域。
+// [SegmentTree<S, op, e>（ACL形式、sirkit内に定義）]
+// SegmentTree()/SegmentTree(int n)/SegmentTree(vector<S>): 空列/n個の単位元/列から構築。0<=n<=INT_MAX、O(n+1)時間・領域。
 // S op(S,S)は結合的、S e()は左右の単位元。同じ呼び出し形式の関数オブジェクトも可。演算/コピーはO(1)。
 // 点添字は0<=p<size()、区間は0<=l<=r<=size()の半開区間。
 // set(int p,S x): 点代入、O(log(n+1))。get(int p): 点のS値、O(1)。prod(int l,int r): 左からの区間積、O(log(n+1))。
@@ -75,13 +75,13 @@ template<> struct FenwickStorage<unsigned __int128> { using type = unsigned __in
 namespace detail {
 inline std::size_t CheckedFenwickStorageSize(std::size_t n, std::size_t limit) {
     if (n > static_cast<std::size_t>(std::numeric_limits<int>::max()) || n >= limit)
-        throw std::length_error("fenwick_tree: size");
+        throw std::length_error("FenwickTree: size");
     return n == 0 ? 0 : n + 1;
 }
 }
 
 template<class T>
-class fenwick_tree {
+class FenwickTree {
     // HLD所有時の読取り専用接続。通常のFenwick操作には使わない。
     using HldFenwickTag = void;
     template<class> friend struct /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::HldFenwickAccess;
@@ -114,7 +114,7 @@ class fenwick_tree {
     }
     static std::size_t checked_size(int n) {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (n < 0) throw std::invalid_argument("fenwick_tree: negative size");
+        if (n < 0) throw std::invalid_argument("FenwickTree: negative size");
 #endif
         return static_cast<std::size_t>(n);
     }
@@ -124,20 +124,20 @@ class fenwick_tree {
         if (!uses_padding(n)) return ordinary;
         const auto extent = offset<true>(n);
         if (extent >= limit)
-            throw std::length_error("fenwick_tree: size");
+            throw std::length_error("FenwickTree: size");
         return extent + 1;
     }
     static std::size_t lowbit(std::size_t x) noexcept { return x & (~x + 1); }
     void check_index(int i) const {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (i < 0 || i >= size()) throw std::out_of_range("fenwick_tree: index");
+        if (i < 0 || i >= size()) throw std::out_of_range("FenwickTree: index");
 #else
         (void)i;
 #endif
     }
     void check_range(int l, int r) const {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (l < 0 || l > r || r > size()) throw std::out_of_range("fenwick_tree: range");
+        if (l < 0 || l > r || r > size()) throw std::out_of_range("FenwickTree: range");
 #else
         (void)l; (void)r;
 #endif
@@ -213,17 +213,17 @@ class fenwick_tree {
         return std::vector<T>(tree_.begin() + 1, tree_.end());
     }
 public:
-    fenwick_tree() = default;
-    explicit fenwick_tree(int n) : tree_(storage_size(checked_size(n)), Storage{}), size_(stored_size(n)) {}
+    FenwickTree() = default;
+    explicit FenwickTree(int n) : tree_(storage_size(checked_size(n)), Storage{}), size_(stored_size(n)) {}
     template<class Values> requires std::is_same_v<Values, std::vector<T>>
-    explicit fenwick_tree(const Values& values) : tree_(storage_size(values.size()), Storage{}), size_(stored_size(static_cast<int>(values.size()))) {
+    explicit FenwickTree(const Values& values) : tree_(storage_size(values.size()), Storage{}), size_(stored_size(static_cast<int>(values.size()))) {
         if (uses_padding(values.size())) build<true>(values);
         else build<false>(values);
     }
-    fenwick_tree(const fenwick_tree&) = default;
-    fenwick_tree& operator=(const fenwick_tree&) = default;
-    fenwick_tree(fenwick_tree&& other) noexcept : tree_(std::move(other.tree_)), size_(std::exchange(other.size_, StoredSize{})) { other.tree_.clear(); }
-    fenwick_tree& operator=(fenwick_tree&& other) noexcept {
+    FenwickTree(const FenwickTree&) = default;
+    FenwickTree& operator=(const FenwickTree&) = default;
+    FenwickTree(FenwickTree&& other) noexcept : tree_(std::move(other.tree_)), size_(std::exchange(other.size_, StoredSize{})) { other.tree_.clear(); }
+    FenwickTree& operator=(FenwickTree&& other) noexcept {
         if (this != &other) { tree_ = std::move(other.tree_); size_ = std::exchange(other.size_, StoredSize{}); other.tree_.clear(); }
         return *this;
     }
@@ -283,7 +283,7 @@ public:
     }
     void reset() { std::fill(tree_.begin(), tree_.end(), Storage{}); }
     void clear() noexcept { tree_.clear(); size_ = StoredSize{}; }
-    void swap(fenwick_tree& other) noexcept { tree_.swap(other.tree_); std::swap(size_, other.size_); }
+    void swap(FenwickTree& other) noexcept { tree_.swap(other.tree_); std::swap(size_, other.size_); }
 };
 #endif
 
@@ -375,36 +375,36 @@ inline int CheckedSegmentArrayCount(std::size_t count, const char* error) {
 #ifndef SIRKIT_SEGMENT_TREE_DEFINED
 #define SIRKIT_SEGMENT_TREE_DEFINED
 template<class S, auto op, auto e>
-class segtree {
-    static_assert(std::is_invocable_r_v<S, decltype(op), S, S>, "segtree: op(S,S) must return S");
-    static_assert(std::is_invocable_r_v<S, decltype(e)>, "segtree: e() must return S");
+class SegmentTree {
+    static_assert(std::is_invocable_r_v<S, decltype(op), S, S>, "SegmentTree: op(S,S) must return S");
+    static_assert(std::is_invocable_r_v<S, decltype(e)>, "SegmentTree: e() must return S");
     using HldSegmentTag = void;
     template<class> friend struct /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::HldSegmentAccess;
     S identity_;
     std::size_t n_ = 0, base_ = 1;
     std::vector<S> data_;
     static std::size_t leaf_base(std::size_t n) {
-        return detail::CheckedSegmentLeafBase(n, std::vector<S>{}.max_size() / 2, "segtree: size");
+        return detail::CheckedSegmentLeafBase(n, std::vector<S>{}.max_size() / 2, "SegmentTree: size");
     }
     static std::size_t checked_size(int n) {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (n < 0) throw std::invalid_argument("segtree: negative size");
+        if (n < 0) throw std::invalid_argument("SegmentTree: negative size");
 #endif
         return static_cast<std::size_t>(n);
     }
     static int vector_size(const std::vector<S>& values) {
-        return detail::CheckedSegmentArrayCount(values.size(), "segtree: int size overflow");
+        return detail::CheckedSegmentArrayCount(values.size(), "SegmentTree: int size overflow");
     }
     void check_index(int i) const {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (i < 0 || static_cast<std::size_t>(i) >= n_) throw std::out_of_range("segtree: index");
+        if (i < 0 || static_cast<std::size_t>(i) >= n_) throw std::out_of_range("SegmentTree: index");
 #else
         (void)i;
 #endif
     }
     void check_range(int l, int r) const {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (l < 0 || l > r || static_cast<std::size_t>(r) > n_) throw std::out_of_range("segtree: range");
+        if (l < 0 || l > r || static_cast<std::size_t>(r) > n_) throw std::out_of_range("SegmentTree: range");
 #else
         (void)l; (void)r;
 #endif
@@ -448,26 +448,26 @@ class segtree {
         }
     }
 public:
-    segtree() : segtree(0) {}
-    explicit segtree(int n)
+    SegmentTree() : SegmentTree(0) {}
+    explicit SegmentTree(int n)
         : identity_(std::invoke(e)), n_(checked_size(n)), base_(leaf_base(n_)),
           data_(n_ ? 2 * base_ : 0, identity_) {}
-    explicit segtree(const std::vector<S>& values) : segtree(vector_size(values)) {
+    explicit SegmentTree(const std::vector<S>& values) : SegmentTree(vector_size(values)) {
         if (!n_) return;
         std::copy(values.begin(), values.end(), data_.begin() + base_);
         rebuild();
     }
-    segtree(const segtree&) = default;
-    segtree& operator=(const segtree& other) {
-        if (this != &other) { segtree replacement(other); swap(replacement); }
+    SegmentTree(const SegmentTree&) = default;
+    SegmentTree& operator=(const SegmentTree& other) {
+        if (this != &other) { SegmentTree replacement(other); swap(replacement); }
         return *this;
     }
-    segtree(segtree&& other)
+    SegmentTree(SegmentTree&& other)
         : identity_(other.identity_), n_(other.n_), base_(other.base_), data_(std::move(other.data_)) {
         other.n_ = 0; other.base_ = 1; other.data_.clear();
     }
-    segtree& operator=(segtree&& other) {
-        if (this != &other) { segtree replacement(std::move(other)); swap(replacement); }
+    SegmentTree& operator=(SegmentTree&& other) {
+        if (this != &other) { SegmentTree replacement(std::move(other)); swap(replacement); }
         return *this;
     }
     int size() const noexcept { return static_cast<int>(n_); }
@@ -553,7 +553,7 @@ public:
     template<class Pred> int max_right(int l, Pred pred) const {
         check_range(l, l);
 #ifndef SKIP_RUNTIME_CHECKS
-        if (!std::invoke(pred, identity_)) throw std::invalid_argument("segtree: predicate(e())");
+        if (!std::invoke(pred, identity_)) throw std::invalid_argument("SegmentTree: predicate(e())");
 #endif
         if (static_cast<std::size_t>(l) == n_) return size();
         S accumulated = identity_;
@@ -578,7 +578,7 @@ public:
     template<class Pred> int min_left(int r, Pred pred) const {
         check_range(r, r);
 #ifndef SKIP_RUNTIME_CHECKS
-        if (!std::invoke(pred, identity_)) throw std::invalid_argument("segtree: predicate(e())");
+        if (!std::invoke(pred, identity_)) throw std::invalid_argument("SegmentTree: predicate(e())");
 #endif
         if (r == 0) return 0;
         S accumulated = identity_;
@@ -603,11 +603,11 @@ public:
         if (!n_) return {};
         return std::vector<S>(data_.begin() + base_, data_.begin() + base_ + n_);
     }
-    void assign(const std::vector<S>& values) { segtree replacement(values); swap(replacement); }
-    void reset(int n) { segtree replacement(n); swap(replacement); }
+    void assign(const std::vector<S>& values) { SegmentTree replacement(values); swap(replacement); }
+    void reset(int n) { SegmentTree replacement(n); swap(replacement); }
     void reset() { std::fill(data_.begin(), data_.end(), identity_); }
     void clear() noexcept { data_.clear(); n_ = 0; base_ = 1; }
-    void swap(segtree& other) noexcept(std::is_nothrow_swappable_v<S>) {
+    void swap(SegmentTree& other) noexcept(std::is_nothrow_swappable_v<S>) {
         using std::swap;
         swap(identity_, other.identity_);
         swap(n_, other.n_); swap(base_, other.base_); data_.swap(other.data_);
@@ -801,8 +801,8 @@ private:
 #endif
     }
 
-    fenwick_tree<Unsigned> modular_;
-    segtree<Unsigned, merge_gcd, zero> magnitude_;
+    FenwickTree<Unsigned> modular_;
+    SegmentTree<Unsigned, merge_gcd, zero> magnitude_;
 };
 
 template <std::signed_integral T>

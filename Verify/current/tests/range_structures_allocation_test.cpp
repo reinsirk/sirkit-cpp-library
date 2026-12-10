@@ -128,7 +128,7 @@ int main() {
     const auto global_before = live.load();
     {
         const std::vector<std::int64_t> numbers(33, 2);
-        construction([&] { return fenwick_tree<std::int64_t>(numbers); }, [&](auto& t) { check(t.values() == numbers); });
+        construction([&] { return FenwickTree<std::int64_t>(numbers); }, [&](auto& t) { check(t.values() == numbers); });
         construction([&] { return DisjointSparseTable<std::int64_t, std::plus<std::int64_t>>(numbers); },
                      [&](auto& t) { check(t.values() == numbers); check(t.all_prod() == 66); });
         DisjointSparseTable<std::int64_t, std::plus<std::int64_t>> integer_disjoint(numbers);
@@ -136,15 +136,15 @@ int main() {
         replacement(integer_disjoint, [&](auto& t) { t.assign(replacement_numbers); },
                     [&](auto& t) { check(t.values() == numbers); },
                     [&](auto& t) { check(t.values() == replacement_numbers); check(t.all_prod() == 195); });
-        fenwick_tree<std::int64_t> bit(numbers);
+        FenwickTree<std::int64_t> bit(numbers);
         replacement(bit, [](auto& t) { t.reset(67); }, [&](auto& t) { check(t.values() == numbers); }, [](auto& t) { check(t.values() == std::vector<std::int64_t>(67)); });
         std::vector<std::string> words(33, std::string(48, 'x'));
-        construction([&] { return segtree<std::string, Join{}, empty_string>(words); }, [&](auto& t) { check(t.values() == words); });
+        construction([&] { return SegmentTree<std::string, Join{}, empty_string>(words); }, [&](auto& t) { check(t.values() == words); });
         construction([&] { return SparseTable<std::string, First>(words, ""); }, [&](auto& t) { check(t.values() == words); check(t.all_prod() == words[0]); });
         construction([&] { return DisjointSparseTable<std::string, Join>(words, ""); }, [&](auto& t) { check(t.values() == words); });
-        using Lazy = lazy_segtree<std::string, Join{}, empty_string, Assign, Act{}, Compose{}, assign_identity>;
+        using Lazy = LazySegmentTree<std::string, Join{}, empty_string, Assign, Act{}, Compose{}, assign_identity>;
         construction([&] { return Lazy(words); }, [&](auto& t) { check(t.values() == words); });
-        segtree<std::string, Join{}, empty_string> segment(words);
+        SegmentTree<std::string, Join{}, empty_string> segment(words);
         SparseTable<std::string, First> sparse(words, "");
         DisjointSparseTable<std::string, Join> disjoint(words, "");
         Lazy lazy(words);

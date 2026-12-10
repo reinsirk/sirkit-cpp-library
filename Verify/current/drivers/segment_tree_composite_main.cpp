@@ -14,7 +14,7 @@ int main() {
     int n{}, q{}; verify_in >> n >> q;
     std::vector<PointAffineFunction> a(n);
     for (auto& f : a) verify_in >> f.a >> f.b;
-    segtree<PointAffineFunction, PointAffineComposition{}, point_affine_identity> tree(a);
+    SegmentTree<PointAffineFunction, PointAffineComposition{}, point_affine_identity> tree(a);
     while (q--) {
         int type{}; verify_in >> type;
         if (type == 0) {

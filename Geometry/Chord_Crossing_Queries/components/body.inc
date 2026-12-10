@@ -57,7 +57,7 @@
     std::ranges::sort(order, {}, &Query::right);
 
     const int size = static_cast<int>(by_left.size());
-    fenwick_tree<int> ends_inside_right(size);
+    FenwickTree<int> ends_inside_right(size);
     std::size_t next = 0;
     std::vector<int> answer(queries.size());
     for (const auto &[left, right, id] : order)

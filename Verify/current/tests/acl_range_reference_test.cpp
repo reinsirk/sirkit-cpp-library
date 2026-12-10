@@ -19,6 +19,8 @@ using namespace sirkit;
 #include <vector>
 
 namespace {
+using namespace atcoder;
+
 std::uint64_t checks = 0;
 void check(bool condition) { ++checks; if (!condition) std::abort(); }
 std::mt19937_64 random(0x4815039a217ULL);
@@ -45,19 +47,19 @@ Affine compose(Affine newer, Affine older) { return {newer.a * older.a, newer.a 
 Affine identity() { return {}; }
 bool aggregate_fits(Sum value) { return value.value <= numeric_bound; }
 
-using OwnSum = ::sirkit::segtree<std::int64_t, add, zero>;
-using RefSum = atcoder::segtree<std::int64_t, add, zero>;
-using OwnWords = ::sirkit::segtree<std::string, join, empty_word>;
-using RefWords = atcoder::segtree<std::string, join, empty_word>;
-using OwnLazy = ::sirkit::lazy_segtree<Sum, sum_op, sum_e, Affine, map_affine, compose, identity>;
-using RefLazy = atcoder::lazy_segtree<Sum, sum_op, sum_e, Affine, map_affine, compose, identity>;
+using OwnSum = SegmentTree<std::int64_t, add, zero>;
+using RefSum = segtree<std::int64_t, add, zero>;
+using OwnWords = SegmentTree<std::string, join, empty_word>;
+using RefWords = segtree<std::string, join, empty_word>;
+using OwnLazy = LazySegmentTree<Sum, sum_op, sum_e, Affine, map_affine, compose, identity>;
+using RefLazy = lazy_segtree<Sum, sum_op, sum_e, Affine, map_affine, compose, identity>;
 
 template<class Mint>
 void modular_fenwick_case() {
     std::vector<Mint> values(17);
     for (auto& value : values) value = Mint(random());
-    ::sirkit::fenwick_tree<Mint> ours(values);
-    atcoder::fenwick_tree<Mint> reference(17);
+    FenwickTree<Mint> ours(values);
+    fenwick_tree<Mint> reference(17);
     for (int i = 0; i < 17; ++i) reference.add(i, values[i]);
     for (int repeat = 0; repeat < 1000; ++repeat) {
         const int p = static_cast<int>(random() % 17);
@@ -78,8 +80,8 @@ void modular_fenwick_case() {
 // signed型も型幅を超える更新・部分和を含め、ACLのmod 2^bitの意味を照合する。
 template<class T>
 void fenwick_case(int n) {
-    ::sirkit::fenwick_tree<T> ours(n);
-    atcoder::fenwick_tree<T> reference(n);
+    FenwickTree<T> ours(n);
+    fenwick_tree<T> reference(n);
     check(ours.sum(0, n) == reference.sum(0, n));
     for (int repeat = 0; repeat < 1800; ++repeat) {
         if (n && (random() & 1)) {
@@ -174,8 +176,8 @@ void lazy_case(int n) {
 }
 
 void empty_and_size_constructors() {
-    ::sirkit::fenwick_tree<std::int64_t> own_fenwick;
-    atcoder::fenwick_tree<std::int64_t> ref_fenwick;
+    FenwickTree<std::int64_t> own_fenwick;
+    fenwick_tree<std::int64_t> ref_fenwick;
     check(own_fenwick.sum(0, 0) == ref_fenwick.sum(0, 0));
     OwnSum own_segment; RefSum ref_segment;
     OwnLazy own_lazy; RefLazy ref_lazy;

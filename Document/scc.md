@@ -1,19 +1,19 @@
 # 強連結成分分解
 
-`scc_graph`は有向グラフを強連結成分に分けます。成分を1頂点にまとめると閉路のない有向グラフ（縮約DAG）になります。[本体](../Graph/SCC.cpp)・[使用例](../Examples/scc_example.cpp)を参照してください。
+`SccGraph`は有向グラフを強連結成分に分けます。成分を1頂点にまとめると閉路のない有向グラフ（縮約DAG）になります。[本体](../Graph/SCC.cpp)・[使用例](../Examples/scc_example.cpp)を参照してください。
 
-型名・コンストラクタ・`add_edge(int,int)`・`scc()`の呼び出しと戻り値は[ACL](https://atcoder.github.io/ac-library/production/document_ja/scc.html)に合わせています。型は`sirkit::scc_graph`です。
+コンストラクタ・`add_edge(int,int)`・`scc()`の呼び出しと戻り値は[ACL](https://atcoder.github.io/ac-library/production/document_ja/scc.html)に合わせています。型は`sirkit::SccGraph`です。
 
 ## API
 
-### scc_graph
+### SccGraph
 
 ```text
-scc_graph();
-explicit scc_graph(int n);
-explicit scc_graph(const Graph& g);
-scc_graph(const scc_graph&);
-scc_graph(scc_graph&& other) noexcept;
+SccGraph();
+explicit SccGraph(int n);
+explicit SccGraph(const Graph& g);
+SccGraph(const SccGraph&);
+SccGraph(SccGraph&& other) noexcept;
 ```
 
 空、n頂点の未分解グラフ、またはGraphから分解済みグラフを作ります。
@@ -157,7 +157,7 @@ void reset(int n = 0);
 ### swap
 
 ```text
-void swap(scc_graph& other) noexcept;
+void swap(SccGraph& other) noexcept;
 ```
 
 保持するグラフ・結果・状態を交換します。
@@ -168,7 +168,7 @@ void swap(scc_graph& other) noexcept;
 
 
 ```cpp
-scc_graph graph(3);
+SccGraph graph(3);
 graph.add_edge(0,1);
 graph.add_edge(1,0);
 graph.add_edge(1,2);
@@ -190,7 +190,7 @@ N頂点・M辺として`scc()`・`build()`・`condensation()`はO(N+M)時間・�
 ### operator=
 
 ```text
-scc_graph& operator=(scc_graph other) noexcept;
+SccGraph& operator=(SccGraph other) noexcept;
 ```
 
 コピー／ムーブ代入し、自身への参照を返します。

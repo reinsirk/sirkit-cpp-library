@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 89748c3d850e31e9f64cda8e550825cf147a6b6df7b82ecbaefa21612a0f9610
+// Verify-SHA256: 3ecd1b58b9f05cb0bcc2b6e66aa52e757c9f38dca841cd8031249e8fbea5c614
 // Verify: https://atcoder.jp/contests/awc0100/tasks/awc0100_j
 // Submission: https://atcoder.jp/contests/awc0100/submissions/81219825
 
@@ -1431,8 +1431,8 @@ HeavyLightValues<Range,Ordered> HeavyLightDecomposition::with_values(const std::
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/segment_tree.md
 //
 // API一覧
-// [segtree<S, op, e>（ACL形式、sirkit内に定義）]
-// segtree()/segtree(int n)/segtree(vector<S>): 空列/n個の単位元/列から構築。0<=n<=INT_MAX、O(n+1)時間・領域。
+// [SegmentTree<S, op, e>（ACL形式、sirkit内に定義）]
+// SegmentTree()/SegmentTree(int n)/SegmentTree(vector<S>): 空列/n個の単位元/列から構築。0<=n<=INT_MAX、O(n+1)時間・領域。
 // S op(S,S)は結合的、S e()は左右の単位元。同じ呼び出し形式の関数オブジェクトも可。演算/コピーはO(1)。
 // 点添字は0<=p<size()、区間は0<=l<=r<=size()の半開区間。
 // set(int p,S x): 点代入、O(log(n+1))。get(int p): 点のS値、O(1)。prod(int l,int r): 左からの区間積、O(log(n+1))。
@@ -1483,36 +1483,36 @@ inline int CheckedSegmentArrayCount(std::size_t count, const char* error) {
 #ifndef SIRKIT_SEGMENT_TREE_DEFINED
 #define SIRKIT_SEGMENT_TREE_DEFINED
 template<class S, auto op, auto e>
-class segtree {
-    static_assert(std::is_invocable_r_v<S, decltype(op), S, S>, "segtree: op(S,S) must return S");
-    static_assert(std::is_invocable_r_v<S, decltype(e)>, "segtree: e() must return S");
+class SegmentTree {
+    static_assert(std::is_invocable_r_v<S, decltype(op), S, S>, "SegmentTree: op(S,S) must return S");
+    static_assert(std::is_invocable_r_v<S, decltype(e)>, "SegmentTree: e() must return S");
     using HldSegmentTag = void;
     template<class> friend struct /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::HldSegmentAccess;
     S identity_;
     std::size_t n_ = 0, base_ = 1;
     std::vector<S> data_;
     static std::size_t leaf_base(std::size_t n) {
-        return detail::CheckedSegmentLeafBase(n, std::vector<S>{}.max_size() / 2, "segtree: size");
+        return detail::CheckedSegmentLeafBase(n, std::vector<S>{}.max_size() / 2, "SegmentTree: size");
     }
     static std::size_t checked_size(int n) {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (n < 0) throw std::invalid_argument("segtree: negative size");
+        if (n < 0) throw std::invalid_argument("SegmentTree: negative size");
 #endif
         return static_cast<std::size_t>(n);
     }
     static int vector_size(const std::vector<S>& values) {
-        return detail::CheckedSegmentArrayCount(values.size(), "segtree: int size overflow");
+        return detail::CheckedSegmentArrayCount(values.size(), "SegmentTree: int size overflow");
     }
     void check_index(int i) const {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (i < 0 || static_cast<std::size_t>(i) >= n_) throw std::out_of_range("segtree: index");
+        if (i < 0 || static_cast<std::size_t>(i) >= n_) throw std::out_of_range("SegmentTree: index");
 #else
         (void)i;
 #endif
     }
     void check_range(int l, int r) const {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (l < 0 || l > r || static_cast<std::size_t>(r) > n_) throw std::out_of_range("segtree: range");
+        if (l < 0 || l > r || static_cast<std::size_t>(r) > n_) throw std::out_of_range("SegmentTree: range");
 #else
         (void)l; (void)r;
 #endif
@@ -1556,26 +1556,26 @@ class segtree {
         }
     }
 public:
-    segtree() : segtree(0) {}
-    explicit segtree(int n)
+    SegmentTree() : SegmentTree(0) {}
+    explicit SegmentTree(int n)
         : identity_(std::invoke(e)), n_(checked_size(n)), base_(leaf_base(n_)),
           data_(n_ ? 2 * base_ : 0, identity_) {}
-    explicit segtree(const std::vector<S>& values) : segtree(vector_size(values)) {
+    explicit SegmentTree(const std::vector<S>& values) : SegmentTree(vector_size(values)) {
         if (!n_) return;
         std::copy(values.begin(), values.end(), data_.begin() + base_);
         rebuild();
     }
-    segtree(const segtree&) = default;
-    segtree& operator=(const segtree& other) {
-        if (this != &other) { segtree replacement(other); swap(replacement); }
+    SegmentTree(const SegmentTree&) = default;
+    SegmentTree& operator=(const SegmentTree& other) {
+        if (this != &other) { SegmentTree replacement(other); swap(replacement); }
         return *this;
     }
-    segtree(segtree&& other)
+    SegmentTree(SegmentTree&& other)
         : identity_(other.identity_), n_(other.n_), base_(other.base_), data_(std::move(other.data_)) {
         other.n_ = 0; other.base_ = 1; other.data_.clear();
     }
-    segtree& operator=(segtree&& other) {
-        if (this != &other) { segtree replacement(std::move(other)); swap(replacement); }
+    SegmentTree& operator=(SegmentTree&& other) {
+        if (this != &other) { SegmentTree replacement(std::move(other)); swap(replacement); }
         return *this;
     }
     int size() const noexcept { return static_cast<int>(n_); }
@@ -1661,7 +1661,7 @@ public:
     template<class Pred> int max_right(int l, Pred pred) const {
         check_range(l, l);
 #ifndef SKIP_RUNTIME_CHECKS
-        if (!std::invoke(pred, identity_)) throw std::invalid_argument("segtree: predicate(e())");
+        if (!std::invoke(pred, identity_)) throw std::invalid_argument("SegmentTree: predicate(e())");
 #endif
         if (static_cast<std::size_t>(l) == n_) return size();
         S accumulated = identity_;
@@ -1686,7 +1686,7 @@ public:
     template<class Pred> int min_left(int r, Pred pred) const {
         check_range(r, r);
 #ifndef SKIP_RUNTIME_CHECKS
-        if (!std::invoke(pred, identity_)) throw std::invalid_argument("segtree: predicate(e())");
+        if (!std::invoke(pred, identity_)) throw std::invalid_argument("SegmentTree: predicate(e())");
 #endif
         if (r == 0) return 0;
         S accumulated = identity_;
@@ -1711,11 +1711,11 @@ public:
         if (!n_) return {};
         return std::vector<S>(data_.begin() + base_, data_.begin() + base_ + n_);
     }
-    void assign(const std::vector<S>& values) { segtree replacement(values); swap(replacement); }
-    void reset(int n) { segtree replacement(n); swap(replacement); }
+    void assign(const std::vector<S>& values) { SegmentTree replacement(values); swap(replacement); }
+    void reset(int n) { SegmentTree replacement(n); swap(replacement); }
     void reset() { std::fill(data_.begin(), data_.end(), identity_); }
     void clear() noexcept { data_.clear(); n_ = 0; base_ = 1; }
-    void swap(segtree& other) noexcept(std::is_nothrow_swappable_v<S>) {
+    void swap(SegmentTree& other) noexcept(std::is_nothrow_swappable_v<S>) {
         using std::swap;
         swap(identity_, other.identity_);
         swap(n_, other.n_); swap(base_, other.base_); data_.swap(other.data_);
@@ -2048,7 +2048,7 @@ int main()
     const sirkit::HeavyLightDecomposition hld(graph);
     constexpr auto minimum = [](std::int64_t a, std::int64_t b) { return std::min(a, b); };
     constexpr auto identity = [] { return std::numeric_limits<std::int64_t>::max(); };
-    const sirkit::segtree<std::int64_t, minimum, identity> range(hld.reorder(weights));
+    const sirkit::SegmentTree<std::int64_t, minimum, identity> range(hld.reorder(weights));
     int questions{};
     verify_in >> questions;
     for (int i = 0; i < questions; ++i)

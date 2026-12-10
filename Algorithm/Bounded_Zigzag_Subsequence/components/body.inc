@@ -78,7 +78,7 @@ inline std::int64_t ExtendZigzagWeight(std::int64_t gain, std::int64_t previous)
     std::sort(keys.begin(), keys.end());
     keys.erase(std::unique(keys.begin(), keys.end()), keys.end());
 
-    segtree<Ends, reinsirk::detail::JoinBoundedZigzagEnds, reinsirk::detail::EmptyBoundedZigzagEnds> tree(static_cast<int>(keys.size()));
+    SegmentTree<Ends, reinsirk::detail::JoinBoundedZigzagEnds, reinsirk::detail::EmptyBoundedZigzagEnds> tree(static_cast<int>(keys.size()));
     const auto lower_rank = [&](std::uint64_t key)
     {
         return static_cast<int>(std::lower_bound(keys.begin(), keys.end(), key) - keys.begin());
