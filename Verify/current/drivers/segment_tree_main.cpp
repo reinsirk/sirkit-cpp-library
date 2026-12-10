@@ -8,7 +8,7 @@ int main() {
     int n{}, q{}; verify_in >> n >> q;
     std::vector<std::int64_t> a(n);
     for (auto& x : a) verify_in >> x;
-    segtree<std::int64_t, range_sum_op, range_sum_identity> tree(a);
+    SegmentTree<std::int64_t, range_sum_op, range_sum_identity> tree(a);
     while (q--) {
         int type{}, p{}; std::int64_t x{}; verify_in >> type >> p >> x;
         if (type == 0) tree.set(p, tree.get(p) + x);

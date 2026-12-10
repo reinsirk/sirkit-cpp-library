@@ -39,7 +39,7 @@ struct IntervalCoverOperations
         return T{1};
     }
 
-    using Scores = lazy_segtree<T, sum, zero, T, product, product, one>;
+    using Scores = LazySegmentTree<T, sum, zero, T, product, product, one>;
 };
 } // namespace detail
 

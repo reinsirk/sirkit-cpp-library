@@ -46,8 +46,8 @@ public:
         coordinates_.erase(std::unique(coordinates_.begin(), coordinates_.end()), coordinates_.end());
         (void)detail::CheckedFenwickStorageSize(coordinates_.size(), coordinates_.max_size());
         const auto n = static_cast<int>(coordinates_.size());
-        counts_ = fenwick_tree<Weight>(n);
-        moments_ = fenwick_tree<detail::L1Moment>(n);
+        counts_ = FenwickTree<Weight>(n);
+        moments_ = FenwickTree<detail::L1Moment>(n);
     }
 
     WeightedL1Statistics(const WeightedL1Statistics &) = default;
@@ -139,8 +139,8 @@ public:
 
 private:
     std::vector<Coordinate> coordinates_;
-    fenwick_tree<Weight> counts_;
-    fenwick_tree<detail::L1Moment> moments_;
+    FenwickTree<Weight> counts_;
+    FenwickTree<detail::L1Moment> moments_;
     Weight total_ = 0;
     Moment moment_;
 

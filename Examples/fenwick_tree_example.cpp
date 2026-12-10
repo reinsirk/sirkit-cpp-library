@@ -6,7 +6,7 @@
 
 using namespace sirkit;
 int main() {
-    fenwick_tree<std::int64_t> sums(std::vector<std::int64_t>{2, 0, 3, 5});
+    FenwickTree<std::int64_t> sums(std::vector<std::int64_t>{2, 0, 3, 5});
     sums.add(1, 4);
     sums.set(3, 1);
     std::cout << sums.sum(1, 4) << '\n'; // 8

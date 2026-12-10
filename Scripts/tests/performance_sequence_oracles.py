@@ -1258,6 +1258,7 @@ _CHECKS = {
     "lis_count": _lis_count,
     "modular_pair_sum_order": _modular_pair_sum,
     "monge_shortest_paths_baseball": _monge_baseball,
+    "fixed_link_monge_shortest_path_baseball": _monge_baseball,
     "pair_product_order": _pair_product,
     "parallel_binary_search_stamp_rally": _stamp_rally,
     "subarray_mex_histogram": _mex_histogram,

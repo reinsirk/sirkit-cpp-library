@@ -70,7 +70,7 @@ inline std::size_t ExtendShuffleLength(std::size_t used, std::size_t length)
     }
 
     std::vector<int> rank(joined_size);
-    const auto order = suffix_array(symbols, kTerminator);
+    const auto order = build_suffix_array(symbols, kTerminator);
     for (std::size_t i = 0; i < order.size(); ++i)
     {
         rank[order[i]] = static_cast<int>(i);

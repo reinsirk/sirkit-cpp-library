@@ -1,6 +1,6 @@
 # Lazy Segment Tree
 
-`lazy_segtree<S,op,e,F,mapping,composition,id>`は、配列の区間をまとめて更新し、区間和・最小値などを求めます。添字は0始まり、区間は左端を含み右端を含まない`[l,r)`です。[加算・区間和の使用例](../Examples/lazy_segment_tree_add_sum_example.cpp)、[代入も扱う使用例](../Examples/lazy_segment_tree_example.cpp)を参照してください。
+`LazySegmentTree<S,op,e,F,mapping,composition,id>`は、配列の区間をまとめて更新し、区間和・最小値などを求めます。添字は0始まり、区間は左端を含み右端を含まない`[l,r)`です。[加算・区間和の使用例](../Examples/lazy_segment_tree_add_sum_example.cpp)、[代入も扱う使用例](../Examples/lazy_segment_tree_example.cpp)を参照してください。
 
 演算とS・FのコピーをO(1)として、構築はO(N+1)時間・領域、更新と区間照会はO(log(N+1))です。
 
@@ -21,11 +21,11 @@ opは括り方で結果が変わらないことが前提です。演算では左
 ## コンストラクタ
 
 ```text
-lazy_segtree();
-explicit lazy_segtree(int n);
-explicit lazy_segtree(const std::vector<S>& values);
-lazy_segtree(const lazy_segtree&) = default;
-lazy_segtree(lazy_segtree&& other);
+LazySegmentTree();
+explicit LazySegmentTree(int n);
+explicit LazySegmentTree(const std::vector<S>& values);
+LazySegmentTree(const LazySegmentTree&) = default;
+LazySegmentTree(LazySegmentTree&& other);
 ```
 
 空列、e()をn個並べた列、または指定列から構築します。
@@ -207,7 +207,7 @@ void clear() noexcept;
 ## swap
 
 ```text
-void swap(lazy_segtree& other);
+void swap(LazySegmentTree& other);
 ```
 
 内容と設定を交換します。
@@ -228,7 +228,7 @@ Sum e() { return {0, 0}; }
 Sum mapping(F add, Sum x) { return {x.value + add * x.length, x.length}; }
 F composition(F newer, F older) { return newer + older; }
 F id() { return 0; }
-using Tree = lazy_segtree<Sum, op, e, F, mapping, composition, id>;
+using Tree = LazySegmentTree<Sum, op, e, F, mapping, composition, id>;
 // 以下はmain内。
 Tree tree(std::vector<Sum>{{1,1}, {2,1}, {3,1}});
 tree.apply(0, 2, 3);                 // 列は[4,5,3]。
@@ -263,8 +263,8 @@ lengthは区間への加算量を「add×要素数」で求めるために持ち
 ## operator=
 
 ```text
-lazy_segtree& operator=(const lazy_segtree& other);
-lazy_segtree& operator=(lazy_segtree&& other);
+LazySegmentTree& operator=(const LazySegmentTree& other);
+LazySegmentTree& operator=(LazySegmentTree&& other);
 ```
 
 コピーまたはムーブで内容を置き換え、自身への参照を返します。コピーは独立した内容を持ちます。

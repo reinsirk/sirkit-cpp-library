@@ -34,7 +34,7 @@ using namespace sirkit;
 // private接続を持たない、外部のACL形式バックエンドを模す。
 template<class S, auto op, auto e>
 class TaglessSegtree {
-    segtree<S, op, e> range_;
+    SegmentTree<S, op, e> range_;
 public:
     explicit TaglessSegtree(const std::vector<S>& values) : range_(values) {}
     S get(int p) const { return range_.get(p); }
@@ -58,15 +58,15 @@ template<class T>T identity(){return T{};}
 Affine ref_op(const Affine& x,const Affine& y){return combine(x,y);}
 int throw_after=-1;
 Affine throwing_op(Affine x,Affine y){if(throw_after==0)throw std::runtime_error("planned");if(throw_after>0)--throw_after;return combine(x,y);}
-using Small=segtree<Affine,combine<Affine>,identity<Affine>>;
-using ConstRef=segtree<Affine,ref_op,identity<Affine>>;
-using Big=segtree<Large,combine<Large>,identity<Large>>;
-using Nontriv=segtree<Nontrivial,combine<Nontrivial>,identity<Nontrivial>>;
-using Throw=segtree<Affine,throwing_op,identity<Affine>>;
+using Small=SegmentTree<Affine,combine<Affine>,identity<Affine>>;
+using ConstRef=SegmentTree<Affine,ref_op,identity<Affine>>;
+using Big=SegmentTree<Large,combine<Large>,identity<Large>>;
+using Nontriv=SegmentTree<Nontrivial,combine<Nontrivial>,identity<Nontrivial>>;
+using Throw=SegmentTree<Affine,throwing_op,identity<Affine>>;
 using Tagless=TaglessSegtree<Affine,combine<Affine>,identity<Affine>>;
 std::int64_t scalar_add(std::int64_t a,std::int64_t b){return a+b;}
 std::int64_t scalar_zero(){return 0;}
-using Scalar=segtree<std::int64_t,scalar_add,scalar_zero>;
+using Scalar=SegmentTree<std::int64_t,scalar_add,scalar_zero>;
 static_assert(::sirkit::detail::HldSegmentAccess<Small>::enabled);
 static_assert(::sirkit::detail::HldSegmentAccess<ConstRef>::enabled);
 static_assert(!::sirkit::detail::HldSegmentAccess<Big>::enabled);

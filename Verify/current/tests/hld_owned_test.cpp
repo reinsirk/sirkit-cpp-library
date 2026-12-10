@@ -52,19 +52,19 @@ Total join(Total a,Total b){return {a.sum+b.sum,a.count+b.count};}Total empty_to
 struct Change{bool assign;I value;};
 Total mapping(Change f,Total a){return {f.assign?f.value*a.count:a.sum+f.value*a.count,a.count};}
 Change composition(Change f,Change g){return f.assign?f:Change{g.assign,g.value+f.value};}Change nochange(){return {false,0};}
-using Sum=segtree<I,plus,zero>;using AclSum=atcoder::segtree<I,plus,zero>;using Min=segtree<I,minop,mine>;
-using Lazy=lazy_segtree<Total,join,empty_total,Change,mapping,composition,nochange>;
+using Sum=SegmentTree<I,plus,zero>;using AclSum=atcoder::segtree<I,plus,zero>;using Min=SegmentTree<I,minop,mine>;
+using Lazy=LazySegmentTree<Total,join,empty_total,Change,mapping,composition,nochange>;
 using AclLazy=atcoder::lazy_segtree<Total,join,empty_total,Change,mapping,composition,nochange>;
 std::string concat(std::string a,const std::string& b){return a+=b;}std::string empty_word(){return {};}
 struct Letter{bool replace;char value;};
 std::string letter_map(Letter f,std::string x){return f.replace?std::string(x.size(),f.value):x;}
 Letter letter_compose(Letter f,Letter g){return f.replace?f:g;}Letter letter_identity(){return {false,0};}
-using Words=segtree<std::string,concat,empty_word>;using AclWords=atcoder::segtree<std::string,concat,empty_word>;
-using WordLazy=lazy_segtree<std::string,concat,empty_word,Letter,letter_map,letter_compose,letter_identity>;
+using Words=SegmentTree<std::string,concat,empty_word>;using AclWords=atcoder::segtree<std::string,concat,empty_word>;
+using WordLazy=LazySegmentTree<std::string,concat,empty_word,Letter,letter_map,letter_compose,letter_identity>;
 using AclWordLazy=atcoder::lazy_segtree<std::string,concat,empty_word,Letter,letter_map,letter_compose,letter_identity>;
 template<class H>concept HasAdd=requires(H& h){h.add(0,I{1});};
 template<class H>concept HasApply=requires(H& h){h.apply(0,Change{});};
-static_assert(HasAdd<HeavyLightValues<fenwick_tree<I>>>);
+static_assert(HasAdd<HeavyLightValues<FenwickTree<I>>>);
 static_assert(!HasAdd<HeavyLightValues<Sum>>);
 static_assert(HasApply<HeavyLightValues<Lazy>>);
 static_assert(!HasApply<HeavyLightValues<Sum>>);
@@ -152,26 +152,26 @@ template<class T,class U,template<class>class Range>void integer_boundary(){
  tree.add(0,T{1});check(tree.get(0)==static_cast<T>(static_cast<U>(maximum)+U{1}));
 }
 void boundaries(){
- integer_boundary<std::int8_t,std::uint8_t,fenwick_tree>();integer_boundary<std::uint8_t,std::uint8_t,fenwick_tree>();
- integer_boundary<I,std::uint64_t,fenwick_tree>();integer_boundary<std::uint64_t,std::uint64_t,fenwick_tree>();
+ integer_boundary<std::int8_t,std::uint8_t,FenwickTree>();integer_boundary<std::uint8_t,std::uint8_t,FenwickTree>();
+ integer_boundary<I,std::uint64_t,FenwickTree>();integer_boundary<std::uint64_t,std::uint64_t,FenwickTree>();
  integer_boundary<I,std::uint64_t,atcoder::fenwick_tree>();integer_boundary<std::uint64_t,std::uint64_t,atcoder::fenwick_tree>();
 #if defined(__SIZEOF_INT128__)
- integer_boundary<__int128,unsigned __int128,fenwick_tree>();integer_boundary<unsigned __int128,unsigned __int128,fenwick_tree>();
+ integer_boundary<__int128,unsigned __int128,FenwickTree>();integer_boundary<unsigned __int128,unsigned __int128,FenwickTree>();
  integer_boundary<__int128,unsigned __int128,atcoder::fenwick_tree>();integer_boundary<unsigned __int128,unsigned __int128,atcoder::fenwick_tree>();
 #endif
- HeavyLightValues<fenwick_tree<I>> default_tree;check(default_tree.empty()&&default_tree.values().empty());
+ HeavyLightValues<FenwickTree<I>> default_tree;check(default_tree.empty()&&default_tree.values().empty());
 #ifndef SKIP_RUNTIME_CHECKS
  expect<std::out_of_range>([&]{(void)default_tree.get(0);});
  expect<std::out_of_range>([&]{default_tree.add(0,1);});
 #endif
  Graph alias_graph{{1,2},{0,3},{0},{1}};
  HeavyLightDecomposition alias_layout(alias_graph,2);auto expected_order=alias_layout.order();
- auto aliased_factory=std::move(alias_layout).with_values<fenwick_tree<int>>(alias_layout.order());check(aliased_factory.values()==expected_order);check(alias_layout.empty());
+ auto aliased_factory=std::move(alias_layout).with_values<FenwickTree<int>>(alias_layout.order());check(aliased_factory.values()==expected_order);check(alias_layout.empty());
  HeavyLightDecomposition alias_direct(alias_graph,1);expected_order=alias_direct.order();
- HeavyLightValues<fenwick_tree<int>> aliased_direct(std::move(alias_direct),alias_direct.order());check(aliased_direct.values()==expected_order);check(alias_direct.empty());
+ HeavyLightValues<FenwickTree<int>> aliased_direct(std::move(alias_direct),alias_direct.order());check(aliased_direct.values()==expected_order);check(alias_direct.empty());
  expected_order=aliased_direct.order();aliased_direct.build(alias_graph,aliased_direct.order(),2);check(aliased_direct.values()==expected_order);
  HeavyLightDecomposition alias_const(alias_graph,3);expected_order=alias_const.order();
- auto aliased_copy=alias_const.with_values<fenwick_tree<int>>(alias_const.order());check(aliased_copy.values()==expected_order);check(alias_const.order()==expected_order);
+ auto aliased_copy=alias_const.with_values<FenwickTree<int>>(alias_const.order());check(aliased_copy.values()==expected_order);check(alias_const.order()==expected_order);
  HeavyLightDecomposition layout(Graph{{1},{0}},1);const auto& const_layout=layout;
  auto first=const_layout.with_values<Sum>(std::vector<I>{1,3});check(layout.size()==2&&first.path_prod(0,1)==4);
  auto second=HeavyLightDecomposition(Graph{{}}).with_values<Sum>(std::vector<I>{9});
@@ -184,22 +184,22 @@ void boundaries(){
 #ifndef SKIP_RUNTIME_CHECKS
  expect<std::out_of_range>([&]{second.set(0,2);});
 #endif
- using Fragile=segtree<I,fragile_op,zero>;auto fragile=HeavyLightDecomposition(Graph{{}}).with_values<Fragile>(std::vector<I>{9});
+ using Fragile=SegmentTree<I,fragile_op,zero>;auto fragile=HeavyLightDecomposition(Graph{{}}).with_values<Fragile>(std::vector<I>{9});
  fail_operation=true;expect<std::runtime_error>([&]{fragile.build(Graph{{1},{0}},std::vector<I>{2,4});});fail_operation=false;
  check(fragile.size()==1&&fragile.get(0)==9&&fragile.path_prod(0,0)==9);
- Graph empty;auto a=HeavyLightDecomposition(empty).with_values<fenwick_tree<I>>(std::vector<I>{});check(a.empty());check(a.values().empty());a.clear();check(a.empty());
- auto h=HeavyLightDecomposition(Graph{{},{}}).with_values<fenwick_tree<I>>(std::vector<I>{5,7});check(h.path_prod(0,0)==5);check(h.path_prod(0,0,true)==0);check(h.subtree_prod(0,true)==0);
+ Graph empty;auto a=HeavyLightDecomposition(empty).with_values<FenwickTree<I>>(std::vector<I>{});check(a.empty());check(a.values().empty());a.clear();check(a.empty());
+ auto h=HeavyLightDecomposition(Graph{{},{}}).with_values<FenwickTree<I>>(std::vector<I>{5,7});check(h.path_prod(0,0)==5);check(h.path_prod(0,0,true)==0);check(h.subtree_prod(0,true)==0);
 #ifndef SKIP_RUNTIME_CHECKS
  expect<std::invalid_argument>([&]{(void)h.path_prod(0,1);});expect<std::out_of_range>([&]{h.add(-1,3);});
- expect<std::invalid_argument>([]{(void)HeavyLightDecomposition(Graph{{}}).with_values<fenwick_tree<I>>(std::vector<I>{});});
+ expect<std::invalid_argument>([]{(void)HeavyLightDecomposition(Graph{{}}).with_values<FenwickTree<I>>(std::vector<I>{});});
  auto l=HeavyLightDecomposition(Graph{{},{}}).with_values<Lazy>(std::vector<Total>{{1,1},{2,1}});expect<std::invalid_argument>([&]{l.path_apply(0,1,Change{false,10});});check(l.values()==std::vector<Total>({{1,1},{2,1}}));
 #endif
- auto wrap=HeavyLightDecomposition(Graph{{1},{0}}).with_values<fenwick_tree<I>>(std::vector<I>{std::numeric_limits<I>::max(),1});check(wrap.path_prod(0,1)==std::numeric_limits<I>::min());wrap.set(0,std::numeric_limits<I>::min());check(wrap.get(0)==std::numeric_limits<I>::min());wrap.set(0,std::numeric_limits<I>::max());check(wrap.get(0)==std::numeric_limits<I>::max());
+ auto wrap=HeavyLightDecomposition(Graph{{1},{0}}).with_values<FenwickTree<I>>(std::vector<I>{std::numeric_limits<I>::max(),1});check(wrap.path_prod(0,1)==std::numeric_limits<I>::min());wrap.set(0,std::numeric_limits<I>::min());check(wrap.get(0)==std::numeric_limits<I>::min());wrap.set(0,std::numeric_limits<I>::max());check(wrap.get(0)==std::numeric_limits<I>::max());
  auto acl=HeavyLightDecomposition(Graph{{1},{0}}).with_values<atcoder::fenwick_tree<I>>(std::vector<I>{std::numeric_limits<I>::max(),1});check(acl.path_prod(0,1)==std::numeric_limits<I>::min());acl.set(0,std::numeric_limits<I>::min());check(acl.get(0)==std::numeric_limits<I>::min());acl.set(0,std::numeric_limits<I>::max());check(acl.get(0)==std::numeric_limits<I>::max());
 }
 }
 int main(){
  std::mt19937_64 rng(0x49acd923);int cases=0;
- for(int n:{0,1,2,9,31,65})for(int shape=0;shape<5;++shape){Graph g=make_graph(n,shape,rng);Reference r(g,n?static_cast<int>(rng()%n):0);scalar_case<fenwick_tree<I>>(r,rng);scalar_case<atcoder::fenwick_tree<I>>(r,rng);scalar_case<Sum>(r,rng);scalar_case<AclSum>(r,rng);minimum_case(r,rng);lazy_case<Lazy,false>(r,rng);lazy_case<AclLazy,false>(r,rng);lazy_case<Lazy,true>(r,rng);word_case<Words>(r,rng);word_case<AclWords>(r,rng);word_case<WordLazy>(r,rng);word_case<AclWordLazy>(r,rng);++cases;}
+ for(int n:{0,1,2,9,31,65})for(int shape=0;shape<5;++shape){Graph g=make_graph(n,shape,rng);Reference r(g,n?static_cast<int>(rng()%n):0);scalar_case<FenwickTree<I>>(r,rng);scalar_case<atcoder::fenwick_tree<I>>(r,rng);scalar_case<Sum>(r,rng);scalar_case<AclSum>(r,rng);minimum_case(r,rng);lazy_case<Lazy,false>(r,rng);lazy_case<AclLazy,false>(r,rng);lazy_case<Lazy,true>(r,rng);word_case<Words>(r,rng);word_case<AclWords>(r,rng);word_case<WordLazy>(r,rng);word_case<AclWordLazy>(r,rng);++cases;}
  boundaries();std::printf("Owned HLD forests=%d checks=%" PRIu64 "\n",cases,checks);
 }

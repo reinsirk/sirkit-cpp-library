@@ -22,7 +22,7 @@ F composition(F newer, F older) { return newer + older; }
 F id() { return 0; } // 何も足さない。
 
 int main() {
-    using Tree = lazy_segtree<Sum, op, e, F, mapping, composition, id>;
+    using Tree = LazySegmentTree<Sum, op, e, F, mapping, composition, id>;
     std::vector<Sum> initial{{1, 1}, {2, 1}, {3, 1}, {4, 1}, {5, 1}};
     Tree tree(initial);
 

@@ -13,7 +13,7 @@ int main() {
     std::vector<std::int64_t> directors(director_count);
     for (auto& capacity : directors) verify_in >> capacity;
     const int source = original_count + director_count, sink = source + 1;
-    mf_graph<std::int64_t> network(sink + 1);
+    MaxFlowGraph<std::int64_t> network(sink + 1);
     for (int i = 0; i < original_count; ++i) network.add_edge(source, i, originals[i]);
     for (int i = 0; i < director_count; ++i) {
         network.add_edge(original_count + i, sink, directors[i]);

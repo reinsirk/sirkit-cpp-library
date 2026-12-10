@@ -8,6 +8,6 @@ $\lfloor(ai+b)/m\rfloor$ は、横軸 $i$ に対して何段の高さまで格�
 
 ## 参考資料
 
-- [AtCoder Library の floor_sum 仕様](https://atcoder.github.io/ac-library/production/document_ja/math.html)
+- [AtCoder Library の sum_floor_linear 仕様](https://atcoder.github.io/ac-library/production/document_ja/math.html)
 
 [床関数の和](../floor_sum.md)

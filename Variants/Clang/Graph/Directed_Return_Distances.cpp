@@ -164,7 +164,7 @@ inline int SccVertexCount(std::size_t vertices) {
 
 #ifndef SIRKIT_SCC_GRAPH_DEFINED
 #define SIRKIT_SCC_GRAPH_DEFINED
-class scc_graph {
+class SccGraph {
     int n_ = 0, count_ = 0;
     std::vector<std::pair<int, int>> edges_;
     std::vector<int> ids_;
@@ -178,26 +178,26 @@ class scc_graph {
     }
 #endif
 public:
-    scc_graph() = default;
-    explicit scc_graph(int n) : n_(n) {
+    SccGraph() = default;
+    explicit SccGraph(int n) : n_(n) {
         if (n < 0) throw std::length_error("SCC: negative size");
     }
-    explicit scc_graph(const Graph& g)
+    explicit SccGraph(const Graph& g)
         : n_(/*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::SccVertexCount(g.size())) {
         for (int u = 0; u < n_; ++u) for (int v : g[u]) add_edge(u, v);
         build();
     }
-    scc_graph(const scc_graph&) = default;
-    scc_graph(scc_graph&& other) noexcept { swap(other); }
-    scc_graph& operator=(scc_graph other) noexcept { swap(other); return *this; }
-    void swap(scc_graph& other) noexcept {
+    SccGraph(const SccGraph&) = default;
+    SccGraph(SccGraph&& other) noexcept { swap(other); }
+    SccGraph& operator=(SccGraph other) noexcept { swap(other); return *this; }
+    void swap(SccGraph& other) noexcept {
         std::swap(n_, other.n_); std::swap(count_, other.count_);
         edges_.swap(other.edges_); ids_.swap(other.ids_);
 #ifndef SKIP_RUNTIME_CHECKS
         std::swap(built_, other.built_);
 #endif
     }
-    void reset(int n = 0) { scc_graph replacement(n); swap(replacement); }
+    void reset(int n = 0) { SccGraph replacement(n); swap(replacement); }
     int size() const noexcept { return n_; }
     std::size_t edge_count() const noexcept { return edges_.size(); }
     void reserve_edges(std::size_t count) { edges_.reserve(count); }
@@ -301,7 +301,7 @@ struct ReturnDistanceArc
 [[nodiscard]] inline std::vector<std::optional<std::uint64_t>>
 directed_return_distances(int n, std::span<const ReturnDistanceArc> edges)
 {
-    scc_graph components(n);
+    SccGraph components(n);
     components.reserve_edges(edges.size());
     for (const auto &[u, v, weight] : edges)
     {

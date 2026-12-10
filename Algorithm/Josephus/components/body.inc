@@ -71,7 +71,7 @@ namespace reinsirk::detail
     {
         throw std::invalid_argument("josephus_order: nonnegative size and positive step required");
     }
-    fenwick_tree<int> alive(std::vector<int>(static_cast<std::size_t>(count), 1));
+    FenwickTree<int> alive(std::vector<int>(static_cast<std::size_t>(count), 1));
     std::vector<int> result;
     result.reserve(static_cast<std::size_t>(count));
     std::uint64_t rank = 0;

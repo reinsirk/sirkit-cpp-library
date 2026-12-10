@@ -47,7 +47,7 @@ public:
         {
             initial[i].offset -= initial[i - 1].offset;
         }
-        differences_ = fenwick_tree<Coefficients>(initial);
+        differences_ = FenwickTree<Coefficients>(initial);
     }
 
     [[nodiscard]] std::size_t size() const noexcept
@@ -108,7 +108,7 @@ private:
     }
 
     LCA lca_;
-    fenwick_tree<Coefficients> differences_;
+    FenwickTree<Coefficients> differences_;
 };
 
 #endif

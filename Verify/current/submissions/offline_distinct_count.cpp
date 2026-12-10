@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 552f081743303853a44abc321cfd29616cd6c1e44177f3edda69cf8186e8c9a4
 // Verify: https://judge.yosupo.jp/problem/static_range_count_distinct
-// Submission: https://judge.yosupo.jp/submission/419655
+// Submission: https://judge.yosupo.jp/submission/422814
 
 // Library: Algorithm/Offline_Distinct_Count.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -14,8 +15,11 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <array>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <span>
 #include <stdexcept>
 #include <utility>
@@ -31,6 +35,102 @@ struct DistinctCountQuery
     std::size_t left;
     std::size_t right;
 };
+
+namespace detail
+{
+inline bool CanPackDistinctPositions(std::uint64_t span, std::size_t size) noexcept
+{
+    return span <= std::numeric_limits<std::uint32_t>::max() && size <= std::numeric_limits<std::uint32_t>::max();
+}
+
+inline void SortDistinctPositions(std::vector<std::uint64_t> &ordered, std::uint64_t span)
+{
+    if (ordered.size() < 1024)
+    {
+        std::sort(ordered.begin(), ordered.end());
+        return;
+    }
+    constexpr unsigned kBits = 10;
+    constexpr unsigned kBuckets = 1U << kBits;
+    constexpr unsigned kMask = kBuckets - 1;
+    const auto bits = std::bit_width(span);
+    std::vector<std::uint64_t> buffer(ordered.size());
+    // 入力は添字順なので、安定な基数ソートでは値を表す上位32ビットだけを使えばよい。
+    for (unsigned shift = 32; shift < 32 + bits; shift += kBits)
+    {
+        std::array<std::uint32_t, kBuckets> positions{};
+        for (const auto entry : ordered)
+        {
+            ++positions[(entry >> shift) & kMask];
+        }
+        std::uint32_t offset = 0;
+        for (auto &position : positions)
+        {
+            offset += std::exchange(position, offset);
+        }
+        for (const auto entry : ordered)
+        {
+            buffer[positions[(entry >> shift) & kMask]++] = entry;
+        }
+        ordered.swap(buffer);
+    }
+}
+
+inline std::vector<std::size_t> DistinctPreviousPositions(std::span<const std::int64_t> values)
+{
+    const auto n = values.size();
+    std::vector<std::size_t> previous(n, n);
+    const auto [minimum, maximum] = std::minmax_element(values.begin(), values.end());
+    // 符号なしの差で、INT64_MINからINT64_MAXまでの幅も表せる。
+    const auto key = [low = static_cast<std::uint64_t>(*minimum)](std::int64_t value)
+    {
+        return static_cast<std::uint64_t>(value) - low;
+    };
+    const auto span = key(*maximum);
+    if (span < n)
+    {
+        std::vector<std::size_t> last(static_cast<std::size_t>(span) + 1, n);
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            previous[i] = std::exchange(last[static_cast<std::size_t>(key(values[i]))], i);
+        }
+        return previous;
+    }
+    if (CanPackDistinctPositions(span, n))
+    {
+        std::vector<std::uint64_t> ordered(n);
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            ordered[i] = (key(values[i]) << 32) | i;
+        }
+        SortDistinctPositions(ordered, span);
+        for (std::size_t i = 1; i < n; ++i)
+        {
+            if ((ordered[i - 1] >> 32) == (ordered[i] >> 32))
+            {
+                previous[static_cast<std::uint32_t>(ordered[i])] = static_cast<std::uint32_t>(ordered[i - 1]);
+            }
+        }
+        return previous;
+    }
+
+    // 値の幅または添字が32ビットに収まらなければ、元の型のまま整列する。
+    std::vector<std::pair<std::int64_t, std::size_t>> ordered(n);
+    for (std::size_t i = 0; i < n; ++i)
+    {
+        ordered[i] = {values[i], i};
+    }
+    std::sort(ordered.begin(), ordered.end());
+    for (std::size_t i = 1; i < n; ++i)
+    {
+        if (ordered[i - 1].first == ordered[i].first)
+        {
+            previous[ordered[i].second] = ordered[i - 1].second;
+        }
+    }
+    return previous;
+}
+} // namespace detail
 
 inline std::vector<std::size_t> offline_distinct_count(std::span<const std::int64_t> values,
                                                        std::span<const DistinctCountQuery> queries)
@@ -66,40 +166,17 @@ inline std::vector<std::size_t> offline_distinct_count(std::span<const std::int6
         }
     }
 
-    std::vector<std::size_t> previous(n, n);
-    {
-        // 同じ値を元の位置順に並べると、1つ前の出現が隣に来る。
-        std::vector<std::pair<std::int64_t, std::size_t>> ordered(n);
-        for (std::size_t i = 0; i < n; ++i)
-        {
-            ordered[i] = {values[i], i};
-        }
-        std::sort(ordered.begin(), ordered.end());
-        for (std::size_t i = 1; i < n; ++i)
-        {
-            if (ordered[i - 1].first == ordered[i].first)
-            {
-                previous[ordered[i].second] = ordered[i - 1].second;
-            }
-        }
-    }
+    const auto previous = detail::DistinctPreviousPositions(values.first(n));
 
-    // 各値の最新位置だけに1を置く、0始まりのFenwick Tree。
+    // 最新でなくなった位置だけを、0始まりのFenwick Treeに加える。
     std::vector<std::size_t> tree(n);
     std::size_t total = 0;
     for (std::size_t i = 0; i < n; ++i)
     {
-        if (previous[i] == n)
-        {
-            ++total;
-        }
+        total += previous[i] == n;
         for (auto old = previous[i]; old < n; old |= old + 1)
         {
-            --tree[old];
-        }
-        for (auto current = i; current < n; current |= current + 1)
-        {
-            ++tree[current];
+            ++tree[old];
         }
         for (auto id = head[i]; id != no_query; id = next_query[id])
         {
@@ -108,7 +185,7 @@ inline std::vector<std::size_t> offline_distinct_count(std::span<const std::int6
             {
                 outside += tree[left - 1];
             }
-            answer[id] = total - outside;
+            answer[id] = total + outside - queries[id].left;
         }
     }
     return answer;
@@ -399,27 +476,171 @@ inline VerifyInput verify_in;
 inline VerifyOutput verify_out;
 #endif
 
+// Verify support: Verify/current/common/unsigned_block_input.hpp
+// SPDX-License-Identifier: CC0-1.0
+#include <algorithm>
+#include <array>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <span>
+
+#ifndef SIRKIT_VERIFY_UNSIGNED_BLOCK_INPUT_DEFINED
+#define SIRKIT_VERIFY_UNSIGNED_BLOCK_INPUT_DEFINED
+
+// Reads whitespace-delimited unsigned 32-bit decimal fields, up to ten digits each.
+class VerifyUnsignedBlockInput
+{
+    static constexpr std::size_t block = 128 * 1024;
+    static constexpr std::size_t lookahead = 10;
+    std::FILE *file_;
+    std::array<unsigned char, block + lookahead> buffer_;
+    std::size_t position_ = 0;
+    std::size_t end_ = 0;
+    bool eof_ = false;
+
+    void refill()
+    {
+        const auto remaining = end_ - position_;
+        std::memmove(buffer_.data(), buffer_.data() + position_, remaining);
+        const auto read = std::fread(buffer_.data() + remaining, 1, block - remaining, file_);
+        position_ = 0;
+        end_ = remaining + read;
+        eof_ = read < block - remaining;
+        std::fill_n(buffer_.data() + end_, lookahead, 0);
+    }
+
+    static std::uint32_t parse(const unsigned char *&cursor)
+    {
+        std::uint32_t value = 0;
+        if constexpr (std::endian::native == std::endian::little)
+        {
+            std::uint64_t word;
+            std::memcpy(&word, cursor, sizeof(word));
+            constexpr std::uint64_t zero = 0x3030303030303030ULL;
+            constexpr std::uint64_t bias = 0x4646464646464646ULL;
+            constexpr std::uint64_t high = 0x8080808080808080ULL;
+            // 連続する8桁を、2桁・4桁のまとまりに順に変換する。
+            if ((((word - zero) | (word + bias)) & high) == 0)
+            {
+                const auto digits = word & 0x0f0f0f0f0f0f0f0fULL;
+                const auto pairs = (digits * 10 + (digits >> 8)) & 0x00ff00ff00ff00ffULL;
+                const auto quads = (pairs * 100 + (pairs >> 16)) & 0x0000ffff0000ffffULL;
+                value = static_cast<std::uint32_t>(quads) * 10000 + static_cast<std::uint32_t>(quads >> 32);
+                cursor += 8;
+            }
+        }
+        while (static_cast<unsigned>(*cursor - '0') < 10)
+        {
+            value = value * 10 + (*cursor - '0');
+            ++cursor;
+        }
+        return value;
+    }
+
+public:
+    explicit VerifyUnsignedBlockInput(std::FILE *file = stdin) : file_(file) {}
+
+    bool read(std::span<std::uint32_t> values)
+    {
+        auto *out = values.data();
+        std::size_t written = 0;
+        while (written < values.size())
+        {
+            if (!eof_ && end_ - position_ < lookahead)
+            {
+                refill();
+            }
+            const auto *cursor = buffer_.data() + position_;
+            const auto *end = buffer_.data() + (eof_ ? end_ : end_ - lookahead + 1);
+            while (cursor < end && written < values.size())
+            {
+                if (*cursor <= ' ')
+                {
+                    ++cursor;
+                    continue;
+                }
+                const auto *start = cursor;
+                out[written] = parse(cursor);
+                if (cursor == start)
+                {
+                    return false;
+                }
+                ++written;
+                if (cursor < buffer_.data() + end_)
+                {
+                    ++cursor;
+                }
+            }
+            position_ = static_cast<std::size_t>(cursor - buffer_.data());
+            if (eof_ && position_ == end_)
+            {
+                break;
+            }
+        }
+        return written == values.size();
+    }
+};
+#endif
+
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <span>
 #include <vector>
 
 int main()
 {
-    std::size_t n{}, q{};
-    verify_in >> n >> q;
-
-    std::vector<std::int64_t> values(n);
-    for (auto &value : values)
+    VerifyUnsignedBlockInput input;
+    std::array<std::uint32_t, 2> dimensions{};
+    if (!input.read(dimensions) || dimensions[1] == 0)
     {
-        verify_in >> value;
+        return 0;
     }
-    std::vector<DistinctCountQuery> queries(q);
-    for (auto &[left, right] : queries)
+    const auto [n, q] = dimensions;
+    std::vector<std::uint32_t> fields(n);
+    if (!input.read(fields))
     {
-        verify_in >> left >> right;
+        return 0;
     }
-    for (auto count : offline_distinct_count(values, queries))
+    const std::vector<std::int64_t> values(fields.begin(), fields.end());
+    constexpr std::size_t kBatch = 1024;
+    // 短い列なら前処理を繰り返す費用が小さいので、照会をまとめて出力する。
+    const bool emit_by_batch = n <= 32;
+    std::array<std::uint32_t, 2 * kBatch> buffer;
+    std::vector<sirkit::DistinctCountQuery> queries;
+    queries.reserve(emit_by_batch ? std::min<std::size_t>(q, kBatch) : q);
+    const auto emit = [&]
     {
-        verify_out << count << '\n';
+        for (const auto count : sirkit::offline_distinct_count(values, queries))
+        {
+            verify_out << count << '\n';
+        }
+    };
+    for (std::size_t remaining = q; remaining != 0;)
+    {
+        const auto count = std::min(kBatch, remaining);
+        const auto block = std::span(buffer).first(2 * count);
+        if (!input.read(block))
+        {
+            return 0;
+        }
+        for (std::size_t i = 0; i < block.size(); i += 2)
+        {
+            queries.push_back({block[i], block[i + 1]});
+        }
+        if (emit_by_batch)
+        {
+            emit();
+            queries.clear();
+        }
+        remaining -= count;
+    }
+    if (!emit_by_batch)
+    {
+        emit();
     }
 }

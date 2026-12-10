@@ -19,20 +19,20 @@ using namespace sirkit;
 
 namespace {
 using Clause = std::tuple<int, bool, int, bool>;
-static_assert(std::is_default_constructible_v<two_sat>);
-static_assert(std::is_constructible_v<two_sat, int>);
-static_assert(!std::is_convertible_v<int, two_sat>);
-static_assert(std::is_same_v<decltype(&two_sat::add_clause), void(two_sat::*)(int,bool,int,bool)>);
-static_assert(std::is_same_v<decltype(&two_sat::satisfiable), bool(two_sat::*)()>);
-static_assert(std::is_same_v<decltype(&two_sat::answer), std::vector<bool>(two_sat::*)()>);
-static_assert(std::is_same_v<decltype(&two_sat::value), bool(two_sat::*)(int) const>);
+static_assert(std::is_default_constructible_v<TwoSat>);
+static_assert(std::is_constructible_v<TwoSat, int>);
+static_assert(!std::is_convertible_v<int, TwoSat>);
+static_assert(std::is_same_v<decltype(&TwoSat::add_clause), void(TwoSat::*)(int,bool,int,bool)>);
+static_assert(std::is_same_v<decltype(&TwoSat::satisfiable), bool(TwoSat::*)()>);
+static_assert(std::is_same_v<decltype(&TwoSat::answer), std::vector<bool>(TwoSat::*)()>);
+static_assert(std::is_same_v<decltype(&TwoSat::value), bool(TwoSat::*)(int) const>);
 template<class T> concept HasSolve = requires(T& value) { value.solve(); };
 template<class T> concept HasConstAnswer = requires(const T& value) { value.answer(); };
-static_assert(!HasSolve<two_sat>);
-static_assert(!HasConstAnswer<two_sat>);
+static_assert(!HasSolve<TwoSat>);
+static_assert(!HasConstAnswer<TwoSat>);
 std::uint64_t checks = 0, formulas = 0;
 void check(bool condition) { ++checks; if (!condition) std::abort(); }
-void empty_repeated(two_sat& formula, int n) {
+void empty_repeated(TwoSat& formula, int n) {
     check(formula.size() == n && formula.clause_count() == 0);
     check(formula.answer().size() == static_cast<std::size_t>(n));
     for (int repeat = 0; repeat < 3; ++repeat) {
@@ -49,7 +49,7 @@ void empty_repeated(two_sat& formula, int n) {
 }
 void empty_cache_lifecycle() {
     for (int n : {0, 1, 7, 65}) {
-        two_sat formula(n);
+        TwoSat formula(n);
         for (int i = 0; i < n; ++i) formula.force(i, true);
         check(formula.satisfiable());
         for (bool value : formula.answer()) check(value);
@@ -67,7 +67,7 @@ void empty_cache_lifecycle() {
         auto moved = std::move(copied);
         empty_repeated(copied, 0);
         empty_repeated(moved, n);
-        two_sat fixed(3);
+        TwoSat fixed(3);
         fixed.force(0, true); fixed.force(1, false);
         check(fixed.satisfiable());
         fixed.swap(moved);
@@ -78,7 +78,7 @@ void empty_cache_lifecycle() {
         empty_repeated(moved, n);
     }
 }
-void default_argument(two_sat formula = {}) {
+void default_argument(TwoSat formula = {}) {
     check(formula.size() == 0);
     check(formula.answer().empty());
     check(formula.satisfiable());
@@ -92,7 +92,7 @@ bool reference(int n, const std::vector<Clause>& clauses) {
     }
     return false;
 }
-void verify(two_sat& formula, int n, const std::vector<Clause>& clauses) {
+void verify(TwoSat& formula, int n, const std::vector<Clause>& clauses) {
     check(formula.size() == n);
     check(formula.clause_count() == clauses.size());
     // ACLでは未実行・UNSAT時もanswer()の長さがnで、内容だけが未規定。
@@ -102,7 +102,7 @@ void verify(two_sat& formula, int n, const std::vector<Clause>& clauses) {
     auto assignment = formula.answer();
     check(assignment.size() == static_cast<std::size_t>(n));
     if (possible) {
-        const two_sat& constant = formula;
+        const TwoSat& constant = formula;
         for (auto [i,a,j,b] : clauses) check((assignment[i] == a) || (assignment[j] == b));
         for (int i = 0; i < n; ++i) check(constant.value(i) == assignment[i]);
         if (n) {
@@ -120,7 +120,7 @@ void verify(two_sat& formula, int n, const std::vector<Clause>& clauses) {
 
 int main() {
     empty_cache_lifecycle();
-    two_sat empty = {};
+    TwoSat empty = {};
     default_argument();
     verify(empty, 0, {});
     for (int n = 1; n <= 2; ++n) {
@@ -129,7 +129,7 @@ int main() {
             for (int right = left; right < 2*n; ++right)
                 all.emplace_back(left/2, static_cast<bool>(left&1), right/2, static_cast<bool>(right&1));
         for (unsigned mask = 0; mask < (1u << all.size()); ++mask) {
-            two_sat formula(n);
+            TwoSat formula(n);
             check(formula.answer().size() == static_cast<std::size_t>(n));
             std::vector<Clause> clauses;
             for (unsigned i = 0; i < all.size(); ++i) if ((mask >> i) & 1u) {
@@ -141,7 +141,7 @@ int main() {
     }
     std::mt19937_64 rng(20261104);
     for (int n = 1; n <= 9; ++n) for (int round = 0; round < 100; ++round) {
-        two_sat formula(n);
+        TwoSat formula(n);
         formula.reserve_clauses(100);
         std::vector<Clause> clauses;
         for (int stage = 0; stage < 6; ++stage) {
@@ -175,12 +175,12 @@ int main() {
     }
     for (int bad : {-1, std::numeric_limits<int>::max()/2+1}) {
         bool threw = false;
-        try { two_sat invalid(bad); } catch (const std::length_error&) { threw = true; }
+        try { TwoSat invalid(bad); } catch (const std::length_error&) { threw = true; }
         check(threw);
     }
 #ifndef SKIP_RUNTIME_CHECKS
     {
-        two_sat formula(2);
+        TwoSat formula(2);
         check(formula.answer().size() == 2);
         bool threw = false;
         try { (void)formula.value(0); } catch (const std::logic_error&) { threw = true; }

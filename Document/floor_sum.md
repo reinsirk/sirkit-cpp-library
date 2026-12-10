@@ -1,17 +1,17 @@
 # 床関数の和
 
-`floor_sum(n, m, a, b)` は、`i = 0, …, n-1` について `floor((a*i+b)/m)` を足した値を返します。例えば、各行の長さが一次式で変わる格子点の個数を数えられます。
+`sum_floor_linear(n, m, a, b)` は、`i = 0, …, n-1` について `floor((a*i+b)/m)` を足した値を返します。例えば、各行の長さが一次式で変わる格子点の個数を数えられます。
 
 ```cpp
-assert(sirkit::floor_sum(4, 3, 2, 1) == 4); // 0 + 1 + 1 + 2
-assert(sirkit::floor_sum(2, 3, -1, 0) == -1); // 0 + (-1)
+assert(sirkit::sum_floor_linear(4, 3, 2, 1) == 4); // 0 + 1 + 1 + 2
+assert(sirkit::sum_floor_linear(2, 3, -1, 0) == -1); // 0 + (-1)
 assert(sirkit::min_of_mod_of_linear(4, 7, 2, 3) == 0); // 3, 5, 0, 2
 ```
 
-## `floor_sum`
+## `sum_floor_linear`
 
 ```text
-std::int64_t floor_sum(std::int64_t n, std::int64_t m,
+std::int64_t sum_floor_linear(std::int64_t n, std::int64_t m,
                        std::int64_t a, std::int64_t b);
 ```
 

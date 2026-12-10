@@ -82,7 +82,7 @@ public:
             begin = end;
         }
 
-        fenwick_tree<int> seen(static_cast<int>(rotation_changes_.size()));
+        FenwickTree<int> seen(static_cast<int>(rotation_changes_.size()));
         for (int i = 0; i < n; ++i)
         {
             const int rank = ranks_[static_cast<std::size_t>(i)];

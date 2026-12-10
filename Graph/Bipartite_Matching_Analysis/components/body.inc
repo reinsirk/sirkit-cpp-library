@@ -70,7 +70,7 @@ inline BipartiteMatchingAnalysis analyze_bipartite_matching(
     const auto right_matches = matching.right_matches();
 
     Graph arcs(n), reverse(n);
-    scc_graph strongly_connected(n);
+    SccGraph strongly_connected(n);
     strongly_connected.reserve_edges(edges.size());
     std::vector<bool> chosen(edges.size()), has_chosen(left);
     for (std::size_t id = 0; id < edges.size(); ++id)

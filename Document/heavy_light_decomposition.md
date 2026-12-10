@@ -2,12 +2,12 @@
 
 `HeavyLightDecomposition`は無向森を分解し、経路や部分木をDFS添字の半開区間へ変換します。`with_values<Range>(values)`が返す`HeavyLightValues`は分解と集計器を所有し、頂点番号で値を更新・集計できます。頂点vの値が`values[v]`になるように値を渡します。
 
-BIT／Segtreeは別途貼り付けます。`Range`は`fenwick_tree<T>`・`segtree<S,op,e>`・`lazy_segtree<S,op,e,F,mapping,composition,id>`、または実ACLの対応型です。分解だけならHLD単独で使えます。[本体](../Graph/Heavy_Light_Decomposition.cpp)・[完全な使用例](../Examples/heavy_light_decomposition_example.cpp)。
+BIT／Segtreeは別途貼り付けます。`Range`は`FenwickTree<T>`・`SegmentTree<S,op,e>`・`LazySegmentTree<S,op,e,F,mapping,composition,id>`、または実ACLの対応型です。分解だけならHLD単独で使えます。[本体](../Graph/Heavy_Light_Decomposition.cpp)・[完全な使用例](../Examples/heavy_light_decomposition_example.cpp)。
 
 ```cpp
 Graph tree{{1}, {0,2}, {1}};
 auto hld = HeavyLightDecomposition(tree)
-    .with_values<fenwick_tree<std::int64_t>>(std::vector<std::int64_t>{10,20,30});
+    .with_values<FenwickTree<std::int64_t>>(std::vector<std::int64_t>{10,20,30});
 hld.add(1, 5);
 auto sum = hld.path_prod(0, 2);      // 65。
 auto subtree = hld.subtree_prod(1); // 55。

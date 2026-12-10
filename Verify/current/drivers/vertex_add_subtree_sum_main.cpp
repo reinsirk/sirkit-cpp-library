@@ -24,7 +24,7 @@ int main()
     {
         flat[i] = values[intervals.vertex_at(i)];
     }
-    sirkit::fenwick_tree<std::uint64_t> sums(flat);
+    sirkit::FenwickTree<std::uint64_t> sums(flat);
     for (int i = 0; i < q; ++i)
     {
         int type = 0, vertex = 0;

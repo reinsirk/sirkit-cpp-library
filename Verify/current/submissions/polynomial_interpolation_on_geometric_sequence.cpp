@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 27389e4ed6c20235733c6a84698154cd715695b06fdc56c6ecbe4ad164e6d44e
 // Verify: https://judge.yosupo.jp/problem/polynomial_interpolation_on_geometric_sequence
-// Submission: https://judge.yosupo.jp/submission/419886
+// Submission: https://judge.yosupo.jp/submission/422820
 
 // Library: Math/Geometric_Polynomial.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -91,6 +92,9 @@ inline bool ntt_avx2_available() noexcept {
 #define SIRKIT_NTT_DEFINED
 template <std::uint32_t Mod = 998244353, std::uint32_t Root = 3>
 class NTT {
+    template <unsigned Radix>
+    friend class BigInteger;
+
     static_assert(Mod >= 3 && Mod < (std::uint32_t{1} << 31) && /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ntt_prime(Mod),
                   "NTT modulus must be an odd prime below 2^31");
     static_assert(Root > 0 && Root < Mod, "NTT root outside modulus");
@@ -599,6 +603,17 @@ class NTT {
         }
         if (n > 1) a[n / 2] = working_normalize(working_multiply(a[n / 2], inverse_n));
     }
+
+    void multiply_spectra(std::vector<std::uint32_t>& a, const std::vector<std::uint32_t>& b) const {
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(__i386__))
+        if (use_avx2(a.size())) {
+            pointwise_avx2(a, b);
+            return;
+        }
+#endif
+        for (std::size_t i = 0; i < a.size(); ++i) a[i] = working_multiply(a[i], b[i]);
+    }
+
     template <bool Check>
     std::vector<std::uint32_t> compute(std::vector<std::uint32_t> a, std::vector<std::uint32_t> b) {
         const std::size_t output = result_size(a.size(), b.size());
@@ -633,11 +648,7 @@ class NTT {
 #else
         forward<Check>(a); forward<Check>(b);
 #endif
-#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(__i386__))
-        if(use_avx2(length))pointwise_avx2(a,b);
-        else
-#endif
-        for (std::size_t i = 0; i < length; ++i) a[i] = working_multiply(a[i], b[i]);
+        multiply_spectra(a, b);
         backward<false>(a); a.resize(output);
         return a;
     }
@@ -712,11 +723,7 @@ public:
 #else
         forward<false>(x);
 #endif
-#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(__i386__))
-        if(use_avx2(length))pointwise_avx2(x,x);
-        else
-#endif
-        for (auto& value : x) value = working_multiply(value, value);
+        multiply_spectra(x, x);
         backward<false>(x); x.resize(output);
         return x;
     }

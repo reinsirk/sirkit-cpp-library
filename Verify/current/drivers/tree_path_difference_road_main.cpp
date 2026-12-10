@@ -41,7 +41,7 @@ int main()
     const sirkit::HeavyLightDecomposition hld(graph);
     constexpr auto minimum = [](std::int64_t a, std::int64_t b) { return std::min(a, b); };
     constexpr auto identity = [] { return std::numeric_limits<std::int64_t>::max(); };
-    const sirkit::segtree<std::int64_t, minimum, identity> range(hld.reorder(weights));
+    const sirkit::SegmentTree<std::int64_t, minimum, identity> range(hld.reorder(weights));
     int questions{};
     verify_in >> questions;
     for (int i = 0; i < questions; ++i)

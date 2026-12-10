@@ -176,10 +176,38 @@ void simulate(int n, std::mt19937 &random)
         }
     }
 }
+
+void CheckBulkBuild()
+{
+    const Forest empty(0, {}, {});
+    assert(empty.size() == 0 && empty.component_count() == 0);
+    const std::vector<Value> values{10, 20, 30, 40, 50, 60, 70, 80};
+    const std::vector<std::pair<int, int>> edges{{0, 3}, {1, 4}, {1, 0}, {0, 2}, {5, 6}};
+    sirkit::EulerTourTree forest(8, values, edges);
+    assert(forest.component_count() == 3);
+    assert(forest.component_sum(2) == 150 && forest.component_sum(5) == 130 && forest.get(7) == 80);
+    assert(forest.subtree_sum(0, 1) == 80 && forest.subtree_sum(1, 0) == 70);
+    assert(forest.subtree_add(1, 0, -10));
+    assert(forest.cut(0, 1) && !forest.cut(0, 1));
+    assert(forest.component_sum(0) == 80 && forest.component_sum(1) == 50);
+    assert(forest.link(3, 6));
+    assert(forest.subtree_sum(6, 3) == 130 && forest.subtree_sum(3, 6) == 80);
+    assert(forest.cut(3, 6) && !forest.connected(3, 6));
+    expect_error<std::invalid_argument>([] { Forest(1, {}, std::array{std::pair{0, 0}}); });
+#ifndef SKIP_RUNTIME_CHECKS
+    expect_error<std::invalid_argument>([] { Forest(3, {}, std::array{std::pair{0, 0}}); });
+    expect_error<std::invalid_argument>([]
+    {
+        Forest(4, {}, std::array{std::pair{0, 1}, std::pair{1, 0}});
+    });
+    expect_error<std::out_of_range>([] { Forest(3, {}, std::array{std::pair{1, 3}}); });
+#endif
+}
 } // namespace
 
 int main()
 {
+    CheckBulkBuild();
     Forest empty(0);
     assert(empty.size() == 0 && empty.component_count() == 0);
     Forest work(1);

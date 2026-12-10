@@ -10,7 +10,7 @@
 | 配布8版の検査 | 対象原本の配布版で単独構文と登録済みの動作テストを確認する。AMD64・ARM64の両方で、LinuxはGCCとClang、WindowsはMSVCとClang、macOSはApple Clangとlibc++を使う。 |
 | QEMU Verify | LoongArch64、RISC-V 64、POWER 64（リトルエンディアン）、s390x（ビッグエンディアン）で、対象Verifyの入力例と共通の移植性テストを実行する。 |
 | 正常系・失敗系 | 入力例・契約テストと補足テストで、正常な結果や失敗時の例外・戻り値を照合する。 |
-| Library Checker公式ケース | 選んだVerifyの全ケースを生成し、公式checkerで照合する。実行上限は1ケース30秒。 |
+| Library Checker公式ケース | 変更の影響を受けるLibrary CheckerのVerifyを選び、各問題の全ケースを公式checkerで照合する。公式データの固定版やケース生成器を変更した場合は、Library CheckerのVerifyを全件選ぶ。実行上限は1ケース30秒。 |
 | 決定的Max・構造ケース | Unionfind、永続UFのNo.2295、2次元・3次元累積和を独立参照と照合する。実行上限は1ケース60秒。 |
 | ASan/UBSan | 通常版のchecked実行で、範囲外アクセス・解放後の参照・未定義動作を検出する。 |
 | カバレッジ | 対象の通常版本体をchecked実行で計測し、行と直接分岐に100%を求める。対象の計測が欠けた場合も失敗。 |

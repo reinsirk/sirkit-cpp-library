@@ -126,6 +126,11 @@ void CheckHugeLength()
     assert(a.size() == 0 && Same(a.all_prod(), Identity()));
     assert(Same(moved.get(kLargest - 1), {1, 4}));
     assert(Same(copy.get(kLargest - 2), {2, 1}));
+    copy.assign(0, kLargest - 1, {1, 3});
+    copy.assign(1, kLargest, {1, 7});
+    assert(Same(copy.prod(0, 2), {1, 10}));
+    assert(Same(copy.prod(kLargest - 2, kLargest), {1, 14}));
+    assert(Same(copy.all_prod(), {1, (3 + 7 * ((kLargest - 1) % kMod)) % kMod}));
     for (auto i = 0; i < 2000; ++i)
     {
         moved.assign(0, kLargest, {1, static_cast<Index>(i)});

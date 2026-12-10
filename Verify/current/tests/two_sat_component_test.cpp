@@ -56,7 +56,7 @@ bool verify(int n, const Edges& edges) {
 }
 void formula(int n, const std::vector<Clause>& clauses) {
     Edges edges;
-    two_sat constraints(n);
+    TwoSat constraints(n);
     for (auto [i, a, j, b] : clauses) {
         constraints.add_clause(i, a, j, b);
         edges.emplace_back(2 * i + !a, 2 * j + b);
@@ -89,7 +89,7 @@ int main() {
         check(TwoSatImplicationCapacity(2, 2, 2, 8) == 4);
         check(TwoSatImplicationCapacity(6, 6, 2, 8) == 8);
         check_length_error([] { (void)TwoSatImplicationCapacity(6, 6, 3, 8); });
-        two_sat constraints(2);
+        TwoSat constraints(2);
         const auto kMaxClauses = Edges{}.max_size() / 2;
         check_length_error([&] { constraints.reserve_clauses(kMaxClauses + 1); });
 #ifndef SKIP_RUNTIME_CHECKS

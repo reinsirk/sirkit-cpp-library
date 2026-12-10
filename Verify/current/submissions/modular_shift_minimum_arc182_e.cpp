@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 6bc1265ad88b2e2454c069617226ec273e521969617c2d4cd5b4ca5e19337486
+// Verify-SHA256: 803d556e23e740a7faa69f7fde0e9bb05430b9e465f1e6d1bdf974aaa6b3ea13
 // Verify: https://atcoder.jp/contests/arc182/tasks/arc182_e
-// Submission: https://atcoder.jp/contests/arc182/submissions/81193718
+// Submission: https://atcoder.jp/contests/arc182/submissions/81385878
 
 // Library: Math/Modular_Shift_Minimum.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -17,7 +17,7 @@
 // count=1またはstepがmodulusの倍数ならO(n)時間。
 //
 // [同梱のFloor Sum]
-// floor_sum(n,m,a,b): i=0..n-1 の floor((a*i+b)/m) の総和。a,bは負でもよい。
+// sum_floor_linear(n,m,a,b): i=0..n-1 の floor((a*i+b)/m) の総和。a,bは負でもよい。
 // 0<=n<2^32、1<=m<2^32。ACLと同じく結果は2^64を法とする符号付き64ビット値。
 // min_of_mod_of_linear(n,m,a,b): i=0..n-1 の (a*i+b) mod m の最小値。1<=n<2^32。
 // 両方ともO(log(m+1))時間・O(1)領域。検査有効時、n,mが範囲外ならstd::invalid_argument。
@@ -39,13 +39,13 @@ namespace sirkit {
 #ifndef SIRKIT_FLOOR_SUM_DEFINED
 #define SIRKIT_FLOOR_SUM_DEFINED
 
-inline std::int64_t floor_sum(std::int64_t n, std::int64_t m, std::int64_t a, std::int64_t b)
+inline std::int64_t sum_floor_linear(std::int64_t n, std::int64_t m, std::int64_t a, std::int64_t b)
 {
 #ifndef SKIP_RUNTIME_CHECKS
     constexpr std::int64_t kLimit = std::int64_t{1} << 32;
     if (n < 0 || n >= kLimit || m <= 0 || m >= kLimit)
     {
-        throw std::invalid_argument("floor_sum: n or m");
+        throw std::invalid_argument("sum_floor_linear: n or m");
     }
 #endif
     if (n == 0)
@@ -190,7 +190,7 @@ inline std::uint32_t ShiftMinimumResidue(std::int64_t value, std::uint32_t modul
     {
         const auto prior = residues[i];
         const auto gap = i + 1 == residues.size() ? modulus - prior + residues.front() : residues[i + 1] - prior;
-        const auto drops = static_cast<std::uint64_t>(floor_sum(count, modulus, slope, prior));
+        const auto drops = static_cast<std::uint64_t>(sum_floor_linear(count, modulus, slope, prior));
         total -= std::uint64_t{gap} * drops;
     }
     return total;

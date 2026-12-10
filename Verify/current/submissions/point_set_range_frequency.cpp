@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 43e10a71a783df1a3340a63083390961f74deb74a05d50df78d8566871ce5727
 // Verify: https://judge.yosupo.jp/problem/point_set_range_frequency
-// Submission: https://judge.yosupo.jp/submission/422085
+// Submission: https://judge.yosupo.jp/submission/422818
 
 // Library: DataStructure/Point_Set_Range_Frequency.cpp
 // SPDX-License-Identifier: CC0-1.0 AND LicenseRef-SplitMix64-Public-Domain

@@ -35,7 +35,7 @@ int main(){
  assert(layout.order()[layout.index(4)]==4);
  // 初期値は頂点番号順。内部の並べ替えを利用側で行う必要はない。
  std::vector<std::int64_t> value{1,2,3,4,5};
- auto hld=HeavyLightDecomposition(tree).with_values<fenwick_tree<std::int64_t>>(value);
+ auto hld=HeavyLightDecomposition(tree).with_values<FenwickTree<std::int64_t>>(value);
  assert(hld.lca(3,4)==1&&hld.jump(3,2,2)==0&&hld.kth_ancestor(4,2)==0);
  assert(hld.path_prod(3,2)==10);
  hld.add(3,10);
@@ -44,12 +44,12 @@ int main(){
  assert(hld.get(3)==14&&hld.path_prod(3,2)==20&&hld.subtree_prod(1)==21);
  assert(current==std::vector<std::int64_t>({1,2,3,14,5}));
  // Ordered=trueなら、経路の向きを変えた文字列も内部で正しく集計する。
- using Words=segtree<std::string,concat,empty_word>;
+ using Words=SegmentTree<std::string,concat,empty_word>;
  auto words=HeavyLightDecomposition(tree).with_values<Words,true>(std::vector<std::string>{"a","b","c","d","e"});
  assert(words.path_prod(3,2)=="dbac");std::cout<<words.path_prod(3,2)<<'\n';
  words.set(3,"D");assert(words.path_prod(3,2)=="Dbac"&&words.path_prod(2,3)=="cabD");
  // Lazyの更新内容はここでは加算量。Sに和と要素数を持たせる。
- using Ranges=lazy_segtree<Total,combine,empty_total,std::int64_t,add_total,compose_add,zero_add>;
+ using Ranges=LazySegmentTree<Total,combine,empty_total,std::int64_t,add_total,compose_add,zero_add>;
  std::vector<Total> initial;for(auto x:current)initial.push_back({x,1});
  auto ranges=HeavyLightDecomposition(tree).with_values<Ranges>(initial);
  ranges.path_apply(3,2,std::int64_t{2});assert(ranges.path_prod(3,2).sum==28);
@@ -57,7 +57,7 @@ int main(){
  ranges.apply(4,std::int64_t{3});assert(ranges.get(4).sum==7);
  // 辺(0,1)=7、辺(1,2)=11。根0の値は単位元0にする。
  Graph chain{{1},{0,2},{1}};
- auto edges=HeavyLightDecomposition(chain).with_values<fenwick_tree<std::int64_t>>(std::vector<std::int64_t>{0,7,11});
+ auto edges=HeavyLightDecomposition(chain).with_values<FenwickTree<std::int64_t>>(std::vector<std::int64_t>{0,7,11});
  assert(edges.path_prod(0,2,true)==18&&edges.subtree_prod(1,true)==11);
  edges.set(2,13); // 子2に格納した親辺(1,2)を代入更新する。
  assert(edges.path_prod(0,2,true)==20&&edges.path_prod(2,2,true)==0&&edges.subtree_prod(2,true)==0);

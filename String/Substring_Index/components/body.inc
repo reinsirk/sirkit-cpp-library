@@ -11,8 +11,8 @@ class SubstringIndex
         {
             detail::suffix_length_check(source.size());
             text.assign(source);
-            suffixes = suffix_array(text);
-            const auto adjacent = lcp_array(text, suffixes);
+            suffixes = build_suffix_array(text);
+            const auto adjacent = build_lcp_array(text, suffixes);
             distinct_prefix.resize(suffixes.size());
             std::uint64_t total = 0;
             for (std::size_t i = 0; i < suffixes.size(); ++i)

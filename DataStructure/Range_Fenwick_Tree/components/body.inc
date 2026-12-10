@@ -137,7 +137,7 @@ private:
     }
 
     // Difference stores a signed change at a position, represented modulo 2^64.
-    fenwick_tree<Difference> differences_;
+    FenwickTree<Difference> differences_;
 };
 
 template <std::integral T, class Allocator>

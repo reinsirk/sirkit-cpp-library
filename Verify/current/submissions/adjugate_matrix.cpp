@@ -1,7 +1,8 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 29577403c047be0709f028f6aa0d9ce842e0497bc042f76b707ed0bbf1828e0e
 #define NDEBUG
 // Verify: https://judge.yosupo.jp/problem/adjugate_matrix
-// Submission: https://judge.yosupo.jp/submission/422066
+// Submission: https://judge.yosupo.jp/submission/422752
 
 // Library: Math/Adjugate_Matrix.cpp
 // SPDX-License-Identifier: CC0-1.0

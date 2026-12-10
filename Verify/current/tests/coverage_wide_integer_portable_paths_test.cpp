@@ -14,7 +14,7 @@
 
 int main()
 {
-    sirkit::fenwick_tree<int> tree(std::vector{1, 2, 3});
+    sirkit::FenwickTree<int> tree(std::vector{1, 2, 3});
     assert(tree.sum(0, 2) == 3);
     tree.add(1, 4);
     assert(tree.sum(1, 3) == 9);

@@ -1,42 +1,63 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "Verify/current/common/fast_io.hpp"
+#include "Verify/current/common/unsigned_block_input.hpp"
+#include <algorithm>
+#include <array>
+#include <cstddef>
 #include <cstdint>
+#include <span>
 #include <utility>
 #include <vector>
 
 int main()
 {
-    int n{}, q{};
-    if (!(verify_in >> n >> q))
+    VerifyUnsignedBlockInput input;
+    std::array<std::uint32_t, 2> dimensions{};
+    if (!input.read(dimensions) || dimensions[0] == 0)
     {
         return 0;
     }
-    std::vector<std::int64_t> weights(n);
-    for (auto &weight : weights)
+    const auto [n, q] = dimensions;
+    const auto edge_values = 2 * (static_cast<std::size_t>(n) - 1);
+    std::vector<std::uint32_t> fields(std::max(edge_values, static_cast<std::size_t>(n)));
+    if (!input.read(std::span(fields).first(n)))
     {
-        verify_in >> weight;
+        return 0;
     }
-    std::vector<std::pair<int, int>> edges(n - 1);
-    for (auto &[from, to] : edges)
+    const std::vector<std::int64_t> weights(fields.begin(), fields.begin() + n);
+    if (!input.read(std::span(fields).first(edge_values)))
     {
-        verify_in >> from >> to;
+        return 0;
+    }
+    std::vector<std::pair<int, int>> edges;
+    edges.reserve(n - 1);
+    for (std::size_t i = 0; i < edge_values; i += 2)
+    {
+        edges.emplace_back(static_cast<int>(fields[i]), static_cast<int>(fields[i + 1]));
     }
     sirkit::DynamicTreeVertexSums sums(weights, edges);
-    for (int i = 0; i < q; ++i)
+    constexpr std::size_t kBatch = 1024;
+    std::array<std::uint32_t, 3 * kBatch> operations;
+    for (std::size_t remaining = q; remaining != 0;)
     {
-        int type{}, u{};
-        verify_in >> type >> u;
-        if (type == 0)
+        const auto count = std::min(kBatch, remaining);
+        const auto block = std::span(operations).first(3 * count);
+        if (!input.read(block))
         {
-            std::int64_t amount{};
-            verify_in >> amount;
-            sums.add_weight(u, amount);
+            return 0;
         }
-        else
+        for (std::size_t i = 0; i < block.size(); i += 3)
         {
-            int v{};
-            verify_in >> v;
-            verify_out << *sums.path_sum(u, v) << '\n';
+            const auto u = static_cast<int>(block[i + 1]);
+            if (block[i] == 0)
+            {
+                sums.add_weight(u, block[i + 2]);
+            }
+            else
+            {
+                verify_out << *sums.path_sum(u, static_cast<int>(block[i + 2])) << '\n';
+            }
         }
+        remaining -= count;
     }
 }

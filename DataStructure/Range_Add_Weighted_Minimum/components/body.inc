@@ -125,7 +125,7 @@ private:
         return result;
     }
 
-    lazy_segtree<Summary, merge, identity, T, translate, compose, zero> tree_;
+    LazySegmentTree<Summary, merge, identity, T, translate, compose, zero> tree_;
 };
 
 template <std::signed_integral T, class Weight, class ValuesAllocator, class WeightsAllocator>

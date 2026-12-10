@@ -16,7 +16,7 @@ inline void check_chain_cover_network_size(std::size_t components)
 inline std::vector<std::vector<int>> minimum_reachability_chain_cover(
     int n, std::span<const std::pair<int, int>> edges)
 {
-    scc_graph graph(n);
+    SccGraph graph(n);
     graph.reserve_edges(edges.size());
     for (const auto &[u, v] : edges)
     {
@@ -29,7 +29,7 @@ inline std::vector<std::vector<int>> minimum_reachability_chain_cover(
 
     // 各成分だけを通る流量1の歩道から始め、残余グラフで歩道同士をつなぐ。
     const int cancel_from = 2 * count, cancel_to = cancel_from + 1;
-    mf_graph<int> residual(cancel_to + 1);
+    MaxFlowGraph<int> residual(cancel_to + 1);
     std::vector<int> cancel_starts(count), cancel_ends(count);
     struct Transit
     {

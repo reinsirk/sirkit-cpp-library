@@ -23,7 +23,7 @@ inline std::vector<WalkWeightRange> walk_weight_ranges(int n, std::span<const Wa
         throw std::out_of_range("walk weight ranges: source out of range");
     }
 #endif
-    scc_graph graph(n);
+    SccGraph graph(n);
     graph.reserve_edges(edges.size());
     std::vector<std::vector<std::pair<int, std::int32_t>>> adjacent(n);
     for (const auto &[u, v, weight] : edges)

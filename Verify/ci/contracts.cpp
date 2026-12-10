@@ -61,7 +61,7 @@ Integer compose(Integer first, Integer second) { return first + second; }
 Result fenwick_contract() {
     Result result{"DataStructure/Fenwick_Tree.cpp"};
     std::vector<Integer> values{3, 1, 4, 1, 5, 9, 2};
-    sirkit::fenwick_tree<Integer> tree(values);
+    sirkit::FenwickTree<Integer> tree(values);
     tree.add(2, 7); values[2] += 7;
     tree.set(5, 6); values[5] = 6;
     for (int left = 0; left <= tree.size(); ++left)
@@ -81,7 +81,7 @@ Result fenwick_contract() {
 Result segment_contract() {
     Result result{"DataStructure/Segment_Tree.cpp"};
     std::vector<Integer> values{3, 1, 4, 1, 5, 9, 2};
-    sirkit::segtree<Integer, sum_op, zero> tree(values);
+    sirkit::SegmentTree<Integer, sum_op, zero> tree(values);
     tree.set(2, 8); values[2] = 8;
     for (int left = 0; left <= tree.size(); ++left)
         for (int right = left; right <= tree.size(); ++right)
@@ -102,7 +102,7 @@ Result lazy_contract() {
     Result result{"DataStructure/Lazy_Segment_Tree.cpp"};
     std::vector<Integer> values{3, 1, 4, 1, 5, 9, 2};
     std::vector<Sum> initial; for (auto value : values) initial.push_back({value, 1});
-    sirkit::lazy_segtree<Sum, lazy_op, lazy_zero, Integer, apply_add, compose, zero> tree(initial);
+    sirkit::LazySegmentTree<Sum, lazy_op, lazy_zero, Integer, apply_add, compose, zero> tree(initial);
     tree.apply(1, 6, 3); for (int index = 1; index < 6; ++index) values[index] += 3;
     tree.apply(3, 2); values[3] += 2;
     for (int left = 0; left <= tree.size(); ++left)

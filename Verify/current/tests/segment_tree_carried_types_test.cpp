@@ -59,7 +59,7 @@ void deleted_overloads() {
         static_assert(!std::is_invocable_v<Add<Case>, const S&, const S&>);
     std::mt19937 random(19003 + Case);
     for (const int n : {0, 1, 2, 3, 7, 8, 9, 31, 32, 33, 127, 128, 129, 257}) {
-        segtree<S, Add<Case>{}, zero<Case>> tree(n);
+        SegmentTree<S, Add<Case>{}, zero<Case>> tree(n);
         std::vector<int> values(n, 0);
         check(tree.size() == n); check(tree.all_prod().x == 0);
         if (!n) continue;
@@ -100,7 +100,7 @@ void noncommutative() {
     std::mt19937 random(81769);
     for (const int n : {1, 2, 3, 7, 8, 9, 31, 32, 33, 63, 64, 65, 127, 128, 129, 257}) {
         std::vector<Affine> values(n, identity());
-        segtree<Affine, compose, identity> tree(values);
+        SegmentTree<Affine, compose, identity> tree(values);
         for (int rep = 0; rep < 200; ++rep) {
             const int p = random() % n;
             const Affine v(random() % modulus, random() % modulus);
@@ -132,9 +132,9 @@ void bool_and_owning_type() {
     std::mt19937 random(17057);
     for (const int n : {1, 2, 3, 7, 8, 9, 33, 65}) {
         std::vector<bool> bits(n, true);
-        segtree<bool, std::logical_and<bool>{}, true_value> boolean_tree(bits);
+        SegmentTree<bool, std::logical_and<bool>{}, true_value> boolean_tree(bits);
         std::vector<std::string> words(n);
-        segtree<std::string, join, empty_word> word_tree(words);
+        SegmentTree<std::string, join, empty_word> word_tree(words);
         for (int rep = 0; rep < 150; ++rep) {
             const int p = random() % n;
             bits[p] = !bits[p];

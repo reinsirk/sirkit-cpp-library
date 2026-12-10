@@ -46,7 +46,7 @@ int main() {
     for (const auto n : {0, 1, 2, 3, 7, 8, 9, 31, 32, 33, 65, 128, 257}) {
         std::vector<std::int64_t> a(n);
         for (auto& x : a) x = static_cast<std::int64_t>(random() % 100);
-        fenwick_tree<std::int64_t> tree(a);
+        FenwickTree<std::int64_t> tree(a);
         check(tree.size() == a.size()); check(tree.empty() == a.empty()); check(tree.values() == a);
         for (int rep = 0; rep < 1500; ++rep) {
             if (n && random() % 3 == 0) {
@@ -80,10 +80,10 @@ int main() {
         expect_range([&] { (void)tree.sum(-1, 0); }); expect_range([&] { (void)tree.sum(0, -1); });
         expect_range([&] { (void)tree.sum(1, 0); }); expect_range([&] { (void)tree.sum(0, n + 1); });
     }
-    fenwick_tree<std::uint32_t> wrapped(std::vector<std::uint32_t>{0xffffffffU, 2, 0x80000000U});
+    FenwickTree<std::uint32_t> wrapped(std::vector<std::uint32_t>{0xffffffffU, 2, 0x80000000U});
     check(wrapped.sum(0, 2) == 1U); check(wrapped.values() == std::vector<std::uint32_t>({0xffffffffU, 2, 0x80000000U}));
 #ifndef SKIP_RUNTIME_CHECKS
-    bool invalid = false; try { fenwick_tree<int> impossible(-1); } catch (const std::exception&) { invalid = true; } check(invalid);
+    bool invalid = false; try { FenwickTree<int> impossible(-1); } catch (const std::exception&) { invalid = true; } check(invalid);
 #endif
-    std::printf("fenwick_tree checks=%ju\n", static_cast<std::uintmax_t>(checks));
+    std::printf("FenwickTree checks=%ju\n", static_cast<std::uintmax_t>(checks));
 }

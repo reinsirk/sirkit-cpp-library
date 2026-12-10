@@ -7,13 +7,13 @@ int main() {
     int n{}, q{}; std::string initial; verify_in >> n >> q >> initial;
     auto tree = [&] {
         if (std::count(initial.begin(), initial.end(), '1') <= n / 64) {
-            fenwick_tree<int> result(n);
+            FenwickTree<int> result(n);
             for (int i = 0; i < n; ++i) if (initial[i] == '1') result.set(i, 1);
             return result;
         }
         std::vector<int> values(n);
         for (int i = 0; i < n; ++i) values[i] = initial[i] - '0';
-        return fenwick_tree<int>(values);
+        return FenwickTree<int>(values);
     }();
     while (q--) {
         int type{}, k{}; verify_in >> type >> k;

@@ -116,6 +116,6 @@ public:
     }
 
 private:
-    segtree<BracketSummary, detail::merge_bracket_summaries, detail::empty_bracket_summary> tree_;
+    SegmentTree<BracketSummary, detail::merge_bracket_summaries, detail::empty_bracket_summary> tree_;
 };
 #endif

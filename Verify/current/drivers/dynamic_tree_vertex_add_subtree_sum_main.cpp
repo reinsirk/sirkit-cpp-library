@@ -2,6 +2,7 @@
 #include "Verify/current/common/fast_io.hpp"
 
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 int main()
@@ -13,13 +14,12 @@ int main()
     {
         verify_in >> value;
     }
-    EulerTourTree<> forest(n, initial);
-    for (int i = 1; i < n; ++i)
+    std::vector<std::pair<int, int>> edges(n - 1);
+    for (auto &[u, v] : edges)
     {
-        int u, v;
         verify_in >> u >> v;
-        static_cast<void>(forest.link(u, v));
     }
+    EulerTourTree<> forest(n, initial, edges);
     for (int i = 0; i < q; ++i)
     {
         int type;

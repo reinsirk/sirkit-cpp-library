@@ -17,6 +17,7 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -74,7 +75,7 @@ public:
         : length_(values.size()), identity_(std::invoke(e))
     {
         Reserve(values.size());
-        root_ = Build(values);
+        root_ = Build(values, 0);
     }
 
     RangeAssignRangeProduct(const RangeAssignRangeProduct &) = default;
@@ -128,16 +129,13 @@ public:
             // 根を再利用し、毎回全区間を代入する場合に確保しない。
             ReleaseSubtree(At(root_).left);
             ReleaseSubtree(At(root_).right);
-            At(root_) = MakeRun(length, copy, aggregate);
+            At(root_) = MakeRun(0, length, copy, aggregate);
             return;
         }
 
-        // 各境界の分割で1節点、代入で1節点まで増える。非空の区間数は長さを超えない。
-        Reserve(static_cast<std::size_t>(std::min<std::uint64_t>(3, length_ - stored_ranges())));
-        const auto [before, tail] = Split(root_, left);
-        const auto [inside, after] = Split(tail, length);
-        ReleaseSubtree(inside);
-        root_ = Join(before, Allocate(MakeRun(length, copy, aggregate)), after);
+        // 1区間の途中を両側に残す場合だけ2節点増える。非空の区間数は長さを超えない。
+        Reserve(static_cast<std::size_t>(std::min<std::uint64_t>(2, length_ - stored_ranges())));
+        root_ = Replace(root_, left, right, 0, length_, copy, aggregate);
     }
 
     [[nodiscard]] S get(std::uint64_t position) const
@@ -147,20 +145,17 @@ public:
         for (;;)
         {
             const auto &node = At(index);
-            const auto begin = Length(node.left);
-            const auto end = begin + node.run_length;
-            if (position < begin)
+            if (position < node.begin)
             {
                 index = node.left;
             }
-            else if (position < end)
+            else if (position < node.end)
             {
                 return node.value;
             }
             else
             {
                 index = node.right;
-                position -= end;
             }
         }
     }
@@ -168,7 +163,7 @@ public:
     [[nodiscard]] S prod(std::uint64_t left, std::uint64_t right) const
     {
         CheckRange(left, right);
-        return left == right ? identity_ : Fold(root_, left, right);
+        return left == right ? identity_ : Fold(root_, left, right, 0, length_);
     }
 
 private:
@@ -176,7 +171,7 @@ private:
 
     struct Node
     {
-        std::uint64_t length, run_length;
+        std::uint64_t begin, end;
         Index left, right;
         unsigned height;
         S value, run_product, aggregate;
@@ -232,11 +227,6 @@ private:
         return index == 0 ? 0 : At(index).height;
     }
 
-    [[nodiscard]] std::uint64_t Length(Index index) const noexcept
-    {
-        return index == 0 ? 0 : At(index).length;
-    }
-
     [[nodiscard]] const S &Aggregate(Index index) const noexcept
     {
         return index == 0 ? identity_ : At(index).aggregate;
@@ -249,26 +239,25 @@ private:
 
     S Power(const S &value, std::uint64_t length) const noexcept
     {
-        S result = identity_;
-        S current = value;
-        while (length != 0)
+        if (length == 0)
         {
-            if ((length & 1) != 0)
+            return identity_;
+        }
+        auto result = value;
+        for (auto bit = std::bit_floor(length) >> 1; bit != 0; bit >>= 1)
+        {
+            result = Product(result, result);
+            if ((length & bit) != 0)
             {
-                result = Product(result, current);
-            }
-            length >>= 1;
-            if (length != 0)
-            {
-                current = Product(current, current);
+                result = Product(result, value);
             }
         }
         return result;
     }
 
-    static Node MakeRun(std::uint64_t length, const S &value, const S &aggregate) noexcept
+    static Node MakeRun(std::uint64_t begin, std::uint64_t end, const S &value, const S &aggregate) noexcept
     {
-        return {length, length, 0, 0, 1, value, aggregate, aggregate};
+        return {begin, end, 0, 0, 1, value, aggregate, aggregate};
     }
 
     Index Allocate(Node node) noexcept
@@ -294,10 +283,7 @@ private:
         auto &node = At(index);
         ReleaseSubtree(node.left);
         ReleaseSubtree(node.right);
-        node.value = node.run_product = node.aggregate = identity_;
-        node.left = free_;
-        free_ = index;
-        ++free_count_;
+        Release(index);
     }
 
     void BuildUniform(const S &value, const S &aggregate)
@@ -305,20 +291,21 @@ private:
         if (length_ != 0)
         {
             Reserve(1);
-            root_ = Allocate(MakeRun(length_, value, aggregate));
+            root_ = Allocate(MakeRun(0, length_, value, aggregate));
         }
     }
 
-    Index Build(std::span<const S> values) noexcept
+    Index Build(std::span<const S> values, std::uint64_t begin) noexcept
     {
         if (values.empty())
         {
             return 0;
         }
         const auto middle = values.size() / 2;
-        const auto index = Allocate(MakeRun(1, values[middle], values[middle]));
-        At(index).left = Build(values.first(middle));
-        At(index).right = Build(values.subspan(middle + 1));
+        const auto position = begin + middle;
+        const auto index = Allocate(MakeRun(position, position + 1, values[middle], values[middle]));
+        At(index).left = Build(values.first(middle), begin);
+        At(index).right = Build(values.subspan(middle + 1), position + 1);
         Pull(index);
         return index;
     }
@@ -327,7 +314,6 @@ private:
     {
         auto &node = At(index);
         node.height = std::max(Height(node.left), Height(node.right)) + 1;
-        node.length = Length(node.left) + node.run_length + Length(node.right);
         auto aggregate = node.run_product;
         if (node.left != 0)
         {
@@ -407,70 +393,149 @@ private:
         return middle;
     }
 
-    std::pair<Index, Index> Split(Index index, std::uint64_t before) noexcept
+    void Release(Index index) noexcept
     {
-        if (before == 0)
-        {
-            return {0, index};
-        }
-        if (before == Length(index))
-        {
-            return {index, 0};
-        }
         auto &node = At(index);
-        const auto left = node.left;
-        const auto right = node.right;
-        const auto begin = Length(left);
-        const auto end = begin + node.run_length;
-        if (before <= begin)
+        if constexpr (!std::is_trivially_copyable_v<S>)
         {
-            const auto [a, b] = Split(left, before);
-            return {a, Join(b, index, right)};
+            node.value = node.run_product = node.aggregate = identity_;
         }
-        if (end <= before)
-        {
-            const auto [a, b] = Split(right, before - end);
-            return {Join(left, index, a), b};
-        }
-
-        const auto remaining = end - before;
-        const auto other = Allocate(MakeRun(remaining, node.value, Power(node.value, remaining)));
-        node.run_length = before - begin;
-        node.run_product = Power(node.value, node.run_length);
-        return {Join(left, index, 0), Join(0, other, right)};
+        node.left = free_;
+        free_ = index;
+        ++free_count_;
     }
 
-    [[nodiscard]] S Fold(Index index, std::uint64_t left, std::uint64_t right) const noexcept
+    // 境界をたどり、捨てる側を組み直さずに解放する。
+    Index KeepPrefix(Index index, std::uint64_t cutoff, std::uint64_t begin) noexcept
+    {
+        if (cutoff == begin)
+        {
+            ReleaseSubtree(index);
+            return 0;
+        }
+        auto &node = At(index);
+        const auto left = node.left, right = node.right;
+        if (cutoff <= node.begin)
+        {
+            const auto head = KeepPrefix(left, cutoff, begin);
+            ReleaseSubtree(right);
+            Release(index);
+            return head;
+        }
+        if (cutoff < node.end)
+        {
+            ReleaseSubtree(right);
+            node.end = cutoff;
+            node.run_product = Power(node.value, node.end - node.begin);
+            return Join(left, index, 0);
+        }
+        return Join(left, index, KeepPrefix(right, cutoff, node.end));
+    }
+
+    Index KeepSuffix(Index index, std::uint64_t cutoff, std::uint64_t end) noexcept
+    {
+        if (cutoff == end)
+        {
+            ReleaseSubtree(index);
+            return 0;
+        }
+        auto &node = At(index);
+        const auto left = node.left, right = node.right;
+        if (cutoff >= node.end)
+        {
+            const auto tail = KeepSuffix(right, cutoff, end);
+            ReleaseSubtree(left);
+            Release(index);
+            return tail;
+        }
+        if (cutoff > node.begin)
+        {
+            ReleaseSubtree(left);
+            node.begin = cutoff;
+            node.run_product = Power(node.value, node.end - node.begin);
+            return Join(0, index, right);
+        }
+        return Join(KeepSuffix(left, cutoff, node.begin), index, right);
+    }
+
+    // 両端が別れるまでは同じ子へ進み、戻りながら影響を受けた枝を結び直す。
+    Index Replace(Index index, std::uint64_t first, std::uint64_t last, std::uint64_t begin, std::uint64_t end,
+                  const S &value, const S &aggregate) noexcept
+    {
+        auto &node = At(index);
+        const auto left = node.left, right = node.right;
+        if (last <= node.begin)
+        {
+            return Join(Replace(left, first, last, begin, node.begin, value, aggregate), index, right);
+        }
+        if (first >= node.end)
+        {
+            return Join(left, index, Replace(right, first, last, node.end, end, value, aggregate));
+        }
+        if (first == node.begin && last == node.end)
+        {
+            node.value = value;
+            node.run_product = aggregate;
+            Pull(index);
+            return index;
+        }
+        auto before = first < node.begin ? KeepPrefix(left, first, begin) : left;
+        auto after = last > node.end ? KeepSuffix(right, last, end) : right;
+        if (first > node.begin)
+        {
+            if (last < node.end)
+            {
+                const auto new_node = Allocate(MakeRun(last, node.end, node.value, Power(node.value, node.end - last)));
+                after = Join(0, new_node, after);
+            }
+            node.end = first;
+            node.run_product = Power(node.value, node.end - node.begin);
+            before = Join(before, index, 0);
+        }
+        else if (last < node.end)
+        {
+            node.begin = last;
+            node.run_product = Power(node.value, node.end - node.begin);
+            after = Join(0, index, after);
+        }
+        else
+        {
+            Release(index);
+        }
+        return Join(before, Allocate(MakeRun(first, last, value, aggregate)), after);
+    }
+
+    [[nodiscard]] S Fold(Index index, std::uint64_t left, std::uint64_t right,
+                         std::uint64_t begin, std::uint64_t end) const noexcept
     {
         const auto &node = At(index);
-        if (left == 0 && right == node.length)
+        if (left == begin && right == end)
         {
             return node.aggregate;
         }
-        const auto begin = Length(node.left);
-        const auto end = begin + node.run_length;
-        if (right <= begin)
+        if (right <= node.begin)
         {
-            return Fold(node.left, left, right);
+            return Fold(node.left, left, right, begin, node.begin);
         }
-        if (end <= left)
+        if (node.end <= left)
         {
-            return Fold(node.right, left - end, right - end);
+            return Fold(node.right, left, right, node.end, end);
         }
 
-        auto aggregate = left <= begin && end <= right
+        auto aggregate = left <= node.begin && node.end <= right
                              ? node.run_product
-                             : Power(node.value, std::min(right, end) - std::max(left, begin));
-        if (left < begin)
+                             : Power(node.value, std::min(right, node.end) - std::max(left, node.begin));
+        if (left < node.begin)
         {
-            aggregate = Product(Fold(node.left, left, begin), aggregate);
+            aggregate = Product(Fold(node.left, left, node.begin, begin, node.begin), aggregate);
         }
-        if (end < right)
+        if (node.end < right)
         {
-            aggregate = Product(aggregate, Fold(node.right, 0, right - end));
+            aggregate = Product(aggregate, Fold(node.right, node.end, right, node.end, end));
         }
         return aggregate;
     }
+
 };
 
 #endif

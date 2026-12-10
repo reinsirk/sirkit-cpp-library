@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: c56dfb748088f08c8f85c0a073a565c2cc66163616369acfc8e398c9bee5cc1a
 // Verify: https://judge.yosupo.jp/problem/static_range_sum_with_upper_bound
-// Submission: https://judge.yosupo.jp/submission/421738
+// Submission: https://judge.yosupo.jp/submission/422842
 
 // Library: DataStructure/Weighted_Wavelet_Matrix.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -95,6 +96,7 @@ public:
         }
 
         auto ranks = BuildRanks(keys);
+        BuildRankBuckets();
         total_prefix_.reserve(n + 1);
         total_prefix_.emplace_back();
         if (ranks.empty())
@@ -178,11 +180,13 @@ public:
 
     WeightedWaveletMatrix(WeightedWaveletMatrix &&other) noexcept
         : alphabet_(std::move(other.alphabet_)), total_prefix_(std::move(other.total_prefix_)),
-          levels_(std::move(other.levels_))
+          levels_(std::move(other.levels_)), rank_cuts_(std::move(other.rank_cuts_)),
+          rank_shift_(other.rank_shift_)
     {
         other.alphabet_.clear();
         other.total_prefix_.clear();
         other.levels_.clear();
+        other.rank_cuts_.clear();
     }
 
     WeightedWaveletMatrix &operator=(WeightedWaveletMatrix &&other) noexcept
@@ -220,8 +224,7 @@ public:
     [[nodiscard]] CountSum count_sum_less_equal(std::size_t left, std::size_t right, const Key &upper) const
     {
         CheckRange(left, right);
-        const auto limit = std::upper_bound(alphabet_.begin(), alphabet_.end(), upper) - alphabet_.begin();
-        return Export(Below(left, right, static_cast<std::size_t>(limit)));
+        return Export(Below(left, right, BoundRank<true>(upper)));
     }
 
     [[nodiscard]] CountSum count_sum(std::size_t left, std::size_t right, const Key &lower, const Key &upper) const
@@ -310,6 +313,48 @@ private:
     std::vector<Key> alphabet_;
     std::vector<Stored> total_prefix_;
     std::vector<Level> levels_;
+    std::vector<Index> rank_cuts_;
+    unsigned rank_shift_ = 0;
+
+    static constexpr bool kCanIndexKeys =
+        std::integral<Key> && !std::same_as<Key, bool> && sizeof(Key) <= sizeof(std::uint64_t);
+
+    [[nodiscard]] std::uint64_t KeyOffset(Key key) const noexcept
+        requires kCanIndexKeys
+    {
+        using U = std::make_unsigned_t<Key>;
+        return static_cast<U>(static_cast<U>(key) - static_cast<U>(alphabet_.front()));
+    }
+
+    void BuildRankBuckets()
+    {
+        if constexpr (kCanIndexKeys)
+        {
+            constexpr unsigned bits = 14;
+            if (alphabet_.size() < (std::size_t{1} << bits))
+            {
+                return;
+            }
+            // 最小キーからの差を使い、上位ビットごとに順位の範囲を区切る。
+            const auto span = KeyOffset(alphabet_.back());
+            const auto width = std::bit_width(span);
+            rank_shift_ = width > bits ? static_cast<unsigned>(width - bits) : 0;
+            const auto last = static_cast<std::size_t>(span >> rank_shift_);
+            rank_cuts_.resize(last + 2);
+            Index rank = 0;
+            for (std::size_t bucket = 0; bucket <= last; ++bucket)
+            {
+                const auto left = static_cast<std::uint64_t>(bucket) << rank_shift_;
+                // 最終バケットの左端も最大キー以下なので、末尾のキーまでに止まる。
+                while (KeyOffset(alphabet_[rank]) < left)
+                {
+                    ++rank;
+                }
+                rank_cuts_[bucket] = rank;
+            }
+            rank_cuts_.back() = static_cast<Index>(alphabet_.size());
+        }
+    }
 
     std::vector<Index> BuildRanks(std::span<const Key> keys)
     {
@@ -369,6 +414,8 @@ private:
         alphabet_.swap(other.alphabet_);
         total_prefix_.swap(other.total_prefix_);
         levels_.swap(other.levels_);
+        rank_cuts_.swap(other.rank_cuts_);
+        std::swap(rank_shift_, other.rank_shift_);
     }
 
     void CheckRange(std::size_t left, std::size_t right) const
@@ -413,7 +460,38 @@ private:
 
     [[nodiscard]] std::size_t LowerRank(const Key &key) const
     {
-        return static_cast<std::size_t>(std::lower_bound(alphabet_.begin(), alphabet_.end(), key) - alphabet_.begin());
+        return BoundRank<false>(key);
+    }
+
+    template <bool Upper>
+    [[nodiscard]] std::size_t BoundRank(const Key &key) const
+    {
+        auto first = alphabet_.begin(), last = alphabet_.end();
+        if constexpr (kCanIndexKeys)
+        {
+            if (!rank_cuts_.empty())
+            {
+                if (key < alphabet_.front())
+                {
+                    return 0;
+                }
+                if (alphabet_.back() < key)
+                {
+                    return alphabet_.size();
+                }
+                const auto bucket = static_cast<std::size_t>(KeyOffset(key) >> rank_shift_);
+                first += rank_cuts_[bucket];
+                last = alphabet_.begin() + rank_cuts_[bucket + 1];
+            }
+        }
+        if constexpr (Upper)
+        {
+            return static_cast<std::size_t>(std::upper_bound(first, last, key) - alphabet_.begin());
+        }
+        else
+        {
+            return static_cast<std::size_t>(std::lower_bound(first, last, key) - alphabet_.begin());
+        }
     }
 
     static CountSum Export(const Partial &value)
@@ -749,26 +827,190 @@ inline VerifyInput verify_in;
 inline VerifyOutput verify_out;
 #endif
 
-
+// Verify support: Verify/current/common/unsigned_block_input.hpp
+// SPDX-License-Identifier: CC0-1.0
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cstddef>
 #include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <span>
+
+#ifndef SIRKIT_VERIFY_UNSIGNED_BLOCK_INPUT_DEFINED
+#define SIRKIT_VERIFY_UNSIGNED_BLOCK_INPUT_DEFINED
+
+// Reads whitespace-delimited unsigned 32-bit decimal fields, up to ten digits each.
+class VerifyUnsignedBlockInput
+{
+    static constexpr std::size_t block = 128 * 1024;
+    static constexpr std::size_t lookahead = 10;
+    std::FILE *file_;
+    std::array<unsigned char, block + lookahead> buffer_;
+    std::size_t position_ = 0;
+    std::size_t end_ = 0;
+    bool eof_ = false;
+
+    void refill()
+    {
+        const auto remaining = end_ - position_;
+        std::memmove(buffer_.data(), buffer_.data() + position_, remaining);
+        const auto read = std::fread(buffer_.data() + remaining, 1, block - remaining, file_);
+        position_ = 0;
+        end_ = remaining + read;
+        eof_ = read < block - remaining;
+        std::fill_n(buffer_.data() + end_, lookahead, 0);
+    }
+
+    static std::uint32_t parse(const unsigned char *&cursor)
+    {
+        std::uint32_t value = 0;
+        if constexpr (std::endian::native == std::endian::little)
+        {
+            std::uint64_t word;
+            std::memcpy(&word, cursor, sizeof(word));
+            constexpr std::uint64_t zero = 0x3030303030303030ULL;
+            constexpr std::uint64_t bias = 0x4646464646464646ULL;
+            constexpr std::uint64_t high = 0x8080808080808080ULL;
+            // 連続する8桁を、2桁・4桁のまとまりに順に変換する。
+            if ((((word - zero) | (word + bias)) & high) == 0)
+            {
+                const auto digits = word & 0x0f0f0f0f0f0f0f0fULL;
+                const auto pairs = (digits * 10 + (digits >> 8)) & 0x00ff00ff00ff00ffULL;
+                const auto quads = (pairs * 100 + (pairs >> 16)) & 0x0000ffff0000ffffULL;
+                value = static_cast<std::uint32_t>(quads) * 10000 + static_cast<std::uint32_t>(quads >> 32);
+                cursor += 8;
+            }
+        }
+        while (static_cast<unsigned>(*cursor - '0') < 10)
+        {
+            value = value * 10 + (*cursor - '0');
+            ++cursor;
+        }
+        return value;
+    }
+
+public:
+    explicit VerifyUnsignedBlockInput(std::FILE *file = stdin) : file_(file) {}
+
+    bool read(std::span<std::uint32_t> values)
+    {
+        auto *out = values.data();
+        std::size_t written = 0;
+        while (written < values.size())
+        {
+            if (!eof_ && end_ - position_ < lookahead)
+            {
+                refill();
+            }
+            const auto *cursor = buffer_.data() + position_;
+            const auto *end = buffer_.data() + (eof_ ? end_ : end_ - lookahead + 1);
+            while (cursor < end && written < values.size())
+            {
+                if (*cursor <= ' ')
+                {
+                    ++cursor;
+                    continue;
+                }
+                const auto *start = cursor;
+                out[written] = parse(cursor);
+                if (cursor == start)
+                {
+                    return false;
+                }
+                ++written;
+                if (cursor < buffer_.data() + end_)
+                {
+                    ++cursor;
+                }
+            }
+            position_ = static_cast<std::size_t>(cursor - buffer_.data());
+            if (eof_ && position_ == end_)
+            {
+                break;
+            }
+        }
+        return written == values.size();
+    }
+};
+#endif
+
+
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <utility>
 #include <vector>
 
 int main()
 {
-    int n = 0, q = 0;
-    verify_in >> n >> q;
-    std::vector<std::int64_t> values(n);
-    for (auto &value : values)
+    VerifyUnsignedBlockInput input;
+    std::array<std::uint32_t, 2> dimensions{};
+    if (!input.read(dimensions))
     {
-        verify_in >> value;
+        return 0;
     }
-    const WeightedWaveletMatrix<> matrix(values, values);
-    while (q-- > 0)
+    const auto [n, q] = dimensions;
+    std::vector<std::uint32_t> fields(n);
+    if (!input.read(fields))
     {
-        int left = 0, right = 0;
-        std::int64_t limit = 0;
-        verify_in >> left >> right >> limit;
-        const auto [count, sum] = matrix.count_sum_less_equal(left, right, limit);
+        return 0;
+    }
+    using Matrix = sirkit::WeightedWaveletMatrix<>;
+    const auto build = [&fields]
+    {
+        const std::vector<std::int64_t> values(fields.begin(), fields.end());
+        return Matrix(values, values);
+    };
+    const auto matrix = build();
+    fields.resize(3 * static_cast<std::size_t>(q));
+    if (!input.read(fields))
+    {
+        return 0;
+    }
+    const auto answer = [&](std::size_t i)
+    {
+        return matrix.count_sum_less_equal(fields[3 * i], fields[3 * i + 1], fields[3 * i + 2]);
+    };
+
+    // 上限値が近い照会を続けて処理し、行列内で参照する位置を近づける。
+    constexpr unsigned kBucketShift = 23;
+    constexpr std::size_t kBucketCount = (1'000'000'000U >> kBucketShift) + 1;
+    std::array<std::uint32_t, kBucketCount> buckets{};
+    for (std::size_t i = 0; i < q; ++i)
+    {
+        ++buckets[fields[3 * i + 2] >> kBucketShift];
+    }
+    const auto used_buckets = std::count_if(buckets.begin(), buckets.end(), [](auto count) { return count != 0; });
+    if (n < 16'384 || q < 16'384 || used_buckets < 4)
+    {
+        for (std::size_t i = 0; i < q; ++i)
+        {
+            const auto [count, sum] = answer(i);
+            verify_out << count << ' ' << sum << '\n';
+        }
+        return 0;
+    }
+
+    std::uint32_t offset = 0;
+    for (auto &count : buckets)
+    {
+        offset += std::exchange(count, offset);
+    }
+    std::vector<std::uint32_t> order(q);
+    for (std::uint32_t i = 0; i < q; ++i)
+    {
+        order[buckets[fields[3 * i + 2] >> kBucketShift]++] = i;
+    }
+    std::vector<Matrix::CountSum> results(q);
+    for (const auto i : order)
+    {
+        results[i] = answer(i);
+    }
+    for (const auto &[count, sum] : results)
+    {
         verify_out << count << ' ' << sum << '\n';
     }
 }

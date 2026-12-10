@@ -136,8 +136,8 @@ private:
 #endif
     }
 
-    fenwick_tree<Unsigned> modular_;
-    segtree<Unsigned, merge_gcd, zero> magnitude_;
+    FenwickTree<Unsigned> modular_;
+    SegmentTree<Unsigned, merge_gcd, zero> magnitude_;
 };
 
 template <std::signed_integral T>

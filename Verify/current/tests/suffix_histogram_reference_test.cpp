@@ -45,10 +45,10 @@ int main() {
             std::vector<std::int64_t> wide(n);
             for (int i = 0; i < n; ++i)
                 wide[i] = std::int64_t{a[i]} * 1000000007 - 5000000000000;
-            const auto bounded = suffix_array(a, upper);
+            const auto bounded = build_suffix_array(a, upper);
             check(bounded == expected);
-            check(suffix_array(wide) == expected);
-            const auto lcp = lcp_array(a, bounded);
+            check(build_suffix_array(wide) == expected);
+            const auto lcp = build_lcp_array(a, bounded);
             check(lcp.size() == (n == 0 ? 0 : static_cast<std::size_t>(n - 1)));
             for (int i = 0; i + 1 < n; ++i) {
                 const int x = bounded[i], y = bounded[i + 1];

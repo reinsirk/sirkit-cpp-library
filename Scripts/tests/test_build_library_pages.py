@@ -219,6 +219,7 @@ assert.equal(searchLibraries(index, 'k shortest walks')[0]?.source, {json.dumps(
         cases = {
             "最短パス ダイクストラ": "Graph/Dijkstra.cpp",
             "最短パス ちょうどＫ本": "Graph/Exact_Length_Walk_Fold.cpp",
+            "Monge 辺数固定": "Algorithm/Fixed_Link_Monge_Shortest_Path.cpp",
             "フェンウィック木 点加算": "DataStructure/Fenwick_Tree.cpp",
             "挿入削除しながらk番目": "DataStructure/Ordered_Multiset.cpp",
             "木に数本加えたグラフの最短距離": "Graph/Near_Tree_Distances.cpp",

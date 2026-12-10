@@ -11,7 +11,7 @@
 
 int main()
 {
-    const sirkit::fenwick_tree<std::uint32_t> weights(std::vector<std::uint32_t>{1, 0, 2});
+    const sirkit::FenwickTree<std::uint32_t> weights(std::vector<std::uint32_t>{1, 0, 2});
     assert(weights.lower_bound(2) == 2);
 
     constexpr auto kMax = std::numeric_limits<std::uint64_t>::max();

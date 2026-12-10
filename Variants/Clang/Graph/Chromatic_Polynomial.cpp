@@ -40,10 +40,214 @@ inline void CheckSetSeriesSize(std::size_t size)
     }
 }
 
+inline std::uint32_t SubsetAdd(std::uint32_t a, std::uint32_t b) noexcept
+{
+    const auto sum = a + b;
+    return std::min(sum, sum - kSetSeriesMod);
+}
+
+inline std::uint32_t SubsetSubtract(std::uint32_t a, std::uint32_t b) noexcept
+{
+    const auto difference = a - b;
+    return std::min(difference, difference + kSetSeriesMod);
+}
+
+inline std::uint32_t SubsetMultiply(std::uint32_t a, std::uint32_t b) noexcept
+{
+    return std::uint64_t(a) * b % kSetSeriesMod;
+}
+
+template <bool Inverse>
+inline void SubsetButterfly(std::uint32_t *dest, const std::uint32_t *source, std::size_t length)
+{
+    for (std::size_t i = 0; i < length; ++i)
+    {
+        if constexpr (Inverse)
+        {
+            dest[i] = SubsetSubtract(dest[i], source[i]);
+        }
+        else
+        {
+            dest[i] = SubsetAdd(dest[i], source[i]);
+        }
+    }
+}
+
+// 2列をまとめて32 KiBに収める。大きい配列では上位桁を処理してから小区間へ分ける。
+inline constexpr std::size_t kSetSeriesTile = 4096;
+template <bool Inverse>
+inline void SubsetRadixFour(std::uint32_t *values, std::size_t stride)
+{
+    for (std::size_t i = 0; i < stride; ++i)
+    {
+        const auto a = values[i];
+        const auto b = values[i + stride];
+        const auto c = values[i + 2 * stride];
+        const auto d = values[i + 3 * stride];
+        std::uint32_t last;
+        if constexpr (Inverse)
+        {
+            values[i + stride] = SubsetSubtract(b, a);
+            values[i + 2 * stride] = SubsetSubtract(c, a);
+            last = (d + a + 2 * kSetSeriesMod) - b - c;
+        }
+        else
+        {
+            values[i + stride] = SubsetAdd(b, a);
+            values[i + 2 * stride] = SubsetAdd(c, a);
+            last = d + a + b + c;
+        }
+        // 最大4項なので、加減算の結果を32ビットに収めたまま2回の減算で正規化できる。
+        last = std::min(last, last - 2 * kSetSeriesMod);
+        values[i + 3 * stride] = std::min(last, last - kSetSeriesMod);
+    }
+}
+
+template <bool Inverse>
+inline void SubsetTransform(std::uint32_t *values, std::size_t length)
+{
+    std::size_t stride = 1;
+    for (; stride * 4 <= length; stride *= 4)
+    {
+        for (std::size_t block = 0; block < length; block += 4 * stride)
+        {
+            SubsetRadixFour<Inverse>(values + block, stride);
+        }
+    }
+    if (stride < length)
+    {
+        SubsetButterfly<Inverse>(values + stride, values, stride);
+    }
+}
+
+inline void SubsetUnionProduct(std::uint32_t *a, std::uint32_t *b, std::size_t length)
+{
+    if (length <= kSetSeriesTile)
+    {
+        SubsetTransform<false>(a, length);
+        SubsetTransform<false>(b, length);
+        for (std::size_t i = 0; i < length; ++i)
+        {
+            a[i] = SubsetMultiply(a[i], b[i]);
+        }
+        SubsetTransform<true>(a, length);
+        return;
+    }
+    const auto quarter = length / 4;
+    SubsetRadixFour<false>(a, quarter);
+    SubsetRadixFour<false>(b, quarter);
+    for (std::size_t k = 0; k < 4; ++k)
+    {
+        SubsetUnionProduct(a + k * quarter, b + k * quarter, quarter);
+    }
+    SubsetRadixFour<true>(a, quarter);
+}
+
+inline std::vector<std::uint32_t> SetWeightedSubsetProduct(
+    std::span<const std::uint32_t> a, std::span<const std::uint32_t> b, unsigned dimensions)
+{
+    std::vector<std::uint32_t> result(a.size()), buffer(a.size());
+    for (std::size_t i = 0; i < a.size(); ++i)
+    {
+        result[i] = a[i] % kSetSeriesMod;
+        buffer[i] = b[i] % kSetSeriesMod;
+    }
+    // まず和集合が一致する組をすべて数える。各要素を両方に含む組は後の補正で引く。
+    SubsetUnionProduct(result.data(), buffer.data(), a.size());
+    auto left = std::span(buffer).first(buffer.size() / 2);
+    auto right = std::span(buffer).last(buffer.size() / 2);
+    constexpr auto reciprocal = [] {
+        std::array<std::uint32_t, 21> values{};
+        values[1] = 1;
+        for (unsigned i = 2; i < values.size(); ++i)
+        {
+            values[i] = kSetSeriesMod - std::uint64_t(kSetSeriesMod / i) *
+                values[kSetSeriesMod % i] % kSetSeriesMod;
+        }
+        return values;
+    }();
+    // 集合に掛ける重みを上下のビットに分け、小さな表に保存する。
+    const auto first_half = (dimensions - 1) / 2;
+    std::vector<std::uint32_t> low(std::size_t{1} << first_half);
+    std::vector<std::uint32_t> inverse_low(low.size());
+    std::vector<std::uint32_t> high(left.size() / low.size());
+    std::vector<std::uint32_t> inverse_high(high.size());
+    // 共通要素removedを固定すると、重みの残る要素は共通部分だけになる。
+    // 非空の共通部分Iに対し、removedをI上で動かしたときの係数の和は補間により1。
+    for (unsigned removed = 0; removed < dimensions; ++removed)
+    {
+        std::array<std::uint32_t, 20> weight{}, inverse{};
+        for (unsigned original = 0; original < dimensions; ++original)
+        {
+            if (original != removed)
+            {
+                const unsigned j = original - (original > removed);
+                const auto distance = original < removed ? removed - original : original - removed;
+                auto r = SubsetMultiply(removed + 1, reciprocal[distance]);
+                auto inv = SubsetMultiply(distance, reciprocal[removed + 1]);
+                weight[j] = original < removed ? r : kSetSeriesMod - r;
+                inverse[j] = original < removed ? inv : kSetSeriesMod - inv;
+            }
+        }
+        auto products = [&](auto &dst, auto &recip, unsigned offset)
+        {
+            dst[0] = recip[0] = 1;
+            for (std::size_t i = 1; i < dst.size(); ++i)
+            {
+                const auto j = offset + std::countr_zero(i);
+                const auto prev = i & (i - 1);
+                dst[i] = SubsetMultiply(dst[prev], weight[j]);
+                recip[i] = SubsetMultiply(recip[prev], inverse[j]);
+            }
+        };
+        products(low, inverse_low, 0);
+        products(high, inverse_high, first_half);
+        const std::size_t bit = std::size_t{1} << removed;
+        const auto lift = [bit](std::size_t i)
+        {
+            return i + (i & ~(bit - 1)) + bit;
+        };
+        // ビットを戻しても連続する範囲ごとに走査する。
+        const auto step = std::min(bit, low.size());
+        const auto visit = [&](auto &&apply)
+        {
+            for (std::size_t h = 0; h < high.size(); ++h)
+            {
+                const auto start = h * low.size();
+                for (std::size_t j = 0; j < low.size(); j += step)
+                {
+                    const auto base = lift(start + j);
+                    for (auto k = j; k < j + step; ++k)
+                    {
+                        apply(start + k, base + k - j, h, k);
+                    }
+                }
+            }
+        };
+        visit([&](std::size_t i, std::size_t original, std::size_t h, std::size_t j)
+        {
+            const auto scale = SubsetMultiply(low[j], high[h]);
+            left[i] = SubsetMultiply(a[original], scale);
+            right[i] = SubsetMultiply(b[original], scale);
+        });
+        SubsetUnionProduct(left.data(), right.data(), left.size());
+        visit([&](std::size_t i, std::size_t original, std::size_t h, std::size_t j)
+        {
+            const auto scale = SubsetMultiply(inverse_low[j], inverse_high[h]);
+            result[original] = SubsetSubtract(result[original], SubsetMultiply(left[i], scale));
+        });
+    }
+    return result;
+}
+
 inline std::vector<std::uint32_t> SetSubsetProduct(std::span<const std::uint32_t> a,
                                                    std::span<const std::uint32_t> b)
 {
     const std::size_t n = static_cast<std::size_t>(std::countr_zero(a.size()));
+    if (n >= 8)
+    {
+        return SetWeightedSubsetProduct(a, b, static_cast<unsigned>(n));
+    }
     const std::size_t width = n + 1;
     std::vector<std::uint8_t> ranks(a.size());
     std::vector<std::uint32_t> left(a.size() * width), right(left.size());
@@ -85,17 +289,7 @@ inline std::vector<std::uint32_t> SetSubsetProduct(std::span<const std::uint32_t
             --d;
             const auto first = d - rank;
             std::uint64_t sum = 0;
-            // 法未満の積は18項までuint64_tに収まる。長い区間だけ途中で剰余を取る。
-            auto j = first;
-            if (rank - first >= 17)
-            {
-                for (; j < first + 16; ++j)
-                {
-                    sum += std::uint64_t{x[j]} * y[d - j];
-                }
-                sum %= kSetSeriesMod;
-            }
-            for (; j <= rank; ++j)
+            for (auto j = first; j <= rank; ++j)
             {
                 sum += std::uint64_t{x[j]} * y[d - j];
             }

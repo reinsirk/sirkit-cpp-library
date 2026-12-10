@@ -10,13 +10,13 @@ int main() {
     int n{}, q{}; std::string initial; verify_in >> n >> q >> initial;
     auto tree = [&] {
         if (std::count(initial.begin(), initial.end(), '1') <= n / 64) {
-            segtree<std::uint8_t, any_op, any_identity> result(n);
+            SegmentTree<std::uint8_t, any_op, any_identity> result(n);
             for (int i = 0; i < n; ++i) if (initial[i] == '1') result.set(i, 1);
             return result;
         }
         std::vector<std::uint8_t> values(n);
         for (int i = 0; i < n; ++i) values[i] = static_cast<std::uint8_t>(initial[i] - '0');
-        return segtree<std::uint8_t, any_op, any_identity>(values);
+        return SegmentTree<std::uint8_t, any_op, any_identity>(values);
     }();
     while (q--) {
         int type{}, k{}; verify_in >> type >> k;

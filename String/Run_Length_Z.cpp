@@ -7,10 +7,10 @@
 // size(): 展開後の長さ。O(1)。合計長はUINT64_MAX以下、結合後の区間数はINT_MAX以下。
 // prefix_at(position): 展開後の0始まりの位置から始まる接尾辞との共通接頭辞長。position==size()なら0。O(log(n+2))。
 // sum_prefix_lengths(modulus=1000000007): 全開始位置のZ値の総和を正のuint32_tの法で返す。O(n+1)、照会追加O(1)。
-// nは入力区間数。同梱のZ AlgorithmはDocument/z_algorithm.mdを参照。
+// nは入力区間数。同梱のZ AlgorithmはDocument/build_z_array.mdを参照。
 //
 // [同梱のZ Algorithm]
-// z_algorithm(const std::string&)/z_algorithm<T>(const std::vector<T>&): ACL形式のZ配列を返す。
+// build_z_array(const std::string&)/build_z_array<T>(const std::vector<T>&): ACL形式のZ配列を返す。
 // 追加のz_algorithm(sequence)は任意の添字アクセス可能な列に対応。空なら{}、非空ならz[0]=n。
 // PrefixMatches(pattern,text): textの各開始位置とpatternの共通接頭辞長を返す。
 // ZMatches(pattern,text): 完全一致する開始位置を昇順に返す。空patternは0..text.size()。
@@ -37,7 +37,7 @@ namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_R
 template <class Sequence>
 std::vector<int> z_algorithm_impl(const Sequence& s) {
     if (s.size() >= static_cast<std::size_t>(std::numeric_limits<int>::max()))
-        throw std::length_error("z_algorithm: sequence too long");
+        throw std::length_error("build_z_array: sequence too long");
     const int n = static_cast<int>(s.size());
     std::vector<int> z(s.size());
     if (n == 0) return z;
@@ -78,15 +78,15 @@ std::vector<int> z_algorithm_impl(const Sequence& s) {
 #ifndef SIRKIT_Z_ALGORITHM_DEFINED
 #define SIRKIT_Z_ALGORITHM_DEFINED
 template<class T>
-std::vector<int> z_algorithm(const std::vector<T>& s) {
+std::vector<int> build_z_array(const std::vector<T>& s) {
     return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::z_algorithm_impl(s);
 }
-inline std::vector<int> z_algorithm(const std::string& s) {
+inline std::vector<int> build_z_array(const std::string& s) {
     return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::z_algorithm_impl(s);
 }
 template<class Sequence>
     requires requires(const Sequence& s) { s.size(); s[0] == s[0]; }
-std::vector<int> z_algorithm(const Sequence& s) {
+std::vector<int> build_z_array(const Sequence& s) {
     return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::z_algorithm_impl(s);
 }
 #endif
@@ -97,7 +97,7 @@ template <class Pattern, class Text>
 std::vector<int> PrefixMatches(const Pattern& pattern, const Text& text) {
     if (text.size() >= static_cast<std::size_t>(std::numeric_limits<int>::max()))
         throw std::length_error("PrefixMatches: text too long");
-    const auto z = z_algorithm(pattern);
+    const auto z = build_z_array(pattern);
     const int n = static_cast<int>(text.size()), m = static_cast<int>(pattern.size());
     std::vector<int> matches(text.size());
     int left = 0, right = 0;
@@ -175,7 +175,7 @@ public:
         }
 
         const auto first = packed.front();
-        const auto equal_runs = z_algorithm(std::span<const Run>(packed).subspan(1));
+        const auto equal_runs = build_z_array(std::span<const Run>(packed).subspan(1));
         for (std::size_t i = 0; i < equal_runs.size(); ++i)
         {
             if (packed[i].byte != first.byte || packed[i].count < first.count)

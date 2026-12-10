@@ -202,7 +202,7 @@ Verify先はLibrary Checker→yukicoder→AtCoder→AOJの順で探します。A
 
 | [preferred_data_radix_frequency_uint32](submissions/preferred_data_radix_frequency_uint32.cpp) | [Static Range Frequency (RadixSort uint32)](https://judge.yosupo.jp/problem/static_range_frequency) | RadixSort(vector<uint32_t>)・空列・重複・値境界・半開区間の頻度 |
 | [preferred_matrix_rotate_grid](submissions/preferred_matrix_rotate_grid.cpp) | [回転拡大（grid）](https://yukicoder.me/problems/no/565) | rotate_90r/rotate_180/rotate_90l vector<string> |
-| [preferred_max_flow_bipartite](submissions/preferred_max_flow_bipartite.cpp) | [Matching on Bipartite Graph (mf_graph)](https://judge.yosupo.jp/problem/bipartitematching) | mf_graph<int>::add_edge・単位容量二部ネットワークのflow・get_edgeのflowによる最大マッチング復元 |
+| [preferred_max_flow_bipartite](submissions/preferred_max_flow_bipartite.cpp) | [Matching on Bipartite Graph (MaxFlowGraph)](https://judge.yosupo.jp/problem/bipartitematching) | MaxFlowGraph<int>::add_edge・単位容量二部ネットワークのflow・get_edgeのflowによる最大マッチング復元 |
 
 ## 独立参照による補足検査
 

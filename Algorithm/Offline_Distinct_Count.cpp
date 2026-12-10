@@ -9,8 +9,11 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <array>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <span>
 #include <stdexcept>
 #include <utility>
@@ -26,6 +29,102 @@ struct DistinctCountQuery
     std::size_t left;
     std::size_t right;
 };
+
+namespace detail
+{
+inline bool CanPackDistinctPositions(std::uint64_t span, std::size_t size) noexcept
+{
+    return span <= std::numeric_limits<std::uint32_t>::max() && size <= std::numeric_limits<std::uint32_t>::max();
+}
+
+inline void SortDistinctPositions(std::vector<std::uint64_t> &ordered, std::uint64_t span)
+{
+    if (ordered.size() < 1024)
+    {
+        std::sort(ordered.begin(), ordered.end());
+        return;
+    }
+    constexpr unsigned kBits = 10;
+    constexpr unsigned kBuckets = 1U << kBits;
+    constexpr unsigned kMask = kBuckets - 1;
+    const auto bits = std::bit_width(span);
+    std::vector<std::uint64_t> buffer(ordered.size());
+    // 入力は添字順なので、安定な基数ソートでは値を表す上位32ビットだけを使えばよい。
+    for (unsigned shift = 32; shift < 32 + bits; shift += kBits)
+    {
+        std::array<std::uint32_t, kBuckets> positions{};
+        for (const auto entry : ordered)
+        {
+            ++positions[(entry >> shift) & kMask];
+        }
+        std::uint32_t offset = 0;
+        for (auto &position : positions)
+        {
+            offset += std::exchange(position, offset);
+        }
+        for (const auto entry : ordered)
+        {
+            buffer[positions[(entry >> shift) & kMask]++] = entry;
+        }
+        ordered.swap(buffer);
+    }
+}
+
+inline std::vector<std::size_t> DistinctPreviousPositions(std::span<const std::int64_t> values)
+{
+    const auto n = values.size();
+    std::vector<std::size_t> previous(n, n);
+    const auto [minimum, maximum] = std::minmax_element(values.begin(), values.end());
+    // 符号なしの差で、INT64_MINからINT64_MAXまでの幅も表せる。
+    const auto key = [low = static_cast<std::uint64_t>(*minimum)](std::int64_t value)
+    {
+        return static_cast<std::uint64_t>(value) - low;
+    };
+    const auto span = key(*maximum);
+    if (span < n)
+    {
+        std::vector<std::size_t> last(static_cast<std::size_t>(span) + 1, n);
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            previous[i] = std::exchange(last[static_cast<std::size_t>(key(values[i]))], i);
+        }
+        return previous;
+    }
+    if (CanPackDistinctPositions(span, n))
+    {
+        std::vector<std::uint64_t> ordered(n);
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            ordered[i] = (key(values[i]) << 32) | i;
+        }
+        SortDistinctPositions(ordered, span);
+        for (std::size_t i = 1; i < n; ++i)
+        {
+            if ((ordered[i - 1] >> 32) == (ordered[i] >> 32))
+            {
+                previous[static_cast<std::uint32_t>(ordered[i])] = static_cast<std::uint32_t>(ordered[i - 1]);
+            }
+        }
+        return previous;
+    }
+
+    // 値の幅または添字が32ビットに収まらなければ、元の型のまま整列する。
+    std::vector<std::pair<std::int64_t, std::size_t>> ordered(n);
+    for (std::size_t i = 0; i < n; ++i)
+    {
+        ordered[i] = {values[i], i};
+    }
+    std::sort(ordered.begin(), ordered.end());
+    for (std::size_t i = 1; i < n; ++i)
+    {
+        if (ordered[i - 1].first == ordered[i].first)
+        {
+            previous[ordered[i].second] = ordered[i - 1].second;
+        }
+    }
+    return previous;
+}
+} // namespace detail
 
 inline std::vector<std::size_t> offline_distinct_count(std::span<const std::int64_t> values,
                                                        std::span<const DistinctCountQuery> queries)
@@ -61,40 +160,17 @@ inline std::vector<std::size_t> offline_distinct_count(std::span<const std::int6
         }
     }
 
-    std::vector<std::size_t> previous(n, n);
-    {
-        // 同じ値を元の位置順に並べると、1つ前の出現が隣に来る。
-        std::vector<std::pair<std::int64_t, std::size_t>> ordered(n);
-        for (std::size_t i = 0; i < n; ++i)
-        {
-            ordered[i] = {values[i], i};
-        }
-        std::sort(ordered.begin(), ordered.end());
-        for (std::size_t i = 1; i < n; ++i)
-        {
-            if (ordered[i - 1].first == ordered[i].first)
-            {
-                previous[ordered[i].second] = ordered[i - 1].second;
-            }
-        }
-    }
+    const auto previous = detail::DistinctPreviousPositions(values.first(n));
 
-    // 各値の最新位置だけに1を置く、0始まりのFenwick Tree。
+    // 最新でなくなった位置だけを、0始まりのFenwick Treeに加える。
     std::vector<std::size_t> tree(n);
     std::size_t total = 0;
     for (std::size_t i = 0; i < n; ++i)
     {
-        if (previous[i] == n)
-        {
-            ++total;
-        }
+        total += previous[i] == n;
         for (auto old = previous[i]; old < n; old |= old + 1)
         {
-            --tree[old];
-        }
-        for (auto current = i; current < n; current |= current + 1)
-        {
-            ++tree[current];
+            ++tree[old];
         }
         for (auto id = head[i]; id != no_query; id = next_query[id])
         {
@@ -103,7 +179,7 @@ inline std::vector<std::size_t> offline_distinct_count(std::span<const std::int6
             {
                 outside += tree[left - 1];
             }
-            answer[id] = total - outside;
+            answer[id] = total + outside - queries[id].left;
         }
     }
     return answer;

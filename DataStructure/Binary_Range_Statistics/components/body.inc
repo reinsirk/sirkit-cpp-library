@@ -87,7 +87,7 @@ constexpr BinaryRunStatistics binary_run_map(std::uint8_t action, BinaryRunStati
 
 class BinaryRangeStatistics
 {
-    using Tree = lazy_segtree<BinaryRunStatistics, detail::binary_run_merge, detail::binary_run_identity,
+    using Tree = LazySegmentTree<BinaryRunStatistics, detail::binary_run_merge, detail::binary_run_identity,
                               std::uint8_t, detail::binary_run_map, detail::binary_run_compose, detail::binary_run_no_change>;
 
 public:

@@ -6,6 +6,6 @@ $a,b$ を法で割った商の部分は、$q_i$ に一次式を足したもの�
 
 ## 参考資料
 
-- [AtCoder Library の floor_sum 仕様](https://atcoder.github.io/ac-library/production/document_ja/math.html)
+- [AtCoder Library の sum_floor_linear 仕様](https://atcoder.github.io/ac-library/production/document_ja/math.html)
 
 [Floor Sum の重み付き和と二乗和](../floor_sum_moments.md)

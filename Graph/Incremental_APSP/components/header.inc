@@ -5,8 +5,8 @@
 // IncrementalAPSPEdge{from,to,weight}: 0始まりの端点とuint32_tの非負重み。
 // IncrementalAPSP(n,edges={},undirected=false): 初期の全点対最短距離を構築する。
 //   初期辺がある場合O(n³+m)時間、なければO(n²)時間。保持領域O(n²)。
-// add_edge(from,to,weight): 辺を追加し、既存の辺より小さい重みなら距離を更新する。O(n²)。
-//   既存の最短距離以下にできない辺はO(1)で無視する。辺の削除や重みの増加は扱わない。
+// add_edge(from,to,weight): 辺を追加し、最短距離が縮まる行・列だけを調べる。最悪O(n²)。
+//   既存の最短距離以上の重みならO(1)で無視する。辺の削除や重みの増加は扱わない。
 // distance(from,to): int64_tの最短距離。到達不能ならnullopt。size(): 頂点数。ともにO(1)。
 
 

@@ -10,6 +10,6 @@ int main()
     {
         std::int64_t n{}, m{}, a{}, b{};
         verify_in >> n >> m >> a >> b;
-        verify_out << floor_sum(n, m, a, b) << '\n';
+        verify_out << sum_floor_linear(n, m, a, b) << '\n';
     }
 }

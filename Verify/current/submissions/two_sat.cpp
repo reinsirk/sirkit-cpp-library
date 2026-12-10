@@ -1,9 +1,10 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: af35091795389597bd0bf765527c8bb789a129fa6f05c083f89261d0ce8334cb
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC optimize("O3", "unroll-loops")
 #endif
 // Verify: https://judge.yosupo.jp/problem/two_sat
-// Submission: https://judge.yosupo.jp/submission/421131
+// Submission: https://judge.yosupo.jp/submission/422851
 
 // Library: Graph/Two_SAT.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -12,7 +13,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/two_sat.md
 //
 // API一覧
-// two_sat() / two_sat(n): 空／n個のbool変数。変数番号[0,n)。O(1)準備。n<=INT_MAX/2。
+// TwoSat() / TwoSat(n): 空／n個のbool変数。変数番号[0,n)。O(1)準備。n<=INT_MAX/2。
 // add_clause(i,a,j,b): (x_i==a)または(x_j==b)という節を追加。償却O(1)。解を無効化する。
 // imply(i,a,j,b): (x_i==a)なら(x_j==b)。force(i,a): x_i==aを強制。償却O(1)。
 // add_xor(i,j,different=true): 2変数の値が異なる/等しいという制約。償却O(1)。
@@ -134,7 +135,7 @@ inline std::pair<int, std::vector<int>> two_sat_component_ids(
 
 inline std::size_t TwoSatImplicationCapacity(std::size_t current, std::size_t capacity,
                                             std::size_t extra, std::size_t maximum) {
-    if (extra > maximum - current) throw std::length_error("two_sat: too many clauses");
+    if (extra > maximum - current) throw std::length_error("TwoSat: too many clauses");
     const auto grown = capacity <= maximum / 2 ? capacity * 2 : maximum;
     return std::max(current + extra, std::max(std::min(std::size_t{4}, maximum), grown));
 }
@@ -143,17 +144,17 @@ inline std::size_t TwoSatImplicationCapacity(std::size_t current, std::size_t ca
 
 #ifndef SIRKIT_TWO_SAT_DEFINED
 #define SIRKIT_TWO_SAT_DEFINED
-class two_sat {
+class TwoSat {
     int n_ = 0;
     std::vector<std::pair<int, int>> implications_;
     std::vector<unsigned char> answer_;
 #ifndef SKIP_RUNTIME_CHECKS
     bool solved_ = false, satisfiable_ = false;
     void variable(int i) const {
-        if (i < 0 || i >= n_) throw std::out_of_range("two_sat: variable out of range");
+        if (i < 0 || i >= n_) throw std::out_of_range("TwoSat: variable out of range");
     }
     void require_answer() const {
-        if (!solved_ || !satisfiable_) throw std::logic_error("two_sat: no current satisfying assignment");
+        if (!solved_ || !satisfiable_) throw std::logic_error("TwoSat: no current satisfying assignment");
     }
 #endif
     void room(std::size_t extra) {
@@ -169,24 +170,24 @@ class two_sat {
 #endif
     }
 public:
-    two_sat() = default;
-    explicit two_sat(int n) : n_(n) {
-        if (n < 0 || n > std::numeric_limits<int>::max() / 2) throw std::length_error("two_sat: invalid variable count");
+    TwoSat() = default;
+    explicit TwoSat(int n) : n_(n) {
+        if (n < 0 || n > std::numeric_limits<int>::max() / 2) throw std::length_error("TwoSat: invalid variable count");
     }
-    two_sat(const two_sat&) = default;
-    two_sat(two_sat&& other) noexcept { swap(other); }
-    two_sat& operator=(two_sat other) noexcept { swap(other); return *this; }
-    void swap(two_sat& other) noexcept {
+    TwoSat(const TwoSat&) = default;
+    TwoSat(TwoSat&& other) noexcept { swap(other); }
+    TwoSat& operator=(TwoSat other) noexcept { swap(other); return *this; }
+    void swap(TwoSat& other) noexcept {
         std::swap(n_, other.n_); implications_.swap(other.implications_); answer_.swap(other.answer_);
 #ifndef SKIP_RUNTIME_CHECKS
         std::swap(solved_, other.solved_); std::swap(satisfiable_, other.satisfiable_);
 #endif
     }
-    void reset(int n = 0) { two_sat replacement(n); swap(replacement); }
+    void reset(int n = 0) { TwoSat replacement(n); swap(replacement); }
     int size() const noexcept { return n_; }
     std::size_t clause_count() const noexcept { return implications_.size() / 2; }
     void reserve_clauses(std::size_t count) {
-        if (count > implications_.max_size() / 2) throw std::length_error("two_sat: too many clauses");
+        if (count > implications_.max_size() / 2) throw std::length_error("TwoSat: too many clauses");
         implications_.reserve(count * 2);
     }
     void add_clause(int i, bool a, int j, bool b) {
@@ -544,7 +545,7 @@ inline VerifyOutput verify_out;
 
 #include <string>
 int main(){
- std::string prefix,format;int n{},m{};verify_in>>prefix>>format>>n>>m;two_sat constraints(n);constraints.reserve_clauses(m);
+ std::string prefix,format;int n{},m{};verify_in>>prefix>>format>>n>>m;TwoSat constraints(n);constraints.reserve_clauses(m);
  for(int i=0;i<m;++i){int a{},b{},zero{};verify_in>>a>>b>>zero;constraints.add_clause((a>0?a:-a)-1,a>0,(b>0?b:-b)-1,b>0);}
  if(!constraints.satisfiable()){verify_out<<"s UNSATISFIABLE\n";return 0;}
  verify_out<<"s SATISFIABLE\nv";for(int i=0;i<n;++i)verify_out<<' '<<(constraints.value(i)?i+1:-i-1);verify_out<<" 0\n";

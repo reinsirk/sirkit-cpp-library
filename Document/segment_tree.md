@@ -1,6 +1,6 @@
 # Segment Tree
 
-`segtree<S,op,e>`は、点の値を置き換え、区間和・最小値などを求めます。添字は0始まり、区間は左端を含み右端を含まない[l,r)です。公開名・型引数・基本操作はACL形式で、`atcoder::`は付けません。[使用例](../Examples/segment_tree_example.cpp)を参照してください。
+`SegmentTree<S,op,e>`は、点の値を置き換え、区間和・最小値などを求めます。添字は0始まり、区間は左端を含み右端を含まない[l,r)です。公開名・型引数・基本操作はACL形式で、`atcoder::`は付けません。[使用例](../Examples/segment_tree_example.cpp)を参照してください。
 
 Sは値の型、opは左右の区間の答えを結合する関数、e()は空区間の答えです。opは括り方を変えても結果が変わらず、e()と左右どちらの順に結合しても元の値を返す必要があります。左右の順序は保持するため、文字列連結や行列積にも使えます。
 
@@ -9,11 +9,11 @@ Sは値の型、opは左右の区間の答えを結合する関数、e()は空�
 ## コンストラクタ
 
 ```text
-segtree();
-explicit segtree(int n);
-explicit segtree(const std::vector<S>& values);
-segtree(const segtree&) = default;
-segtree(segtree&& other);
+SegmentTree();
+explicit SegmentTree(int n);
+explicit SegmentTree(const std::vector<S>& values);
+SegmentTree(const SegmentTree&) = default;
+SegmentTree(SegmentTree&& other);
 ```
 
 空列、e()をn個並べた列、または指定列から構築します。
@@ -194,7 +194,7 @@ void clear() noexcept;
 ## swap
 
 ```text
-void swap(segtree& other);
+void swap(SegmentTree& other);
 ```
 
 内容と設定を交換します。
@@ -207,7 +207,7 @@ void swap(segtree& other);
 std::int64_t op(std::int64_t a,std::int64_t b) { return a+b; }
 std::int64_t e() { return 0; }
 // 以下はmain内。
-segtree<std::int64_t,op,e> tree(std::vector<std::int64_t>{2,4,1});
+SegmentTree<std::int64_t,op,e> tree(std::vector<std::int64_t>{2,4,1});
 tree.set(1,9);                // [2,9,1]。
 auto sum = tree.prod(0,2);    // 11。
 ```
@@ -234,8 +234,8 @@ auto sum = tree.prod(0,2);    // 11。
 ## operator=
 
 ```text
-segtree& operator=(const segtree& other);
-segtree& operator=(segtree&& other);
+SegmentTree& operator=(const SegmentTree& other);
+SegmentTree& operator=(SegmentTree&& other);
 ```
 
 コピーまたはムーブで内容を置き換え、自身への参照を返します。コピーは独立した内容を持ちます。

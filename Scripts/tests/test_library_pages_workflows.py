@@ -246,19 +246,36 @@ class StructureTests(unittest.TestCase):
         self.assertEqual(upload["with"]["path"], "${{ runner.temp }}/library-checker-report/result.json")
         self.assertNotIn("cache", upload["with"]["path"])
 
+    def test_verify_job_environment_does_not_reference_runner_context(self):
+        for job_id, job in workflow("verify.yml")["jobs"].items():
+            for variable, value in job.get("env", {}).items():
+                with self.subTest(job=job_id, variable=variable):
+                    self.assertNotRegex(str(value), r"\$\{\{[^}]*\brunner\b")
+
+    def test_auto_runs_ctest_and_checks_emitted_headers(self):
+        auto = workflow("verify.yml")["jobs"]["auto_tests"]
+        self.assertEqual(set(auto["strategy"]["matrix"]["compiler"]), {"g++-15", "clang++-18"})
+        commands = [step.get("run", "") for step in auto["steps"]]
+        self.assertTrue(any("ctest --test-dir" in command and "--no-tests=error" in command
+                            for command in commands))
+        self.assertTrue(any(all(part in command for part in ("--emit-weighted", "--emit-monoid",
+                                                              "-std=c++20", "./generated_headers"))
+                            for command in commands))
+
     def test_final_gate_includes_contracts_official_cases_and_documentation(self):
         gate = workflow("verify.yml")["jobs"]["result"]
-        self.assertEqual(set(gate["needs"]), {"generated", "python_tests", "examples", "variant_builds",
+        self.assertEqual(set(gate["needs"]), {"generated", "python_tests", "auto_tests", "examples", "variant_builds",
                                              "cross_architecture", "instrumented", "coverage",
                                              "guidelines", "contracts", "library_checker", "stress", "yomiyasu",
                                              "documentation"})
         command = gate["steps"][0]["run"]
-        for variable in ("GENERATED_RESULT", "PYTHON_TESTS_RESULT", "CONTRACT_RESULT", "LIBRARY_CHECKER_RESULT",
+        for variable in ("GENERATED_RESULT", "PYTHON_TESTS_RESULT", "AUTO_TESTS_RESULT", "CONTRACT_RESULT", "LIBRARY_CHECKER_RESULT",
                          "STRESS_RESULT", "DOCUMENTATION_RESULT", "VARIANT_BUILDS_RESULT", "CROSS_ARCH_RESULT",
                          "YOMIYASU_RESULT", "COVERAGE_RESULT"):
             self.assertIn('"$' + variable + '" == success', command)
         self.assertEqual(gate["steps"][0]["env"]["YOMIYASU_RESULT"], "${{ needs.yomiyasu.result }}")
         self.assertEqual(gate["steps"][0]["env"]["CROSS_ARCH_RESULT"], "${{ needs.cross_architecture.result }}")
+        self.assertEqual(gate["steps"][0]["env"]["AUTO_TESTS_RESULT"], "${{ needs.auto_tests.result }}")
 
     def test_workflow_suites_share_the_pull_request_base_and_keep_final_gate(self):
         value = workflow("verify.yml")

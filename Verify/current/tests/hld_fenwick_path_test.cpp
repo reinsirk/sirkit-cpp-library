@@ -50,10 +50,10 @@ template<>struct Unsigned<__int128>{using type=unsigned __int128;};
 template<>struct Unsigned<unsigned __int128>{using type=unsigned __int128;};
 #endif
 #ifdef SIRKIT_HLD_FENWICK_ACCESS_DEFINED
-static_assert(!::sirkit::detail::HldFenwickAccess<fenwick_tree<float>>::enabled);
-static_assert(!::sirkit::detail::HldFenwickAccess<fenwick_tree<double>>::enabled);
-static_assert(!::sirkit::detail::HldFenwickAccess<fenwick_tree<long double>>::enabled);
-static_assert(!::sirkit::detail::HldFenwickAccess<fenwick_tree<bool>>::enabled);
+static_assert(!::sirkit::detail::HldFenwickAccess<FenwickTree<float>>::enabled);
+static_assert(!::sirkit::detail::HldFenwickAccess<FenwickTree<double>>::enabled);
+static_assert(!::sirkit::detail::HldFenwickAccess<FenwickTree<long double>>::enabled);
+static_assert(!::sirkit::detail::HldFenwickAccess<FenwickTree<bool>>::enabled);
 static_assert(!::sirkit::detail::HldFenwickAccess<atcoder::fenwick_tree<std::int64_t>>::enabled);
 #endif
 Graph make_graph(int n,int shape,std::mt19937_64& rng){
@@ -79,7 +79,7 @@ struct Reference{
  }
  template<class U>U subtree(int v,bool edges,const std::vector<U>& values)const{U result{};for(int i=tin[v]+static_cast<int>(edges);i<tout[v];++i)result=static_cast<U>(result+values[order[i]]);return result;}
 };
-template<class T,template<class>class Range=fenwick_tree>
+template<class T,template<class>class Range=FenwickTree>
 void scalar_case(int n,int shape,std::mt19937_64& rng){
  using U=typename Unsigned<T>::type;Graph graph=make_graph(n,shape,rng);int root=static_cast<int>(rng()%n);Reference ref(graph,root);
  auto random_value=[&](){U x=static_cast<U>(rng());if constexpr(sizeof(U)>8)x=(x<<64)|static_cast<U>(rng());return x;};
@@ -105,7 +105,7 @@ void scalar_case(int n,int shape,std::mt19937_64& rng){
 }
 template<class T>void float_fallback(std::mt19937_64& rng){
  constexpr int n=8192;auto graph=make_graph(n,3,rng);int root=712;Reference ref(graph,root);std::vector<T> initial(n);std::vector<std::uint64_t> values(n);for(int v=0;v<n;++v){values[v]=rng()%64;initial[v]=static_cast<T>(values[v]);}
- auto tree=HeavyLightDecomposition(graph,root).template with_values<fenwick_tree<T>>(initial);
+ auto tree=HeavyLightDecomposition(graph,root).template with_values<FenwickTree<T>>(initial);
  for(int step=0;step<300;++step){int u=rng()%n,v=rng()%n;check(tree.path_prod(u,v)==static_cast<T>(ref.path(u,v,false,values)));check(tree.path_prod(u,v,true)==static_cast<T>(ref.path(u,v,true,values)));}
 }
 }

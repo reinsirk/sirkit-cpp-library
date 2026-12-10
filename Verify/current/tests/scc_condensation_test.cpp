@@ -16,7 +16,7 @@ namespace {
 std::uint64_t checks=0;
 void check(bool ok){++checks;if(!ok)std::abort();}
 void verify(int n,const std::vector<std::pair<int,int>>&edges){
- scc_graph graph(n);for(auto[u,v]:edges)graph.add_edge(u,v);graph.build();const auto ids=graph.ids();
+ SccGraph graph(n);for(auto[u,v]:edges)graph.add_edge(u,v);graph.build();const auto ids=graph.ids();
  Graph unique(graph.component_count()),multi(graph.component_count());std::set<std::pair<int,int>> seen;
  for(auto[u,v]:edges)if(ids[u]!=ids[v]){
   multi[ids[u]].push_back(ids[v]);

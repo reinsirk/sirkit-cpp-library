@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 17c0f93e73021cadff44ff052e0da5179926999f3599e67a397a044b7e140b93
 // Verify: https://judge.yosupo.jp/problem/range_affine_range_sum
-// Submission: https://judge.yosupo.jp/submission/422076
+// Submission: https://judge.yosupo.jp/submission/422759
 
 // Library: DataStructure/Link_Cut_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

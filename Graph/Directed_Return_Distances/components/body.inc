@@ -11,7 +11,7 @@ struct ReturnDistanceArc
 [[nodiscard]] inline std::vector<std::optional<std::uint64_t>>
 directed_return_distances(int n, std::span<const ReturnDistanceArc> edges)
 {
-    scc_graph components(n);
+    SccGraph components(n);
     components.reserve_edges(edges.size());
     for (const auto &[u, v, weight] : edges)
     {

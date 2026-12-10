@@ -61,7 +61,7 @@ template <class From, class To, class Compare = std::less<>>
         }
     }
 
-    fenwick_tree<std::uint32_t> seen(static_cast<int>(n));
+    FenwickTree<std::uint32_t> seen(static_cast<int>(n));
     const auto between_values = [&](std::size_t l, std::size_t r)
     {
         return seen.sum(static_cast<int>(permutation[l] + 1), static_cast<int>(permutation[r]));

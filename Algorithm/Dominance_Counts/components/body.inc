@@ -40,7 +40,7 @@ template <typename Point, typename XLess = std::less<>, typename YLess = std::le
                            points[static_cast<std::size_t>(b)].first);
     };
     std::ranges::sort(order, by_x);
-    fenwick_tree<int> tree(values);
+    FenwickTree<int> tree(values);
     std::vector<int> answer(count);
     std::size_t inserted = 0;
     for (std::size_t begin = 0, end = 0; begin < count; begin = end)

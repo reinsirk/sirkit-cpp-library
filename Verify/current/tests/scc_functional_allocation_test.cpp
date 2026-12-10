@@ -16,7 +16,7 @@ static volatile std::ptrdiff_t budget=-1;static volatile std::size_t live=0;stat
 static void check_at(bool x,int line){++checks;if(!x){std::fprintf(stderr,"failed line=%d checks=%zu live=%zu budget=%td\n",line,checks,live,budget);std::abort();}}
 #define check(x) check_at((x),__LINE__)
 int main(){std::size_t failures=0,successes=0;const auto original_live=live;{
- for(int shape=0;shape<3;++shape){const int n=257;scc_graph graph(n);graph.reserve_edges(n);
+ for(int shape=0;shape<3;++shape){const int n=257;SccGraph graph(n);graph.reserve_edges(n);
   for(int v=0;v<n;++v){const int u=shape==2&&v==1?0:v;const int to=shape==0?(v+1)%n:v/2;graph.add_edge(u,to);}
   graph.build();const auto expected=graph.ids();const auto count=graph.component_count();
   for(int at=0;at<32;++at){const auto before=live;const auto* prior=graph.ids().data();bool success=false;

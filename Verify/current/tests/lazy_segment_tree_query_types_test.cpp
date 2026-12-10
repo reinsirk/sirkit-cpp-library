@@ -38,7 +38,7 @@ int compose(const int&f,const int&g){return f+g;}
 int id(){return 0;}
 void run(){
  for(int n:{0,1,2,3,7,8,9,31,32,33,65}){
-  lazy_segtree<S,op,e,int,mapping,compose,id> tree(n);
+  LazySegmentTree<S,op,e,int,mapping,compose,id> tree(n);
   std::vector<std::int64_t> values(n);
   for(int step=0;step<40;++step){
    if(n){int l=(step*11)%n,r=l+1+(step*7)%(n-l);tree.apply(l,r,step%5);for(int i=l;i<r;++i)values[i]+=step%5;tree.set(step%n,S(step));values[step%n]=step;}
@@ -70,8 +70,8 @@ void run(){
  std::mt19937 rng(13147);unsigned checks=0;
  for(int n:{1,2,3,7,8,9,16,17,33,65}){
   std::vector<Word> initial(n,Word("a"));std::vector<std::string> ref(n,"a");
-  lazy_segtree<Word,cat,empty,int,shift,comp,id> t(initial);
-  std::vector<bool> bits(n,false);lazy_segtree<bool,std::logical_and<bool>{},yes,bool,bmap,bcomp,no> b(bits);
+  LazySegmentTree<Word,cat,empty,int,shift,comp,id> t(initial);
+  std::vector<bool> bits(n,false);LazySegmentTree<bool,std::logical_and<bool>{},yes,bool,bmap,bcomp,no> b(bits);
   for(int step=0;step<25;++step){
    int l=rng()%n,r=l+1+rng()%(n-l),f=rng()%26;t.apply(l,r,f);b.apply(l,r,true);
    for(int i=l;i<r;++i){for(char&c:ref[i])c=static_cast<char>('a'+(c-'a'+f)%26);bits[i]=true;}
@@ -98,7 +98,7 @@ void run(){
  std::mt19937 rng(14137);unsigned checks=0;
  for(int n:{1,2,3,7,8,9,31,32,33,65}){
   std::vector<std::uint64_t> ref(n);for(int i=0;i<n;++i)ref[i]=i+1;
-  lazy_segtree<std::uint64_t,op,e,Tag,mapping,compose,id> t(ref);
+  LazySegmentTree<std::uint64_t,op,e,Tag,mapping,compose,id> t(ref);
   for(int step=0;step<60;++step){
    int l=rng()%n,r=l+1+rng()%(n-l);std::uint64_t a=rng()%5,b=rng()%11;
    t.apply(l,r,Tag(a,b));for(int i=l;i<r;++i)ref[i]=(a*ref[i]+b)%mod;

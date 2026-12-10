@@ -54,9 +54,9 @@ NonDefault nondefault_e() { return NonDefault(std::numeric_limits<I>::min()); }
 NonDefault nondefault_mapping(NonDefaultAction f, NonDefault a) { return a.value == std::numeric_limits<I>::min() ? a : NonDefault(a.value + f.delta); }
 NonDefaultAction nondefault_composition(NonDefaultAction newer, NonDefaultAction older) { return NonDefaultAction(newer.delta + older.delta); }
 NonDefaultAction nondefault_id() { return NonDefaultAction(0); }
-using Seg = segtree<I, op, e>;
-using Lazy = lazy_segtree<Sum, lazy_op, lazy_e, Affine, mapping, composition, id>;
-using Bit = fenwick_tree<I>;
+using Seg = SegmentTree<I, op, e>;
+using Lazy = LazySegmentTree<Sum, lazy_op, lazy_e, Affine, mapping, composition, id>;
+using Bit = FenwickTree<I>;
 static_assert(std::default_initializable<Seg> && std::constructible_from<Seg, int>);
 static_assert(std::constructible_from<Seg, const std::vector<I>&>);
 static_assert(std::default_initializable<Lazy> && std::constructible_from<Lazy, int>);
@@ -112,11 +112,11 @@ void basic_calls() {
     require(lazy.min_left(5, [](Sum value) { return value.sum <= 11; }) == 3);
     constexpr auto lambda_op = [](I a, I b) { return a + b; };
     constexpr auto lambda_e = [] { return I{}; };
-    segtree<I, lambda_op, lambda_e> lambda_tree(3);
+    SegmentTree<I, lambda_op, lambda_e> lambda_tree(3);
     lambda_tree.set(1, 5); require(lambda_tree.all_prod() == 5);
-    segtree<NonDefault, nondefault_op, nondefault_e> nondefault(std::vector<NonDefault>{NonDefault(2), NonDefault(5)});
+    SegmentTree<NonDefault, nondefault_op, nondefault_e> nondefault(std::vector<NonDefault>{NonDefault(2), NonDefault(5)});
     require(nondefault.prod(0, 2).value == 5);
-    lazy_segtree<NonDefault, nondefault_op, nondefault_e, NonDefaultAction,
+    LazySegmentTree<NonDefault, nondefault_op, nondefault_e, NonDefaultAction,
                  nondefault_mapping, nondefault_composition, nondefault_id> nondefault_lazy(
                      std::vector<NonDefault>{NonDefault(2), NonDefault(5)});
     nondefault_lazy.apply(0, 2, NonDefaultAction(3));
@@ -143,11 +143,11 @@ void random_reference() {
     }
 }
 void integral_wrap() {
-    fenwick_tree<std::uint32_t> unsigned_tree(3);
+    FenwickTree<std::uint32_t> unsigned_tree(3);
     unsigned_tree.add(0, 0xffffffffU); unsigned_tree.add(1, 2);
     require(unsigned_tree.sum(0, 2) == 1U);
     unsigned_tree.add(2, 0x80000000U); require(unsigned_tree.sum(1, 3) == 0x80000002U);
-    fenwick_tree<std::int32_t> signed_tree(2);
+    FenwickTree<std::int32_t> signed_tree(2);
     signed_tree.add(0, std::numeric_limits<std::int32_t>::max()); signed_tree.add(1, 1);
     require(signed_tree.sum(0, 2) == std::numeric_limits<std::int32_t>::min());
     signed_tree.add(0, 1); require(signed_tree.sum(0, 1) == std::numeric_limits<std::int32_t>::min());
@@ -156,14 +156,14 @@ void integral_wrap() {
     signed_tree.set(0, std::numeric_limits<std::int32_t>::min());
     require(signed_tree.get(0) == std::numeric_limits<std::int32_t>::min());
     require(signed_tree.values() == std::vector<std::int32_t>({std::numeric_limits<std::int32_t>::min(), 1}));
-    fenwick_tree<std::int64_t> wide(2);
+    FenwickTree<std::int64_t> wide(2);
     wide.add(0, std::numeric_limits<std::int64_t>::max()); wide.add(1, 1);
     require(wide.sum(0, 2) == std::numeric_limits<std::int64_t>::min());
 #if defined(__SIZEOF_INT128__)
-    fenwick_tree<__int128> extended(2);
+    FenwickTree<__int128> extended(2);
     extended.add(0, std::numeric_limits<__int128>::max()); extended.add(1, 1);
     require(extended.sum(0, 2) == std::numeric_limits<__int128>::min());
-    fenwick_tree<unsigned __int128> extended_unsigned(2);
+    FenwickTree<unsigned __int128> extended_unsigned(2);
     extended_unsigned.add(0, ~static_cast<unsigned __int128>(0)); extended_unsigned.add(1, 1);
     require(extended_unsigned.sum(0, 2) == 0);
 #endif

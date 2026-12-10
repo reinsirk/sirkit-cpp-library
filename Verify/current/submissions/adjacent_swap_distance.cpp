@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 3ad8e36e5b73606eef9a30ea0b4b0c2bf9866ac32edbb3ebe9a218062c377c9b
 // Verify: https://atcoder.jp/contests/arc120/tasks/arc120_c
-// Submission: https://atcoder.jp/contests/arc120/submissions/81344597
+// Submission: https://atcoder.jp/contests/arc120/submissions/81380786
 
 // Library: Algorithm/Adjacent_Swap_Distance.cpp
 // SPDX-License-Identifier: CC0-1.0

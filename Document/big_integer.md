@@ -57,7 +57,7 @@ std::string to_string() const
 
 ## `operator*`
 
-`a * b` は積を返します。桁数を $A,B$ として、小さい方が128桁以下なら $O(AB)$ 時間の筆算を使い、両方が長ければ $O((A+B)\log(A+B))$ 時間のNTTを使います。領域は $O(A+B)$ で、NTTの変換長は $2^{23}$ 以下です。
+`a * b` は積を返します。内部では十進6桁、十六進4桁を1ブロックにまとめます。桁数を $A,B$ として、短い方が32ブロック以下なら $O(AB)$ 時間の筆算を使い、両方が長ければ $O((A+B)\log(A+B))$ 時間のNTTを使います。領域は $O(A+B)$ で、NTTの変換長は $2^{23}$ 以下です。
 
 ## `operator*=`
 
@@ -74,7 +74,7 @@ std::pair<BigInteger, BigInteger> divmod(const BigInteger &divisor) const
 
 `std::uint32_t` の除数では $O(D)$ 時間かかります。多倍長整数で割る場合、被除数と除数の桁数を $A,B$ として $O(A\log^2(B+1))$ 時間・$O(A+B)$ 領域です。NTTの変換長は乗算時と同じく $2^{23}$ 以下に収まる必要があります。
 
-商が短い場合や除数が小さい場合は筆算を使います。大きい場合は桁を分割して商を見積もり、NTTによる積を使って余りを計算します。[Burnikel・Ziegler の研究報告](https://pure.mpg.de/rest/items/item_1819444_2/component/file_1850582/content)
+商が短い場合や除数が小さい場合は筆算を使います。大きい場合は桁を分割し、除数の逆数や再帰的な除算で商を見積もります。NTTによる積を使った補正で、商と余りを確定します。[Burnikel・Ziegler の研究報告](https://pure.mpg.de/rest/items/item_1819444_2/component/file_1850582/content)
 
 ## `operator/`
 

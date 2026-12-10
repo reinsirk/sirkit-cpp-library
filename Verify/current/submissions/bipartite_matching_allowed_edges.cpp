@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 643d6dd3a48a9c660b4d3e4ffc94f66656656545ceb55847d048a96ccc4137fe
 // Verify: https://yukicoder.me/problems/no/1745
-// Submission: https://yukicoder.me/submissions/1202796
+// Submission: https://yukicoder.me/submissions/1205204
 
 // Library: Graph/Bipartite_Matching_Analysis.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -169,7 +170,7 @@ inline int SccVertexCount(std::size_t vertices) {
 
 #ifndef SIRKIT_SCC_GRAPH_DEFINED
 #define SIRKIT_SCC_GRAPH_DEFINED
-class scc_graph {
+class SccGraph {
     int n_ = 0, count_ = 0;
     std::vector<std::pair<int, int>> edges_;
     std::vector<int> ids_;
@@ -183,26 +184,26 @@ class scc_graph {
     }
 #endif
 public:
-    scc_graph() = default;
-    explicit scc_graph(int n) : n_(n) {
+    SccGraph() = default;
+    explicit SccGraph(int n) : n_(n) {
         if (n < 0) throw std::length_error("SCC: negative size");
     }
-    explicit scc_graph(const Graph& g)
+    explicit SccGraph(const Graph& g)
         : n_(/*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::SccVertexCount(g.size())) {
         for (int u = 0; u < n_; ++u) for (int v : g[u]) add_edge(u, v);
         build();
     }
-    scc_graph(const scc_graph&) = default;
-    scc_graph(scc_graph&& other) noexcept { swap(other); }
-    scc_graph& operator=(scc_graph other) noexcept { swap(other); return *this; }
-    void swap(scc_graph& other) noexcept {
+    SccGraph(const SccGraph&) = default;
+    SccGraph(SccGraph&& other) noexcept { swap(other); }
+    SccGraph& operator=(SccGraph other) noexcept { swap(other); return *this; }
+    void swap(SccGraph& other) noexcept {
         std::swap(n_, other.n_); std::swap(count_, other.count_);
         edges_.swap(other.edges_); ids_.swap(other.ids_);
 #ifndef SKIP_RUNTIME_CHECKS
         std::swap(built_, other.built_);
 #endif
     }
-    void reset(int n = 0) { scc_graph replacement(n); swap(replacement); }
+    void reset(int n = 0) { SccGraph replacement(n); swap(replacement); }
     int size() const noexcept { return n_; }
     std::size_t edge_count() const noexcept { return edges_.size(); }
     void reserve_edges(std::size_t count) { edges_.reserve(count); }
@@ -843,7 +844,7 @@ inline BipartiteMatchingAnalysis analyze_bipartite_matching(
     const auto right_matches = matching.right_matches();
 
     Graph arcs(n), reverse(n);
-    scc_graph strongly_connected(n);
+    SccGraph strongly_connected(n);
     strongly_connected.reserve_edges(edges.size());
     std::vector<bool> chosen(edges.size()), has_chosen(left);
     for (std::size_t id = 0; id < edges.size(); ++id)

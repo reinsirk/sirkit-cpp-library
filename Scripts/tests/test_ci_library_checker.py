@@ -98,9 +98,27 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(plans[0]["excluded_non_library_checker_ids"], ["b"])
         self.assertEqual(plans[0]["all_selected_ids"], ["a", "c"])
 
-    def test_runner_change_selects_all_and_non_lc_is_explicitly_excluded(self):
-        plan = lc.selection(self.entries, ["Scripts/ci_library_checker.py"], None, False, 0, 1)
-        self.assertEqual(plan["selected_ids"], ["a", "c"])
+    def test_changes_to_shared_case_inputs_select_all(self):
+        for path in ("Scripts/generate_official_case.py", "Verify/ci/library_checker.json"):
+            with self.subTest(path=path):
+                plan = lc.selection(self.entries, [path], None, False, 0, 1)
+                self.assertEqual(plan["selected_ids"], ["a", "c"])
+
+    def test_runner_change_keeps_selection_scoped(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for entry in self.entries:
+                entry["libraries"] = []
+                entry["driver"] = entry["id"] + ".cpp"
+                (root / entry["driver"]).touch()
+            runner = "Scripts/ci_library_checker.py"
+            self.assertEqual(lc.selection(self.entries, [runner], None, False, 0, 1, root)["selected_ids"], [])
+            changed = [runner, "a.cpp", "b.cpp"]
+            plan = lc.selection(self.entries, changed, None, False, 0, 1, root)
+            self.assertEqual(plan["selected_ids"], ["a"])
+            self.assertEqual(plan["excluded_non_library_checker_ids"], ["b"])
+
+    def test_requested_non_lc_is_explicitly_excluded(self):
         only_other = lc.selection(self.entries, [], ["b"], False, 0, 1)
         self.assertEqual(only_other["selected_ids"], [])
         self.assertEqual(only_other["excluded_non_library_checker_ids"], ["b"])

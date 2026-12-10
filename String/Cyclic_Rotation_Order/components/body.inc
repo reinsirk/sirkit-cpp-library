@@ -53,8 +53,8 @@ inline std::size_t checked_rotation_count(std::size_t width, std::size_t words)
         joined.append(text);
         joined.append(text);
     }
-    const auto suffixes = suffix_array(joined);
-    const auto adjacent_lcp = lcp_array(joined, suffixes);
+    const auto suffixes = build_suffix_array(joined);
+    const auto adjacent_lcp = build_lcp_array(joined, suffixes);
 
     std::vector<int> ranks(count);
     int rank = 0;

@@ -78,19 +78,19 @@ Action compose(Action newer, Action older) {
     return {older.assign, older.value + newer.value};
 }
 Action action_e() { return {false, 0}; }
-using OwnLazy = lazy_segtree<Total, total_op, total_e, Action, act, compose, action_e>;
+using OwnLazy = LazySegmentTree<Total, total_op, total_e, Action, act, compose, action_e>;
 using AclLazy = atcoder::lazy_segtree<Total, total_op, total_e, Action, act, compose, action_e>;
 
 template<class H, class R> concept InferredProduct = requires(const H& h, R& range) {
     h.path_prod(0, 0, range);
 };
-using OwnSum = segtree<I, sum_op, sum_e>;
+using OwnSum = SegmentTree<I, sum_op, sum_e>;
 using AclSum = atcoder::segtree<I, sum_op, sum_e>;
 static_assert(InferredProduct<HeavyLightDecomposition, const OwnSum>);
 static_assert(InferredProduct<HeavyLightDecomposition, const AclSum>);
 static_assert(!InferredProduct<HeavyLightDecomposition, const OwnLazy>);
 static_assert(!InferredProduct<HeavyLightDecomposition, const AclLazy>);
-static_assert(!InferredProduct<HeavyLightDecomposition, const fenwick_tree<I>>);
+static_assert(!InferredProduct<HeavyLightDecomposition, const FenwickTree<I>>);
 static_assert(!InferredProduct<HeavyLightDecomposition, const atcoder::fenwick_tree<I>>);
 static_assert(!InferredProduct<HeavyLightDecomposition, std::vector<I>>);
 
@@ -177,13 +177,13 @@ void commutative_checks(const Graph& graph, int root, std::mt19937_64& random) {
     std::vector<I> values(n);
     for (auto& value : values) value = I(random() % 1000) - 500;
     const auto ordered = hld.reorder(values);
-    fenwick_tree<I> own_bit(ordered); atcoder::fenwick_tree<I> acl_bit(n);
+    FenwickTree<I> own_bit(ordered); atcoder::fenwick_tree<I> acl_bit(n);
     for (int v = 0; v < n; ++v) acl_bit.add(hld.index(v), values[v]);
-    const segtree<I, sum_op, sum_e> own_sum(ordered);
+    const SegmentTree<I, sum_op, sum_e> own_sum(ordered);
     const atcoder::segtree<I, sum_op, sum_e> acl_sum(ordered);
-    const segtree<I, min_op, min_e> own_min(ordered);
+    const SegmentTree<I, min_op, min_e> own_min(ordered);
     const atcoder::segtree<I, min_op, min_e> acl_min(ordered);
-    const segtree<I, max_op, max_e> own_max(ordered);
+    const SegmentTree<I, max_op, max_e> own_max(ordered);
     const atcoder::segtree<I, max_op, max_e> acl_max(ordered);
     const auto query = [&](int l, int r) -> I { return own_bit.sum(l, r); };
     static_assert(std::is_same_v<decltype(hld.path_prod(0, 0, 0, query, sum_op)), I>);
@@ -289,10 +289,10 @@ void noncommutative_checks(const Graph& graph, int root, std::mt19937_64& random
     HeavyLightDecomposition hld(graph, root); Reference reference(graph, root);
     std::vector<std::string> values(n); std::vector<Directions> atoms;
     for (int v = 0; v < n; ++v) { values[v] = "(" + std::to_string(v) + ")"; atoms.push_back({values[v], values[v]}); }
-    const segtree<Directions, directions_op, directions_e> own(hld.reorder(atoms));
+    const SegmentTree<Directions, directions_op, directions_e> own(hld.reorder(atoms));
     const atcoder::segtree<Directions, directions_op, directions_e> acl(hld.reorder(atoms));
-    const segtree<std::string, concat, string_e> forward(hld.reorder(values));
-    const segtree<std::string, concat_reverse, string_e> backward(hld.reorder(values));
+    const SegmentTree<std::string, concat, string_e> forward(hld.reorder(values));
+    const SegmentTree<std::string, concat_reverse, string_e> backward(hld.reorder(values));
     // 両方のarityで呼べるが、3引数が選ばれなければ逆向きの答えが壊れる。
     const auto directional = [&](int l, int r, bool reverse = false) {
         return reverse ? backward.prod(l, r) : forward.prod(l, r);
@@ -334,7 +334,7 @@ void affine_checks() {
     HeavyLightDecomposition hld(graph, 4); Reference reference(graph, 4);
     std::vector<AffineDirections> values;
     for (std::uint64_t i = 0; i < graph.size(); ++i) values.push_back({{i + 2, i + 7}, {i + 2, i + 7}});
-    const segtree<AffineDirections, affine_op, affine_e> seg(hld.reorder(values));
+    const SegmentTree<AffineDirections, affine_op, affine_e> seg(hld.reorder(values));
     const auto reverse = [](AffineDirections x) { std::swap(x.forward, x.backward); return x; };
     for (int u = 0; u < hld.size(); ++u) for (int v = 0; v < hld.size(); ++v) for (bool edges : {false, true}) {
         const auto path = reference.path(u, v, edges); Affine want{1, 0};
@@ -346,7 +346,7 @@ template<class T, class U> void wrap_checks() {
     Graph graph{{1, 2, 3}, {0}, {0}, {0}}; HeavyLightDecomposition hld(graph);
     for (T value : {std::numeric_limits<T>::max(), std::numeric_limits<T>::lowest()}) {
         std::vector<T> values(4); values[1] = value; values[2] = value;
-        fenwick_tree<T> own(hld.reorder(values)); atcoder::fenwick_tree<T> acl(4);
+        FenwickTree<T> own(hld.reorder(values)); atcoder::fenwick_tree<T> acl(4);
         for (int v = 0; v < 4; ++v) acl.add(hld.index(v), values[v]);
         const T want = static_cast<T>(static_cast<U>(static_cast<U>(value) + static_cast<U>(value)));
         check(hld.path_prod(1, 2, own) == want);
@@ -391,7 +391,7 @@ void aliased_action_checks() {
 }
 void large_result_type_checks() {
     Graph graph{{1, 2}, {0}, {0}}; HeavyLightDecomposition hld(graph);
-    const std::vector<I> values{0, 3000000000, 4000000000}; fenwick_tree<I> bit(hld.reorder(values));
+    const std::vector<I> values{0, 3000000000, 4000000000}; FenwickTree<I> bit(hld.reorder(values));
     const auto query = [&](int l, int r) -> I { return bit.sum(l, r); };
     auto value = hld.path_prod(1, 2, 0, query, sum_op);
     static_assert(std::same_as<decltype(value), I>); check(value == 7000000000);
@@ -399,7 +399,7 @@ void large_result_type_checks() {
 #ifndef SKIP_RUNTIME_CHECKS
 void invalid_checks() {
     Graph graph{{1}, {0}, {3}, {2}, {}}; HeavyLightDecomposition hld(graph, 3);
-    std::vector<I> values(5, 1); fenwick_tree<I> bit(hld.reorder(values));
+    std::vector<I> values(5, 1); FenwickTree<I> bit(hld.reorder(values));
     OwnLazy lazy(std::vector<Total>(5, Total{1, 1})); const auto before = lazy.values();
     expect<std::invalid_argument>([&] { (void)hld.reorder(std::vector<I>(4)); });
     expect<std::invalid_argument>([&] { (void)hld.reorder(std::vector<I>(6)); });

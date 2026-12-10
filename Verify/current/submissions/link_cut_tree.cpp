@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 11ad9df0aec3e551e4f95212d81619cbb2895b5302c3f307a9f6e2da91fb93e4
 // Verify: https://judge.yosupo.jp/problem/dynamic_tree_vertex_add_path_sum
-// Submission: https://judge.yosupo.jp/submission/422078
+// Submission: https://judge.yosupo.jp/submission/422761
 
 // Library: DataStructure/Link_Cut_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

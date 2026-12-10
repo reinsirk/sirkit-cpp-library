@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: ece15f931889dae8947feb6b97fbff055633ebfca389eb5e0e15c4a088e7460e
 // Verify: https://judge.yosupo.jp/problem/min_of_mod_of_linear
-// Submission: https://judge.yosupo.jp/submission/419651
+// Submission: https://judge.yosupo.jp/submission/422801
 
 // Library: Math/Floor_Sum.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -9,7 +10,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/floor_sum.md
 //
 // API一覧
-// floor_sum(n,m,a,b): i=0..n-1 の floor((a*i+b)/m) の総和。a,bは負でもよい。
+// sum_floor_linear(n,m,a,b): i=0..n-1 の floor((a*i+b)/m) の総和。a,bは負でもよい。
 // 0<=n<2^32、1<=m<2^32。ACLと同じく結果は2^64を法とする符号付き64ビット値。
 // min_of_mod_of_linear(n,m,a,b): i=0..n-1 の (a*i+b) mod m の最小値。1<=n<2^32。
 // 両方ともO(log(m+1))時間・O(1)領域。検査有効時、n,mが範囲外ならstd::invalid_argument。
@@ -26,13 +27,13 @@ namespace sirkit {
 #ifndef SIRKIT_FLOOR_SUM_DEFINED
 #define SIRKIT_FLOOR_SUM_DEFINED
 
-inline std::int64_t floor_sum(std::int64_t n, std::int64_t m, std::int64_t a, std::int64_t b)
+inline std::int64_t sum_floor_linear(std::int64_t n, std::int64_t m, std::int64_t a, std::int64_t b)
 {
 #ifndef SKIP_RUNTIME_CHECKS
     constexpr std::int64_t kLimit = std::int64_t{1} << 32;
     if (n < 0 || n >= kLimit || m <= 0 || m >= kLimit)
     {
-        throw std::invalid_argument("floor_sum: n or m");
+        throw std::invalid_argument("sum_floor_linear: n or m");
     }
 #endif
     if (n == 0)

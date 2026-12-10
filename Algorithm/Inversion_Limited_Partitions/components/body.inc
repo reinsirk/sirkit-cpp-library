@@ -43,7 +43,7 @@ inline void CheckInversionLimitedSize(std::size_t size)
     }
 
     const int count = static_cast<int>(keys.size());
-    fenwick_tree<int> present(count);
+    FenwickTree<int> present(count);
     std::uint64_t inversions = 0;
     std::size_t left = 0;
     for (std::size_t right = 0; right < n; ++right)

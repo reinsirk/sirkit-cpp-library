@@ -16,12 +16,12 @@
 // ビューは木を共有する個体が少なくとも一つ生きている間に使う。
 //
 // [同梱の接尾辞配列]
-// suffix_array(const std::string&)/suffix_array(string_view): 符号なしバイトの辞書順で接尾辞の開始位置を返す。空接尾辞は含めない。
+// build_suffix_array(const std::string&)/build_suffix_array(string_view): 符号なしバイトの辞書順で接尾辞の開始位置を返す。空接尾辞は含めない。
 // C文字列のsuffix_array(char*/const char*)も可。終端あり・nullptr不可。文字列を複製しない。
-// suffix_array(vector<int>, upper): 全要素0..upperの整数列。SA-ISでO(n+upper)時間・領域。
-// suffix_array<T>(const vector<T>&): Tの<で圧縮して構築。負数/uint64_t最大値も可、O(n log n)時間・O(n)領域。
+// build_suffix_array(vector<int>, upper): 全要素0..upperの整数列。SA-ISでO(n+upper)時間・領域。
+// build_suffix_array<T>(const vector<T>&): Tの<で圧縮して構築。負数/uint64_t最大値も可、O(n log n)時間・O(n)領域。
 // upperは0以上INT_MAX-1未満。文字列版はO(n)時間・領域。全版で列長はINT_MAX-1未満、空なら{}。返却添字はint。
-// lcp_array(const string&,sa)/lcp_array<T>(const vector<T>&,sa): 隣り合う接尾辞の共通接頭辞長を返す。n<2なら{}、それ以外はn-1個。O(n)時間・領域。
+// build_lcp_array(const string&,sa)/build_lcp_array<T>(const vector<T>&,sa): 隣り合う接尾辞の共通接頭辞長を返す。n<2なら{}、それ以外はn-1個。O(n)時間・領域。
 // 追加のlcp_array(sequence,sa)はstring_view/array等にも対応。
 // lcp_arrayのsaはsの正しい接尾辞配列が前提。既定検査はサイズ・添字・重複を確認し、辞書順までは再検査しない。
 // SuffixArrayEqualRange(s,sa,pattern): patternを接頭辞に持つ接尾辞のsa内半開区間を返す。
@@ -53,7 +53,7 @@ namespace sirkit {
 namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_REWRITE_END_V1*/ {
 inline void suffix_length_check(std::size_t n) {
     if (n >= static_cast<std::size_t>(std::numeric_limits<int>::max() - 1))
-        throw std::length_error("suffix_array: sequence too long");
+        throw std::length_error("build_suffix_array: sequence too long");
 }
 
 // 正の整数列に一意な終端0を付けた列を扱う。再帰先にも終端0を残す。
@@ -188,29 +188,29 @@ std::pair<int, int> suffix_search(const Sequence& s, const std::vector<int>& sa,
 
 #ifndef SIRKIT_SUFFIX_ARRAY_DEFINED
 #define SIRKIT_SUFFIX_ARRAY_DEFINED
-inline std::vector<int> suffix_array(const std::string& s) {
+inline std::vector<int> build_suffix_array(const std::string& s) {
     return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_string(s);
 }
 template<class View> requires std::same_as<View, std::string_view>
-std::vector<int> suffix_array(View s) {
+std::vector<int> build_suffix_array(View s) {
     return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_string(s);
 }
 template<class Char> requires (std::same_as<Char, char> || std::same_as<Char, const char>)
-std::vector<int> suffix_array(Char* s) {
+std::vector<int> build_suffix_array(Char* s) {
 #ifndef SKIP_RUNTIME_CHECKS
-    if (s == nullptr) throw std::invalid_argument("suffix_array: null text");
+    if (s == nullptr) throw std::invalid_argument("build_suffix_array: null text");
 #endif
     return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_string(std::string_view(s));
 }
 
-inline std::vector<int> suffix_array(const std::vector<int>& s, int upper) {
+inline std::vector<int> build_suffix_array(const std::vector<int>& s, int upper) {
     /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_length_check(s.size());
     if (upper < 0 || upper >= std::numeric_limits<int>::max() - 1)
-        throw std::length_error("suffix_array: alphabet too large");
+        throw std::length_error("build_suffix_array: alphabet too large");
     std::vector<int> encoded(s.size() + 1);
     for (std::size_t i = 0; i < s.size(); ++i) {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (s[i] < 0 || s[i] > upper) throw std::out_of_range("suffix_array: symbol");
+        if (s[i] < 0 || s[i] > upper) throw std::out_of_range("build_suffix_array: symbol");
 #endif
         encoded[i] = s[i] + 1;
     }
@@ -220,7 +220,7 @@ inline std::vector<int> suffix_array(const std::vector<int>& s, int upper) {
 }
 
 template <class T>
-std::vector<int> suffix_array(const std::vector<T>& s) {
+std::vector<int> build_suffix_array(const std::vector<T>& s) {
     /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_length_check(s.size());
     // 先頭要素の同値類がn個なら、その順序だけで接尾辞順が決まる。
     if constexpr (std::integral<T>) {
@@ -263,7 +263,7 @@ template <class Sequence>
 std::vector<int> suffix_lcp(const Sequence& s, const std::vector<int>& sa) {
     /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_length_check(s.size());
 #ifndef SKIP_RUNTIME_CHECKS
-    if (sa.size() != s.size()) throw std::invalid_argument("lcp_array: size");
+    if (sa.size() != s.size()) throw std::invalid_argument("build_lcp_array: size");
 #endif
     const int n = static_cast<int>(s.size());
     if (n == 0) return {};
@@ -276,7 +276,7 @@ std::vector<int> suffix_lcp(const Sequence& s, const std::vector<int>& sa) {
     for (int i = 0; i < n; ++i) {
 #ifndef SKIP_RUNTIME_CHECKS
         if (sa[i] < 0 || sa[i] >= n || rank[sa[i]] != -1)
-            throw std::invalid_argument("lcp_array: suffix permutation");
+            throw std::invalid_argument("build_lcp_array: suffix permutation");
 #endif
         rank[sa[i]] = i;
     }
@@ -299,15 +299,15 @@ std::vector<int> suffix_lcp(const Sequence& s, const std::vector<int>& sa) {
 #ifndef SIRKIT_LCP_ARRAY_DEFINED
 #define SIRKIT_LCP_ARRAY_DEFINED
 template<class T>
-std::vector<int> lcp_array(const std::vector<T>& s, const std::vector<int>& sa) {
+std::vector<int> build_lcp_array(const std::vector<T>& s, const std::vector<int>& sa) {
     return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_lcp(s, sa);
 }
-inline std::vector<int> lcp_array(const std::string& s, const std::vector<int>& sa) {
+inline std::vector<int> build_lcp_array(const std::string& s, const std::vector<int>& sa) {
     return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_lcp(s, sa);
 }
 template<class Sequence>
     requires requires(const Sequence& s) { s.size(); s[0] == s[0]; }
-std::vector<int> lcp_array(const Sequence& s, const std::vector<int>& sa) {
+std::vector<int> build_lcp_array(const Sequence& s, const std::vector<int>& sa) {
     return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_lcp(s, sa);
 }
 #endif
@@ -447,8 +447,8 @@ class SuffixTree
         {
             detail::suffix_tree_length_check(source.size());
             text.assign(source);
-            suffix_array_order = suffix_array(text);
-            const auto lcp = lcp_array(text, suffix_array_order);
+            suffix_array_order = build_suffix_array(text);
+            const auto lcp = build_lcp_array(text, suffix_array_order);
             const int length = static_cast<int>(text.size());
             nodes.reserve(text.size() + 1);
             nodes.push_back({-1, 0, -1, 0, length});

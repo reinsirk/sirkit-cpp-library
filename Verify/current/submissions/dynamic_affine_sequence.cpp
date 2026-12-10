@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: db9d9e6c7e33ccce0fbe655a0d908e37e1ca9f830632fc7e795dc670bc48a3a2
+// Verify-SHA256: 48149fbe58d5e9889dad7053806bf605a865e8800f10095bd542f4c452fecdb7
 // Verify: https://judge.yosupo.jp/problem/dynamic_sequence_range_affine_range_sum
-// Submission: https://judge.yosupo.jp/submission/422071
+// Submission: https://judge.yosupo.jp/submission/422769
 
 // Library: DataStructure/Dynamic_Affine_Sequence.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -132,24 +132,36 @@ class DynamicAffineSequence
         int count = 0;
         Value sum = 0;
         Affine pending;
-        int height = 0;
+        int left_count = 0;
+        std::uint8_t height = 0;
         bool mapped = false, reversed = false;
     };
 
     struct Leaf
     {
-        std::array<Value, kWidth> values{};
+        int storage = 0, offset = 0;
         Affine pending;
         int count = 0;
         Value sum = 0;
         bool mapped = false, reversed = false;
     };
 
+    struct Storage
+    {
+        std::array<Value, kWidth> values{};
+        // 使用中は葉の参照数、解放後は空き領域の次の番号を持つ。
+        int owners = 0;
+    };
+
     std::vector<Value> buffer_;
+    std::vector<Storage> storage_;
+    int free_storage_ = -1;
     std::vector<Branch> branches_;
     std::vector<Leaf> leaves_;
     std::vector<int> free_branches_, free_leaves_;
     int root_ = 0;
+    unsigned reversals_ = 0, point_changes_ = 0;
+    int imbalance_ = 1;
 
     [[nodiscard]] int leaf_count(int ref) const { return leaves_[-ref].count; }
 
@@ -171,7 +183,8 @@ class DynamicAffineSequence
     {
         auto &node = branches_[ref];
         const auto [left, right] = node.child;
-        node.count = size_of(left) + size_of(right);
+        node.left_count = size_of(left);
+        node.count = node.left_count + size_of(right);
         node.height = std::max(height(left), height(right)) + 1;
         node.sum = add(sum_of(left), sum_of(right));
     }
@@ -208,6 +221,7 @@ class DynamicAffineSequence
             auto &node = branches_[ref];
             node.reversed = !node.reversed;
             std::swap(node.child[0], node.child[1]);
+            node.left_count = node.count - node.left_count;
         }
     }
 
@@ -228,39 +242,104 @@ class DynamicAffineSequence
         }
     }
 
+    Value *data(const Leaf &leaf) noexcept
+    {
+        return storage_[leaf.storage].values.data() + leaf.offset;
+    }
+
+    const Value *data(const Leaf &leaf) const noexcept
+    {
+        return storage_[leaf.storage].values.data() + leaf.offset;
+    }
+
     void materialize(Leaf &leaf)
     {
+        auto *values = data(leaf);
         if (leaf.mapped)
         {
-            change_values(leaf.values.data(), leaf.count, leaf.pending);
+            change_values(values, leaf.count, leaf.pending);
             leaf.mapped = false;
         }
         if (leaf.reversed)
         {
-            std::reverse(leaf.values.begin(), leaf.values.begin() + leaf.count);
+            std::reverse(values, values + leaf.count);
             leaf.reversed = false;
         }
     }
 
-    int make_leaf(std::span<const Value> values)
+    int new_storage()
+    {
+        int slot;
+        if (free_storage_ < 0)
+        {
+            slot = static_cast<int>(storage_.size());
+            storage_.emplace_back();
+        }
+        else
+        {
+            slot = free_storage_;
+            free_storage_ = storage_[slot].owners;
+        }
+        storage_[slot].owners = 1;
+        return slot;
+    }
+
+    void release_leaf(int slot)
+    {
+        const auto storage = leaves_[slot].storage;
+        if (--storage_[storage].owners == 0)
+        {
+            storage_[storage].owners = free_storage_;
+            free_storage_ = storage;
+        }
+        free_leaves_.push_back(slot);
+    }
+
+    int leaf_handle(Leaf leaf)
     {
         int slot;
         if (free_leaves_.empty())
         {
             slot = static_cast<int>(leaves_.size());
-            leaves_.emplace_back();
+            leaves_.emplace_back(leaf);
         }
         else
         {
             slot = free_leaves_.back();
             free_leaves_.pop_back();
+            leaves_[slot] = leaf;
         }
-        auto &leaf = leaves_[slot];
-        leaf.count = static_cast<int>(values.size());
-        leaf.mapped = leaf.reversed = false;
-        std::copy(values.begin(), values.end(), leaf.values.begin());
-        leaf.sum = sum_values(values.data(), leaf.count);
         return -slot;
+    }
+
+    int make_leaf(std::span<const Value> values, bool align_right = false)
+    {
+        Leaf leaf;
+        leaf.storage = new_storage();
+        leaf.count = static_cast<int>(values.size());
+        leaf.offset = align_right ? kWidth - leaf.count : 0;
+        leaf.sum = sum_values(values.data(), leaf.count);
+        std::copy(values.begin(), values.end(), data(leaf));
+        return leaf_handle(leaf);
+    }
+
+    void make_room(Leaf &leaf)
+    {
+        // 分割でできた範囲は互いに重ならない。範囲を延ばす挿入でだけ、必要なら複製する。
+        if (storage_[leaf.storage].owners != 1)
+        {
+            const auto previous = leaf.storage;
+            const auto slot = new_storage();
+            std::copy_n(data(leaf), leaf.count, storage_[slot].values.data());
+            --storage_[previous].owners;
+            leaf.storage = slot;
+            leaf.offset = 0;
+        }
+        else if (leaf.offset + leaf.count == kWidth)
+        {
+            std::memmove(storage_[leaf.storage].values.data(), data(leaf), leaf.count * sizeof(Value));
+            leaf.offset = 0;
+        }
     }
 
     [[nodiscard]] int fresh_branch()
@@ -301,7 +380,7 @@ class DynamicAffineSequence
     {
         const auto [left, right] = branches_[root].child;
         const auto difference = height(left) - height(right);
-        if (difference > 1 || difference < -1)
+        if (difference > imbalance_ || difference < -imbalance_)
         {
             const int direction = static_cast<int>(difference < 0);
             const auto child = branches_[root].child[direction];
@@ -319,13 +398,13 @@ class DynamicAffineSequence
     int join_at(int left, int right, int middle)
     {
         const auto difference = height(left) - height(right);
-        if (difference > 1)
+        if (difference > imbalance_)
         {
             push(left);
             branches_[left].child[1] = join_at(branches_[left].child[1], right, middle);
             return balance(left);
         }
-        if (difference < -1)
+        if (difference < -imbalance_)
         {
             push(right);
             branches_[right].child[0] = join_at(left, branches_[right].child[0], middle);
@@ -358,38 +437,35 @@ class DynamicAffineSequence
         }
         if (ref < 0)
         {
-            const auto &leaf = leaves_[-ref];
-            const auto old_count = leaf.count;
-            const int smaller_count = std::min(position, old_count - position);
-            const bool first_is_small = position <= old_count - position;
-            const bool small_at_start = first_is_small != leaf.reversed;
-            const auto small_offset = small_at_start ? 0 : old_count - smaller_count;
-            const auto pending = leaf.pending;
-            const auto mapped = leaf.mapped, reversed = leaf.reversed;
-            std::array<Value, kWidth> values;
-            std::copy_n(leaf.values.begin() + small_offset, smaller_count, values.begin());
-            const int smaller = make_leaf(std::span(values).first(smaller_count));
-            auto &small = leaves_[-smaller];
             auto &large = leaves_[-ref];
-            small.pending = pending;
-            small.mapped = mapped;
-            small.reversed = reversed;
-            if (mapped)
+            // 葉を二つの範囲に分ける。元の値や遅延操作は複製せずに引き継ぐ。
+            Leaf small = large;
+            const int old_count = large.count;
+            const bool first_is_small = position <= old_count - position;
+            const bool small_at_start = first_is_small != large.reversed;
+            small.count = std::min(position, old_count - position);
+            if (!small_at_start)
             {
-                small.sum = pending.apply(small.sum, smaller_count);
+                small.offset += old_count - small.count;
+            }
+            small.sum = sum_values(data(small), small.count);
+            if (small.mapped)
+            {
+                small.sum = small.pending.apply(small.sum, small.count);
             }
             if (small_at_start)
             {
-                std::memmove(large.values.data(), large.values.data() + smaller_count,
-                             (old_count - smaller_count) * sizeof(Value));
+                large.offset += small.count;
             }
-            large.count = old_count - smaller_count;
+            large.count -= small.count;
             large.sum = add(large.sum, Mod - small.sum);
+            ++storage_[small.storage].owners;
+            const int smaller = leaf_handle(small);
             return first_is_small ? std::pair{smaller, ref} : std::pair{ref, smaller};
         }
         push(ref);
         const auto [left, right] = branches_[ref].child;
-        const int middle = size_of(left);
+        const int middle = branches_[ref].left_count;
         if (position < middle)
         {
             auto [first, after] = raw_split(left, position);
@@ -404,6 +480,58 @@ class DynamicAffineSequence
         return {left, right};
     }
 
+    struct SplitRange
+    {
+        int left, inside, right;
+    };
+
+    // 二つの境界が同じ子に入る間は、一度の降下で分割する。
+    SplitRange split_range(int root, int from, int to)
+    {
+        if (from == 0)
+        {
+            const auto [inside, right] = raw_split(root, to);
+            return {0, inside, right};
+        }
+        if (to == size_of(root))
+        {
+            const auto [left, inside] = raw_split(root, from);
+            return {left, inside, 0};
+        }
+        if (root < 0)
+        {
+            const auto [left, rest] = raw_split(root, from);
+            const auto [inside, right] = raw_split(rest, to - from);
+            return {left, inside, right};
+        }
+        push(root);
+        const auto [left, right] = branches_[root].child;
+        const auto boundary = branches_[root].left_count;
+        if (to <= boundary)
+        {
+            const auto cut = split_range(left, from, to);
+            if (cut.right == 0)
+            {
+                free_branches_.push_back(root);
+                return {cut.left, cut.inside, right};
+            }
+            return {cut.left, cut.inside, join_at(cut.right, right, root)};
+        }
+        if (from >= boundary)
+        {
+            const auto cut = split_range(right, from - boundary, to - boundary);
+            if (cut.left == 0)
+            {
+                free_branches_.push_back(root);
+                return {left, cut.inside, cut.right};
+            }
+            return {join_at(left, cut.left, root), cut.inside, cut.right};
+        }
+        const auto [before, left_inside] = raw_split(left, from);
+        const auto [right_inside, after] = raw_split(right, to - boundary);
+        return {before, join_at(left_inside, right_inside, root), after};
+    }
+
     Value leaf_sum(int ref, int from, int to) const
     {
         const auto &leaf = leaves_[-ref];
@@ -413,7 +541,7 @@ class DynamicAffineSequence
             to = leaf.count - from;
             from = begin;
         }
-        const auto value = sum_values(leaf.values.data() + from, to - from);
+        const auto value = sum_values(data(leaf) + from, to - from);
         return leaf.mapped ? leaf.pending.apply(value, to - from) : value;
     }
 
@@ -429,7 +557,7 @@ class DynamicAffineSequence
         }
         const auto &node = branches_[ref];
         const auto [left, right] = node.child;
-        const int split = size_of(left);
+        const int split = node.left_count;
         const auto part = [&](int child, int l, int r)
         {
             if (node.reversed)
@@ -467,7 +595,7 @@ class DynamicAffineSequence
             auto &leaf = leaves_[-ref];
             materialize(leaf);
             const int count = to - from;
-            auto *values = leaf.values.data() + from;
+            auto *values = data(leaf) + from;
             const auto before = sum_values(values, count);
             change_values(values, count, action);
             leaf.sum = add(add(leaf.sum, Mod - before), action.apply(before, count));
@@ -475,7 +603,7 @@ class DynamicAffineSequence
         }
         push(ref);
         const auto [left, right] = branches_[ref].child;
-        const auto split = size_of(left);
+        const auto split = branches_[ref].left_count;
         if (from < split)
         {
             update(left, from, std::min(to, split), action);
@@ -487,6 +615,9 @@ class DynamicAffineSequence
         branches_[ref].sum = add(sum_of(left), sum_of(right));
     }
 
+    enum class InsertAt { interior, front, back, second };
+
+    template <InsertAt Position>
     bool insert_inside(int ref, int pos, Value value)
     {
         if (ref < 0)
@@ -497,27 +628,59 @@ class DynamicAffineSequence
                 return false;
             }
             materialize(leaf);
-            std::copy_backward(leaf.values.begin() + pos, leaf.values.begin() + leaf.count,
-                               leaf.values.begin() + leaf.count + 1);
-            leaf.values[pos] = value;
+            if constexpr (Position == InsertAt::front || Position == InsertAt::second)
+            {
+                if (leaf.offset != 0 && storage_[leaf.storage].owners == 1)
+                {
+                    // 前側に空きがあれば、先頭付近の要素だけを動かす。
+                    if constexpr (Position == InsertAt::second)
+                    {
+                        auto *values = data(leaf);
+                        values[-1] = values[0];
+                    }
+                    --leaf.offset;
+                    data(leaf)[pos] = value;
+                    ++leaf.count;
+                    leaf.sum = add(leaf.sum, value);
+                    return true;
+                }
+            }
+            make_room(leaf);
+            auto *values = data(leaf);
+            if constexpr (Position != InsertAt::back)
+            {
+                std::copy_backward(values + pos, values + leaf.count, values + leaf.count + 1);
+            }
+            values[Position == InsertAt::back ? leaf.count : pos] = value;
             ++leaf.count;
             leaf.sum = add(leaf.sum, value);
             return true;
         }
         push(ref);
-        const auto [left, right] = branches_[ref].child;
-        const auto split = size_of(left);
-        const auto success = pos < split ? insert_inside(left, pos, value)
-                                         : insert_inside(right, pos - split, value);
-        if (!success)
+        auto &node = branches_[ref];
+        const auto split = node.left_count;
+        const bool first = Position != InsertAt::back && (Position == InsertAt::front || pos < split);
+        bool inserted;
+        if constexpr (Position == InsertAt::second)
+        {
+            inserted = first ? insert_inside<InsertAt::second>(node.child[0], 1, value)
+                             : insert_inside<InsertAt::front>(node.child[1], 0, value);
+        }
+        else
+        {
+            inserted = insert_inside<Position>(node.child[!first], (Position == InsertAt::interior && !first) ? pos - split : pos, value);
+        }
+        if (!inserted)
         {
             return false;
         }
-        pull(ref);
+        node.left_count += first;
+        ++node.count;
+        node.sum = add(node.sum, value);
         return true;
     }
 
-    bool erase_inside(int ref, int pos)
+    bool erase_inside(int ref, int pos, Value &removed)
     {
         if (ref < 0)
         {
@@ -527,20 +690,24 @@ class DynamicAffineSequence
                 return false;
             }
             materialize(leaf);
-            leaf.sum = add(leaf.sum, Mod - leaf.values[pos]);
-            std::move(leaf.values.begin() + pos + 1, leaf.values.begin() + leaf.count, leaf.values.begin() + pos);
+            auto *values = data(leaf);
+            removed = values[pos];
+            leaf.sum = add(leaf.sum, Mod - removed);
+            std::move(values + pos + 1, values + leaf.count, values + pos);
             --leaf.count;
             return true;
         }
         push(ref);
-        const auto [left, right] = branches_[ref].child;
-        const auto split = size_of(left);
-        const auto success = pos < split ? erase_inside(left, pos) : erase_inside(right, pos - split);
-        if (!success)
+        auto &node = branches_[ref];
+        const auto split = node.left_count;
+        const bool first = pos < split;
+        if (!erase_inside(node.child[!first], pos - (first ? 0 : split), removed))
         {
             return false;
         }
-        pull(ref);
+        node.left_count -= first;
+        --node.count;
+        node.sum = add(node.sum, Mod - removed);
         return true;
     }
 
@@ -550,12 +717,12 @@ class DynamicAffineSequence
         {
             auto &leaf = leaves_[-ref];
             materialize(leaf);
-            std::copy_n(leaf.values.begin() + from, to - from, destination);
+            std::copy_n(data(leaf) + from, to - from, destination);
             return;
         }
         push(ref);
         const auto [left, right] = branches_[ref].child;
-        const auto split = size_of(left);
+        const auto split = branches_[ref].left_count;
         if (from < split)
         {
             copy_out(left, from, std::min(to, split), destination);
@@ -571,12 +738,12 @@ class DynamicAffineSequence
         if (ref < 0)
         {
             auto &leaf = leaves_[-ref];
-            std::copy_n(source, to - from, leaf.values.begin() + from);
-            leaf.sum = sum_values(leaf.values.data(), leaf.count);
+            std::copy_n(source, to - from, data(leaf) + from);
+            leaf.sum = sum_values(data(leaf), leaf.count);
             return;
         }
         const auto [left, right] = branches_[ref].child;
-        const auto split = size_of(left);
+        const auto split = branches_[ref].left_count;
         if (from < split)
         {
             assign_range(left, from, std::min(to, split), source);
@@ -594,13 +761,13 @@ class DynamicAffineSequence
         {
             auto &leaf = leaves_[-ref];
             materialize(leaf);
-            std::copy_n(leaf.values.begin(), leaf.count, target);
+            std::copy_n(data(leaf), leaf.count, target);
             return;
         }
         push(ref);
         const auto [left, right] = branches_[ref].child;
         flatten(left, target);
-        flatten(right, target + size_of(left));
+        flatten(right, target + branches_[ref].left_count);
     }
 
     int build_balanced(std::span<const Value> values, std::size_t leaves)
@@ -634,6 +801,7 @@ class DynamicAffineSequence
 
     void reserve_blocks(std::size_t capacity)
     {
+        storage_.reserve(capacity);
         branches_.reserve(capacity);
         leaves_.reserve(capacity);
         free_branches_.reserve(capacity);
@@ -650,9 +818,10 @@ class DynamicAffineSequence
 
     void prepare_structure()
     {
-        const auto slots = std::max(branches_.size(), leaves_.size()) + 8;
+        const auto slots = std::max({branches_.size(), leaves_.size(), storage_.size()}) + 8;
         const auto capacity = std::min({branches_.capacity(), leaves_.capacity(),
-                                        free_branches_.capacity(), free_leaves_.capacity()});
+                                        free_branches_.capacity(), free_leaves_.capacity(),
+                                        storage_.capacity()});
         if (slots > capacity)
         {
             reserve_blocks(slots + slots / 2);
@@ -660,7 +829,7 @@ class DynamicAffineSequence
 
         const auto count = size();
         const auto live_blocks = leaves_.size() - 1 - free_leaves_.size();
-        if (live_blocks <= static_cast<std::size_t>(3 * (count / kWidth) + 16))
+        if (live_blocks <= static_cast<std::size_t>((imbalance_ == 1 ? 3 : 4) * (count / kWidth) + 16))
         {
             return;
         }
@@ -672,6 +841,8 @@ class DynamicAffineSequence
         leaves_.resize(1);
         free_branches_.clear();
         free_leaves_.clear();
+        storage_.clear();
+        free_storage_ = -1;
         build(buffer_);
     }
 
@@ -735,7 +906,12 @@ public:
         free_branches_.swap(other.free_branches_);
         free_leaves_.swap(other.free_leaves_);
         buffer_.swap(other.buffer_);
+        storage_.swap(other.storage_);
+        std::swap(free_storage_, other.free_storage_);
         std::swap(root_, other.root_);
+        std::swap(reversals_, other.reversals_);
+        std::swap(point_changes_, other.point_changes_);
+        std::swap(imbalance_, other.imbalance_);
     }
 
     [[nodiscard]] int size() const noexcept { return size_of(root_); }
@@ -750,28 +926,39 @@ public:
     void insert(int position, Value value)
     {
         check_position(position, true);
-        check_capacity(static_cast<std::size_t>(size()) + 1);
+        const auto current_size = size();
+        check_capacity(static_cast<std::size_t>(current_size) + 1);
+        point_changes_ += point_changes_ != std::numeric_limits<unsigned>::max();
         value %= Mod;
-        if (root_ != 0 && insert_inside(root_, position, value))
+        if (root_ != 0)
         {
-            return;
+            const bool inserted = position == 0 ? insert_inside<InsertAt::front>(root_, position, value)
+                : position == current_size ? insert_inside<InsertAt::back>(root_, position, value)
+                : position == 1 ? insert_inside<InsertAt::second>(root_, position, value)
+                : insert_inside<InsertAt::interior>(root_, position, value);
+            if (inserted)
+            {
+                return;
+            }
         }
         prepare_structure();
         const auto [left, right] = raw_split(root_, position);
-        root_ = raw_join(raw_join(left, make_leaf({&value, 1})), right);
+        root_ = raw_join(raw_join(left, make_leaf({&value, 1}, position <= 1)), right);
     }
 
     void erase(int position)
     {
         check_position(position, false);
+        point_changes_ += point_changes_ != std::numeric_limits<unsigned>::max();
         prepare_structure();
-        if (erase_inside(root_, position))
+        Value removed;
+        if (erase_inside(root_, position, removed))
         {
             return;
         }
         const auto [left, tail] = raw_split(root_, position);
         const auto [one, right] = raw_split(tail, 1);
-        free_leaves_.push_back(-one);
+        release_leaf(-one);
         root_ = raw_join(left, right);
     }
 
@@ -790,9 +977,17 @@ public:
             assign_range(root_, from, to, values.data());
             return;
         }
+        if (imbalance_ == 1)
+        {
+            reversals_ += reversals_ != std::numeric_limits<unsigned>::max();
+            // 長い反転が続くときは、許す高さの差を広げて再結合時の回転を減らす。
+            if (reversals_ >= 256 && reversals_ >= point_changes_ / 2)
+            {
+                imbalance_ = 8;
+            }
+        }
         prepare_structure();
-        const auto [left, tail] = raw_split(root_, from);
-        const auto [middle, right] = raw_split(tail, to - from);
+        const auto [left, middle, right] = split_range(root_, from, to);
         flip(middle);
         root_ = raw_join(raw_join(left, middle), right);
     }

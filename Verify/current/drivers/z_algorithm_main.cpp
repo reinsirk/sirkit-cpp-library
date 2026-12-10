@@ -93,7 +93,7 @@ int main() {
     while (first != last && static_cast<unsigned char>(*first) <= ' ') ++first;
     const char* const end = ::sirkit::detail::verify_find_space(first, last);
     const std::string_view s(first, static_cast<std::size_t>(end - first));
-    const auto z = z_algorithm(s);
+    const auto z = build_z_array(s);
 
     constexpr std::size_t chunk = std::size_t{1} << 17;
     static char buffer[chunk + 16];

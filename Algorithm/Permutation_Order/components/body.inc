@@ -12,10 +12,10 @@
 namespace detail
 {
 
-inline fenwick_tree<int> AvailablePermutationValues(std::size_t size)
+inline FenwickTree<int> AvailablePermutationValues(std::size_t size)
 {
     CheckedFenwickStorageSize(size, std::vector<unsigned>{}.max_size());
-    return fenwick_tree<int>(std::vector<int>(size, 1));
+    return FenwickTree<int>(std::vector<int>(size, 1));
 }
 
 }

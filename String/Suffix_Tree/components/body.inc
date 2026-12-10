@@ -122,8 +122,8 @@ class SuffixTree
         {
             detail::suffix_tree_length_check(source.size());
             text.assign(source);
-            suffix_array_order = suffix_array(text);
-            const auto lcp = lcp_array(text, suffix_array_order);
+            suffix_array_order = build_suffix_array(text);
+            const auto lcp = build_lcp_array(text, suffix_array_order);
             const int length = static_cast<int>(text.size());
             nodes.reserve(text.size() + 1);
             nodes.push_back({-1, 0, -1, 0, length});

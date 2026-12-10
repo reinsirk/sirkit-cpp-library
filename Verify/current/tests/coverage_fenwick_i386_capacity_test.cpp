@@ -19,7 +19,7 @@ int main()
     bool rejected = false;
     try
     {
-        (void)sirkit::fenwick_tree<std::uint64_t>(static_cast<int>(logical_size));
+        (void)sirkit::FenwickTree<std::uint64_t>(static_cast<int>(logical_size));
     }
     catch (const std::length_error &)
     {

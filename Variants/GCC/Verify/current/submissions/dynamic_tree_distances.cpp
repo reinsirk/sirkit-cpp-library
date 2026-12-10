@@ -684,13 +684,13 @@ template<> struct FenwickStorage<unsigned __int128> { using type = unsigned __in
 namespace detail {
 inline std::size_t CheckedFenwickStorageSize(std::size_t n, std::size_t limit) {
     if (n > static_cast<std::size_t>(std::numeric_limits<int>::max()) || n >= limit)
-        throw std::length_error("fenwick_tree: size");
+        throw std::length_error("FenwickTree: size");
     return n == 0 ? 0 : n + 1;
 }
 }
 
 template<class T>
-class fenwick_tree {
+class FenwickTree {
     // HLD所有時の読取り専用接続。通常のFenwick操作には使わない。
     using HldFenwickTag = void;
     template<class> friend struct /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::HldFenwickAccess;
@@ -723,7 +723,7 @@ class fenwick_tree {
     }
     static std::size_t checked_size(int n) {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (n < 0) throw std::invalid_argument("fenwick_tree: negative size");
+        if (n < 0) throw std::invalid_argument("FenwickTree: negative size");
 #endif
         return static_cast<std::size_t>(n);
     }
@@ -733,20 +733,20 @@ class fenwick_tree {
         if (!uses_padding(n)) return ordinary;
         const auto extent = offset<true>(n);
         if (extent >= limit)
-            throw std::length_error("fenwick_tree: size");
+            throw std::length_error("FenwickTree: size");
         return extent + 1;
     }
     static std::size_t lowbit(std::size_t x) noexcept { return x & (~x + 1); }
     void check_index(int i) const {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (i < 0 || i >= size()) throw std::out_of_range("fenwick_tree: index");
+        if (i < 0 || i >= size()) throw std::out_of_range("FenwickTree: index");
 #else
         (void)i;
 #endif
     }
     void check_range(int l, int r) const {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (l < 0 || l > r || r > size()) throw std::out_of_range("fenwick_tree: range");
+        if (l < 0 || l > r || r > size()) throw std::out_of_range("FenwickTree: range");
 #else
         (void)l; (void)r;
 #endif
@@ -822,17 +822,17 @@ class fenwick_tree {
         return std::vector<T>(tree_.begin() + 1, tree_.end());
     }
 public:
-    fenwick_tree() = default;
-    explicit fenwick_tree(int n) : tree_(storage_size(checked_size(n)), Storage{}), size_(stored_size(n)) {}
+    FenwickTree() = default;
+    explicit FenwickTree(int n) : tree_(storage_size(checked_size(n)), Storage{}), size_(stored_size(n)) {}
     template<class Values> requires std::is_same_v<Values, std::vector<T>>
-    explicit fenwick_tree(const Values& values) : tree_(storage_size(values.size()), Storage{}), size_(stored_size(static_cast<int>(values.size()))) {
+    explicit FenwickTree(const Values& values) : tree_(storage_size(values.size()), Storage{}), size_(stored_size(static_cast<int>(values.size()))) {
         if (uses_padding(values.size())) build<true>(values);
         else build<false>(values);
     }
-    fenwick_tree(const fenwick_tree&) = default;
-    fenwick_tree& operator=(const fenwick_tree&) = default;
-    fenwick_tree(fenwick_tree&& other) noexcept : tree_(std::move(other.tree_)), size_(std::exchange(other.size_, StoredSize{})) { other.tree_.clear(); }
-    fenwick_tree& operator=(fenwick_tree&& other) noexcept {
+    FenwickTree(const FenwickTree&) = default;
+    FenwickTree& operator=(const FenwickTree&) = default;
+    FenwickTree(FenwickTree&& other) noexcept : tree_(std::move(other.tree_)), size_(std::exchange(other.size_, StoredSize{})) { other.tree_.clear(); }
+    FenwickTree& operator=(FenwickTree&& other) noexcept {
         if (this != &other) { tree_ = std::move(other.tree_); size_ = std::exchange(other.size_, StoredSize{}); other.tree_.clear(); }
         return *this;
     }
@@ -892,7 +892,7 @@ public:
     }
     void reset() { std::fill(tree_.begin(), tree_.end(), Storage{}); }
     void clear() noexcept { tree_.clear(); size_ = StoredSize{}; }
-    void swap(fenwick_tree& other) noexcept { tree_.swap(other.tree_); std::swap(size_, other.size_); }
+    void swap(FenwickTree& other) noexcept { tree_.swap(other.tree_); std::swap(size_, other.size_); }
 };
 #endif
 
@@ -953,7 +953,7 @@ public:
         {
             initial[i] -= initial[i - 1];
         }
-        differences_ = fenwick_tree<std::uint64_t>(initial);
+        differences_ = FenwickTree<std::uint64_t>(initial);
     }
 
     [[nodiscard]] std::size_t size() const noexcept
@@ -1017,7 +1017,7 @@ private:
     }
 
     LCA lca_;
-    fenwick_tree<std::uint64_t> differences_;
+    FenwickTree<std::uint64_t> differences_;
     std::vector<T> weights_;
     std::vector<std::pair<int, int>> ranges_;
 };
@@ -1030,15 +1030,30 @@ template <std::integral T = std::int64_t>
     requires(!std::same_as<T, bool> && sizeof(T) <= sizeof(std::uint64_t))
 class DynamicTreeVertexSums
 {
+    static constexpr unsigned int kBlockBits = 5;
+    static constexpr std::uint32_t kBlockWidth = 1U << kBlockBits;
+    static constexpr std::uint32_t kBlockMask = kBlockWidth - 1;
+
+    struct Location
+    {
+        int position = -1, root = -1;
+    };
     struct Vertex
     {
-        int first, last;
+        int end;
         T weight;
     };
+    struct RmqEntry
+    {
+        std::uint32_t parent, mask = 0, prefix = 0, suffix = 0;
+    };
 
-    LCA lca_;
+    std::vector<Location> locations_;
     std::vector<Vertex> vertices_;
-    fenwick_tree<std::uint64_t> differences_;
+    std::vector<RmqEntry> rmq_;
+    std::vector<std::uint32_t> minimum_;
+    std::uint32_t blocks_ = 0;
+    FenwickTree<std::uint64_t> differences_;
 
     void check_vertex([[maybe_unused]] int vertex) const
     {
@@ -1050,9 +1065,94 @@ class DynamicTreeVertexSums
 #endif
     }
 
-    [[nodiscard]] std::uint64_t root_sum(int vertex)
+    void build_rmq()
     {
-        return differences_.sum(0, vertices_[vertex].first + 1);
+        const auto size = static_cast<std::uint32_t>(rmq_.size());
+        blocks_ = (size + kBlockMask) >> kBlockBits;
+        const auto levels = std::bit_width(blocks_);
+        minimum_.resize(static_cast<std::size_t>(blocks_) * levels);
+        for (std::uint32_t block = 0; block < blocks_; ++block)
+        {
+            const auto first = block << kBlockBits;
+            const auto last = std::min(size, first + kBlockWidth);
+            std::uint32_t mask = 0;
+            auto prefix = rmq_[first].parent;
+            for (auto i = first; i < last; ++i)
+            {
+                auto &entry = rmq_[i];
+                while (mask != 0)
+                {
+                    const auto top = std::bit_width(mask) - 1;
+                    if (rmq_[first + top].parent < entry.parent)
+                    {
+                        break;
+                    }
+                    mask ^= 1U << top;
+                }
+                mask |= 1U << (i - first);
+                prefix = std::min(prefix, entry.parent);
+                entry.mask = mask;
+                entry.prefix = prefix;
+            }
+            minimum_[block] = prefix;
+            auto suffix = rmq_[last - 1].parent;
+            for (auto i = last; i != first;)
+            {
+                auto &entry = rmq_[--i];
+                suffix = std::min(suffix, entry.parent);
+                entry.suffix = suffix;
+            }
+        }
+        for (unsigned int level = 1; level < levels; ++level)
+        {
+            const auto *previous = minimum_.data() + static_cast<std::size_t>(level - 1) * blocks_;
+            auto *row = minimum_.data() + static_cast<std::size_t>(level) * blocks_;
+            const auto half = 1U << (level - 1);
+            for (std::uint32_t block = 0; block + 2 * half <= blocks_; ++block)
+            {
+                row[block] = std::min(previous[block], previous[block + half]);
+            }
+        }
+    }
+
+    // a<b。DFS順で(a,b]の頂点の親のうち、最小のDFS添字が共通祖先。
+    [[nodiscard]] int common_ancestor(int a, int b, int root) const noexcept
+    {
+        if (b < vertices_[a].end)
+        {
+            return a;
+        }
+        // 根以外に分岐がなければ、祖先でない二頂点は根から別方向へ進む。
+        if (rmq_.empty())
+        {
+            return root;
+        }
+        const auto first = static_cast<std::uint32_t>(a) + 1;
+        const auto last = static_cast<std::uint32_t>(b);
+        const auto left = first >> kBlockBits, right = last >> kBlockBits;
+        if (left == right)
+        {
+            const auto mask = rmq_[last].mask & (~std::uint32_t{0} << (first & kBlockMask));
+            return static_cast<int>(rmq_[(left << kBlockBits) + std::countr_zero(mask)].parent);
+        }
+        auto minimum = std::min(rmq_[first].suffix, rmq_[last].prefix);
+        if (left + 1 < right)
+        {
+            const auto level = std::bit_width(right - left - 1) - 1;
+            const auto *row = minimum_.data() + static_cast<std::size_t>(level) * blocks_;
+            minimum = std::min({minimum, row[left + 1], row[right - (1U << level)]});
+        }
+        return static_cast<int>(minimum);
+    }
+
+    void swap(DynamicTreeVertexSums &other) noexcept
+    {
+        locations_.swap(other.locations_);
+        vertices_.swap(other.vertices_);
+        rmq_.swap(other.rmq_);
+        minimum_.swap(other.minimum_);
+        std::swap(blocks_, other.blocks_);
+        differences_.swap(other.differences_);
     }
 
 public:
@@ -1060,67 +1160,148 @@ public:
     {
         detail::CheckLcaVertexCount(weights.size());
         const int n = static_cast<int>(weights.size());
-        lca_.build(n, edges, root);
-        vertices_.reserve(n);
-        std::vector<std::uint64_t> initial(n);
-        for (int vertex = 0; vertex < n; ++vertex)
+#ifndef SKIP_RUNTIME_CHECKS
+        if ((n == 0 && root != 0) || (n != 0 && (root < 0 || root >= n)))
         {
-            const auto [first, last] = lca_.subtree_range(vertex);
-            const auto weight = weights[vertex];
-            vertices_.push_back({first, last, weight});
-            initial[first] += static_cast<std::uint64_t>(weight);
-            if (last != n)
+            throw std::out_of_range("dynamic tree vertex sums: root out of range");
+        }
+#endif
+        const detail::LcaCsrGraph graph(n, edges);
+        locations_.resize(weights.size());
+        vertices_.reserve(weights.size());
+        rmq_.reserve(weights.size());
+        std::vector<std::pair<int, int>> pending;
+        pending.reserve(weights.size());
+        bool has_internal_fork = false;
+        for (int candidate = -1; candidate < n && vertices_.size() < weights.size(); ++candidate)
+        {
+            const int start = candidate == -1 ? root : candidate;
+            if (locations_[start].root != -1)
             {
-                initial[last] -= static_cast<std::uint64_t>(weight);
+                continue;
+            }
+            const auto component = static_cast<int>(vertices_.size());
+            locations_[start].root = component;
+            pending.emplace_back(start, -1);
+            while (!pending.empty())
+            {
+                const auto [vertex, parent] = pending.back();
+                pending.pop_back();
+                const auto position = static_cast<int>(vertices_.size());
+                locations_[vertex].position = position;
+                vertices_.push_back({1, weights[vertex]});
+                rmq_.push_back({static_cast<std::uint32_t>(parent == -1 ? position : locations_[parent].position)});
+                const auto adjacent = graph[vertex];
+                has_internal_fork |= (parent != -1) & (adjacent.size() >= 3);
+                for (const int neighbor : adjacent)
+                {
+                    if (neighbor == parent)
+                    {
+                        continue;
+                    }
+                    if (locations_[neighbor].root != -1)
+                    {
+#ifndef SKIP_RUNTIME_CHECKS
+                        throw std::invalid_argument("dynamic tree vertex sums: cycle or parallel edges");
+#else
+                        continue;
+#endif
+                    }
+                    locations_[neighbor].root = component;
+                    pending.emplace_back(neighbor, vertex);
+                }
             }
         }
-        differences_ = fenwick_tree<std::uint64_t>(initial);
+
+        std::vector<std::uint64_t> initial(weights.size() + 1);
+        for (int i = n; i != 0;)
+        {
+            --i;
+            auto &vertex = vertices_[i];
+            const auto parent = static_cast<int>(rmq_[i].parent);
+            if (parent != i)
+            {
+                vertices_[parent].end += vertex.end;
+            }
+            vertex.end += i;
+            const auto weight = static_cast<std::uint64_t>(vertex.weight);
+            initial[i] += weight;
+            initial[vertex.end] -= weight;
+        }
+        initial.pop_back();
+        differences_ = FenwickTree<std::uint64_t>(initial);
+
+        if (has_internal_fork)
+        {
+            build_rmq();
+        }
+        else
+        {
+            std::vector<RmqEntry>().swap(rmq_);
+        }
     }
 
     DynamicTreeVertexSums(const DynamicTreeVertexSums &) = default;
-    DynamicTreeVertexSums(DynamicTreeVertexSums &&) noexcept = default;
+    DynamicTreeVertexSums(DynamicTreeVertexSums &&other) noexcept { swap(other); }
 
     DynamicTreeVertexSums &operator=(DynamicTreeVertexSums other) noexcept
     {
-        lca_.swap(other.lca_);
-        vertices_.swap(other.vertices_);
-        differences_.swap(other.differences_);
+        swap(other);
         return *this;
     }
 
     [[nodiscard]] std::size_t size() const noexcept
     {
-        return lca_.size();
+        return locations_.size();
     }
 
     [[nodiscard]] T weight(int vertex) const
     {
         check_vertex(vertex);
-        return vertices_[vertex].weight;
+        return vertices_[locations_[vertex].position].weight;
     }
 
     void add_weight(int vertex, T amount)
     {
         check_vertex(vertex);
-        auto &entry = vertices_[vertex];
+        const auto position = locations_[vertex].position;
+        auto &entry = vertices_[position];
         const auto delta = static_cast<std::uint64_t>(amount);
-        differences_.add(entry.first, delta);
-        if (entry.last != differences_.size())
+        differences_.add(position, delta);
+        if (entry.end != differences_.size())
         {
-            differences_.add(entry.last, std::uint64_t{0} - delta);
+            differences_.add(entry.end, std::uint64_t{0} - delta);
         }
         entry.weight = static_cast<T>(static_cast<std::uint64_t>(entry.weight) + delta);
     }
 
     [[nodiscard]] std::optional<T> path_sum(int u, int v)
     {
-        const int common = lca_.get(u, v);
-        if (common == -1)
+        check_vertex(u);
+        check_vertex(v);
+        auto a = locations_[u];
+        auto b = locations_[v];
+        if (a.root != b.root)
         {
             return std::nullopt;
         }
-        return static_cast<T>(root_sum(u) + root_sum(v) - 2 * root_sum(common) +
-                              static_cast<std::uint64_t>(vertices_[common].weight));
+        if (a.position == b.position)
+        {
+            return vertices_[a.position].weight;
+        }
+        if (a.position > b.position)
+        {
+            std::swap(a.position, b.position);
+        }
+        const auto common = common_ancestor(a.position, b.position, a.root);
+        const auto weight = static_cast<std::uint64_t>(vertices_[common].weight);
+        if (common == a.position)
+        {
+            return static_cast<T>(differences_.sum(a.position + 1, b.position + 1) + weight);
+        }
+        return static_cast<T>(differences_.sum(0, a.position + 1) +
+                              differences_.sum(0, b.position + 1) -
+                              2 * differences_.sum(0, common + 1) + weight);
     }
 };
 

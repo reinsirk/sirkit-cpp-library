@@ -181,7 +181,7 @@ private:
     [[nodiscard]] std::uint64_t FloorWithOffset(std::int64_t offset) const
     {
         const auto [count, modulus, slope, phase] = progression_;
-        return static_cast<std::uint64_t>(floor_sum(count, modulus, slope, offset + phase));
+        return static_cast<std::uint64_t>(sum_floor_linear(count, modulus, slope, offset + phase));
     }
 
     [[nodiscard]] std::uint64_t MissingOneSum(std::uint32_t missing) const

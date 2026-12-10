@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 49c5b24a58649f215bc372bbcfd1418103d8fd2fd2615d73fd00d06fe9ed5cb1
 // Verify: https://yukicoder.me/problems/no/177
-// Submission: https://yukicoder.me/submissions/1204834
+// Submission: https://yukicoder.me/submissions/1205236
 
 // Library: Graph/Max_Flow.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -9,8 +10,8 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/max_flow.md
 //
 // API一覧
-// mf_graph<Cap=std::int64_t>()/mf_graph(n): 空/n頂点の有向グラフ。Capはbool以外の整数型。O(1)/O(n)。
-// ACLと同名・同じ呼び出し形式。自己辺・多重辺・逆向きの元辺を追加できる。
+// MaxFlowGraph<Cap=std::int64_t>()/MaxFlowGraph(n): 空/n頂点の有向グラフ。Capはbool以外の整数型。O(1)/O(n)。
+// ACLと同じ呼び出し形式。自己辺・多重辺・逆向きの元辺を追加できる。
 // add_edge(from,to,cap): 非負容量の元辺を追加し、追加順のint番号を返す。償却O(1)。
 // edgeは{int from,to;Cap cap,flow;}。get_edge(int id)/edges(): 元辺のコピー/追加順の一覧。O(1)/O(m)。
 // flow(s,t)/flow(s,t,flow_limit): 型の最大値/非負の指定上限まで追加で流し、追加量を返す。O(n+n²m)、作業領域O(n)。
@@ -47,9 +48,9 @@ namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_R
 inline void CheckMaxFlowAppendCapacity(std::size_t edges, std::size_t from_degree,
                                        std::size_t to_degree, bool loop) {
     constexpr auto maximum = static_cast<std::size_t>(std::numeric_limits<int>::max());
-    if (edges >= maximum) throw std::length_error("mf_graph: too many edges");
+    if (edges >= maximum) throw std::length_error("MaxFlowGraph: too many edges");
     if (from_degree >= maximum || to_degree >= maximum || (loop && from_degree >= maximum - 1))
-        throw std::length_error("mf_graph: too many incident edges");
+        throw std::length_error("MaxFlowGraph: too many incident edges");
 }
 
 constexpr bool MaxFlowCanUsePreflow(std::size_t vertices) noexcept {
@@ -61,7 +62,7 @@ constexpr bool MaxFlowCanUsePreflow(std::size_t vertices) noexcept {
 #define SIRKIT_MAX_FLOW_DEFINED
 
 template<class Cap = std::int64_t>
-class mf_graph {
+class MaxFlowGraph {
     static_assert(std::is_integral_v<Cap> && !std::is_same_v<Cap, bool>, "capacity must be a non-bool integer");
 public:
     struct edge { int from; int to; Cap cap; Cap flow; };
@@ -73,18 +74,18 @@ private:
     std::vector<int> level_, next_, queue_;
     std::vector<Frame> frames_;
     static std::size_t checked_size(int n) {
-        if (n < 0) throw std::length_error("mf_graph: negative vertex count");
+        if (n < 0) throw std::length_error("MaxFlowGraph: negative vertex count");
         return static_cast<std::size_t>(n);
     }
 #ifndef SKIP_RUNTIME_CHECKS
     void vertex(int v) const {
-        if (v < 0 || v >= size()) throw std::out_of_range("mf_graph: vertex out of range");
+        if (v < 0 || v >= size()) throw std::out_of_range("MaxFlowGraph: vertex out of range");
     }
     void edge_id(int id) const {
-        if (id < 0 || static_cast<std::size_t>(id) >= positions_.size()) throw std::out_of_range("mf_graph: edge out of range");
+        if (id < 0 || static_cast<std::size_t>(id) >= positions_.size()) throw std::out_of_range("MaxFlowGraph: edge out of range");
     }
     static void nonnegative(Cap value) {
-        if constexpr (std::is_signed_v<Cap>) if (value < 0) throw std::invalid_argument("mf_graph: negative capacity");
+        if constexpr (std::is_signed_v<Cap>) if (value < 0) throw std::invalid_argument("MaxFlowGraph: negative capacity");
     }
 #endif
     bool levels(int source, int sink) {
@@ -337,21 +338,21 @@ private:
         return excess[sink];
     }
 public:
-    mf_graph() = default;
-    explicit mf_graph(int n) : graph_(checked_size(n)), level_(graph_.size()), next_(graph_.size()), queue_(graph_.size()) {}
-    mf_graph(const mf_graph&) = default;
-    mf_graph(mf_graph&& other) noexcept { swap(other); }
-    mf_graph& operator=(mf_graph other) noexcept { swap(other); return *this; }
-    void swap(mf_graph& other) noexcept {
+    MaxFlowGraph() = default;
+    explicit MaxFlowGraph(int n) : graph_(checked_size(n)), level_(graph_.size()), next_(graph_.size()), queue_(graph_.size()) {}
+    MaxFlowGraph(const MaxFlowGraph&) = default;
+    MaxFlowGraph(MaxFlowGraph&& other) noexcept { swap(other); }
+    MaxFlowGraph& operator=(MaxFlowGraph other) noexcept { swap(other); return *this; }
+    void swap(MaxFlowGraph& other) noexcept {
         graph_.swap(other.graph_); positions_.swap(other.positions_); level_.swap(other.level_);
         next_.swap(other.next_); queue_.swap(other.queue_); frames_.swap(other.frames_);
     }
-    void reset(int n = 0) { mf_graph replacement(n); swap(replacement); }
+    void reset(int n = 0) { MaxFlowGraph replacement(n); swap(replacement); }
     int size() const noexcept { return static_cast<int>(graph_.size()); }
     std::size_t edge_count() const noexcept { return positions_.size(); }
     void reserve_edges(std::size_t count) {
         if (count > static_cast<std::size_t>(std::numeric_limits<int>::max()))
-            throw std::length_error("mf_graph: too many edges");
+            throw std::length_error("MaxFlowGraph: too many edges");
         positions_.reserve(count);
     }
     int add_edge(int from, int to, Cap capacity) {
@@ -387,7 +388,7 @@ public:
     void change_edge(int id, Cap capacity, Cap sent) {
 #ifndef SKIP_RUNTIME_CHECKS
         edge_id(id); nonnegative(capacity); nonnegative(sent);
-        if (sent > capacity) throw std::invalid_argument("mf_graph: flow exceeds capacity");
+        if (sent > capacity) throw std::invalid_argument("MaxFlowGraph: flow exceeds capacity");
 #endif
         const auto [from, position] = positions_[id]; auto& edge = graph_[from][position];
         edge.residual = capacity - sent; graph_[edge.to][edge.reverse].residual = sent;
@@ -756,7 +757,7 @@ int main() {
     std::vector<std::int64_t> directors(director_count);
     for (auto& capacity : directors) verify_in >> capacity;
     const int source = original_count + director_count, sink = source + 1;
-    mf_graph<std::int64_t> network(sink + 1);
+    MaxFlowGraph<std::int64_t> network(sink + 1);
     for (int i = 0; i < original_count; ++i) network.add_edge(source, i, originals[i]);
     for (int i = 0; i < director_count; ++i) {
         network.add_edge(original_count + i, sink, directors[i]);

@@ -54,7 +54,7 @@ inline std::uint32_t ShiftMinimumResidue(std::int64_t value, std::uint32_t modul
     {
         const auto prior = residues[i];
         const auto gap = i + 1 == residues.size() ? modulus - prior + residues.front() : residues[i + 1] - prior;
-        const auto drops = static_cast<std::uint64_t>(floor_sum(count, modulus, slope, prior));
+        const auto drops = static_cast<std::uint64_t>(sum_floor_linear(count, modulus, slope, prior));
         total -= std::uint64_t{gap} * drops;
     }
     return total;

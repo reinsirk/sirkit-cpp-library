@@ -61,6 +61,11 @@ void check(int n, const std::vector<Edge> &initial, const std::vector<Edge> &upd
 
 int main()
 {
+    using sirkit::detail::IncrementalAPSPUnreachable;
+    static_assert(IncrementalAPSPUnreachable(0) == sirkit::kInf);
+    static_assert(IncrementalAPSPUnreachable(300) == sirkit::kInf);
+    const volatile int large_vertex_count = std::numeric_limits<int>::max();
+    assert(IncrementalAPSPUnreachable(large_vertex_count) == std::numeric_limits<std::int64_t>::max());
     check(0, {}, {}, false);
     check(1, {}, {{0, 0, 1}}, true);
     check(5, {{0, 1, 0}, {1, 2, 7}, {1, 2, 5}}, {{2, 3, 4}, {0, 3, 2}, {0, 3, 5}, {3, 4, 0}}, true);

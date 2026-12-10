@@ -35,7 +35,7 @@ template<class S>Z naive(const S& s){
 }
 template<class S>Z from_suffix_array(const S& s){
     const int n=static_cast<int>(s.size());if(!n)return {};
-    const auto sa=suffix_array(s),lcp=lcp_array(s,sa);Z answer(n);answer[0]=n;
+    const auto sa=build_suffix_array(s),lcp=build_lcp_array(s,sa);Z answer(n);answer[0]=n;
     int rank=0;while(sa[rank]!=0)++rank;
     int common=n;
     for(int j=rank-1;j>=0;--j){common=std::min(common,lcp[j]);answer[sa[j]]=common;}
@@ -56,7 +56,7 @@ std::string make_text(int n,int shape,std::mt19937_64& rng){
 void string_case(const std::string& s){
     ++cases;const auto saved=s;const auto expected=from_suffix_array(std::string_view(s));
     if(s.size()<=128)check(expected==naive(s));
-    check(z_algorithm(s)==expected);check(z_algorithm(std::string_view(s))==expected);
+    check(build_z_array(s)==expected);check(build_z_array(std::string_view(s))==expected);
     check(s==saved);
 }
 void integer_cases(std::mt19937_64& rng){
@@ -67,7 +67,7 @@ void integer_cases(std::mt19937_64& rng){
         for(int kind=0;kind<2;++kind){++cases;
             const auto expected=kind==0?from_suffix_array(a):from_suffix_array(bits);
             if(n<=128)check(expected==(kind==0?naive(a):naive(bits)));
-            check(expected==(kind==0?z_algorithm(a):z_algorithm(bits)));
+            check(expected==(kind==0?build_z_array(a):build_z_array(bits)));
         }
     }
 }

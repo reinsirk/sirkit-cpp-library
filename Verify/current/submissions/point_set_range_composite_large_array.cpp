@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 5b50982fe7598386a7cd6576c9c0ad7ea260b0a993ea8bc1762acd5ab144804c
 // Verify: https://judge.yosupo.jp/problem/point_set_range_composite_large_array
-// Submission: https://judge.yosupo.jp/submission/419883
+// Submission: https://judge.yosupo.jp/submission/422817
 
 // Library: DataStructure/Sparse_Segment_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -19,6 +20,7 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <concepts>
 #include <cstddef>
@@ -70,9 +72,13 @@ public:
     SparseSegmentTree(SparseSegmentTree &&other) noexcept
         : nodes_(std::move(other.nodes_)), length_(std::exchange(other.length_, 0)), identity_(other.identity_),
           root_(std::exchange(other.root_, 0)), free_(std::exchange(other.free_, 0)),
-          points_(std::exchange(other.points_, 0)), free_count_(std::exchange(other.free_count_, 0))
+          points_(std::exchange(other.points_, 0)), free_count_(std::exchange(other.free_count_, 0)),
+          bucket_roots_(std::move(other.bucket_roots_)), bucket_products_(std::move(other.bucket_products_)),
+          bucket_shift_(std::exchange(other.bucket_shift_, 0)), next_probe_(std::exchange(other.next_probe_, kFirstProbe))
     {
         other.nodes_.clear();
+        other.bucket_roots_.clear();
+        other.bucket_products_.clear();
     }
 
     SparseSegmentTree &operator=(SparseSegmentTree other) noexcept
@@ -84,6 +90,10 @@ public:
         std::swap(free_, other.free_);
         std::swap(points_, other.points_);
         std::swap(free_count_, other.free_count_);
+        bucket_roots_.swap(other.bucket_roots_);
+        bucket_products_.swap(other.bucket_products_);
+        std::swap(bucket_shift_, other.bucket_shift_);
+        std::swap(next_probe_, other.next_probe_);
         return *this;
     }
 
@@ -99,7 +109,7 @@ public:
 
     [[nodiscard]] S all_prod() const noexcept
     {
-        return root_ != 0 ? At(root_).aggregate : identity_;
+        return bucket_products_.empty() ? Aggregate(root_) : bucket_products_[1];
     }
 
     void set(std::uint64_t position, S value)
@@ -109,29 +119,36 @@ public:
         {
             if (std::as_const(value) == std::as_const(identity_))
             {
-                root_ = Erase(root_, position);
+                EraseAt(position);
                 return;
             }
         }
-        root_ = Set(root_, position, value);
+        if (bucket_roots_.empty())
+        {
+            MaybeBuildBuckets();
+        }
+        auto &root = RootFor(position);
+        root = Set(root, position, value);
+        if (!bucket_roots_.empty())
+        {
+            RefreshBucket(position, root);
+        }
     }
 
     bool erase(std::uint64_t position)
     {
         CheckPosition(position);
-        const auto old_points = points_;
-        root_ = Erase(root_, position);
-        return points_ != old_points;
+        return EraseAt(position);
     }
 
     [[nodiscard]] S get(std::uint64_t position) const
     {
         CheckPosition(position);
-        auto node = root_;
+        auto node = bucket_roots_.empty() ? root_ : bucket_roots_[position >> bucket_shift_];
         while (node != 0)
         {
             const auto &current = At(node);
-            if (current.bits == 0)
+            if (current.left == 0)
             {
                 return current.pivot == position ? current.aggregate : identity_;
             }
@@ -143,27 +160,59 @@ public:
     [[nodiscard]] S prod(std::uint64_t left, std::uint64_t right) const
     {
         CheckRange(left, right);
-        if (left == right || root_ == 0)
+        if (left == right || points_ == 0)
         {
             return identity_;
         }
         if (left == 0 && right == length_)
         {
-            return At(root_).aggregate;
+            return all_prod();
         }
-        return Fold(root_, left, right);
+        if (bucket_roots_.empty())
+        {
+            return Fold(root_, left, right);
+        }
+        const auto first = static_cast<Index>(left >> bucket_shift_);
+        const auto last = static_cast<Index>((right - 1) >> bucket_shift_);
+        if (first == last)
+        {
+            const auto root = bucket_roots_[first];
+            return root == 0 ? identity_ : Fold(root, left, right);
+        }
+        const auto first_root = bucket_roots_[first];
+        const auto last_root = bucket_roots_[last];
+        auto prefix = first_root == 0 ? identity_ : Suffix(first_root, left);
+        auto suffix = last_root == 0 ? identity_ : Prefix(last_root, right);
+        auto begin = first + 1 + kBucketCount;
+        auto end = last + kBucketCount;
+        while (begin < end)
+        {
+            if (begin & 1U)
+            {
+                prefix = Product(prefix, bucket_products_[begin++]);
+            }
+            if (end & 1U)
+            {
+                suffix = Product(bucket_products_[--end], suffix);
+            }
+            begin >>= 1;
+            end >>= 1;
+        }
+        return Product(prefix, suffix);
     }
 
 private:
     using Index = std::uint32_t;
+    static constexpr unsigned int kBucketBits = sizeof(S) <= 8 ? 16 : 12;
+    static constexpr Index kBucketCount = Index{1} << kBucketBits;
+    static constexpr std::size_t kFirstProbe = kBucketCount / 4;
 
     struct Node
     {
-        // 葉のpivotは位置。分岐では右半分の先頭位置を表す。
+        // 葉のpivotは位置。分岐では右半分の先頭で、最下位の1ビットが半幅を表す。
         std::uint64_t pivot = 0;
         Index left = 0, right = 0;
         S aggregate;
-        unsigned bits = 0;
     };
 
     std::vector<Node> nodes_;
@@ -171,6 +220,116 @@ private:
     S identity_;
     Index root_ = 0, free_ = 0;
     std::size_t points_ = 0, free_count_ = 0;
+    std::vector<Index> bucket_roots_;
+    std::vector<S> bucket_products_;
+    unsigned int bucket_shift_ = 0;
+    std::uint64_t next_probe_ = kFirstProbe;
+
+    static std::uint64_t Half(const Node &node) noexcept
+    {
+        return node.pivot & (std::uint64_t{0} - node.pivot);
+    }
+
+    Index &RootFor(std::uint64_t position) noexcept
+    {
+        return bucket_roots_.empty() ? root_ : bucket_roots_[position >> bucket_shift_];
+    }
+
+    [[nodiscard]] S Aggregate(Index root) const noexcept
+    {
+        return root == 0 ? identity_ : At(root).aggregate;
+    }
+
+    void CollectBuckets(Index index, unsigned int shift, std::vector<Index> &roots) const
+    {
+        const auto &node = At(index);
+        if (node.left == 0 || Half(node) < (std::uint64_t{1} << shift))
+        {
+            roots[node.pivot >> shift] = index;
+            return;
+        }
+        CollectBuckets(node.left, shift, roots);
+        CollectBuckets(node.right, shift, roots);
+    }
+
+    void ReleaseUpperBranches(Index index, unsigned int shift) noexcept
+    {
+        const auto &node = At(index);
+        if (node.left != 0 && Half(node) >= (std::uint64_t{1} << shift))
+        {
+            ReleaseUpperBranches(node.left, shift);
+            ReleaseUpperBranches(node.right, shift);
+            Release(index);
+        }
+    }
+
+    void MaybeBuildBuckets()
+    {
+        if (points_ != next_probe_ || length_ <= 4 * kBucketCount)
+        {
+            return;
+        }
+        // 探索は保存点数が倍増したときだけ行い、値の上書きでは繰り返さない。
+        next_probe_ *= 2;
+        const auto shift = std::bit_width(length_ - 1) - kBucketBits;
+        std::vector<Index> roots(kBucketCount);
+        CollectBuckets(root_, shift, roots);
+        if (std::ranges::count_if(roots, [](Index root) { return root != 0; }) < kBucketCount / 8)
+        {
+            return;
+        }
+        std::vector<S> products(2 * kBucketCount, identity_);
+        for (Index i = 0; i < kBucketCount; ++i)
+        {
+            products[i + kBucketCount] = Aggregate(roots[i]);
+        }
+        for (auto i = kBucketCount; i > 1;)
+        {
+            --i;
+            products[i] = Product(products[2 * i], products[2 * i + 1]);
+        }
+        // 確保が済んだら上位の分岐だけを解放し、下位の木を再利用する。
+        ReleaseUpperBranches(root_, shift);
+        root_ = 0;
+        bucket_shift_ = shift;
+        bucket_roots_.swap(roots);
+        bucket_products_.swap(products);
+    }
+
+    void RefreshBucket(std::uint64_t position, Index root) noexcept
+    {
+        auto i = static_cast<Index>(position >> bucket_shift_) + kBucketCount;
+        bucket_products_[i] = Aggregate(root);
+        while (i > 1)
+        {
+            i >>= 1;
+            bucket_products_[i] = Product(bucket_products_[2 * i], bucket_products_[2 * i + 1]);
+        }
+    }
+
+    bool EraseAt(std::uint64_t position) noexcept
+    {
+        const auto old_points = points_;
+        auto &root = RootFor(position);
+        root = Erase(root, position);
+        const bool removed = points_ != old_points;
+        if (removed && !bucket_roots_.empty())
+        {
+            if (points_ != 0)
+            {
+                RefreshBucket(position, root);
+            }
+            else
+            {
+                // 空になった後は、点が分散したときにだけ上位ビットの表を作り直す。
+                bucket_roots_.clear();
+                bucket_products_.clear();
+                bucket_shift_ = 0;
+                next_probe_ = kFirstProbe;
+            }
+        }
+        return removed;
+    }
 
     void CheckPosition([[maybe_unused]] std::uint64_t position) const
     {
@@ -252,37 +411,42 @@ private:
             ++points_;
             return Allocate({position, 0, 0, value});
         }
-        const auto pivot = At(index).pivot;
-        const auto bits = static_cast<unsigned>(std::bit_width(pivot ^ position));
-        if (bits > At(index).bits)
+        std::array<Index, std::numeric_limits<std::uint64_t>::digits> path;
+        std::size_t depth = 0;
+        for (;;)
         {
-            const auto half = std::uint64_t{1} << (bits - 1);
-            const auto split = (position | half) & ~(half - 1);
-            Reserve(2);
-            ++points_;
-            const auto leaf = Allocate({position, 0, 0, value});
-            const auto left = position < split ? leaf : index;
-            const auto right = position < split ? index : leaf;
-            return Allocate({split, left, right, Product(At(left).aggregate, At(right).aggregate), bits});
+            auto &node = At(index);
+            const auto pivot = node.pivot;
+            const auto difference = pivot ^ position;
+            if (node.left == 0 ? difference != 0 : (difference >> 1) >= Half(node))
+            {
+                const auto half = std::bit_floor(difference);
+                const auto split = (position | half) & ~(half - 1);
+                Reserve(2);
+                ++points_;
+                const auto leaf = Allocate({position, 0, 0, value});
+                const auto left = position < split ? leaf : index;
+                const auto right = position < split ? index : leaf;
+                index = Allocate({split, left, right, Product(At(left).aggregate, At(right).aggregate)});
+                break;
+            }
+            if (node.left == 0)
+            {
+                node.aggregate = value;
+                break;
+            }
+            path[depth++] = index;
+            index = position < pivot ? node.left : node.right;
         }
-        if (At(index).bits == 0)
+        // 挿入で節点の格納先が移動し得るため、添字を使って上へ戻る。
+        while (depth != 0)
         {
-            At(index).aggregate = value;
-            return index;
+            const auto parent = path[--depth];
+            auto &node = At(parent);
+            (position < node.pivot ? node.left : node.right) = index;
+            Pull(parent);
+            index = parent;
         }
-
-        // 挿入でvectorが移動し得るため、子の添字を更新してから親を取り直す。
-        if (position < pivot)
-        {
-            const auto child = Set(At(index).left, position, value);
-            At(index).left = child;
-        }
-        else
-        {
-            const auto child = Set(At(index).right, position, value);
-            At(index).right = child;
-        }
-        Pull(index);
         return index;
     }
 
@@ -293,7 +457,7 @@ private:
             return 0;
         }
         auto &node = At(index);
-        if (node.bits == 0)
+        if (node.left == 0)
         {
             if (node.pivot != position)
             {
@@ -315,34 +479,102 @@ private:
         return index;
     }
 
+    [[nodiscard]] S Prefix(Index index, std::uint64_t right) const noexcept
+    {
+        S accumulated = identity_;
+        for (;;)
+        {
+            const auto &node = At(index);
+            if (node.left == 0)
+            {
+                return node.pivot < right ? Product(accumulated, node.aggregate) : accumulated;
+            }
+            const auto half = Half(node);
+            if (right <= node.pivot - half)
+            {
+                return accumulated;
+            }
+            if ((node.pivot | (half - 1)) < right)
+            {
+                return Product(accumulated, node.aggregate);
+            }
+            if (right <= node.pivot)
+            {
+                index = node.left;
+            }
+            else
+            {
+                accumulated = Product(accumulated, At(node.left).aggregate);
+                index = node.right;
+            }
+        }
+    }
+
+    [[nodiscard]] S Suffix(Index index, std::uint64_t left) const noexcept
+    {
+        S accumulated = identity_;
+        for (;;)
+        {
+            const auto &node = At(index);
+            if (node.left == 0)
+            {
+                return node.pivot >= left ? Product(node.aggregate, accumulated) : accumulated;
+            }
+            const auto half = Half(node);
+            if ((node.pivot | (half - 1)) < left)
+            {
+                return accumulated;
+            }
+            if (left <= node.pivot - half)
+            {
+                return Product(node.aggregate, accumulated);
+            }
+            if (node.pivot <= left)
+            {
+                index = node.right;
+            }
+            else
+            {
+                accumulated = Product(At(node.right).aggregate, accumulated);
+                index = node.left;
+            }
+        }
+    }
+
     [[nodiscard]] S Fold(Index index, std::uint64_t left, std::uint64_t right) const noexcept
     {
-        const auto &node = At(index);
-        if (node.bits == 0)
+        for (;;)
         {
-            return left <= node.pivot && node.pivot < right ? node.aggregate : identity_;
+            const auto &node = At(index);
+            if (node.left == 0)
+            {
+                return left <= node.pivot && node.pivot < right ? node.aggregate : identity_;
+            }
+            // 上端を閉区間で持つと、最上位ビットで分岐した場合もあふれない。
+            const auto half = Half(node);
+            const auto first = node.pivot - half;
+            const auto last = node.pivot | (half - 1);
+            if (right <= first || last < left)
+            {
+                return identity_;
+            }
+            if (left <= first && last < right)
+            {
+                return node.aggregate;
+            }
+            if (right <= node.pivot)
+            {
+                index = node.left;
+            }
+            else if (node.pivot <= left)
+            {
+                index = node.right;
+            }
+            else
+            {
+                return Product(Suffix(node.left, left), Prefix(node.right, right));
+            }
         }
-        // 右端を含む形にして、64ビット全体にまたがる区間でも加算であふれない。
-        const auto half = std::uint64_t{1} << (node.bits - 1);
-        const auto first = node.pivot - half;
-        const auto last = node.pivot | (half - 1);
-        if (right <= first || last < left)
-        {
-            return identity_;
-        }
-        if (left <= first && last < right)
-        {
-            return node.aggregate;
-        }
-        if (right <= node.pivot)
-        {
-            return Fold(node.left, left, right);
-        }
-        if (node.pivot <= left)
-        {
-            return Fold(node.right, left, right);
-        }
-        return Product(Fold(node.left, left, right), Fold(node.right, left, right));
     }
 };
 
@@ -631,8 +863,123 @@ inline VerifyInput verify_in;
 inline VerifyOutput verify_out;
 #endif
 
-
+// Verify support: Verify/current/common/unsigned_block_input.hpp
+// SPDX-License-Identifier: CC0-1.0
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cstddef>
 #include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <span>
+
+#ifndef SIRKIT_VERIFY_UNSIGNED_BLOCK_INPUT_DEFINED
+#define SIRKIT_VERIFY_UNSIGNED_BLOCK_INPUT_DEFINED
+
+// Reads whitespace-delimited unsigned 32-bit decimal fields, up to ten digits each.
+class VerifyUnsignedBlockInput
+{
+    static constexpr std::size_t block = 128 * 1024;
+    static constexpr std::size_t lookahead = 10;
+    std::FILE *file_;
+    std::array<unsigned char, block + lookahead> buffer_;
+    std::size_t position_ = 0;
+    std::size_t end_ = 0;
+    bool eof_ = false;
+
+    void refill()
+    {
+        const auto remaining = end_ - position_;
+        std::memmove(buffer_.data(), buffer_.data() + position_, remaining);
+        const auto read = std::fread(buffer_.data() + remaining, 1, block - remaining, file_);
+        position_ = 0;
+        end_ = remaining + read;
+        eof_ = read < block - remaining;
+        std::fill_n(buffer_.data() + end_, lookahead, 0);
+    }
+
+    static std::uint32_t parse(const unsigned char *&cursor)
+    {
+        std::uint32_t value = 0;
+        if constexpr (std::endian::native == std::endian::little)
+        {
+            std::uint64_t word;
+            std::memcpy(&word, cursor, sizeof(word));
+            constexpr std::uint64_t zero = 0x3030303030303030ULL;
+            constexpr std::uint64_t bias = 0x4646464646464646ULL;
+            constexpr std::uint64_t high = 0x8080808080808080ULL;
+            // 連続する8桁を、2桁・4桁のまとまりに順に変換する。
+            if ((((word - zero) | (word + bias)) & high) == 0)
+            {
+                const auto digits = word & 0x0f0f0f0f0f0f0f0fULL;
+                const auto pairs = (digits * 10 + (digits >> 8)) & 0x00ff00ff00ff00ffULL;
+                const auto quads = (pairs * 100 + (pairs >> 16)) & 0x0000ffff0000ffffULL;
+                value = static_cast<std::uint32_t>(quads) * 10000 + static_cast<std::uint32_t>(quads >> 32);
+                cursor += 8;
+            }
+        }
+        while (static_cast<unsigned>(*cursor - '0') < 10)
+        {
+            value = value * 10 + (*cursor - '0');
+            ++cursor;
+        }
+        return value;
+    }
+
+public:
+    explicit VerifyUnsignedBlockInput(std::FILE *file = stdin) : file_(file) {}
+
+    bool read(std::span<std::uint32_t> values)
+    {
+        auto *out = values.data();
+        std::size_t written = 0;
+        while (written < values.size())
+        {
+            if (!eof_ && end_ - position_ < lookahead)
+            {
+                refill();
+            }
+            const auto *cursor = buffer_.data() + position_;
+            const auto *end = buffer_.data() + (eof_ ? end_ : end_ - lookahead + 1);
+            while (cursor < end && written < values.size())
+            {
+                if (*cursor <= ' ')
+                {
+                    ++cursor;
+                    continue;
+                }
+                const auto *start = cursor;
+                out[written] = parse(cursor);
+                if (cursor == start)
+                {
+                    return false;
+                }
+                ++written;
+                if (cursor < buffer_.data() + end_)
+                {
+                    ++cursor;
+                }
+            }
+            position_ = static_cast<std::size_t>(cursor - buffer_.data());
+            if (eof_ && position_ == end_)
+            {
+                break;
+            }
+        }
+        return written == values.size();
+    }
+};
+#endif
+
+
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <utility>
+#include <vector>
 
 namespace
 {
@@ -657,32 +1004,93 @@ constexpr Affine Identity() noexcept
 {
     return {1, 0};
 }
+
+using Tree = SparseSegmentTree<Affine, Compose, Identity>;
+
+template <bool Trimmed>
+void ApplyOperations(Tree &data, std::span<const std::uint32_t> operations, std::uint32_t first,
+                     std::uint32_t last)
+{
+    for (std::size_t i = 0; i < operations.size(); i += 4)
+    {
+        if (operations[i] == 0)
+        {
+            data.set(operations[i + 1] - first, {operations[i + 2], operations[i + 3]});
+        }
+        else
+        {
+            auto left = operations[i + 1], right = operations[i + 2];
+            if constexpr (Trimmed)
+            {
+                left = std::clamp(left, first, last) - first;
+                right = std::clamp(right, first, last) - first;
+            }
+            const auto fold = data.prod(left, right);
+            verify_out << (std::uint64_t{fold.a} * operations[i + 3] + fold.b) % kMod << '\n';
+        }
+    }
+}
+
+std::pair<std::uint32_t, std::uint32_t> UpdateExtent(std::span<const std::uint32_t> operations,
+                                                    std::uint32_t n)
+{
+    auto first = n;
+    std::uint32_t last = 0;
+    for (std::size_t i = 0; i < operations.size(); i += 4)
+    {
+        if (operations[i] == 0)
+        {
+            first = std::min(first, operations[i + 1]);
+            last = std::max(last, operations[i + 1] + 1);
+        }
+    }
+    return {std::min(first, last), last};
+}
 }
 
 int main()
 {
-    std::uint64_t n = 0;
-    int q = 0;
-    verify_in >> n >> q;
-    SparseSegmentTree<Affine, Compose, Identity> data(n);
-    while (q-- > 0)
+    VerifyUnsignedBlockInput input;
+    std::array<std::uint32_t, 2> dimensions{};
+    if (!input.read(dimensions))
     {
-        int type = 0;
-        std::uint64_t left = 0;
-        verify_in >> type >> left;
-        if (type == 0)
-        {
-            Affine value{};
-            verify_in >> value.a >> value.b;
-            data.set(left, value);
-        }
-        else
-        {
-            std::uint64_t right = 0;
-            std::uint32_t x = 0;
-            verify_in >> right >> x;
-            const auto fold = data.prod(left, right);
-            verify_out << (std::uint64_t{fold.a} * x + fold.b) % kMod << '\n';
-        }
+        return 0;
     }
+    const auto [n, q] = dimensions;
+    constexpr std::size_t kBatch = 1024;
+    std::array<std::uint32_t, 4 * kBatch> buffer;
+    const auto initial_count = std::min<std::size_t>(q, kBatch);
+    const auto initial = std::span(buffer).first(4 * initial_count);
+    if (!input.read(initial))
+    {
+        return 0;
+    }
+    const auto [initial_first, initial_last] = UpdateExtent(initial, n);
+    if (n <= kBatch || q <= 4 * kBatch || initial_last - initial_first <= kBatch)
+    {
+        Tree data(n);
+        ApplyOperations<false>(data, initial, 0, n);
+        for (std::size_t remaining = q - initial_count; remaining != 0;)
+        {
+            const auto count = std::min(remaining, kBatch);
+            const auto block = std::span(buffer).first(4 * count);
+            if (!input.read(block))
+            {
+                return 0;
+            }
+            ApplyOperations<false>(data, block, 0, n);
+            remaining -= count;
+        }
+        return 0;
+    }
+    std::vector<std::uint32_t> operations(4 * static_cast<std::size_t>(q));
+    std::copy(initial.begin(), initial.end(), operations.begin());
+    if (!input.read(std::span(operations).subspan(initial.size())))
+    {
+        return 0;
+    }
+    // 代入位置の外側は単位元のままなので、座標の間隔を保ったまま切り落とせる。
+    const auto [first, last] = UpdateExtent(operations, n);
+    Tree data(last - first);
+    ApplyOperations<true>(data, operations, first, last);
 }

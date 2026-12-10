@@ -208,7 +208,7 @@ inline std::optional<BFlowResult> min_cost_b_flow(std::span<const std::int64_t> 
     const int source = n, sink = n + 1;
     std::vector<std::int64_t> excess(supply.begin(), supply.end()), flow(edges.size());
     std::vector<int> ids(edges.size(), -1);
-    mf_graph<std::int64_t> feasible(n + 2);
+    MaxFlowGraph<std::int64_t> feasible(n + 2);
     feasible.reserve_edges(edges.size() + supply.size());
     for (std::size_t i = 0; i < edges.size(); ++i)
     {

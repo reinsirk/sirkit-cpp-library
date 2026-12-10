@@ -124,7 +124,7 @@ inline void CheckWindowPointCount(std::size_t count)
     {
         initial[i] = {0, i};
     }
-    lazy_segtree<detail::WindowWeight, detail::CombineWindowWeight, detail::EmptyWindowWeight, std::int64_t,
+    LazySegmentTree<detail::WindowWeight, detail::CombineWindowWeight, detail::EmptyWindowWeight, std::int64_t,
                  detail::IncreaseWindowWeight, detail::CombineWindowDelta, detail::ZeroWindowDelta>
         tree(initial);
     WeightedWindowMaximum best{0, past_last_x, 0};

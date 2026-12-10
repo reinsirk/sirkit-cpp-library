@@ -12,7 +12,7 @@
 
 int main()
 {
-    const sirkit::fenwick_tree<std::uint32_t> frequencies(std::vector<std::uint32_t>{1, 2, 0, 5});
+    const sirkit::FenwickTree<std::uint32_t> frequencies(std::vector<std::uint32_t>{1, 2, 0, 5});
     assert(frequencies.lower_bound(3) == 1);
     assert(frequencies.upper_bound(3) == 3);
 

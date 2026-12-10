@@ -84,7 +84,7 @@ public:
             return std::nullopt;
         }
         auto counts = counts_;
-        fenwick_tree<int> live(counts);
+        FenwickTree<int> live(counts);
         auto ways = ways_;
         auto remaining = size_;
         BigInteger<> index;
@@ -117,7 +117,7 @@ public:
             return std::nullopt;
         }
         auto counts = counts_;
-        fenwick_tree<int> live(counts);
+        FenwickTree<int> live(counts);
         auto ways = ways_;
         std::vector<T> result;
         result.reserve(static_cast<std::size_t>(size_));

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 17a50f0153bc0a72b7d8bfba77630f2895d9eb7e59876ce1dffa160631fa5fb4
 // Verify: https://judge.yosupo.jp/problem/static_range_inversions_query
-// Submission: https://judge.yosupo.jp/submission/422088
+// Submission: https://judge.yosupo.jp/submission/422840
 
 // Library: Algorithm/Range_Inversions.cpp
 // SPDX-License-Identifier: CC0-1.0

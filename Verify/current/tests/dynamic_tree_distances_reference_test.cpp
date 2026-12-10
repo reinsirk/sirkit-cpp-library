@@ -119,9 +119,56 @@ static void check_vertex_sums()
 #endif
 }
 
+static void check_vertex_sum_rmq()
+{
+    constexpr int kVertices = 193;
+    std::vector<std::int64_t> weights(kVertices, 1);
+    std::vector<std::pair<int, int>> edges{{0, 1}};
+    for (int vertex = 2; vertex < kVertices; ++vertex)
+    {
+        edges.emplace_back(1, vertex);
+    }
+    sirkit::DynamicTreeVertexSums sums(weights, edges);
+    sums.add_weight(1, 4);
+    sums.add_weight(65, 9);
+    // The leaves are visited in reverse label order. These pairs span one, two, or several RMQ blocks.
+    assert(sums.path_sum(192, 191) == 7);
+    assert(sums.path_sum(169, 145) == 7);
+    assert(sums.path_sum(192, 65) == 16);
+    assert(sums.path_sum(65, 0) == 16);
+
+#ifndef SKIP_RUNTIME_CHECKS
+    const auto rejects_root = [&](std::span<const std::int64_t> values, int root)
+    {
+        try
+        {
+            const sirkit::DynamicTreeVertexSums<std::int64_t> bad(values, {}, root);
+        }
+        catch (const std::out_of_range &)
+        {
+            return true;
+        }
+        return false;
+    };
+    assert(rejects_root({}, 1));
+    assert(rejects_root(weights, -1));
+    assert(rejects_root(weights, kVertices));
+    try
+    {
+        edges.emplace_back(0, 1);
+        const sirkit::DynamicTreeVertexSums bad(weights, edges);
+        assert(false);
+    }
+    catch (const std::invalid_argument &)
+    {
+    }
+#endif
+}
+
 int main()
 {
     check_vertex_sums();
+    check_vertex_sum_rmq();
     const sirkit::DynamicTreeDistances<> empty(0, {});
     assert(empty.size() == 0 && empty.edge_count() == 0);
     sirkit::DynamicTreeDistances<> one(1, {});
@@ -190,7 +237,7 @@ int main()
     assert(small.distance(0, 2) == -32766);
 
     // 同じ翻訳単位でも公開のFenwick APIをそのまま使える。
-    sirkit::fenwick_tree<std::uint64_t> fenwick(2);
+    sirkit::FenwickTree<std::uint64_t> fenwick(2);
     fenwick.set(1, 4);
     assert(fenwick.get(1) == 4 && fenwick.sum(0, 2) == 4);
 

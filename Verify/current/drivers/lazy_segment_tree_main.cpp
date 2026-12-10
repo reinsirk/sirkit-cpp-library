@@ -22,7 +22,7 @@ int main() {
     int n{}, q{}; verify_in >> n >> q;
     std::vector<RangeAffineValue> a(n);
     for (auto& x : a) verify_in >> x;
-    lazy_segtree<RangeAffineValue, range_affine_op, range_affine_identity, RangeAffineUpdate,
+    LazySegmentTree<RangeAffineValue, range_affine_op, range_affine_identity, RangeAffineUpdate,
                  range_affine_mapping, range_affine_composition, range_affine_id> tree(a);
     while (q--) {
         int type{}, l{}, r{}; verify_in >> type >> l >> r;
