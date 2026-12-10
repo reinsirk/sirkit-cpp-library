@@ -2,6 +2,20 @@
 
 [FormalPowerSeries](../Math/Formal_Power_Series.cpp)は、法998244353の多項式を扱います。係数は定数項から順に並べ、Mintは不要です。「精度n」の操作はx^n以上を捨て、n個の係数を返します。[使用例](../Examples/formal_power_series_example.cpp)を参照してください。
 
+## 多項式の商と剰余を求める
+
+係数列の添字は次数です。たとえば $x^2+1$ は `{1, 0, 1}`、$x+1$ は `{1, 1}` で表します。両方を `FormalPowerSeries` にして `divmod` を呼ぶと、商と剰余を受け取れます。
+
+```cpp
+const sirkit::FormalPowerSeries a{1, 0, 1};  // x² + 1
+const sirkit::FormalPowerSeries b{1, 1};     // x + 1
+const auto [q, r] = a.divmod(b);
+assert((q == sirkit::FormalPowerSeries{-1, 1}));
+assert((r == sirkit::FormalPowerSeries{2}));
+```
+
+商は $x-1$、剰余は $2$ です。出力する場合、`q.coefficients()` の定数項は法998244353で正規化した `998244352` になります。Library Checkerでは商と剰余の係数数を先に出力し、その後に両方の係数列を1行ずつ出力します。零多項式の係数数は0です。[多項式除算のVerify](../Verify/current/submissions/fps_divmod.cpp)
+
 ## API
 
 ### FormalPowerSeries::modulus
@@ -391,11 +405,11 @@ std::optional<FormalPowerSeries> sqrt() const;
 std::pair<FormalPowerSeries, FormalPowerSeries> divmod(const FormalPowerSeries& divisor) const;
 ```
 
-多項式の商と剰余を組にして返します。零多項式による除算は常に例外になります。
+`a.divmod(b)` は $a=bq+r$ を満たす `{q, r}` を返します。剰余の次数は除数の次数未満です。零多項式は空の係数列で返ります。入力の高次側にある0は次数に数えず、被除数の次数が低ければ商は空、剰余は被除数です。商と剰余の両方が必要な場合、1回の `divmod` で取得できます。
 
-**制約:** 除数は零多項式でないこと。必要なNTT長は2^23以下。
+**制約:** 除数が零多項式なら `std::domain_error`。NTTを使う場合は必要な変換長が $2^{23}$ 以下、商の係数数が $2^{22}$ 以下です。
 
-**計算量:** M(n)=O(n log(n+1))としてO(M(n))時間・O(n)作業領域。積・除算は対象長を用いる。
+**計算量:** 入力の合計係数数を $n$ とすると $O(n\log(n+1))$ 時間・$O(n)$ 作業領域です。商または除数の係数数が32以下の場合は筆算を使い、時間は $O(n)$ です。
 
 ### FormalPowerSeries::clear_cache
 
