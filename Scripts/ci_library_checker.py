@@ -35,7 +35,7 @@ GENERATION_STACK_BYTES = 512 * 1024 * 1024
 CHECKER_STACK_BYTES = 64 * 1024 * 1024
 CASE_GENERATOR = Path(__file__).with_name("generate_official_case.py")
 STREAMED_PROBLEMS = {"convolution_mod_large"}
-OWN_INPUTS = {"Scripts/ci_library_checker.py", "Scripts/generate_official_case.py", "Verify/ci/library_checker.json"}
+GLOBAL_CASE_INPUTS = {"Scripts/generate_official_case.py", "Verify/ci/library_checker.json"}
 PERFORMANCE_SCOPE = (
     "whole_program_wall_time_including_process_start_io_and_runner_wait; checker excluded; "
     "not a kernel benchmark, baseline comparison, or online judge result"
@@ -99,7 +99,7 @@ def selection(entries: list[dict], changed: list[str], requested: list[str] | No
         raise ValueError("shardは0 <= index < countの範囲にしてください")
     if any(not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", e["id"]) for e in entries):
         raise ValueError("Verify IDにパスや特殊文字は指定できません")
-    universal = bool(set(changed) & OWN_INPUTS)
+    universal = bool(set(changed) & GLOBAL_CASE_INPUTS)
     plan = ci_verify.select_entries(entries, changed, requested=requested,
                                    all_entries=all_entries or (universal and not requested), root=root, base=base)
     by_id = {entry["id"]: entry for entry in entries}
