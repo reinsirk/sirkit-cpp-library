@@ -90,6 +90,7 @@ public:
         }
 
         auto ranks = BuildRanks(keys);
+        BuildRankBuckets();
         total_prefix_.reserve(n + 1);
         total_prefix_.emplace_back();
         if (ranks.empty())
@@ -173,11 +174,13 @@ public:
 
     WeightedWaveletMatrix(WeightedWaveletMatrix &&other) noexcept
         : alphabet_(std::move(other.alphabet_)), total_prefix_(std::move(other.total_prefix_)),
-          levels_(std::move(other.levels_))
+          levels_(std::move(other.levels_)), rank_cuts_(std::move(other.rank_cuts_)),
+          rank_shift_(other.rank_shift_)
     {
         other.alphabet_.clear();
         other.total_prefix_.clear();
         other.levels_.clear();
+        other.rank_cuts_.clear();
     }
 
     WeightedWaveletMatrix &operator=(WeightedWaveletMatrix &&other) noexcept
@@ -215,8 +218,7 @@ public:
     [[nodiscard]] CountSum count_sum_less_equal(std::size_t left, std::size_t right, const Key &upper) const
     {
         CheckRange(left, right);
-        const auto limit = std::upper_bound(alphabet_.begin(), alphabet_.end(), upper) - alphabet_.begin();
-        return Export(Below(left, right, static_cast<std::size_t>(limit)));
+        return Export(Below(left, right, BoundRank<true>(upper)));
     }
 
     [[nodiscard]] CountSum count_sum(std::size_t left, std::size_t right, const Key &lower, const Key &upper) const
@@ -305,6 +307,48 @@ private:
     std::vector<Key> alphabet_;
     std::vector<Stored> total_prefix_;
     std::vector<Level> levels_;
+    std::vector<Index> rank_cuts_;
+    unsigned rank_shift_ = 0;
+
+    static constexpr bool kCanIndexKeys =
+        std::integral<Key> && !std::same_as<Key, bool> && sizeof(Key) <= sizeof(std::uint64_t);
+
+    [[nodiscard]] std::uint64_t KeyOffset(Key key) const noexcept
+        requires kCanIndexKeys
+    {
+        using U = std::make_unsigned_t<Key>;
+        return static_cast<U>(static_cast<U>(key) - static_cast<U>(alphabet_.front()));
+    }
+
+    void BuildRankBuckets()
+    {
+        if constexpr (kCanIndexKeys)
+        {
+            constexpr unsigned bits = 14;
+            if (alphabet_.size() < (std::size_t{1} << bits))
+            {
+                return;
+            }
+            // 最小キーからの差を使い、上位ビットごとに順位の範囲を区切る。
+            const auto span = KeyOffset(alphabet_.back());
+            const auto width = std::bit_width(span);
+            rank_shift_ = width > bits ? static_cast<unsigned>(width - bits) : 0;
+            const auto last = static_cast<std::size_t>(span >> rank_shift_);
+            rank_cuts_.resize(last + 2);
+            Index rank = 0;
+            for (std::size_t bucket = 0; bucket <= last; ++bucket)
+            {
+                const auto left = static_cast<std::uint64_t>(bucket) << rank_shift_;
+                // 最終バケットの左端も最大キー以下なので、末尾のキーまでに止まる。
+                while (KeyOffset(alphabet_[rank]) < left)
+                {
+                    ++rank;
+                }
+                rank_cuts_[bucket] = rank;
+            }
+            rank_cuts_.back() = static_cast<Index>(alphabet_.size());
+        }
+    }
 
     std::vector<Index> BuildRanks(std::span<const Key> keys)
     {
@@ -364,6 +408,8 @@ private:
         alphabet_.swap(other.alphabet_);
         total_prefix_.swap(other.total_prefix_);
         levels_.swap(other.levels_);
+        rank_cuts_.swap(other.rank_cuts_);
+        std::swap(rank_shift_, other.rank_shift_);
     }
 
     void CheckRange(std::size_t left, std::size_t right) const
@@ -408,7 +454,38 @@ private:
 
     [[nodiscard]] std::size_t LowerRank(const Key &key) const
     {
-        return static_cast<std::size_t>(std::lower_bound(alphabet_.begin(), alphabet_.end(), key) - alphabet_.begin());
+        return BoundRank<false>(key);
+    }
+
+    template <bool Upper>
+    [[nodiscard]] std::size_t BoundRank(const Key &key) const
+    {
+        auto first = alphabet_.begin(), last = alphabet_.end();
+        if constexpr (kCanIndexKeys)
+        {
+            if (!rank_cuts_.empty())
+            {
+                if (key < alphabet_.front())
+                {
+                    return 0;
+                }
+                if (alphabet_.back() < key)
+                {
+                    return alphabet_.size();
+                }
+                const auto bucket = static_cast<std::size_t>(KeyOffset(key) >> rank_shift_);
+                first += rank_cuts_[bucket];
+                last = alphabet_.begin() + rank_cuts_[bucket + 1];
+            }
+        }
+        if constexpr (Upper)
+        {
+            return static_cast<std::size_t>(std::upper_bound(first, last, key) - alphabet_.begin());
+        }
+        else
+        {
+            return static_cast<std::size_t>(std::lower_bound(first, last, key) - alphabet_.begin());
+        }
     }
 
     static CountSum Export(const Partial &value)

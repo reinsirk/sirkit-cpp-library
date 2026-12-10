@@ -73,11 +73,35 @@ void compare_with_vector(std::size_t length)
     }
 }
 
+void insert_near_ends()
+{
+    std::vector<std::uint32_t> values(192, 1);
+    sirkit::DynamicAffineSequence<> sequence(values);
+    for (int i = 0; i < 620; ++i)
+    {
+        const auto position = i % 4 == 3 ? sequence.size() : i % 2;
+        const auto value = static_cast<std::uint32_t>(i + 2);
+        sequence.insert(position, value);
+        values.insert(values.begin() + position, value);
+        if (i % 43 == 14)
+        {
+            const int end = sequence.size() - 2;
+            sequence.reverse(1, end);
+            std::reverse(values.begin() + 1, values.begin() + end);
+        }
+    }
+    for (int i = 0; i < sequence.size(); ++i)
+    {
+        assert(sequence.sum(i, i + 1) == values[i]);
+    }
+}
+
 int main()
 {
     compare_with_vector<998244353>(1728);
     compare_with_vector<780>(51);
     compare_with_vector<2>(0);
+    insert_near_ends();
 
     sirkit::DynamicAffineSequence<> sequence;
     sequence.reserve(100);

@@ -46,6 +46,12 @@ int main()
     }
 
     constexpr auto kMax = std::numeric_limits<std::uint64_t>::max();
+    std::uint64_t product = 0;
+    assert(sirkit::detail::IntegerRootProductPortable(15, 2, 30, product) && product == 30);
+    assert(!sirkit::detail::IntegerRootProductPortable(kMax, 2, kMax, product));
+    assert(!sirkit::detail::IntegerRootProductAtMost(kMax, 2, kMax, product));
+    assert(!sirkit::detail::IntegerRootProductAtMost(15, 2, 29, product));
+    assert(sirkit::detail::IntegerCubeRootEstimate(8.0f) == 2.0f);
     for (unsigned k = 1; k <= 66; ++k)
     {
         Check(kMax, k);
@@ -71,6 +77,11 @@ int main()
             Check(perfect, 2);
             Check(perfect + 1, 2);
         }
+        const auto cube_root = 1 + random() % 2'642'245;
+        const auto cube = cube_root * cube_root * cube_root;
+        Check(cube - 1, 3);
+        Check(cube, 3);
+        Check(cube + 1, 3);
     }
 
 #ifndef SKIP_RUNTIME_CHECKS

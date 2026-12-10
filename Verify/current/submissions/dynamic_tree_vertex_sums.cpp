@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 7e3e7bffa13b92e15595a59647e8f683f1497082c62b63ca357e7d5a4862f8b4
+// Verify-SHA256: f25959df5166ab4105355ddc7acb1db72d44aa18ff179a6596ab96c30fe7659b
 // Verify: https://judge.yosupo.jp/problem/vertex_add_path_sum
 // Submission: https://judge.yosupo.jp/submission/422073
 
@@ -1079,14 +1079,29 @@ template <std::integral T = std::int64_t>
     requires(!std::same_as<T, bool> && sizeof(T) <= sizeof(std::uint64_t))
 class DynamicTreeVertexSums
 {
+    static constexpr unsigned int kBlockBits = 5;
+    static constexpr std::uint32_t kBlockWidth = 1U << kBlockBits;
+    static constexpr std::uint32_t kBlockMask = kBlockWidth - 1;
+
+    struct Location
+    {
+        int position = -1, root = -1;
+    };
     struct Vertex
     {
-        int first, last;
+        int end;
         T weight;
     };
+    struct RmqEntry
+    {
+        std::uint32_t parent, mask = 0, prefix = 0, suffix = 0;
+    };
 
-    LCA lca_;
+    std::vector<Location> locations_;
     std::vector<Vertex> vertices_;
+    std::vector<RmqEntry> rmq_;
+    std::vector<std::uint32_t> minimum_;
+    std::uint32_t blocks_ = 0;
     fenwick_tree<std::uint64_t> differences_;
 
     void check_vertex([[maybe_unused]] int vertex) const
@@ -1099,9 +1114,94 @@ class DynamicTreeVertexSums
 #endif
     }
 
-    [[nodiscard]] std::uint64_t root_sum(int vertex)
+    void build_rmq()
     {
-        return differences_.sum(0, vertices_[vertex].first + 1);
+        const auto size = static_cast<std::uint32_t>(rmq_.size());
+        blocks_ = (size + kBlockMask) >> kBlockBits;
+        const auto levels = std::bit_width(blocks_);
+        minimum_.resize(static_cast<std::size_t>(blocks_) * levels);
+        for (std::uint32_t block = 0; block < blocks_; ++block)
+        {
+            const auto first = block << kBlockBits;
+            const auto last = std::min(size, first + kBlockWidth);
+            std::uint32_t mask = 0;
+            auto prefix = rmq_[first].parent;
+            for (auto i = first; i < last; ++i)
+            {
+                auto &entry = rmq_[i];
+                while (mask != 0)
+                {
+                    const auto top = std::bit_width(mask) - 1;
+                    if (rmq_[first + top].parent < entry.parent)
+                    {
+                        break;
+                    }
+                    mask ^= 1U << top;
+                }
+                mask |= 1U << (i - first);
+                prefix = std::min(prefix, entry.parent);
+                entry.mask = mask;
+                entry.prefix = prefix;
+            }
+            minimum_[block] = prefix;
+            auto suffix = rmq_[last - 1].parent;
+            for (auto i = last; i != first;)
+            {
+                auto &entry = rmq_[--i];
+                suffix = std::min(suffix, entry.parent);
+                entry.suffix = suffix;
+            }
+        }
+        for (unsigned int level = 1; level < levels; ++level)
+        {
+            const auto *previous = minimum_.data() + static_cast<std::size_t>(level - 1) * blocks_;
+            auto *row = minimum_.data() + static_cast<std::size_t>(level) * blocks_;
+            const auto half = 1U << (level - 1);
+            for (std::uint32_t block = 0; block + 2 * half <= blocks_; ++block)
+            {
+                row[block] = std::min(previous[block], previous[block + half]);
+            }
+        }
+    }
+
+    // a<b。DFS順で(a,b]の頂点の親のうち、最小のDFS添字が共通祖先。
+    [[nodiscard]] int common_ancestor(int a, int b, int root) const noexcept
+    {
+        if (b < vertices_[a].end)
+        {
+            return a;
+        }
+        // 根以外に分岐がなければ、祖先でない二頂点は根から別方向へ進む。
+        if (rmq_.empty())
+        {
+            return root;
+        }
+        const auto first = static_cast<std::uint32_t>(a) + 1;
+        const auto last = static_cast<std::uint32_t>(b);
+        const auto left = first >> kBlockBits, right = last >> kBlockBits;
+        if (left == right)
+        {
+            const auto mask = rmq_[last].mask & (~std::uint32_t{0} << (first & kBlockMask));
+            return static_cast<int>(rmq_[(left << kBlockBits) + std::countr_zero(mask)].parent);
+        }
+        auto minimum = std::min(rmq_[first].suffix, rmq_[last].prefix);
+        if (left + 1 < right)
+        {
+            const auto level = std::bit_width(right - left - 1) - 1;
+            const auto *row = minimum_.data() + static_cast<std::size_t>(level) * blocks_;
+            minimum = std::min({minimum, row[left + 1], row[right - (1U << level)]});
+        }
+        return static_cast<int>(minimum);
+    }
+
+    void swap(DynamicTreeVertexSums &other) noexcept
+    {
+        locations_.swap(other.locations_);
+        vertices_.swap(other.vertices_);
+        rmq_.swap(other.rmq_);
+        minimum_.swap(other.minimum_);
+        std::swap(blocks_, other.blocks_);
+        differences_.swap(other.differences_);
     }
 
 public:
@@ -1109,67 +1209,148 @@ public:
     {
         detail::CheckLcaVertexCount(weights.size());
         const int n = static_cast<int>(weights.size());
-        lca_.build(n, edges, root);
-        vertices_.reserve(n);
-        std::vector<std::uint64_t> initial(n);
-        for (int vertex = 0; vertex < n; ++vertex)
+#ifndef SKIP_RUNTIME_CHECKS
+        if ((n == 0 && root != 0) || (n != 0 && (root < 0 || root >= n)))
         {
-            const auto [first, last] = lca_.subtree_range(vertex);
-            const auto weight = weights[vertex];
-            vertices_.push_back({first, last, weight});
-            initial[first] += static_cast<std::uint64_t>(weight);
-            if (last != n)
+            throw std::out_of_range("dynamic tree vertex sums: root out of range");
+        }
+#endif
+        const detail::LcaCsrGraph graph(n, edges);
+        locations_.resize(weights.size());
+        vertices_.reserve(weights.size());
+        rmq_.reserve(weights.size());
+        std::vector<std::pair<int, int>> pending;
+        pending.reserve(weights.size());
+        bool has_internal_fork = false;
+        for (int candidate = -1; candidate < n && vertices_.size() < weights.size(); ++candidate)
+        {
+            const int start = candidate == -1 ? root : candidate;
+            if (locations_[start].root != -1)
             {
-                initial[last] -= static_cast<std::uint64_t>(weight);
+                continue;
+            }
+            const auto component = static_cast<int>(vertices_.size());
+            locations_[start].root = component;
+            pending.emplace_back(start, -1);
+            while (!pending.empty())
+            {
+                const auto [vertex, parent] = pending.back();
+                pending.pop_back();
+                const auto position = static_cast<int>(vertices_.size());
+                locations_[vertex].position = position;
+                vertices_.push_back({1, weights[vertex]});
+                rmq_.push_back({static_cast<std::uint32_t>(parent == -1 ? position : locations_[parent].position)});
+                const auto adjacent = graph[vertex];
+                has_internal_fork |= (parent != -1) & (adjacent.size() >= 3);
+                for (const int neighbor : adjacent)
+                {
+                    if (neighbor == parent)
+                    {
+                        continue;
+                    }
+                    if (locations_[neighbor].root != -1)
+                    {
+#ifndef SKIP_RUNTIME_CHECKS
+                        throw std::invalid_argument("dynamic tree vertex sums: cycle or parallel edges");
+#else
+                        continue;
+#endif
+                    }
+                    locations_[neighbor].root = component;
+                    pending.emplace_back(neighbor, vertex);
+                }
             }
         }
+
+        std::vector<std::uint64_t> initial(weights.size() + 1);
+        for (int i = n; i != 0;)
+        {
+            --i;
+            auto &vertex = vertices_[i];
+            const auto parent = static_cast<int>(rmq_[i].parent);
+            if (parent != i)
+            {
+                vertices_[parent].end += vertex.end;
+            }
+            vertex.end += i;
+            const auto weight = static_cast<std::uint64_t>(vertex.weight);
+            initial[i] += weight;
+            initial[vertex.end] -= weight;
+        }
+        initial.pop_back();
         differences_ = fenwick_tree<std::uint64_t>(initial);
+
+        if (has_internal_fork)
+        {
+            build_rmq();
+        }
+        else
+        {
+            std::vector<RmqEntry>().swap(rmq_);
+        }
     }
 
     DynamicTreeVertexSums(const DynamicTreeVertexSums &) = default;
-    DynamicTreeVertexSums(DynamicTreeVertexSums &&) noexcept = default;
+    DynamicTreeVertexSums(DynamicTreeVertexSums &&other) noexcept { swap(other); }
 
     DynamicTreeVertexSums &operator=(DynamicTreeVertexSums other) noexcept
     {
-        lca_.swap(other.lca_);
-        vertices_.swap(other.vertices_);
-        differences_.swap(other.differences_);
+        swap(other);
         return *this;
     }
 
     [[nodiscard]] std::size_t size() const noexcept
     {
-        return lca_.size();
+        return locations_.size();
     }
 
     [[nodiscard]] T weight(int vertex) const
     {
         check_vertex(vertex);
-        return vertices_[vertex].weight;
+        return vertices_[locations_[vertex].position].weight;
     }
 
     void add_weight(int vertex, T amount)
     {
         check_vertex(vertex);
-        auto &entry = vertices_[vertex];
+        const auto position = locations_[vertex].position;
+        auto &entry = vertices_[position];
         const auto delta = static_cast<std::uint64_t>(amount);
-        differences_.add(entry.first, delta);
-        if (entry.last != differences_.size())
+        differences_.add(position, delta);
+        if (entry.end != differences_.size())
         {
-            differences_.add(entry.last, std::uint64_t{0} - delta);
+            differences_.add(entry.end, std::uint64_t{0} - delta);
         }
         entry.weight = static_cast<T>(static_cast<std::uint64_t>(entry.weight) + delta);
     }
 
     [[nodiscard]] std::optional<T> path_sum(int u, int v)
     {
-        const int common = lca_.get(u, v);
-        if (common == -1)
+        check_vertex(u);
+        check_vertex(v);
+        auto a = locations_[u];
+        auto b = locations_[v];
+        if (a.root != b.root)
         {
             return std::nullopt;
         }
-        return static_cast<T>(root_sum(u) + root_sum(v) - 2 * root_sum(common) +
-                              static_cast<std::uint64_t>(vertices_[common].weight));
+        if (a.position == b.position)
+        {
+            return vertices_[a.position].weight;
+        }
+        if (a.position > b.position)
+        {
+            std::swap(a.position, b.position);
+        }
+        const auto common = common_ancestor(a.position, b.position, a.root);
+        const auto weight = static_cast<std::uint64_t>(vertices_[common].weight);
+        if (common == a.position)
+        {
+            return static_cast<T>(differences_.sum(a.position + 1, b.position + 1) + weight);
+        }
+        return static_cast<T>(differences_.sum(0, a.position + 1) +
+                              differences_.sum(0, b.position + 1) -
+                              2 * differences_.sum(0, common + 1) + weight);
     }
 };
 
@@ -1463,43 +1644,172 @@ inline VerifyInput verify_in;
 inline VerifyOutput verify_out;
 #endif
 
+// Verify support: Verify/current/common/unsigned_block_input.hpp
+// SPDX-License-Identifier: CC0-1.0
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cstddef>
 #include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <span>
+
+#ifndef SIRKIT_VERIFY_UNSIGNED_BLOCK_INPUT_DEFINED
+#define SIRKIT_VERIFY_UNSIGNED_BLOCK_INPUT_DEFINED
+
+// Reads whitespace-delimited unsigned 32-bit decimal fields, up to ten digits each.
+class VerifyUnsignedBlockInput
+{
+    static constexpr std::size_t block = 128 * 1024;
+    static constexpr std::size_t lookahead = 10;
+    std::FILE *file_;
+    std::array<unsigned char, block + lookahead> buffer_;
+    std::size_t position_ = 0;
+    std::size_t end_ = 0;
+    bool eof_ = false;
+
+    void refill()
+    {
+        const auto remaining = end_ - position_;
+        std::memmove(buffer_.data(), buffer_.data() + position_, remaining);
+        const auto read = std::fread(buffer_.data() + remaining, 1, block - remaining, file_);
+        position_ = 0;
+        end_ = remaining + read;
+        eof_ = read < block - remaining;
+        std::fill_n(buffer_.data() + end_, lookahead, 0);
+    }
+
+    static std::uint32_t parse(const unsigned char *&cursor)
+    {
+        std::uint32_t value = 0;
+        if constexpr (std::endian::native == std::endian::little)
+        {
+            std::uint64_t word;
+            std::memcpy(&word, cursor, sizeof(word));
+            constexpr std::uint64_t zero = 0x3030303030303030ULL;
+            constexpr std::uint64_t bias = 0x4646464646464646ULL;
+            constexpr std::uint64_t high = 0x8080808080808080ULL;
+            // 連続する8桁を、2桁・4桁のまとまりに順に変換する。
+            if ((((word - zero) | (word + bias)) & high) == 0)
+            {
+                const auto digits = word & 0x0f0f0f0f0f0f0f0fULL;
+                const auto pairs = (digits * 10 + (digits >> 8)) & 0x00ff00ff00ff00ffULL;
+                const auto quads = (pairs * 100 + (pairs >> 16)) & 0x0000ffff0000ffffULL;
+                value = static_cast<std::uint32_t>(quads) * 10000 + static_cast<std::uint32_t>(quads >> 32);
+                cursor += 8;
+            }
+        }
+        while (static_cast<unsigned>(*cursor - '0') < 10)
+        {
+            value = value * 10 + (*cursor - '0');
+            ++cursor;
+        }
+        return value;
+    }
+
+public:
+    explicit VerifyUnsignedBlockInput(std::FILE *file = stdin) : file_(file) {}
+
+    bool read(std::span<std::uint32_t> values)
+    {
+        auto *out = values.data();
+        std::size_t written = 0;
+        while (written < values.size())
+        {
+            if (!eof_ && end_ - position_ < lookahead)
+            {
+                refill();
+            }
+            const auto *cursor = buffer_.data() + position_;
+            const auto *end = buffer_.data() + (eof_ ? end_ : end_ - lookahead + 1);
+            while (cursor < end && written < values.size())
+            {
+                if (*cursor <= ' ')
+                {
+                    ++cursor;
+                    continue;
+                }
+                const auto *start = cursor;
+                out[written] = parse(cursor);
+                if (cursor == start)
+                {
+                    return false;
+                }
+                ++written;
+                if (cursor < buffer_.data() + end_)
+                {
+                    ++cursor;
+                }
+            }
+            position_ = static_cast<std::size_t>(cursor - buffer_.data());
+            if (eof_ && position_ == end_)
+            {
+                break;
+            }
+        }
+        return written == values.size();
+    }
+};
+#endif
+
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <span>
 #include <utility>
 #include <vector>
 
 int main()
 {
-    int n{}, q{};
-    if (!(verify_in >> n >> q))
+    VerifyUnsignedBlockInput input;
+    std::array<std::uint32_t, 2> dimensions{};
+    if (!input.read(dimensions) || dimensions[0] == 0)
     {
         return 0;
     }
-    std::vector<std::int64_t> weights(n);
-    for (auto &weight : weights)
+    const auto [n, q] = dimensions;
+    const auto edge_values = 2 * (static_cast<std::size_t>(n) - 1);
+    std::vector<std::uint32_t> fields(std::max(edge_values, static_cast<std::size_t>(n)));
+    if (!input.read(std::span(fields).first(n)))
     {
-        verify_in >> weight;
+        return 0;
     }
-    std::vector<std::pair<int, int>> edges(n - 1);
-    for (auto &[from, to] : edges)
+    const std::vector<std::int64_t> weights(fields.begin(), fields.begin() + n);
+    if (!input.read(std::span(fields).first(edge_values)))
     {
-        verify_in >> from >> to;
+        return 0;
+    }
+    std::vector<std::pair<int, int>> edges;
+    edges.reserve(n - 1);
+    for (std::size_t i = 0; i < edge_values; i += 2)
+    {
+        edges.emplace_back(static_cast<int>(fields[i]), static_cast<int>(fields[i + 1]));
     }
     sirkit::DynamicTreeVertexSums sums(weights, edges);
-    for (int i = 0; i < q; ++i)
+    constexpr std::size_t kBatch = 1024;
+    std::array<std::uint32_t, 3 * kBatch> operations;
+    for (std::size_t remaining = q; remaining != 0;)
     {
-        int type{}, u{};
-        verify_in >> type >> u;
-        if (type == 0)
+        const auto count = std::min(kBatch, remaining);
+        const auto block = std::span(operations).first(3 * count);
+        if (!input.read(block))
         {
-            std::int64_t amount{};
-            verify_in >> amount;
-            sums.add_weight(u, amount);
+            return 0;
         }
-        else
+        for (std::size_t i = 0; i < block.size(); i += 3)
         {
-            int v{};
-            verify_in >> v;
-            verify_out << *sums.path_sum(u, v) << '\n';
+            const auto u = static_cast<int>(block[i + 1]);
+            if (block[i] == 0)
+            {
+                sums.add_weight(u, block[i + 2]);
+            }
+            else
+            {
+                verify_out << *sums.path_sum(u, static_cast<int>(block[i + 2])) << '\n';
+            }
         }
+        remaining -= count;
     }
 }

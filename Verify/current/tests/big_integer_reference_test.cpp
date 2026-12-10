@@ -59,6 +59,67 @@ void Compare(const cpp_int &left, const cpp_int &right)
     assert(quotient.to_string() == Convert<Radix>(left / divisor));
     assert(remainder == (left % divisor).convert_to<std::int64_t>());
 }
+
+void CheckLargeDivision()
+{
+    using Decimal = sirkit::BigInteger<>;
+    using sirkit::detail::BigIntegerUseReciprocal;
+    assert(!BigIntegerUseReciprocal(256, 63));
+    assert(!BigIntegerUseReciprocal(84, 64));
+    assert(BigIntegerUseReciprocal(85, 64));
+    assert(BigIntegerUseReciprocal(3000, 2048));
+    assert(!BigIntegerUseReciprocal(1U << 22, 1U << 21));
+
+    // The quotient is short enough to use block division, and its low block is full.
+    const Decimal block_divisor(std::string(1200, '1'));
+    const Decimal block_quotient(std::string(384, '9'));
+    const auto block_product = block_divisor * block_quotient;
+    const auto block_remainder = block_divisor / 2;
+    assert((block_product + block_remainder).divmod(block_divisor) ==
+           std::pair(block_quotient, block_remainder));
+
+    const Decimal divisor("113" + std::string(12288, '8') + "9427");
+    for (const int length : {7301, 27901})
+    {
+        const Decimal quotient("883" + std::string(length, '1') + "571");
+        const auto multiple = divisor * quotient;
+        for (const Decimal &remainder : {Decimal(0), divisor - 1})
+        {
+            const auto dividend = multiple + remainder;
+            assert(dividend.divmod(divisor) == std::pair(quotient, remainder));
+            assert((-dividend).divmod(divisor) == std::pair(-quotient, -remainder));
+            assert(dividend.divmod(-divisor) == std::pair(-quotient, remainder));
+        }
+    }
+
+    // With a divisor just below a power-of-two length, the dividend wraps in the cyclic product.
+    using Hex = sirkit::BigInteger<16>;
+    const Hex larger("9" + std::string(13'990, 'F') + "08D43");
+    const Hex factor("3" + std::string(6912, '0') + "AD");
+    const auto multiple = larger * factor;
+    assert((multiple + larger - 1).divmod(larger) == std::pair(factor, larger - 1));
+    assert(multiple.divmod(larger) == std::pair(factor, Hex(0)));
+}
+
+void CheckLargeCoefficient()
+{
+    // 係数が2法の積を超える十進の積を、(10^N-1)^2の桁列と照合する。
+    constexpr std::size_t digits = 2'814'000;
+    const sirkit::BigInteger<> value(std::string(digits, '9'));
+    const auto expected = std::string(digits - 1, '9') + "8" + std::string(digits - 1, '0') + "1";
+    assert((value * value).to_string() == expected);
+    const std::string zeros(942'000, '0');
+    const sirkit::BigInteger<> shifted(std::string(digits, '9') + zeros);
+    const sirkit::BigInteger<> quotient("1" + zeros);
+    const auto midpoint = value / 2;
+    assert((shifted + midpoint).divmod(value) == std::pair(quotient, midpoint));
+
+    // Both the divisor and the quotient exceed the size of a two-modulus block.
+    const sirkit::BigInteger<> large_quotient("1" + std::string(digits + 6, '0'));
+    const sirkit::BigInteger<> large_dividend(
+        std::string(digits, '9') + "000000" + std::string(digits - 1, '9') + "8");
+    assert(large_dividend.divmod(value) == std::pair(large_quotient, value - 1));
+}
 }
 
 int main()
@@ -103,6 +164,8 @@ int main()
     auto square = carry;
     square *= square;
     assert(square.to_string() == std::string(8192, '9') + "8" + std::string(8192, '0') + "1");
+    CheckLargeDivision();
+    CheckLargeCoefficient();
     try
     {
         static_cast<void>(carry.divmod(0));
@@ -112,7 +175,8 @@ int main()
     {
     }
 #ifndef SKIP_RUNTIME_CHECKS
-    for (std::string_view bad : {"", "+", "-", "A", "-0X1", "12_3", "a", "Z", "/", ":", "."})
+    for (std::string_view bad : {"", "+", "-", "A", "-0X1", "12_3", "a", "Z", "/", ":", ".",
+                                 "1A3456", "123456789:12", "12345/", "12\xFF" "456"})
     {
         try
         {

@@ -179,8 +179,9 @@ public:
             error.resize(target);
             for (auto& coefficient : error) coefficient = coefficient == 0 ? 0 : modulus() - coefficient;
             error[0] = reinsirk::detail::fps_add(error[0], 2);
-            auto next = engine.convolution_normalized(std::move(result), std::move(error)); next.resize(target);
-            result.swap(next); known = target;
+            result = engine.convolution_normalized(std::move(result), std::move(error));
+            result.resize(target);
+            known = target;
         }
         return normalized(std::move(result));
     }

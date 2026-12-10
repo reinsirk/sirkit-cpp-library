@@ -2,6 +2,7 @@
 #include "Verify/current/common/fast_io.hpp"
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 int main()
@@ -13,11 +14,13 @@ int main()
     {
         verify_in >> value;
     }
-    const sirkit::StaticRangeLIS lis(sequence);
-    while (q-- != 0)
+    std::vector<std::pair<std::size_t, std::size_t>> ranges(q);
+    for (auto &[left, right] : ranges)
     {
-        std::size_t left{}, right{};
         verify_in >> left >> right;
-        verify_out << lis.length(left, right) << '\n';
+    }
+    for (const auto length : sirkit::static_range_lis_lengths(sequence, ranges))
+    {
+        verify_out << length << '\n';
     }
 }

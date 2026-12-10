@@ -18,11 +18,11 @@
 // Radixは10か16。BigInteger(value=0): int64_tから構築。BigInteger(text): 符号付きの文字列から構築。
 // to_string(): 先頭ゼロのない文字列。16進の英字は大文字。sign(): -1、0、1。
 // +,-,*,+=,-=,*=、比較、単項-: 符号付きの整数演算。桁数Dについて比較・加減・変換はO(D)時間。
-// 乗算は内部の4桁ブロック数A,BについてO(A*B)またはO((A+B)log(A+B))時間、O(A+B)領域。
-// NTTが必要な場合の変換長は2^23以下。整数係数を2種類のNTTから復元する。
+// 十進6桁・十六進4桁を1ブロックとする。乗算はブロック数A,Bに対してO(A*B)またはO((A+B)log(A+B))時間、O(A+B)領域。
+// NTTが必要な場合の変換長は2^23以下。整数係数を係数の上限に応じて2法または3法で復元する。
 // divmod(divisor): 正のuint32_tで割った商とint64_tの余り。商は0へ丸める。O(D)時間・領域。
 // divmod(BigInteger)、/,%,/=,%=: 非零のBigIntegerで割る。商は0へ丸め、余りは元の整数と同符号か0。
-// 4桁ブロック数を被除数A、除数Bとして、除算はO(A log^2(B+1))時間・O(A+B)領域。NTTの制約は乗算と共通。
+// ブロック数を被除数A、除数Bとして、除算はO(A log^2(B+1))時間・O(A+B)領域。NTTの制約は乗算と共通。
 //
 // [同梱NTT]
 // NTT<Mod=998244353,Root=3>: Mint不要の素数法NTT。3<=Mod<2^31、Rootは最大2冪位数の根を生成する値。
@@ -103,6 +103,9 @@ inline bool ntt_avx2_available() noexcept {
 #define SIRKIT_NTT_DEFINED
 template <std::uint32_t Mod = 998244353, std::uint32_t Root = 3>
 class NTT {
+    template <unsigned Radix>
+    friend class BigInteger;
+
     static_assert(Mod >= 3 && Mod < (std::uint32_t{1} << 31) && /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ntt_prime(Mod),
                   "NTT modulus must be an odd prime below 2^31");
     static_assert(Root > 0 && Root < Mod, "NTT root outside modulus");
@@ -611,6 +614,17 @@ class NTT {
         }
         if (n > 1) a[n / 2] = working_normalize(working_multiply(a[n / 2], inverse_n));
     }
+
+    void multiply_spectra(std::vector<std::uint32_t>& a, const std::vector<std::uint32_t>& b) const {
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(__i386__))
+        if (use_avx2(a.size())) {
+            pointwise_avx2(a, b);
+            return;
+        }
+#endif
+        for (std::size_t i = 0; i < a.size(); ++i) a[i] = working_multiply(a[i], b[i]);
+    }
+
     template <bool Check>
     std::vector<std::uint32_t> compute(std::vector<std::uint32_t> a, std::vector<std::uint32_t> b) {
         const std::size_t output = result_size(a.size(), b.size());
@@ -645,11 +659,7 @@ class NTT {
 #else
         forward<Check>(a); forward<Check>(b);
 #endif
-#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(__i386__))
-        if(use_avx2(length))pointwise_avx2(a,b);
-        else
-#endif
-        for (std::size_t i = 0; i < length; ++i) a[i] = working_multiply(a[i], b[i]);
+        multiply_spectra(a, b);
         backward<false>(a); a.resize(output);
         return a;
     }
@@ -724,11 +734,7 @@ public:
 #else
         forward<false>(x);
 #endif
-#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(__i386__))
-        if(use_avx2(length))pointwise_avx2(x,x);
-        else
-#endif
-        for (auto& value : x) value = working_multiply(value, value);
+        multiply_spectra(x, x);
         backward<false>(x); x.resize(output);
         return x;
     }
@@ -746,7 +752,28 @@ std::vector<std::uint32_t> ConvolutionMod(const std::vector<T>& a, const std::ve
 
 } // namespace sirkit
 // SIRKIT_NAMESPACE_CLOSE_V1
+#include <bit>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+#include <charconv>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
 #include <compare>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+#include <cstring>
 
 // SIRKIT_NAMESPACE_OPEN_V1
 namespace sirkit {
@@ -767,6 +794,16 @@ namespace sirkit {
 
 #ifndef SIRKIT_BIG_INTEGER_DEFINED
 #define SIRKIT_BIG_INTEGER_DEFINED
+
+namespace detail
+{
+// 逆数の桁数と積の変換長が既存のNTTの上限に収まるものだけを選ぶ。
+inline bool BigIntegerUseReciprocal(std::size_t dividend, std::size_t divisor) noexcept
+{
+    constexpr std::size_t max_transform = std::size_t{1} << 23;
+    return divisor >= 64 && dividend - divisor >= divisor / 3 && divisor <= (max_transform - 16) / 4;
+}
+}
 template <unsigned Radix = 10>
 class BigInteger
 {
@@ -775,8 +812,8 @@ class BigInteger
     using u64 = std::uint64_t;
     using i64 = std::int64_t;
 
-    static constexpr u32 kBlockSize = 4;
-    static constexpr u32 kBase = Radix * Radix * Radix * Radix;
+    static constexpr u32 kBlockSize = Radix == 10 ? 6 : 4;
+    static constexpr u32 kBase = Radix == 10 ? 1000000 : 65536;
     static constexpr u32 kFirstPrime = 998244353;
     static constexpr u32 kSecondPrime = 469762049;
     static constexpr u32 kFirstInverseModuloSecond = 208783132;
@@ -796,6 +833,43 @@ class BigInteger
         {
             negative_ = false;
         }
+    }
+
+    [[nodiscard]] u64 small_magnitude() const noexcept
+    {
+        auto i = limbs_.size();
+        u64 value = limbs_[--i];
+        while (i != 0)
+        {
+            value = value * kBase + limbs_[--i];
+        }
+        return value;
+    }
+
+    static u32 parse_six_digits(const char *digits)
+    {
+        u32 head;
+        std::uint16_t tail;
+        std::memcpy(&head, digits, sizeof(head));
+        std::memcpy(&tail, digits + sizeof(head), sizeof(tail));
+        if constexpr (std::endian::native == std::endian::big)
+        {
+            head = std::byteswap(head);
+            tail = std::byteswap(tail);
+        }
+        // 6桁を1語に並べ、左から2桁ずつを100進の値にする。
+        const u64 word = head | (u64{tail} << 32) | 0x3030000000000000ULL;
+#ifndef SKIP_RUNTIME_CHECKS
+        if ((((word - 0x3030303030303030ULL) | (word + 0x4646464646464646ULL)) &
+             0x8080808080808080ULL) != 0)
+        {
+            throw std::invalid_argument("BigInteger: invalid digit");
+        }
+#endif
+        const auto fields = word & 0x0f0f0f0f0f0f0f0fULL;
+        const auto pairs = (fields * 10 + (fields >> 8)) & 0x00ff00ff00ff00ffULL;
+        const auto front = static_cast<u32>(pairs & 0xff) * 100 + static_cast<u32>((pairs >> 16) & 0xff);
+        return front * 100 + static_cast<u32>((pairs >> 32) & 0xff);
     }
 
     static unsigned parse_digit(char character) noexcept
@@ -938,10 +1012,29 @@ class BigInteger
                                 });
         }
 
-        // 係数の上限は min(A,B)*(65536-1)^2。変換長の上限内なら
-        // 2法の積より小さく、CRTで整数として一意に復元できる。
+        // 各係数はmin(A,B)*(kBase-1)^2以下。十進6桁では2法で足りる長さを調べる。
         const auto first = NTT<kFirstPrime, 3>{}.convolution_normalized(left, right);
         const auto second = NTT<kSecondPrime, 3>{}.convolution_normalized(left, right);
+        if constexpr (Radix == 10)
+        {
+            constexpr u64 product = u64{kFirstPrime} * kSecondPrime;
+            constexpr u32 third_mod = 167772161;
+            constexpr u32 inverse_product = 29562547;
+            const auto min_size = std::min(left.size(), right.size());
+            if (min_size > (product - 1) / (u64{kBase - 1} * (kBase - 1)))
+            {
+                const auto third = NTT<third_mod, 3>{}.convolution_normalized(left, right);
+                // 変換長が2^23以下なので、復元される整数係数は2^63未満。
+                return carry_digits(size, [&](std::size_t i)
+                                    {
+                                        const auto partial = restore_coefficient(first[i], second[i]);
+                                        const auto reduced = static_cast<u32>(partial % third_mod);
+                                        const auto residue = third[i] >= reduced ? third[i] - reduced
+                                                                                : third[i] + third_mod - reduced;
+                                        return partial + product * (u64{residue} * inverse_product % third_mod);
+                                    });
+            }
+        }
         return carry_digits(size, [&](std::size_t i)
                             {
                                 return restore_coefficient(first[i], second[i]);
@@ -1109,6 +1202,254 @@ class BigInteger
         return {std::move(quotient), std::move(remainder)};
     }
 
+    // 除数はn桁で正規化済み。小数の逆数をm桁の固定小数点で求める。
+    static BigInteger reciprocal(const BigInteger &divisor, std::size_t target_precision)
+    {
+        const auto n = divisor.limbs_.size();
+        std::size_t precision = 2;
+        const auto seed_width = std::min<std::size_t>(n, 3);
+        const auto seed_top = slice_limbs(divisor, n - seed_width, seed_width);
+        auto inverse = divide_normalized(
+            join_limbs(BigInteger(1), BigInteger{}, seed_width + precision), seed_top).first;
+        inverse -= BigInteger(1);
+
+        while (precision < target_precision)
+        {
+            const auto next = std::min(target_precision, 2 * precision - 1);
+            // x(2-dx)のdは、今回求める桁数より1桁多く使う。
+            const auto width = std::min(n, next + 1);
+            const auto top = slice_limbs(divisor, n - width, width);
+            const auto residual = join_limbs(BigInteger(1), BigInteger{}, width + precision)
+                - top * inverse;
+            const auto correction = inverse * residual;
+            const auto shift = width + 2 * precision - next;
+            inverse = join_limbs(inverse, BigInteger{}, next - precision) +
+                      slice_limbs(correction, shift, correction.limbs_.size());
+            // 上位桁への切り捨てで除数が小さくなる分を補い、逆数を下から近似する。
+            inverse -= BigInteger(1);
+            precision = next;
+        }
+
+        return inverse;
+    }
+
+    static std::pair<BigInteger, BigInteger> reciprocal_quotient(
+        const BigInteger &dividend, const BigInteger &divisor,
+        const BigInteger &inverse, std::size_t precision)
+    {
+        if (magnitude_order(dividend, divisor) < 0)
+        {
+            return {BigInteger{}, dividend};
+        }
+        const auto n = divisor.limbs_.size();
+        auto tentative = dividend * inverse;
+        auto quotient = slice_limbs(tentative, n + precision, tentative.limbs_.size());
+        auto remainder = dividend - quotient * divisor;
+        // 商は高々1だけ小さい。残った除数一つ分を足して正確な商と余りにする。
+        if (magnitude_order(remainder, divisor) >= 0)
+        {
+            quotient += BigInteger(1);
+            remainder -= divisor;
+        }
+        return {std::move(quotient), std::move(remainder)};
+    }
+
+    static std::pair<BigInteger, BigInteger> divide_by_reciprocal_linear(
+        const BigInteger &dividend, const BigInteger &divisor)
+    {
+        const auto n = divisor.limbs_.size();
+        const auto m = dividend.limbs_.size() - n + 1;
+        if (m <= n)
+        {
+            return reciprocal_quotient(dividend, divisor, reciprocal(divisor, m), m);
+        }
+        const auto block = n;
+        const auto chunks = (dividend.limbs_.size() - 1) / block + 1;
+        // 各ブロックの前に直前の余りを置く。除数が同じなので逆数を使い回す。
+        const auto inverse = reciprocal(divisor, block + 1);
+        BigInteger quotient;
+        quotient.limbs_.resize(dividend.limbs_.size());
+        BigInteger remainder;
+        for (auto i = chunks; i != 0; --i)
+        {
+            const auto first = (i - 1) * block;
+            const auto active = join_limbs(remainder, slice_limbs(dividend, first, block), block);
+            auto [digits, kept] = reciprocal_quotient(active, divisor, inverse, block + 1);
+            std::copy(digits.limbs_.begin(), digits.limbs_.end(),
+                      quotient.limbs_.begin() + static_cast<std::ptrdiff_t>(first));
+            remainder = std::move(kept);
+        }
+        quotient.trim();
+        return {std::move(quotient), std::move(remainder)};
+    }
+
+    template <u32 Mod>
+    class PreparedTerm
+    {
+        NTT<Mod, 3> ntt_;
+        std::vector<u32> spectrum_;
+
+        void transform(std::vector<u32> &input)
+        {
+            const auto length = input.size();
+            input.resize(spectrum_.size());
+            ntt_.template forward_padded<false>(input, length);
+        }
+
+    public:
+        PreparedTerm(const BigInteger &fixed, std::size_t width) : spectrum_(fixed.limbs_)
+        {
+            ntt_.prepare(width);
+            spectrum_.resize(width);
+            ntt_.template forward_padded<false>(spectrum_, fixed.limbs_.size());
+        }
+
+        std::vector<u32> product(const BigInteger &varying)
+        {
+            auto result = varying.limbs_;
+            transform(result);
+            ntt_.multiply_spectra(result, spectrum_);
+            ntt_.template backward<false>(result);
+            return result;
+        }
+    };
+
+    struct PreparedProduct
+    {
+        PreparedTerm<kFirstPrime> first;
+        PreparedTerm<kSecondPrime> second;
+
+        PreparedProduct(const BigInteger &fixed, std::size_t length) : first(fixed, length), second(fixed, length)
+        {
+        }
+
+        BigInteger high_quotient(const BigInteger &high, std::size_t precision, std::size_t inverse_size)
+        {
+            const auto a = first.product(high);
+            const auto b = second.product(high);
+            // 商の開始位置より3桁下から復元する。省いた項が商に与える誤差は1未満。
+            constexpr std::size_t guards = 3;
+            const auto count = high.limbs_.size() + inverse_size - 1;
+            const auto start = precision + 2 - guards;
+            BigInteger result;
+            result.limbs_ = carry_digits(count - start, [&](std::size_t i)
+                                        {
+                                            return restore_coefficient(a[start + i], b[start + i]);
+                                        });
+            return slice_limbs(result, guards, result.limbs_.size());
+        }
+
+        BigInteger remainder(const BigInteger &dividend, const BigInteger &quotient)
+        {
+            const auto a = first.product(quotient);
+            const auto b = second.product(quotient);
+            const auto length = a.size();
+            // x^length=1の積を基数で評価すると、基数^length-1を法とする整数積になる。
+            BigInteger result;
+            result.limbs_.resize(length);
+            i64 carry = 0;
+            const auto split = [&](i64 value)
+            {
+                carry = value / i64{kBase};
+                auto digit = value - carry * kBase;
+                if (digit < 0)
+                {
+                    --carry;
+                    digit += kBase;
+                }
+                return static_cast<u32>(digit);
+            };
+            for (std::size_t i = 0; i < length; ++i)
+            {
+                const i64 low = i < dividend.limbs_.size() ? dividend.limbs_[i] : 0;
+                const i64 high = i + length < dividend.limbs_.size() ? dividend.limbs_[i + length] : 0;
+                const auto product = static_cast<i64>(restore_coefficient(a[i], b[i]));
+                result.limbs_[i] = split(low + high + carry - product);
+            }
+            // 上から出た桁上がり・桁借りは、最下位桁へ戻す。
+            for (std::size_t i = 0; carry != 0; i = (i + 1) & (length - 1))
+            {
+                result.limbs_[i] = split(result.limbs_[i] + carry);
+            }
+            // 逆数を真値より小さく取るので、割り切れるときにも補正前の余りは正。
+            // 余りは法より小さく、全桁が基数-1になる0の表現は生じない。
+            result.trim();
+            return result;
+        }
+    };
+
+    static std::size_t reciprocal_block(std::size_t quotient, std::size_t divisor, std::size_t length)
+    {
+        const auto work = [](std::size_t size) { return static_cast<double>(size) * std::bit_width(size); };
+        const auto divisor_work = work(length);
+        const auto cost = [&](std::size_t block)
+        {
+            const auto calls = (quotient - 1) / block + 1;
+            const auto inverse_work = work(std::bit_ceil(2 * block + 3));
+            return static_cast<double>(calls) * (inverse_work + divisor_work) + 4 * inverse_work;
+        };
+        auto block = std::min(quotient, divisor);
+        // 逆数との積を次の変換長へ繰り上げる負担と、ブロック数を比べる。
+        for (const auto width : {length / 4 - 2, length / 2 - 2, length - 2})
+        {
+            const auto candidate = std::min(quotient, width);
+            if (cost(candidate) < cost(block))
+            {
+                block = candidate;
+            }
+        }
+        return block;
+    }
+
+    static std::pair<BigInteger, BigInteger> divide_by_reciprocal(
+        const BigInteger &dividend, const BigInteger &divisor)
+    {
+        const auto n = divisor.limbs_.size();
+        const auto m = dividend.limbs_.size() - n + 1;
+        const auto cyclic_length = std::bit_ceil(n + 1);
+        const auto block = reciprocal_block(m, n, cyclic_length);
+        if constexpr (Radix == 10)
+        {
+            constexpr u64 max_terms = (u64{kFirstPrime} * kSecondPrime - 1) / (u64{kBase - 1} * (kBase - 1));
+            if (std::max(n, block + 2) > max_terms)
+            {
+                return divide_by_reciprocal_linear(dividend, divisor);
+            }
+        }
+        const auto precision = block + 1;
+        const auto inverse = reciprocal(divisor, precision);
+        const auto inverse_length = std::bit_ceil(block + 1 + inverse.limbs_.size());
+        PreparedProduct quotient_product(inverse, inverse_length);
+        PreparedProduct remainder_product(divisor, cyclic_length);
+        const auto chunks = (dividend.limbs_.size() - 1) / block + 1;
+        BigInteger quotient;
+        quotient.limbs_.resize(dividend.limbs_.size());
+        BigInteger remainder;
+        for (auto i = chunks; i != 0; --i)
+        {
+            const auto first = (i - 1) * block;
+            auto active = join_limbs(remainder, slice_limbs(dividend, first, block), block);
+            if (magnitude_order(active, divisor) < 0)
+            {
+                remainder = std::move(active);
+                continue;
+            }
+            // 除数がn桁なので、下位n-2桁を省いても仮の商は真の商より高々1小さい。
+            const auto high = slice_limbs(active, n - 2, active.limbs_.size());
+            auto digits = quotient_product.high_quotient(high, precision, inverse.limbs_.size());
+            remainder = remainder_product.remainder(active, digits);
+            if (magnitude_order(remainder, divisor) >= 0)
+            {
+                digits += BigInteger(1);
+                remainder -= divisor;
+            }
+            std::copy(digits.limbs_.begin(), digits.limbs_.end(),
+                      quotient.limbs_.begin() + static_cast<std::ptrdiff_t>(first));
+        }
+        quotient.trim();
+        return {std::move(quotient), std::move(remainder)};
+    }
+
 public:
     BigInteger(i64 value = 0) : negative_(value < 0)
     {
@@ -1136,7 +1477,16 @@ public:
         }
 #endif
         limbs_.reserve((text.size() - first) / kBlockSize + 1);
-        for (auto end = text.size(); end > first;)
+        auto end = text.size();
+        if constexpr (Radix == 10)
+        {
+            while (end - first >= kBlockSize)
+            {
+                end -= kBlockSize;
+                limbs_.push_back(parse_six_digits(text.data() + end));
+            }
+        }
+        for (; end > first;)
         {
             const auto start = end - first < kBlockSize ? first : end - kBlockSize;
             u32 value = 0;
@@ -1167,6 +1517,50 @@ public:
         if (limbs_.empty())
         {
             return "0";
+        }
+        if constexpr (Radix == 10)
+        {
+            if (limbs_.size() <= 3)
+            {
+                const auto value = static_cast<i64>(small_magnitude());
+                std::array<char, std::numeric_limits<i64>::digits10 + 2> digits;
+                const auto end = std::to_chars(digits.data(), digits.data() + digits.size(),
+                                               negative_ ? -value : value).ptr;
+                return std::string(digits.data(), end);
+            }
+        }
+        if constexpr (Radix == 10)
+        {
+            constexpr auto pairs = []
+            {
+                std::array<std::array<char, 2>, 100> table{};
+                for (int i = 0; i < 100; ++i)
+                {
+                    table[i] = {static_cast<char>('0' + i / 10), static_cast<char>('0' + i % 10)};
+                }
+                return table;
+            }();
+            std::string text;
+            text.resize_and_overwrite(kBlockSize * limbs_.size() + static_cast<std::size_t>(negative_),
+                [&](char *out, std::size_t)
+                {
+                    auto *it = out;
+                    if (negative_)
+                    {
+                        *it++ = '-';
+                    }
+                    it = std::to_chars(it, it + kBlockSize, limbs_.back()).ptr;
+                    for (auto i = limbs_.size() - 1; i != 0; --i)
+                    {
+                        const auto value = limbs_[i - 1];
+                        std::memcpy(it, pairs[value / 10000].data(), 2);
+                        std::memcpy(it + 2, pairs[(value / 100) % 100].data(), 2);
+                        std::memcpy(it + 4, pairs[value % 100].data(), 2);
+                        it += 6;
+                    }
+                    return static_cast<std::size_t>(it - out);
+                });
+            return text;
         }
         std::string text;
         text.reserve(kBlockSize * limbs_.size() + static_cast<std::size_t>(negative_));
@@ -1285,6 +1679,15 @@ public:
         {
             return {BigInteger{}, *this};
         }
+        if (limbs_.size() <= 3)
+        {
+            const auto numerator = small_magnitude();
+            const auto denominator = divisor.small_magnitude();
+            const auto quotient = static_cast<i64>(numerator / denominator);
+            const auto remainder = static_cast<i64>(numerator % denominator);
+            return {BigInteger(negative_ != divisor.negative_ ? -quotient : quotient),
+                    BigInteger(negative_ ? -remainder : remainder)};
+        }
         const auto size = divisor.limbs_.size();
         if (size == 1)
         {
@@ -1294,7 +1697,8 @@ public:
         }
 
         const bool recursive = size > kDivisionLeafSize && limbs_.size() - size >= 16;
-        const auto padding = recursive ? std::bit_ceil(size) - size : 0;
+        const bool use_reciprocal = detail::BigIntegerUseReciprocal(limbs_.size(), size);
+        const auto padding = recursive && !use_reciprocal ? std::bit_ceil(size) - size : 0;
         auto dividend = join_limbs(*this, BigInteger{}, padding);
         auto normalized = join_limbs(divisor, BigInteger{}, padding);
         const auto factor = kBase / (normalized.limbs_.back() + 1);
@@ -1303,8 +1707,8 @@ public:
             scale_limbs(dividend, factor);
             scale_limbs(normalized, factor);
         }
-        auto [quotient, remainder] = recursive ? divide_blocks(dividend, normalized)
-                                               : divide_normalized(dividend, normalized);
+        auto [quotient, remainder] = use_reciprocal ? divide_by_reciprocal(dividend, normalized)
+            : recursive ? divide_blocks(dividend, normalized) : divide_normalized(dividend, normalized);
         remainder = slice_limbs(remainder, padding, remainder.limbs_.size());
         if (factor != 1)
         {

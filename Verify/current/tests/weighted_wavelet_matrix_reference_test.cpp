@@ -206,6 +206,46 @@ int main()
     assert((boundary.first_rejected == "b" && boundary.accepted.second == PairWeight{5, 70}));
     assert(boundary.accepted.first == 2);
 
+    // Check bucket boundaries, empty buckets, and the fallback for limits outside the key span.
+    for (const I high_offset : {I{0}, kHigh - 40'000})
+    {
+        constexpr std::size_t n = 1U << 14;
+        std::vector<I> sorted_keys(n), mass(n);
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            const auto key = static_cast<I>((i * 13) % n) - static_cast<I>(n);
+            sorted_keys[i] = key < -static_cast<I>(n / 2) ? key : key + high_offset;
+            mass[i] = static_cast<I>(i % 17) - 6;
+        }
+        Matrix original(sorted_keys, mass);
+        auto copied = original;
+        Matrix moved_buckets(std::move(copied));
+        assert(copied.empty() && copied.count_sum_less_equal(0, 0, 0) == Matrix::CountSum{});
+        constexpr std::size_t left = 173, right = n - 297;
+        for (const auto limit : {kLow, -static_cast<I>(n), -1 - static_cast<I>(n / 2), I{-1},
+                                 I{0}, high_offset - 1, high_offset, kHigh})
+        {
+            Matrix::CountSum less{}, equal{};
+            for (std::size_t i = left; i < right; ++i)
+            {
+                if (sorted_keys[i] < limit)
+                {
+                    ++less.first;
+                    less.second += mass[i];
+                }
+                if (sorted_keys[i] <= limit)
+                {
+                    ++equal.first;
+                    equal.second += mass[i];
+                }
+            }
+            assert(original.count_sum_less(left, right, limit) == less);
+            assert(moved_buckets.count_sum_less_equal(left, right, limit) == equal);
+        }
+        copied = moved_buckets;
+        assert(copied.count_sum_less_equal(left, right, kHigh) == moved_buckets.count_sum_less_equal(left, right, kHigh));
+    }
+
     std::mt19937_64 rng(6284357);
     for (int trial = 0; trial < 580; ++trial)
     {

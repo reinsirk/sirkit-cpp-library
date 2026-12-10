@@ -97,6 +97,51 @@ int main()
         assert(sirkit::rectangle_sum(points, rectangles) == Direct(points, rectangles));
     }
 
+    // Exercise the radix sort and bucketed coordinate lookup with narrow and full-width spans.
+    for (bool wide : {false, true})
+    {
+        std::vector<Point> points;
+        constexpr int n = 4096;
+        for (int i = 0; i < n; ++i)
+        {
+            const auto y = !wide ? i - n :
+                (i < n / 2 ? kMin + 1 + i : kMax - n + i - 1);
+            const auto x = !wide ? n - i : (i % 2 == 0 ? kMin + 1 + i : kMax - i);
+            points.push_back({x, y, i % 7 - 3});
+        }
+        std::shuffle(points.begin(), points.end(), random);
+        std::vector<Query> rectangles{
+            {kMin, kMin, kMax, kMax}, {kMin, kMin + 1, kMax, -n}, {kMin, -n, kMax, 0},
+            {kMin, kMax - n, kMax, kMax}};
+        for (int i = 0; i < n / 2; ++i)
+        {
+            const auto top = points[i].y + 1;
+            rectangles.push_back({kMin, kMin, points[i].x, top});
+        }
+        assert(sirkit::rectangle_sum(points, rectangles) == Direct(points, rectangles));
+        std::ranges::sort(points, {}, &Point::y);
+        assert(sirkit::rectangle_sum(points, rectangles) == Direct(points, rectangles));
+    }
+
+    std::vector<Point> compact_points(4096);
+    for (int i = 0; i < 4096; ++i)
+    {
+        compact_points[i] = {4095 - i, i, 2};
+    }
+    for (const Query query : {Query{0, 0, 4096, 4096}, Query{kMin, 0, 4096, 4096},
+                              Query{0, 0, kMax, 4096}, Query{0, kMin, 4096, 4096},
+                              Query{0, 0, 4096, kMax}})
+    {
+        const std::array one{query};
+        assert(sirkit::rectangle_sum(compact_points, one) == Direct(compact_points, one));
+    }
+    compact_points.front().y = kMax - 1;
+    assert(sirkit::rectangle_sum(compact_points, extreme_queries) == Direct(compact_points, extreme_queries));
+    const auto compact_limit = static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max());
+    assert(sirkit::detail::CanCompactRectangleCounts(compact_limit, compact_limit));
+    assert(!sirkit::detail::CanCompactRectangleCounts(compact_limit + 1, 1));
+    assert(!sirkit::detail::CanCompactRectangleCounts(4096, compact_limit + 1));
+
 #ifndef SKIP_RUNTIME_CHECKS
     assert(Throws<std::invalid_argument>([]
                                          {

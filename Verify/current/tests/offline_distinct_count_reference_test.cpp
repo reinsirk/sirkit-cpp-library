@@ -56,6 +56,23 @@ int main()
         std::numeric_limits<std::int64_t>::min(),
         std::int64_t{0},
         std::numeric_limits<std::int64_t>::max()};
+    if constexpr (std::numeric_limits<std::size_t>::digits > 32)
+    {
+        const volatile std::size_t large_count = static_cast<std::size_t>(std::uint64_t{1} << 32);
+        assert(!sirkit::detail::CanPackDistinctPositions(0, large_count));
+    }
+    for (const std::size_t length : {13, 1023, 1024, 4099})
+    {
+        constexpr auto low = std::numeric_limits<std::int64_t>::min();
+        std::vector<std::int64_t> wide(length);
+        for (std::size_t i = 0; i < length; ++i)
+        {
+            const auto rank = static_cast<std::int64_t>(i * 101 % 43);
+            wide[i] = low + 102'000'000 * rank;
+        }
+        const std::array queries{Query{0, length}, Query{3, length}, Query{3, 12}, Query{12, 12}, Query{9, length}};
+        assert(sirkit::offline_distinct_count(wide, queries) == Direct(wide, queries));
+    }
     std::mt19937 random(275063);
     for (std::size_t n = 1, combinations = 3; n <= 7; ++n, combinations *= 3)
     {

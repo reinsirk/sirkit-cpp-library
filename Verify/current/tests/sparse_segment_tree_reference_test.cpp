@@ -249,6 +249,70 @@ void CheckRandom()
         }
     }
 }
+
+void CheckBucketGrowth()
+{
+    Tree small(2048);
+    for (Key key = 0; key <= 1024; ++key)
+    {
+        small.set(key, {1, 1});
+    }
+    assert(small.all_prod() == (Affine{1, 1025}));
+
+    Tree tree(kLargest);
+    std::map<Key, Affine> reference;
+    const auto set = [&](Key key, Affine value)
+    {
+        tree.set(key, value);
+        reference[key] = value;
+    };
+    for (Key i = 0; i < 1024; ++i)
+    {
+        set(i, {3, i});
+    }
+    // The first growth check sees a cluster. The next one sees many separated regions.
+    set(0, {7, 1});
+    for (Key i = 1; i <= 1400; ++i)
+    {
+        set((i << 53) + i, {i + 3, i});
+    }
+    set(kLargest - 1, {5, 9});
+    constexpr Key kBoundary = Key{1} << 52;
+    assert(tree.get(kBoundary) == Identity());
+    assert(!tree.erase(kBoundary));
+    Check(tree, reference, kBoundary, kBoundary + 20);
+    Check(tree, reference, 0, kLargest);
+    Check(tree, reference, 11, 89);
+    Check(tree, reference, 8, kBoundary + 1);
+    Check(tree, reference, 25, 3 * kBoundary);
+    Check(tree, reference, kBoundary, 5 * kBoundary);
+    Check(tree, reference, 3 * kBoundary, 6 * kBoundary + 4);
+    Check(tree, reference, 5 * kBoundary, kLargest - 1);
+
+    Tree copy = tree;
+    const auto removed = kLargest - 1;
+    tree.set(removed, Identity());
+    reference.erase(removed);
+    assert(tree.get(removed) == Identity());
+    assert(copy.get(removed) == (Affine{5, 9}));
+    assert(!tree.erase(removed));
+    assert(tree.stored_points() == reference.size());
+    Check(tree, reference, 0, kLargest);
+    Tree moved = std::move(copy);
+    assert(copy.size() == 0 && copy.all_prod() == Identity());
+    assert(moved.get(removed) == (Affine{5, 9}));
+    moved = tree;
+    assert(moved.all_prod() == tree.all_prod());
+    for (const auto &[key, value] : reference)
+    {
+        assert(tree.get(key) == value);
+        assert(tree.erase(key));
+    }
+    assert(tree.stored_points() == 0);
+    assert(tree.all_prod() == Identity());
+    tree.set(removed, {8, 1});
+    assert(tree.prod(removed, kLargest) == (Affine{8, 1}));
+}
 }
 
 int main()
@@ -257,4 +321,5 @@ int main()
     CheckExtremes();
     CheckGenericValue();
     CheckRandom();
+    CheckBucketGrowth();
 }

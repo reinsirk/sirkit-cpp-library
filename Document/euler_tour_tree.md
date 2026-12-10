@@ -20,11 +20,12 @@ forest.cut(1, 2);
 
 ```text
 explicit EulerTourTree(int n, std::span<const T> initial = {});
+EulerTourTree(int n, std::span<const T> initial, std::span<const std::pair<int, int>> edges);
 EulerTourTree(const EulerTourTree &other);
 EulerTourTree(EulerTourTree &&other);
 ```
 
-頂点だけの森を $O(n+1)$ 時間・領域で作ります。初期値は頂点順で、省略または空の列なら0です。$n=0$ も扱えます。容量は $3n-2$ が `int` に収まる範囲。コピーは独立で $O(n+1)$、移動は $O(1)$ で移動元は空になります。
+頂点だけの森を $O(n+1)$ 時間・領域で作ります。初期値は頂点順で、省略または空の列なら0です。初期の辺を渡す場合は各成分の巡回から構築します。辺は単純な無向森を成す必要があり、構築は辺数を $m$ として $O(n+m\log(n+1)+1)$ 時間、$O(n+1)$ 領域です。$n=0$ も扱えます。容量は $3n-2$ が `int` に収まる範囲です。コピーは独立で $O(n+1)$、移動は $O(1)$ で移動元は空になります。
 
 ## `operator=`
 

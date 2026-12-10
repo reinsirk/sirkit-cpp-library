@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: e43078486bfb9d469e75482237895eb1aea9144f2406a00b152d9e0f6f1f50e5
+// Verify-SHA256: 28554a2476aaf362a530c9526723759445102796dea072a3b9c4ab262b808434
 // Verify: https://atcoder.jp/contests/arc228/tasks/arc228_e
 // Submission: https://atcoder.jp/contests/arc228/submissions/81219867
 
@@ -101,6 +101,9 @@ inline bool ntt_avx2_available() noexcept {
 #define SIRKIT_NTT_DEFINED
 template <std::uint32_t Mod = 998244353, std::uint32_t Root = 3>
 class NTT {
+    template <unsigned Radix>
+    friend class BigInteger;
+
     static_assert(Mod >= 3 && Mod < (std::uint32_t{1} << 31) && /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ntt_prime(Mod),
                   "NTT modulus must be an odd prime below 2^31");
     static_assert(Root > 0 && Root < Mod, "NTT root outside modulus");
@@ -609,6 +612,17 @@ class NTT {
         }
         if (n > 1) a[n / 2] = working_normalize(working_multiply(a[n / 2], inverse_n));
     }
+
+    void multiply_spectra(std::vector<std::uint32_t>& a, const std::vector<std::uint32_t>& b) const {
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(__i386__))
+        if (use_avx2(a.size())) {
+            pointwise_avx2(a, b);
+            return;
+        }
+#endif
+        for (std::size_t i = 0; i < a.size(); ++i) a[i] = working_multiply(a[i], b[i]);
+    }
+
     template <bool Check>
     std::vector<std::uint32_t> compute(std::vector<std::uint32_t> a, std::vector<std::uint32_t> b) {
         const std::size_t output = result_size(a.size(), b.size());
@@ -643,11 +657,7 @@ class NTT {
 #else
         forward<Check>(a); forward<Check>(b);
 #endif
-#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(__i386__))
-        if(use_avx2(length))pointwise_avx2(a,b);
-        else
-#endif
-        for (std::size_t i = 0; i < length; ++i) a[i] = working_multiply(a[i], b[i]);
+        multiply_spectra(a, b);
         backward<false>(a); a.resize(output);
         return a;
     }
@@ -722,11 +732,7 @@ public:
 #else
         forward<false>(x);
 #endif
-#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(__i386__))
-        if(use_avx2(length))pointwise_avx2(x,x);
-        else
-#endif
-        for (auto& value : x) value = working_multiply(value, value);
+        multiply_spectra(x, x);
         backward<false>(x); x.resize(output);
         return x;
     }
