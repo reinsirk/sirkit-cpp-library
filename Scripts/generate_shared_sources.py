@@ -77,6 +77,10 @@ BUNDLES = {
 }
 
 COMPOSITE_BUNDLES = {
+    "Algorithm/Fixed_Link_Monge_Shortest_Path.cpp": (
+        ("Algorithm/Monge_Shortest_Paths.cpp", "Monge最短路"),
+        ("Algorithm/Monge_Optimization.cpp", "Monge行列探索"),
+    ),
     "Geometry/Delaunay_Triangulation.cpp": (
         ("Geometry/Euclidean_MST.cpp", "ユークリッド最小全域木"),
         ("Math/Fraction.cpp", "固定幅整数"),

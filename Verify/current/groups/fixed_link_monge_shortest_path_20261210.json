@@ -1,0 +1,51 @@
+{
+  "entries": [
+    {
+      "id": "fixed_link_monge_shortest_path_baseball",
+      "libraries": [
+        "Algorithm/Fixed_Link_Monge_Shortest_Path.cpp"
+      ],
+      "driver": "Verify/current/drivers/fixed_link_monge_shortest_path_baseball_main.cpp",
+      "title": "Baseball",
+      "problem_url": "https://atcoder.jp/contests/abc355/tasks/abc355_g",
+      "selection_reason": "選ぶK点を経路の内点に対応させ、ちょうどK+1辺の最短路を復元する。復元した点から得点を計算する。",
+      "reference_url": "https://atcoder.jp/contests/abc355/editorial/10078",
+      "coverage": [
+        "1点から全点までの選択数",
+        "始点と終点の番兵",
+        "凸な距離に基づくMonge費用",
+        "重み0の位置と同点の経路",
+        "復元した選択点からの得点計算"
+      ],
+      "samples": [
+        {
+          "input": "5 2\n1 1 1 1 1\n",
+          "output": "3\n",
+          "source": "https://atcoder.jp/contests/abc355/tasks/abc355_g",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "5 1\n0 0 1 0 0\n",
+          "output": "0\n",
+          "source": "https://atcoder.jp/contests/abc355/tasks/abc355_g",
+          "origin": "AtCoder公式入力例2。"
+        },
+        {
+          "input": "1 1\n100\n",
+          "output": "0\n",
+          "source": "https://atcoder.jp/contests/abc355/tasks/abc355_g",
+          "origin": "AtCoder公式入力例3。"
+        },
+        {
+          "input": "20 7\n4262 9522 2426 3823 7364 964 2743 2423 1955 5274 3684 847 363 35 278 3220 203 2904 6304 1928\n",
+          "output": "22809\n",
+          "source": "https://atcoder.jp/contests/abc355/tasks/abc355_g",
+          "origin": "AtCoder公式入力例4。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [],
+      "stamp_submission": "line"
+    }
+  ]
+}

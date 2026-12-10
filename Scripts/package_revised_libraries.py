@@ -373,6 +373,7 @@ LIBRARIES = {
     "edit_alignment_example.cpp": "String/Edit_Alignment.cpp",
     "hamiltonian_route_example.cpp": "Graph/Hamiltonian_Route.cpp",
     "monge_shortest_paths_example.cpp": "Algorithm/Monge_Shortest_Paths.cpp",
+    "fixed_link_monge_shortest_path_example.cpp": "Algorithm/Fixed_Link_Monge_Shortest_Path.cpp",
     "disk_lattice_points_example.cpp": "Geometry/Disk_Lattice_Points.cpp",
     "coordinate_compression_example.cpp": "Algorithm/Coordinate_Compression.cpp",
     "linear_matroid_parity_example.cpp": "Math/Linear_Matroid_Parity.cpp",

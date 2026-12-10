@@ -94454,6 +94454,71 @@
       }
     },
     {
+      "id": "fixed_link_monge_shortest_path_baseball",
+      "libraries": [
+        "Algorithm/Fixed_Link_Monge_Shortest_Path.cpp"
+      ],
+      "driver": "Verify/current/drivers/fixed_link_monge_shortest_path_baseball_main.cpp",
+      "title": "Baseball",
+      "problem_url": "https://atcoder.jp/contests/abc355/tasks/abc355_g",
+      "selection_reason": "選ぶK点を経路の内点に対応させ、ちょうどK+1辺の最短路を復元する。復元した点から得点を計算する。",
+      "reference_url": "https://atcoder.jp/contests/abc355/editorial/10078",
+      "coverage": [
+        "1点から全点までの選択数",
+        "始点と終点の番兵",
+        "凸な距離に基づくMonge費用",
+        "重み0の位置と同点の経路",
+        "復元した選択点からの得点計算"
+      ],
+      "samples": [
+        {
+          "input": "5 2\n1 1 1 1 1\n",
+          "output": "3\n",
+          "source": "https://atcoder.jp/contests/abc355/tasks/abc355_g",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "5 1\n0 0 1 0 0\n",
+          "output": "0\n",
+          "source": "https://atcoder.jp/contests/abc355/tasks/abc355_g",
+          "origin": "AtCoder公式入力例2。"
+        },
+        {
+          "input": "1 1\n100\n",
+          "output": "0\n",
+          "source": "https://atcoder.jp/contests/abc355/tasks/abc355_g",
+          "origin": "AtCoder公式入力例3。"
+        },
+        {
+          "input": "20 7\n4262 9522 2426 3823 7364 964 2743 2423 1955 5274 3684 847 363 35 278 3220 203 2904 6304 1928\n",
+          "output": "22809\n",
+          "source": "https://atcoder.jp/contests/abc355/tasks/abc355_g",
+          "origin": "AtCoder公式入力例4。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [],
+      "stamp_submission": "line",
+      "group": "fixed_link_monge_shortest_path_20261210",
+      "source_hashes": {
+        "Algorithm/Fixed_Link_Monge_Shortest_Path.cpp": "0245e6a3d36c9839ea04af2fd45b88ef567f18ca3347400ae980b0632fb64049"
+      },
+      "submission_sha256": "2ded51588d7fb0b1701b303b5fa2928be65fee1b31d6571d3ad450ef468ab1cf",
+      "submission": "Verify/current/submissions/fixed_link_monge_shortest_path_baseball.cpp",
+      "bytes": 39672,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "24a4e03b9ccd9b223f2dc2117c1fe23dd2473a0012d91c15549e15df908fe90b",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "forbidden_sum_partitions",
       "libraries": [
         "Algorithm/Forbidden_Sum_Partitions.cpp"

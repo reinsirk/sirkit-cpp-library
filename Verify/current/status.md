@@ -254,6 +254,7 @@
 | [factorization\_of\_polynomials](submissions/factorization_of_polynomials.cpp) | [Library Checker](https://judge.yosupo.jp/problem/factorization_of_polynomials) | 現行AC | [AC](https://judge.yosupo.jp/submission/420432) | 816 ms |
 | [fenwick\_tree](submissions/fenwick_tree.cpp) | [Library Checker](https://judge.yosupo.jp/problem/point_add_range_sum) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/421585) | — |
 | [ferrers\_rook\_abc272\_ex](submissions/ferrers_rook_abc272_ex.cpp) | [AtCoder](https://atcoder.jp/contests/abc272/tasks/abc272_h) | 現行未照合・要再提出 | [AC](https://atcoder.jp/contests/abc272/submissions/81192643) | — |
+| [fixed\_link\_monge\_shortest\_path\_baseball](submissions/fixed_link_monge_shortest_path_baseball.cpp) | [AtCoder](https://atcoder.jp/contests/abc355/tasks/abc355_g) | 未提出 | — | — |
 | [floor\_path\_product\_abc429\_g](submissions/floor_path_product_abc429_g.cpp) | [AtCoder](https://atcoder.jp/contests/abc429/tasks/abc429_g) | 現行AC | [AC](https://atcoder.jp/contests/abc429/submissions/81192698) | 2 ms |
 | [floor\_sum](submissions/floor_sum.cpp) | [Library Checker](https://judge.yosupo.jp/problem/sum_of_floor_of_linear) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/419645) | — |
 | [floor\_sum\_moments\_abc402\_g](submissions/floor_sum_moments_abc402_g.cpp) | [AtCoder](https://atcoder.jp/contests/abc402/tasks/abc402_g) | 現行AC | [AC](https://atcoder.jp/contests/abc402/submissions/81192708) | 108 ms |
