@@ -1,11 +1,31 @@
 # 木の上を歩く向きの最適化
 
-`orient_tree_walks(n, edges, walks)` に 0 始まりの無向木と、歩くパスごとの両端を渡します。同じ木辺を一方向だけ使えば 1、両方向を使えば 2 と数え、その合計が最大になるよう各パスの向きを決めます。
+木の上を何回か歩くとき、それぞれの出発点と到着点を入れ替えられます。各辺について使った向きの数を0・1・2と数え、この合計が最大になるよう向きを決めます。
 
-戻り値の `covered_directions` は最大値です。`reversed[i]` が真なら、`walks[i]` の端点を入れ替えて歩きます。例えば同じ道を 2 回歩くなら、一度ずつ反対向きに歩くと全辺を両方向に使えます。
+## orient_tree_walks
 
-葉を共有するパスを組にして向きをそろえ、残りを縮める方法で解きます。頂点数 `n`、パス数 `m` に対して `O(n+m+1)` 時間・領域です。
+```text
+TreeWalkOrientationResult orient_tree_walks(
+    int n, std::span<const std::pair<int, int>> edges,
+    std::span<const std::pair<int, int>> walks);
+```
 
-[使用例](../Examples/tree_walk_orientation_example.cpp) · [Verify問題](https://atcoder.jp/contests/agc025/tasks/agc025_e)
+`edges` には0始まりの無向木の辺を1本ずつ、`walks` には各移動の出発点と到着点を渡します。同じパスを複数回渡すと、それぞれの向きを独立に選べます。両端が同じパスは辺を使いません。空の木には空の辺列とパス列を渡します。頂点数は `(INT_MAX - 1) / 2` 以下です。
+
+`covered_directions` は最大値、`reversed` は入力順の `std::vector<bool>` です。`reversed[i]` が真なら `walks[i]` の到着点から出発点へ、偽なら入力どおりに歩きます。頂点数を $n$、パス数を $m$ とすると $O(n+m+1)$ 時間・領域です。
+
+## 使用例
+
+```cpp
+const std::array edges{std::pair{0, 1}, std::pair{1, 2}};
+const std::array walks{std::pair{0, 2}, std::pair{0, 2}};
+const auto result = sirkit::orient_tree_walks(3, edges, walks);
+assert(result.covered_directions == 4);
+assert(result.reversed[0] != result.reversed[1]);
+```
+
+同じ道を一度ずつ反対向きに歩くので、2本の辺それぞれを両方向に使えます。
+
+[使用例](../Examples/tree_walk_orientation_example.cpp)・[Verify](../Verify/current/submissions/tree_walk_orientation.cpp)
 
 [アルゴリズム解説](algorithms/tree_walk_orientation.md)
