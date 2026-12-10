@@ -1,46 +1,120 @@
-# 愚直解からのアルゴリズム推定・合成
+# Auto の使い方
 
-`Auto/` は、小さい入力を解く愚直解や数列のサンプルから、競技プログラミングの高速解の候補を作るためのライブラリです。愚直解は C++ の関数として渡します。文字列を扱う機能では照会に使うアルファベットも指定します。
+Auto は、愚直解を小さい入力で実行し、答えを再現できる高速な計算方法を探します。愚直解は C++ の関数として渡します。以下では、文字列から部分列 `ab` を選ぶ方法の数を求める関数を例に、推定から生成コードの実行まで試します。
 
-## 入力に合った機能を選ぶ
+## 付属のデモを動かす
 
-- 有限個の状態で文字列の受理を判定できるなら DFA 学習が使えます。状態を行列で更新し、有限体の値を返す問題には線形 DP の復元が対応します。
-- 数列の先頭から何項か得られる場合は多項式係数の漸化式、変数に値を代入できて非零項が少ない場合は疎多項式を推定します。
-- 区間を連結して答えを出したいとき、窓をずらしながら集計したいとき、順序を入れ替えて目的値を比較できるときは、それぞれ対応する合成機能があります。 [区間・増分・貪欲法の合成](synthesis.md)
-
-## ビルドと使用例
-
-リポジトリのルートで次を実行します。C++20 と CMake が必要です。
+C++20 に対応したコンパイラと CMake を用意し、`Auto/` があるリポジトリのルートで実行します。
 
 ```sh
 cmake -S Auto -B Auto/build -DCMAKE_BUILD_TYPE=Release
-cmake --build Auto/build
-ctest --test-dir Auto/build --output-on-failure
+cmake --build Auto/build --target auto_demo auto_dfa_dot auto_synthesis
 Auto/build/auto_demo
-Auto/build/auto_demo --emit-weighted > weighted_evaluate.hpp
-Auto/build/auto_dfa_dot > automaton.dot
-Auto/build/auto_synthesis
-Auto/build/auto_synthesis --emit-monoid > interval_monoid.hpp
 ```
 
-`auto_demo` は4機能の実行例です。自分の愚直解を試すときは [デモのソース](examples/demo.cpp) のコールバックを差し替えます。自分の CMake プロジェクトからは `sirkit_auto` をリンクするか、`Auto/include` とライブラリのルートをインクルードパスに加えます。
+最初の行に `ab subsequences in aabbb: 6 (3 states)` と表示されます。前にある `a` を2個から、後ろにある `b` を3個から選べるので、答えは6通りです。残りの行は、数列の漸化式、疎多項式、有限オートマトンのデモです。
 
-`--emit-weighted` は復元した係数と評価関数 `sirkit_synthesized::weighted_evaluate(word)` を含むヘッダーを出力します。このヘッダーは標準 C++ だけでコンパイルでき、愚直解や探索器への依存がありません。
+- `Auto/build/auto_dfa_dot > automaton.dot` で状態遷移図の DOT ファイルを作れます。
+- `Auto/build/auto_synthesis` で区間集計、窓の更新、貪欲法のデモを実行できます。 [区間・増分・貪欲法の合成](synthesis.md)
 
-`auto_synthesis` では区間モノイド・窓の増分処理・貪欲な整列規則の例を実行できます。 `--emit-monoid` は推定したモノイドを単独の C++ ヘッダーに出力します。 [区間・増分・貪欲法の合成とオラクルの並列評価](synthesis.md)
+## テストを実行する
 
-## 結果の保証
+リポジトリのルートから次のコマンドを実行します。単体テスト8件とデモ3件が動き、失敗したテストの出力を確認できます。
 
-| `Assurance` | 保証の範囲 |
+```sh
+cmake -S Auto -B Auto/build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build Auto/build
+ctest --test-dir Auto/build --output-on-failure
+```
+
+mainへのプルリクエストでは、GitHub ActionsがGCCとClangの両方でテストします。さらに、重み付きオートマトンと区間モノイドの生成ヘッダーを別のディレクトリに置き、各ヘッダーを使うC++20プログラムをビルドして実行します。
+
+## 自分の愚直解から候補を作る
+
+次をリポジトリのルートで `learn_ab.cpp` として保存します。愚直解の `brute` は、2つの位置を順に調べて答えを返します。`recover_weighted_automaton` には、入力に現れる文字、状態次元の上限、愚直解の順に渡します。文字列や出力の型は、使う機能に合わせて選びます。
+
+```cpp
+#include <sirkit/synthesis/weighted_automaton.hpp>
+
+#include <array>
+#include <cstddef>
+#include <iostream>
+#include <string_view>
+
+namespace synth = sirkit::synthesis;
+using Field = synth::PrimeField<998244353>;
+
+Field brute(std::string_view word)
+{
+    Field answer = 0;
+    for (std::size_t i = 0; i < word.size(); ++i)
+        for (std::size_t j = i + 1; j < word.size(); ++j)
+            if (word[i] == 'a' && word[j] == 'b') answer += 1;
+    return answer;
+}
+
+int main()
+{
+    constexpr std::array<std::string_view, 2> validation{"aabbb", "baabbab"};
+    auto result = synth::recover_weighted_automaton<Field>(
+        "ab", 3, brute, {.validation_words = validation});
+    const auto &model = result.automaton;
+    std::cerr << model.evaluate("aabbb").value()
+              << " (" << model.state_count() << " states)\n";
+    std::cout << synth::emit_weighted_automaton_cpp(model);
+}
+```
+
+```sh
+c++ -std=c++20 -O2 -pthread -I Auto/include -I . learn_ab.cpp -o learn_ab
+./learn_ab > weighted_evaluate.hpp
+```
+
+端末に `6 (3 states)` と表示され、`weighted_evaluate.hpp` ができます。`model.evaluate(word).value()` で、推定したモデルをその場で試せます。`validation_words` には復元後に照合したい語を渡します。`oracle_calls` と `maximum_query_length` で愚直解に渡した入力の規模を確認できます。
+
+この例で上限を3としたのは、定数の `1`、これまでの `a` の個数、これまでの `ab` の個数で答えを更新できるためです。`a` を読むと2成分目に `1` を、`b` を読むと3成分目に2成分目を足します。どちらも3成分の線形変換です。このように上限を説明できる場合は `assume_state_bound = true` を指定できます。まず上限を仮置きして試すなら、指定を省略し、短い語の全列挙や長めの語で追加照合します。
+
+## 生成した関数を使う
+
+`weighted_evaluate.hpp` には、モデルの係数と評価関数が入っています。次を同じディレクトリの `use_ab.cpp` に保存します。
+
+```cpp
+#include "weighted_evaluate.hpp"
+#include <iostream>
+
+int main()
+{
+    std::cout << sirkit_synthesized::weighted_evaluate("aabbb") << '\n';
+}
+```
+
+```sh
+c++ -std=c++20 -O2 use_ab.cpp -o use_ab
+./use_ab
+```
+
+出力は `6` です。評価関数には指定したアルファベットだけからなる語を渡します。戻り値は指定した素数を法とした値です。生成ヘッダーを使うプログラムは、標準 C++ だけでビルドできます。モデルを生成せずに直接使う場合は、上の `learn_ab.cpp` と同じインクルードパスを指定します。CMake では `add_subdirectory` で `Auto/` を追加し、プログラムに `sirkit_auto` をリンクできます。
+
+## 問題に合った機能を選ぶ
+
+| 求めたいもの | 用意する入力 | 入口 |
+| --- | --- | --- |
+| 文字列に対する真偽判定 | アルファベットと真偽を返す関数 | [有限オートマトン学習](#有限オートマトン学習) |
+| 文字列に対する法付きの個数など | アルファベットと有限体の値を返す関数 | [線形オートマトンと DP の復元](#線形オートマトンと-dp-の復元) |
+| 数列の後続項 | 数列の先頭から連続した項 | [多項式係数の漸化式](#多項式係数の漸化式) |
+| 非零項の少ない多項式 | 値を代入する関数と次数・項数の上限 | [疎多項式補間](#疎多項式補間) |
+| 区間の集計、窓の更新、並べ方 | 愚直解と学習・照合用の小さな入力 | [区間・増分・貪欲法の合成](synthesis.md) |
+
+## 候補を採用する前に確認する
+
+| `Assurance` | 結果の読み方 |
 | --- | --- |
-| `proven` | API に明示された前提が成り立てば、対象の入力全体で正しい |
-| `probabilistic` | 誤り確率の数学的上界を与える方式のための値 |
-| `empirically_verified` | 実際に照合した有限個のサンプルで一致した |
-| `unverified` | 候補は得られたが、正当性を評価するための照合が不足している |
+| `proven` | API の前提を証明できれば、対象の入力全体に結果を使えます。 |
+| `empirically_verified` | 照合した入力で一致しました。境界ケースや別の小入力も愚直解と比較します。 |
+| `unverified` | 候補を得た段階です。学習に使っていない入力を用意して照合します。 |
+| `probabilistic` | 誤り確率の上界がある方式を表す予約値です。 |
 
-今回の機能は `probabilistic` を返しません。疎補間では乱択で因数分解を進め、得られた根と復元値を検査します。推定や疎補間で候補を得られない場合の戻り値は `std::nullopt` です。照会数や作業領域の上限を超えると例外が発生します。オラクルには同じ入力に同じ値を返す関数を渡してください。
-
-状態数・次数・項数の上限が分かっている場合は、その根拠を確かめてから `assume_state_bound` や `assume_bounds` を使います。上限そのものを小規模な入力から推定した場合は、仮定を置かず、学習に使っていない入力でも候補の答えを確かめてください。
+漸化式や疎補間など、戻り値が `std::optional` の機能では `std::nullopt` が候補を採用できなかったことを表します。学習入力と照合入力を見直し、次に探索する範囲を広げます。照会回数や作業領域の上限を超えると例外が出ます。状態数や次数の上限を緩くすると、愚直解の呼び出しが大きく増える機能があります。愚直解には、同じ入力に同じ値を返す関数を使います。
 
 ## 線形オートマトンと DP の復元
 

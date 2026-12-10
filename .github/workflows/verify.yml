@@ -86,6 +86,57 @@ jobs:
           raise SystemExit(not unittest.TextTestRunner().run(tests).wasSuccessful())
           PY
 
+  auto_tests:
+    name: Auto (C++20, ${{ matrix.compiler }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++-15, clang++-18]
+    env:
+      CXX: ${{ matrix.compiler }}
+      AUTO_BUILD: ${{ runner.temp }}/sirkit-auto
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install C++ toolchain
+        shell: bash
+        run: |
+          sudo apt-get update
+          packages=(g++-15)
+          if [[ "$CXX" == clang++-18 ]]; then
+            packages+=(clang-18)
+          fi
+          sudo apt-get install -y --no-install-recommends "${packages[@]}"
+      - name: Build tests and examples
+        shell: bash
+        run: |
+          options=()
+          if [[ "$CXX" == clang++-18 ]]; then
+            gcc_install_dir="$(dirname "$(g++-15 -print-libgcc-file-name)")"
+            options+=("-DCMAKE_CXX_FLAGS=--gcc-install-dir=$gcc_install_dir")
+          fi
+          cmake -S Auto -B "$AUTO_BUILD" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON "${options[@]}"
+          cmake --build "$AUTO_BUILD" --parallel 2
+      - name: Run Auto tests
+        run: ctest --test-dir "$AUTO_BUILD" --output-on-failure --no-tests=error --timeout 60
+      - name: Compile and run the generated headers on their own
+        shell: bash
+        run: |
+          mkdir "$AUTO_BUILD/standalone"
+          cp Auto/tests/generated_headers.cpp "$AUTO_BUILD/standalone/"
+          cd "$AUTO_BUILD/standalone"
+          ../auto_demo --emit-weighted > weighted_evaluate.hpp
+          ../auto_synthesis --emit-monoid > interval_monoid.hpp
+          options=()
+          if [[ "$CXX" == clang++-18 ]]; then
+            options+=("--gcc-install-dir=$(dirname "$(g++-15 -print-libgcc-file-name)")")
+          fi
+          "$CXX" "${options[@]}" -std=c++20 generated_headers.cpp -o generated_headers
+          ./generated_headers
+
   examples:
     name: C++23 (${{ matrix.compiler }}, ${{ matrix.arithmetic }}${{ matrix.compile_profile != 'standard' && ', AtCoder' || '' }}${{ matrix.architecture == 'arm64' && ', ARM64' || '' }})
     runs-on: ${{ matrix.architecture == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
@@ -936,7 +987,7 @@ jobs:
   result:
     name: Verify result
     if: always()
-    needs: [generated, python_tests, examples, variant_builds, cross_architecture, instrumented, coverage, guidelines, contracts, library_checker, stress, yomiyasu, documentation]
+    needs: [generated, python_tests, auto_tests, examples, variant_builds, cross_architecture, instrumented, coverage, guidelines, contracts, library_checker, stress, yomiyasu, documentation]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -944,6 +995,7 @@ jobs:
         env:
           GENERATED_RESULT: ${{ needs.generated.result }}
           PYTHON_TESTS_RESULT: ${{ needs.python_tests.result }}
+          AUTO_TESTS_RESULT: ${{ needs.auto_tests.result }}
           VERIFY_RESULT: ${{ needs.examples.result }}
           VARIANT_BUILDS_RESULT: ${{ needs.variant_builds.result }}
           CROSS_ARCH_RESULT: ${{ needs.cross_architecture.result }}
@@ -962,6 +1014,7 @@ jobs:
             printf '## Verify\n\n| 検査 | 結果 |\n| --- | --- |\n'
             printf '| 配布ZIP・生成物・README集計 | %s |\n' "$GENERATED_RESULT"
             printf '| Pythonテスト（2分割） | %s |\n' "$PYTHON_TESTS_RESULT"
+            printf '| Autoの単体テスト・デモ・生成ヘッダー | %s |\n' "$AUTO_TESTS_RESULT"
             printf '| C++23 Verify（AMD64・ARM64） | %s |\n' "$VERIFY_RESULT"
             printf '| 配布8版の単独ビルド・動作検査 | %s |\n' "$VARIANT_BUILDS_RESULT"
             printf '| 4アーキテクチャのQEMU Verify | %s |\n' "$CROSS_ARCH_RESULT"
@@ -975,4 +1028,4 @@ jobs:
             printf '| ライブラリページのプレビュー | %s |\n' "$DOCUMENTATION_RESULT"
             printf '\n各ジョブのSummaryに差分検査の対象と実行結果を表示します。オンラインACはREADMEのVerify一覧で管理します。\n'
           } >> "$GITHUB_STEP_SUMMARY"
-          [[ "$GENERATED_RESULT" == success && "$PYTHON_TESTS_RESULT" == success && "$VERIFY_RESULT" == success && "$VARIANT_BUILDS_RESULT" == success && "$CROSS_ARCH_RESULT" == success && "$INSTRUMENTED_RESULT" == success && "$COVERAGE_RESULT" == success && "$GUIDELINES_RESULT" == success && "$CONTRACT_RESULT" == success && "$LIBRARY_CHECKER_RESULT" == success && "$STRESS_RESULT" == success && "$YOMIYASU_RESULT" == success && "$DOCUMENTATION_RESULT" == success ]]
+          [[ "$GENERATED_RESULT" == success && "$PYTHON_TESTS_RESULT" == success && "$AUTO_TESTS_RESULT" == success && "$VERIFY_RESULT" == success && "$VARIANT_BUILDS_RESULT" == success && "$CROSS_ARCH_RESULT" == success && "$INSTRUMENTED_RESULT" == success && "$COVERAGE_RESULT" == success && "$GUIDELINES_RESULT" == success && "$CONTRACT_RESULT" == success && "$LIBRARY_CHECKER_RESULT" == success && "$STRESS_RESULT" == success && "$YOMIYASU_RESULT" == success && "$DOCUMENTATION_RESULT" == success ]]

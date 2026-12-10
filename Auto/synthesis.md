@@ -2,7 +2,18 @@
 
 愚直解の出力を使い、区間の要約、窓の更新式、整列規則を選びます。各機能は探索する式や比較規則を限定しています。学習に使った入力と照合用の入力を分け、候補が照合に失敗した場合は成功として返しません。
 
-`Auto/build/auto_synthesis` は最大部分配列和、窓の和、重み付き完了時刻の実行例です。`Auto/build/auto_synthesis --emit-monoid > interval_monoid.hpp` で推定した区間モノイドのヘッダーを出力できます。 [実行例のソース](examples/synthesis.cpp)
+## デモで入力と結果を確認する
+
+[Auto の使い方](README.md)の手順で `auto_synthesis` をビルドし、リポジトリのルートで実行します。
+
+```sh
+Auto/build/auto_synthesis
+Auto/build/auto_synthesis --emit-monoid > interval_monoid.hpp
+```
+
+1行目の `Maximum subarray sum: 7` は、`{-7, 3, 4, -2}` の最大部分配列和です。デモは空配列、負の値だけの配列、正負の値が混ざる配列で、愚直解と同じ答えを出す合成規則を探します。最後に学習に使っていない配列で答えを照合します。
+
+自分の区間集計を試すときは、デモの `interval_oracle` を自分の愚直解に置き換え、`intervals` と `interval_holdout` を用意します。生成した `interval_monoid.hpp` を使う場合は、`sirkit_synthesized_interval` にある `lift` で各要素を要約し、`op` でつなぎ、`extract` で答えを取り出します。窓の集計はデモの `sum`、並べ方の目的値は `completion_cost` が愚直解に当たります。 [デモのソース](examples/synthesis.cpp)
 
 ## 区間モノイド
 

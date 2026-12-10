@@ -30,6 +30,8 @@ if(BUILD_TESTING)
         add_test(NAME auto_${name} COMMAND auto_test_${name})
     endforeach()
     set_tests_properties(auto_oracle_batch PROPERTIES TIMEOUT 30)
+    add_test(NAME auto_recovery_demo COMMAND auto_demo)
+    add_test(NAME auto_dfa_demo COMMAND auto_dfa_dot)
     add_test(NAME auto_synthesis_demo COMMAND auto_synthesis)
 endif()
 
