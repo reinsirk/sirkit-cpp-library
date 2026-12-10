@@ -96,7 +96,6 @@ jobs:
         compiler: [g++-15, clang++-18]
     env:
       CXX: ${{ matrix.compiler }}
-      AUTO_BUILD: ${{ runner.temp }}/sirkit-auto
     steps:
       - uses: actions/checkout@v7
         with:
@@ -110,6 +109,8 @@ jobs:
             packages+=(clang-18)
           fi
           sudo apt-get install -y --no-install-recommends "${packages[@]}"
+      - name: Set Auto build directory
+        run: printf 'AUTO_BUILD=%s/sirkit-auto\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - name: Build tests and examples
         shell: bash
         run: |

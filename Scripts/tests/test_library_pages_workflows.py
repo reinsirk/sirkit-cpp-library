@@ -246,6 +246,12 @@ class StructureTests(unittest.TestCase):
         self.assertEqual(upload["with"]["path"], "${{ runner.temp }}/library-checker-report/result.json")
         self.assertNotIn("cache", upload["with"]["path"])
 
+    def test_verify_job_environment_does_not_reference_runner_context(self):
+        for job_id, job in workflow("verify.yml")["jobs"].items():
+            for variable, value in job.get("env", {}).items():
+                with self.subTest(job=job_id, variable=variable):
+                    self.assertNotRegex(str(value), r"\$\{\{[^}]*\brunner\b")
+
     def test_auto_runs_ctest_and_checks_emitted_headers(self):
         auto = workflow("verify.yml")["jobs"]["auto_tests"]
         self.assertEqual(set(auto["strategy"]["matrix"]["compiler"]), {"g++-15", "clang++-18"})
