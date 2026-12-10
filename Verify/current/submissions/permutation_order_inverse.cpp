@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: fd02096cbc6b469f131107f2803d2ee1860bea6961fab4daa907a86b26b106bf
 // Verify: https://yukicoder.me/problems/no/1311
-// Submission: https://yukicoder.me/submissions/1204488
+// Submission: https://yukicoder.me/submissions/1205248
 
 // Library: Algorithm/Permutation_Order.cpp
 // SPDX-License-Identifier: CC0-1.0

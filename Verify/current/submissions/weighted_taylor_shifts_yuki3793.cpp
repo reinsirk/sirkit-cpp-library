@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 5f2901fc66dffa52b754589ccb628c734ade89318ae5085ab663eb7e6996ec4d
 // Verify: https://yukicoder.me/problems/no/3793
-// Submission: https://yukicoder.me/submissions/1203598
+// Submission: https://yukicoder.me/submissions/1205257
 
 // Library: Math/Weighted_Taylor_Shifts.cpp
 // SPDX-License-Identifier: CC0-1.0

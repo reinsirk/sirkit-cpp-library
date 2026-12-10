@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 7ccf3a2481940058b6cf4e83c230ee4836e0906ae405dafd8a2874ad0c917811
 // Verify: https://judge.yosupo.jp/problem/product_of_polynomial_sequence
-// Submission: https://judge.yosupo.jp/submission/419895
+// Submission: https://judge.yosupo.jp/submission/422830
 
 // Library: Math/Polynomial_Sequence_Product.cpp
 // SPDX-License-Identifier: CC0-1.0

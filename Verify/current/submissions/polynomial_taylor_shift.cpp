@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 8d1625ba6daca382ff56103993cbc45ff1a861425501e59fd6d887599d67e2d3
 // Verify: https://judge.yosupo.jp/problem/polynomial_taylor_shift
-// Submission: https://judge.yosupo.jp/submission/420524
+// Submission: https://judge.yosupo.jp/submission/422826
 
 // Library: Math/Polynomial.cpp
 // SPDX-License-Identifier: CC0-1.0

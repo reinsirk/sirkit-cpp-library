@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 4a93ad9d568bde40b9d44c93b071c4d0bca91d027feaf9ed7bb37455dc5fabb2
 // Verify: https://judge.yosupo.jp/problem/frequency_table_of_tree_distance
-// Submission: https://judge.yosupo.jp/submission/419848
+// Submission: https://judge.yosupo.jp/submission/422784
 
 // Library: Graph/Tree_Distance_Frequency.cpp
 // SPDX-License-Identifier: CC0-1.0

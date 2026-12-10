@@ -1,9 +1,10 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 4f4fe0da585ebd71c880de4dacf00b8c0e47d4583cf1fe6c164bb2a53d823c46
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC optimize("O3", "unroll-loops")
 #endif
 // Verify: https://judge.yosupo.jp/problem/predecessor_problem
-// Submission: https://judge.yosupo.jp/submission/421062
+// Submission: https://judge.yosupo.jp/submission/422766
 
 // Library: DataStructure/Segment_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 75da49dd30a5da6f5b4a1bb11104e93675446c60a628caaac99293b9c79c23a9
 // Verify: https://judge.yosupo.jp/problem/sqrt_of_formal_power_series
-// Submission: https://judge.yosupo.jp/submission/420439
+// Submission: https://judge.yosupo.jp/submission/422783
 
 // Library: Math/Formal_Power_Series.cpp
 // SPDX-License-Identifier: CC0-1.0

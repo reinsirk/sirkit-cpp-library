@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 782f825031b661b78d4df4d69289f8a96f6ac5302b2839bedc8aa6ee9f54d00f
 // Verify: https://judge.yosupo.jp/problem/kth_root_integer
-// Submission: https://judge.yosupo.jp/submission/419647
+// Submission: https://judge.yosupo.jp/submission/422793
 
 // Library: Math/Integer_Root.cpp
 // SPDX-License-Identifier: CC0-1.0

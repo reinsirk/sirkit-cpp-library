@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: cb127861ddd10287cc17ff4b072d7aab792cf8724613db6e5546a6cb4942f175
 // Verify: https://atcoder.jp/contests/joiopen2025/tasks/joiopen2025_b
-// Submission: https://atcoder.jp/contests/joiopen2025/submissions/81264213
+// Submission: https://atcoder.jp/contests/joiopen2025/submissions/81386250
 
 // Library: DataStructure/Weighted_Wavelet_Matrix.cpp
 // SPDX-License-Identifier: CC0-1.0

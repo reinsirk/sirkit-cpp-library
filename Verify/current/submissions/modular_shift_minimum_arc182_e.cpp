@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 803d556e23e740a7faa69f7fde0e9bb05430b9e465f1e6d1bdf974aaa6b3ea13
 // Verify: https://atcoder.jp/contests/arc182/tasks/arc182_e
-// Submission: https://atcoder.jp/contests/arc182/submissions/81193718
+// Submission: https://atcoder.jp/contests/arc182/submissions/81385878
 
 // Library: Math/Modular_Shift_Minimum.cpp
 // SPDX-License-Identifier: CC0-1.0

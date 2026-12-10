@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 27ec18a8449588e919e9c5565fafc78e707c7f307a82fdac3e2e9177323664f4
 // Verify: https://judge.yosupo.jp/problem/sharp_p_subset_sum
-// Submission: https://judge.yosupo.jp/submission/419928
+// Submission: https://judge.yosupo.jp/submission/422838
 
 // Library: Math/Combinatorial_Sequences.cpp
 // SPDX-License-Identifier: CC0-1.0

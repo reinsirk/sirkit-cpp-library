@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 1d3b6951ec618b4f434cccd690bf395374eac90287d2326c43afc5cd8d4c1ddf
 // Verify: https://judge.yosupo.jp/problem/multiplication_of_hex_big_integers
-// Submission: https://judge.yosupo.jp/submission/420500
+// Submission: https://judge.yosupo.jp/submission/422807
 
 // Library: Math/Big_Integer.cpp
 // SPDX-License-Identifier: CC0-1.0

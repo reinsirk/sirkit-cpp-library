@@ -1,9 +1,10 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 9b2861d925a20efc933cace1bc627336cebcb301fff8353ad65db92d547d88be
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/point_add_range_sum
-// Submission: https://judge.yosupo.jp/submission/421585
+// Submission: https://judge.yosupo.jp/submission/422776
 
 // Library: DataStructure/Fenwick_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

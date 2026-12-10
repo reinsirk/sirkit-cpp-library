@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 225005605ac2ab995ab4bafdf84e749e87f7b117b9e9504ad23977941c542ade
 // Verify: https://judge.yosupo.jp/problem/zalgorithm
-// Submission: https://judge.yosupo.jp/submission/417268
+// Submission: https://judge.yosupo.jp/submission/422855
 
 // Library: String/Z_Algorithm.cpp
 // SPDX-License-Identifier: CC0-1.0

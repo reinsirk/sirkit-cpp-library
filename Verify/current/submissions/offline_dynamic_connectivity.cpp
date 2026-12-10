@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 80a8509fe75bdd2d7dedf4f1539a3f0416f7e307ebf99c1498b2a09ac078a7d0
 // Verify: https://judge.yosupo.jp/problem/dynamic_graph_vertex_add_component_sum
-// Submission: https://judge.yosupo.jp/submission/422084
+// Submission: https://judge.yosupo.jp/submission/422815
 
 // Library: Graph/Offline_Dynamic_Connectivity.cpp
 // SPDX-License-Identifier: CC0-1.0

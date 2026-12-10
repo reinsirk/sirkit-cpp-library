@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 886461e7abf8b1f370c969d071d7a71015d9139e3416e966add70cc4eeb0f6e6
 // Verify: https://judge.yosupo.jp/problem/range_parallel_unionfind
-// Submission: https://judge.yosupo.jp/submission/422087
+// Submission: https://judge.yosupo.jp/submission/422832
 
 // Library: DataStructure/Range_Parallel_Union_Find.cpp
 // SPDX-License-Identifier: CC0-1.0

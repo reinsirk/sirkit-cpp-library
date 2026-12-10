@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 66283bc7722700158d444fb58bccc4e385fac786e3aeab3386cdf0528cb4347a
 // Verify: https://judge.yosupo.jp/problem/multipoint_evaluation_on_geometric_sequence
-// Submission: https://judge.yosupo.jp/submission/419872
+// Submission: https://judge.yosupo.jp/submission/422808
 
 // Library: Math/Geometric_Polynomial.cpp
 // SPDX-License-Identifier: CC0-1.0

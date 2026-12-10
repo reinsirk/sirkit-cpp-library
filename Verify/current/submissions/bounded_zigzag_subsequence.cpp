@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: bb921a9be288a94f321f1fd069809e5a7363458f01bfd02e2e4eb6e0615b8e09
 // Verify: https://atcoder.jp/contests/awc0207/tasks/awc0207_e
-// Submission: https://atcoder.jp/contests/awc0207/submissions/81116926
+// Submission: https://atcoder.jp/contests/awc0207/submissions/81380811
 
 // Library: Algorithm/Bounded_Zigzag_Subsequence.cpp
 // SPDX-License-Identifier: CC0-1.0

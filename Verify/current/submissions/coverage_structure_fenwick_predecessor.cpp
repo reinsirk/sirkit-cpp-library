@@ -1,9 +1,10 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: e0a97b12269445e09dfad5fc1a2005df14daafcf10f19f46860d6c7db1b983f1
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC optimize("O3", "unroll-loops")
 #endif
 // Verify: https://judge.yosupo.jp/problem/predecessor_problem
-// Submission: https://judge.yosupo.jp/submission/421582
+// Submission: https://judge.yosupo.jp/submission/422764
 
 // Library: DataStructure/Fenwick_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

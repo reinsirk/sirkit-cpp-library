@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 1664693f79ab14e74ff7cb945689daa335ceaa03642dd26625d0a8602a3f8345
 // Verify: https://judge.yosupo.jp/problem/range_set_range_composite
-// Submission: https://judge.yosupo.jp/submission/419920
+// Submission: https://judge.yosupo.jp/submission/422833
 
 // Library: DataStructure/Range_Assign_Range_Product.cpp
 // SPDX-License-Identifier: CC0-1.0

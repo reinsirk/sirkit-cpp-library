@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: d78462e3939184d4e424447e1f8bc7639443e1d0eb8e4459e58bf0dcd9a6d6a2
 // Verify: https://atcoder.jp/contests/abc374/tasks/abc374_g
-// Submission: https://atcoder.jp/contests/abc374/submissions/81341345
+// Submission: https://atcoder.jp/contests/abc374/submissions/81386025
 
 // Library: Graph/Reachability_Chain_Cover.cpp
 // SPDX-License-Identifier: CC0-1.0

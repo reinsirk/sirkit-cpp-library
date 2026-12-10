@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 4403b5a31aac4ffe40e081177ec09044daad08f447da6fe7aef10662cf68c8ce
 // Verify: https://judge.yosupo.jp/problem/rectangle_sum
-// Submission: https://judge.yosupo.jp/submission/419657
+// Submission: https://judge.yosupo.jp/submission/422834
 
 // Library: Geometry/Rectangle_Sum.cpp
 // SPDX-License-Identifier: CC0-1.0

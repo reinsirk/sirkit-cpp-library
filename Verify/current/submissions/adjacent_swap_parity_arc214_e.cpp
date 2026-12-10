@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 129bd54327b84c4f83b947f8f98b71c11a7a0fb1ccd0a13fb93e7d8fabbd1166
 // Verify: https://atcoder.jp/contests/arc214/tasks/arc214_e
-// Submission: https://atcoder.jp/contests/arc214/submissions/81344602
+// Submission: https://atcoder.jp/contests/arc214/submissions/81380793
 
 // Library: Algorithm/Adjacent_Swap_Parity.cpp
 // SPDX-License-Identifier: CC0-1.0

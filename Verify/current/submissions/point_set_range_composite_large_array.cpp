@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 5b50982fe7598386a7cd6576c9c0ad7ea260b0a993ea8bc1762acd5ab144804c
 // Verify: https://judge.yosupo.jp/problem/point_set_range_composite_large_array
-// Submission: https://judge.yosupo.jp/submission/419883
+// Submission: https://judge.yosupo.jp/submission/422817
 
 // Library: DataStructure/Sparse_Segment_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

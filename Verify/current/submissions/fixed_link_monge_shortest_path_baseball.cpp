@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: a4af36cc62b6e21b52e607cffbbfa686bfefcab09f83fd4f51f18745b00d73dc
 // Verify: https://atcoder.jp/contests/abc355/tasks/abc355_g
+// Submission: https://atcoder.jp/contests/abc355/submissions/81385720
 
 // Library: Algorithm/Fixed_Link_Monge_Shortest_Path.cpp
 // SPDX-License-Identifier: CC0-1.0

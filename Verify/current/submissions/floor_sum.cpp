@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: d5ade16ab94e23f07d0e604902d3190f26b835f429e046d9ef7f04fef1fb5926
 // Verify: https://judge.yosupo.jp/problem/sum_of_floor_of_linear
-// Submission: https://judge.yosupo.jp/submission/419645
+// Submission: https://judge.yosupo.jp/submission/422778
 
 // Library: Math/Floor_Sum.cpp
 // SPDX-License-Identifier: CC0-1.0

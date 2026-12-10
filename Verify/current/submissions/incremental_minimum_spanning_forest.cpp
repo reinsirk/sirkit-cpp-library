@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 06562c57cefa796be41a7a69f25e6c0b6a966e38c9e359e0eb5f8c3840050a25
 // Verify: https://judge.yosupo.jp/problem/incremental_minimum_spanning_forest
-// Submission: https://judge.yosupo.jp/submission/422075
+// Submission: https://judge.yosupo.jp/submission/422758
 
 // Library: Graph/Incremental_Minimum_Spanning_Forest.cpp
 // SPDX-License-Identifier: CC0-1.0

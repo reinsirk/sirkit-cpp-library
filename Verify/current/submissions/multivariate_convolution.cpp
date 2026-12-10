@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 3273d3dc497930673dbd68a24d15e8cd9d9075d971962f27fa34775f34f009da
 // Verify: https://judge.yosupo.jp/problem/multivariate_convolution
-// Submission: https://judge.yosupo.jp/submission/419873
+// Submission: https://judge.yosupo.jp/submission/422811
 
 // Library: Math/Multivariate_Convolution.cpp
 // SPDX-License-Identifier: CC0-1.0

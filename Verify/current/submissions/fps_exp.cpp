@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: ef7ae081025c8f4d08df1853a0c96e831b849469dbbc9001c5d6ec995d91552e
 // Verify: https://judge.yosupo.jp/problem/exp_of_formal_power_series
-// Submission: https://judge.yosupo.jp/submission/420436
+// Submission: https://judge.yosupo.jp/submission/422779
 
 // Library: Math/Formal_Power_Series.cpp
 // SPDX-License-Identifier: CC0-1.0

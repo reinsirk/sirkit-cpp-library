@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 5a0d9549787fff394c7c316b35a069f1c82c5b8ddae441f5075c13535e931e40
 // Verify: https://judge.yosupo.jp/problem/conversion_from_monomial_basis_to_newton_basis
-// Submission: https://judge.yosupo.jp/submission/419825
+// Submission: https://judge.yosupo.jp/submission/422627
 
 // Library: Math/Newton_Basis.cpp
 // SPDX-License-Identifier: CC0-1.0

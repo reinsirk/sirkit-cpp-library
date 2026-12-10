@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 7de7a2c91aae23ccad1f49d24f60131e51ecc61b3914f8d23f974b72f1e548f3
 // Verify: https://atcoder.jp/contests/abc150/tasks/abc150_f
-// Submission: https://atcoder.jp/contests/abc150/submissions/81169212
+// Submission: https://atcoder.jp/contests/abc150/submissions/81385571
 
 // Library: String/Cyclic_Xor_Matches.cpp
 // SPDX-License-Identifier: CC0-1.0

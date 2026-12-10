@@ -1,9 +1,10 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: a52a1f250211a4837980618ff1a5ae6e357bcc628130fd34b3b1dc32f4297458
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC optimize("O3", "unroll-loops")
 #endif
 // Verify: https://judge.yosupo.jp/problem/scc
-// Submission: https://judge.yosupo.jp/submission/421121
+// Submission: https://judge.yosupo.jp/submission/422835
 
 // Library: Graph/SCC.cpp
 // SPDX-License-Identifier: CC0-1.0

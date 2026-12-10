@@ -1,9 +1,10 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: b9707f112e1c9849e48709e3f3058b1f78d99851f798575ac27ebed5ba67f8ec
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/number_of_substrings
-// Submission: https://judge.yosupo.jp/submission/421129
+// Submission: https://judge.yosupo.jp/submission/422849
 
 // Library: String/Suffix_Array.cpp
 // SPDX-License-Identifier: CC0-1.0

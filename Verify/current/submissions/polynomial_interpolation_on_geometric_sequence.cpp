@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 27389e4ed6c20235733c6a84698154cd715695b06fdc56c6ecbe4ad164e6d44e
 // Verify: https://judge.yosupo.jp/problem/polynomial_interpolation_on_geometric_sequence
-// Submission: https://judge.yosupo.jp/submission/419886
+// Submission: https://judge.yosupo.jp/submission/422820
 
 // Library: Math/Geometric_Polynomial.cpp
 // SPDX-License-Identifier: CC0-1.0

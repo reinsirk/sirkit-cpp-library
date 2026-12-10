@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 99daff18d6107f612cdd25c85d4973d7af03779bca1ab366368b1c3e2e8a80f9
 // Verify: https://yukicoder.me/problems/no/3214
-// Submission: https://yukicoder.me/submissions/1203213
+// Submission: https://yukicoder.me/submissions/1205245
 
 // Library: Geometry/Maximum_Weight_Window.cpp
 // SPDX-License-Identifier: CC0-1.0

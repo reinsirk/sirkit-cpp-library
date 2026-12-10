@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 4ffcf237160832b601913971e6102843490520a73d410aba07899e0fa453d0f7
 // Verify: https://judge.yosupo.jp/problem/longest_common_substring
-// Submission: https://judge.yosupo.jp/submission/420498
+// Submission: https://judge.yosupo.jp/submission/422805
 
 // Library: String/Multi_String_Longest_Common_Substring.cpp
 // SPDX-License-Identifier: CC0-1.0

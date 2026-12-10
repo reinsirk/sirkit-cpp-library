@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 3480c8faef12521e66cb1571692c8848840ac9fc7ac96dac6b2a01f9d0a56e16
 // Verify: https://judge.yosupo.jp/problem/composition_of_formal_power_series_large
-// Submission: https://judge.yosupo.jp/submission/420181
+// Submission: https://judge.yosupo.jp/submission/422622
 
 // Library: Math/FPS_Composition.cpp
 // SPDX-License-Identifier: CC0-1.0

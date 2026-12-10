@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 9f353e0e8505379344d20bc5701bdabdf860da4b5fd24d5b3e5941aace362a54
 // Verify: https://judge.yosupo.jp/problem/kth_term_of_linearly_recurrent_sequence
-// Submission: https://judge.yosupo.jp/submission/420483
+// Submission: https://judge.yosupo.jp/submission/422795
 
 // Library: Math/Linear_Recurrence.cpp
 // SPDX-License-Identifier: CC0-1.0

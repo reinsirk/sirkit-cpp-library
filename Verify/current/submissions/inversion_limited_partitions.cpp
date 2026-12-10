@@ -2,7 +2,7 @@
 // Verify-SHA256: 2703b3d5d8e332df7b7a669af12e14c424787155addf66a17e8359f149781b3d
 #define NDEBUG
 // Verify: https://atcoder.jp/contests/typical90/tasks/typical90_ck
-// Submission: https://atcoder.jp/contests/typical90/submissions/81257145
+// Submission: https://atcoder.jp/contests/typical90/submissions/81385778
 
 // Library: Algorithm/Inversion_Limited_Partitions.cpp
 // SPDX-License-Identifier: CC0-1.0

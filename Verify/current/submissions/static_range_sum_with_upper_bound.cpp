@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: c56dfb748088f08c8f85c0a073a565c2cc66163616369acfc8e398c9bee5cc1a
 // Verify: https://judge.yosupo.jp/problem/static_range_sum_with_upper_bound
-// Submission: https://judge.yosupo.jp/submission/421738
+// Submission: https://judge.yosupo.jp/submission/422842
 
 // Library: DataStructure/Weighted_Wavelet_Matrix.cpp
 // SPDX-License-Identifier: CC0-1.0

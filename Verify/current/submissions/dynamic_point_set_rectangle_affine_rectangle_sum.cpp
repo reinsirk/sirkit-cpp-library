@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 8cb6f589b1ea65ee94ecc438ab1255eeda3093bd89ac2b1707ca4ad2bbea19cf
 // Verify: https://judge.yosupo.jp/problem/dynamic_point_set_rectangle_affine_rectangle_sum
-// Submission: https://judge.yosupo.jp/submission/422072
+// Submission: https://judge.yosupo.jp/submission/422756
 
 // Library: DataStructure/Point_Rectangle_Affine_KD_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

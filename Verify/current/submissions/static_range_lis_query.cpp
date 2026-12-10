@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: d9140b254704e70625bc2857653e4fb7aa22901e964c3c97bbea57fbc13049f6
 // Verify: https://judge.yosupo.jp/problem/static_range_lis_query
-// Submission: https://judge.yosupo.jp/submission/419934
+// Submission: https://judge.yosupo.jp/submission/422841
 
 // Library: Algorithm/Static_Range_LIS.cpp
 // SPDX-License-Identifier: CC0-1.0

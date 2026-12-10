@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 3e0f2d850da5fe9484938727568d4920271cac2bdd34224e38942a09a65c00f0
 // Verify: https://judge.yosupo.jp/problem/prefix_sum_of_polynomial
-// Submission: https://judge.yosupo.jp/submission/419892
+// Submission: https://judge.yosupo.jp/submission/422829
 
 // Library: Math/Polynomial_Prefix_Sum.cpp
 // SPDX-License-Identifier: CC0-1.0

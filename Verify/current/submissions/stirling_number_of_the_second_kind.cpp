@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 716268c591d3fead1f4a152eb893cc32ffe9d16839b86f3d96fb9d71f52bb52d
 // Verify: https://judge.yosupo.jp/problem/stirling_number_of_the_second_kind
-// Submission: https://judge.yosupo.jp/submission/419939
+// Submission: https://judge.yosupo.jp/submission/422846
 
 // Library: Math/Combinatorial_Sequences.cpp
 // SPDX-License-Identifier: CC0-1.0

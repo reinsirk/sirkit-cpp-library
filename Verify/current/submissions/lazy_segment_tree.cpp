@@ -1,9 +1,10 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 3b8c3f72e11e23f9df5ef0eff212d1cf60728d7fdd1f25cae43acac1c53124a1
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC optimize("O3", "unroll-loops")
 #endif
 // Verify: https://judge.yosupo.jp/problem/range_affine_range_sum
-// Submission: https://judge.yosupo.jp/submission/421091
+// Submission: https://judge.yosupo.jp/submission/422794
 
 // Library: DataStructure/Lazy_Segment_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

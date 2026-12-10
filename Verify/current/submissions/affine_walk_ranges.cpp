@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: a7cc4764af8d66ef25fc8b1495d0d95c8b6e8da99f054d207663ada453df9942
 // Verify: https://yukicoder.me/problems/no/3784
-// Submission: https://yukicoder.me/submissions/1202756
+// Submission: https://yukicoder.me/submissions/1205203
 
 // Library: Graph/Affine_Walk_Ranges.cpp
 // SPDX-License-Identifier: CC0-1.0

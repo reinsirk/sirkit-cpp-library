@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: d6d4f7d33d582e5cdeafcf9f61bfdd751980f5041ddf65b54a950570d3feecad
 // Verify: https://onlinejudge.u-aizu.ac.jp/problems/0085
-// Submission: https://onlinejudge.u-aizu.ac.jp/solutions/problem/0085/review/11814518/reinsirk/C++23
+// Submission: https://onlinejudge.u-aizu.ac.jp/solutions/problem/0085/review/11832590/reinsirk/C++23
 
 // Library: Algorithm/Josephus.cpp
 // SPDX-License-Identifier: CC0-1.0

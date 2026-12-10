@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 2d7079c3d2a8db45da7f30274d9f24b08a53443d6478bb89b2277f38d3ae1652
 // Verify: https://judge.yosupo.jp/problem/mul_modp_convolution
-// Submission: https://judge.yosupo.jp/submission/419871
+// Submission: https://judge.yosupo.jp/submission/422804
 
 // Library: Math/Multiplicative_Convolution.cpp
 // SPDX-License-Identifier: CC0-1.0

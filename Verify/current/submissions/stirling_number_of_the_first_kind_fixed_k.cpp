@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 0cdca31f6ccbe4091c8353718227dc12c8d5161bc7f41f12ab0c160e10084157
 // Verify: https://judge.yosupo.jp/problem/stirling_number_of_the_first_kind_fixed_k
-// Submission: https://judge.yosupo.jp/submission/420897
+// Submission: https://judge.yosupo.jp/submission/422843
 
 // Library: Math/Stirling_Columns.cpp
 // SPDX-License-Identifier: CC0-1.0

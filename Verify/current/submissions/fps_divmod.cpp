@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 6fb18f222acc3a96d3815f9fcc54994ccf754070089c00823da7dd071bac8a8f
 // Verify: https://judge.yosupo.jp/problem/division_of_polynomials
-// Submission: http://judge.yosupo.jp/submission/420435
+// Submission: https://judge.yosupo.jp/submission/422857
 
 // Library: Math/Formal_Power_Series.cpp
 // SPDX-License-Identifier: CC0-1.0

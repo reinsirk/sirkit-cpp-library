@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 4550ef4f981acada7619a6a96c98e5a5fc48e01e0f89870957addf75be5145af
 // Verify: https://judge.yosupo.jp/problem/dynamic_tree_subtree_add_subtree_sum
-// Submission: https://judge.yosupo.jp/submission/421071
+// Submission: https://judge.yosupo.jp/submission/422770
 
 // Library: DataStructure/Euler_Tour_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

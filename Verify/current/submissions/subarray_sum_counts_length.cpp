@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: dcec53efb3ebbee84e59bcb0e2171d63dac4806f18f97069eff01da977aed57c
 // Verify: https://atcoder.jp/contests/awc0198/tasks/awc0198_d
-// Submission: https://atcoder.jp/contests/awc0198/submissions/81257195
+// Submission: https://atcoder.jp/contests/awc0198/submissions/81386162
 
 // Library: Algorithm/Subarray_Sum_Counts.cpp
 // SPDX-License-Identifier: CC0-1.0

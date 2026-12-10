@@ -1,9 +1,10 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: af35091795389597bd0bf765527c8bb789a129fa6f05c083f89261d0ce8334cb
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC optimize("O3", "unroll-loops")
 #endif
 // Verify: https://judge.yosupo.jp/problem/two_sat
-// Submission: https://judge.yosupo.jp/submission/421131
+// Submission: https://judge.yosupo.jp/submission/422851
 
 // Library: Graph/Two_SAT.cpp
 // SPDX-License-Identifier: CC0-1.0

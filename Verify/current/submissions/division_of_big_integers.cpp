@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: c849edb0da15473608c554b04854171628435b22ebeafc3897e9fcc83ee18610
 // Verify: https://judge.yosupo.jp/problem/division_of_big_integers
-// Submission: https://judge.yosupo.jp/submission/420404
+// Submission: https://judge.yosupo.jp/submission/422767
 
 // Library: Math/Big_Integer.cpp
 // SPDX-License-Identifier: CC0-1.0

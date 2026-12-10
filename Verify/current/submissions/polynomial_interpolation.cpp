@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 00875c099b11f8b8a44314b2df7af73aac0783705e0e39a08231137be614a16f
 // Verify: https://judge.yosupo.jp/problem/polynomial_interpolation
-// Submission: https://judge.yosupo.jp/submission/420521
+// Submission: https://judge.yosupo.jp/submission/422821
 
 // Library: Math/Polynomial.cpp
 // SPDX-License-Identifier: CC0-1.0

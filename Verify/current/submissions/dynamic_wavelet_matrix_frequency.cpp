@@ -1,9 +1,10 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 6649ffb30c9ec31921aae0561f72cbe4d17fe49c98de68f77aa744512875d20f
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/point_set_range_frequency
-// Submission: https://judge.yosupo.jp/submission/421074
+// Submission: https://judge.yosupo.jp/submission/422773
 
 // Library: DataStructure/Dynamic_Wavelet_Matrix.cpp
 // SPDX-License-Identifier: CC0-1.0

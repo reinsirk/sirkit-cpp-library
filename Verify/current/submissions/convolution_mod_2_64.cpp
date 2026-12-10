@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 6679f29e2ac36c4ee1f84135e520abfbf8ea4117f4492f3013fe762479269f88
 // Verify: https://judge.yosupo.jp/problem/convolution_mod_2_64
-// Submission: https://judge.yosupo.jp/submission/420217
+// Submission: https://judge.yosupo.jp/submission/422629
 
 // Library: Math/Convolution_Wrap64.cpp
 // SPDX-License-Identifier: CC0-1.0

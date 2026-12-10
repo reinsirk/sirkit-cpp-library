@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: a2fe5c1e248d3e17a7240f290f56366cdd9836e9dc76b4c3177892eec0bd0938
 // Verify: https://atcoder.jp/contests/abc460/tasks/abc460_g
-// Submission: https://atcoder.jp/contests/abc460/submissions/81257110
+// Submission: https://atcoder.jp/contests/abc460/submissions/81385598
 
 // Library: Graph/Dynamic_Color_Component_Sum.cpp
 // SPDX-License-Identifier: CC0-1.0

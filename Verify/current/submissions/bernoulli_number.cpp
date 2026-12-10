@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 512ccfd825d91a1fb08cfb947d89ff38d108284ab8ec4a063c9eef69cb9a95d2
 // Verify: https://judge.yosupo.jp/problem/bernoulli_number
-// Submission: https://judge.yosupo.jp/submission/419815
+// Submission: https://judge.yosupo.jp/submission/422620
 
 // Library: Math/Combinatorial_Sequences.cpp
 // SPDX-License-Identifier: CC0-1.0

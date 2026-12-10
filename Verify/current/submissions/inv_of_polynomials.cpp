@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: f18bc1b3cad88a7ebce5568ac379740360facba4a52874184eec570d4fdf7986
 // Verify: https://judge.yosupo.jp/problem/inv_of_polynomials
-// Submission: https://judge.yosupo.jp/submission/420475
+// Submission: https://judge.yosupo.jp/submission/422792
 
 // Library: Math/Polynomial_GCD.cpp
 // SPDX-License-Identifier: CC0-1.0

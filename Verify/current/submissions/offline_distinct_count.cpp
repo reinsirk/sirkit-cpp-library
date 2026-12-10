@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 552f081743303853a44abc321cfd29616cd6c1e44177f3edda69cf8186e8c9a4
 // Verify: https://judge.yosupo.jp/problem/static_range_count_distinct
-// Submission: https://judge.yosupo.jp/submission/419655
+// Submission: https://judge.yosupo.jp/submission/422814
 
 // Library: Algorithm/Offline_Distinct_Count.cpp
 // SPDX-License-Identifier: CC0-1.0

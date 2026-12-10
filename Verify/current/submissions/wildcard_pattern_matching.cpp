@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: ad34198db641d0722a2af28e53114f485da9ed7df93898a346ab802ede580ecd
 // Verify: https://judge.yosupo.jp/problem/wildcard_pattern_matching
-// Submission: https://judge.yosupo.jp/submission/422091
+// Submission: https://judge.yosupo.jp/submission/422854
 
 // Library: String/Wildcard_Pattern_Matching.cpp
 // SPDX-License-Identifier: CC0-1.0

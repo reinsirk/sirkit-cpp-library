@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 48149fbe58d5e9889dad7053806bf605a865e8800f10095bd542f4c452fecdb7
 // Verify: https://judge.yosupo.jp/problem/dynamic_sequence_range_affine_range_sum
-// Submission: https://judge.yosupo.jp/submission/422071
+// Submission: https://judge.yosupo.jp/submission/422769
 
 // Library: DataStructure/Dynamic_Affine_Sequence.cpp
 // SPDX-License-Identifier: CC0-1.0

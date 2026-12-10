@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: e158839d764e270dccd8830c9244766a916afa7c3820a8612798e4ecc073e29f
 // Verify: https://judge.yosupo.jp/problem/consecutive_terms_of_linear_recurrent_sequence
-// Submission: https://judge.yosupo.jp/submission/419824
+// Submission: https://judge.yosupo.jp/submission/422626
 
 // Library: Math/Consecutive_Linear_Recurrence.cpp
 // SPDX-License-Identifier: CC0-1.0

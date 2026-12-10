@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 97a5f791f79ff683e41b21539d550d08f6a637e90e1f077fc9d8338bd985bfcc
 // Verify: https://yukicoder.me/problems/no/2020
-// Submission: https://yukicoder.me/submissions/1204486
+// Submission: https://yukicoder.me/submissions/1205246
 
 // Library: String/Offline_Prefix_Lcp_Sum.cpp
 // SPDX-License-Identifier: CC0-1.0

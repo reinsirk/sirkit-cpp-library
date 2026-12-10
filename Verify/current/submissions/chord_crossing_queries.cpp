@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: a46d188563cddf10375bad437658ed20ef3b5e37f06d4bcf1f44b537ee297edd
 // Verify: https://atcoder.jp/contests/abc405/tasks/abc405_f
-// Submission: https://atcoder.jp/contests/abc405/submissions/81257032
+// Submission: https://atcoder.jp/contests/abc405/submissions/81380815
 
 // Library: Geometry/Chord_Crossing_Queries.cpp
 // SPDX-License-Identifier: CC0-1.0

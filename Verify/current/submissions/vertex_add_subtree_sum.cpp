@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: e29cabc9142d240f2e046735293ab4b324d171aaef56d8a791cd661d1e7fd925
 // Verify: https://judge.yosupo.jp/problem/vertex_add_subtree_sum
-// Submission: https://judge.yosupo.jp/submission/421591
+// Submission: https://judge.yosupo.jp/submission/422852
 
 // Library: Graph/Subtree_Intervals.cpp
 // SPDX-License-Identifier: CC0-1.0

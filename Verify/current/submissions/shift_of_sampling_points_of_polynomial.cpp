@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 33ce61efe90b9ca28d3ff479495d7c7b263ee02bd50c78218d7e605b27094be1
 // Verify: https://judge.yosupo.jp/problem/shift_of_sampling_points_of_polynomial
-// Submission: https://judge.yosupo.jp/submission/419929
+// Submission: https://judge.yosupo.jp/submission/422839
 
 // Library: Math/Consecutive_Polynomial_Evaluation.cpp
 // SPDX-License-Identifier: CC0-1.0

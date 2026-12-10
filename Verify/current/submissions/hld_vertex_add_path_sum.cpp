@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: d45eee405f830c52cb93bf165cae802292835be5014b0b1b07a6ff55c7a8f365
 // Verify: https://judge.yosupo.jp/problem/vertex_add_path_sum
-// Submission: https://judge.yosupo.jp/submission/421587
+// Submission: https://judge.yosupo.jp/submission/422789
 
 // Library: Graph/Heavy_Light_Decomposition.cpp
 // SPDX-License-Identifier: CC0-1.0

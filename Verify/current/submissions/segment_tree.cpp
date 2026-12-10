@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 8e10f3d0656ed5a609cca0b5eeb3b099066d4c29986d936c6fd176c74e90d95b
 // Verify: https://judge.yosupo.jp/problem/point_add_range_sum
-// Submission: https://judge.yosupo.jp/submission/421124
+// Submission: https://judge.yosupo.jp/submission/422837
 
 // Library: DataStructure/Segment_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: d2db5ab4075a8eef3857f4f118504ece740f4417176258ed2186458f196145d4
 // Verify: https://yukicoder.me/problems/no/1875
-// Submission: https://yukicoder.me/submissions/1203226
+// Submission: https://yukicoder.me/submissions/1205251
 
 // Library: Math/Polynomial_Moments.cpp
 // SPDX-License-Identifier: CC0-1.0

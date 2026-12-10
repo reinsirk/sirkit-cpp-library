@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: d0284682fc90eac9dc8b8253075dac76c04d37bc08b332ad150427430770088d
 // Verify: https://judge.yosupo.jp/problem/vertex_add_path_sum
-// Submission: https://judge.yosupo.jp/submission/422073
+// Submission: https://judge.yosupo.jp/submission/422772
 
 // Library: Graph/Dynamic_Tree_Distances.cpp
 // SPDX-License-Identifier: CC0-1.0

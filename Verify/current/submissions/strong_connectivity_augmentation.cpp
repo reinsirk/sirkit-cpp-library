@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: d41ed5baef6735e356f0fb2390ea47991be3d453644ae6665817b17f55ce73cd
 // Verify: https://onlinejudge.u-aizu.ac.jp/problems/0366
-// Submission: https://onlinejudge.u-aizu.ac.jp/solutions/problem/0366/review/11805174/reinsirk/C++23
+// Submission: https://onlinejudge.u-aizu.ac.jp/solutions/problem/0366/review/11833086/reinsirk/C++23
 
 // Library: Graph/Strong_Connectivity_Augmentation.cpp
 // SPDX-License-Identifier: CC0-1.0

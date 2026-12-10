@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 74163744527d08e833e77f37a2b579d69bae116ee8302095edc8352a347c520b
 // Verify: https://atcoder.jp/contests/awc0014/tasks/awc0014_e
-// Submission: https://atcoder.jp/contests/awc0014/submissions/81257186
+// Submission: https://atcoder.jp/contests/awc0014/submissions/81386042
 
 // Library: DataStructure/Range_Fenwick_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

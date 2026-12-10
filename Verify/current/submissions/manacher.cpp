@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 288ebf3e2062cc84492264a90f07418d27b310b7cbf1327cf52a5c7ea9433830
 // Verify: https://judge.yosupo.jp/problem/enumerate_palindromes
-// Submission: https://judge.yosupo.jp/submission/422079
+// Submission: https://judge.yosupo.jp/submission/422798
 
 // Library: String/Manacher.cpp
 // SPDX-License-Identifier: CC0-1.0

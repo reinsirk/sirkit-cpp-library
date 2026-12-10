@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: dee9fc95f42d188f1a6c829e27f14dff6bba0d76c439a19ab59c6366ed275274
 // Verify: https://judge.yosupo.jp/problem/incremental_scc
-// Submission: https://judge.yosupo.jp/submission/421089
+// Submission: https://judge.yosupo.jp/submission/422790
 
 // Library: Graph/Incremental_SCC.cpp
 // SPDX-License-Identifier: CC0-1.0
