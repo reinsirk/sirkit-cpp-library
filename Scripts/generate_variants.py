@@ -25,6 +25,18 @@ COMPILER_MACROS = {
     },
 }
 COMPILERS = tuple(COMPILER_MACROS)
+ARCHITECTURE_LABELS = {"x86-64": "x86-64", "arm64": "ARM64", "other": "その他（標準C++）"}
+ARCHITECTURE_CONDITIONS = {
+    "x86-64": re.compile(r"(?:__x86_64|__amd64|__i[3-6]86)(?:__)?|_M_(?:X64|AMD64|IX86(?:_FP)?)|"
+                          r"__(?:AVX\w*|SSE\w*|SSSE3|MMX|POPCNT|BMI2?|PCLMUL\w*|FMA\w*)__"),
+    "arm64": re.compile(r"__aarch64__|__arm64__|_M_ARM64(?:EC)?|__ARM_(?:NEON|FEATURE_SVE)\w*"),
+    "riscv64": re.compile(r"__riscv_(?:v|zve|zvl)\w*"),
+}
+SIMD_KERNEL_GUARDS = {
+    "x86-64": {"SIRKIT_HAFNIAN_AVX2", "SIRKIT_PRIME_DISCRETE_LOG_SIMD", "SIRKIT_RECTANGLE_COVERAGE_AVX2",
+               "SIRKIT_SET_POWER_SERIES_AVX512"},
+    "arm64": {"SIRKIT_SET_POWER_SERIES_NEON"},
+}
 
 
 @dataclass(frozen=True)
@@ -104,13 +116,15 @@ def simplify(text: str) -> Expression:
     return Expression(None, text)
 
 
-def evaluate(text: str, known: dict[str, bool]) -> Expression:
+def evaluate(text: str, known: dict[str, bool], zero_macros: frozenset[str] = frozenset()) -> Expression:
     text = re.sub(r"/\*.*?\*/", " ", text)
     text = text.split("//", 1)[0].strip()
     def defined(match: re.Match[str]) -> str:
         name = match[1] or match[2]
         return str(int(known[name])) if name in known else match[0]
     replaced = re.sub(r"\bdefined\s*(?:\(\s*([A-Za-z_]\w*)\s*\)|([A-Za-z_]\w*))", defined, text)
+    if zero_macros:
+        replaced = re.sub(r"\b[A-Za-z_]\w*\b", lambda match: "0" if match[0] in zero_macros else match[0], replaced)
     if replaced == text:
         return Expression(None, text)
     return simplify(replaced)
@@ -187,31 +201,58 @@ def parse(source: str) -> list:
 
 
 def specialize(source: str, compiler: str, fast: bool = False) -> str:
-    original = source
-    source = unwrap_source(source)
-    wrapped = original != source
     if compiler not in COMPILER_MACROS:
         raise ValueError("対応するコンパイラを指定してください: " + compiler)
     known = dict(COMPILER_MACROS[compiler])
     if fast:
         known["SKIP_RUNTIME_CHECKS"] = True
     if not known:
-        return original
+        return source
     for name in known:
         updates = re.findall(r"^\s*#\s*(define|undef)\s+" + re.escape(name) + r"\b([^\n]*)", source, re.M)
         if name == "SKIP_RUNTIME_CHECKS" and all(kind == "define" and not value.strip() for kind, value in updates):
             continue
         if updates:
             raise ValueError("特殊化するマクロをソース内で変更しています: " + name)
+    return filter_conditionals(source, known)
+
+
+def architecture_source(source: str, architecture: str) -> str:
+    """対象外のCPU向けの分岐を除き、対象CPUでの機能判定は残す。"""
+    if architecture not in ARCHITECTURE_LABELS:
+        raise ValueError("対応するアーキテクチャを指定してください: " + architecture)
+    identifiers = set(re.findall(r"\b(?:__|_M_)[A-Za-z_]\w*\b", source))
+    foreign = {name for cpu, pattern in ARCHITECTURE_CONDITIONS.items() if cpu != architecture
+               for name in identifiers if pattern.fullmatch(name)}
+    local_guards = frozenset(name for cpu, names in SIMD_KERNEL_GUARDS.items() if cpu != architecture
+                             for name in names if name in source)
+    known = dict.fromkeys(foreign | local_guards, False)
+    if architecture == "other" and "SIRKIT_DISABLE_SIMD" in source:
+        known["SIRKIT_DISABLE_SIMD"] = True
+    if not known:
+        return source
+    return filter_conditionals(source, known, frozenset(foreign) | local_guards, local_guards)
+
+
+def filter_conditionals(source: str, known: dict[str, bool], zero_macros: frozenset[str] = frozenset(),
+                        discard_macros: frozenset[str] = frozenset()) -> str:
+    original = source
+    source = unwrap_source(source)
+    wrapped = original != source
     def render(nodes: list) -> str:
         pieces: list[str] = []
         for node in nodes:
             if isinstance(node, str):
+                if discard_macros:
+                    name, arguments = directive(node)
+                    if name in ("define", "undef") and arguments and arguments.split(None, 1)[0] in discard_macros:
+                        continue
                 pieces.append(node)
                 continue
             emitted = False
             for branch in node.branches:
-                expression = Expression(True, "1") if branch.condition is None else evaluate(branch.condition, known)
+                expression = (Expression(True, "1") if branch.condition is None
+                              else evaluate(branch.condition, known, zero_macros))
                 if expression.value is False:
                     continue
                 if expression.value is True:

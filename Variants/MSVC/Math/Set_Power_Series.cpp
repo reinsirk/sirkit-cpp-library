@@ -11,6 +11,9 @@
 // set_series_log(f): 定数項（添字0）が1の集合冪級数の対数を取る。
 // いずれも法998244353。同じ長さ2^nのuint32_t列を渡し、nは0..20。uint32_t全域を法で正規化する。
 // 要素は集合のビットマスクで添字を付ける。nを全集合の要素数とし、各O((n+1)^2*2^n)時間・O(2^n)領域。
+// 対応するx86のGCC・ClangではAVX2を使う。AVX-512F対象のビルドやSIRKIT_ENABLE_AVX512で512ビット経路も有効。
+// ARM64でNeonを使用できるビルドでは、和集合の積にNeonを使う。
+// SIRKIT_DISABLE_SIMDを定義すると標準C++経路を選ぶ。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
@@ -21,6 +24,10 @@
 #include <span>
 #include <stdexcept>
 #include <vector>
+#if !defined(SIRKIT_DISABLE_SIMD) && defined(__aarch64__) && defined(__ARM_NEON)
+#include <arm_neon.h>
+#define SIRKIT_SET_POWER_SERIES_NEON
+#endif
 
 // SIRKIT_NAMESPACE_OPEN_V1
 namespace sirkit {
@@ -30,6 +37,24 @@ namespace detail
 {
 inline constexpr std::uint32_t kSetSeriesMod = 998244353;
 inline constexpr std::size_t kSetSeriesMaxSize = std::size_t{1} << 20;
+inline constexpr std::uint32_t kSetSeriesMontgomeryInverse = 998244351;
+static_assert(kSetSeriesMod * kSetSeriesMontgomeryInverse == ~std::uint32_t{0});
+inline constexpr auto kSetSeriesRadix = (std::uint64_t{1} << 32) % kSetSeriesMod;
+inline constexpr std::uint32_t kSetSeriesRadixSquared = kSetSeriesRadix * kSetSeriesRadix % kSetSeriesMod;
+
+inline std::size_t SubsetInsertBit(std::size_t index, std::size_t bit) noexcept
+{
+    return index + (index & ~(bit - 1)) + bit;
+}
+
+inline bool SubsetUseSimd() noexcept
+{
+#if defined(SIRKIT_SET_POWER_SERIES_NEON)
+    return true;
+#else
+    return false;
+#endif
+}
 
 inline void CheckSetSeriesSize(std::size_t size)
 {
@@ -119,7 +144,7 @@ inline void SubsetTransform(std::uint32_t *values, std::size_t length)
     }
 }
 
-inline void SubsetUnionProduct(std::uint32_t *a, std::uint32_t *b, std::size_t length)
+inline void SubsetUnionProductScalar(std::uint32_t *a, std::uint32_t *b, std::size_t length)
 {
     if (length <= kSetSeriesTile)
     {
@@ -137,22 +162,170 @@ inline void SubsetUnionProduct(std::uint32_t *a, std::uint32_t *b, std::size_t l
     SubsetRadixFour<false>(b, quarter);
     for (std::size_t k = 0; k < 4; ++k)
     {
-        SubsetUnionProduct(a + k * quarter, b + k * quarter, quarter);
+        SubsetUnionProductScalar(a + k * quarter, b + k * quarter, quarter);
     }
     SubsetRadixFour<true>(a, quarter);
 }
 
+
+#ifdef SIRKIT_SET_POWER_SERIES_NEON
+template <bool Inverse>
+inline uint32x4_t SubsetCombineNeon(uint32x4_t destination, uint32x4_t source) noexcept
+{
+    const auto modulus = vdupq_n_u32(kSetSeriesMod);
+    if constexpr (Inverse)
+    {
+        const auto difference = vsubq_u32(destination, source);
+        return vminq_u32(difference, vaddq_u32(difference, modulus));
+    }
+    else
+    {
+        const auto sum = vaddq_u32(destination, source);
+        return vminq_u32(sum, vsubq_u32(sum, modulus));
+    }
+}
+
+inline uint32x2_t SubsetReduceNeon(uint64x2_t product) noexcept
+{
+    const auto correction = vmul_n_u32(vmovn_u64(product), kSetSeriesMontgomeryInverse);
+    return vshrn_n_u64(vmlal_n_u32(product, correction, kSetSeriesMod), 32);
+}
+
+inline uint32x4_t SubsetMultiplyNeon(uint32x4_t a, uint32x4_t b) noexcept
+{
+    const auto low = SubsetReduceNeon(vmull_u32(vget_low_u32(a), vget_low_u32(b)));
+    const auto high = SubsetReduceNeon(vmull_high_u32(a, b));
+    const auto value = vcombine_u32(SubsetReduceNeon(vmull_n_u32(low, kSetSeriesRadixSquared)),
+                                    SubsetReduceNeon(vmull_n_u32(high, kSetSeriesRadixSquared)));
+    return vminq_u32(value, vsubq_u32(value, vdupq_n_u32(kSetSeriesMod)));
+}
+
+inline uint32x4_t SubsetNormalizeNeon(uint32x4_t value) noexcept
+{
+    for (const auto multiple : {4, 2, 1})
+    {
+        value = vminq_u32(value, vsubq_u32(value, vdupq_n_u32(multiple * kSetSeriesMod)));
+    }
+    return value;
+}
+
+template <bool Inverse>
+inline void SubsetRadixFourNeon(std::uint32_t *values, std::size_t stride)
+{
+    for (std::size_t i = 0; i < stride; i += 4)
+    {
+        auto *start = values + i;
+        const auto a = vld1q_u32(start);
+        const auto b = vld1q_u32(start + stride);
+        const auto c = vld1q_u32(start + 2 * stride);
+        const auto d = vld1q_u32(start + 3 * stride);
+        const auto one = SubsetCombineNeon<Inverse>(b, a);
+        const auto two = SubsetCombineNeon<Inverse>(c, a);
+        const auto three = SubsetCombineNeon<Inverse>(SubsetCombineNeon<Inverse>(d, b), two);
+        vst1q_u32(start + stride, one);
+        vst1q_u32(start + 2 * stride, two);
+        vst1q_u32(start + 3 * stride, three);
+    }
+}
+
+template <bool Inverse>
+inline void SubsetTransformNeon(std::uint32_t *values, std::size_t length)
+{
+    for (std::size_t block = 0; block < length; block += 4)
+    {
+        SubsetRadixFour<Inverse>(values + block, 1);
+    }
+    std::size_t stride = 4;
+    for (; stride * 4 <= length; stride *= 4)
+    {
+        for (std::size_t block = 0; block < length; block += 4 * stride)
+        {
+            SubsetRadixFourNeon<Inverse>(values + block, stride);
+        }
+    }
+    if (stride < length)
+    {
+        for (std::size_t i = 0; i < stride; i += 4)
+        {
+            auto *destination = values + stride + i;
+            vst1q_u32(destination, SubsetCombineNeon<Inverse>(vld1q_u32(destination), vld1q_u32(values + i)));
+        }
+    }
+}
+
+inline void SubsetUnionProductNeon(std::uint32_t *a, std::uint32_t *b, std::size_t length)
+{
+    if (length <= kSetSeriesTile)
+    {
+        SubsetTransformNeon<false>(a, length);
+        SubsetTransformNeon<false>(b, length);
+        for (std::size_t i = 0; i < length; i += 4)
+        {
+            vst1q_u32(a + i, SubsetMultiplyNeon(vld1q_u32(a + i), vld1q_u32(b + i)));
+        }
+        SubsetTransformNeon<true>(a, length);
+        return;
+    }
+    const auto quarter = length / 4;
+    SubsetRadixFourNeon<false>(a, quarter);
+    SubsetRadixFourNeon<false>(b, quarter);
+    for (std::size_t k = 0; k < 4; ++k)
+    {
+        SubsetUnionProductNeon(a + k * quarter, b + k * quarter, quarter);
+    }
+    SubsetRadixFourNeon<true>(a, quarter);
+}
+
+inline void SubsetNormalizeInputsNeon(
+    std::uint32_t *left, std::uint32_t *right, std::span<const std::uint32_t> a, std::span<const std::uint32_t> b)
+{
+    for (std::size_t i = 0; i < a.size(); i += 4)
+    {
+        vst1q_u32(left + i, SubsetNormalizeNeon(vld1q_u32(a.data() + i)));
+        vst1q_u32(right + i, SubsetNormalizeNeon(vld1q_u32(b.data() + i)));
+    }
+}
+#endif
+
+inline void SubsetUnionProduct(std::uint32_t *a, std::uint32_t *b, std::size_t length,
+                               [[maybe_unused]] bool use_simd, [[maybe_unused]] bool use_avx512)
+{
+#if defined(SIRKIT_SET_POWER_SERIES_NEON)
+    if (use_simd)
+    {
+        SubsetUnionProductNeon(a, b, length);
+        return;
+    }
+#endif
+    SubsetUnionProductScalar(a, b, length);
+}
+
 inline std::vector<std::uint32_t> SetWeightedSubsetProduct(
-    std::span<const std::uint32_t> a, std::span<const std::uint32_t> b, unsigned dimensions)
+    std::span<const std::uint32_t> a, std::span<const std::uint32_t> b, unsigned dimensions, bool use_simd)
 {
     std::vector<std::uint32_t> result(a.size()), buffer(a.size());
-    for (std::size_t i = 0; i < a.size(); ++i)
+    const bool use_avx512 =
+#ifdef SIRKIT_SET_POWER_SERIES_AVX512
+        use_simd && a.size() / 2 >= kSetSeriesTile && __builtin_cpu_supports("avx512f");
+#else
+        false;
+#endif
+#if defined(SIRKIT_SET_POWER_SERIES_NEON)
+    if (use_simd)
     {
-        result[i] = a[i] % kSetSeriesMod;
-        buffer[i] = b[i] % kSetSeriesMod;
+        SubsetNormalizeInputsNeon(result.data(), buffer.data(), a, b);
+    }
+    else
+#endif
+    {
+        for (std::size_t i = 0; i < a.size(); ++i)
+        {
+            result[i] = a[i] % kSetSeriesMod;
+            buffer[i] = b[i] % kSetSeriesMod;
+        }
     }
     // まず和集合が一致する組をすべて数える。各要素を両方に含む組は後の補正で引く。
-    SubsetUnionProduct(result.data(), buffer.data(), a.size());
+    SubsetUnionProduct(result.data(), buffer.data(), a.size(), use_simd, use_avx512);
     auto left = std::span(buffer).first(buffer.size() / 2);
     auto right = std::span(buffer).last(buffer.size() / 2);
     constexpr auto reciprocal = [] {
@@ -202,10 +375,6 @@ inline std::vector<std::uint32_t> SetWeightedSubsetProduct(
         products(low, inverse_low, 0);
         products(high, inverse_high, first_half);
         const std::size_t bit = std::size_t{1} << removed;
-        const auto lift = [bit](std::size_t i)
-        {
-            return i + (i & ~(bit - 1)) + bit;
-        };
         // ビットを戻しても連続する範囲ごとに走査する。
         const auto step = std::min(bit, low.size());
         const auto visit = [&](auto &&apply)
@@ -215,25 +384,31 @@ inline std::vector<std::uint32_t> SetWeightedSubsetProduct(
                 const auto start = h * low.size();
                 for (std::size_t j = 0; j < low.size(); j += step)
                 {
-                    const auto base = lift(start + j);
-                    for (auto k = j; k < j + step; ++k)
-                    {
-                        apply(start + k, base + k - j, h, k);
-                    }
+                    apply(start + j, SubsetInsertBit(start + j, bit), h, j);
                 }
             }
         };
         visit([&](std::size_t i, std::size_t original, std::size_t h, std::size_t j)
         {
-            const auto scale = SubsetMultiply(low[j], high[h]);
-            left[i] = SubsetMultiply(a[original], scale);
-            right[i] = SubsetMultiply(b[original], scale);
+            for (std::size_t k = 0; k < step; ++k)
+            {
+                const auto scale = SubsetMultiply(low[j + k], high[h]);
+                left[i + k] = SubsetMultiply(a[original + k], scale);
+                right[i + k] = SubsetMultiply(b[original + k], scale);
+            }
         });
-        SubsetUnionProduct(left.data(), right.data(), left.size());
+#if defined(SIRKIT_SET_POWER_SERIES_NEON)
+        SubsetUnionProduct(left.data(), right.data(), left.size(), use_simd, use_avx512);
+#else
+        SubsetUnionProductScalar(left.data(), right.data(), left.size());
+#endif
         visit([&](std::size_t i, std::size_t original, std::size_t h, std::size_t j)
         {
-            const auto scale = SubsetMultiply(inverse_low[j], inverse_high[h]);
-            result[original] = SubsetSubtract(result[original], SubsetMultiply(left[i], scale));
+            for (std::size_t k = 0; k < step; ++k)
+            {
+                const auto scale = SubsetMultiply(inverse_low[j + k], inverse_high[h]);
+                result[original + k] = SubsetSubtract(result[original + k], SubsetMultiply(left[i + k], scale));
+            }
         });
     }
     return result;
@@ -245,7 +420,7 @@ inline std::vector<std::uint32_t> SetSubsetProduct(std::span<const std::uint32_t
     const std::size_t n = static_cast<std::size_t>(std::countr_zero(a.size()));
     if (n >= 8)
     {
-        return SetWeightedSubsetProduct(a, b, static_cast<unsigned>(n));
+        return SetWeightedSubsetProduct(a, b, static_cast<unsigned>(n), SubsetUseSimd());
     }
     const std::size_t width = n + 1;
     std::vector<std::uint8_t> ranks(a.size());
@@ -380,7 +555,9 @@ inline std::vector<std::uint32_t> set_series_log(std::span<const std::uint32_t> 
     }
     return result;
 }
+#undef SIRKIT_SET_POWER_SERIES_AVX512
 #endif
+#undef SIRKIT_SET_POWER_SERIES_NEON
 } // namespace sirkit
 // SIRKIT_NAMESPACE_CLOSE_V1
 // SIRKIT_NAMESPACE_END_V1

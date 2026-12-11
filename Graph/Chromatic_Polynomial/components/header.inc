@@ -20,6 +20,9 @@
 #include <stdexcept>
 #include <utility>
 #include <vector>
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(__i386__))
+#include <immintrin.h>
+#endif
 
 // SIRKIT_NAMESPACE_OPEN_V1
 namespace sirkit {

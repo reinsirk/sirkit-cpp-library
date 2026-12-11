@@ -2,7 +2,12 @@
 #include "../../../Math/Set_Power_Series.cpp"
 #include <array>
 #include <cassert>
+#include <limits>
 #include <random>
+
+#if defined(SIRKIT_TEST_REQUIRE_NEON) && !defined(__aarch64__)
+#error SIRKIT_TEST_REQUIRE_NEON requires an ARM64 target
+#endif
 
 namespace
 {
@@ -71,6 +76,22 @@ int main()
     using sirkit::set_series_exp;
     using sirkit::set_series_log;
     using sirkit::subset_convolution;
+#ifdef SIRKIT_TEST_REQUIRE_NEON
+    if (!sirkit::detail::SubsetUseSimd())
+    {
+        return 1;
+    }
+
+    // 実行時選択を確かめた上で、SIMD専用カーネルも直接実行する。
+    std::vector<std::uint32_t> vector_left(128, kMod - 1), vector_right(128, kMod - 2);
+    auto scalar_left = vector_left, scalar_right = vector_right;
+    sirkit::detail::SubsetUnionProductNeon(vector_left.data(), vector_right.data(), vector_left.size());
+    sirkit::detail::SubsetUnionProductScalar(scalar_left.data(), scalar_right.data(), scalar_left.size());
+    if (vector_left != scalar_left)
+    {
+        return 2;
+    }
+#endif
     const std::vector<std::uint32_t> zero(8);
     const auto identity = set_series_exp(zero);
     assert(identity[0] == 1 && set_series_log(identity) == zero);
@@ -96,8 +117,30 @@ int main()
         }
     }
 
+    // 小・大両方のSIMD経路を、変換の区切りをまたぐ添字も含めて照合する。
+    constexpr std::array<std::uint32_t, 8> boundary{
+        0, kMod - 1, kMod, 2 * kMod - 1, 2 * kMod, 4 * kMod - 1, 4 * kMod,
+        std::numeric_limits<std::uint32_t>::max(),
+    };
+    for (const unsigned n : {9U, 10U, 13U, 14U})
+    {
+        std::vector<std::uint32_t> left(std::size_t{1} << n), right(left.size());
+        for (std::size_t i = 0; i < left.size(); ++i)
+        {
+            left[i] = boundary[i % boundary.size()];
+            right[i] = static_cast<std::uint32_t>(random());
+        }
+        const auto actual = subset_convolution(left, right);
+        assert(actual == sirkit::detail::SetWeightedSubsetProduct(left, right, n, false));
+        for (std::size_t mask = 0; mask < left.size(); ++mask)
+        {
+            assert(actual[mask] == direct_product_at(left, right, mask));
+        }
+    }
+
     std::vector<std::uint32_t> a(std::size_t{1} << 17, kMod - 1), b(a.size(), kMod - 2);
     const auto product = subset_convolution(a, b);
+    assert(product == sirkit::detail::SetWeightedSubsetProduct(a, b, 17, false));
     for (std::size_t mask = 0; mask < a.size(); ++mask)
     {
         assert(product[mask] == (2U << std::popcount(mask)) % kMod);

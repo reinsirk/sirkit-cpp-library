@@ -30,7 +30,38 @@ void compare(const DynamicBitset& b,const std::vector<bool>& a){
 }
 std::vector<bool> shift(const std::vector<bool>& a,std::size_t k,bool left){std::vector<bool>b(a.size());if(k>=a.size())return b;for(std::size_t i=0;i<a.size();++i){if(left){if(i>=k)b[i]=a[i-k];}else if(k<a.size()-i)b[i]=a[i+k];}return b;}
 void shift_case(const DynamicBitset& b,const std::vector<bool>& a,std::size_t k){auto l=b;l<<=k;compare(l,shift(a,k,true));require(l==(b<<k));auto r=b;r>>=k;compare(r,shift(a,k,false));require(r==(b>>k));auto o=b;o.shift_or(k);auto expected=shift(a,k,true);for(std::size_t i=0;i<a.size();++i)expected[i]=expected[i]||a[i];compare(o,expected);}
+
+#ifdef SIRKIT_TEST_REQUIRE_NEON
+// ベクトルの本体、短い最終反復、選択境界を独立な1ビット検査と照合する。
+void check_vector_words() {
+    std::mt19937_64 bits(5920888978ULL);
+    for (const auto size : {4032U, 4096U, 4159U, 8191U, 8255U, 32771U}) {
+        DynamicBitset a(size), b(size);
+        std::size_t count = 0, common = 0;
+        for (std::size_t i = 0; i < size; ++i) {
+            const bool x = (bits() & 1) != 0, y = (bits() & 1) != 0;
+            a.set(i, x);
+            b.set(i, y);
+            count += x;
+            common += x && y;
+        }
+        const auto words = a.words().size();
+        const auto* first = a.words().data();
+        const auto* second = b.words().data();
+        require(::sirkit::detail::bitset_count_words_neon<false>(first, nullptr, words) == count);
+        require(::sirkit::detail::bitset_count_words_neon<true>(first, second, words) == common);
+        require(::sirkit::detail::bitset_parity_words_neon(first, second, words) == (common % 2 != 0));
+        require(a.count() == count);
+        require(a.intersection_count(b) == common);
+        require(a.intersection_parity(b) == (common % 2 != 0));
+    }
+}
+#endif
+
 void run_checks(){
+#ifdef SIRKIT_TEST_REQUIRE_NEON
+ check_vector_words();
+#endif
  require(::sirkit::detail::DynamicBitsetWordCount(128, 2)==2);
  bool too_long=false;
  try { (void)::sirkit::detail::DynamicBitsetWordCount(129, 2); }

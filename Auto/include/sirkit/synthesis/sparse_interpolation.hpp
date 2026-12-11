@@ -8,6 +8,7 @@
 #include "oracle_batch.hpp"
 
 #include <Math/Berlekamp_Massey.cpp>
+#include <Math/Modular_Arithmetic.cpp>
 #include <Math/Polynomial_Factorization.cpp>
 #include <Math/Primitive_Root.cpp>
 
@@ -161,6 +162,17 @@ template <class Field>
     if (order == 1)
     {
         return std::vector<Field>{Field{0} - characteristic.front()};
+    }
+    if (order == 2 && Field::modulus != 2)
+    {
+        const Field linear = characteristic[1];
+        const Field discriminant = linear * linear - Field{4} * characteristic[0];
+        const auto square_root = ::sirkit::ModSqrt(discriminant.value(), Field::modulus);
+        if (!square_root || *square_root == 0)
+            return std::nullopt;
+        const Field half{(std::uint64_t{Field::modulus} + 1) / 2};
+        const Field root{*square_root};
+        return std::vector<Field>{(root - linear) * half, (Field{0} - root - linear) * half};
     }
     std::vector<std::uint32_t> coefficients;
     coefficients.reserve(characteristic.size());
@@ -316,7 +328,8 @@ template <class Field, class Oracle>
     std::set<std::vector<std::uint32_t>> training_points;
     if (limit != 0)
     {
-        const Field generator{::sirkit::primitive_root(Field::modulus)};
+        static const std::uint64_t primitive_root = ::sirkit::primitive_root(Field::modulus);
+        const Field generator{primitive_root};
         std::vector<Field> point(degree_bounds.size(), Field{1});
         std::vector<Field> ratio;
         ratio.reserve(degree_bounds.size());
@@ -329,8 +342,9 @@ template <class Field, class Oracle>
         std::vector<Field> samples;
         samples.reserve(static_cast<std::size_t>(sample_count));
         const auto batch_size = std::min(static_cast<std::size_t>(query_count),
-                                         std::max(std::size_t{16}, options.oracle_threads));
+                                         std::max(std::size_t{64}, options.oracle_threads));
         std::vector<std::vector<Field>> batch;
+        detail::OracleWorkers workers;
         if (options.oracle_threads > 1) batch.reserve(batch_size);
         for (std::uint64_t index = 0; index < query_count; ++index)
         {
@@ -353,10 +367,10 @@ template <class Field, class Oracle>
                 batch.push_back(point);
                 if (batch.size() == batch_size || index + 1 == query_count)
                 {
-                    const auto values = evaluate_oracle_batch(std::span<const std::vector<Field>>(batch),
+                    const auto values = detail::evaluate_batch(std::span<const std::vector<Field>>(batch),
                         [&](const std::vector<Field> &input) -> Field {
                             return std::invoke(oracle, std::span<const Field>(input));
-                        }, {.threads = options.oracle_threads, .max_inputs = options.max_oracle_calls});
+                        }, {.threads = options.oracle_threads, .max_inputs = options.max_oracle_calls}, &workers);
                     samples.insert(samples.end(), values.begin(), values.end());
                     batch.clear();
                 }

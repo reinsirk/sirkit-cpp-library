@@ -431,7 +431,7 @@ R×MとM×Kの積はO(1+MK+R ceil(K/64)+RK ceil(M/64))時間で、転置と結�
 
 全てのconst計算は入力と既存viewを保ちます。コピーは独立し、コピー代入・reset・積代入とLinearSolutionのコピー代入は、確保失敗時に旧内容を維持します。move/swapはO(1)、move元は行列なら0×0、解なら全フィールド空です。row_wordsのviewは成功したreset・clear・代入・所有権移動まで有効で、通常の要素変更は同じ領域に反映されます。
 
-`SKIP_RUNTIME_CHECKS`は番号・形・rhs長と参照したrhsの0/1検査を除きます。内部容量積の保護、0次元・0係数の判定は維持します。bit kernelは[DynamicBitset](dynamic_bitset.md)と独立ガードで共有し、[生成器](../Scripts/generate_binary_matrix.py)で単独貼付版へ同期します。`SIRKIT_DISABLE_SIMD`で追加のCPU判定と専用経路を除外できます。
+`SKIP_RUNTIME_CHECKS`は番号・形・rhs長と参照したrhsの0/1検査を除きます。内部容量積の保護、0次元・0係数の判定は維持します。行ベクトルの積で使うビット集計はDynamicBitsetと共有します。対応環境では、長い内積の偶奇をAVX2、AVX-512F、Neonで処理します。`SIRKIT_DISABLE_SIMD`で専用経路とCPU判定を除外できます。 [DynamicBitsetの対応環境](dynamic_bitset.md)・[共有部品の生成器](../Scripts/generate_binary_matrix.py)
 
 VerifyはLibrary Checkerの[積](https://judge.yosupo.jp/problem/matrix_product_mod_2)・[階数](https://judge.yosupo.jp/problem/matrix_rank_mod_2)・[行列式](https://judge.yosupo.jp/problem/matrix_det_mod_2)・[逆行列](https://judge.yosupo.jp/problem/inverse_matrix_mod_2)・[連立方程式](https://judge.yosupo.jp/problem/system_of_linear_equations_mod_2)です。行操作・累乗・境界・所有権は独立ローカル参照で補います。
 

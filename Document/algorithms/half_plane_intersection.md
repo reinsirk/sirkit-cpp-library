@@ -16,4 +16,4 @@
 
 ソート後は各直線を高々1回ずつ追加・削除します。$h$ 本の制約に対し、角度順のソートを含め $O((h+1)\log(h+2))$ 時間・$O(h+1)$ 領域です。
 
-[角度順に処理するアルゴリズムの解説](https://cp-algorithms.com/geometry/halfplane-intersection.html)・[APIと使用例](../half_plane_intersection.md)
+[角度順の増分法についてのZeyuan Zhuの投稿](https://groups.google.com/g/sci.math/c/BQWGoL607B0)・[APIと使用例](../half_plane_intersection.md)

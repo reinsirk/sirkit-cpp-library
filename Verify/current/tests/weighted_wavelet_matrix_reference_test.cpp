@@ -133,12 +133,124 @@ void check_key_prefixes()
         }
     }
 }
+
+void check_large_key_compression()
+{
+    using I = std::int64_t;
+    using Matrix = sirkit::WeightedWaveletMatrix<I>;
+    constexpr auto low = std::numeric_limits<I>::min();
+    constexpr auto high = std::numeric_limits<I>::max();
+    std::mt19937 rng(1679);
+    for (const std::size_t n : {8191, 8192})
+    {
+        std::vector<I> ascending(n), weights(n);
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            ascending[i] = low + static_cast<I>(2 * (i / 3));
+            weights[i] = static_cast<I>(i % 101) - 50;
+        }
+        const auto check = [&](const std::vector<I> &keys)
+        {
+            const Matrix matrix(keys, weights);
+            for (const auto bound : {low, low + 2, low + 4110, low + 6000, high - 1, high})
+            {
+                Matrix::CountSum less{}, equal{};
+                for (std::size_t i = 1; i + 1 < n; ++i)
+                {
+                    if (keys[i] <= bound)
+                    {
+                        ++equal.first;
+                        equal.second += weights[i];
+                    }
+                    if (keys[i] < bound)
+                    {
+                        ++less.first;
+                        less.second += weights[i];
+                    }
+                }
+                assert(matrix.count_sum_less_equal(1, n - 1, bound) == equal);
+                assert(matrix.count_sum_less(1, n - 1, bound) == less);
+            }
+        };
+        check(ascending);
+        auto keys = ascending;
+        std::reverse(keys.begin(), keys.end());
+        check(keys);
+        std::shuffle(keys.begin(), keys.end(), rng);
+        check(keys);
+        // The packed threshold is inclusive and handles duplicate keys in a bucket.
+        keys.front() = low;
+        keys[1] = low + std::numeric_limits<std::uint32_t>::max();
+        check(keys);
+        ++keys[1];
+        check(keys);
+        keys[1] = high;
+        check(keys);
+
+        keys.assign(n, low + 4110);
+        keys[1] = keys[3] = low;
+        keys[2] = keys[4] = high - 1;
+        check(keys);
+        // The probes still agree, but the number of exceptions exceeds the budget.
+        std::fill(keys.begin() + 1, keys.begin() + n / 4, low + 2);
+        check(keys);
+        for (const auto sample : {2 * (n / 4), 3 * (n / 4)})
+        {
+            keys[sample] = low;
+            check(keys);
+            keys[sample] = low + 4110;
+        }
+    }
+}
+
+void check_shared_query_prefix()
+{
+    using Matrix = sirkit::WeightedWaveletMatrix<int>;
+    std::mt19937 rng(45038);
+    for (const int distinct : {15, 16, 17})
+    {
+        std::vector<int> keys;
+        for (int key = 0; key < distinct; ++key)
+        {
+            keys.insert(keys.end(), 5, key * 2);
+        }
+        std::shuffle(keys.begin(), keys.end(), rng);
+        std::vector<std::int64_t> weights(keys.size());
+        for (auto &weight : weights)
+        {
+            weight = static_cast<int>(rng() % 31) - 15;
+        }
+        const Matrix matrix(keys, weights);
+        for (std::size_t left = 0; left < keys.size(); left += 3)
+        {
+            const auto right = std::min(left + 11, keys.size());
+            for (int low = -1; low <= 2 * distinct; ++low)
+            {
+                for (int high = low + 1; high <= 2 * distinct; ++high)
+                {
+                    Matrix::CountSum expected{};
+                    for (auto i = left; i < right; ++i)
+                    {
+                        if (low <= keys[i] && keys[i] < high)
+                        {
+                            ++expected.first;
+                            expected.second += weights[i];
+                        }
+                    }
+                    assert(matrix.count_sum(left, right, low, high) == expected);
+                }
+            }
+        }
+    }
+}
 }
 
 int main()
 {
     check_packed_word_boundaries();
     check_key_prefixes();
+    check_large_key_compression();
+    check_shared_query_prefix();
     using Matrix = sirkit::WeightedWaveletMatrix<>;
     using I = std::int64_t;
     constexpr I kLow = std::numeric_limits<I>::min();
@@ -199,6 +311,8 @@ int main()
     assert((custom.sum(0, 4) == PairWeight{10, 78}));
     const auto [count, weight] = custom.count_sum_less_equal(0, 4, std::string{"b"});
     assert((count == 3 && weight == PairWeight{8, 80}));
+    assert((custom.count_sum(0, 4, std::string{"b"}, std::string{"c"}) ==
+            std::pair<std::size_t, PairWeight>{1, {3, 10}}));
     const auto boundary = custom.partition_prefix_by_key(0, 4, [](const std::string &, const auto &prefix)
     {
         return prefix.second.mass < 8;

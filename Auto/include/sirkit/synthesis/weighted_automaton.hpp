@@ -343,18 +343,22 @@ template<class Field, class Oracle>
         cache.emplace(std::move(word), value);
     };
     const auto query = [&](std::string word) -> Field {
-        if (auto found = cache.find(word); found != cache.end())
-            return found->second;
-        if (cache.size() == options.max_oracle_calls)
+        auto [entry, inserted] = cache.try_emplace(std::move(word), Field{0});
+        if (!inserted)
+            return entry->second;
+        if (cache.size() > options.max_oracle_calls)
             throw std::length_error("weighted automaton: oracle call budget exceeded");
-        weighted_detail::charge_words(remaining_bytes, word.size());
-        const Field value = std::invoke(oracle, std::string_view(word));
-        remember(std::move(word), value);
+        const auto &key = entry->first;
+        weighted_detail::charge_words(remaining_bytes, key.size());
+        const Field value = std::invoke(oracle, std::string_view(key));
+        entry->second = value;
+        maximum_query_length = std::max(maximum_query_length, key.size());
         return value;
     };
 
     std::vector<std::string> prefixes;
     weighted_detail::RowBasis<Field> basis;
+    detail::OracleWorkers workers;
     const auto try_prefix = [&](std::string prefix) {
         if (prefixes.size() >= options.max_matrix_elements / suffixes.size())
             throw std::length_error("weighted automaton: row-basis budget exceeded");
@@ -386,9 +390,9 @@ template<class Field, class Oracle>
                 missing.push_back(std::move(word));
                 row.emplace_back(0);
             }
-            const auto values = evaluate_oracle_batch(std::span<const std::string>(missing),
+            const auto values = detail::evaluate_batch(std::span<const std::string>(missing),
                 [&](const std::string &word) -> Field { return std::invoke(oracle, std::string_view(word)); },
-                {.threads = options.oracle_threads, .max_inputs = options.max_oracle_calls});
+                {.threads = options.oracle_threads, .max_inputs = options.max_oracle_calls}, &workers);
             for (std::size_t i = 0; i < values.size(); ++i)
             {
                 row[positions[i]] = values[i];

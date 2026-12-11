@@ -64,6 +64,13 @@ int main()
     const auto all_words = [](std::string_view) { return true; };
     assert(learn_bounded_dfa("", 1, all_words).automaton.accepts(""));
     assert(learn_bounded_dfa("x", 2, all_words).automaton.state_count() == 1);
+    const auto long_unary = learn_bounded_dfa("x", 32, [](std::string_view word) {
+        return word.size() % 2 == 0;
+    });
+    assert(long_unary.automaton.state_count() == 2);
+    assert(long_unary.maximum_query_length == 32 && long_unary.oracle_calls == 33);
+    assert(long_unary.automaton.accepts(std::string(32, 'x')));
+    assert(!long_unary.automaton.accepts(std::string(31, 'x')));
 
     const auto truncated = learn_dfa("ab", only_word, [](const Dfa&) { return std::optional<std::string>{}; });
     assert(truncated.assurance == Assurance::unverified && !truncated.automaton.accepts("baaa"));

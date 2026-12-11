@@ -12,6 +12,7 @@
 
 #include "sirkit/synthesis/assurance.hpp"
 #include "sirkit/synthesis/field.hpp"
+#include "sirkit/synthesis/oracle_batch.hpp"
 #include "Math/Gaussian_Elimination.cpp"
 #include "Math/Linear_Recurrence.cpp"
 #include "Math/Polynomial_Matrix_Product.cpp"
@@ -19,6 +20,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <exception>
 #include <optional>
 #include <span>
 #include <stdexcept>
@@ -243,7 +245,7 @@ private:
         {
             numerator -= detail::evaluate_polynomial(coefficients_[j], x) * get(j);
         }
-        return numerator / denominator;
+        return denominator == Field{1} ? numerator : numerator / denominator;
     }
 };
 
@@ -252,6 +254,7 @@ struct RecurrenceOptions
     std::size_t holdout_terms = 8;
     std::size_t max_matrix_entries = 1U << 20;
     std::size_t max_guesses = 128;
+    std::size_t search_threads = 1;
 };
 
 template <class Field>
@@ -305,21 +308,28 @@ std::optional<PolynomialRecurrence<Field>> fit_recurrence(std::span<const Field>
     {
         throw std::length_error("recurrence system exceeds max_matrix_entries");
     }
-    ::sirkit::Matrix<Field> system(rows, columns);
-    for (std::size_t n = 0; n < rows; ++n)
-    {
-        const Field x(n);
-        Field power{1};
-        for (std::size_t k = 0; k < block; ++k)
+    const auto make_system = [&](std::size_t row_count) {
+        ::sirkit::Matrix<Field> system(row_count, columns);
+        std::vector<Field> powers(block, Field{1});
+        for (std::size_t n = 0; n < row_count; ++n)
         {
+            const Field x(n);
+            for (std::size_t k = 1; k < block; ++k)
+                powers[k] = powers[k - 1] * x;
+            auto row = system.row(n);
             for (std::size_t j = 0; j <= order; ++j)
-            {
-                system(n, j * block + k) = sequence[n + j] * power;
-            }
-            power *= x;
+                for (std::size_t k = 0; k < block; ++k)
+                    row[j * block + k] = sequence[n + j] * powers[k];
         }
+        return system;
+    };
+    // A full-rank subsystem rules out a nonzero recurrence on all samples.
+    if (rows / columns >= 4 &&
+        ::sirkit::GaussianElimination(make_system(2 * columns)).rank() == columns)
+    {
+        return std::nullopt;
     }
-    const auto elimination = ::sirkit::GaussianElimination(std::move(system), true);
+    const auto elimination = ::sirkit::GaussianElimination(make_system(rows), true);
     const auto &pivots = elimination.pivot_columns;
     // A free variable outside the leading block leaves that entire block zero.
     for (std::size_t free = order * block; free < columns; ++free)
@@ -388,12 +398,15 @@ template <class Field>
 [[nodiscard]] std::optional<RecurrenceGuess<Field>> search_polynomial_recurrence(
     std::span<const Field> sequence, std::size_t max_order, std::size_t max_degree, RecurrenceOptions options = {})
 {
+    if (options.search_threads == 0)
+        throw std::invalid_argument("recurrence search needs at least one thread");
     if (options.holdout_terms >= sequence.size())
     {
         return std::nullopt;
     }
     std::size_t remaining = options.max_guesses;
     const auto training_size = sequence.size() - options.holdout_terms;
+    detail::OracleWorkers workers;
     for (std::size_t order = 1; order <= max_order && order < training_size; ++order)
     {
         const auto block_limit = (training_size - order) / (order + 1);
@@ -401,17 +414,56 @@ template <class Field>
         {
             break;
         }
-        for (std::size_t degree = 0; degree <= max_degree && degree < block_limit; ++degree)
+        const auto degree_count = std::min(max_degree, block_limit - 1) + 1;
+        for (std::size_t degree = 0; degree < degree_count;)
         {
             if (remaining == 0)
             {
                 throw std::length_error("recurrence search exceeds max_guesses");
             }
-            --remaining;
-            if (auto result = guess_polynomial_recurrence(sequence, order, degree, options))
+            // Bound the total number of matrix entries in simultaneous fits.
+            // Constant and linear order-one recurrences are common. Try them
+            // before starting workers or speculatively constructing larger systems.
+            const auto threads = order == 1 && degree < 2 ? std::size_t{1} : options.search_threads;
+            const auto batch_limit = std::min({threads, remaining, degree_count - degree});
+            auto available = options.max_matrix_entries / (training_size - order) / (order + 1);
+            std::size_t batch_size = 0;
+            while (batch_size < batch_limit && degree + batch_size + 1 <= available)
             {
-                return result;
+                available -= degree + batch_size + 1;
+                ++batch_size;
             }
+            if (batch_size <= 1)
+            {
+                --remaining;
+                if (auto result = guess_polynomial_recurrence(sequence, order, degree++, options))
+                    return result;
+                continue;
+            }
+            struct Candidate
+            {
+                std::optional<RecurrenceGuess<Field>> guess;
+                std::exception_ptr error;
+            };
+            std::vector<std::size_t> degrees(batch_size);
+            for (std::size_t i = 0; i < batch_size; ++i)
+                degrees[i] = degree + i;
+            auto results = detail::evaluate_batch(std::span<const std::size_t>(degrees),
+                [&](std::size_t candidate_degree) -> Candidate {
+                    try {
+                        return {guess_polynomial_recurrence(sequence, order, candidate_degree, options), {}};
+                    } catch (...) {
+                        return {{}, std::current_exception()};
+                    }
+                }, {.threads = batch_size, .max_inputs = batch_size}, &workers);
+            // Select the same first success or exception as the sequential search.
+            for (auto &result : results)
+            {
+                if (result.error) std::rethrow_exception(result.error);
+                if (result.guess) return std::move(result.guess);
+            }
+            degree += batch_size;
+            remaining -= batch_size;
         }
     }
     return std::nullopt;
