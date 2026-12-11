@@ -22,6 +22,8 @@
 // GCC/Clang x86では対応CPUでPOPCNT/AVX2を選択。SIRKIT_DISABLE_SIMDで追加実装・CPU判定を除外。
 // count/AND countは4 wordからPOPCNT、64 wordからAVX2。parityは64 wordからAVX2。
 // ClangでAVX2を既定対象にしたビルドは、測定で速かった標準ループの自動vector化を使う。
+// AVX-512F向けのビルドやSIRKIT_ENABLE_AVX512では512ビット経路も候補。個数にはAVX512VPOPCNTDQが必要。
+// ARM64のNeonも64 wordから専用経路を使う。
 
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
@@ -39,6 +41,9 @@
 #if !defined(SIRKIT_DISABLE_SIMD) && (defined(__x86_64__) || defined(__i386__)) && (defined(__GNUC__) || defined(__clang__))
 #include <immintrin.h>
 #endif
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__aarch64__) || defined(_M_ARM64)) && defined(__ARM_NEON)
+#include <arm_neon.h>
+#endif
 
 
 // SIRKIT_NAMESPACE_OPEN_V1
@@ -46,6 +51,8 @@ namespace sirkit {
 #ifndef SIRKIT_DYNAMIC_BITSET_WORD_OPERATIONS_DEFINED
 #define SIRKIT_DYNAMIC_BITSET_WORD_OPERATIONS_DEFINED
 namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_REWRITE_END_V1*/ {
+inline constexpr std::size_t kBitsetVectorMinWords = 64;
+
 inline unsigned bitset_word_popcount(std::uint64_t x) noexcept {
     x -= (x >> 1) & UINT64_C(0x5555555555555555);
     x = (x & UINT64_C(0x3333333333333333)) + ((x >> 2) & UINT64_C(0x3333333333333333));
@@ -112,7 +119,84 @@ inline unsigned bitset_cpu_features() noexcept {
     return features;
 }
 #endif
-inline std::size_t bitset_count_words(const std::uint64_t* words, std::size_t count) noexcept {
+
+#if !defined(SIRKIT_DISABLE_SIMD) && defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && (defined(__AVX512F__) || defined(SIRKIT_ENABLE_AVX512))
+template <bool Intersection>
+[[gnu::target("avx512f,avx512vpopcntdq,popcnt")]]
+inline std::size_t bitset_count_words_avx512(const std::uint64_t* a, const std::uint64_t* b, std::size_t count) noexcept {
+    auto total = _mm512_setzero_si512();
+    std::size_t i = 0;
+    for (; count - i >= 8; i += 8) {
+        auto value = _mm512_loadu_si512(a + i);
+        if constexpr (Intersection) value = _mm512_and_si512(value, _mm512_loadu_si512(b + i));
+        total = _mm512_add_epi64(total, _mm512_maskz_popcnt_epi64(0xff, value));
+    }
+    auto result = static_cast<std::size_t>(_mm512_reduce_add_epi64(total));
+    for (; i < count; ++i) {
+        auto value = a[i];
+        if constexpr (Intersection) value &= b[i];
+        result += static_cast<unsigned>(__builtin_popcountll(value));
+    }
+    return result;
+}
+
+[[gnu::target("avx512f")]]
+inline bool bitset_parity_words_avx512(const std::uint64_t* a, const std::uint64_t* b, std::size_t count) noexcept {
+    auto total = _mm512_setzero_si512();
+    std::size_t i = 0;
+    for (; count - i >= 8; i += 8) {
+        total = _mm512_xor_si512(total, _mm512_and_si512(_mm512_loadu_si512(a + i), _mm512_loadu_si512(b + i)));
+    }
+    std::uint64_t lanes[8];
+    _mm512_storeu_si512(lanes, total);
+    std::uint64_t result = 0;
+    for (const auto lane : lanes) result ^= lane;
+    for (; i < count; ++i) result ^= a[i] & b[i];
+    return (bitset_word_popcount(result) & 1) != 0;
+}
+#endif
+
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__aarch64__) || defined(_M_ARM64)) && defined(__ARM_NEON)
+template <bool Intersection>
+inline uint8x16_t bitset_count_two_words_neon(const std::uint64_t* a, const std::uint64_t* b,
+                                             std::size_t offset) noexcept {
+    auto value = vld1q_u64(a + offset);
+    if constexpr (Intersection) value = vandq_u64(value, vld1q_u64(b + offset));
+    return vcntq_u8(vreinterpretq_u8_u64(value));
+}
+
+template <bool Intersection>
+inline std::size_t bitset_count_words_neon(const std::uint64_t* a, const std::uint64_t* b, std::size_t count) noexcept {
+    auto total = vdupq_n_u64(0);
+    std::size_t i = 0;
+    for (; count - i >= 8; i += 8) {
+        const auto left = vaddq_u8(bitset_count_two_words_neon<Intersection>(a, b, i),
+                                  bitset_count_two_words_neon<Intersection>(a, b, i + 2));
+        const auto right = vaddq_u8(bitset_count_two_words_neon<Intersection>(a, b, i + 4),
+                                   bitset_count_two_words_neon<Intersection>(a, b, i + 6));
+        const auto counts = vaddq_u8(left, right);
+        total = vpadalq_u32(total, vpaddlq_u16(vpaddlq_u8(counts)));
+    }
+    auto result = static_cast<std::size_t>(vaddvq_u64(total));
+    for (; i < count; ++i) {
+        auto value = a[i];
+        if constexpr (Intersection) value &= b[i];
+        result += bitset_word_popcount(value);
+    }
+    return result;
+}
+
+inline bool bitset_parity_words_neon(const std::uint64_t* a, const std::uint64_t* b, std::size_t count) noexcept {
+    auto total = vdupq_n_u64(0);
+    std::size_t i = 0;
+    for (; count - i >= 2; i += 2) total = veorq_u64(total, vandq_u64(vld1q_u64(a + i), vld1q_u64(b + i)));
+    auto result = vgetq_lane_u64(total, 0) ^ vgetq_lane_u64(total, 1);
+    for (; i < count; ++i) result ^= a[i] & b[i];
+    return (bitset_word_popcount(result) & 1) != 0;
+}
+#endif
+
+inline std::size_t bitset_count_words_fallback(const std::uint64_t* words, std::size_t count) noexcept {
 #if !defined(SIRKIT_DISABLE_SIMD) && (defined(__x86_64__) || defined(__i386__)) && (defined(__GNUC__) || defined(__clang__))
 #if !(defined(__clang__) && defined(__AVX2__))
     if (count >= 4) {
@@ -124,7 +208,7 @@ inline std::size_t bitset_count_words(const std::uint64_t* words, std::size_t co
 #endif
     return bitset_count_words_scalar(words, count);
 }
-inline std::size_t bitset_intersection_words(const std::uint64_t* a, const std::uint64_t* b, std::size_t count) noexcept {
+inline std::size_t bitset_intersection_words_fallback(const std::uint64_t* a, const std::uint64_t* b, std::size_t count) noexcept {
 #if !defined(SIRKIT_DISABLE_SIMD) && (defined(__x86_64__) || defined(__i386__)) && (defined(__GNUC__) || defined(__clang__))
 #if !(defined(__clang__) && defined(__AVX2__))
     if (count >= 4) {
@@ -136,13 +220,58 @@ inline std::size_t bitset_intersection_words(const std::uint64_t* a, const std::
 #endif
     return bitset_intersection_words_scalar(a, b, count);
 }
-inline bool bitset_intersection_parity_words(const std::uint64_t* a, const std::uint64_t* b, std::size_t count) noexcept {
+inline bool bitset_intersection_parity_words_fallback(const std::uint64_t* a, const std::uint64_t* b, std::size_t count) noexcept {
 #if !defined(SIRKIT_DISABLE_SIMD) && (defined(__x86_64__) || defined(__i386__)) && (defined(__GNUC__) || defined(__clang__))
 #if !(defined(__clang__) && defined(__AVX2__))
     if (count >= 64 && bitset_cpu_features() == 3) return bitset_parity_words_avx2(a, b, count) != 0;
 #endif
 #endif
     return bitset_intersection_parity_words_scalar(a, b, count);
+}
+
+template <bool Intersection, bool Parity>
+inline std::size_t bitset_reduce_words_fallback(const std::uint64_t* a, const std::uint64_t* b, std::size_t count) noexcept {
+    if constexpr (Parity) return bitset_intersection_parity_words_fallback(a, b, count);
+    else if constexpr (Intersection) return bitset_intersection_words_fallback(a, b, count);
+    else return bitset_count_words_fallback(a, count);
+}
+
+#if !defined(SIRKIT_DISABLE_SIMD) && defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__)) && (defined(__AVX512F__) || defined(SIRKIT_ENABLE_AVX512))
+template <bool Intersection, bool Parity = false>
+inline std::size_t bitset_reduce_words(const std::uint64_t* a, const std::uint64_t* b, std::size_t count) noexcept {
+    if (count >= kBitsetVectorMinWords && __builtin_cpu_supports("avx512f")) {
+        if constexpr (Parity) {
+            return bitset_parity_words_avx512(a, b, count);
+        } else if (__builtin_cpu_supports("avx512vpopcntdq") && __builtin_cpu_supports("popcnt")) {
+            return bitset_count_words_avx512<Intersection>(a, b, count);
+        }
+    }
+    return bitset_reduce_words_fallback<Intersection, Parity>(a, b, count);
+}
+#elif !defined(SIRKIT_DISABLE_SIMD) && (defined(__aarch64__) || defined(_M_ARM64)) && defined(__ARM_NEON)
+template <bool Intersection, bool Parity = false>
+inline std::size_t bitset_reduce_words(const std::uint64_t* a, const std::uint64_t* b, std::size_t count) noexcept {
+    if (count >= kBitsetVectorMinWords) {
+        if constexpr (Parity) return bitset_parity_words_neon(a, b, count);
+        else return bitset_count_words_neon<Intersection>(a, b, count);
+    }
+    return bitset_reduce_words_fallback<Intersection, Parity>(a, b, count);
+}
+#else
+template <bool Intersection, bool Parity = false>
+inline std::size_t bitset_reduce_words(const std::uint64_t* a, const std::uint64_t* b, std::size_t count) noexcept {
+    return bitset_reduce_words_fallback<Intersection, Parity>(a, b, count);
+}
+#endif
+
+inline std::size_t bitset_count_words(const std::uint64_t* words, std::size_t count) noexcept {
+    return bitset_reduce_words<false>(words, nullptr, count);
+}
+inline std::size_t bitset_intersection_words(const std::uint64_t* a, const std::uint64_t* b, std::size_t count) noexcept {
+    return bitset_reduce_words<true>(a, b, count);
+}
+inline bool bitset_intersection_parity_words(const std::uint64_t* a, const std::uint64_t* b, std::size_t count) noexcept {
+    return bitset_reduce_words<true, true>(a, b, count) != 0;
 }
 }
 #endif

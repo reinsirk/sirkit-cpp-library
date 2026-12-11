@@ -15,6 +15,9 @@
 // set_series_log(f): 定数項（添字0）が1の集合冪級数の対数を取る。
 // いずれも法998244353。同じ長さ2^nのuint32_t列を渡し、nは0..20。uint32_t全域を法で正規化する。
 // 要素は集合のビットマスクで添字を付ける。nを全集合の要素数とし、各O((n+1)^2*2^n)時間・O(2^n)領域。
+// 対応するx86のGCC・ClangではAVX2を使う。AVX-512F対象のビルドやSIRKIT_ENABLE_AVX512で512ビット経路も有効。
+// ARM64でNeonを使用できるビルドでは、和集合の積にNeonを使う。
+// SIRKIT_DISABLE_SIMDを定義すると標準C++経路を選ぶ。
 
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
@@ -26,6 +29,13 @@
 #include <span>
 #include <stdexcept>
 #include <vector>
+#if (!defined(SIRKIT_DISABLE_SIMD)) && ((defined(__x86_64__)) || (defined(__i386__)))
+#include <immintrin.h>
+#endif
+#if !defined(SIRKIT_DISABLE_SIMD) && defined(__aarch64__) && defined(__ARM_NEON)
+#include <arm_neon.h>
+#define SIRKIT_SET_POWER_SERIES_NEON
+#endif
 #include <utility>
 
 
@@ -33,10 +43,33 @@
 namespace sirkit {
 #ifndef SIRKIT_SET_POWER_SERIES_DEFINED
 #define SIRKIT_SET_POWER_SERIES_DEFINED
+#if (!defined(SIRKIT_DISABLE_SIMD)) && ((defined(__x86_64__)) || (defined(__i386__))) && ((defined(__AVX512F__)) || (defined(SIRKIT_ENABLE_AVX512)))
+#define SIRKIT_SET_POWER_SERIES_AVX512
+#endif
 namespace detail
 {
 inline constexpr std::uint32_t kSetSeriesMod = 998244353;
 inline constexpr std::size_t kSetSeriesMaxSize = std::size_t{1} << 20;
+inline constexpr std::uint32_t kSetSeriesMontgomeryInverse = 998244351;
+static_assert(kSetSeriesMod * kSetSeriesMontgomeryInverse == ~std::uint32_t{0});
+inline constexpr auto kSetSeriesRadix = (std::uint64_t{1} << 32) % kSetSeriesMod;
+inline constexpr std::uint32_t kSetSeriesRadixSquared = kSetSeriesRadix * kSetSeriesRadix % kSetSeriesMod;
+
+inline std::size_t SubsetInsertBit(std::size_t index, std::size_t bit) noexcept
+{
+    return index + (index & ~(bit - 1)) + bit;
+}
+
+inline bool SubsetUseSimd() noexcept
+{
+#if (!defined(SIRKIT_DISABLE_SIMD)) && ((defined(__x86_64__)) || (defined(__i386__)))
+    return __builtin_cpu_supports("avx2");
+#elif defined(SIRKIT_SET_POWER_SERIES_NEON)
+    return true;
+#else
+    return false;
+#endif
+}
 
 inline void CheckSetSeriesSize(std::size_t size)
 {
@@ -126,7 +159,7 @@ inline void SubsetTransform(std::uint32_t *values, std::size_t length)
     }
 }
 
-inline void SubsetUnionProduct(std::uint32_t *a, std::uint32_t *b, std::size_t length)
+inline void SubsetUnionProductScalar(std::uint32_t *a, std::uint32_t *b, std::size_t length)
 {
     if (length <= kSetSeriesTile)
     {
@@ -144,22 +177,585 @@ inline void SubsetUnionProduct(std::uint32_t *a, std::uint32_t *b, std::size_t l
     SubsetRadixFour<false>(b, quarter);
     for (std::size_t k = 0; k < 4; ++k)
     {
-        SubsetUnionProduct(a + k * quarter, b + k * quarter, quarter);
+        SubsetUnionProductScalar(a + k * quarter, b + k * quarter, quarter);
     }
     SubsetRadixFour<true>(a, quarter);
 }
 
+#if (!defined(SIRKIT_DISABLE_SIMD)) && ((defined(__x86_64__)) || (defined(__i386__)))
+template <bool Inverse>
+[[gnu::target("avx2")]] inline __m256i SubsetCombineAvx2(__m256i destination, __m256i source)
+{
+    const auto modulus = _mm256_set1_epi32(kSetSeriesMod);
+    if constexpr (Inverse)
+    {
+        const auto difference = _mm256_sub_epi32(destination, source);
+        return _mm256_min_epu32(difference, _mm256_add_epi32(difference, modulus));
+    }
+    else
+    {
+        const auto sum = _mm256_add_epi32(destination, source);
+        return _mm256_min_epu32(sum, _mm256_sub_epi32(sum, modulus));
+    }
+}
+
+[[gnu::target("avx2")]] inline __m256i SubsetLoadAvx2(const std::uint32_t *address)
+{
+    return _mm256_loadu_si256(reinterpret_cast<const __m256i *>(address));
+}
+
+[[gnu::target("avx2")]] inline void SubsetStoreAvx2(std::uint32_t *address, __m256i value)
+{
+    _mm256_storeu_si256(reinterpret_cast<__m256i *>(address), value);
+}
+
+template <bool Inverse>
+[[gnu::target("avx2")]] inline void SubsetFourPacksAvx2(
+    std::uint32_t *values, std::size_t stride, __m256i &zero, __m256i &one, __m256i &two, __m256i &three)
+{
+    zero = SubsetLoadAvx2(values);
+    const auto second = SubsetLoadAvx2(values + stride);
+    one = SubsetCombineAvx2<Inverse>(second, zero);
+    two = SubsetCombineAvx2<Inverse>(SubsetLoadAvx2(values + 2 * stride), zero);
+    three = SubsetCombineAvx2<Inverse>(
+        SubsetCombineAvx2<Inverse>(SubsetLoadAvx2(values + 3 * stride), second), two);
+}
+
+template <bool Inverse>
+[[gnu::target("avx2")]] inline void SubsetRadixFourAvx2(std::uint32_t *values, std::size_t stride)
+{
+    for (std::size_t i = 0; i < stride; i += 8)
+    {
+        auto *start = values + i;
+        __m256i zero, one, two, three;
+        SubsetFourPacksAvx2<Inverse>(start, stride, zero, one, two, three);
+        SubsetStoreAvx2(start + stride, one);
+        SubsetStoreAvx2(start + 2 * stride, two);
+        SubsetStoreAvx2(start + 3 * stride, three);
+    }
+}
+
+template <bool Inverse>
+[[gnu::target("avx2")]] inline void SubsetRadixEightAvx2(std::uint32_t *values, std::size_t stride)
+{
+    for (std::size_t i = 0; i < stride; i += 8)
+    {
+        auto *start = values + i;
+        __m256i a0, a1, a2, a3;
+        SubsetFourPacksAvx2<Inverse>(start, stride, a0, a1, a2, a3);
+        SubsetStoreAvx2(start + stride, a1);
+        SubsetStoreAvx2(start + 2 * stride, a2);
+        SubsetStoreAvx2(start + 3 * stride, a3);
+
+        __m256i b0, b1, b2, b3;
+        SubsetFourPacksAvx2<Inverse>(start + 4 * stride, stride, b0, b1, b2, b3);
+        SubsetStoreAvx2(start + 4 * stride, SubsetCombineAvx2<Inverse>(b0, a0));
+        SubsetStoreAvx2(start + 5 * stride, SubsetCombineAvx2<Inverse>(b1, a1));
+        SubsetStoreAvx2(start + 6 * stride, SubsetCombineAvx2<Inverse>(b2, a2));
+        SubsetStoreAvx2(start + 7 * stride, SubsetCombineAvx2<Inverse>(b3, a3));
+    }
+}
+
+template <bool Inverse>
+[[gnu::target("avx2")]] inline void SubsetTransformAvx2(std::uint32_t *values, std::size_t length)
+{
+    // 下位3ビットの変換は8係数をレジスタに載せたまま行う。
+    for (std::size_t i = 0; i < length; i += 8)
+    {
+        auto pack = SubsetLoadAvx2(values + i);
+        pack = SubsetCombineAvx2<Inverse>(pack, _mm256_slli_epi64(pack, 32));
+        pack = SubsetCombineAvx2<Inverse>(pack, _mm256_slli_si256(pack, 8));
+        pack = SubsetCombineAvx2<Inverse>(pack, _mm256_permute2x128_si256(pack, pack, 0x08));
+        SubsetStoreAvx2(values + i, pack);
+    }
+    std::size_t stride = 8;
+    for (; stride * 8 <= length; stride *= 8)
+    {
+        for (std::size_t block = 0; block < length; block += 8 * stride)
+        {
+            SubsetRadixEightAvx2<Inverse>(values + block, stride);
+        }
+    }
+    if (stride * 4 == length)
+    {
+        SubsetRadixFourAvx2<Inverse>(values, stride);
+    }
+    else if (stride < length)
+    {
+        for (std::size_t i = 0; i < stride; i += 8)
+        {
+            SubsetStoreAvx2(values + stride + i, SubsetCombineAvx2<Inverse>(
+                SubsetLoadAvx2(values + stride + i), SubsetLoadAvx2(values + i)));
+        }
+    }
+}
+
+[[gnu::target("avx2")]] inline __m256i SubsetMontgomeryReduceAvx2(__m256i product)
+{
+    const auto negative_inverse = _mm256_set1_epi32(kSetSeriesMontgomeryInverse);
+    const auto modulus = _mm256_set1_epi32(kSetSeriesMod);
+    const auto correction = _mm256_mul_epu32(product, negative_inverse);
+    return _mm256_srli_epi64(_mm256_add_epi64(product, _mm256_mul_epu32(correction, modulus)), 32);
+}
+
+template <bool BothCanonical = false>
+[[gnu::target("avx2")]] inline __m256i SubsetMontgomeryMultiplyAvx2(__m256i a, __m256i b)
+{
+    auto even = SubsetMontgomeryReduceAvx2(_mm256_mul_epu32(a, b));
+    auto odd = SubsetMontgomeryReduceAvx2(_mm256_mul_epu32(_mm256_srli_epi64(a, 32), _mm256_srli_epi64(b, 32)));
+    if constexpr (BothCanonical)
+    {
+        // 通常表現同士の積では、最初の還元で除いた 2^32 を掛け戻す。
+        const auto radix_squared = _mm256_set1_epi32(kSetSeriesRadixSquared);
+        even = SubsetMontgomeryReduceAvx2(_mm256_mul_epu32(even, radix_squared));
+        odd = SubsetMontgomeryReduceAvx2(_mm256_mul_epu32(odd, radix_squared));
+    }
+    const auto value = _mm256_or_si256(even, _mm256_slli_epi64(odd, 32));
+    return _mm256_min_epu32(value, _mm256_sub_epi32(value, _mm256_set1_epi32(kSetSeriesMod)));
+}
+
+[[gnu::target("avx2")]] inline __m256i SubsetNormalizeAvx2(__m256i value)
+{
+    // uint32_t全域を3回の条件付き減算で法未満にする。
+    for (const auto multiple : {4, 2, 1})
+    {
+        const auto modulus = _mm256_set1_epi32(std::bit_cast<std::int32_t>(multiple * kSetSeriesMod));
+        value = _mm256_min_epu32(value, _mm256_sub_epi32(value, modulus));
+    }
+    return value;
+}
+
+[[gnu::target("avx2")]] inline void SubsetNormalizeInputsAvx2(
+    std::uint32_t *left, std::uint32_t *right, std::span<const std::uint32_t> a,
+    std::span<const std::uint32_t> b)
+{
+    for (std::size_t i = 0; i < a.size(); i += 8)
+    {
+        SubsetStoreAvx2(left + i, SubsetNormalizeAvx2(SubsetLoadAvx2(a.data() + i)));
+        SubsetStoreAvx2(right + i, SubsetNormalizeAvx2(SubsetLoadAvx2(b.data() + i)));
+    }
+}
+
+// 下位3ビットのどれかを固定したスライスは、連続16係数から8係数を取り出す。
+template <unsigned Bit>
+[[gnu::target("avx2")]] inline __m256i SubsetGatherAvx2(const std::uint32_t *position)
+{
+    static_assert(Bit == 1 || Bit == 2 || Bit == 4);
+    auto first = SubsetLoadAvx2(position);
+    auto second = SubsetLoadAvx2(position + 8);
+    if constexpr (Bit == 1)
+    {
+        first = _mm256_shuffle_epi32(first, _MM_SHUFFLE(3, 1, 3, 1));
+        second = _mm256_shuffle_epi32(second, _MM_SHUFFLE(3, 1, 3, 1));
+        first = _mm256_permute4x64_epi64(first, _MM_SHUFFLE(3, 1, 2, 0));
+        second = _mm256_permute4x64_epi64(second, _MM_SHUFFLE(3, 1, 2, 0));
+    }
+    else if constexpr (Bit == 2)
+    {
+        first = _mm256_permute4x64_epi64(first, _MM_SHUFFLE(2, 0, 3, 1));
+        second = _mm256_permute4x64_epi64(second, _MM_SHUFFLE(2, 0, 3, 1));
+    }
+    return _mm256_permute2x128_si256(first, second, Bit == 4 ? 0x31 : 0x20);
+}
+
+template <unsigned Bit>
+[[gnu::target("avx2")]] inline void SubsetScatterAvx2(std::uint32_t *position, __m256i correction)
+{
+    // 固定ビットを除いた添字から補正値を戻し、固定ビットが立つレーンだけ更新する。
+    constexpr auto lane = [](int i) { return (i & (Bit - 1)) + ((i >> 1) & ~(Bit - 1)); };
+    constexpr int mask = Bit == 1 ? 0xaa : Bit == 2 ? 0xcc : 0xf0;
+    const auto indices = _mm256_setr_epi32(lane(0), lane(1), lane(2), lane(3), lane(4), lane(5), lane(6), lane(7));
+    const auto first = SubsetLoadAvx2(position);
+    const auto second = SubsetLoadAvx2(position + 8);
+    const auto first_correction = _mm256_permutevar8x32_epi32(correction, indices);
+    const auto second_correction = _mm256_permutevar8x32_epi32(correction, _mm256_add_epi32(indices, _mm256_set1_epi32(4)));
+    SubsetStoreAvx2(position, _mm256_blend_epi32(first, SubsetCombineAvx2<true>(first, first_correction), mask));
+    SubsetStoreAvx2(position + 8, _mm256_blend_epi32(second, SubsetCombineAvx2<true>(second, second_correction), mask));
+}
+
+template <unsigned PackedBit>
+[[gnu::target("avx2")]] inline void SubsetWeightInputsAvx2(
+    std::uint32_t *left, std::uint32_t *right, const std::uint32_t *a, const std::uint32_t *b,
+    std::span<const std::uint32_t> low, std::span<const std::uint32_t> high, std::size_t bit)
+{
+    // 上下の重みの積をMontgomery表現にし、乗算の結果は通常の剰余へ戻す。
+    // 入力係数がuint32_t全域でも、もう一方が法未満なら還元後は2倍の法未満。
+    for (std::size_t h = 0; h < high.size(); ++h)
+    {
+        const auto shifted_high = _mm256_set1_epi32(SubsetMultiply(high[h], kSetSeriesRadixSquared));
+        const auto row = h * low.size();
+        for (std::size_t i = 0; i < low.size(); i += 8)
+        {
+            const auto position = row + i;
+            const auto scale = SubsetMontgomeryMultiplyAvx2(SubsetLoadAvx2(low.data() + i), shifted_high);
+            __m256i x, y;
+            if constexpr (PackedBit == 0)
+            {
+                const auto input = SubsetInsertBit(position, bit);
+                x = SubsetLoadAvx2(a + input);
+                y = SubsetLoadAvx2(b + input);
+            }
+            else
+            {
+                x = SubsetGatherAvx2<PackedBit>(a + 2 * position);
+                y = SubsetGatherAvx2<PackedBit>(b + 2 * position);
+            }
+            SubsetStoreAvx2(left + position, SubsetMontgomeryMultiplyAvx2(x, scale));
+            SubsetStoreAvx2(right + position, SubsetMontgomeryMultiplyAvx2(y, scale));
+        }
+    }
+}
+
+template <unsigned PackedBit>
+[[gnu::target("avx2")]] inline void SubsetCorrectAvx2(
+    std::uint32_t *result, const std::uint32_t *left, std::span<const std::uint32_t> inverse_low,
+    std::span<const std::uint32_t> inverse_high, std::size_t bit)
+{
+    for (std::size_t h = 0; h < inverse_high.size(); ++h)
+    {
+        const auto shifted_high = _mm256_set1_epi32(SubsetMultiply(inverse_high[h], kSetSeriesRadixSquared));
+        const auto row = h * inverse_low.size();
+        for (std::size_t i = 0; i < inverse_low.size(); i += 8)
+        {
+            const auto position = row + i;
+            const auto scale = SubsetMontgomeryMultiplyAvx2(SubsetLoadAvx2(inverse_low.data() + i), shifted_high);
+            const auto correction = SubsetMontgomeryMultiplyAvx2(SubsetLoadAvx2(left + position), scale);
+            if constexpr (PackedBit == 0)
+            {
+                auto *destination = result + SubsetInsertBit(position, bit);
+                SubsetStoreAvx2(destination, SubsetCombineAvx2<true>(SubsetLoadAvx2(destination), correction));
+            }
+            else
+            {
+                SubsetScatterAvx2<PackedBit>(result + 2 * position, correction);
+            }
+        }
+    }
+}
+
+[[gnu::target("avx2")]] inline void SubsetUnionProductAvx2(std::uint32_t *a, std::uint32_t *b, std::size_t length)
+{
+    if (length <= kSetSeriesTile)
+    {
+        SubsetTransformAvx2<false>(a, length);
+        SubsetTransformAvx2<false>(b, length);
+        for (std::size_t i = 0; i < length; i += 8)
+        {
+            SubsetStoreAvx2(a + i,
+                            SubsetMontgomeryMultiplyAvx2<true>(SubsetLoadAvx2(a + i), SubsetLoadAvx2(b + i)));
+        }
+        SubsetTransformAvx2<true>(a, length);
+        return;
+    }
+    const auto tile = length / 8;
+    SubsetRadixEightAvx2<false>(a, tile);
+    SubsetRadixEightAvx2<false>(b, tile);
+    for (std::size_t k = 0; k < 8; ++k)
+    {
+        SubsetUnionProductAvx2(a + k * tile, b + k * tile, tile);
+    }
+    SubsetRadixEightAvx2<true>(a, tile);
+}
+
+#ifdef SIRKIT_SET_POWER_SERIES_AVX512
+template <bool Inverse>
+[[gnu::target("avx512f")]] inline __m512i SubsetCombineAvx512(__m512i destination, __m512i source)
+{
+    const auto modulus = _mm512_set1_epi32(kSetSeriesMod);
+    if constexpr (Inverse)
+    {
+        const auto difference = _mm512_sub_epi32(destination, source);
+        return _mm512_min_epu32(difference, _mm512_add_epi32(difference, modulus));
+    }
+    else
+    {
+        const auto sum = _mm512_add_epi32(destination, source);
+        return _mm512_min_epu32(sum, _mm512_sub_epi32(sum, modulus));
+    }
+}
+
+template <bool Inverse>
+[[gnu::target("avx512f")]] inline void SubsetRadixFourAvx512(std::uint32_t *values, std::size_t stride)
+{
+    for (std::size_t i = 0; i < stride; i += 16)
+    {
+        auto *start = values + i;
+        const auto a = _mm512_loadu_si512(start);
+        const auto b = _mm512_loadu_si512(start + stride);
+        const auto c = _mm512_loadu_si512(start + 2 * stride);
+        const auto d = _mm512_loadu_si512(start + 3 * stride);
+        const auto one = SubsetCombineAvx512<Inverse>(b, a);
+        const auto two = SubsetCombineAvx512<Inverse>(c, a);
+        const auto three = SubsetCombineAvx512<Inverse>(SubsetCombineAvx512<Inverse>(d, b), two);
+        _mm512_storeu_si512(start + stride, one);
+        _mm512_storeu_si512(start + 2 * stride, two);
+        _mm512_storeu_si512(start + 3 * stride, three);
+    }
+}
+
+template <bool Inverse>
+[[gnu::target("avx512f")]] inline void SubsetTransformAvx512(std::uint32_t *values, std::size_t length)
+{
+    constexpr auto swap_adjacent = static_cast<_MM_PERM_ENUM>(_MM_SHUFFLE(2, 3, 0, 1));
+    constexpr auto swap_halves = static_cast<_MM_PERM_ENUM>(_MM_SHUFFLE(1, 0, 3, 2));
+    for (std::size_t i = 0; i < length; i += 16)
+    {
+        auto pack = _mm512_loadu_si512(values + i);
+        // ビットが立つレーンだけ、そのビットを落としたレーンの係数を受け取る。
+        pack = SubsetCombineAvx512<Inverse>(pack, _mm512_maskz_shuffle_epi32(0xaaaa, pack, swap_adjacent));
+        pack = SubsetCombineAvx512<Inverse>(pack, _mm512_maskz_shuffle_epi32(0xcccc, pack, swap_halves));
+        pack = SubsetCombineAvx512<Inverse>(pack, _mm512_maskz_shuffle_i32x4(0xf0f0, pack, pack, swap_adjacent));
+        pack = SubsetCombineAvx512<Inverse>(pack, _mm512_maskz_shuffle_i32x4(0xff00, pack, pack, swap_halves));
+        _mm512_storeu_si512(values + i, pack);
+    }
+    std::size_t stride = 16;
+    for (; stride * 4 <= length; stride *= 4)
+    {
+        for (std::size_t block = 0; block < length; block += 4 * stride)
+        {
+            SubsetRadixFourAvx512<Inverse>(values + block, stride);
+        }
+    }
+    if (stride < length)
+    {
+        for (std::size_t i = 0; i < stride; i += 16)
+        {
+            auto *destination = values + stride + i;
+            _mm512_storeu_si512(destination, SubsetCombineAvx512<Inverse>(
+                _mm512_loadu_si512(destination), _mm512_loadu_si512(values + i)));
+        }
+    }
+}
+
+[[gnu::target("avx512f")]] inline __m512i SubsetMontgomeryReduceAvx512(__m512i product)
+{
+    const auto negative_inverse = _mm512_set1_epi32(kSetSeriesMontgomeryInverse);
+    const auto modulus = _mm512_set1_epi32(kSetSeriesMod);
+    const auto correction = _mm512_maskz_mul_epu32(0xff, product, negative_inverse);
+    const auto adjusted = _mm512_add_epi64(product, _mm512_maskz_mul_epu32(0xff, correction, modulus));
+    return _mm512_maskz_srli_epi64(0xff, adjusted, 32);
+}
+
+[[gnu::target("avx512f")]] inline __m512i SubsetMultiplyAvx512(__m512i a, __m512i b)
+{
+    const auto even = SubsetMontgomeryReduceAvx512(_mm512_maskz_mul_epu32(0xff, a, b));
+    const auto odd = SubsetMontgomeryReduceAvx512(_mm512_maskz_mul_epu32(
+        0xff, _mm512_maskz_srli_epi64(0xff, a, 32), _mm512_maskz_srli_epi64(0xff, b, 32)));
+    const auto radix_squared = _mm512_set1_epi32(kSetSeriesRadixSquared);
+    const auto even_restored = SubsetMontgomeryReduceAvx512(_mm512_maskz_mul_epu32(0xff, even, radix_squared));
+    const auto odd_restored = SubsetMontgomeryReduceAvx512(_mm512_maskz_mul_epu32(0xff, odd, radix_squared));
+    const auto value = _mm512_or_si512(even_restored, _mm512_maskz_slli_epi64(0xff, odd_restored, 32));
+    return _mm512_min_epu32(value, _mm512_sub_epi32(value, _mm512_set1_epi32(kSetSeriesMod)));
+}
+
+[[gnu::target("avx512f")]] inline void SubsetUnionProductAvx512(std::uint32_t *a, std::uint32_t *b, std::size_t length)
+{
+    if (length <= kSetSeriesTile)
+    {
+        SubsetTransformAvx512<false>(a, length);
+        SubsetTransformAvx512<false>(b, length);
+        for (std::size_t i = 0; i < length; i += 16)
+        {
+            _mm512_storeu_si512(a + i, SubsetMultiplyAvx512(_mm512_loadu_si512(a + i), _mm512_loadu_si512(b + i)));
+        }
+        SubsetTransformAvx512<true>(a, length);
+        return;
+    }
+    const auto quarter = length / 4;
+    SubsetRadixFourAvx512<false>(a, quarter);
+    SubsetRadixFourAvx512<false>(b, quarter);
+    for (std::size_t k = 0; k < 4; ++k)
+    {
+        SubsetUnionProductAvx512(a + k * quarter, b + k * quarter, quarter);
+    }
+    SubsetRadixFourAvx512<true>(a, quarter);
+}
+#endif
+
+inline void SubsetUnionProductSimd(std::uint32_t *a, std::uint32_t *b, std::size_t length,
+                                   [[maybe_unused]] bool use_avx512)
+{
+#ifdef SIRKIT_SET_POWER_SERIES_AVX512
+    if (use_avx512)
+    {
+        SubsetUnionProductAvx512(a, b, length);
+        return;
+    }
+#endif
+    SubsetUnionProductAvx2(a, b, length);
+}
+#endif
+
+#ifdef SIRKIT_SET_POWER_SERIES_NEON
+template <bool Inverse>
+inline uint32x4_t SubsetCombineNeon(uint32x4_t destination, uint32x4_t source) noexcept
+{
+    const auto modulus = vdupq_n_u32(kSetSeriesMod);
+    if constexpr (Inverse)
+    {
+        const auto difference = vsubq_u32(destination, source);
+        return vminq_u32(difference, vaddq_u32(difference, modulus));
+    }
+    else
+    {
+        const auto sum = vaddq_u32(destination, source);
+        return vminq_u32(sum, vsubq_u32(sum, modulus));
+    }
+}
+
+inline uint32x2_t SubsetReduceNeon(uint64x2_t product) noexcept
+{
+    const auto correction = vmul_n_u32(vmovn_u64(product), kSetSeriesMontgomeryInverse);
+    return vshrn_n_u64(vmlal_n_u32(product, correction, kSetSeriesMod), 32);
+}
+
+inline uint32x4_t SubsetMultiplyNeon(uint32x4_t a, uint32x4_t b) noexcept
+{
+    const auto low = SubsetReduceNeon(vmull_u32(vget_low_u32(a), vget_low_u32(b)));
+    const auto high = SubsetReduceNeon(vmull_high_u32(a, b));
+    const auto value = vcombine_u32(SubsetReduceNeon(vmull_n_u32(low, kSetSeriesRadixSquared)),
+                                    SubsetReduceNeon(vmull_n_u32(high, kSetSeriesRadixSquared)));
+    return vminq_u32(value, vsubq_u32(value, vdupq_n_u32(kSetSeriesMod)));
+}
+
+inline uint32x4_t SubsetNormalizeNeon(uint32x4_t value) noexcept
+{
+    for (const auto multiple : {4, 2, 1})
+    {
+        value = vminq_u32(value, vsubq_u32(value, vdupq_n_u32(multiple * kSetSeriesMod)));
+    }
+    return value;
+}
+
+template <bool Inverse>
+inline void SubsetRadixFourNeon(std::uint32_t *values, std::size_t stride)
+{
+    for (std::size_t i = 0; i < stride; i += 4)
+    {
+        auto *start = values + i;
+        const auto a = vld1q_u32(start);
+        const auto b = vld1q_u32(start + stride);
+        const auto c = vld1q_u32(start + 2 * stride);
+        const auto d = vld1q_u32(start + 3 * stride);
+        const auto one = SubsetCombineNeon<Inverse>(b, a);
+        const auto two = SubsetCombineNeon<Inverse>(c, a);
+        const auto three = SubsetCombineNeon<Inverse>(SubsetCombineNeon<Inverse>(d, b), two);
+        vst1q_u32(start + stride, one);
+        vst1q_u32(start + 2 * stride, two);
+        vst1q_u32(start + 3 * stride, three);
+    }
+}
+
+template <bool Inverse>
+inline void SubsetTransformNeon(std::uint32_t *values, std::size_t length)
+{
+    for (std::size_t block = 0; block < length; block += 4)
+    {
+        SubsetRadixFour<Inverse>(values + block, 1);
+    }
+    std::size_t stride = 4;
+    for (; stride * 4 <= length; stride *= 4)
+    {
+        for (std::size_t block = 0; block < length; block += 4 * stride)
+        {
+            SubsetRadixFourNeon<Inverse>(values + block, stride);
+        }
+    }
+    if (stride < length)
+    {
+        for (std::size_t i = 0; i < stride; i += 4)
+        {
+            auto *destination = values + stride + i;
+            vst1q_u32(destination, SubsetCombineNeon<Inverse>(vld1q_u32(destination), vld1q_u32(values + i)));
+        }
+    }
+}
+
+inline void SubsetUnionProductNeon(std::uint32_t *a, std::uint32_t *b, std::size_t length)
+{
+    if (length <= kSetSeriesTile)
+    {
+        SubsetTransformNeon<false>(a, length);
+        SubsetTransformNeon<false>(b, length);
+        for (std::size_t i = 0; i < length; i += 4)
+        {
+            vst1q_u32(a + i, SubsetMultiplyNeon(vld1q_u32(a + i), vld1q_u32(b + i)));
+        }
+        SubsetTransformNeon<true>(a, length);
+        return;
+    }
+    const auto quarter = length / 4;
+    SubsetRadixFourNeon<false>(a, quarter);
+    SubsetRadixFourNeon<false>(b, quarter);
+    for (std::size_t k = 0; k < 4; ++k)
+    {
+        SubsetUnionProductNeon(a + k * quarter, b + k * quarter, quarter);
+    }
+    SubsetRadixFourNeon<true>(a, quarter);
+}
+
+inline void SubsetNormalizeInputsNeon(
+    std::uint32_t *left, std::uint32_t *right, std::span<const std::uint32_t> a, std::span<const std::uint32_t> b)
+{
+    for (std::size_t i = 0; i < a.size(); i += 4)
+    {
+        vst1q_u32(left + i, SubsetNormalizeNeon(vld1q_u32(a.data() + i)));
+        vst1q_u32(right + i, SubsetNormalizeNeon(vld1q_u32(b.data() + i)));
+    }
+}
+#endif
+
+inline void SubsetUnionProduct(std::uint32_t *a, std::uint32_t *b, std::size_t length,
+                               [[maybe_unused]] bool use_simd, [[maybe_unused]] bool use_avx512)
+{
+#if (!defined(SIRKIT_DISABLE_SIMD)) && ((defined(__x86_64__)) || (defined(__i386__)))
+    if (use_simd)
+    {
+        SubsetUnionProductSimd(a, b, length, use_avx512);
+        return;
+    }
+#elif defined(SIRKIT_SET_POWER_SERIES_NEON)
+    if (use_simd)
+    {
+        SubsetUnionProductNeon(a, b, length);
+        return;
+    }
+#endif
+    SubsetUnionProductScalar(a, b, length);
+}
+
 inline std::vector<std::uint32_t> SetWeightedSubsetProduct(
-    std::span<const std::uint32_t> a, std::span<const std::uint32_t> b, unsigned dimensions)
+    std::span<const std::uint32_t> a, std::span<const std::uint32_t> b, unsigned dimensions, bool use_simd)
 {
     std::vector<std::uint32_t> result(a.size()), buffer(a.size());
-    for (std::size_t i = 0; i < a.size(); ++i)
+    const bool use_avx512 =
+#ifdef SIRKIT_SET_POWER_SERIES_AVX512
+        use_simd && a.size() / 2 >= kSetSeriesTile && __builtin_cpu_supports("avx512f");
+#else
+        false;
+#endif
+#if (!defined(SIRKIT_DISABLE_SIMD)) && ((defined(__x86_64__)) || (defined(__i386__)))
+    if (use_simd)
     {
-        result[i] = a[i] % kSetSeriesMod;
-        buffer[i] = b[i] % kSetSeriesMod;
+        SubsetNormalizeInputsAvx2(result.data(), buffer.data(), a, b);
+    }
+    else
+#elif defined(SIRKIT_SET_POWER_SERIES_NEON)
+    if (use_simd)
+    {
+        SubsetNormalizeInputsNeon(result.data(), buffer.data(), a, b);
+    }
+    else
+#endif
+    {
+        for (std::size_t i = 0; i < a.size(); ++i)
+        {
+            result[i] = a[i] % kSetSeriesMod;
+            buffer[i] = b[i] % kSetSeriesMod;
+        }
     }
     // まず和集合が一致する組をすべて数える。各要素を両方に含む組は後の補正で引く。
-    SubsetUnionProduct(result.data(), buffer.data(), a.size());
+    SubsetUnionProduct(result.data(), buffer.data(), a.size(), use_simd, use_avx512);
     auto left = std::span(buffer).first(buffer.size() / 2);
     auto right = std::span(buffer).last(buffer.size() / 2);
     constexpr auto reciprocal = [] {
@@ -209,10 +805,33 @@ inline std::vector<std::uint32_t> SetWeightedSubsetProduct(
         products(low, inverse_low, 0);
         products(high, inverse_high, first_half);
         const std::size_t bit = std::size_t{1} << removed;
-        const auto lift = [bit](std::size_t i)
+#if (!defined(SIRKIT_DISABLE_SIMD)) && ((defined(__x86_64__)) || (defined(__i386__)))
+        if (use_simd)
         {
-            return i + (i & ~(bit - 1)) + bit;
-        };
+            const auto slice = [&]<unsigned PackedBit>()
+            {
+                SubsetWeightInputsAvx2<PackedBit>(left.data(), right.data(), a.data(), b.data(), low, high, bit);
+                SubsetUnionProductSimd(left.data(), right.data(), left.size(), use_avx512);
+                SubsetCorrectAvx2<PackedBit>(result.data(), left.data(), inverse_low, inverse_high, bit);
+            };
+            switch (bit)
+            {
+            case 1:
+                slice.template operator()<1>();
+                break;
+            case 2:
+                slice.template operator()<2>();
+                break;
+            case 4:
+                slice.template operator()<4>();
+                break;
+            default:
+                slice.template operator()<0>();
+                break;
+            }
+            continue;
+        }
+#endif
         // ビットを戻しても連続する範囲ごとに走査する。
         const auto step = std::min(bit, low.size());
         const auto visit = [&](auto &&apply)
@@ -222,25 +841,31 @@ inline std::vector<std::uint32_t> SetWeightedSubsetProduct(
                 const auto start = h * low.size();
                 for (std::size_t j = 0; j < low.size(); j += step)
                 {
-                    const auto base = lift(start + j);
-                    for (auto k = j; k < j + step; ++k)
-                    {
-                        apply(start + k, base + k - j, h, k);
-                    }
+                    apply(start + j, SubsetInsertBit(start + j, bit), h, j);
                 }
             }
         };
         visit([&](std::size_t i, std::size_t original, std::size_t h, std::size_t j)
         {
-            const auto scale = SubsetMultiply(low[j], high[h]);
-            left[i] = SubsetMultiply(a[original], scale);
-            right[i] = SubsetMultiply(b[original], scale);
+            for (std::size_t k = 0; k < step; ++k)
+            {
+                const auto scale = SubsetMultiply(low[j + k], high[h]);
+                left[i + k] = SubsetMultiply(a[original + k], scale);
+                right[i + k] = SubsetMultiply(b[original + k], scale);
+            }
         });
-        SubsetUnionProduct(left.data(), right.data(), left.size());
+#if defined(SIRKIT_SET_POWER_SERIES_NEON)
+        SubsetUnionProduct(left.data(), right.data(), left.size(), use_simd, use_avx512);
+#else
+        SubsetUnionProductScalar(left.data(), right.data(), left.size());
+#endif
         visit([&](std::size_t i, std::size_t original, std::size_t h, std::size_t j)
         {
-            const auto scale = SubsetMultiply(inverse_low[j], inverse_high[h]);
-            result[original] = SubsetSubtract(result[original], SubsetMultiply(left[i], scale));
+            for (std::size_t k = 0; k < step; ++k)
+            {
+                const auto scale = SubsetMultiply(inverse_low[j + k], inverse_high[h]);
+                result[original + k] = SubsetSubtract(result[original + k], SubsetMultiply(left[i + k], scale));
+            }
         });
     }
     return result;
@@ -252,7 +877,7 @@ inline std::vector<std::uint32_t> SetSubsetProduct(std::span<const std::uint32_t
     const std::size_t n = static_cast<std::size_t>(std::countr_zero(a.size()));
     if (n >= 8)
     {
-        return SetWeightedSubsetProduct(a, b, static_cast<unsigned>(n));
+        return SetWeightedSubsetProduct(a, b, static_cast<unsigned>(n), SubsetUseSimd());
     }
     const std::size_t width = n + 1;
     std::vector<std::uint8_t> ranks(a.size());
@@ -387,7 +1012,9 @@ inline std::vector<std::uint32_t> set_series_log(std::span<const std::uint32_t> 
     }
     return result;
 }
+#undef SIRKIT_SET_POWER_SERIES_AVX512
 #endif
+#undef SIRKIT_SET_POWER_SERIES_NEON
 
 #ifndef SIRKIT_SET_SERIES_COMPOSITION_DEFINED
 #define SIRKIT_SET_SERIES_COMPOSITION_DEFINED

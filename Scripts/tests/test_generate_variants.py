@@ -52,6 +52,36 @@ class VariantsTest(unittest.TestCase):
         self.assertTrue(MODULE.specialize(source, "Clang").startswith("CLANG\n"))
         self.assertTrue(MODULE.specialize(source, "GCC").startswith("GCC\n"))
 
+    def test_cpu_specialization_preserves_selected_runtime_guards_and_fallback(self):
+        source = ("#if !defined(SIRKIT_DISABLE_SIMD) && defined(__x86_64__) && defined(__AVX2__)\nX86\n"
+                  "#elif !defined(SIRKIT_DISABLE_SIMD) && defined(__aarch64__) && defined(__ARM_NEON)\nNEON\n"
+                  "#elif !defined(SIRKIT_DISABLE_SIMD) && defined(__riscv_vector) && __riscv_xlen == 64\nRVV\n"
+                  "#else\nSTANDARD\n#endif\n")
+        for cpu, selected in (("x86-64", "X86"), ("arm64", "NEON"), ("other", "STANDARD")):
+            with self.subTest(cpu=cpu):
+                result = MODULE.architecture_source(source, cpu)
+                self.assertIn("\n" + selected + "\n", "\n" + result)
+                self.assertIn("STANDARD\n", result)
+                self.assertTrue(all(s + "\n" not in result for s in ("X86", "NEON", "RVV") if s != selected))
+                if selected != "STANDARD":
+                    self.assertIn("!defined(SIRKIT_DISABLE_SIMD)", result)
+        self.assertEqual(MODULE.architecture_source(source, "other"), "STANDARD\n")
+
+    def test_cpu_specialization_removes_derived_guards_in_standalone_code(self):
+        source = ("#if defined(__x86_64__) && !defined(SIRKIT_DISABLE_SIMD)\n"
+                  "#define SIRKIT_HAFNIAN_AVX2 1\n#else\n#define SIRKIT_HAFNIAN_AVX2 0\n#endif\n"
+                  "#if SIRKIT_HAFNIAN_AVX2\nX86\n#endif\n#undef SIRKIT_HAFNIAN_AVX2\n"
+                  "#if defined(__riscv_vector)\nRVV\n#endif\nSTANDARD\n")
+        self.assertEqual(MODULE.architecture_source(source, "arm64"), "STANDARD\n")
+        self.assertEqual(MODULE.architecture_source(source, "other"), "STANDARD\n")
+        self.assertIn("#if SIRKIT_HAFNIAN_AVX2\nX86\n", MODULE.architecture_source(source, "x86-64"))
+
+    def test_riscv_scalar_compiler_conditions_are_preserved(self):
+        source = ("#if defined(__riscv) && __riscv_xlen == 64\n"
+                  "#if defined(__riscv_vector)\nRVV\n#else\nRISCV_SCALAR\n#endif\n#endif\n")
+        self.assertEqual(MODULE.architecture_source(source, "other"),
+                         "#if defined(__riscv) && __riscv_xlen == 64\nRISCV_SCALAR\n#endif\n")
+
     def test_manifest_has_eight_editions_and_safe_templates_do_not_set_skip(self):
         code = "#ifndef SKIP_RUNTIME_CHECKS\nCHECK\n#else\nUNCHECKED\n#endif\n"
         with tempfile.TemporaryDirectory() as directory:

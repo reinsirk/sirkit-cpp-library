@@ -48,27 +48,47 @@ class LibraryPagesTest(unittest.TestCase):
 
     def test_home_offers_versions_and_each_list_uses_only_its_selected_download(self):
         source = "Math/prime_judge(Miller-Rabin).cpp"
-        groups = pages.variant_entries(json.dumps(self.variants_manifest(source)).encode(), [source])
+        manifest = self.variants_manifest(source)
+        code = (b"#if defined(__x86_64__)\nX86\n#endif\n#if defined(__aarch64__)\nNEON\n#endif\n"
+                b"#if defined(__riscv_vector)\nRVV\n#endif\nSTANDARD\n")
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "_includes").mkdir()
-            downloads, links = pages.write_version_lists(root, groups, {source: "素数判定"}, {source: "現行ACあり"})
+            for entry in manifest["entries"]:
+                path = root / entry["path"]
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(code)
+                entry["sha256"] = hashlib.sha256(code).hexdigest()
+            groups = pages.variant_entries(json.dumps(manifest).encode(), [source])
+            generated = pages.write_architecture_downloads(root, root, groups)
+            downloads, links = pages.write_version_lists(root, generated, {source: "素数判定"}, {source: "現行ACあり"})
             picker = (root / "_includes/code-version-picker.html").read_text(encoding="utf-8")
-            self.assertEqual(picker.count('class="code-version-link"'), 8)
+            self.assertEqual(picker.count('class="code-version-link"'), 24)
+            self.assertIn("RISC-Vなどでは「その他（標準C++）」", picker)
+            self.assertNotIn("architecture-riscv64", picker)
+            self.assertNotIn("/versions/riscv64-", picker)
             self.assertNotIn("prime_judge", picker)
-            self.assertIn("#define SKIP_RUNTIME_CHECKS", picker)
             self.assertIn("通常版", picker)
-            self.assertIn("競技プログラミングの提出向け", picker)
-            self.assertEqual(len(downloads), 8)
-            for compiler in ("Portable", "GCC", "Clang", "MSVC"):
-                for fast, directory in ((False, "Variants"), (True, "Fast")):
-                    key = ("fast-" if fast else "safe-") + compiler.lower()
+            self.assertIn("速度優先版", picker)
+            self.assertEqual(len(downloads), 24)
+            for (cpu, compiler, fast), download in generated[source].items():
+                with self.subTest(cpu=cpu, compiler=compiler, fast=fast):
+                    cpu_label = pages.ARCHITECTURE_LABELS[cpu]
+                    self.assertIn(f'<h3 id="architecture-{cpu}">{cpu_label}</h3>', picker)
+                    data = (root / download["asset"]).read_text(encoding="utf-8")
+                    for architecture, token in {"x86-64": "X86", "arm64": "NEON"}.items():
+                        self.assertEqual(token + "\n" in data, architecture == cpu)
+                    self.assertNotIn("RVV\n", data)
+                    self.assertIn("STANDARD\n", data)
+                    directory = "Fast" if fast else "Variants"
+                    key = pages.version_key(cpu, compiler, fast)
                     self.assertIn(f"/versions/{key}.html", picker)
                     listing = (root / f"versions/{key}.md").read_text(encoding="utf-8")
                     self.assertIn("<h2>数学</h2>", listing)
                     self.assertIn("素数判定", listing)
                     self.assertIn('aria-label="現行ACあり" title="現行ACあり">✓</span>', listing)
-                    asset = f"/assets/code/{directory}/{compiler}/Math/prime_judge%28Miller-Rabin%29.cpp"
+                    asset_cpu = "" if cpu == "other" else cpu + "/"
+                    asset = f"/assets/code/{asset_cpu}{directory}/{compiler}/Math/prime_judge%28Miller-Rabin%29.cpp"
                     self.assertIn(asset, listing)
                     self.assertIn(f"#code-version-{key}", listing)
                     self.assertEqual(listing.count('class="code-variant-download"'), 1)
@@ -83,9 +103,22 @@ class LibraryPagesTest(unittest.TestCase):
                     self.assertIn('{% include library-search.html %}', listing)
                     self.assertIn(f'data-library-source="{source}"', listing)
         context = pages.version_context()
-        self.assertIn('id="code-version-fast-msvc">速度優先版・MSVC専用', context)
+        self.assertIn('id="code-version-fast-msvc">その他（標準C++）・速度優先版・MSVC専用', context)
         self.assertIn("/versions/fast-msvc.html", context)
         self.assertNotIn("code-variant-download", context)
+
+    def test_identical_architecture_downloads_share_the_same_asset(self):
+        code = b"STANDARD\n"
+        source = "Math/example.cpp"
+        path = "Variants/Portable/" + source
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / path).parent.mkdir(parents=True)
+            (root / path).write_bytes(code)
+            variants = {source: {("Portable", False): {"path": path, "sha256": hashlib.sha256(code).hexdigest()}}}
+            generated = pages.write_architecture_downloads(root, root, variants)
+            self.assertEqual({entry["asset"] for entry in generated[source].values()}, {"assets/code/" + path})
+            self.assertEqual(len(list((root / "assets/code").rglob("*.cpp"))), 1)
 
     def test_page_keywords_require_unique_nonempty_terms_for_each_library(self):
         source = "Graph/example.cpp"

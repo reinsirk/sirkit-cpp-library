@@ -464,6 +464,18 @@ class StructureTests(unittest.TestCase):
         self.assertIn("for mode in checked skip", full["run"])
         self.assertIn("-DSKIP_RUNTIME_CHECKS", full["run"])
         self.assertIn('timeout 120 "qemu-$SIRKIT_CROSS_TARGET" "$binary"', full["run"])
+        riscv = next(step for step in job["steps"] if "Run standard C++ library downloads on RISC-V" == step.get("name"))
+        self.assertEqual(riscv["if"], "matrix.target == 'riscv64'")
+        self.assertIn("Scripts/verify_simd_distributions.py --architecture other --qemu qemu-riscv64", riscv["run"])
+        self.assertIn("--compiler-arg=-march=rv64gc --compiler-arg=-mabi=lp64d", riscv["run"])
+
+    def test_native_verify_compiles_architecture_downloads(self):
+        job = workflow("verify.yml")["jobs"]["examples"]
+        step = next(step for step in job["steps"] if step.get("name") == "Run CPU-specific library downloads")
+        self.assertEqual(step["if"], "matrix.compile_profile == 'standard' && matrix.arithmetic == 'native'")
+        self.assertIn("matrix.architecture == 'arm64' && 'arm64' || 'x86-64'", step["env"]["SIRKIT_DOWNLOAD_ARCH"])
+        self.assertIn('--architecture "$SIRKIT_DOWNLOAD_ARCH"', step["run"])
+        self.assertIn("--architecture other", step["run"])
 
     def test_performance_comparisons_are_not_scheduled_in_ci(self):
         jobs = workflow("verify.yml")["jobs"]

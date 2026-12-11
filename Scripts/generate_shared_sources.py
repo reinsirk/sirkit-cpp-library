@@ -3,6 +3,7 @@
 """原本のガードを保ったまま、同梱版の公開ソースを生成する。"""
 from pathlib import Path
 import argparse
+import re
 
 try:
     from public_namespace import wrap_source, unwrap_source
@@ -158,6 +159,27 @@ COMPOSITE_BUNDLES = {
 }
 
 
+def merge_includes(lines: list[str]) -> str:
+    """同じ無条件includeだけをまとめ、条件付きの前処理ブロックを保つ。"""
+    result = []
+    seen = set()
+    depth = 0
+    for line in lines:
+        directive = re.match(r"\s*#\s*(\w+)", line)
+        kind = directive.group(1) if directive else ""
+        if kind == "include" or not line:
+            if line in seen:
+                continue
+            if depth == 0 or not line:
+                seen.add(line)
+        if kind in {"if", "ifdef", "ifndef"}:
+            depth += 1
+        elif kind == "endif":
+            depth -= 1
+        result.append(line)
+    return "\n".join(result)
+
+
 def render(root: Path) -> dict[Path, bytes]:
     output = {}
     for target, (dependency, title) in BUNDLES.items():
@@ -173,7 +195,7 @@ def render(root: Path) -> dict[Path, bytes]:
             if path == root / dependency:
                 overview = source[:include_start].split("// API一覧\n", 1)[1].strip()
                 header += f"\n//\n// [同梱の{title}]\n{overview}"
-        include_block = "\n".join(dict.fromkeys(includes))
+        include_block = merge_includes(includes)
         code = "\n\n".join(bodies)
         output[root / target] = wrap_source(f"{header}\n\n{include_block}\n\n{code}\n").encode()
     for target, dependencies in COMPOSITE_BUNDLES.items():

@@ -24,9 +24,11 @@ from urllib.request import urlopen
 sys.dont_write_bytecode = True
 try:
     from . import ci_quality_report, update_verify_status
+    from .generate_variants import ARCHITECTURE_LABELS, architecture_source
 except ImportError:
     import ci_quality_report
     import update_verify_status
+    from generate_variants import ARCHITECTURE_LABELS, architecture_source
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "reinsirk/sirkit-cpp-library"
@@ -386,8 +388,38 @@ def variant_entries(manifest: bytes, sources: list[str]) -> dict[str, dict[tuple
     return by_source
 
 
-def version_key(compiler: str, fast: bool) -> str:
-    return ("fast-" if fast else "safe-") + compiler.lower()
+def write_architecture_downloads(root: Path, jekyll: Path, variants: dict[str, dict[tuple[str, bool], dict]]) -> dict:
+    """対象外のSIMDを除いたコードを生成し、同一のファイルは共有する。"""
+    by_source: dict[str, dict[tuple[str, str, bool], dict]] = {}
+    for source, entries in variants.items():
+        downloads: dict[tuple[str, str, bool], dict] = {}
+        for (compiler, fast), entry in entries.items():
+            original = (root / entry["path"]).read_bytes()
+            if hashlib.sha256(original).hexdigest() != entry["sha256"]:
+                raise ValueError("読込中にコンパイラ別版が変更されました: " + entry["path"])
+            code = original.decode("utf-8")
+            architectures_by_code: dict[bytes, list[str]] = {}
+            for cpu in ARCHITECTURE_LABELS:
+                data = architecture_source(code, cpu).encode("utf-8")
+                architectures_by_code.setdefault(data, []).append(cpu)
+            for data, cpus in architectures_by_code.items():
+                # 既存のダウンロードURLは汎用版を指す。
+                prefix = "" if "other" in cpus else "_".join(cpus) + "/"
+                path = prefix + entry["path"]
+                asset = "assets/code/" + path
+                target = jekyll / asset
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+                digest = hashlib.sha256(data).hexdigest()
+                for cpu in cpus:
+                    downloads[cpu, compiler, fast] = {"asset": asset, "sha256": digest}
+        by_source[source] = downloads
+    return by_source
+
+
+def version_key(architecture: str, compiler: str, fast: bool) -> str:
+    prefix = "" if architecture == "other" else architecture + "-"
+    return prefix + ("fast-" if fast else "safe-") + compiler.lower()
 
 
 def version_profile_note(fast: bool) -> str:
@@ -399,77 +431,84 @@ def version_profile_note(fast: bool) -> str:
 
 def version_context() -> str:
     lines = ['<div class="code-version-context">']
-    for fast, profile in PROFILE_LABELS.items():
-        for compiler, label in COMPILER_LABELS.items():
-            key = version_key(compiler, fast)
-            url = site_link(f"versions/{key}.html")
-            lines.append(f'<p class="code-version-selected" id="code-version-{key}">'
-                         f'{profile}・{label} · <a href="{url}">この版の一覧へ</a></p>')
+    for architecture, cpu_label in ARCHITECTURE_LABELS.items():
+        for fast, profile in PROFILE_LABELS.items():
+            for compiler, label in COMPILER_LABELS.items():
+                key = version_key(architecture, compiler, fast)
+                url = site_link(f"versions/{key}.html")
+                lines.append(f'<p class="code-version-selected" id="code-version-{key}">'
+                             f'{cpu_label}・{profile}・{label} · <a href="{url}">この版の一覧へ</a></p>')
     lines.append('</div>')
     return "\n".join(lines) + "\n\n"
 
 
 def version_picker() -> str:
     lines = ['<section class="code-version-selection" aria-labelledby="choose-code-version">',
-             '<h2 id="choose-code-version">コードの版を選ぶ</h2>', '<div class="code-version-picker">']
-    for fast, profile in PROFILE_LABELS.items():
-        profile_id = "fast-profile" if fast else "safe-profile"
-        lines += [f'<section aria-labelledby="{profile_id}">', f'<h3 id="{profile_id}">{profile}</h3>',
-                  f"<p>{version_profile_note(fast)}</p>", '<ul>']
-        for compiler, label in COMPILER_LABELS.items():
-            url = site_link(f"versions/{version_key(compiler, fast)}.html")
-            lines.append(f'<li><a class="code-version-link" href="{url}">{label}</a></li>')
-        lines += ['</ul>', '</section>']
+             '<h2 id="choose-code-version">CPUに合うコードを選ぶ</h2>',
+             '<p>x86-64版とARM64版にはSIMD経路と標準C++経路を収めます。RISC-Vなどでは「その他（標準C++）」を選んでください。</p>',
+             '<div class="code-version-picker">']
+    for architecture, cpu_label in ARCHITECTURE_LABELS.items():
+        heading = f"architecture-{architecture}"
+        lines += [f'<section aria-labelledby="{heading}">', f'<h3 id="{heading}">{cpu_label}</h3>']
+        for fast, profile in PROFILE_LABELS.items():
+            lines += [f"<h4>{profile}</h4>", '<ul>']
+            for compiler, label in COMPILER_LABELS.items():
+                url = site_link(f"versions/{version_key(architecture, compiler, fast)}.html")
+                lines.append(f'<li><a class="code-version-link" href="{url}">{label}</a></li>')
+            lines.append('</ul>')
+        lines.append('</section>')
     return "\n".join([*lines, '</div>', '</section>']) + "\n"
 
 
-def write_version_lists(jekyll: Path, variants: dict[str, dict[tuple[str, bool], dict]],
+def write_version_lists(jekyll: Path, variants: dict[str, dict[tuple[str, str, bool], dict]],
                         titles: dict[str, str], verification: dict[str, str]) -> tuple[dict[str, dict[str, str]], dict[str, set[str]]]:
     """版ごとの一覧と、生成後に照合するナビゲーション・配布コードへのリンク。"""
     (jekyll / "_includes/code-version-picker.html").write_text(version_picker(), encoding="utf-8")
     (jekyll / "versions").mkdir()
     downloads = {}
     links: dict[str, set[str]] = {"index": set()}
-    for fast, profile in PROFILE_LABELS.items():
-        for compiler, label in COMPILER_LABELS.items():
-            key = version_key(compiler, fast)
-            page = f"versions/{key}"
-            links["index"].add(page + ".html")
-            links[page], downloads[page] = set(), {}
-            title = f"{profile}・{label}のライブラリ一覧"
-            lines = ["---", "layout: default", f"permalink: /{page}.html", f"title: {title}", "---", "",
-                     f'<nav><a href="{site_link("")}">版を選び直す</a> · '
-                     f'<a href="{site_link(AUTO_GUIDES["Auto/README.md"])}">Auto の使い方</a> · '
-                     f'<a href="{site_link("quality.html")}">テスト・性能</a> · '
-                     f'<a href="{site_link("licenses/index.html")}">ライセンス</a></nav>',
-                     f'<h1>{title}</h1>', f'<p>{version_profile_note(fast)}</p>',
-                     '<p><span class="verify-check" aria-hidden="true">✓</span> 通常版の現行ACまたはローカルVerifyの通過を示します。</p>',
-                     '{% include library-search.html %}', '<div data-library-catalog>']
-            for folder, group in SOURCE_GROUPS.items():
-                sources = [source for source in variants if source.startswith(folder + "/")]
-                if not sources:
-                    continue
-                lines += [f'<h2>{group}</h2>', '<ul class="code-version-list">']
-                for source in sources:
-                    entry = variants[source][compiler, fast]
-                    asset = "assets/code/" + entry["path"]
-                    downloads[page][asset] = entry["sha256"]
-                    fragment = f"code-version-{key}"
-                    links[page].add(source + ".html#" + fragment)
-                    api_url = site_link(source + ".html") + "#" + fragment
-                    name = html.escape(titles[source]).replace("{", "&#123;").replace("}", "&#125;")
-                    filename = html.escape(source.removeprefix(folder + "/")).replace("{", "&#123;").replace("}", "&#125;")
-                    label = verification.get(source)
-                    check = (f'<span class="verify-check" role="img" aria-label="{html.escape(label)}" '
-                             f'title="{html.escape(label)}">✓</span> ' if label else "")
-                    item_source = html.escape(source).replace("{", "&#123;").replace("}", "&#125;")
-                    lines.append(f'<li data-library-source="{item_source}"><div>{check}<a class="code-version-link" href="{api_url}">{name}</a> '
-                                 f'<small>{filename}</small></div>'
-                                 f'<a class="code-variant-download" href="{site_link(asset)}" download '
-                                 f'aria-label="{name}のC++コードを取得">.cppを取得</a></li>')
-                lines.append('</ul>')
-            lines.append('</div>')
-            (jekyll / (page + ".md")).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    editions = ((cpu, cpu_label, fast, profile, compiler, label)
+                for cpu, cpu_label in ARCHITECTURE_LABELS.items() for fast, profile in PROFILE_LABELS.items()
+                for compiler, label in COMPILER_LABELS.items())
+    for cpu, cpu_label, fast, profile, compiler, label in editions:
+        key = version_key(cpu, compiler, fast)
+        page = f"versions/{key}"
+        links["index"].add(page + ".html")
+        links[page], downloads[page] = set(), {}
+        title = f"{cpu_label}・{profile}・{label}のライブラリ一覧"
+        lines = ["---", "layout: default", f"permalink: /{page}.html", f"title: {title}", "---", "",
+                 f'<nav><a href="{site_link("")}">版を選び直す</a> · '
+                 f'<a href="{site_link(AUTO_GUIDES["Auto/README.md"])}">Auto の使い方</a> · '
+                 f'<a href="{site_link("quality.html")}">テスト・性能</a> · '
+                 f'<a href="{site_link("licenses/index.html")}">ライセンス</a></nav>',
+                 f'<h1>{title}</h1>', f'<p>{version_profile_note(fast)}</p>',
+                 '<p><span class="verify-check" aria-hidden="true">✓</span> 通常版の現行ACまたはローカルVerifyの通過を示します。</p>',
+                 '{% include library-search.html %}', '<div data-library-catalog>']
+        for folder, group in SOURCE_GROUPS.items():
+            sources = [source for source in variants if source.startswith(folder + "/")]
+            if not sources:
+                continue
+            lines += [f'<h2>{group}</h2>', '<ul class="code-version-list">']
+            for source in sources:
+                entry = variants[source][cpu, compiler, fast]
+                asset = entry["asset"]
+                downloads[page][asset] = entry["sha256"]
+                fragment = f"code-version-{key}"
+                links[page].add(source + ".html#" + fragment)
+                api_url = site_link(source + ".html") + "#" + fragment
+                name = html.escape(titles[source]).replace("{", "&#123;").replace("}", "&#125;")
+                filename = html.escape(source.removeprefix(folder + "/")).replace("{", "&#123;").replace("}", "&#125;")
+                label = verification.get(source)
+                check = (f'<span class="verify-check" role="img" aria-label="{html.escape(label)}" '
+                         f'title="{html.escape(label)}">✓</span> ' if label else "")
+                item_source = html.escape(source).replace("{", "&#123;").replace("}", "&#125;")
+                lines.append(f'<li data-library-source="{item_source}"><div>{check}<a class="code-version-link" href="{api_url}">{name}</a> '
+                             f'<small>{filename}</small></div>'
+                             f'<a class="code-variant-download" href="{site_link(asset)}" download '
+                             f'aria-label="{name}のC++コードを取得">.cppを取得</a></li>')
+            lines.append('</ul>')
+        lines.append('</div>')
+        (jekyll / (page + ".md")).write_text("\n".join(lines) + "\n", encoding="utf-8")
     return downloads, links
 
 
@@ -786,7 +825,7 @@ def build(root: Path, output: Path, reports: list[Path], *, production: bool = F
         raise ValueError("コンパイラ別版のmanifestにsymlinkは使用できません")
     manifest = manifest_path.read_bytes()
     variants = variant_entries(manifest, sources)
-    files_to_download = {entry["path"]: entry["sha256"] for entries in variants.values() for entry in entries.values()}
+    variant_hashes = {entry["path"]: entry["sha256"] for entries in variants.values() for entry in entries.values()}
     titles_path = root / ".competitive-verifier/page-titles.json"
     title_overrides = json.loads(titles_path.read_text(encoding="utf-8"))
     if (not isinstance(title_overrides, dict) or set(title_overrides) - source_set
@@ -800,7 +839,7 @@ def build(root: Path, output: Path, reports: list[Path], *, production: bool = F
     watched_paths.add(titles_path.relative_to(root).as_posix())
     watched_paths.add(documents_path.relative_to(root).as_posix())
     watched_paths.add(PAGE_KEYWORDS)
-    variant_inputs = files_to_download.keys() | {entry["origin"] for entries in variants.values() for entry in entries.values()}
+    variant_inputs = variant_hashes.keys() | {entry["origin"] for entries in variants.values() for entry in entries.values()}
     for name in variant_inputs:
         path = root / name
         if path.resolve() != path or not path.is_file():
@@ -838,9 +877,8 @@ def build(root: Path, output: Path, reports: list[Path], *, production: bool = F
     verify_pages = {entry["submission"] for entry in status["entries"] if (root / entry["submission"]).is_file()}
     snapshot = {"format": 1, "revision": revision, "dirty": dirty, "production": production,
                 "source_hashes": {path: watched[path] for path in sources},
-                "variant_source_hashes": files_to_download, "variant_manifest_sha256": watched[VARIANT_MANIFEST],
+                "variant_source_hashes": variant_hashes, "variant_manifest_sha256": watched[VARIANT_MANIFEST],
                 "online_status": "computed_from_current_submission_sha256", "competitive_verifier": version}
-    dump(output / "reports/snapshot.json", snapshot)
     generated = root / ".competitive-verifier/generated"
     generated.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="pages-", dir=generated) as folder:
@@ -943,19 +981,17 @@ def build(root: Path, output: Path, reports: list[Path], *, production: bool = F
         "---\nlayout: default\npermalink: /fast-guide.html\ntitle: 通常版と速度優先版\n---\n\n"
         "[版を選ぶ](" + site_link("") + ")\n\n" + guide, encoding="utf-8")
     write_auto_guides(root, output / "jekyll", source_set, revision)
-    downloads, version_links = write_version_lists(output / "jekyll", variants, titles, verification)
+    download_variants = write_architecture_downloads(root, output / "jekyll", variants)
+    downloads, version_links = write_version_lists(output / "jekyll", download_variants, titles, verification)
+    files_to_download = {asset: digest for assets_dict in downloads.values() for asset, digest in assets_dict.items()}
+    snapshot["download_source_hashes"] = files_to_download
+    dump(output / "reports/snapshot.json", snapshot)
     assets = output / "jekyll/assets"
     assets.mkdir(parents=True, exist_ok=True)
     index = search_index(titles, keywords)
     dump(output / "jekyll" / SEARCH_INDEX, index)
     for src, dst in (("quality.json", "quality.json"), ("online-status.json", "online-status.json"), ("snapshot.json", "snapshot.json")):
         shutil.copyfile(output / "reports" / src, assets / dst)
-    for variant_path, digest in files_to_download.items():
-        target = output / "jekyll/assets/code" / variant_path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(root / variant_path, target)
-        if sha(target) != digest:
-            raise ValueError("コピー中にコンパイラ別版が変更されました: " + variant_path)
     licenses = output / "jekyll/licenses"
     licenses.mkdir(parents=True, exist_ok=True)
     for name, data in license_files.items():

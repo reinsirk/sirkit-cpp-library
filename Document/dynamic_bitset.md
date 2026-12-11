@@ -488,7 +488,11 @@ shift_orは元の各bitを1回だけ利用するため、上の例では各点�
 
 find_next(pos>=size())はsize()、find_prev(pos>size())はposをsize()へ丸めて探索します。コピーは独立、コピー代入・resize・reserveの確保失敗時は旧内容を維持します。ムーブ元は空として再利用できます。
 
-番号・区間・2項演算の同長・01文字の検査は既定で有効です。`SKIP_RUNTIME_CHECKS`でこれらを除きますが、容量保護と巨大shiftの処理は維持します。対応CPUではPOPCNT・AVX2を使い、`SIRKIT_DISABLE_SIMD`で追加の専用実装とCPU判定を除きます。
+番号・区間・2項演算の同長・01文字の検査は既定で有効です。`SKIP_RUNTIME_CHECKS`でこれらを除きますが、容量保護と巨大shiftの処理は維持します。
+
+ビットの個数、共通部分の個数、共通部分の偶奇は、長い入力でCPUに応じた命令を使います。x86のGCC・ClangではPOPCNT・AVX2を実行時に選びます。AVX-512Fを対象にビルドするか`SIRKIT_ENABLE_AVX512`を定義すると、偶奇はAVX-512F、個数はさらにAVX512VPOPCNTDQに対応するCPUで512ビットずつ処理します。
+
+ARM64ではNeonをビルド対象にすると専用経路を利用できます。`SIRKIT_DISABLE_SIMD`を定義すると、ライブラリの専用経路とCPU判定を除きます。
 
 主Verifyは[Matrix Product (Mod 2)](https://judge.yosupo.jp/problem/matrix_product_mod_2)、AND個数は[ABC258 G](https://atcoder.jp/contests/abc258/tasks/abc258_g)、shift_orは[TDPC A](https://atcoder.jp/contests/tdpc/tasks/tdpc_contest)で補います。
 

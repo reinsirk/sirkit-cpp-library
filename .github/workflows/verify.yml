@@ -188,6 +188,22 @@ jobs:
             args+=(--fallback)
           fi
           python3 Scripts/ci_verify.py "${args[@]}"
+      - name: Run CPU-specific library downloads
+        if: matrix.compile_profile == 'standard' && matrix.arithmetic == 'native'
+        env:
+          SIRKIT_DOWNLOAD_ARCH: ${{ matrix.architecture == 'arm64' && 'arm64' || 'x86-64' }}
+          SIRKIT_DOWNLOAD_COMPILER: ${{ matrix.compiler == 'g++' && 'g++-15' || 'clang++-18' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(--compiler "$SIRKIT_DOWNLOAD_COMPILER")
+          if [[ "$SIRKIT_DOWNLOAD_COMPILER" == clang++-18 ]]; then
+            args+=(--compiler-arg="--gcc-install-dir=$(dirname "$(g++-15 -print-libgcc-file-name)")")
+          fi
+          python3 Scripts/verify_simd_distributions.py --architecture "$SIRKIT_DOWNLOAD_ARCH" "${args[@]}"
+          if [[ "$SIRKIT_DOWNLOAD_ARCH" == x86-64 && "$SIRKIT_DOWNLOAD_COMPILER" == g++-15 ]]; then
+            python3 Scripts/verify_simd_distributions.py --architecture other "${args[@]}"
+          fi
       - name: Summarize local Verify
         if: always()
         env:
@@ -458,6 +474,23 @@ jobs:
               printf '%s (%s): PASS\n' "$test" "$mode"
             done
           done
+      - name: Run standard C++ library downloads on RISC-V
+        if: matrix.target == 'riscv64'
+        env:
+          SIRKIT_CROSS_TOOLCHAIN: ${{ matrix.toolchain }}
+          SIRKIT_COMPILER: ${{ matrix.compiler }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gcc="$SIRKIT_CROSS_TOOLCHAIN-g++-15"
+          args=(--compiler "$gcc")
+          if [[ "$SIRKIT_COMPILER" == Clang ]]; then
+            args=(--compiler clang++-18 --compiler-arg="--target=$SIRKIT_CROSS_TOOLCHAIN"
+                  --compiler-arg="--gcc-install-dir=$(dirname "$("$gcc" -print-libgcc-file-name)")")
+          fi
+          python3 Scripts/verify_simd_distributions.py --architecture other --qemu qemu-riscv64 \
+            --compiler-arg=-march=rv64gc --compiler-arg=-mabi=lp64d "${args[@]}" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Summarize QEMU Verify
         if: always()
         env:
