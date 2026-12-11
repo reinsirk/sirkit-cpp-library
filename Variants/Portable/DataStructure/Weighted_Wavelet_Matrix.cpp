@@ -19,6 +19,7 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <concepts>
 #include <cstddef>
@@ -230,8 +231,21 @@ public:
         {
             return {};
         }
-        const auto low = Below(left, right, LowerRank(lower));
-        const auto high = Below(left, right, LowerRank(upper));
+        const auto lower_rank = LowerRank(lower);
+        const auto upper_rank = LowerRank(upper);
+        if constexpr (std::is_integral_v<Stored>)
+        {
+            if (left == right || lower_rank == upper_rank)
+            {
+                return {};
+            }
+            if (lower_rank != 0 && upper_rank != alphabet_.size())
+            {
+                return Export(Between(left, right, lower_rank, upper_rank));
+            }
+        }
+        const auto low = Below(left, right, lower_rank);
+        const auto high = Below(left, right, upper_rank);
         return {high.first - low.first, Unpack(Subtract(high.second, low.second))};
     }
 
@@ -318,8 +332,14 @@ private:
     [[nodiscard]] std::uint64_t KeyOffset(Key key) const noexcept
         requires kCanIndexKeys
     {
+        return KeyDistance(alphabet_.front(), key);
+    }
+
+    [[nodiscard]] static std::uint64_t KeyDistance(Key minimum, Key key) noexcept
+        requires kCanIndexKeys
+    {
         using U = std::make_unsigned_t<Key>;
-        return static_cast<U>(static_cast<U>(key) - static_cast<U>(alphabet_.front()));
+        return static_cast<U>(static_cast<U>(key) - static_cast<U>(minimum));
     }
 
     void BuildRankBuckets()
@@ -352,6 +372,156 @@ private:
         }
     }
 
+    template <bool Reversed>
+    std::vector<Index> BuildOrderedRanks(std::span<const Key> keys)
+    {
+        std::vector<Index> ranks(keys.size());
+        alphabet_.reserve(keys.size());
+        alphabet_.push_back(Reversed ? keys.back() : keys.front());
+        for (std::size_t offset = 0; offset < keys.size(); ++offset)
+        {
+            const auto i = Reversed ? keys.size() - 1 - offset : offset;
+            if (keys[i] != alphabet_.back())
+            {
+                alphabet_.push_back(keys[i]);
+            }
+            ranks[i] = static_cast<Index>(alphabet_.size() - 1);
+        }
+        return ranks;
+    }
+
+    std::vector<Index> BuildDenseRanks(std::span<const Key> keys, Key minimum, std::size_t span)
+        requires kCanIndexKeys
+    {
+        std::vector<Index> rank_by_offset(span + 1);
+        // Store a representative index plus one. Zero marks an unused key.
+        for (Index i = 0; i < keys.size(); ++i)
+        {
+            rank_by_offset[KeyDistance(minimum, keys[i])] = i + 1;
+        }
+        alphabet_.reserve(rank_by_offset.size());
+        for (auto &entry : rank_by_offset)
+        {
+            if (entry != 0)
+            {
+                const auto representative = entry - 1;
+                entry = static_cast<Index>(alphabet_.size());
+                alphabet_.push_back(keys[representative]);
+            }
+        }
+        std::vector<Index> ranks(keys.size());
+        for (std::size_t i = 0; i < keys.size(); ++i)
+        {
+            ranks[i] = rank_by_offset[KeyDistance(minimum, keys[i])];
+        }
+        return ranks;
+    }
+
+    std::vector<Index> BuildRanksWithRepeatedKey(std::span<const Key> keys)
+        requires kCanIndexKeys
+    {
+        const Key repeated = keys.front();
+        const auto quarter = keys.size() / 4;
+        if (keys[quarter] != repeated || keys[2 * quarter] != repeated || keys[3 * quarter] != repeated)
+        {
+            return {};
+        }
+
+        const auto limit = keys.size() / 8;
+        std::vector<std::pair<Key, Index>> entries;
+        for (Index i = 0; i < keys.size(); ++i)
+        {
+            if (keys[i] != repeated)
+            {
+                if (entries.size() == limit)
+                {
+                    return {};
+                }
+                entries.emplace_back(keys[i], i);
+            }
+        }
+        const auto less = [](const auto &a, const auto &b) { return a.first < b.first; };
+        std::sort(entries.begin(), entries.end(), less);
+        const auto split = std::lower_bound(entries.begin(), entries.end(), std::pair{repeated, Index{0}}, less);
+        alphabet_.reserve(entries.size() + 1);
+        std::vector<Index> ranks(keys.size());
+        const auto append = [&](auto first, auto last)
+        {
+            for (; first != last; ++first)
+            {
+                const auto &[key, index] = *first;
+                if (alphabet_.empty() || alphabet_.back() != key)
+                {
+                    alphabet_.push_back(key);
+                }
+                ranks[index] = static_cast<Index>(alphabet_.size() - 1);
+            }
+        };
+        append(entries.begin(), split);
+        const auto repeated_rank = static_cast<Index>(alphabet_.size());
+        alphabet_.push_back(repeated);
+        append(split, entries.end());
+        for (std::size_t i = 0; i < keys.size(); ++i)
+        {
+            if (keys[i] == repeated)
+            {
+                ranks[i] = repeated_rank;
+            }
+        }
+        return ranks;
+    }
+
+    std::vector<Index> BuildPackedRanks(std::span<const Key> keys, Key minimum, Index span)
+        requires kCanIndexKeys
+    {
+        constexpr unsigned kBucketBits = 11;
+        constexpr std::size_t kBucketCount = std::size_t{1} << kBucketBits;
+        // The caller sorts small inputs directly and uses a dense table for narrower spans.
+        const auto shift = std::bit_width(span) - kBucketBits;
+        std::array<Index, kBucketCount + 1> ends{};
+        for (const auto key : keys)
+        {
+            ++ends[(KeyDistance(minimum, key) >> shift) + 1];
+        }
+        for (std::size_t i = 1; i < ends.size(); ++i)
+        {
+            ends[i] += ends[i - 1];
+        }
+        std::vector<std::uint64_t> entries(keys.size());
+        for (Index i = 0; i < keys.size(); ++i)
+        {
+            const auto offset = KeyDistance(minimum, keys[i]);
+            entries[ends[offset >> shift]++] = (offset << 32) | i;
+        }
+        const auto less = [](std::uint64_t a, std::uint64_t b) { return (a >> 32) < (b >> 32); };
+        auto begin = entries.begin();
+        for (std::size_t i = 0; i < kBucketCount; ++i)
+        {
+            const auto end = entries.begin() + ends[i];
+            if (!std::is_sorted(begin, end, less))
+            {
+                std::sort(begin, end, less);
+            }
+            begin = end;
+        }
+
+        std::vector<Index> ranks(keys.size());
+        alphabet_.reserve(keys.size());
+        auto previous = std::uint64_t{1} << 32;
+        for (const auto entry : entries)
+        {
+            const auto offset = entry >> 32;
+            const auto index = static_cast<Index>(entry);
+            if (offset != previous)
+            {
+                alphabet_.push_back(keys[index]);
+                previous = offset;
+            }
+            ranks[index] = static_cast<Index>(alphabet_.size() - 1);
+        }
+        return ranks;
+    }
+
     std::vector<Index> BuildRanks(std::span<const Key> keys)
     {
         if constexpr (std::is_integral_v<Key>)
@@ -361,6 +531,35 @@ private:
             {
                 alphabet_.push_back(first);
                 return {};
+            }
+
+            if constexpr (kCanIndexKeys)
+            {
+                if (keys.size() >= 8192)
+                {
+                    if (std::is_sorted(keys.begin(), keys.end()))
+                    {
+                        return BuildOrderedRanks<false>(keys);
+                    }
+                    if (std::is_sorted(keys.rbegin(), keys.rend()))
+                    {
+                        return BuildOrderedRanks<true>(keys);
+                    }
+                    if (auto ranks = BuildRanksWithRepeatedKey(keys); !ranks.empty())
+                    {
+                        return ranks;
+                    }
+                    const auto [minimum, maximum] = std::minmax_element(keys.begin(), keys.end());
+                    const auto span = KeyDistance(*minimum, *maximum);
+                    if (span < std::min<std::size_t>(keys.size(), 1U << 20))
+                    {
+                        return BuildDenseRanks(keys, *minimum, static_cast<std::size_t>(span));
+                    }
+                    if (span <= std::numeric_limits<Index>::max())
+                    {
+                        return BuildPackedRanks(keys, *minimum, static_cast<Index>(span));
+                    }
+                }
             }
 
             std::vector<Index> ranks(keys.size());
@@ -505,10 +704,53 @@ private:
         {
             return {right - left, Subtract(total_prefix_[right], total_prefix_[left])};
         }
+        return BelowFrom(left, right, limit, 0);
+    }
 
+    Partial Between(std::size_t left, std::size_t right, std::size_t low, std::size_t high) const
+    {
+        // Both bounds select the same child until their first differing bit.
+        // Contributions from that common path cancel in the difference.
+        auto shift = levels_.size();
+        const auto differing_bits = static_cast<std::size_t>(std::bit_width(low ^ high));
+        const auto common_levels = shift - differing_bits;
+        for (const auto &level : std::span(levels_).first(common_levels))
+        {
+            const auto left_one = level.rank(left);
+            const auto right_one = level.rank(right);
+            if ((low >> --shift) & 1)
+            {
+                const auto zeros = level.zero_prefix.size() - 1;
+                left = zeros + left_one;
+                right = zeros + right_one;
+            }
+            else
+            {
+                left -= left_one;
+                right -= right_one;
+            }
+            if (left == right)
+            {
+                return {};
+            }
+        }
+        const auto below_low = BelowFrom(left, right, low, common_levels);
+        const auto below_high = BelowFrom(left, right, high, common_levels);
+        return {below_high.first - below_low.first, Subtract(below_high.second, below_low.second)};
+    }
+
+    Partial BelowFrom(std::size_t left, std::size_t right, std::size_t limit, std::size_t first_level) const
+    {
+        // Lower bits after the last one cannot contribute to the answer.
+        const auto last_bit = static_cast<std::size_t>(std::countr_zero(limit));
+        const auto last_level = levels_.size() - last_bit;
+        if (first_level >= last_level)
+        {
+            return {};
+        }
         Partial result{};
-        auto level_index = levels_.size();
-        for (const auto &level : levels_)
+        auto level_index = levels_.size() - first_level;
+        for (const auto &level : std::span(levels_).subspan(first_level, last_level - first_level - 1))
         {
             const auto shift = --level_index;
             const auto left_one = level.rank(left);
@@ -530,9 +772,15 @@ private:
             }
             if (left == right)
             {
-                break;
+                return result;
             }
         }
+        // The final visited bit is one. Its zero side contributes, and there is no next range.
+        const auto &last = levels_[last_level - 1];
+        const auto left_zero = left - last.rank(left);
+        const auto right_zero = right - last.rank(right);
+        result.first += right_zero - left_zero;
+        result.second = Add(result.second, Subtract(last.zero_prefix[right_zero], last.zero_prefix[left_zero]));
         return result;
     }
 };

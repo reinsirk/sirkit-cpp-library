@@ -17225,27 +17225,25 @@
     {
       "id": "static_range_sum_with_upper_bound",
       "title": "Static Range Sum with Upper Bound",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/static_range_sum_with_upper_bound",
       "libraries": [
         "DataStructure/Weighted_Wavelet_Matrix.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Weighted_Wavelet_Matrix.cpp": "f68e460dad9153b9a25b813dc3d32e5c494542ab467a80cbf09c05d26a681997"
+        "DataStructure/Weighted_Wavelet_Matrix.cpp": "7831267238f031d5719b83bfb290978195ffdedf6b170966e5504ed1faafe770"
       },
       "submission": "Verify/current/submissions/static_range_sum_with_upper_bound.cpp",
-      "submission_sha256": "635719d7eb706e35a1a578977a44c9298194193fc41bef58318dbfca182abc87",
-      "submission_required": false,
+      "submission_sha256": "7dc523346a901597241aa7b8fb0c9c5db2121c3225b107a017910b60057eb3ab",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/422842",
         "submission_sha256": "635719d7eb706e35a1a578977a44c9298194193fc41bef58318dbfca182abc87",
-        "uploaded_source_sha256": "5ff4715912bf1a8dfa50924d6ad9b6774c8e0e542010f1cd26e9facc4488fcc7",
-        "source_match": "exact",
-        "time_ms": 287.0
+        "uploaded_source_sha256": "5ff4715912bf1a8dfa50924d6ad9b6774c8e0e542010f1cd26e9facc4488fcc7"
       }
     },
     {
@@ -20421,7 +20419,7 @@
     {
       "id": "weighted_wavelet_matrix_joiopen2025_b",
       "title": "くじ引き (Lottery)",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/joiopen2025/tasks/joiopen2025_b",
       "libraries": [
@@ -20429,20 +20427,18 @@
         "DataStructure/Sparse_Table.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Weighted_Wavelet_Matrix.cpp": "f68e460dad9153b9a25b813dc3d32e5c494542ab467a80cbf09c05d26a681997",
+        "DataStructure/Weighted_Wavelet_Matrix.cpp": "7831267238f031d5719b83bfb290978195ffdedf6b170966e5504ed1faafe770",
         "DataStructure/Sparse_Table.cpp": "8a58ed0c637d95ef291524e4679d817c9c5c3479f9e1120f54021e6b5878c7fb"
       },
       "submission": "Verify/current/submissions/weighted_wavelet_matrix_joiopen2025_b.cpp",
-      "submission_sha256": "eb9bb59f80d24b43e50693fe80ea172384648986cb6723b5ff98105ee68f61f5",
-      "submission_required": false,
+      "submission_sha256": "e2f0c6a5d2cb63a33114b05fcb58df5afc8aeeaf115e25f38fcbccfb28306e9a",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://atcoder.jp/contests/joiopen2025/submissions/81386250",
-        "submission_sha256": "eb9bb59f80d24b43e50693fe80ea172384648986cb6723b5ff98105ee68f61f5",
-        "source_match": "atcoder_user_confirmed",
-        "time_ms": 1035
+        "submission_sha256": "eb9bb59f80d24b43e50693fe80ea172384648986cb6723b5ff98105ee68f61f5"
       }
     },
     {
@@ -21289,8 +21285,8 @@
     }
   ],
   "counts": {
-    "current_ac": 761,
-    "source_changed": 17,
+    "current_ac": 759,
+    "source_changed": 19,
     "unsubmitted": 0,
     "non_ac": 0,
     "local_only": 67
