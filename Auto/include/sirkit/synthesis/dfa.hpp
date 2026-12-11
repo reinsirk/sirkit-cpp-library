@@ -240,22 +240,43 @@ DfaLearningResult learn_bounded_dfa(std::string_view alphabet, std::size_t state
         }
         const auto length_bound = (state_bound - 1) + (hypothesis.state_count() - 1);
         std::string word;
-        if (hypothesis.accepts(word) != ask(word)) return word;
+        const auto& transitions = hypothesis.transitions();
+        const auto& accepting = hypothesis.accepting();
+        if (accepting[0] != ask(word)) return word;
         if (alphabet.empty()) return std::nullopt;
+        struct Level {
+            std::size_t digit, state;
+        };
+        std::array<Level, 16> small;
+        std::vector<Level> large;
         for (std::size_t length = 1; length <= length_bound; ++length) {
             if (length > options.max_word_length) throw std::length_error("DFA equivalence word budget exhausted");
             word.assign(length, alphabet.front());
-            std::vector<std::size_t> digits(length);
+            auto* levels = small.data();
+            if (length >= small.size()) {
+                large.resize(length + 1);
+                levels = large.data();
+            }
+            levels[0].state = 0;
+            for (std::size_t i = 0; i < length; ++i)
+                levels[i].digit = 0;
+            std::size_t changed = 0;
             for (;;) {
-                if (hypothesis.accepts(word) != ask(word)) return word;
-                std::size_t index = length;
-                while (index > 0) {
-                    --index;
-                    digits[index] = (digits[index] + 1) % alphabet.size();
-                    word[index] = alphabet[digits[index]];
-                    if (digits[index] != 0) break;
+                for (std::size_t i = changed; i < length; ++i)
+                    levels[i + 1].state = transitions[levels[i].state][levels[i].digit];
+                if (accepting[levels[length].state] != ask(word)) return word;
+                changed = length;
+                while (changed > 0) {
+                    --changed;
+                    auto& digit = levels[changed].digit;
+                    if (++digit < alphabet.size()) {
+                        word[changed] = alphabet[digit];
+                        break;
+                    }
+                    digit = 0;
+                    word[changed] = alphabet.front();
                 }
-                if (index == 0 && digits[index] == 0) break;
+                if (changed == 0 && levels[0].digit == 0) break;
             }
             if (length == length_bound) break;
         }

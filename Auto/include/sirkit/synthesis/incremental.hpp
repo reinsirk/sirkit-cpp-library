@@ -276,29 +276,55 @@ std::optional<IncrementalModel<Field>> fit(
     const std::vector<Observation<Field>> &training, std::optional<Field> empty_value,
     const IncrementalOptions &options)
 {
+    const bool has_zero_count = std::ranges::any_of(training, [](const auto &row) {
+        return row.count == Field{0};
+    });
     for (const auto &shape : shapes(options))
     {
         std::vector<std::size_t> columns;
         for (std::size_t i = 0; i < kBasis.size(); ++i)
             if (shape.admits(kBasis[i])) columns.push_back(i);
-        if (shape.denominator != 0 && std::ranges::any_of(training, [](const auto &row) {
-            return row.count == Field{0};
-        }))
+        if (shape.denominator != 0 && has_zero_count)
             continue;
 
-        Matrix<Field> system(training.size(), columns.size());
-        std::vector<Field> rhs;
-        rhs.reserve(training.size());
-        for (std::size_t i = 0; i < training.size(); ++i)
-        {
-            const auto &sample = training[i];
-            for (std::size_t column = 0; column < columns.size(); ++column)
-                system(i, column) = sample.features[columns[column]];
-            rhs.push_back(sample.expected * count_power(sample.count, shape.denominator));
-        }
+        const auto rhs_value = [&](const auto &sample) {
+            return sample.expected * count_power(sample.count, shape.denominator);
+        };
+        const auto solve_prefix = [&](std::size_t count) {
+            Matrix<Field> system(count, columns.size());
+            std::vector<Field> rhs;
+            rhs.reserve(count);
+            for (std::size_t i = 0; i < count; ++i)
+            {
+                const auto &sample = training[i];
+                auto row = system.row(i);
+                for (std::size_t column = 0; column < columns.size(); ++column)
+                    row[column] = sample.features[columns[column]];
+                rhs.push_back(rhs_value(sample));
+            }
+            return SolveLinearSystem(system, rhs);
+        };
 
-        const auto solved = SolveLinearSystem(system, rhs);
+        // An inconsistent prefix rejects the shape. If the prefix gives a
+        // unique solution, checking the remaining equations suffices.
+        const auto prefix = std::min(training.size(), 2 * columns.size());
+        auto solved = solve_prefix(prefix);
         if (!solved) continue;
+        if (prefix < training.size())
+        {
+            if (solved->pivot_columns.size() != columns.size())
+            {
+                solved = solve_prefix(training.size());
+                if (!solved) continue;
+            }
+            else if (!std::ranges::all_of(std::span(training).subspan(prefix), [&](const auto &sample) {
+                Field value{0};
+                for (std::size_t i = 0; i < columns.size(); ++i)
+                    value += sample.features[columns[i]] * solved->particular[i];
+                return value == rhs_value(sample);
+            }))
+                continue;
+        }
         std::vector<IncrementalTerm<Field>> terms;
         for (std::size_t i = 0; i < columns.size(); ++i)
             if (solved->particular[i] != Field{0})

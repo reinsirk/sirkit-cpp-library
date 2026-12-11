@@ -136,6 +136,8 @@ c++ -std=c++20 -O2 use_ab.cpp -o use_ab
 
 `guess_polynomial_recurrence<Field>(samples, order, degree, options)` は、`Σ p_j(n) a[n+j] = 0` を満たす係数多項式を探します。`search_polynomial_recurrence` は指定した範囲を漸化式の位数、係数多項式の次数の順に試します。`coefficients()[j]` は `p_j` の係数を定数項から並べた列です。`generate` で後続項を生成し、`term` で指定した項を求められます。
 
+`search_polynomial_recurrence` に `{.search_threads = 4}` を渡すと、同じ位数の複数の次数を並行して調べます。既定値は1です。並行実行でも位数と次数の小さい順に結果を確認し、最初に成立した式を返します。同時に調べる候補の行列の合計を `max_matrix_entries` 以内に収めます。並行実行には、体の演算を複数スレッドで同時に呼べる型が必要です。
+
 既知の各 `n` で式を立てると、未知の多項式係数に関する同次線形方程式が得られます。消去して零空間から候補を取り、全係数に共通する多項式因子を除きます。学習に使わなかった末尾の項で、正規化した式が未知項を予測できるか確認します。有限個の項から将来の挙動までは確定できません。漸化式の位数を `r`、係数多項式の次数を `d`、学習用の式数を `m`、確認用の式数を `h` とします。`W=(r+1)(d+1)` とすると、位数と次数の組を1つ試すのに `O(mW² + hW)` 回の体演算と `O(mW)` の作業領域を使います。
 
 `p_r(n)=0` では式から次の項を割り出せないので、生成時は `RecurrencePole` を送出します。係数が定数の場合は既存の `LinearRecurrenceTerm` を使います。法 998244353 では `polynomial_recurrence_term_fast` で多項式行列の区間積を使えます。最高階の係数を遷移行列の各項に掛けて分母を後からまとめて割り、積が零なら接頭区間を二分探索して最初の極を報告します。 [Kauers・Koutschan の論文](https://www.algebra.uni-linz.ac.at/people/mkauers/publications/kauers22.pdf)・[Bostan・Gaudry・Schost の論文](https://specfun.inria.fr/bostan/publications/BoGaSc07.pdf)・[多項式行列の区間積](../Document/polynomial_matrix_product.md)

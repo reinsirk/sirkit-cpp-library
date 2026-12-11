@@ -44,6 +44,23 @@ int main()
         assert(false);
     } catch (const std::length_error&) {}
 
+    // A failed batch can be followed by a smaller or larger batch on the same workers.
+    detail::OracleWorkers workers;
+    try {
+        (void)detail::evaluate_batch(std::span{order}, error, {.threads = 2}, &workers);
+        assert(false);
+    } catch (const std::runtime_error& exception) {
+        assert(std::string_view(exception.what()) == "0");
+    }
+    const std::array larger{0, 1, 2, 3};
+    const auto identity = [](int value) { return value; };
+    for (int repetition = 0; repetition < 25; ++repetition) {
+        assert(detail::evaluate_batch(std::span{larger}, identity, {.threads = 4}, &workers) ==
+               (std::vector<int>{0, 1, 2, 3}));
+        assert(detail::evaluate_batch(std::span{order}, identity, {.threads = 2}, &workers) ==
+               (std::vector<int>{0, 1}));
+    }
+
     using Field = PrimeField<998244353>;
     std::atomic_size_t calls{0};
     auto weighted = [&](std::string_view word) {
@@ -81,10 +98,10 @@ int main()
         calls.fetch_add(1, std::memory_order_relaxed);
         return Field(3) * x.pow(700) + 8;
     };
-    const auto sparse_serial = interpolate_sparse<Field>(1'000, 10, polynomial,
+    const auto sparse_serial = interpolate_sparse<Field>(1'000, 65, polynomial,
         {.assume_bounds = true, .verification_queries = 4, .seed = 816});
-    assert(sparse_serial && calls.exchange(0) == 24);
-    const auto sparse_parallel = interpolate_sparse<Field>(1'000, 10, polynomial,
+    assert(sparse_serial && calls.exchange(0) == 134);
+    const auto sparse_parallel = interpolate_sparse<Field>(1'000, 65, polynomial,
         {.assume_bounds = true, .verification_queries = 4, .seed = 816, .oracle_threads = 4});
     assert(sparse_parallel && calls.exchange(0) == sparse_parallel->oracle_calls);
     assert(sparse_serial->oracle_calls == sparse_parallel->oracle_calls &&

@@ -86,7 +86,13 @@ void check_known_sequence(const std::vector<Field> &sequence, std::size_t order,
 {
     const auto samples = std::span<const Field>(sequence).first(50);
     const auto fit = search_polynomial_recurrence<Field>(samples, order + 1, degree + 1);
+    const auto parallel = search_polynomial_recurrence<Field>(samples, order + 1, degree + 1,
+                                                               {.search_threads = 4});
     require(fit.has_value());
+    require(parallel && parallel->recurrence.coefficients() == fit->recurrence.coefficients());
+    require(parallel->assurance == fit->assurance && parallel->training_equations == fit->training_equations &&
+            parallel->holdout_equations == fit->holdout_equations &&
+            parallel->holdout_predictions == fit->holdout_predictions);
     require(fit->recurrence.order() == order && fit->recurrence.degree() == degree);
     require(fit->assurance == Assurance::empirically_verified);
     require(fit->training_equations == 42 - order);
@@ -148,6 +154,44 @@ void check_validation()
     try
     {
         (void)guess_polynomial_recurrence<Field>(sequence, 0, 1);
+        require(false);
+    }
+    catch (const std::invalid_argument &)
+    {
+    }
+}
+
+void check_search_budgets()
+{
+    const auto sequence = catalan(70);
+    const auto found = search_polynomial_recurrence<Field>(sequence, 10, 4,
+        {.max_matrix_entries = 366, .max_guesses = 2, .search_threads = 4});
+    require(found && found->recurrence.degree() == 1);
+    // One degree fits in the matrix budget and the next does not.
+    for (const std::size_t threads : {1, 4})
+    {
+        try
+        {
+            (void)search_polynomial_recurrence<Field>(sequence, 10, 4,
+                {.max_matrix_entries = 243, .search_threads = threads});
+            require(false);
+        }
+        catch (const std::length_error &)
+        {
+        }
+        try
+        {
+            (void)search_polynomial_recurrence<Field>(sequence, 10, 4,
+                {.max_guesses = 1, .search_threads = threads});
+            require(false);
+        }
+        catch (const std::length_error &)
+        {
+        }
+    }
+    try
+    {
+        (void)search_polynomial_recurrence<Field>(sequence, 10, 4, {.search_threads = 0});
         require(false);
     }
     catch (const std::invalid_argument &)
@@ -241,6 +285,7 @@ int main()
     check_known_sequence(motzkin(100), 2, 1);
     check_known_sequence(apery(100), 2, 3);
     check_validation();
+    check_search_budgets();
     check_fast_term_and_poles();
     check_random_recurrences();
 }
