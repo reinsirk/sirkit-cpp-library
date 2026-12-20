@@ -43,6 +43,114 @@ inline int CheckedManhattanMSTSize(std::size_t size)
     return static_cast<int>(size);
 }
 
+inline constexpr std::size_t kManhattanRadixThreshold = 1024;
+
+template <class T, class Key>
+inline void ManhattanRadixSort(std::vector<T> &items, Key key)
+{
+    constexpr int kDigitBits = 8;
+    constexpr std::size_t kBuckets = 1U << kDigitBits;
+    constexpr auto kDigitMask = kBuckets - 1;
+    if (items.size() < kManhattanRadixThreshold)
+    {
+        std::sort(items.begin(), items.end(), [&](const T &lhs, const T &rhs)
+                  {
+                      return key(lhs) < key(rhs);
+                  });
+    }
+    else
+    {
+        std::uint64_t highest = 0;
+        for (const auto &item : items)
+        {
+            highest = std::max(highest, key(item));
+        }
+        if (highest != 0)
+        {
+            std::vector<T> buffer(items.size());
+            const int key_bits = std::bit_width(highest);
+            for (int shift = 0; shift < key_bits; shift += kDigitBits)
+            {
+                std::array<std::size_t, kBuckets> count{};
+                for (const auto &item : items)
+                {
+                    ++count[(key(item) >> shift) & kDigitMask];
+                }
+                std::size_t seen = 0;
+                for (auto &bucket : count)
+                {
+                    const auto frequency = bucket;
+                    bucket = seen;
+                    seen += frequency;
+                }
+                for (const auto &item : items)
+                {
+                    buffer[count[(key(item) >> shift) & kDigitMask]++] = item;
+                }
+                items.swap(buffer);
+            }
+        }
+    }
+}
+
+template <class Value>
+inline void SortManhattanPoints(std::vector<int> &order, Value value)
+{
+    const auto before = [&](int a, int b) { return value(a) < value(b); };
+    if (order.size() < kManhattanRadixThreshold)
+    {
+        std::sort(order.begin(), order.end(), before);
+        return;
+    }
+    if (std::is_sorted(order.begin(), order.end(), before))
+    {
+        return;
+    }
+    if (std::is_sorted(order.rbegin(), order.rend(), before))
+    {
+        std::reverse(order.begin(), order.end());
+        return;
+    }
+
+    // 最小値との差を使うと、原点から遠い点群でも必要な桁だけを走査できる。
+    auto minimum = value(0);
+    auto maximum = minimum;
+    for (int i = 1; i < static_cast<int>(order.size()); ++i)
+    {
+        const auto v = value(i);
+        minimum = std::min(minimum, v);
+        maximum = std::max(maximum, v);
+    }
+    const auto sort_by_key = [&]<class Key>()
+    {
+        struct Entry
+        {
+            Key key;
+            int index;
+        };
+        std::vector<Entry> entries;
+        entries.reserve(order.size());
+        for (const int i : order)
+        {
+            entries.push_back({static_cast<Key>(value(i) - minimum), i});
+        }
+        ManhattanRadixSort(entries, [](Entry e) { return static_cast<std::uint64_t>(e.key); });
+        for (std::size_t i = 0; i < order.size(); ++i)
+        {
+            order[i] = entries[i].index;
+        }
+    };
+    // 座標の絶対値はINT64_MAX/4以下なので、和や差の振れ幅もint64_tに収まる。
+    if (maximum - minimum <= std::numeric_limits<std::uint32_t>::max())
+    {
+        sort_by_key.template operator()<std::uint32_t>();
+    }
+    else
+    {
+        sort_by_key.template operator()<std::uint64_t>();
+    }
+}
+
 struct ManhattanRanks
 {
     std::vector<int> position;
@@ -56,10 +164,7 @@ inline ManhattanRanks GetManhattanRanks(std::span<const std::pair<std::int64_t, 
     {
         return use_x ? points[i].first : points[i].second;
     };
-    std::sort(order.begin(), order.end(), [&](int a, int b)
-              {
-                  return value(a) > value(b);
-              });
+    SortManhattanPoints(order, [&](int i) { return -value(i); });
     ManhattanRanks result{std::vector<int>(points.size()), 0};
     auto previous = value(order.front());
     for (int i : order)
@@ -195,12 +300,10 @@ inline ManhattanMSTResult manhattan_mst(std::span<const std::pair<std::int64_t, 
         // 座標を交換しても x+y は同じなので、直前の整列を再利用する。
         if (direction % 2 == 0)
         {
-            std::sort(order.begin(), order.end(), [&](int lhs, int rhs)
-                      {
-                          const auto &[lx, ly] = transformed[lhs];
-                          const auto &[rx, ry] = transformed[rhs];
-                          return lx + ly < rx + ry;
-                      });
+            detail::SortManhattanPoints(order, [&](int i)
+                                         {
+                                             return transformed[i].first + transformed[i].second;
+                                         });
         }
         // 4回の走査で第2座標は順にy、x、x、-y。-yの順位は逆順で再利用する。
         const auto &ranks = direction == 0 || direction == 3 ? y_rank : x_rank;
@@ -240,50 +343,10 @@ inline ManhattanMSTResult manhattan_mst(std::span<const std::pair<std::int64_t, 
         }
     }
 
-    constexpr std::size_t kRadixThreshold = 1024;
-    constexpr int kDigitBits = 8;
-    constexpr std::size_t kBuckets = 1U << kDigitBits;
-    constexpr auto kDigitMask = kBuckets - 1;
-    if (candidates.size() < kRadixThreshold)
-    {
-        std::sort(candidates.begin(), candidates.end(), [](const Candidate &lhs, const Candidate &rhs)
-                  {
-                      return lhs.distance < rhs.distance;
-                  });
-    }
-    else
-    {
-        std::uint64_t highest = 0;
-        for (const auto &candidate : candidates)
-        {
-            highest = std::max(highest, static_cast<std::uint64_t>(candidate.distance));
-        }
-        if (highest != 0)
-        {
-            std::vector<Candidate> buffer(candidates.size());
-            const int weight_bits = std::bit_width(highest);
-            for (int shift = 0; shift < weight_bits; shift += kDigitBits)
-            {
-                std::array<std::size_t, kBuckets> count{};
-                for (const auto &edge : candidates)
-                {
-                    ++count[(static_cast<std::uint64_t>(edge.distance) >> shift) & kDigitMask];
-                }
-                std::size_t seen = 0;
-                for (auto &bucket : count)
-                {
-                    const auto frequency = bucket;
-                    bucket = seen;
-                    seen += frequency;
-                }
-                for (const auto &edge : candidates)
-                {
-                    buffer[count[(static_cast<std::uint64_t>(edge.distance) >> shift) & kDigitMask]++] = edge;
-                }
-                candidates.swap(buffer);
-            }
-        }
-    }
+    detail::ManhattanRadixSort(candidates, [](const Candidate &edge)
+                               {
+                                   return static_cast<std::uint64_t>(edge.distance);
+                               });
     std::vector<int> parent(n, -1);
     const auto root = [&parent](int vertex)
     {

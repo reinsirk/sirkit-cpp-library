@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "Verify/current/common/fast_io.hpp"
 
+#include "Verify/current/common/unsigned_decimal_input.hpp"
+
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -9,29 +11,25 @@ namespace
 {
 using Operation = sirkit::PointSetRangeFrequencyOperation<std::uint32_t>;
 
-Operation read_operation()
+Operation read_operation(VerifyUnsignedDecimalInput &input)
 {
-    int type{};
-    std::size_t first{};
-    verify_in >> type >> first;
+    // 添字と区間端は20万以下。代入値と照会値は10桁まで読む。
+    const auto type = input.next<true>();
+    const auto first = input.next<true>();
     if (type == 0)
     {
-        std::uint32_t value{};
-        verify_in >> value;
-        return Operation::set(first, value);
+        return Operation::set(first, input.next());
     }
-    std::size_t last{};
-    std::uint32_t value{};
-    verify_in >> last >> value;
-    return Operation::count(first, last, value);
+    const auto last = input.next<true>();
+    return Operation::count(first, last, input.next());
 }
 
-void answer_online(const std::vector<std::uint32_t> &values, std::size_t q)
+void answer_online(VerifyUnsignedDecimalInput &input, const std::vector<std::uint32_t> &values, std::size_t q)
 {
     sirkit::PointSetRangeFrequency frequency(values);
     while (q-- > 0)
     {
-        const auto operation = read_operation();
+        const auto operation = read_operation(input);
         if (operation.is_assignment)
         {
             frequency.set(operation.left, operation.value);
@@ -46,26 +44,24 @@ void answer_online(const std::vector<std::uint32_t> &values, std::size_t q)
 
 int main()
 {
-    std::size_t n{}, q{};
-    if (!(verify_in >> n >> q))
-    {
-        return 0;
-    }
+    VerifyUnsignedDecimalInput input;
+    const auto n = input.next<true>();
+    const auto q = input.next<true>();
     std::vector<std::uint32_t> values(n);
     for (auto &value : values)
     {
-        verify_in >> value;
+        value = input.next();
     }
     if (n < 16)
     {
-        answer_online(values, q);
+        answer_online(input, values, q);
         return 0;
     }
     std::vector<Operation> operations;
     operations.reserve(q);
     for (std::size_t i = 0; i < q; ++i)
     {
-        operations.push_back(read_operation());
+        operations.push_back(read_operation(input));
     }
     for (const auto answer : sirkit::point_set_range_frequencies<std::uint32_t>(values, operations))
     {

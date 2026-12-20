@@ -23,6 +23,7 @@
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
@@ -54,11 +55,13 @@ public:
         Version() = default;
 
     private:
-        explicit Version(Index root) : root_(root)
+        Version(Index root, int top) : root_(root), top_(top)
         {
         }
 
         Index root_ = 0;
+        // 32ビットを超えるキーでは、葉に収まらない上位ビットを常にたどる。
+        int top_ = MAX_LOG >= 32 ? MAX_LOG : 0;
     };
 
     explicit PersistentBinaryTrie(std::size_t expected_updates = 0)
@@ -76,10 +79,19 @@ public:
     {
         CheckVersion(version);
         CheckKey(key);
-        Index node = version.root_;
-        for (int bit = MAX_LOG; bit >= 0 && node != 0; --bit)
+        if ((key >> version.top_) > 1)
         {
-            node = Get(node).children[Bit(key, bit)];
+            return 0;
+        }
+        Index node = version.root_;
+        for (int bit = version.top_; bit >= 0 && node != 0; --bit)
+        {
+            const auto &current = nodes_[node - 1];
+            if (current.IsLeaf())
+            {
+                return current.children[0] == static_cast<Index>(key) ? current.count : 0;
+            }
+            node = current.children[Bit(key, bit)];
         }
         return Get(node).count;
     }
@@ -89,17 +101,40 @@ public:
         CheckVersion(version);
         CheckKey(key);
         Prepare(1);
-        return Version(Change<true>(version.root_, key, MAX_LOG));
+        auto root = version.root_;
+        int top = version.top_;
+        if ((key >> top) > 1)
+        {
+            const int next = static_cast<int>(std::bit_width(static_cast<std::make_unsigned_t<T>>(key))) - 1;
+            if (!Get(root).IsLeaf())
+            {
+                // 旧版の根を0側に置く。新しい最上位ビットまでの間だけ枝を補う。
+                while (++top < next)
+                {
+                    root = Append({{root, 0}, Get(root).count});
+                }
+                const auto leaf = Insert(0, key, next - 1);
+                return Version(Append({{root, leaf}, Get(root).count + 1}), next);
+            }
+            top = next;
+        }
+        return Version(Insert(root, key, top), top);
     }
 
     std::optional<Version> erase(Version version, T key)
     {
-        if (count(version, key) == 0)
+        CheckVersion(version);
+        CheckKey(key);
+        if ((key >> version.top_) > 1)
         {
             return std::nullopt;
         }
-        Prepare(1);
-        return Version(Change<false>(version.root_, key, MAX_LOG));
+        const auto next = Erase(version.root_, key, version.top_);
+        if (next == version.root_)
+        {
+            return std::nullopt;
+        }
+        return Version(next, version.top_);
     }
 
     std::optional<T> kth_xor(Version before, Version after, std::uint32_t k, T mask = 0) const
@@ -110,48 +145,65 @@ public:
         {
             return std::nullopt;
         }
-        T result = 0;
-        Index left = before.root_;
+
+        Index left = Align(before, after.top_);
         Index right = after.root_;
-        for (int bit = MAX_LOG; bit >= 0; --bit)
+        T result = 0;
+        for (int bit = after.top_;; --bit)
         {
+            const auto &r = nodes_[right - 1];
+            if (r.IsLeaf())
+            {
+                return static_cast<T>((result | SingleKey(r)) ^ mask);
+            }
             const auto side = Bit(mask, bit);
-            const auto count_zero = Difference(Get(left).children[side], Get(right).children[side]);
-            std::size_t direction = side;
+            const auto l = Children(left, bit, before.top_);
+            const auto count_zero = l[side] == r.children[side] ? 0 : Difference(l[side], r.children[side]);
+            auto direction = side;
             if (k >= count_zero)
             {
                 k -= count_zero;
                 direction ^= 1;
-                result |= T{1} << bit;
             }
-            left = Get(left).children[direction];
-            right = Get(right).children[direction];
+            if constexpr (MAX_LOG >= 32)
+            {
+                result |= static_cast<T>(direction) << bit;
+            }
+            left = l[direction];
+            right = r.children[direction];
         }
-        return result;
     }
 
     std::uint32_t count_xor_less(Version before, Version after, T bound, T mask = 0) const
     {
         CheckInterval(before, after);
         CheckKey(mask);
-        Index left = before.root_;
+        Index left = Align(before, after.top_);
         Index right = after.root_;
-        if (!Fits(bound))
+        // 省いた上位ビットはすべて0なので、XOR後はマスクと一致する。
+        if (((bound ^ mask) >> after.top_) > 1)
         {
-            return Difference(left, right);
+            return bound > mask ? Difference(left, right) : 0;
         }
         std::uint32_t smaller = 0;
-        for (int bit = MAX_LOG; bit >= 0 && left != right; --bit)
+        for (int bit = after.top_; left != right; --bit)
         {
+            if (Get(right).IsLeaf())
+            {
+                const auto value = Get(right).children[0] ^ static_cast<Index>(mask);
+                return smaller + (value < static_cast<Index>(bound) ? Difference(left, right) : 0);
+            }
+            const auto &r = Get(right).children;
+            const auto l = Children(left, bit, before.top_);
             const auto zero = Bit(mask, bit);
             const auto allows_zero = Bit(bound, bit);
             if (allows_zero)
             {
-                smaller += Difference(Get(left).children[zero], Get(right).children[zero]);
+                smaller += Difference(l[zero], r[zero]);
             }
             const auto direction = zero ^ allows_zero;
-            left = Get(left).children[direction];
-            right = Get(right).children[direction];
+            left = l[direction];
+            right = r[direction];
         }
         return smaller;
     }
@@ -161,6 +213,12 @@ private:
     {
         std::array<Index, 2> children{};
         Index count{};
+
+        // 内部節点の左右は互いに異なる。葉では両欄に同じキーの下位32ビットを置く。
+        bool IsLeaf() const
+        {
+            return children[0] == children[1];
+        }
     };
 
     static constexpr Node kEmpty{};
@@ -197,28 +255,96 @@ private:
         }
     }
 
-    template <bool Add>
-    Index Change(Index id, T key, int bit)
+    static T SingleKey(const Node &node)
+    {
+        return static_cast<T>(node.children[0]);
+    }
+
+    // 実際に枝を作らず、版ごとに省略した上位の0と葉の残りのビットを復元する。
+    std::array<Index, 2> Children(Index id, int bit, int top) const
+    {
+        const auto &node = Get(id);
+        auto children = node.children;
+        if (bit > top || node.IsLeaf())
+        {
+            children = {};
+            const auto side = bit <= top && Bit(SingleKey(node), bit);
+            children[side] = id;
+        }
+        return children;
+    }
+
+    // beforeはafterの部分多重集合。beforeだけが持つ上位の枝では全要素が0側にある。
+    Index Align(Version before, int top) const
+    {
+        auto id = before.root_;
+        for (int bit = before.top_; bit > top && !Get(id).IsLeaf(); --bit)
+        {
+            id = Get(id).children[0];
+        }
+        return id;
+    }
+
+    Index Append(const Node &node)
+    {
+        nodes_.push_back(node);
+        return static_cast<Index>(nodes_.size());
+    }
+
+    Index Insert(Index id, T key, int bit)
     {
         Node copy = Get(id);
-        if constexpr (Add)
+        ++copy.count;
+        if (copy.IsLeaf())
         {
-            ++copy.count;
-        }
-        else
-        {
-            if (--copy.count == 0)
+            const auto low = static_cast<Index>(key);
+            if (bit < 32 && (id == 0 || copy.children[0] == low))
             {
-                return 0;
+                copy.children = {low, low};
+                return Append(copy);
+            }
+            copy.children = Children(id, bit, MAX_LOG);
+        }
+        const auto side = Bit(key, bit);
+        copy.children[side] = Insert(copy.children[side], key, bit - 1);
+        return Append(copy);
+    }
+
+    Index Erase(Index id, T key, int bit)
+    {
+        if (id == 0)
+        {
+            return 0;
+        }
+        Node copy = nodes_[id - 1];
+        if (copy.IsLeaf())
+        {
+            if (copy.children[0] != static_cast<Index>(key))
+            {
+                return id;
+            }
+            // 存在が確定してから確保する。再確保しても呼び出し元の節点は値で保持している。
+            Prepare(1);
+            return --copy.count == 0 ? 0 : Append(copy);
+        }
+        const auto side = Bit(key, bit);
+        const auto old = copy.children[side];
+        const auto child = Erase(old, key, bit - 1);
+        if (child == old)
+        {
+            return id;
+        }
+        copy.children[side] = child;
+        --copy.count;
+        if (child == 0)
+        {
+            const auto sibling = copy.children[side ^ 1];
+            if (sibling == 0 || (bit < 32 && Get(sibling).IsLeaf()))
+            {
+                return sibling;
             }
         }
-        if (bit >= 0)
-        {
-            const auto side = Bit(key, bit);
-            copy.children[side] = Change<Add>(copy.children[side], key, bit - 1);
-        }
-        nodes_.push_back(copy);
-        return static_cast<Index>(nodes_.size());
+        return Append(copy);
     }
 
     std::uint32_t Difference(Index before, Index after) const

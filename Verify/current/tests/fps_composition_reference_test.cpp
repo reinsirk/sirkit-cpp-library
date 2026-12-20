@@ -71,6 +71,12 @@ int main()
     assert(fps_power_projection({1}, {1}, 0, 0).empty());
     assert((fps_power_projection({2, 1}, {1, 2, 1}, 2, 4) == Polynomial{1, 4, 13, 38}));
     assert(fps_power_projection({2, 1}, {1, 2, 1}, 2, 1) == Polynomial{1});
+    for (const auto precision : {63u, 64u, 65u}) {
+        const Polynomial outer(std::vector<std::uint32_t>(precision, kMod - 1));
+        const Polynomial inner{0, 1, 2, 3};
+        assert(fps_compose(outer, inner, precision) == Naive(outer, inner, precision));
+        CheckProjection({2, 3, 4}, {1, 0, 5}, precision - 1, 5);
+    }
     CheckProjection({3}, {4}, 0, 8);
     assert(fps_compose({1, 2, 3}, {0, 0, 5}, 1) == Polynomial{1});
     assert((fps_compose({1, 2, 3}, {0, 4, 5}, 4) == Polynomial{1, 8, 58, 120}));

@@ -37,14 +37,15 @@ namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_R
 {
 inline std::int64_t KnuthIntervalCostSum(std::int64_t left, std::int64_t right)
 {
+    const auto sum = static_cast<std::int64_t>(static_cast<std::uint64_t>(left) + static_cast<std::uint64_t>(right));
 #ifndef SKIP_RUNTIME_CHECKS
-    if ((right > 0 && left > std::numeric_limits<std::int64_t>::max() - right) ||
-        (right < 0 && left < std::numeric_limits<std::int64_t>::min() - right))
+    // 和の符号が両方の加数と異なる場合だけ、符号付き加算の範囲を超える。
+    if (((sum ^ left) & (sum ^ right)) < 0)
     {
         throw std::overflow_error("KnuthIntervalDP: cost overflow");
     }
 #endif
-    return static_cast<std::int64_t>(static_cast<std::uint64_t>(left) + static_cast<std::uint64_t>(right));
+    return sum;
 }
 } // namespace reinsirk::detail
 
@@ -55,6 +56,9 @@ class KnuthIntervalDP
     {
         Value value;
         int split;
+        // resize時の一括ゼロ埋めを省く。各層は全要素を書き終えてから参照する。
+        State() noexcept {}
+        State(Value v, int k) noexcept : value(v), split(k) {}
     };
 
     std::vector<State> states_;
@@ -120,34 +124,55 @@ public:
     KnuthIntervalDP(int size, int max_length, Cost cost)
         : states_(storage_size(size, max_length)), size_(size), limit_(max_length)
     {
-        for (std::int64_t length = 2; length <= limit_; ++length)
+        if (limit_ < 2)
+        {
+            return;
+        }
+
+        auto *output = states_.data();
+        for (int left = 0; left <= size_ - 2; ++left)
+        {
+            const int right = left + 2;
+            const Value interval_cost = std::invoke(cost, left, right);
+            *output++ = {interval_cost, left + 1};
+        }
+        if (limit_ == 2)
+        {
+            return;
+        }
+        // 長さ1の層は構築時だけ用意し、両端の分割も同じ式で参照する。
+        const std::vector<State> units(static_cast<std::size_t>(size_), State{0, 0});
+        std::vector<const State *> starts(static_cast<std::size_t>(limit_) + 1);
+        starts[1] = units.data();
+        starts[2] = states_.data();
+        for (std::int64_t length = 3; length <= limit_; ++length)
         {
             const int span = static_cast<int>(length);
+            const auto previous = starts[static_cast<std::size_t>(span - 1)];
+            starts[static_cast<std::size_t>(span)] = output;
+            int first = previous[0].split;
             for (int left = 0; left <= size_ - span; ++left)
             {
                 const int right = left + span;
-                int first = left + 1;
-                int last = right - 1;
-                // 同点では最大の分割点を使うと、前層の隣り合う最適点で探索を挟める。
-                if (span > 2)
+                const int last = previous[left + 1].split;
+                const auto sum = [&](int middle)
                 {
-                    first = states_[index(left, right - 1)].split;
-                    last = states_[index(left + 1, right)].split;
-                }
-                Value best = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::KnuthIntervalCostSum(value_unchecked(left, first), value_unchecked(first, right));
+                    const Value a = starts[static_cast<std::size_t>(middle - left)][left].value;
+                    const Value b = starts[static_cast<std::size_t>(right - middle)][middle].value;
+                    return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::KnuthIntervalCostSum(a, b);
+                };
+                Value best = sum(first);
                 int split = first;
                 for (int middle = first + 1; middle <= last; ++middle)
                 {
-                    const Value candidate = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::KnuthIntervalCostSum(value_unchecked(left, middle),
-                                                                                   value_unchecked(middle, right));
-                    if (candidate <= best)
-                    {
-                        split = middle;
-                        best = candidate;
-                    }
+                    const Value candidate = sum(middle);
+                    split = candidate <= best ? middle : split;
+                    best = candidate <= best ? candidate : best;
                 }
                 const Value interval_cost = std::invoke(cost, left, right);
-                states_[index(left, right)] = {/*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::KnuthIntervalCostSum(best, interval_cost), split};
+                *output++ = {/*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::KnuthIntervalCostSum(best, interval_cost), split};
+                // 前層の同じ分割点が、隣の区間では探索の下限になる。
+                first = last;
             }
         }
     }

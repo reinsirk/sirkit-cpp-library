@@ -3,7 +3,7 @@
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/static_range_frequency
-// Submission: https://judge.yosupo.jp/submission/421136
+// Submission: https://judge.yosupo.jp/submission/424997
 
 // Library: DataStructure/Wavelet_Matrix.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -23,6 +23,7 @@
 // range_min(l,r)/range_max(l,r): 非空区間の最小/最大。
 // predecessor(l,r,x)/successor(l,r,x): x未満の最大/x以上の最小。なければnullopt。
 // Bは値の順序符号を最小値で平行移動した最大値のbit幅（0..64）。構築O(n(1+B))。
+// 値域が広く種類の少ない列では、内部で座標圧縮して段数を減らす。
 // 格納はO(1+B*ceil(n/64))語、構築中は追加O(n)。照会はO(1+B)。n<=UINT32_MAX。
 // SKIP_RUNTIME_CHECKSで添字/区間/順位の検査を除く。件数の表現上限は常に確認する。
 // rankは標準SWAR経路と、GCC/Clang x86のCPU対応を確認したPOPCNT経路を持つ。
@@ -290,6 +291,15 @@ class WaveletMatrix {
     U base_ = 0, maximum_ = 0;
     std::vector</*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::WaveletRankBits> levels_;
     std::vector<std::size_t> zero_;
+    std::vector<U> keys_;
+
+    U encode(U key) const noexcept {
+        if (keys_.empty()) return static_cast<U>(key - base_);
+        return static_cast<U>(std::lower_bound(keys_.begin(), keys_.end(), key) - keys_.begin());
+    }
+    T decode(U code) const noexcept {
+        return restore(keys_.empty() ? static_cast<U>(base_ + code) : keys_[code]);
+    }
 
     void check_range(std::size_t left, std::size_t right) const {
 #ifndef SKIP_RUNTIME_CHECKS
@@ -298,11 +308,52 @@ class WaveletMatrix {
         static_cast<void>(left); static_cast<void>(right);
 #endif
     }
+    // 安定分割の出力用配列を一時的な辞書に使う。0は空、登録済みならID+1。衝突が続いたら通常の構築へ戻る。
+    template<class Work>
+    bool compress(std::span<const T> values, std::vector<Work>& current, std::vector<Work>& scratch) {
+        const auto slots = std::bit_floor(std::min(n_, std::size_t{16384}));
+        const auto limit = std::min(n_ / 64, slots / 16);
+        const auto shift = 64 - (std::bit_width(slots) - 1);
+        std::vector<U> keys;
+        std::size_t collisions = 0;
+        // 片端に種類が偏る場合に備えて、両端から交互に読む。IDは元の位置に書く。
+        constexpr std::size_t chunk = 256;
+        const auto chunks = (n_ - 1) / chunk + 1;
+        for (std::size_t j = 0; j < chunks; ++j) {
+            const auto first = (j % 2 == 0 ? j / 2 : chunks - 1 - j / 2) * chunk;
+            const auto last = first + std::min(chunk, n_ - first);
+            for (std::size_t i = first; i < last; ++i) {
+                const U key = ordered(values[i]);
+                auto slot = static_cast<std::size_t>((std::uint64_t{key} * UINT64_C(0x9e3779b97f4a7c15)) >> shift);
+                unsigned probes = 0;
+                while (scratch[slot] != 0 && keys[scratch[slot] - 1] != key) {
+                    if (++probes == 8 || ++collisions > n_ / 16) return false;
+                    slot = (slot + 1) & (slots - 1);
+                }
+                if (scratch[slot] == 0) {
+                    if (keys.size() == limit) return false;
+                    keys.push_back(key);
+                    scratch[slot] = static_cast<Work>(keys.size());
+                }
+                current[i] = scratch[slot] - 1;
+            }
+        }
+        // 出現順のIDを昇順の順位に変換する。照会には整列した値だけを残す。
+        keys_ = keys;
+        std::sort(keys_.begin(), keys_.end());
+        for (std::size_t i = 0; i < keys.size(); ++i)
+            scratch[i] = static_cast<Work>(encode(keys[i]));
+        for (auto& x : current) x = scratch[x];
+        bits_ = static_cast<unsigned>(std::bit_width(keys.size() - 1));
+        return true;
+    }
     template<class Work>
     void build_levels(std::span<const T> values) {
         std::vector<Work> current(n_), next(n_);
-        for (std::size_t i = 0; i < n_; ++i)
-            current[i] = static_cast<Work>(ordered(values[i]) - base_);
+        if (bits_ < 16 || n_ < 4096 || !compress(values, current, next)) {
+            for (std::size_t i = 0; i < n_; ++i)
+                current[i] = static_cast<Work>(ordered(values[i]) - base_);
+        }
         levels_.reserve(bits_); zero_.reserve(bits_);
         for (unsigned depth = 0; depth < bits_; ++depth) {
             const unsigned shift = bits_ - 1 - depth;
@@ -310,6 +361,8 @@ class WaveletMatrix {
             auto& bits = levels_.back();
             const auto zeros = bits.build_bits(std::span<const Work>(current), shift);
             zero_.push_back(zeros);
+            // 最下段では次の段に渡す列を作らない。
+            if (shift == 0) break;
             bits.partition(std::span<const Work>(current), shift, zeros, std::span<Work>(next));
             current.swap(next);
         }
@@ -343,7 +396,7 @@ class WaveletMatrix {
     std::size_t count_less_unchecked(std::size_t left, std::size_t right, U value) const noexcept {
         if (left == right || value <= base_) return 0;
         if (value > maximum_) return right - left;
-        const U code = static_cast<U>(value - base_);
+        const U code = encode(value);
         std::size_t result = 0;
         for (unsigned depth = 0; depth < bits_; ++depth) {
             const auto ones_left = levels_[depth].rank1(left), ones_right = levels_[depth].rank1(right);
@@ -367,7 +420,7 @@ public:
     WaveletMatrix(WaveletMatrix&& other) noexcept
         : n_(std::exchange(other.n_, 0)), bits_(std::exchange(other.bits_, 0)),
           base_(std::exchange(other.base_, U{0})), maximum_(std::exchange(other.maximum_, U{0})),
-          levels_(std::move(other.levels_)), zero_(std::move(other.zero_)) {}
+          levels_(std::move(other.levels_)), zero_(std::move(other.zero_)), keys_(std::move(other.keys_)) {}
     WaveletMatrix& operator=(WaveletMatrix&& other) noexcept {
         if (this != &other) { WaveletMatrix temporary(std::move(other)); swap(temporary); }
         return *this;
@@ -375,7 +428,7 @@ public:
     void swap(WaveletMatrix& other) noexcept {
         std::swap(n_, other.n_); std::swap(bits_, other.bits_);
         std::swap(base_, other.base_); std::swap(maximum_, other.maximum_);
-        levels_.swap(other.levels_); zero_.swap(other.zero_);
+        levels_.swap(other.levels_); zero_.swap(other.zero_); keys_.swap(other.keys_);
     }
     friend void swap(WaveletMatrix& a, WaveletMatrix& b) noexcept { a.swap(b); }
     void build(std::span<const T> values) { WaveletMatrix next(values); swap(next); }
@@ -394,16 +447,17 @@ public:
             if (bit) { code |= static_cast<U>(U{1} << (bits_ - 1 - depth)); index = zero_[depth] + ones; }
             else index -= ones;
         }
-        return restore(static_cast<U>(base_ + code));
+        return decode(code);
     }
     T operator[](std::size_t index) const { return access(index); }
     std::size_t rank(T value, std::size_t left, std::size_t right) const {
         check_range(left, right);
         const U key = ordered(value);
         if (left == right || key < base_ || key > maximum_) return 0;
-        const U code = static_cast<U>(key - base_);
-        if (bits_ <= 1) {
-            if (bits_ == 0) return right - left;
+        if (bits_ == 0) return right - left;
+        const U code = encode(key);
+        if (!keys_.empty() && keys_[code] != key) return 0;
+        if (bits_ == 1) {
             const auto ones = levels_[0].rank1(right) - levels_[0].rank1(left);
             return code == 0 ? (right - left) - ones : ones;
         }
@@ -439,7 +493,7 @@ public:
                 left = zero_[depth] + a; right = zero_[depth] + b;
             }
         }
-        return restore(static_cast<U>(base_ + code));
+        return decode(code);
     }
     T kth_largest(std::size_t left, std::size_t right, std::size_t k) const {
         check_range(left, right);

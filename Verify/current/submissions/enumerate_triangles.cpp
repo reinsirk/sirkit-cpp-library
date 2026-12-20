@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/enumerate_triangles
-// Submission: https://judge.yosupo.jp/submission/419844
+// Submission: https://judge.yosupo.jp/submission/425003
 
 // Library: Graph/Enumerate_Triangles.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -12,7 +12,9 @@
 // コールバックを除きO(n+m√m)時間・O(n+m)領域。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
+#include <bit>
 #include <cstddef>
+#include <cstdint>
 #include <span>
 #include <stdexcept>
 #include <utility>
@@ -30,7 +32,12 @@ void enumerate_triangles(int n, std::span<const std::pair<int, int>> edges, Visi
     {
         throw std::length_error("enumerate_triangles: negative vertex count");
     }
-    std::vector<std::size_t> degree(n);
+    struct Row
+    {
+        std::size_t start = 0;
+        int degree = 0, count = 0;
+    };
+    std::vector<Row> rows(n);
     for (const auto &[u, v] : edges)
     {
 #ifndef SKIP_RUNTIME_CHECKS
@@ -43,30 +50,101 @@ void enumerate_triangles(int n, std::span<const std::pair<int, int>> edges, Visi
             throw std::invalid_argument("enumerate_triangles: self loop");
         }
 #endif
-        ++degree[u];
-        ++degree[v];
+        ++rows[u].degree;
+        ++rows[v].degree;
     }
 
-    // 次数と頂点番号の順に向きを付けると、出次数は O(√m) に収まる。
-    std::vector<std::vector<int>> forward(n);
+    // 次数が2未満の頂点は三角形に入らない。葉を除いても残る辺の本数を下から抑える。
+    std::size_t active = 0;
+    std::size_t leaves = 0;
+    for (const auto &row : rows)
+    {
+        active += row.degree >= 2;
+        leaves += row.degree == 1;
+    }
+    if (active < 3) return;
+    const auto words = (active + 63) / 64;
+    // 密な場合は頂点番号の昇順に向け、出先の共通部分を64頂点ずつ調べる。
+    if (edges.size() > leaves && words + words / 3 <= (edges.size() - leaves) / active)
+    {
+        std::vector<int> vertices;
+        vertices.reserve(active);
+        for (int u = 0; u < n; ++u)
+        {
+            if (rows[u].degree < 2) continue;
+            rows[u].start = vertices.size();
+            vertices.push_back(u);
+        }
+        std::vector<std::uint64_t> masks(active * words);
+        for (auto [u, v] : edges)
+        {
+            if (rows[u].degree < 2 || rows[v].degree < 2) continue;
+            if (u > v) std::swap(u, v);
+            const auto j = rows[v].start;
+            masks[rows[u].start * words + j / 64] |= std::uint64_t{1} << (j % 64);
+        }
+        const auto emit = [&](int u, int v, int w) { visit(u, v, w); };
+        for (std::size_t i = 0; i < active; ++i)
+        {
+            const auto *a = masks.data() + i * words;
+            for (auto k = i / 64; k < words; ++k)
+            {
+                for (auto neighbors = a[k]; neighbors; neighbors &= neighbors - 1)
+                {
+                    const auto j = 64 * k + std::countr_zero(neighbors);
+                    const auto *b = masks.data() + j * words;
+                    for (auto t = k; t < words; ++t)
+                    {
+                        auto common = a[t] & b[t];
+                        if (common == UINT64_MAX)
+                        {
+                            for (int bit = 0; bit < 64; ++bit)
+                                emit(vertices[i], vertices[j], vertices[64 * t + bit]);
+                        }
+                        else
+                        {
+                            for (; common; common &= common - 1)
+                                emit(vertices[i], vertices[j], vertices[64 * t + std::countr_zero(common)]);
+                        }
+                    }
+                }
+            }
+        }
+        return;
+    }
+    // 疎な場合は次数と頂点番号の順に向ける。各頂点の次数分を一括確保する。
+    std::size_t capacity = 0;
+    for (auto &row : rows)
+    {
+        row.start = capacity;
+        if (row.degree >= 2) capacity += row.degree;
+    }
+    std::vector<int> forward(capacity);
     for (auto [u, v] : edges)
     {
-        if (std::pair{degree[v], v} < std::pair{degree[u], u})
+        if (rows[u].degree < 2 || rows[v].degree < 2) continue;
+        if (std::pair{rows[v].degree, v} < std::pair{rows[u].degree, u})
         {
             std::swap(u, v);
         }
-        forward[u].push_back(v);
+        auto &row = rows[u];
+        forward[row.start + row.count++] = v;
     }
+    const auto neighbors = [&](int v)
+    {
+        return std::span<const int>(forward).subspan(rows[v].start, rows[v].count);
+    };
     std::vector<int> marked(n, -1);
     for (int u = 0; u < n; ++u)
     {
-        for (int v : forward[u])
+        if (rows[u].count < 2) continue;
+        for (int v : neighbors(u))
         {
             marked[v] = u;
         }
-        for (int v : forward[u])
+        for (int v : neighbors(u))
         {
-            for (int w : forward[v])
+            for (int w : neighbors(v))
             {
                 if (marked[w] == u)
                 {

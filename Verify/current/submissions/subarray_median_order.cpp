@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 27cfdec29b052f89a018fa850e66af6563fdf92d6a93af5d6bf44dfce9838f2e
+// Verify-SHA256: f75e287944a6a7c9671769cb7ab07b61fa993784e11687ac4072cc58dc9d439c
 // Verify: https://atcoder.jp/contests/abc107/tasks/arc101_b
-// Submission: https://atcoder.jp/contests/abc107/submissions/81219176
+// Submission: https://atcoder.jp/contests/abc107/submissions/81516388
 
 // Library: Algorithm/Subarray_Median_Order.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -26,6 +26,7 @@
 #include <ranges>
 #include <stdexcept>
 #include <vector>
+#include <type_traits>
 
 
 // SIRKIT_NAMESPACE_OPEN_V1
@@ -58,31 +59,75 @@ inline std::size_t SubarrayMedianStorage(std::size_t n, std::size_t maximum)
 template <SubarrayMedianRange Sequence>
 std::uint64_t CountSubarrayMedianAtLeast(
     const Sequence &values, const std::ranges::range_value_t<const Sequence> &threshold,
-    SubarrayMedianSide side, std::vector<std::size_t> &frequency)
+    SubarrayMedianSide side, std::vector<std::uint32_t> &frequency)
 {
     std::fill(frequency.begin(), frequency.end(), 0);
     auto balance = frequency.size() / 2;
-    frequency[balance] = 1;
-    std::uint64_t answer = 0;
-    std::size_t at_most = 1;
-    for (const auto &value : values)
+    // 各要素の処理前に1回ずつ登録し、最後の累積和は登録しない。頻度は最大n。
+    const auto scan = [&](auto inclusive)
     {
-        // 隣り合う累積和の差は±1なので、現在値以下の個数は1枠の補正で更新できる。
-        if (value < threshold)
+        std::size_t count = 0;
+        std::uint64_t answer = 0;
+        // 連続した整数列では16個が同じ側なら、比較結果を共有する。
+        // 両側が混ざったら次のまとまりは通常の走査で処理し、再判定の負担を抑える。
+        auto it = std::ranges::begin(values);
+        const auto end = std::ranges::end(values);
+        const auto advance = [&](std::size_t down)
         {
-            at_most -= frequency[balance];
-            --balance;
-        }
-        else
+            ++frequency[balance];
+            count += inclusive;
+            const std::size_t crossed = frequency[balance + inclusive - down];
+            count = down ? count - crossed : count + crossed;
+            balance = balance + 1 - 2 * down;
+            answer += count;
+        };
+        if constexpr (std::ranges::contiguous_range<const Sequence> &&
+                      std::integral<std::ranges::range_value_t<const Sequence>>)
         {
-            ++balance;
-            at_most += frequency[balance];
+            auto remaining = std::ranges::size(values);
+            while (remaining >= 16)
+            {
+                unsigned below = 0;
+                for (int i = 0; i < 16; ++i)
+                {
+                    below += it[i] < threshold;
+                }
+                if (below == 0)
+                {
+                    for (int i = 0; i < 16; ++i)
+                    {
+                        advance(0);
+                    }
+                }
+                else if (below == 16)
+                {
+                    for (int i = 0; i < 16; ++i)
+                    {
+                        advance(1);
+                    }
+                }
+                else
+                {
+                    const auto length = std::min<std::size_t>(remaining, 256);
+                    for (std::size_t i = 0; i < length; ++i)
+                    {
+                        advance(it[i] < threshold);
+                    }
+                    remaining -= length;
+                    it += length;
+                    continue;
+                }
+                remaining -= 16;
+                it += 16;
+            }
         }
-        answer += at_most - (side == SubarrayMedianSide::lower ? frequency[balance] : 0);
-        ++frequency[balance];
-        ++at_most;
-    }
-    return answer;
+        for (; it != end; ++it)
+        {
+            advance(*it < threshold);
+        }
+        return answer;
+    };
+    return side == SubarrayMedianSide::upper ? scan(std::true_type{}) : scan(std::false_type{});
 }
 } // namespace reinsirk::detail
 
@@ -91,7 +136,7 @@ template </*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*S
     const Sequence &values, const std::ranges::range_value_t<const Sequence> &threshold,
     SubarrayMedianSide side = SubarrayMedianSide::upper)
 {
-    std::vector<std::size_t> frequency;
+    std::vector<std::uint32_t> frequency;
     frequency.resize(/*SIRKIT_NS_REWRITE_V1:R:OjpyZWluc2lyazo6ZGV0YWls*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::SubarrayMedianStorage(std::ranges::size(values), frequency.max_size()));
     return /*SIRKIT_NS_REWRITE_V1:R:OjpyZWluc2lyazo6ZGV0YWls*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::CountSubarrayMedianAtLeast(values, threshold, side, frequency);
 }
@@ -101,7 +146,7 @@ template </*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*S
     const Sequence &values, std::uint64_t rank, SubarrayMedianSide side = SubarrayMedianSide::upper)
 {
     const auto n = std::ranges::size(values);
-    std::vector<std::size_t> frequency;
+    std::vector<std::uint32_t> frequency;
     const auto capacity = /*SIRKIT_NS_REWRITE_V1:R:OjpyZWluc2lyazo6ZGV0YWls*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::SubarrayMedianStorage(n, frequency.max_size());
     const auto total = static_cast<std::uint64_t>(n) * (static_cast<std::uint64_t>(n) + 1) / 2;
     if (rank == 0 || rank > total)
@@ -115,6 +160,26 @@ template </*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*S
     for (const auto &value : values)
     {
         candidates.push_back(value);
+    }
+    const bool ascending = std::is_sorted(candidates.begin(), candidates.end());
+    if (ascending || std::is_sorted(candidates.rbegin(), candidates.rend()))
+    {
+        // 昇順に見た位置iが中央値になる区間を、奇数長と偶数長に分けて数える。
+        // 降順なら列全体を逆から見ても、各区間の中央値は変わらない。
+        const std::size_t size = candidates.size();
+        std::size_t i = 0;
+        for (;; ++i)
+        {
+            const auto odd = std::min(i + 1, size - i);
+            const auto even = side == SubarrayMedianSide::upper
+                                  ? std::min(i, size - i)
+                                  : std::min(i + 1, size - i - 1);
+            if (rank <= odd + even)
+            {
+                return candidates[ascending ? i : size - 1 - i];
+            }
+            rank -= odd + even;
+        }
     }
     std::sort(candidates.begin(), candidates.end());
     candidates.erase(std::unique(candidates.begin(), candidates.end()), candidates.end());

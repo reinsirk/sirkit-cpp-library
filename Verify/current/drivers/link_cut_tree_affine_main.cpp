@@ -11,7 +11,7 @@ struct AffineComposition {AffineAction operator()(const AffineAction&f,const Aff
 int main(){
     int n{},q{};verify_in>>n>>q;
     std::vector<std::uint32_t> values(n);for(auto& value:values)verify_in>>value;
-    LinkCutTree<std::uint32_t,AddMod,AffineAction,AffineMapping,AffineComposition> tree(values,0);
+    LinkCutTree<std::uint32_t,AddMod,AffineAction,AffineMapping,AffineComposition,true> tree(values,0);
     for(int i=1;i<n;++i)tree.link(i-1,i);
     while(q--){
         int type{},left{},right{};verify_in>>type>>left>>right;

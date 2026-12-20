@@ -15,6 +15,7 @@
 
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <cstddef>
@@ -37,68 +38,120 @@ inline std::vector<std::uint64_t> xor_basis_intersection(std::span<const std::ui
         return {};
     }
     constexpr auto kWidth = std::numeric_limits<std::uint64_t>::digits;
-    struct Row
-    {
-        std::uint64_t value{};
-        std::uint64_t from_left{};
-    };
-    std::array<Row, kWidth> rows{};
+    std::array<std::uint64_t, kWidth> rows{}, origins{};
+    std::uint64_t occupied = 0;
     for (auto value : left)
     {
         while (value != 0)
         {
-            auto &row = rows[std::bit_width(value) - 1];
-            if (row.value == 0)
+            const auto index = std::bit_width(value) - 1;
+            auto &row = rows[index];
+            if (row == 0)
             {
-                row = {value, value};
+                row = value;
+                occupied |= std::bit_floor(value);
                 break;
             }
-            value ^= row.value;
+            value ^= row;
         }
     }
 
     std::array<std::uint64_t, kWidth> common{};
-    std::size_t rank = 0;
-    for (auto value : right)
+    // 下位から連続して支点がある部分では、左の行だけですべての値を作れる。
+    const auto covered = occupied & ~(occupied + 1);
+    std::uint64_t pivots = 0;
+    const auto reduce = [&](std::uint64_t value, std::uint64_t from_right)
     {
-        std::uint64_t from_left = 0;
-        // 各行について、row.value XOR row.from_left は右の生成空間に属する。
-        while (value != 0)
+        unsigned steps = 0;
+        // value XOR from_right は左の空間に属する。行を足すときは右由来の値も一緒に足す。
+        while (value > covered)
         {
-            auto &row = rows[std::bit_width(value) - 1];
-            if (row.value == 0)
+            const auto index = std::bit_width(value) - 1;
+            auto &row = rows[index];
+            if (row == 0)
             {
-                row = {value, from_left};
+                row = value;
+                origins[index] = from_right;
+                return steps;
+            }
+            ++steps;
+            value ^= row;
+            from_right ^= origins[index];
+        }
+        // 残りを左の行だけで消せるとき、from_rightは両空間に属する。重複を除いて独立にする。
+        while (from_right != 0)
+        {
+            auto &pivot = common[std::bit_width(from_right) - 1];
+            if (pivot == 0)
+            {
+                pivot = from_right;
+                pivots |= std::bit_floor(from_right);
                 break;
             }
-            value ^= row.value;
-            from_left ^= row.from_left;
+            from_right ^= pivot;
         }
-        if (value != 0)
+        return steps;
+    };
+
+    // 短い消去では一括処理の準備を避ける。切り替えは性能だけに影響する。
+    std::array<std::uint64_t, kWidth> residual;
+    bool previous_long = false;
+    std::uint64_t previous = 0;
+    while (!right.empty())
+    {
+        const auto next = right.front();
+        right = right.subspan(1);
+        // 既に取り込んだ生成元をもう一度加えても、右の空間は変わらない。
+        if (next == previous)
+        {
+            previous_long = false;
+            continue;
+        }
+        previous = next;
+        const auto steps = reduce(next, next);
+        const bool long_chain = steps >= 5;
+        const bool batch = previous_long && long_chain;
+        previous_long = long_chain;
+        if (!batch || right.size() < 4 || occupied == covered)
         {
             continue;
         }
-        // 消去で0になったときのfrom_leftは両空間に属する。重複を除いて独立にする。
-        while (from_left != 0)
+        previous_long = false;
+        // 左の支点を上位から消す。右の列が途中で変化しても、次のブロックで再判定する。
+        const auto block = right.first(std::min(right.size(), residual.size()));
+        right = right.subspan(block.size());
+        std::uint64_t active = 0;
+        for (std::size_t i = 0; i < block.size(); ++i)
         {
-            auto &pivot = common[std::bit_width(from_left) - 1];
-            if (pivot == 0)
+            active |= block[i];
+            residual[i] = block[i];
+        }
+        // 消去で最上位ビットは上がらない。ブロックの全要素より上の支点を省く。
+        if (active == 0)
+        {
+            continue;
+        }
+        const auto highest = std::bit_floor(active);
+        const auto mask = highest | (highest - 1);
+        for (auto bits = (occupied ^ covered) & mask; bits != 0;)
+        {
+            const auto pivot = rows[std::bit_width(bits) - 1];
+            for (std::size_t i = 0; i < block.size(); ++i)
             {
-                pivot = from_left;
-                ++rank;
-                break;
+                residual[i] = std::min(residual[i], residual[i] ^ pivot);
             }
-            from_left ^= pivot;
+            bits ^= std::bit_floor(bits);
+        }
+        for (std::size_t i = 0; i < block.size(); ++i)
+        {
+            reduce(residual[i], block[i]);
         }
     }
     std::vector<std::uint64_t> result;
-    result.reserve(rank);
-    for (const auto value : common)
+    result.reserve(std::popcount(pivots));
+    for (; pivots != 0; pivots &= pivots - 1)
     {
-        if (value != 0)
-        {
-            result.push_back(value);
-        }
+        result.push_back(common[std::countr_zero(pivots)]);
     }
     return result;
 }

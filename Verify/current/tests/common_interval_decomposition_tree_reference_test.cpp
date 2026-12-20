@@ -190,4 +190,24 @@ int main()
             assert(deep[node.parent].left == std::min(node.left - !leaf, kMaxN - 2));
         }
     }
+
+    // 奇数を並べてから偶数を並べる。片側では値が飛び、両側にまたがれば
+    // 0 と N-1 をともに含む。全体以外の内部節はなく、根に全ての葉が並ぶ。
+    constexpr int kFanSize = 100'000;
+    std::vector<int> fan(kFanSize);
+    for (int i = 0; i < kFanSize / 2; ++i)
+    {
+        fan[i] = 2 * i + 1;
+        fan[i + kFanSize / 2] = 2 * i;
+    }
+    const auto prime = sirkit::common_interval_decomposition(fan);
+    assert(prime.size() == kFanSize + 1);
+    assert(prime[0].parent == -1 && prime[0].kind == Kind::prime);
+    for (int i = 0; i < kFanSize; ++i)
+    {
+        const auto &leaf = prime[i + 1];
+        assert(leaf.parent == 0 && leaf.kind == Kind::leaf);
+        assert(leaf.left == i && leaf.right == i + 1);
+        assert(leaf.value_begin == fan[i] && leaf.value_end == fan[i] + 1);
+    }
 }

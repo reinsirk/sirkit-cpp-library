@@ -39,6 +39,7 @@
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <concepts>
 #include <atomic>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -78,6 +79,26 @@ namespace detail {
 inline void CheckPersistentTreeNodeCapacity(std::size_t size, std::size_t limit) {
     if (size == limit) throw std::length_error("PersistentSegmentTree node limit");
 }
+
+// 子の番号は通常32ビットずつ。番号が大きいときも、構築・点更新で
+// 最後に作った子は親の直前にあるので、反対側の番号と左右1ビットで足りる。
+struct PersistentTreeLinks {
+    std::uint32_t ids[2];
+
+    static PersistentTreeLinks encode(std::uint64_t parent, std::uint64_t a, std::uint64_t b) {
+        if (parent > UINT32_MAX) [[unlikely]] {
+            const auto link = a > b ? b << 1 : (a << 1) | 1;
+            return {{static_cast<std::uint32_t>(link), static_cast<std::uint32_t>(link >> 32)}};
+        }
+        return {{static_cast<std::uint32_t>(a), static_cast<std::uint32_t>(b)}};
+    }
+
+    std::uint64_t child(std::uint64_t parent, bool side) const {
+        if (parent <= UINT32_MAX) [[likely]] return ids[side];
+        const auto link = (std::uint64_t{ids[1]} << 32) | ids[0];
+        return (link & 1) == side ? parent - 1 : link >> 1;
+    }
+};
 }
 
 template<class T, class Op>
@@ -109,7 +130,7 @@ public:
 private:
     struct Node {
         T value;
-        std::size_t left, right;
+        detail::PersistentTreeLinks links;
     };
     struct State {
         std::size_t n, latest = 0;
@@ -165,11 +186,12 @@ private:
         return index == 0 ? state_->identity : state_->nodes[index - 1].value;
     }
     std::size_t child(std::size_t index, bool right) const {
-        return index == 0 ? 0 : (right ? state_->nodes[index - 1].right : state_->nodes[index - 1].left);
+        return index == 0 ? 0 : static_cast<std::size_t>(state_->nodes[index - 1].links.child(index, right));
     }
     std::size_t append(T aggregate, std::size_t left, std::size_t right) {
         detail::CheckPersistentTreeNodeCapacity(state_->nodes.size(), state_->nodes.max_size());
-        state_->nodes.push_back(Node{std::move(aggregate), left, right});
+        const auto links = detail::PersistentTreeLinks::encode(state_->nodes.size() + 1, left, right);
+        state_->nodes.push_back(Node{std::move(aggregate), links});
         return state_->nodes.size();
     }
     std::size_t merge(std::size_t left, std::size_t right) {
@@ -190,12 +212,25 @@ private:
     template<class F>
     std::size_t transform_impl(std::size_t index, std::size_t position, F& function,
                                std::size_t left, std::size_t right) {
-        if (right - left == 1) return append(std::invoke(function, value(index)), 0, 0);
-        const auto middle = left + (right - left) / 2;
-        auto a = child(index, false), b = child(index, true);
-        if (position < middle) a = transform_impl(a, position, function, left, middle);
-        else b = transform_impl(b, position, function, middle, right);
-        return merge(a, b);
+        // 節点は8バイト以上なので、兄弟の番号と進んだ向きは1語に収まる。
+        std::size_t path[std::numeric_limits<std::size_t>::digits];
+        std::size_t depth = 0;
+        while (right - left > 1) {
+            const auto middle = left + (right - left) / 2;
+            const bool side = position >= middle;
+            const auto a = child(index, false), b = child(index, true);
+            path[depth++] = ((side ? a : b) << 1) | side;
+            index = side ? b : a;
+            left = side ? middle : left;
+            right = side ? right : middle;
+        }
+        auto root = append(std::invoke(function, value(index)), 0, 0);
+        while (depth != 0) {
+            const auto step = path[--depth];
+            const auto sibling = step >> 1;
+            root = merge((step & 1) ? sibling : root, (step & 1) ? root : sibling);
+        }
+        return root;
     }
     T prod_impl(std::size_t index, std::size_t begin, std::size_t end,
                 std::size_t left, std::size_t right) const {
@@ -271,7 +306,11 @@ public:
     PersistentSegmentTree(std::size_t n, Op op, T identity)
         : state_(std::make_unique<State>(n, std::move(op), std::move(identity))) {}
     PersistentSegmentTree(std::span<const T> values, Op op, T identity)
-        : PersistentSegmentTree(values.size(), std::move(op), std::move(identity)) { build(values); }
+        : PersistentSegmentTree(values.size(), std::move(op), std::move(identity)) {
+        // 初期木の2n-1節点と最初の点更新の経路をまとめて確保する。
+        if (!values.empty()) reserve(values.size() * 2 + std::bit_width(values.size() - 1));
+        build(values);
+    }
     PersistentSegmentTree(const std::vector<T>& values, Op op, T identity)
         : PersistentSegmentTree(std::span<const T>(values), std::move(op), std::move(identity)) {}
     PersistentSegmentTree(const PersistentSegmentTree& other)

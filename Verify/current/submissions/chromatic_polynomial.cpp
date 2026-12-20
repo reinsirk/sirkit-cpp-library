@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 85996523d8d4ec5a53def82646a764bb13b6f5f28c2e0f79c88d3e84a2742e65
 // Verify: https://judge.yosupo.jp/problem/chromatic_polynomial
-// Submission: https://judge.yosupo.jp/submission/422920
+// Submission: https://judge.yosupo.jp/submission/423419
 
 // Library: Graph/Chromatic_Polynomial.cpp
 // SPDX-License-Identifier: CC0-1.0

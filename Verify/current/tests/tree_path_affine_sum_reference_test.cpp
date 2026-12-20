@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <numeric>
 #include <random>
 #include <span>
 #include <stdexcept>
@@ -93,6 +94,10 @@ void check_exceptions()
     const std::array disconnected{Edge{1, 2, {}, {}}, Edge{2, 3, {}, {}}, Edge{3, 1, {}, {}}};
     must_throw<std::invalid_argument>([&] { const Tree tree(larger, cycle); });
     must_throw<std::invalid_argument>([&] { const Tree tree(larger, disconnected); });
+    // 根を含まない成分で、最後の辺の両端がともに葉になっている。
+    const std::array<Value, 5> split{};
+    const std::array isolated{cycle[0], cycle[1], cycle[2], Edge{3, 4, {}, {}}};
+    must_throw<std::invalid_argument>([&] { const Tree tree(split, isolated); });
     const std::array edges{Edge{0, 1, {}, {}}};
     Tree tree(values, edges);
     must_throw<std::out_of_range>([&] { tree.set_vertex(-1, 0); });
@@ -119,13 +124,35 @@ void check_copy()
     assert(first.size() == 0 && moved.all_prod() == 33 && copy.all_prod() == 53);
 }
 
+void check_light_edges()
+{
+    // 後から確定した大きな部分木が、先に選んだ重い子を追い出す。
+    std::array<Value, 9> values{1, 2, 3, 4, 5, 6, 7, 8, 9};
+    std::array edges{
+        Edge{1, 0, {}, {}}, Edge{0, 2, {}, {}}, Edge{2, 3, {}, {}}, Edge{4, 2, {}, {}},
+        Edge{5, 0, {}, {}}, Edge{6, 5, {}, {}}, Edge{7, 6, {}, {}}, Edge{8, 7, {}, {}}};
+    Tree tree(values, edges);
+    for (int id : {1, 3, 4, 0, 1})
+    {
+        auto &edge = edges[id];
+        edge.toward_u = {0, values[edge.u]};
+        edge.toward_v = {2, 1};
+        tree.set_edge(id, edge.toward_u, edge.toward_v);
+        tree.set_vertex(edge.u, ++values[edge.u]);
+        for (int root = 0; root < tree.size(); ++root)
+        {
+            assert(tree.sum_from(root) == brute_sum(values, edges, root));
+        }
+    }
+}
+
 void check_random()
 {
     std::mt19937_64 random(20261128);
     const auto map = [&] { return Affine{random() % 5, random()}; };
     for (int n = 1; n <= 50; ++n)
     {
-        for (int shape = 0; shape < 4; ++shape)
+        for (int shape = 0; shape < 5; ++shape)
         {
             std::vector<Value> values(n);
             for (auto &value : values)
@@ -155,6 +182,18 @@ void check_random()
                 else
                 {
                     edges.push_back({p, v, map(), map()});
+                }
+            }
+            if (shape == 4)
+            {
+                // 根0の位置も含め、頂点番号と親子の順序を独立にする。
+                std::vector<int> labels(n);
+                std::iota(labels.begin(), labels.end(), 0);
+                std::shuffle(labels.begin(), labels.end(), random);
+                for (auto &edge : edges)
+                {
+                    edge.u = labels[edge.u];
+                    edge.v = labels[edge.v];
                 }
             }
             std::shuffle(edges.begin(), edges.end(), random);
@@ -219,6 +258,7 @@ int main()
 {
     check_exceptions();
     check_copy();
+    check_light_edges();
     check_random();
     check_large(false);
     check_large(true);

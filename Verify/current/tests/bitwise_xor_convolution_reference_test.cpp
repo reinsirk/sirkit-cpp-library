@@ -137,6 +137,25 @@ int main(int argc, char **)
                    });
 #endif
 
+    // 16要素の境界をまたぐ位置の単位ベクトル。固定長spanの外側には触れない。
+    std::array<int, 130> storage{};
+    auto slice = std::span(storage).subspan<1, 128>();
+    for (const unsigned position : {15u, 16u, 63u, 64u, 127u})
+    {
+        storage.fill(0);
+        storage.front() = 111;
+        storage.back() = 222;
+        slice[position] = 1;
+        walsh_hadamard_transform(slice);
+        for (unsigned k = 0; k < slice.size(); ++k)
+        {
+            assert(slice[k] == (std::popcount(k & position) % 2 == 0 ? 1 : -1));
+        }
+        inverse_walsh_hadamard_transform(slice);
+        assert(slice[position] == 1 && std::count(slice.begin(), slice.end(), 0) == 127);
+        assert(storage.front() == 111 && storage.back() == 222);
+    }
+
     std::mt19937_64 rng(291187);
     for (unsigned iteration = 0; iteration < 120; ++iteration)
     {

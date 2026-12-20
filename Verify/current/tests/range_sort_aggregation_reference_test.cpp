@@ -86,8 +86,37 @@ void CheckAll(const Data &data, const std::vector<Element> &reference)
 }
 }
 
+void CheckRunBoundaries()
+{
+    constexpr int n = 8193;
+    std::vector<Element> model;
+    std::vector<Data::Item> items;
+    for (int i = 0; i < n; ++i)
+    {
+        const Affine value{3, static_cast<std::uint32_t>(i)};
+        model.push_back({i % 53, value, i});
+        items.push_back({i % 53, value});
+    }
+    Data data(items);
+    for (const bool descending : {false, true})
+    {
+        data.sort(0, n, descending);
+        SortReference(model, 0, n, descending);
+        for (const int i : {8191, 4096, 4095, 4097, 64, 63, 65})
+        {
+            assert(data.get(i).value == model[i].f);
+            data.set(i, -i, {7, 11});
+            model[i].key = -i;
+            model[i].f = {7, 11};
+            assert(data.prod(i - 1, i + 2) == FoldReference(model, i - 1, i + 2));
+            assert(data.all_prod() == FoldReference(model, 0, n));
+        }
+    }
+}
+
 int main()
 {
+    CheckRunBoundaries();
     Data empty;
     assert(empty.size() == 0 && empty.all_prod() == Identity() && empty.prod(0, 0) == Identity());
     empty.sort(0, 0, true);

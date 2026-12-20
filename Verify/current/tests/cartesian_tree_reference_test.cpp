@@ -88,7 +88,21 @@ void chains() {
         }
     }
 }
+void pop_right_spine() {
+    // 直前の頂点と、左部分木を飛び越えた親を交互にたどって根を更新する。
+    constexpr int n = 300000;
+    std::vector<int> values(n);
+    for (int i = 0; i < n; ++i) values[i] = i % 3 == 1 ? n : i;
+    values.push_back(-1);
+    CartesianTree tree(values);
+    require(tree.root() == n && tree.left_child(n) == 0);
+    for (int i = 0; i < n; ++i) {
+        const int parent = i == 0 ? n : i % 3 == 1 ? i + 1 : i % 3 == 2 ? i - 2 : i - 1;
+        require(tree.parent(i) == parent);
+    }
+}
 int main() {
+    pop_right_spine();
     constexpr auto kLimit = static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max());
     sirkit::detail::CheckCartesianIndexCount(kLimit);
     rejected([] { sirkit::detail::CheckCartesianIndexCount(kLimit + 1); });

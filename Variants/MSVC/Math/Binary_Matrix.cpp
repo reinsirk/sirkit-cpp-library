@@ -8,10 +8,15 @@
 // BinaryMatrix(rows=0,cols=0): 全0行列。O(rows*ceil(cols/64))時間/領域。GF(2)上の要素0/1を扱う。
 // rows()/cols()/empty(): 行数/列数/要素が0個か。row_words(row): 列0を最下位bitとするconst word span。
 // test(row,col)/operator()(row,col): bool取得。set(row,col,value=true)/flip(row,col): 要素変更、*thisを返す。
+// set_row(row,bits): 列数と同じ長さの0/1文字列で1行を上書きする。先頭が列0。*thisを返す。O(1+cols)。
+// row_string(row): 列0から順に1行を0と1の文字列にして返す。O(1+cols)。
 // swap_rows(a,b), xor_rows(target,source,first_col=0): 行交換/first_col以降だけの行XOR。自己XOR可。
 // transpose(): 転置。multiply(other)/operator*: 積。operator*=は自己参照可。pow(uint64_t): 正方行列の累乗。
 // identity(n): 単位行列。+= / + / ^= / ^は同形行列のGF(2)和。==は形と全要素の一致。
 // rank(): 階数。determinant(): 正方行列の行列式bool。0x0の行列式は1。
+// rank_from_rows(rows,cols,next_row): next_row()から0/1文字列を順に受け取って階数を返す。空なら呼ばない。
+// 非空なら全行を取得。64列以下はO(1+rows*cols)時間・O(1)領域。
+// 65列以上は全行を読み、rankと同じ時間・O(1+rows*ceil(cols/64))領域。行の取得時間を除く。
 // inverse(): optional<BinaryMatrix>、非正則ならnullopt。0x0は0x0単位行列を返す。
 // solve(span<const uint8_t> rhs): Ax=rhsのoptional<LinearSolution>、不能ならnullopt。rhsは行数個の0/1。
 // LinearSolution {particular,kernel,pivot_columns}: particularは列数個のuint8_t特解、
@@ -19,15 +24,16 @@
 //   pivot_columnsはRREFのpivot列。0行/0列も可。0行では全変数が自由、0列ではrhsが全0の場合のみ可。
 // reset(rows=0,cols=0)/clear(): 再初期化/0x0。copyは独立所有・代入強保証、move元は0x0で再利用可。
 // swapはO(1)。set/test/flip/形照会はO(1)、行操作はO(ceil(cols/64))、転置O(rows*cols)。
-// AxBの積はO(1+B.rows*B.cols + A.rows*ceil(B.cols/64) + A.rows*B.cols*ceil(A.cols/64))。
+// R×MとM×Kの積はK>=16ならO(1+R*(1+M)*ceil(K/64))時間。作業表は通常最大32 KiB。AVX2では最大1 MiBの表または64 KiBの表とO(R+ceil(K/64))語。
+// K<16では転置と内積を使い、O(1+M*K+R*ceil(K/64)+R*K*ceil(M/64))時間。
 // 累乗は行列積O(log(k+1))回。内側0次元でも結果の全0領域は確保する。
-// rank/inverseの消去は最悪O(1+rows*cols + rows*min(rows,cols)*ceil(cols/64))時間。元行列を変更しない。
+// rank/determinant/inverseの消去は最悪O(1+rows*cols + rows*min(rows,cols)*ceil(cols/64))時間。元行列を変更しない。
 // solveは上記にO(rows+cols+cols*(cols-rank))時間を追加、核は(cols-rank)*ceil(cols/64)語。
 // LinearSolutionも独立copy/代入強保証、move元の全フィールドは空。swapはO(1)。
 // 確保失敗時は元の内容/viewを維持。viewは成功したreset/clear/代入/所有権移動まで有効。
-// 番号・形・rhs長/参照したrhsの0/1検査はSKIP_RUNTIME_CHECKSで除外。容量保護・数学的0判定は維持。
+// 番号・形・set_rowの長さと文字・rhs長/参照したrhsの0/1検査はSKIP_RUNTIME_CHECKSで除外。容量保護・数学的0判定は維持。
 // 0列のsolveは非0のrhsを見つけた時点で終了し、それ以降のrhsは検査しない。
-// SIRKIT_DISABLE_SIMDは共有bit kernelの追加CPU判定/専用実装を除く。消去/転置に独自SIMDは使わない。
+// SIRKIT_DISABLE_SIMDはset_row・row_string・行列式・行列積・共有bit kernelの追加CPU判定と専用実装を除く。
 
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
@@ -166,6 +172,20 @@ inline bool bitset_intersection_parity_words(const std::uint64_t* a, const std::
 
 } // namespace sirkit
 // SIRKIT_NAMESPACE_CLOSE_V1
+#include <cstring>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+#include <memory>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
 #include <optional>
 
 // SIRKIT_NAMESPACE_OPEN_V1
@@ -206,6 +226,24 @@ private:
         (void)other;
 #endif
     }
+    // 0と1が最下位ビットだけで異なる環境では各バイトの上位7ビットを一括で検査する。
+    void check_bits([[maybe_unused]] std::string_view bits) const {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (bits.size() != cols_) throw std::invalid_argument("BinaryMatrix row length");
+        std::size_t i = 0;
+#if '0' % 2 == 0
+        constexpr auto zeros = UINT64_C(0x0101010101010101) * '0';
+        for (; cols_ - i >= 8; i += 8) {
+            std::uint64_t chunk;
+            std::memcpy(&chunk, bits.data() + i, sizeof(chunk));
+            if ((chunk ^ zeros) & UINT64_C(0xfefefefefefefefe))
+                throw std::invalid_argument("BinaryMatrix row bit");
+        }
+#endif
+        for (; i < cols_; ++i)
+            if (bits[i] != '0' && bits[i] != '1') throw std::invalid_argument("BinaryMatrix row bit");
+#endif
+    }
     void check_square() const {
 #ifndef SKIP_RUNTIME_CHECKS
         if (rows_ != cols_) throw std::invalid_argument("BinaryMatrix square");
@@ -215,10 +253,276 @@ private:
         const auto t = target * stride_, s = source * stride_;
         for (std::size_t word = first_word; word < stride_; ++word) data_[t + word] ^= data_[s + word];
     }
+    // 右行列の Bits 行の部分集合ごとに XOR を作る。各表の先頭は空集合で常に0。
+    template <std::size_t Bits>
+    void multiply_blocks(const BinaryMatrix &other, BinaryMatrix &result, std::size_t begin, std::size_t inner) const
+    {
+        constexpr std::size_t tile = 64, entries = std::size_t{1} << Bits;
+        constexpr std::size_t groups = Bits == 8 ? 8 : 4;
+        const auto width = other.stride_;
+        const auto pitch = entries * std::min(width, tile);
+        std::vector<std::uint64_t> table(groups * pitch);
+        for (std::size_t col = 0; col < width; col += tile)
+        {
+            const auto words = std::min(tile, width - col);
+            for (std::size_t first = begin; first < inner; first += groups * Bits)
+            {
+                for (std::size_t bit = 0; bit < groups * Bits; ++bit)
+                {
+                    const auto *source = other.data_.data() + (first + bit) * width + col;
+                    auto *group = table.data() + (bit / Bits) * pitch;
+                    const auto offset = (std::size_t{1} << (bit % Bits)) * words;
+                    for (std::size_t i = 0; i < offset; i += words)
+                        for (std::size_t j = 0; j < words; ++j)
+                            group[offset + i + j] = group[i + j] ^ source[j];
+                }
+                for (std::size_t row = 0; row < rows_; ++row)
+                {
+                    auto mask = data_[row * stride_ + first / 64] >> (first % 64);
+                    const std::uint64_t *selected[groups];
+                    for (std::size_t g = 0; g < groups; ++g)
+                    {
+                        selected[g] = table.data() + g * pitch + (mask & (entries - 1)) * words;
+                        mask >>= Bits;
+                    }
+                    auto *out = result.data_.data() + row * width + col;
+                    for (std::size_t j = 0; j < words; ++j)
+                    {
+                        auto value = selected[0][j] ^ selected[1][j] ^ selected[2][j] ^ selected[3][j];
+                        if constexpr (groups == 8)
+                            value ^= selected[4][j] ^ selected[5][j] ^ selected[6][j] ^ selected[7][j];
+                        out[j] ^= value;
+                    }
+                }
+            }
+        }
+    }
+    // 行の連続部分を固定長に分け、アラインメントによらずまとめて XOR する。
+    template<class... Sources>
+    static void xor_words(std::uint64_t* dst, std::size_t n, Sources... src) noexcept {
+        constexpr std::size_t block = 2;
+        while (n >= block) {
+            std::uint64_t a[block]{};
+            auto add = [&](const std::uint64_t* p) {
+                std::uint64_t b[block];
+                std::memcpy(b, p, sizeof b);
+                for (std::size_t i = 0; i < block; ++i) a[i] ^= b[i];
+            };
+            (add(src), ...);
+            std::memcpy(dst, a, sizeof a);
+            dst += block;
+            ((src += block), ...);
+            n -= block;
+        }
+        if (n) *dst = (*src ^ ...);
+    }
+    // 行列式は32列、それ以外は8列ずつ支点を集めて残りの行を一括更新する。
+    enum class Elimination { determinant, rank, solve, inverse };
+    template <Elimination Mode>
+    static std::size_t eliminate_blocks(BinaryMatrix& work, BinaryMatrix* companion,
+            std::vector<std::uint8_t>* rhs, std::vector<std::size_t>* pivots) {
+        constexpr bool Det = Mode == Elimination::determinant;
+        constexpr unsigned step = Det ? 32 : 8;
+        constexpr unsigned full = Det ? 0xffffffffu : 255u;
+        constexpr bool Inverse = Mode == Elimination::inverse;
+        constexpr bool Reduced = Mode == Elimination::solve;
+        const auto width = work.stride_;
+        BinaryMatrix table(Det ? 0 : 256, work.cols_);
+        BinaryMatrix extra(Inverse ? 256 : 0, work.cols_);
+        std::uint8_t values[256]{};
+        std::size_t rank = 0;
+        for (std::size_t col = 0; col < work.cols_ && rank < work.rows_; col += step) {
+            const auto word = col / 64;
+            auto key = [&](std::size_t row) {
+                return static_cast<unsigned>(work.data_[row * width + word] >> (col % 64)) & full;
+            };
+            auto add = [&](std::size_t row, std::size_t source) {
+                if (Det) {
+                    auto* dst = work.data_.data() + row * width + word;
+                    xor_words(dst, width - word, dst, work.data_.data() + source * width + word);
+                } else work.xor_suffix(row, source, word);
+                if (Inverse) companion->xor_suffix(row, source, 0);
+                if (rhs) (*rhs)[row] ^= (*rhs)[source];
+            };
+            const auto first = rank;
+            std::size_t pivot[step]{};
+            unsigned mask = 0;
+            auto exchange = [&](std::size_t x, std::size_t y) {
+                work.swap_rows(x, y);
+                if (Inverse) companion->swap_rows(x, y);
+                if (rhs) std::swap((*rhs)[x], (*rhs)[y]);
+            };
+            // 支点列を単位行列に保ち、独立な行を1回の走査で集める。
+            auto next = rank;
+            for (; next < work.rows_ && mask != full; ++next) {
+                if (!key(next)) continue;
+                for (auto bits = key(next) & mask; bits; bits &= bits - 1)
+                    add(next, pivot[std::countr_zero(bits)]);
+                const auto bits = key(next);
+                if (!bits) continue;
+                const auto i = std::countr_zero(bits);
+                const auto bit = 1u << i;
+                for (auto k = first; k < rank; ++k) if (key(k) & bit) add(k, next);
+                exchange(rank, next);
+                mask |= bit;
+                pivot[i] = rank++;
+            }
+            // 未確定の右辺の行 i は列 i までしか使わない。支点は [0,next) から
+            // 選んだので、下の行へ足すときも右辺の先頭 next ビットだけでよい。
+            const auto active = (next + 63) / 64;
+            // 正方行列で支点のない列があれば、後続の列を調べても正則にはならない。
+            if ((Inverse || Det) && rank < std::min(col + step, work.cols_)) return rank;
+            if (!mask) continue;
+            // 階数だけなら支点行の並べ替えは不要。
+            if (Mode == Elimination::solve || Inverse) {
+                // 列順に戻す。交換で後ろに移る支点の位置だけを更新する。
+                auto dest = first;
+                for (auto bits = mask; bits; bits &= bits - 1) {
+                    const auto i = std::countr_zero(bits);
+                    const auto source = pivot[i];
+                    pivot[std::countr_zero(key(dest) & mask)] = source;
+                    exchange(dest, source);
+                    pivot[i] = dest++;
+                    if (pivots) pivots->push_back(col + static_cast<std::size_t>(i));
+                }
+            }
+            // 下に消す係数がなければ、左右の表を作らず次の列へ進める。
+            if (!Reduced) while (next < work.rows_ && !key(next)) ++next;
+            if (!Reduced && next == work.rows_) continue;
+            if (Det) {
+                // ここまで来るのは32列すべてに支点があるときだけ。8列ずつ4表に分ける。
+                constexpr std::size_t groups = 4, entries = 256;
+                // 直接加算の回数を制限し、疎な場合だけ表の構築を省く。
+                unsigned additions = 0;
+                for (; next < work.rows_ && additions < 64; ++next) {
+                    for (auto bits = key(next); bits; bits &= bits - 1) {
+                        add(next, pivot[std::countr_zero(bits)]);
+                        ++additions;
+                    }
+                }
+                if (next == work.rows_) continue;
+                if (table.empty()) table.reset(groups * entries, work.cols_);
+                auto* base = table.data_.data() + word;
+                for (unsigned g = 0; g < groups; ++g) {
+                    auto* group = base + g * entries * width;
+                    for (unsigned m = 1; m < entries; ++m) {
+                        const auto p = pivot[g * 8 + std::countr_zero(m)];
+                        xor_words(group + m * width, width - word, group + (m & (m - 1)) * width,
+                                  work.data_.data() + p * width + word);
+                    }
+                }
+                for (auto row = next; row < work.rows_; ++row) {
+                    const auto m = key(row);
+                    if (!m) continue;
+                    auto* dst = work.data_.data() + row * width + word;
+                    xor_words(dst, width - word, dst,
+                              base + (m & 255u) * width,
+                              base + (256 + ((m >> 8) & 255u)) * width,
+                              base + (512 + ((m >> 16) & 255u)) * width,
+                              base + (768 + (m >> 24)) * width);
+                }
+                continue;
+            }
+            // 支点列が単位行列なので、そこに立つビットが加える行を直接指定する。
+            for (unsigned s = 0; s != mask;) {
+                s = (s - mask) & mask;
+                const auto prev = s & (s - 1);
+                const auto row = pivot[std::countr_zero(s)];
+                auto fill = [&](BinaryMatrix& dst, const BinaryMatrix& src, std::size_t start, std::size_t end) {
+                    xor_words(dst.data_.data() + s * width + start, end - start,
+                              dst.data_.data() + prev * width + start, src.data_.data() + row * width + start);
+                };
+                fill(table, work, word, width);
+                if (Inverse) fill(extra, *companion, 0, active);
+                if (rhs) values[s] = values[prev] ^ (*rhs)[row];
+            }
+            // すでに調べた非支点行はこの範囲が0。前のブロックの支点行と未走査の行だけが残る。
+            auto apply = [&](std::size_t begin, std::size_t end) {
+                for (auto row = begin; row < end; ++row) {
+                    const auto s = key(row) & mask;
+                    if (!s) continue;
+                    auto* out = work.data_.data() + row * width + word;
+                    xor_words(out, width - word, out, table.data_.data() + s * width + word);
+                    if (Inverse) {
+                        auto* right = companion->data_.data() + row * width;
+                        xor_words(right, active, right, extra.data_.data() + s * width);
+                    }
+                    if (rhs) (*rhs)[row] ^= values[s];
+                }
+            };
+            if (Reduced) apply(0, first);
+            apply(next, work.rows_);
+        }
+        // 逆行列では対角の各ブロックが単位行列。右端から順に解くと、
+        // 左辺は係数を読むだけでよく、更新するのは右辺だけになる。
+        if (Inverse) {
+            // 前進消去の表を再利用し、隣り合う2組をまとめて上の行に反映する。
+            auto build = [&](BinaryMatrix& dst, std::size_t col) {
+                const unsigned count = 1u << std::min<std::size_t>(8, work.cols_ - col);
+                for (unsigned s = 1; s < count; ++s) {
+                    const auto prev = s & (s - 1);
+                    const auto row = col + std::countr_zero(s);
+                    xor_words(dst.data_.data() + s * width, width, dst.data_.data() + prev * width,
+                              companion->data_.data() + row * width);
+                }
+            };
+            for (auto end = work.cols_; end > 8;) {
+                const auto right = (end - 1) / 8 * 8;
+                const auto left = right - 8;
+                auto key = [&](std::size_t row, std::size_t col) {
+                    return (work.data_[row * width + col / 64] >> (col % 64)) & 255u;
+                };
+                // 更新先が少なければ、最大510行の表を埋めるより直接足す方が安い。
+                // 右の組を左の組に反映してから上の行を解くため、行番号の降順で処理する。
+                constexpr std::size_t threshold = 16;
+                std::size_t targets[threshold], count = 0;
+                end = left;
+                for (std::size_t row = 0; row < right; ++row) {
+                    if (!key(row, right) && (row >= left || !key(row, left))) continue;
+                    targets[count++] = row;
+                    if (count == threshold) break;
+                }
+                if (count < threshold) {
+                    while (count) {
+                        const auto row = targets[--count];
+                        auto add = [&](std::size_t col) {
+                            for (auto bits = key(row, col); bits; bits &= bits - 1)
+                                companion->xor_suffix(row, col + std::countr_zero(bits), 0);
+                        };
+                        add(right);
+                        if (row < left) add(left);
+                    }
+                    continue;
+                }
+                const auto first = targets[0];
+                build(extra, right);
+                // 左の8行を確定してから、その組合せを求める。
+                for (auto row = left; row < right; ++row) {
+                    const auto s = key(row, right);
+                    for (std::size_t j = 0; j < width; ++j)
+                        companion->data_[row * width + j] ^= extra.data_[s * width + j];
+                }
+                build(table, left);
+                for (auto row = first; row < left; ++row) {
+                    const auto lo = key(row, left), hi = key(row, right);
+                    if (!(lo | hi)) continue;
+                    auto* out = companion->data_.data() + row * width;
+                    xor_words(out, width, out, table.data_.data() + lo * width,
+                              extra.data_.data() + hi * width);
+                }
+            }
+        }
+        return rank;
+    }
     static std::size_t eliminate(BinaryMatrix& work, BinaryMatrix* companion,
                                              std::vector<std::uint8_t>* rhs, bool reduced, std::vector<std::size_t>* pivots = nullptr) {
         if (pivots) pivots->reserve(std::min(work.rows_, work.cols_));
         if (!work.rows_ || !work.cols_) return 0;
+        if (work.rows_ >= 512 && work.cols_ >= 64) {
+            if (companion) return eliminate_blocks<Elimination::inverse>(work, companion, nullptr, nullptr);
+            if (reduced) return eliminate_blocks<Elimination::solve>(work, nullptr, rhs, pivots);
+            return eliminate_blocks<Elimination::rank>(work, nullptr, nullptr, nullptr);
+        }
         std::size_t rank = 0;
         for (std::size_t col = 0; col < work.cols_ && rank < work.rows_; ++col) {
             const std::size_t word = col / 64;
@@ -263,6 +567,56 @@ public:
         check_position(row, col); auto& word = data_[row * stride_ + col / 64]; const auto mask = std::uint64_t{1} << (col % 64);
         if (value) word |= mask; else word &= ~mask; return *this;
     }
+    std::string row_string(std::size_t row) const
+    {
+        const auto words = row_words(row);
+        static constexpr auto bytes = [] {
+            struct Table { char digits[256][8]; };
+            Table table{};
+            for (unsigned i = 0; i < 256; ++i)
+                for (unsigned j = 0; j < 8; ++j)
+                    table.digits[i][j] = static_cast<char>('0' + ((i >> j) & 1U));
+            return table;
+        }();
+        std::string result(cols_, '0');
+        std::size_t col = 0;
+        for (; cols_ - col >= 8; col += 8)
+        {
+            const auto byte = (words[col / 64] >> (col % 64)) & 255;
+            std::memcpy(result.data() + col, bytes.digits[byte], 8);
+        }
+        for (; col < cols_; ++col)
+            result[col] = ((words[col / 64] >> (col % 64)) & 1) ? '1' : '0';
+        return result;
+    }
+    BinaryMatrix &set_row(std::size_t row, std::string_view bits)
+    {
+        check_row(row);
+        check_bits(bits);
+        std::size_t word = 0;
+        for (; word < stride_; ++word)
+        {
+            const auto start = word * 64;
+            const auto length = std::min<std::size_t>(64, cols_ - start);
+            std::uint64_t packed = 0;
+            std::size_t i = 0;
+            if constexpr (sizeof(std::uint64_t) == 8 && std::endian::native == std::endian::little && '0' % 2 == 0)
+            {
+                // 8文字の最下位ビットを、左から順に積の上位バイトのbit 0..7へ集める。
+                for (; i + 8 <= length; i += 8)
+                {
+                    std::uint64_t chunk;
+                    std::memcpy(&chunk, bits.data() + start + i, sizeof(chunk));
+                    const auto byte = ((chunk & UINT64_C(0x0101010101010101)) * UINT64_C(0x0102040810204080)) >> 56;
+                    packed |= byte << i;
+                }
+            }
+            for (; i < length; ++i)
+                packed |= std::uint64_t{bits[start + i] == '1'} << i;
+            data_[row * stride_ + word] = packed;
+        }
+        return *this;
+    }
     BinaryMatrix& flip(std::size_t row, std::size_t col) { check_position(row, col); data_[row * stride_ + col / 64] ^= std::uint64_t{1} << (col % 64); return *this; }
     void swap_rows(std::size_t a, std::size_t b) {
         check_row(a); check_row(b); if (a == b) return;
@@ -281,6 +635,19 @@ public:
     static BinaryMatrix identity(std::size_t n) { BinaryMatrix result(n, n); for (std::size_t i = 0; i < n; ++i) result.data_[i * result.stride_ + i / 64] |= std::uint64_t{1} << (i % 64); return result; }
     BinaryMatrix transpose() const {
         BinaryMatrix result(cols_, rows_); if (empty()) return result;
+        if (cols_ == 1)
+        {
+            for (std::size_t word = 0; word < result.stride_; ++word)
+            {
+                const auto start = word * 64;
+                const auto length = std::min<std::size_t>(64, rows_ - start);
+                std::uint64_t packed = 0;
+                for (std::size_t i = 0; i < length; ++i)
+                    packed |= data_[start + i] << i;
+                result.data_[word] = packed;
+            }
+            return result;
+        }
         for (std::size_t row = 0; row < rows_; ++row) for (std::size_t col = 0; col < cols_; ++col)
             if ((data_[row * stride_ + col / 64] >> (col % 64)) & 1) result.data_[col * result.stride_ + row / 64] |= std::uint64_t{1} << (row % 64);
         return result;
@@ -290,6 +657,34 @@ public:
         if (cols_ != other.rows_) throw std::invalid_argument("BinaryMatrix product shape");
 #endif
         BinaryMatrix result(rows_, other.cols_); if (!rows_ || !cols_ || !other.cols_) return result;
+        if (other.cols_ >= 16)
+        {
+            std::size_t begin = 0;
+            const std::size_t inner = rows_ >= 64 ? cols_ / 16 * 16 : 0;
+            if (begin < inner) {
+                    multiply_blocks<4>(other, result, begin, inner);
+            }
+            if (inner == cols_) return result;
+            // 表に含めなかった列は、1の位置に対応する右行列の行だけを足す。
+            for (std::size_t row = 0; row < rows_; ++row)
+            {
+                auto *out = result.data_.data() + row * other.stride_;
+                for (std::size_t w = inner / 64; w < stride_; ++w)
+                {
+                    auto bits = data_[row * stride_ + w];
+                    if (w == inner / 64) bits &= ~std::uint64_t{0} << (inner % 64);
+                    while (bits)
+                    {
+                        const auto index = w * 64 + static_cast<std::size_t>(std::countr_zero(bits));
+                        const auto *source = other.data_.data() + index * other.stride_;
+                        for (std::size_t j = 0; j < other.stride_; ++j)
+                            out[j] ^= source[j];
+                        bits &= bits - 1;
+                    }
+                }
+            }
+            return result;
+        }
         const auto transposed = other.transpose();
         for (std::size_t row = 0; row < rows_; ++row) for (std::size_t col = 0; col < other.cols_; ++col)
             if (/*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::bitset_intersection_parity_words(data_.data() + row * stride_, transposed.data_.data() + col * transposed.stride_, stride_))
@@ -309,8 +704,62 @@ public:
         while (exponent) { if (exponent & 1) result *= base; exponent >>= 1; if (exponent) base *= base; }
         return result;
     }
-    std::size_t rank() const { auto work = *this; return eliminate(work, nullptr, nullptr, false); }
-    bool determinant() const { check_square(); return rank() == rows_; }
+private:
+    struct WordBasis {
+        std::uint64_t pivot[64]{};
+        std::size_t count = 0;
+        void insert(std::uint64_t bits) {
+            while (bits) {
+                auto& row = pivot[std::countr_zero(bits)];
+                if (!row) {
+                    row = bits;
+                    ++count;
+                    return;
+                }
+                bits ^= row;
+            }
+        }
+    };
+public:
+    template<class NextRow>
+    static std::size_t rank_from_rows(std::size_t rows, std::size_t cols, NextRow&& next_row) {
+        if (!rows || !cols) return 0;
+        if (cols <= 64) {
+            WordBasis basis;
+            BinaryMatrix row(1, cols);
+            // 階数が確定しても全行を取得・検査し、不要になったビット変換だけを省く。
+            for (std::size_t i = 0; i < rows; ++i) {
+                if (basis.count == cols) {
+                    row.check_bits(next_row());
+                } else {
+                    row.set_row(0, next_row());
+                    basis.insert(row.data_[0]);
+                }
+            }
+            return basis.count;
+        }
+        BinaryMatrix work(rows, cols);
+        for (std::size_t i = 0; i < rows; ++i) work.set_row(i, next_row());
+        return eliminate(work, nullptr, nullptr, false);
+    }
+    std::size_t rank() const {
+        if (stride_ == 1) {
+            WordBasis basis;
+            for (auto bits : data_) {
+                basis.insert(bits);
+                if (basis.count == cols_) break;
+            }
+            return basis.count;
+        }
+        auto work = *this;
+        return eliminate(work, nullptr, nullptr, false);
+    }
+    bool determinant() const {
+        check_square();
+        if (rows_ < 512) return rank() == rows_;
+        auto work = *this;
+        return eliminate_blocks<Elimination::determinant>(work, nullptr, nullptr, nullptr) == rows_;
+    }
     std::optional<BinaryMatrix> inverse() const {
         check_square(); auto work = *this, result = identity(rows_);
         if (eliminate(work, &result, nullptr, true) != rows_) return std::nullopt;

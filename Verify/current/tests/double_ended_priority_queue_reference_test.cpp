@@ -2,12 +2,40 @@
 #include "../../../DataStructure/Double_Ended_Priority_Queue.cpp"
 #include <cassert>
 #include <functional>
+#include <iterator>
 #include <random>
 #include <set>
 #include <vector>
 
 int main()
 {
+    // 孫が0～4個の境界を、重複と逆順比較を含めて全列挙する。
+    for (int n = 1; n <= 9; ++n)
+    {
+        int patterns = 1;
+        for (int i = 0; i < n; ++i) patterns *= 3;
+        for (int mask = 0; mask < patterns; ++mask)
+        {
+            std::vector<int> input(n);
+            int code = mask;
+            for (auto &x : input)
+            {
+                x = code % 3;
+                code /= 3;
+            }
+            sirkit::DoubleEndedPriorityQueue<int, std::greater<int>> heap(input);
+            std::multiset<int> sorted(input.begin(), input.end());
+            while (!sorted.empty())
+            {
+                assert(heap.min() == *sorted.rbegin() && heap.max() == *sorted.begin());
+                const bool low = sorted.size() % 2 == 0;
+                auto it = low ? std::prev(sorted.end()) : sorted.begin();
+                assert((low ? heap.pop_min() : heap.pop_max()) == *it);
+                sorted.erase(it);
+            }
+        }
+    }
+
     std::mt19937 random(19094);
     for (int trial = 0; trial < 100; ++trial)
     {

@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: a6223fa8f0383da6f7638a0a2912e0ba10760fbb323ceea793018cb79173be28
+// Verify-SHA256: 23c65c5582da130c92f1c076612ef3c9dafbfd8c9adbc1ca921a3ed520ec8bae
 // Verify: https://atcoder.jp/contests/agc005/tasks/agc005_b
-// Submission: https://atcoder.jp/contests/agc005/submissions/81219078
+// Submission: https://atcoder.jp/contests/agc005/submissions/81516820
 
 // Library: Algorithm/Subarray_Extrema.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -45,23 +45,42 @@ std::vector<SubarrayExtremumSpan> subarray_extremum_spans(const Range &values, c
     const auto size = static_cast<std::size_t>(std::ranges::size(values));
     const auto first = std::ranges::begin(values);
     using Distance = std::ranges::range_difference_t<const Range>;
-    std::vector<SubarrayExtremumSpan> spans(size);
-    std::vector<std::size_t> stack;
-    stack.reserve(size);
+    std::vector<SubarrayExtremumSpan> spans;
+    spans.reserve(size);
+    // 各左端はスタックで一つ下の位置+1（底なら0）。直前の左端は変数に残す。
+    std::size_t left = 0;
     for (std::size_t i = 0; i < size; ++i)
     {
-        while (!stack.empty())
+        if (i == 0 || !before(first[static_cast<Distance>(i)], first[static_cast<Distance>(i - 1)]))
         {
-            const auto pivot = stack.back();
-            if (!before(first[static_cast<Distance>(i)], first[static_cast<Distance>(pivot)]))
+            left = i;
+            spans.push_back({left, size});
+            continue;
+        }
+        spans.back().right = i;
+        while (left != 0)
+        {
+            if (!before(first[static_cast<Distance>(i)], first[static_cast<Distance>(left - 1)]))
             {
                 break;
             }
-            spans[pivot].right = i;
-            stack.pop_back();
+            // 連続した4候補の一番下より新しい値が優先されれば、残り3個も同時に外せる。
+            const bool consecutive = left >= 4 && spans[left - 1].left == left - 1 &&
+                                     spans[left - 2].left == left - 2 && spans[left - 3].left == left - 3;
+            const bool remove_four = consecutive &&
+                before(first[static_cast<Distance>(i)], first[static_cast<Distance>(left - 4)]);
+            if (remove_four)
+            {
+                spans[left - 1].right = spans[left - 2].right = i;
+                spans[left - 3].right = spans[left - 4].right = i;
+                left = spans[left - 4].left;
+                continue;
+            }
+            auto &span = spans[left - 1];
+            span.right = i;
+            left = span.left;
         }
-        spans[i] = {stack.empty() ? 0 : stack.back() + 1, size};
-        stack.push_back(i);
+        spans.push_back({left, size});
     }
     return spans;
 }

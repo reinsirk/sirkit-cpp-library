@@ -69,20 +69,18 @@ inline void check_exponential_sample_count(std::size_t count)
 
 struct ExponentialFactorials
 {
-    std::vector<std::uint32_t> inverse;
-    std::uint32_t factorial;
+    // scaled[i] = degree! / i!。共通因子は和を取った後で一度だけ除く。
+    std::vector<std::uint32_t> scaled;
+    std::uint32_t inverse_scale;
 
-    explicit ExponentialFactorials(std::size_t degree) : inverse(degree + 1), factorial(1)
+    explicit ExponentialFactorials(std::size_t degree) : scaled(degree + 1)
     {
-        for (std::uint32_t i = 1; i <= degree; ++i)
-        {
-            factorial = exponential_sum_multiply(factorial, i);
-        }
-        inverse[degree] = exponential_sum_power(factorial, kExponentialSumMod - 2);
+        scaled[degree] = 1;
         for (auto i = degree; i != 0; --i)
         {
-            inverse[i - 1] = exponential_sum_multiply(inverse[i], static_cast<std::uint32_t>(i));
+            scaled[i - 1] = exponential_sum_multiply(scaled[i], static_cast<std::uint32_t>(i));
         }
+        inverse_scale = exponential_sum_power(scaled[0], kExponentialSumMod - 2);
     }
 };
 
@@ -100,14 +98,16 @@ inline std::vector<std::uint32_t> exponential_power_samples(std::size_t degree, 
     {
         return std::vector<std::uint32_t>(count, 1);
     }
-    std::vector<std::uint32_t> result(count);
+    std::vector<std::uint32_t> result;
+    result.reserve(count + 1);
+    result.resize(count);
     if (count < 2)
     {
         return result;
     }
     std::vector<std::uint32_t> primes;
     result[1] = 1;
-    for (std::uint32_t i = 2; i < count; ++i)
+    for (std::uint32_t i = 3; i < count; i += 2)
     {
         if (result[i] == 0)
         {
@@ -129,6 +129,12 @@ inline std::vector<std::uint32_t> exponential_power_samples(std::size_t degree, 
                 break;
             }
         }
+    }
+    // 奇数だけをふるい、偶数は小さい順に半分の位置から求める。
+    const auto two = exponential_sum_power(2, degree);
+    for (std::size_t i = 2; i < count; i += 2)
+    {
+        result[i] = exponential_sum_multiply(result[i / 2], two);
     }
     return result;
 }
@@ -158,7 +164,7 @@ inline void exponential_prefix_in_place(std::vector<std::uint32_t> &samples, std
 }
 
 inline std::uint32_t exponential_interpolate(std::span<const std::uint32_t> samples,
-                                             std::span<const std::uint32_t> inverse_factorial,
+                                             const ExponentialFactorials &factorials,
                                              std::uint32_t x)
 {
     if (x < samples.size())
@@ -176,11 +182,12 @@ inline std::uint32_t exponential_interpolate(std::span<const std::uint32_t> samp
     {
         const auto i = j - 1;
         auto term = exponential_sum_multiply(samples[i], exponential_sum_multiply(prefix[i], suffix));
-        term = exponential_sum_multiply(term, exponential_sum_multiply(inverse_factorial[i], inverse_factorial[degree - i]));
+        term = exponential_sum_multiply(term, exponential_sum_multiply(factorials.scaled[i], factorials.scaled[degree - i]));
         result = (degree - i) % 2 == 0 ? exponential_sum_add(result, term) : exponential_sum_subtract(result, term);
         suffix = exponential_sum_multiply(suffix, x - static_cast<std::uint32_t>(i));
     }
-    return result;
+    const auto scale = exponential_sum_multiply(factorials.inverse_scale, factorials.inverse_scale);
+    return exponential_sum_multiply(result, scale);
 }
 
 inline std::uint32_t exponential_constant(std::span<const std::uint32_t> prefix,
@@ -193,13 +200,13 @@ inline std::uint32_t exponential_constant(std::span<const std::uint32_t> prefix,
     for (std::size_t i = 0; i <= degree; ++i)
     {
         auto term = exponential_sum_multiply(prefix[i], weight);
-        term = exponential_sum_multiply(term, exponential_sum_multiply(factorials.inverse[i], factorials.inverse[degree - i]));
+        term = exponential_sum_multiply(term, exponential_sum_multiply(factorials.scaled[i], factorials.scaled[degree - i]));
         numerator = exponential_sum_add(numerator, term);
         weight = exponential_sum_multiply(weight, negate_inverse);
     }
     const auto denominator = exponential_sum_subtract(1, inverse_ratio);
     const auto reciprocal = exponential_sum_power(denominator, kExponentialSumMod - 1 - degree);
-    return exponential_sum_multiply(exponential_sum_multiply(numerator, factorials.factorial), reciprocal);
+    return exponential_sum_multiply(exponential_sum_multiply(numerator, factorials.inverse_scale), reciprocal);
 }
 
 inline std::uint32_t exponential_finite(std::vector<std::uint32_t> samples, std::uint32_t ratio,
@@ -224,7 +231,7 @@ inline std::uint32_t exponential_finite(std::vector<std::uint32_t> samples, std:
     exponential_prefix_in_place(samples, ratio);
     if (ratio == 1)
     {
-        return exponential_interpolate(samples, factorials.inverse, x);
+        return exponential_interpolate(samples, factorials, x);
     }
 
     // S(i)=C+r^i*q(i) でqは元のf以下の次数。qの次の有限差分が0となるようにCを求める。
@@ -237,7 +244,7 @@ inline std::uint32_t exponential_finite(std::vector<std::uint32_t> samples, std:
         value = exponential_sum_multiply(exponential_sum_subtract(value, constant), weight);
         weight = exponential_sum_multiply(weight, inverse_ratio);
     }
-    const auto q = exponential_interpolate(samples, factorials.inverse, x);
+    const auto q = exponential_interpolate(samples, factorials, x);
     return exponential_sum_add(constant, exponential_sum_multiply(exponential_sum_power(ratio, n), q));
 }
 

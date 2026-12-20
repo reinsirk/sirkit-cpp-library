@@ -56,6 +56,12 @@ void boundaries(const Oracle& oracle) {
         around(n, 4);
     for (std::uint64_t p : {3,5,7,11,13,17,19,23,29,31,37,41,43,47,61,97,127,509,521,1021,1447,2039})
         around(p * p, 2);
+    // 30周期の先頭と末尾、平方がブロック境界をまたぐ付近。
+    for (std::uint64_t p : {521, 719, 727, 1021, 1447}) {
+        const auto first = p / 30 * 30 + 1;
+        around(p * first, 1);
+        around(p * (first + 28), 1);
+    }
     around(oracle.primes[131071], 3);
     around(oracle.primes[131072], 3);
     std::printf("MEDIUM_BOUNDARY primes[131071]=%ju primes[131072]=%ju\n",

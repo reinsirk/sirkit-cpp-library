@@ -23,10 +23,11 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <array>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
-#include <numeric>
+#include <iterator>
 #include <optional>
 #include <span>
 #include <stdexcept>
@@ -64,41 +65,31 @@ public:
             x_ranks_.push_back(xs_.size());
         }
 
-        std::vector<std::size_t> y_order(points_.size());
-        std::iota(y_order.begin(), y_order.end(), std::size_t{0});
-        std::sort(y_order.begin(), y_order.end(),
-                  [&](std::size_t lhs, std::size_t rhs)
-                  {
-                      return points_[lhs].second < points_[rhs].second;
-                  });
-
-        std::vector<std::vector<std::int64_t>> rows(xs_.size() + 1);
-        for (std::size_t id : y_order)
-        {
-            const auto y = points_[id].second;
-            for (std::size_t index = x_ranks_[id]; index <= xs_.size(); index += Lowbit(index))
-            {
-                if (rows[index].empty() || rows[index].back() != y)
-                {
-                    rows[index].push_back(y);
-                }
-            }
-        }
-
+        // 同じxの点は既にyの昇順。直前の幅1,2,4,...の行を順に併合する。
+        std::vector<std::int64_t> row, buffer;
         offsets_.reserve(xs_.size() + 2);
-        std::size_t total = 0;
-        for (const auto &row : rows)
+        offsets_.push_back(0);
+        std::size_t id = 0;
+        for (std::size_t i = 1; i <= xs_.size(); ++i)
         {
-            offsets_.push_back(total);
-            total += row.size();
-        }
-        offsets_.push_back(total);
-        ys_.reserve(total);
-        for (const auto &row : rows)
-        {
+            offsets_.push_back(ys_.size());
+            row.clear();
+            do
+            {
+                row.push_back(points_[id++].second);
+            } while (id < points_.size() && x_ranks_[id] == i);
+            for (std::size_t width = 1; width < Lowbit(i); width *= 2)
+            {
+                const auto j = i - width;
+                buffer.clear();
+                std::set_union(ys_.begin() + offsets_[j], ys_.begin() + offsets_[j + 1],
+                               row.begin(), row.end(), std::back_inserter(buffer));
+                row.swap(buffer);
+            }
             ys_.insert(ys_.end(), row.begin(), row.end());
         }
-        values_.resize(total);
+        offsets_.push_back(ys_.size());
+        values_.resize(ys_.size());
     }
 
     [[nodiscard]] std::size_t size() const noexcept
@@ -203,11 +194,33 @@ private:
         return static_cast<std::size_t>(std::lower_bound(xs_.begin(), xs_.end(), x) - xs_.begin());
     }
 
+    // 各行は空でない。候補を半分に絞るたび、奇数長なら両側とも切り上げた幅を残す。
+    // 比較結果によらず次の幅が同じなので、長方形の両端を同時に探せる。
+    template <std::size_t N>
+    static std::array<std::size_t, N> RowRanks(const std::int64_t *row, std::size_t count,
+                                               const std::array<std::int64_t, N> &keys)
+    {
+        std::array<std::size_t, N> ranks{};
+        while (count > 1)
+        {
+            const auto half = count / 2;
+            for (std::size_t i = 0; i < N; ++i)
+            {
+                ranks[i] += row[ranks[i] + half - 1] < keys[i] ? half : 0;
+            }
+            count -= half;
+        }
+        for (std::size_t i = 0; i < N; ++i)
+        {
+            ranks[i] += row[ranks[i]] < keys[i];
+        }
+        return ranks;
+    }
+
     [[nodiscard]] std::size_t RowRank(std::size_t index, std::int64_t y) const
     {
-        const auto first = ys_.begin() + offsets_[index];
-        const auto last = ys_.begin() + offsets_[index + 1];
-        return static_cast<std::size_t>(std::lower_bound(first, last, y) - first);
+        const auto offset = offsets_[index];
+        return RowRanks<1>(ys_.data() + offset, offsets_[index + 1] - offset, {y})[0];
     }
 
     [[nodiscard]] Storage RowPrefix(std::size_t offset, std::size_t count) const
@@ -223,7 +236,18 @@ private:
     [[nodiscard]] Storage RowSum(std::size_t index, std::int64_t bottom, std::int64_t top) const
     {
         const auto offset = offsets_[index];
-        return RowPrefix(offset, RowRank(index, top)) - RowPrefix(offset, RowRank(index, bottom));
+        const auto *row = ys_.data() + offset;
+        const auto count = offsets_[index + 1] - offset;
+        if (top <= row[0] || bottom > row[count - 1])
+        {
+            return 0;
+        }
+        if (bottom <= row[0] && top > row[count - 1])
+        {
+            return RowPrefix(offset, count);
+        }
+        const auto [lo, hi] = RowRanks<2>(row, count, {bottom, top});
+        return RowPrefix(offset, hi) - RowPrefix(offset, lo);
     }
 
     std::vector<Point> points_;

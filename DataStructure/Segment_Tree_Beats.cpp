@@ -114,10 +114,10 @@ public:
 };
 #endif
 inline std::size_t CheckedBeatsNodeCount(std::size_t size, std::size_t capacity) {
-    const auto slots = (std::max(capacity, std::size_t{1}) - 1) / 4;
+    const auto slots = capacity / 2;
     const auto sum_limit = static_cast<std::size_t>(std::numeric_limits<std::int64_t>::max());
     if (size > std::min(slots, sum_limit)) throw std::length_error("SegmentTreeBeats: capacity");
-    return size * 4 + 1;
+    return size * 2;
 }
 } // namespace reinsirk::detail
 #endif
@@ -141,11 +141,27 @@ class SegmentTreeBeats {
         using /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::beats_narrow;
         return beats_narrow(value);
     }
+    // high >= low。差は符号付き64ビットを超えても、符号なし64ビットに収まる。
+    static Wide difference(std::int64_t high, std::int64_t low) noexcept {
+#if (defined(__GNUC__) || defined(__clang__)) && defined(__SIZEOF_INT128__) && !defined(SIRKIT_FORCE_STANDARD_ARITHMETIC)
+        return static_cast<std::uint64_t>(high) - static_cast<std::uint64_t>(low);
+#else
+        return Wide(high) - Wide(low);
+#endif
+    }
+    static std::int64_t clamped_value(Wide value) {
+#if (defined(__GNUC__) || defined(__clang__)) && defined(__SIZEOF_INT128__) && !defined(SIRKIT_FORCE_STANDARD_ARITHMETIC)
+        return static_cast<std::int64_t>(value);
+#else
+        return narrow(value);
+#endif
+    }
     static void uniform(Node& node, std::int64_t value, std::size_t length) noexcept {
         node.sum = multiply(Wide(value), length); node.add = Wide(0);
         node.minimum = node.maximum = value;
         node.minimum_count = node.maximum_count = length;
-        node.second_minimum = node.second_maximum = value;
+        node.second_minimum = std::numeric_limits<std::int64_t>::max();
+        node.second_maximum = std::numeric_limits<std::int64_t>::min();
     }
     void check_range([[maybe_unused]] std::size_t l, [[maybe_unused]] std::size_t r) const {
 #ifndef SKIP_RUNTIME_CHECKS
@@ -157,63 +173,65 @@ class SegmentTreeBeats {
         if (i >= size_) throw std::out_of_range("SegmentTreeBeats: index");
 #endif
     }
+    // 行きがけ順に格納する。左の k 葉が 2k-1 節点を占めるので、右の根は p+2k。
+    // 構築時と push 後だけ呼ぶので、親の遅延加算は既に0。
     void pull(std::size_t p, std::size_t length) noexcept {
-        const auto& a = nodes_[p * 2]; const auto& b = nodes_[p * 2 + 1];
-        auto& c = nodes_[p]; c.sum = a.sum + b.sum; c.add = Wide(0);
-        c.minimum = std::min(a.minimum, b.minimum);
-        c.maximum = std::max(a.maximum, b.maximum);
-        c.minimum_count = (a.minimum == c.minimum ? a.minimum_count : 0) + (b.minimum == c.minimum ? b.minimum_count : 0);
-        c.maximum_count = (a.maximum == c.maximum ? a.maximum_count : 0) + (b.maximum == c.maximum ? b.maximum_count : 0);
-        // 二番目が存在するかは個数で判定し、値の番兵を使わない。
-        if (c.minimum_count != length) {
-            auto second = c.maximum;
-            if (a.minimum != c.minimum) second = std::min(second, a.minimum);
-            else if (a.minimum != a.maximum) second = std::min(second, a.second_minimum);
-            if (b.minimum != c.minimum) second = std::min(second, b.minimum);
-            else if (b.minimum != b.maximum) second = std::min(second, b.second_minimum);
-            c.second_minimum = second;
+        const auto& a = nodes_[p + 1]; const auto& b = nodes_[p + (length / 2) * 2];
+        auto& c = nodes_[p]; c.sum = a.sum + b.sum;
+        if (a.minimum == b.minimum) {
+            c.minimum = a.minimum;
+            c.minimum_count = a.minimum_count + b.minimum_count;
+            c.second_minimum = std::min(a.second_minimum, b.second_minimum);
+        } else {
+            const auto& best = a.minimum < b.minimum ? a : b;
+            const auto& other = a.minimum < b.minimum ? b : a;
+            c.minimum = best.minimum;
+            c.minimum_count = best.minimum_count;
+            c.second_minimum = std::min(best.second_minimum, other.minimum);
         }
-        if (c.maximum_count != length) {
-            auto second = c.minimum;
-            if (a.maximum != c.maximum) second = std::max(second, a.maximum);
-            else if (a.minimum != a.maximum) second = std::max(second, a.second_maximum);
-            if (b.maximum != c.maximum) second = std::max(second, b.maximum);
-            else if (b.minimum != b.maximum) second = std::max(second, b.second_maximum);
-            c.second_maximum = second;
+        if (a.maximum == b.maximum) {
+            c.maximum = a.maximum;
+            c.maximum_count = a.maximum_count + b.maximum_count;
+            c.second_maximum = std::max(a.second_maximum, b.second_maximum);
+        } else {
+            const auto& best = a.maximum > b.maximum ? a : b;
+            const auto& other = a.maximum > b.maximum ? b : a;
+            c.maximum = best.maximum;
+            c.maximum_count = best.maximum_count;
+            c.second_maximum = std::max(best.second_maximum, other.maximum);
         }
     }
     void build(std::size_t p, std::size_t l, std::size_t r, const std::vector<std::int64_t>& values) noexcept {
         if (r - l == 1) { uniform(nodes_[p], values[l], 1); return; }
         const auto m = l + (r - l) / 2;
-        build(p * 2, l, m, values); build(p * 2 + 1, m, r, values); pull(p, r - l);
+        build(p + 1, l, m, values); build(p + (m - l) * 2, m, r, values); pull(p, r - l);
     }
     void cap(std::size_t p, std::size_t length, std::int64_t value) noexcept {
         auto& node = nodes_[p];
         if (value <= node.minimum) { uniform(node, value, length); return; }
-        node.sum += multiply(Wide(value) - Wide(node.maximum), node.maximum_count);
+        node.sum = node.sum - multiply(difference(node.maximum, value), node.maximum_count);
         if (node.second_minimum == node.maximum) node.second_minimum = value;
         node.maximum = value;
     }
     void floor(std::size_t p, std::size_t length, std::int64_t value) noexcept {
         auto& node = nodes_[p];
         if (value >= node.maximum) { uniform(node, value, length); return; }
-        node.sum += multiply(Wide(value) - Wide(node.minimum), node.minimum_count);
+        node.sum += multiply(difference(value, node.minimum), node.minimum_count);
         if (node.second_maximum == node.minimum) node.second_maximum = value;
         node.minimum = value;
     }
     // 子の古い値+addが一時的にint64を超えても、clamp完了後にだけ狭める。
     void transform(std::size_t p, std::size_t length, Wide add, std::int64_t lower, std::int64_t upper) {
         auto& node = nodes_[p];
-        if (add == Wide(0) && lower <= node.minimum && node.maximum <= upper) return;
         auto lo = Wide(node.minimum) + add, hi = Wide(node.maximum) + add;
-        if (lo >= Wide(upper)) { uniform(node, upper, length); return; }
-        if (hi <= Wide(lower)) { uniform(node, lower, length); return; }
         if (node.minimum == node.maximum) {
-            uniform(node, narrow(lo), length); return;
+            uniform(node, clamped_value(std::clamp(lo, Wide(lower), Wide(upper))), length); return;
         }
+        // 親が一様でない限り、遅延した上下限は隣の異なる値を併合しない。
+        // よって非一様な子は非一様のままで、補正後の第2極値も親の範囲内にある。
+        node.sum += multiply(add, length); node.add += add;
         auto second_lo = Wide(node.second_minimum) + add;
         auto second_hi = Wide(node.second_maximum) + add;
-        node.sum += multiply(add, length); node.add += add;
         if (hi > Wide(upper)) {
             node.sum += multiply(Wide(upper) - hi, node.maximum_count);
             if (second_lo == hi) second_lo = Wide(upper);
@@ -224,65 +242,82 @@ class SegmentTreeBeats {
             if (second_hi == lo) second_hi = Wide(lower);
             lo = Wide(lower);
         }
-        node.minimum = narrow(lo); node.maximum = narrow(hi);
-        node.second_minimum = narrow(second_lo); node.second_maximum = narrow(second_hi);
+        node.minimum = clamped_value(lo); node.maximum = clamped_value(hi);
+        node.second_minimum = clamped_value(second_lo); node.second_maximum = clamped_value(second_hi);
     }
     void push(std::size_t p, std::size_t l, std::size_t r) {
         const auto m = l + (r - l) / 2;
         const auto add = nodes_[p].add;
         const auto low = nodes_[p].minimum, high = nodes_[p].maximum;
+        const auto left = p + 1, right = p + (m - l) * 2;
         if (low == high) {
-            uniform(nodes_[p * 2], low, m - l); uniform(nodes_[p * 2 + 1], low, r - m);
+            uniform(nodes_[left], low, m - l); uniform(nodes_[right], low, r - m);
+        } else if (add == Wide(0)) {
+            if (nodes_[left].maximum > high) cap(left, m - l, high);
+            if (nodes_[left].minimum < low) floor(left, m - l, low);
+            if (nodes_[right].maximum > high) cap(right, r - m, high);
+            if (nodes_[right].minimum < low) floor(right, r - m, low);
         } else {
-            transform(p * 2, m - l, add, low, high);
-            transform(p * 2 + 1, r - m, add, low, high);
+            transform(left, m - l, add, low, high);
+            transform(right, r - m, add, low, high);
+            nodes_[p].add = Wide(0);
         }
-        nodes_[p].add = Wide(0);
     }
-    void update(std::size_t p, std::size_t l, std::size_t r, std::size_t ql, std::size_t qr, std::int64_t x, unsigned operation) {
-        if (r <= ql || qr <= l) return;
-        const auto& node = nodes_[p];
+    // add の呼び出し元が区間内の全要素について加算可能と確認済み。
+    // 一様な区間では第2極値の番兵を動かさず、次の push で子を直接上書きする。
+    template<unsigned operation>
+    void update(std::size_t p, std::size_t l, std::size_t r, std::size_t ql, std::size_t qr, std::int64_t x) {
+        auto& node = nodes_[p];
         if (operation == 0 && node.maximum <= x) return;
         if (operation == 1 && node.minimum >= x) return;
         if (ql <= l && r <= qr) {
             if (operation == 0 && (x <= node.minimum || node.second_maximum < x)) { cap(p, r - l, x); return; }
             if (operation == 1 && (node.maximum <= x || x < node.second_minimum)) { floor(p, r - l, x); return; }
             if (operation == 2) {
-                transform(p, r - l, Wide(x), std::numeric_limits<std::int64_t>::min(), std::numeric_limits<std::int64_t>::max()); return;
+                node.minimum += x;
+                node.maximum += x;
+                if (node.minimum != node.maximum) {
+                    node.second_minimum += x;
+                    node.second_maximum += x;
+                    node.add += Wide(x);
+                }
+                node.sum += multiply(Wide(x), r - l);
+                return;
             }
         }
         push(p, l, r);
         const auto m = l + (r - l) / 2;
-        update(p * 2, l, m, ql, qr, x, operation);
-        update(p * 2 + 1, m, r, ql, qr, x, operation);
+        if (ql < m) update<operation>(p + 1, l, m, ql, qr, x);
+        if (m < qr) update<operation>(p + (m - l) * 2, m, r, ql, qr, x);
         pull(p, r - l);
     }
     Wide query_sum(std::size_t p, std::size_t l, std::size_t r, std::size_t ql, std::size_t qr) {
-        if (r <= ql || qr <= l) return Wide(0);
         if (ql <= l && r <= qr) return nodes_[p].sum;
         push(p, l, r); const auto m = l + (r - l) / 2;
-        return query_sum(p * 2, l, m, ql, qr) + query_sum(p * 2 + 1, m, r, ql, qr);
+        if (qr <= m) return query_sum(p + 1, l, m, ql, qr);
+        if (m <= ql) return query_sum(p + (m - l) * 2, m, r, ql, qr);
+        return query_sum(p + 1, l, m, ql, qr) + query_sum(p + (m - l) * 2, m, r, ql, qr);
     }
     std::int64_t query_extreme(std::size_t p, std::size_t l, std::size_t r, std::size_t ql, std::size_t qr, bool maximum) {
         if (ql <= l && r <= qr) return maximum ? nodes_[p].maximum : nodes_[p].minimum;
         push(p, l, r); const auto m = l + (r - l) / 2;
-        if (qr <= m) return query_extreme(p * 2, l, m, ql, qr, maximum);
-        if (m <= ql) return query_extreme(p * 2 + 1, m, r, ql, qr, maximum);
-        const auto a = query_extreme(p * 2, l, m, ql, qr, maximum);
-        const auto b = query_extreme(p * 2 + 1, m, r, ql, qr, maximum);
+        if (qr <= m) return query_extreme(p + 1, l, m, ql, qr, maximum);
+        if (m <= ql) return query_extreme(p + (m - l) * 2, m, r, ql, qr, maximum);
+        const auto a = query_extreme(p + 1, l, m, ql, qr, maximum);
+        const auto b = query_extreme(p + (m - l) * 2, m, r, ql, qr, maximum);
         return maximum ? std::max(a, b) : std::min(a, b);
     }
     void assign_point(std::size_t p, std::size_t l, std::size_t r, std::size_t i, std::int64_t value) {
         if (r - l == 1) { uniform(nodes_[p], value, 1); return; }
         push(p, l, r); const auto m = l + (r - l) / 2;
-        if (i < m) assign_point(p * 2, l, m, i, value);
-        else assign_point(p * 2 + 1, m, r, i, value);
+        if (i < m) assign_point(p + 1, l, m, i, value);
+        else assign_point(p + (m - l) * 2, m, r, i, value);
         pull(p, r - l);
     }
     void collect(std::size_t p, std::size_t l, std::size_t r, std::vector<std::int64_t>& result) {
         if (r - l == 1) { result[l] = nodes_[p].minimum; return; }
         push(p, l, r); const auto m = l + (r - l) / 2;
-        collect(p * 2, l, m, result); collect(p * 2 + 1, m, r, result);
+        collect(p + 1, l, m, result); collect(p + (m - l) * 2, m, r, result);
     }
 public:
     SegmentTreeBeats() = default;
@@ -305,14 +340,16 @@ public:
     void reset(const std::vector<std::int64_t>& values) { SegmentTreeBeats replacement(values); swap(replacement); }
     void clear() noexcept { nodes_.clear(); size_ = 0; }
     void swap(SegmentTreeBeats& other) noexcept { std::swap(size_, other.size_); nodes_.swap(other.nodes_); }
-    void chmin(std::size_t l, std::size_t r, std::int64_t x) { check_range(l, r); if (l != r) update(1, 0, size_, l, r, x, 0); }
-    void chmax(std::size_t l, std::size_t r, std::int64_t x) { check_range(l, r); if (l != r) update(1, 0, size_, l, r, x, 1); }
+    void chmin(std::size_t l, std::size_t r, std::int64_t x) { check_range(l, r); if (l != r) update<0>(1, 0, size_, l, r, x); }
+    void chmax(std::size_t l, std::size_t r, std::int64_t x) { check_range(l, r); if (l != r) update<1>(1, 0, size_, l, r, x); }
     void add(std::size_t l, std::size_t r, std::int64_t x) {
         check_range(l, r); if (l == r || x == 0) return;
-        // 実際の値だけを検査し、子に残る古い値は検査しない。
-        if (x > 0) (void)narrow(Wide(query_extreme(1, 0, size_, l, r, true)) + Wide(x));
-        else (void)narrow(Wide(query_extreme(1, 0, size_, l, r, false)) + Wide(x));
-        update(1, 0, size_, l, r, x, 2);
+        // 全体の極値で安全と分かれば走査不要。あふれる可能性があるときだけ更新区間を調べる。
+        if (x > 0 && Wide(nodes_[1].maximum) + Wide(x) > Wide(std::numeric_limits<std::int64_t>::max()))
+            (void)narrow(Wide(query_extreme(1, 0, size_, l, r, true)) + Wide(x));
+        else if (x < 0 && Wide(nodes_[1].minimum) + Wide(x) < Wide(std::numeric_limits<std::int64_t>::min()))
+            (void)narrow(Wide(query_extreme(1, 0, size_, l, r, false)) + Wide(x));
+        update<2>(1, 0, size_, l, r, x);
     }
     void set(std::size_t i, std::int64_t value) { check_index(i); assign_point(1, 0, size_, i, value); }
     std::int64_t get(std::size_t i) { check_index(i); return query_extreme(1, 0, size_, i, i + 1, false); }

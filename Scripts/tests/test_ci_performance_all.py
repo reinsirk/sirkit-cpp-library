@@ -144,32 +144,33 @@ class MeasurementTests(unittest.TestCase):
                   "cpu_samples_ns": {"base": [baseline] * 3, "current": [current] * 3}}
         return {**result, "performance_regression": perf.regression_result(result)}
 
-    def test_losing_a_case_is_advisory_when_library_worst_passes(self):
+    def test_individual_failure_even_when_library_worst_passes(self):
         binaries = {"base": Path("base"), "current": Path("current")}
-        fast = self.paired_result("fast", 5_000_000, 9_500_000)
-        slow = self.paired_result("slow", 10_000_000, 9_000_000)
+        fast = self.paired_result("fast", 10_000_000, 90_000_000)
+        slow = self.paired_result("slow", 100_000_000, 70_000_000)
         row = {"cases": [fast, slow]}
-        with patch.object(perf, "measure_case") as measure:
+        with patch.object(perf, "measure_case", side_effect=[fast.copy(), slow.copy()]) as measure:
             perf.confirm_worst_case(row, binaries, row["cases"], {}, Path("work"), repetitions=3)
-        measure.assert_not_called()
+        self.assertEqual(measure.call_count, 2)
         self.assertEqual(fast["performance_regression"]["status"], "FAIL")
-        self.assertNotIn("worst_case_confirmation", row)
+        self.assertIn("worst_case_confirmation", row)
         self.assertEqual(row["worst_case_regression"]["baseline_case"], "slow")
         self.assertEqual(row["worst_case_regression"]["observed_case"], "fast")
-        self.assertEqual(perf.library_regression_status(row), "PASS")
+        self.assertEqual(row["worst_case_regression"]["status"], "PASS")
+        self.assertEqual(perf.library_regression_status(row), "FAIL")
 
-    def test_worst_regression_repeats_all_paired_cases_in_reverse_with_same_options(self):
+    def test_worst_regression_repeats_candidates_in_reverse_with_same_options(self):
         binaries = {"base": Path("base"), "current": Path("current")}
         cases = [{"name": name} for name in ("slow", "fast", "unpaired")]
         options = {"repetitions": 3, "warmups": 1, "timeout": 10, "memory_mib": 64}
-        for current, expected in ((10_500_000, "PASS"), (10_500_001, "FAIL")):
+        for current, expected in ((12_000_000, "PASS"), (12_000_001, "FAIL")):
             first = [self.paired_result("slow", 10_000_000, 9_000_000),
-                     self.paired_result("fast", 5_000_000, 11_000_000)]
+                     self.paired_result("fast", 10_000_000, 11_000_000)]
             unpaired = {"name": "unpaired", "comparison": "BASELINE_CONSTEXPR_LIMIT"}
             unpaired["performance_regression"] = perf.regression_result(unpaired)
             row = {"cases": [*first, unpaired]}
             confirmed = [self.paired_result("slow", 10_000_000, current),
-                         self.paired_result("fast", 5_000_000, 8_000_000)]
+                         self.paired_result("fast", 10_000_000, 8_000_000)]
             with self.subTest(current=current), patch.object(perf, "measure_case", side_effect=confirmed) as measure:
                 perf.confirm_worst_case(row, binaries, cases, {}, Path("work"), **options)
             self.assertEqual(measure.call_count, 2)
@@ -471,19 +472,19 @@ class RunnerTests(unittest.TestCase):
         return result,report,executed.call_count
 
     def test_shard_counts_one_worst_case_decision_per_library(self):
-        for current, expected, executions in ((9_500_000, "PASS", 8), (10_600_000, "FAIL", 16)):
+        for current, expected, executions in ((9_500_000, "FAIL", 16), (10_600_000, "FAIL", 16)):
             timings = [{"base": 10_000_000, "current": 9_000_000}, {"base": 5_000_000, "current": current}]
             with self.subTest(current=current), tempfile.TemporaryDirectory() as temporary:
                 result, report, calls = self.run_fake_quick(temporary, fixed_budget=False, paired_cpu_ns=timings)
                 summary = (Path(temporary) / "reports/summary.md").read_text()
             self.assertEqual(calls, executions)
             self.assertEqual(result, int(expected == "FAIL"))
-            self.assertEqual(report["regression_policy"], "library_worst_case")
+            self.assertEqual(report["regression_policy"], perf.performance_regression.CASE_POLICY)
             self.assertEqual(report["performance_regression_counts"], {expected: 1})
             row = report["results"][0]
             self.assertEqual(row["cases"][1]["performance_regression"]["status"], "FAIL")
             self.assertEqual(row["worst_case_regression"]["observed_case"], "registered_sample_01")
-            self.assertIn("個別比較 FAIL（参考）", summary)
+            self.assertIn("個別比較 FAIL", summary)
             self.assertIn("基準の最大ケース", summary)
 
     def test_hosted_verify_uses_the_larger_of_relative_and_minimum_tolerance(self):

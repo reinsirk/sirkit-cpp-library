@@ -114,6 +114,11 @@ public:
                 last = key;
             }
             ranks_.push_back(std::move(rank));
+            // 全開始位置を区別できれば、これより長い一致はない。
+            if (kinds == size_)
+            {
+                break;
+            }
         }
     }
 
@@ -125,9 +130,9 @@ public:
                             });
     }
 
-    Index CommonSuffix(Index a, Index b) const
+    Index CommonSuffixUpToPeriod(Index a, Index b) const
     {
-        return CommonLength(a, [a, b](Index matched, Index width)
+        return CommonLength(std::min(a, b - a), [a, b](Index matched, Index width)
                             {
                                 return std::pair(a - matched - width, b - matched - width);
                             });
@@ -140,8 +145,23 @@ private:
     template <class Positions>
     Index CommonLength(Index limit, Positions positions) const
     {
-        Index matched = 0;
-        for (auto level = std::bit_width(limit); level != 0; --level)
+        // 短い一致では大きいブロックを読まない。最初に不一致となった幅の半分から降りる。
+        Index level = 0;
+        while ((Index{1} << level) <= limit)
+        {
+            const auto [a, b] = positions(0, Index{1} << level);
+            if (ranks_[level][a] != ranks_[level][b])
+            {
+                break;
+            }
+            ++level;
+        }
+        if (level == 0)
+        {
+            return 0;
+        }
+        Index matched = Index{1} << --level;
+        for (; level != 0; --level)
         {
             const auto width = Index{1} << (level - 1);
             if (width <= limit - matched)
@@ -172,14 +192,20 @@ inline std::vector<StringRun> run_enumerate(std::string_view text)
     for (const bool reversed_alphabet : {false, true})
     {
         suffixes.clear();
+        std::size_t equal_end = n;
         for (auto i = n; i != 0;)
         {
             --i;
+            // 隣り合う接尾辞の一致長は、同じ文字が連続する区間から直接求める。
+            if (i + 1 < n && text[i] != text[i + 1])
+            {
+                equal_end = i + 1;
+            }
             std::size_t right = 0;
             while (!suffixes.empty())
             {
                 const auto j = suffixes.back();
-                right = ranks.CommonPrefix(i, j);
+                right = j == i + 1 ? equal_end - j : ranks.CommonPrefix(i, j);
                 if (j + right == n ||
                     (static_cast<unsigned char>(text[j + right]) < static_cast<unsigned char>(text[i + right])) !=
                         reversed_alphabet)
@@ -193,8 +219,9 @@ inline std::vector<StringRun> run_enumerate(std::string_view text)
                 // 次に小さい接尾辞との間隔がLyndon根の長さ。これを周期として両側へ延長する。
                 const auto j = suffixes.back();
                 const auto period = j - i;
-                const auto left = ranks.CommonSuffix(i, j);
-                if (left + right >= period)
+                const auto left = ranks.CommonSuffixUpToPeriod(i, j);
+                // 左に同じ語が丸ごとあれば、1周期前の位置から同じ区間を得る。
+                if (left < period && left + right >= period)
                 {
                     result.push_back({period, i - left, j + right});
                 }

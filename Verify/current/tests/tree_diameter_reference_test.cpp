@@ -95,6 +95,10 @@ int main()
     const auto zero = sirkit::tree_diameter(4, std::array{Edge{2, 1, 0}, Edge{2, 0, 0}, Edge{1, 3, 0}});
     assert(zero.length == 0 && zero.path == std::vector{0});
 
+    // 最長の枝を更新しても、直径の反対側の枝を復元できること。
+    CompareWithAllPairs(7, {{0, 6, 2}, {6, 1, 7}, {2, 6, 8}, {6, 3, 0}, {4, 3, 1}, {5, 3, 1}});
+    CompareWithAllPairs(5, {{4, 0, 5}, {1, 4, 5}, {4, 2, 5}, {3, 4, 5}});
+
     constexpr auto kMax = std::numeric_limits<std::int64_t>::max();
     const auto limit = sirkit::tree_diameter(3, std::array{Edge{1, 0, kMax - 1}, Edge{1, 2, 1}});
     assert(limit.length == kMax && limit.path.size() == 3);

@@ -59,6 +59,20 @@ int main()
         assert(sirkit::summatory_totient(n, mod) == prefix[n] % mod);
         assert(sirkit::summatory_totient(n - 1, mod) == prefix[n - 1] % mod);
     }
+    // 表を縮め始める 8^3 の直後と、商の分割点が変わる平方数の前後。
+    for (unsigned n = 510; n <= 730; ++n)
+    {
+        for (auto mod : {2u, 27u, 28u, 998244353u})
+        {
+            assert(sirkit::summatory_totient(n, mod) == prefix[n] % mod);
+        }
+    }
+    // 32ビットの境界で除算の幅が変わっても S(n)-S(n-1)=φ(n)。
+    constexpr auto boundary = std::uint64_t{1} << 32;
+    constexpr auto modulus = std::numeric_limits<std::uint32_t>::max();
+    const auto before = sirkit::summatory_totient(boundary - 1, modulus);
+    const auto after = sirkit::summatory_totient(boundary, modulus);
+    assert(after == (before + boundary / 2) % modulus);
     try
     {
         static_cast<void>(sirkit::summatory_totient(1, 0));

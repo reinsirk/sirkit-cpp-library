@@ -14,6 +14,7 @@
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -61,13 +62,30 @@ struct StaticRectangleAreaArithmetic
 
     static std::uint32_t Add(std::uint32_t a, std::uint32_t b)
     {
-        const auto sum = static_cast<std::uint64_t>(a) + b;
-        return static_cast<std::uint32_t>(sum >= Mod ? sum - Mod : sum);
+        // 和が32ビットに収まるとき、Mod未満なら引き算が一周して和より大きくなる。
+        if constexpr (Mod <= (std::uint32_t{1} << 31))
+        {
+            const std::uint32_t sum = a + b;
+            return std::min(sum, static_cast<std::uint32_t>(sum - Mod));
+        }
+        else
+        {
+            const auto sum = static_cast<std::uint64_t>(a) + b;
+            return static_cast<std::uint32_t>(sum >= Mod ? sum - Mod : sum);
+        }
     }
 
     static std::uint32_t Subtract(std::uint32_t a, std::uint32_t b)
     {
-        return a >= b ? a - b : a + (Mod - b);
+        if constexpr (Mod <= (std::uint32_t{1} << 31))
+        {
+            const std::uint32_t diff = a - b;
+            return std::min(diff, std::uint32_t(diff + Mod));
+        }
+        else
+        {
+            return a >= b ? a - b : a + (Mod - b);
+        }
     }
 
     static std::uint32_t Multiply(std::uint32_t a, std::uint32_t b)
@@ -114,9 +132,61 @@ std::vector<std::uint32_t> static_rectangle_add_rectangle_sum(
     };
 #endif
 
+    // 最小座標との差を符号なしで求め、座標の幅に必要な桁だけを整列する。
+    const auto sort_by_coordinate = []<class T>(std::vector<T> &items, auto coordinate)
+    {
+        if (items.size() < 4096)
+        {
+            std::ranges::sort(items, {}, coordinate);
+            return;
+        }
+        if (std::ranges::is_sorted(items, {}, coordinate))
+        {
+            return;
+        }
+        std::int64_t low = coordinate(items.front()), high = low;
+        for (const auto &item : items)
+        {
+            const auto value = coordinate(item);
+            low = std::min(low, value);
+            high = std::max(high, value);
+        }
+        const auto key = [&](const T &item)
+        {
+            return static_cast<std::uint64_t>(coordinate(item)) - std::uint64_t(low);
+        };
+        auto varying = std::uint64_t(high) - std::uint64_t(low);
+        std::vector<T> buffer(items.size());
+        constexpr unsigned bits = 8;
+        constexpr unsigned radix = 1 << bits;
+        for (unsigned shift = 0; varying != 0; shift += bits, varying >>= bits)
+        {
+            const auto digit = [&](const T &item) { return (key(item) >> shift) & (radix - 1); };
+            std::array<std::size_t, radix> offsets{};
+            for (const auto &item : items)
+            {
+                ++offsets[digit(item)];
+            }
+            std::size_t total = 0;
+            for (auto &offset : offsets)
+            {
+                const auto count = offset;
+                offset = total;
+                total += count;
+            }
+            for (const auto &item : items)
+            {
+                buffer[offsets[digit(item)]++] = item;
+            }
+            items.swap(buffer);
+        }
+    };
+
     std::vector<std::int64_t> ys;
     ys.reserve(/*SIRKIT_NS_REWRITE_V1:R:OjpyZWluc2lyazo6ZGV0YWls*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::CheckedStaticRectangleAreaDoubleCount(
         additions.size(), std::min<std::size_t>(std::numeric_limits<Index>::max(), ys.max_size())));
+    auto ymin = std::numeric_limits<std::int64_t>::max();
+    auto ymax = std::numeric_limits<std::int64_t>::min();
     for (const auto &rectangle : additions)
     {
 #ifndef SKIP_RUNTIME_CHECKS
@@ -125,15 +195,103 @@ std::vector<std::uint32_t> static_rectangle_add_rectangle_sum(
         if (rectangle.left != rectangle.right && rectangle.bottom != rectangle.top &&
             Arithmetic::Normalize(rectangle.weight) != 0)
         {
+            ymin = std::min(ymin, rectangle.bottom);
+            ymax = std::max(ymax, rectangle.top);
             ys.push_back(rectangle.bottom);
             ys.push_back(rectangle.top);
         }
     }
-    std::sort(ys.begin(), ys.end());
-    ys.erase(std::unique(ys.begin(), ys.end()), ys.end());
-    const auto rank = [&](std::int64_t y)
+    if (ys.empty())
     {
-        return static_cast<Index>(std::lower_bound(ys.begin(), ys.end(), y) - ys.begin());
+#ifndef SKIP_RUNTIME_CHECKS
+        for (const auto &rectangle : queries)
+        {
+            check(rectangle);
+        }
+#endif
+        return std::vector<std::uint32_t>(queries.size());
+    }
+    // 幅が端点数より小さければ、出現フラグから整列済みの座標列を作る。
+    const auto range = std::uint64_t(ymax) - std::uint64_t(ymin);
+    if (range < ys.size())
+    {
+        std::vector<unsigned char> present(range + 1);
+        for (auto y : ys)
+        {
+            present[std::size_t(y - ymin)] = 1;
+        }
+        ys.clear();
+        for (std::size_t i = 0; i < present.size(); ++i)
+        {
+            if (present[i])
+            {
+                ys.push_back(ymin + static_cast<std::int64_t>(i));
+            }
+        }
+    }
+    else
+    {
+        sort_by_coordinate(ys, [](std::int64_t y) { return y; });
+        ys.erase(std::unique(ys.begin(), ys.end()), ys.end());
+    }
+
+    // 両端の外れ値を先頭・末尾の区画に含め、中央の座標の上位ビットで区切る。
+    const auto margin = ys.size() / 64;
+    const auto start = ys[margin];
+    const auto span = std::uint64_t(ys[ys.size() - 1 - margin]) - std::uint64_t(start);
+    // 小さい入力では表の初期化が支配しないよう、区画数を端点数の半分以下にする。
+    const int bits = std::min(16, static_cast<int>(std::bit_width(ys.size() / 4)));
+    const int shift = std::max(0, static_cast<int>(std::bit_width(span)) - bits);
+    const auto block = [&](std::int64_t y)
+    {
+        const auto offset = std::uint64_t(std::max(y, start)) - std::uint64_t(start);
+        return static_cast<Index>(std::min(offset, span) >> shift);
+    };
+    const auto size = static_cast<Index>(ys.size());
+    const bool contiguous = range == size - 1;
+    std::vector<Index> table;
+    if (size >= 64 && !contiguous)
+    {
+        const auto count = block(ymax) + 1;
+        table.resize(count + 1);
+        Index pos = 0;
+        for (Index r = 0; r < size; ++r)
+        {
+            const auto bucket = block(ys[r]);
+            while (pos <= bucket)
+            {
+                table[pos++] = r;
+            }
+        }
+        table[count] = size;
+    }
+    const auto ranks = [&](std::int64_t bottom, std::int64_t top)
+    {
+        if (contiguous)
+        {
+            const auto rank = [&](std::int64_t y)
+            {
+                const auto delta = std::uint64_t(std::max(y, ymin)) - std::uint64_t(ymin);
+                return static_cast<Index>(std::min<std::uint64_t>(delta, size));
+            };
+            return std::array{rank(bottom), rank(top)};
+        }
+        Index lo = 0, hi = 0, width = size;
+        if (!table.empty())
+        {
+            const auto a = block(bottom), b = block(top);
+            // 二つの区画を同じ幅まで広げ、末尾を超える分だけ開始位置を戻す。
+            width = std::max(table[a + 1] - table[a], table[b + 1] - table[b]);
+            lo = std::min(table[a], size - width);
+            hi = std::min(table[b], size - width);
+        }
+        for (; width != 0; width /= 2)
+        {
+            const Index step = width - width / 2;
+            lo += ys[lo + step - 1] < bottom ? step : 0;
+            hi += ys[hi + step - 1] < top ? step : 0;
+        }
+        return std::array{lo, hi};
     };
 
     std::vector<QueryEvent> query_events;
@@ -145,11 +303,12 @@ std::vector<std::uint32_t> static_rectangle_add_rectangle_sum(
 #ifndef SKIP_RUNTIME_CHECKS
         check(rectangle);
 #endif
-        if (rectangle.left == rectangle.right || rectangle.bottom == rectangle.top || ys.empty())
+        if (rectangle.left == rectangle.right || rectangle.bottom == rectangle.top)
         {
             continue;
         }
-        query_ys[id] = {rank(rectangle.bottom), rank(rectangle.top),
+        const auto [bottom, top] = ranks(rectangle.bottom, rectangle.top);
+        query_ys[id] = {bottom, top,
                         Arithmetic::Normalize(rectangle.bottom), Arithmetic::Normalize(rectangle.top)};
         // 偶数は左辺で減算、奇数は右辺で加算する。
         query_events.push_back({rectangle.left, 2 * id});
@@ -171,24 +330,25 @@ std::vector<std::uint32_t> static_rectangle_add_rectangle_sum(
         {
             continue;
         }
-        const auto bottom = rank(rectangle.bottom);
-        const auto top = rank(rectangle.top);
+        const auto [bottom, top] = ranks(rectangle.bottom, rectangle.top);
         add_events.push_back({rectangle.left, bottom, top, weight});
         add_events.push_back({rectangle.right, bottom, top, Arithmetic::Subtract(0, weight)});
     }
-    std::ranges::sort(add_events, {}, &AddEvent::x);
-    std::ranges::sort(query_events, {}, &QueryEvent::x);
+    sort_by_coordinate(add_events, [](const AddEvent &event) { return event.x; });
+    sort_by_coordinate(query_events, [](const QueryEvent &event) { return event.x; });
 
     std::vector<std::uint32_t> ys_mod(ys.size());
     std::transform(ys.begin(), ys.end(), ys_mod.begin(), Arithmetic::Normalize);
-    std::vector<Moments> fenwick(ys.size());
+    // 2のべき乗の間隔で参照する節点が同じキャッシュセットに集中しないようにする。
+    const auto slot = [](std::size_t i) { return i + (i >> 10); };
+    std::vector<Moments> fenwick(slot(ys.size()));
     const auto update = [&](std::size_t index, std::uint32_t weight, std::uint32_t weight_x)
     {
         const Moments delta{weight, weight_x, Arithmetic::Multiply(weight, ys_mod[index]),
                             Arithmetic::Multiply(weight_x, ys_mod[index])};
-        for (; index < fenwick.size(); index |= index + 1)
+        for (; index < ys.size(); index |= index + 1)
         {
-            auto &node = fenwick[index];
+            auto &node = fenwick[slot(index)];
             for (std::size_t i = 0; i < node.size(); ++i)
             {
                 node[i] = Arithmetic::Add(node[i], delta[i]);
@@ -200,7 +360,7 @@ std::vector<std::uint32_t> static_rectangle_add_rectangle_sum(
         Moments sum{};
         while (count != 0)
         {
-            const auto &node = fenwick[count - 1];
+            const auto &node = fenwick[slot(count - 1)];
             for (std::size_t i = 0; i < node.size(); ++i)
             {
                 sum[i] = Arithmetic::Add(sum[i], node[i]);
@@ -208,17 +368,53 @@ std::vector<std::uint32_t> static_rectangle_add_rectangle_sum(
             count &= count - 1;
         }
         // 左下の角(x0,y0)からの寄与w(x-x0)(y-y0)を4項に展開する。
-        const auto first = Arithmetic::Subtract(Arithmetic::Multiply(sum[0], x), sum[1]);
-        const auto second = Arithmetic::Subtract(Arithmetic::Multiply(sum[2], x), sum[3]);
-        return Arithmetic::Subtract(Arithmetic::Multiply(first, y), second);
+        // a, b, c は Mod 未満なので、a*b + Mod - c は64ビット符号なし整数に収まる。
+        const auto mul_sub = [](std::uint32_t a, std::uint32_t b, std::uint32_t c)
+        {
+            return static_cast<std::uint32_t>((std::uint64_t(a) * b + Mod - c) % Mod);
+        };
+        const auto first = mul_sub(sum[0], x, sum[1]);
+        const auto second = mul_sub(sum[2], x, sum[3]);
+        return mul_sub(first, y, second);
     };
 
     std::size_t next = 0;
-    for (const auto &event : query_events)
+    for (std::size_t i = 0; i < query_events.size(); ++i)
     {
+        const auto &event = query_events[i];
+        // 大きな木では照会先の情報を先に読み、その後で木の最初の節点を先読みする。
+        if (size > 65536 && query_events.size() - i > 32)
+        {
+            const auto id = query_events[i + 32].encoded_query / 2;
+            __builtin_prefetch(&query_ys[id]);
+            __builtin_prefetch(&result[id], 1);
+        }
+        if (size > 65536 && query_events.size() - i > 16)
+        {
+            const auto &y = query_ys[query_events[i + 16].encoded_query / 2];
+            for (std::size_t count : {y.bottom, y.top})
+            {
+                __builtin_prefetch(&fenwick[slot(count - (count != 0))]);
+            }
+        }
         while (next < add_events.size() && add_events[next].x < event.x)
         {
-            const auto &addition = add_events[next++];
+            if (size > 65536 && add_events.size() - next > 16)
+            {
+                const auto &ahead = add_events[next + 16];
+                __builtin_prefetch(&fenwick[slot(ahead.bottom)], 1);
+                __builtin_prefetch(&fenwick[slot(ahead.top)], 1);
+                __builtin_prefetch(&ys_mod[ahead.bottom]);
+                __builtin_prefetch(&ys_mod[ahead.top]);
+            }
+            // 連続する同じ縦辺は重みをまとめて1回だけ反映する。
+            auto addition = add_events[next++];
+            while (next < add_events.size() && add_events[next].x == addition.x &&
+                   add_events[next].bottom == addition.bottom && add_events[next].top == addition.top)
+            {
+                addition.weight = Arithmetic::Add(addition.weight, add_events[next].weight);
+                ++next;
+            }
             const auto weight_x = Arithmetic::Multiply(addition.weight, Arithmetic::Normalize(addition.x));
             update(addition.bottom, addition.weight, weight_x);
             update(addition.top, Arithmetic::Subtract(0, addition.weight), Arithmetic::Subtract(0, weight_x));

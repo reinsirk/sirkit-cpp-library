@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: aefc685ad40054d29c860cad7a86a5d2de819877695984528153a7de0f3c1270
 // Verify: https://judge.yosupo.jp/problem/vertex_add_range_contour_sum_on_tree
-// Submission: https://judge.yosupo.jp/submission/421134
+// Submission: https://judge.yosupo.jp/submission/425828
 
 // Library: Graph/Tree_Contour.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -11,7 +12,7 @@
 // VertexAddContourSum / ContourAddVertexGet: std::vectorを渡して要素型を推論できる。
 // TreeContourIndex(n, edges): 辺{u,v}の長さを1とする無向木を前処理する。
 // TreeContourIndex::weighted(n, edges): TreeContourEdge{from,to,length}の非負int64_t長を用いる。
-// 前処理はO(1+n log²(n+1))時間・O(1+n log(n+1))領域。size()は頂点数をO(1)で返す。
+// 前処理はO(1+n log(n+1))時間・領域。size()は頂点数をO(1)で返す。
 // VertexAddContourSum<T>(index,initial={}): 値の初期化、add(v,delta): 点に加算、sum(v,l,r): 距離[l,r)の和。
 // ContourAddVertexGet<T>(index,initial={}): 値の初期化、add_range(v,l,r,delta): 距離[l,r)に加算、get(v): 点の値。
 // 初期値を省略すると全頂点0。構築は両型O(1+n log(n+1))。以後は各操作O(log²(n+1))。
@@ -20,6 +21,8 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <array>
+#include <compare>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -47,7 +50,6 @@ using ContourDistance = std::int64_t;
 
 struct ContourStep
 {
-    ContourDistance distance;
     int all;
     int branch;
     int all_position;
@@ -56,43 +58,118 @@ struct ContourStep
 
 struct ContourBucket
 {
-    std::vector<ContourDistance> distances;
     std::size_t size = 0, offset = 0;
-    ContourDistance first = 0;
+};
 
-    void finish()
+// 道の両端で距離が飽和しても、その差は小さくなり得る。
+// high * 2^32 + low で表す。辺長の加算が最大 2^30 回なので high は int64_t に収まる。
+struct ContourPosition
+{
+    std::int64_t high = 0;
+    std::uint32_t low = 0;
+
+    ContourPosition shift(ContourDistance delta) const
     {
-        std::sort(distances.begin(), distances.end());
-        distances.erase(std::unique(distances.begin(), distances.end()), distances.end());
-        size = distances.size();
-        first = distances.front();
-        if (static_cast<std::uint64_t>(distances.back() - first) == size - 1)
-        {
-            // 無重み木の距離は常に連続するので、検索用の距離表を持たず、添字を直接求める。
-            std::vector<ContourDistance>().swap(distances);
-        }
+        const auto sum = static_cast<std::int64_t>(low) + static_cast<std::uint32_t>(delta);
+        return {high + (delta >> 32) + (sum >> 32), static_cast<std::uint32_t>(sum)};
     }
 
-    std::size_t lower(ContourDistance distance) const
-    {
-        if (!distances.empty())
-        {
-            return static_cast<std::size_t>(std::lower_bound(distances.begin(), distances.end(), distance) - distances.begin());
-        }
-        if (distance <= first)
-        {
-            return 0;
-        }
-        const auto difference = static_cast<std::uint64_t>(distance - first);
-        return difference < size ? static_cast<std::size_t>(difference) : size;
-    }
+    auto operator<=>(const ContourPosition &) const = default;
 };
 
 struct ContourLayout
 {
-    std::vector<std::vector<ContourStep>> paths;
+    struct Path
+    {
+        std::size_t begin;
+        int count;
+    };
+    struct Weighted
+    {
+        std::unique_ptr<ContourDistance[]> distances;
+        std::vector<ContourPosition> positions;
+    };
+
+    // branch は枝の表番号。重心自身は -1、道の上の頂点は kLine。
+    static constexpr int kLine = -2;
+    std::vector<Path> paths;
+    std::vector<ContourStep> steps;
     std::vector<ContourBucket> buckets;
+    std::unique_ptr<Weighted> weighted;
+    ContourDistance scale = 1;
+    int bound = 1;
     std::size_t cells = 0;
+
+    std::span<const ContourStep> path(std::size_t v) const
+    {
+        return {steps.data() + paths[v].begin, static_cast<std::size_t>(paths[v].count)};
+    }
+
+    // 道の上で left <= |x| < right を満たす整数 x の区間。距離 0 は一度だけ数える。
+    template <class Int, class Apply>
+    static void line_ranges(Int left, Int right, Apply apply)
+    {
+        if (left == 0)
+        {
+            apply(1 - right, right);
+        }
+        else
+        {
+            apply(1 - right, 1 - left);
+            apply(left, right);
+        }
+    }
+
+    template <class Visit>
+    void weighted_ranges(int v, ContourDistance left, ContourDistance right, Visit visit) const
+    {
+        const auto &distances = weighted->distances;
+        const auto &positions = weighted->positions;
+        const auto apply = [&](int id, ContourDistance a, ContourDistance b, bool branch)
+        {
+            const auto list = std::span<const ContourDistance>(distances.get() + buckets[id].offset, buckets[id].size);
+            const auto first = std::lower_bound(list.begin(), list.end(), a);
+            const auto last = std::lower_bound(first, list.end(), b);
+            if (first != last)
+            {
+                visit(buckets[id], first - list.begin(), last - list.begin(), branch);
+            }
+        };
+        for (const auto &step : path(v))
+        {
+            if (step.branch == kLine)
+            {
+                const auto &bucket = buckets[step.all];
+                const auto first = positions.begin() + step.branch_position;
+                const auto last = first + bucket.size;
+                const auto center = first[step.all_position];
+                const auto rank = [&](ContourDistance delta)
+                {
+                    return std::lower_bound(first, last, center.shift(delta)) - first;
+                };
+                const auto interval = [&](ContourDistance lo, ContourDistance hi)
+                {
+                    const auto a = rank(lo), b = rank(hi);
+                    if (a < b)
+                    {
+                        visit(bucket, a, b, false);
+                    }
+                };
+                line_ranges(left, right, interval);
+                continue;
+            }
+            const auto d = distances[buckets[step.all].offset + step.all_position];
+            if (d >= right)
+            {
+                continue;
+            }
+            apply(step.all, left - d, right - d, false);
+            if (step.branch >= 0)
+            {
+                apply(step.branch, left - d, right - d, true);
+            }
+        }
+    }
 
     template <class Visit>
     void ranges(int v, ContourDistance left, ContourDistance right, Visit visit) const
@@ -101,27 +178,83 @@ struct ContourLayout
         {
             return;
         }
-        const auto apply = [&](const ContourBucket &bucket, ContourDistance a, ContourDistance b, bool branch)
+        left = std::max<ContourDistance>(0, left);
+        if (weighted)
         {
-            const auto first = bucket.lower(a), last = bucket.lower(b);
-            if (first != last)
+            weighted_ranges(v, left, right, visit);
+            return;
+        }
+        // 全辺の長さが等しければ、端点だけを辺数に換算して扱える。
+        const auto scaled = [&](ContourDistance x)
+        {
+            if (x == 0)
             {
-                visit(bucket, first, last, branch);
+                return ContourDistance{};
+            }
+            if (scale == 0)
+            {
+                return static_cast<ContourDistance>(paths.size());
+            }
+            return (x - 1) / scale + 1;
+        };
+        if (scale != 1)
+        {
+            left = scaled(left);
+            right = scaled(right);
+            if (left == right)
+            {
+                return;
+            }
+        }
+        if (left >= bound)
+        {
+            return;
+        }
+        if (left == 0 && right >= bound)
+        {
+            visit(buckets.front(), 0, buckets.front().size, false);
+            return;
+        }
+        const auto lo = static_cast<int>(left);
+        const auto hi = static_cast<int>(std::min<ContourDistance>(right, paths.size()));
+
+        const auto apply = [&](int id, int a, int b, bool branch)
+        {
+            const auto &bucket = buckets[id];
+            const int r = std::min(b, static_cast<int>(bucket.size));
+            if (a < r)
+            {
+                visit(bucket, a, r, branch);
             }
         };
-        for (const auto &step : paths[v])
+        for (const auto &step : path(v))
         {
-            if (step.distance >= right)
+            const auto d = step.all_position;
+            // この成分の頂点までの距離は、重心（道では端点）を経由した距離以下。
+            const auto limit = d + static_cast<int>(buckets[step.all].size);
+            if (lo >= limit)
             {
-                continue;
+                break;
             }
-            const auto a = left > step.distance ? left - step.distance : 0;
-            const auto b = right - step.distance;
-            // 重心へ向かう同じ枝に属する頂点を除くと、距離の和は実際の経路長になる。
-            apply(buckets[step.all], a, b, false);
-            if (step.branch >= 0)
+            if (lo == 0 && limit <= hi)
             {
-                apply(buckets[step.branch], a, b, true);
+                visit(buckets[step.all], 0, buckets[step.all].size, false);
+                break;
+            }
+            if (step.branch == kLine)
+            {
+                line_ranges(lo, hi, [&](int a, int b)
+                            {
+                                apply(step.all, std::max(0, d + a), d + b, false);
+                            });
+            }
+            else if (d < hi)
+            {
+                apply(step.all, std::max(0, lo - d), hi - d, false);
+                if (step.branch >= 0)
+                {
+                    apply(step.branch, std::max(0, lo - d - 1), hi - d - 1, true);
+                }
             }
         }
     }
@@ -133,7 +266,23 @@ struct ContourArc
     ContourDistance length;
 };
 
-using ContourGraph = std::vector<std::vector<ContourArc>>;
+struct ContourGraph
+{
+    std::vector<int> offsets;
+    std::vector<ContourArc> arcs;
+    explicit ContourGraph(int n) : offsets(n + 1), arcs(2 * (n - 1))
+    {
+    }
+
+    std::size_t size() const
+    {
+        return offsets.size() - 1;
+    }
+    std::span<const ContourArc> operator[](int v) const
+    {
+        return std::span<const ContourArc>(arcs).subspan(offsets[v], offsets[v + 1] - offsets[v]);
+    }
+};
 
 inline TreeContourEdge contour_edge(const std::pair<int, int> &edge)
 {
@@ -151,154 +300,358 @@ inline ContourDistance contour_distance_add(ContourDistance a, ContourDistance b
     return a > kMaximum - b ? kMaximum : a + b;
 }
 
-#ifndef SKIP_RUNTIME_CHECKS
-inline void check_contour_tree(const ContourGraph &graph)
-{
-    std::vector<bool> seen(graph.size());
-    std::vector<int> reached{0};
-    reached.reserve(graph.size());
-    seen[0] = true;
-    for (std::size_t i = 0; i < reached.size(); ++i)
-    {
-        for (const auto &[to, length] : graph[reached[i]])
-        {
-            if (!seen[to])
-            {
-                seen[to] = true;
-                reached.push_back(to);
-            }
-        }
-    }
-    if (reached.size() != graph.size())
-    {
-        throw std::invalid_argument("TreeContourIndex: graph is not a tree");
-    }
-}
-#endif
-
 class ContourLayoutBuilder
 {
+    struct Part
+    {
+        int root, depth, length;
+    };
     struct Member
     {
         int vertex;
         int parent;
         ContourDistance distance;
     };
-
-    const ContourGraph &graph_;
+    std::vector<int> first_, order_;
+    std::vector<ContourDistance> weights_;
     ContourLayout &layout_;
-    std::vector<bool> removed_;
-    std::vector<int> parents_, sizes_, vertices_, pending_{0};
-    std::vector<Member> branch_;
+    std::vector<std::uint8_t> removed_;
+    std::vector<int> parents_, sizes_, vertices_;
+    std::vector<Part> parts_;
+    std::vector<Member> members_, scratch_;
+    std::size_t step_count_ = 0;
+    std::vector<ContourDistance> last_;
 
-    int find_centroid(int root)
+    void assign_offsets(int all)
     {
-        vertices_.clear();
-        vertices_.push_back(root);
-        parents_[root] = -1;
-        for (std::size_t i = 0; i < vertices_.size(); ++i)
+        for (std::size_t i = all; i < layout_.buckets.size(); ++i)
         {
-            const int v = vertices_[i];
-            sizes_[v] = 1;
-            for (const auto &[to, length] : graph_[v])
-            {
-                if (to != parents_[v] && !removed_[to])
-                {
-                    parents_[to] = v;
-                    vertices_.push_back(to);
-                }
-            }
-        }
-        const auto half = static_cast<int>(vertices_.size() / 2);
-        for (std::size_t i = vertices_.size(); i > 1; --i)
-        {
-            const int v = vertices_[i - 1];
-            // 最初にサイズが半分を超える部分木なら、その子も外側も半分以下。
-            if (sizes_[v] > half)
-            {
-                return v;
-            }
-            sizes_[parents_[v]] += sizes_[v];
-        }
-        return root;
-    }
-
-    void process_branch(int centroid, int all, ContourArc first)
-    {
-        const auto id = static_cast<int>(layout_.buckets.size());
-        auto &bucket = layout_.buckets.emplace_back();
-        auto &whole = layout_.buckets[all];
-        branch_.clear();
-        branch_.push_back({first.to, centroid, first.length});
-        for (std::size_t i = 0; i < branch_.size(); ++i)
-        {
-            const auto [v, parent, distance] = branch_[i];
-            bucket.distances.push_back(distance);
-            whole.distances.push_back(distance);
-            for (const auto &[to, length] : graph_[v])
-            {
-                if (to != parent && !removed_[to])
-                {
-                    branch_.push_back({to, v, contour_distance_add(distance, length)});
-                }
-            }
-        }
-        bucket.finish();
-        for (const auto &[v, parent, distance] : branch_)
-        {
-            layout_.paths[v].push_back({distance, all, id, 0, static_cast<int>(bucket.lower(distance))});
-        }
-    }
-
-public:
-    ContourLayoutBuilder(const ContourGraph &graph, ContourLayout &layout)
-        : graph_(graph), layout_(layout), removed_(graph.size()), parents_(graph.size()), sizes_(graph.size())
-    {
-        vertices_.reserve(graph.size());
-        branch_.reserve(graph.size());
-    }
-
-    void run()
-    {
-        // 全体の表は頂点数、枝の表は重心分解木の辺数だけ作る。
-        layout_.buckets.reserve(2 * graph_.size() - 1);
-        while (!pending_.empty())
-        {
-            const int root = pending_.back();
-            pending_.pop_back();
-            const int centroid = find_centroid(root);
-            removed_[centroid] = true;
-
-            const auto all = static_cast<int>(layout_.buckets.size());
-            auto &whole = layout_.buckets.emplace_back();
-            whole.distances.reserve(vertices_.size());
-            whole.distances.push_back(0);
-            layout_.paths[centroid].push_back({0, all, -1, 0, 0});
-            for (const auto &arc : graph_[centroid])
-            {
-                if (!removed_[arc.to])
-                {
-                    process_branch(centroid, all, arc);
-                    pending_.push_back(arc.to);
-                }
-            }
-            whole.finish();
-            for (int v : vertices_)
-            {
-                auto &step = layout_.paths[v].back();
-                step.all_position = static_cast<int>(whole.lower(step.distance));
-            }
-        }
-
-        for (auto &bucket : layout_.buckets)
-        {
+            auto &bucket = layout_.buckets[i];
             bucket.offset = layout_.cells;
             layout_.cells += bucket.size;
         }
     }
+
+    void reserve_path(int v, int depth)
+    {
+        layout_.paths[v] = {step_count_, depth + 1};
+        step_count_ += depth + 1;
+    }
+
+    // 分岐点（成分内の次数が 3 以上）の数を重みとする重心分解。
+
+    // 分岐点がなければ成分は道。最後に取り出す頂点が端点になる。
+    void decompose()
+    {
+        std::vector<std::pair<int, int>> pending{{0, 0}};
+        while (!pending.empty())
+        {
+            const auto [root, depth] = pending.back();
+            pending.pop_back();
+            vertices_.clear();
+            vertices_.push_back(root);
+            int branches = 0;
+            for (std::size_t i = 0; i < vertices_.size(); ++i)
+            {
+                const auto v = vertices_[i];
+
+                int degree = v == root ? 0 : 1;
+                for (int to = first_[v]; to < first_[v + 1]; ++to)
+                {
+                    if (!removed_[to])
+                    {
+                        vertices_.push_back(to);
+                        ++degree;
+                    }
+                }
+                sizes_[v] = (degree > 2);
+                branches += sizes_[v];
+            }
+            const auto count = static_cast<int>(vertices_.size());
+            if (branches == 0 && count > 1)
+            {
+                parts_.push_back({vertices_.back(), depth, count});
+                for (const auto v : vertices_)
+                {
+                    reserve_path(v, depth);
+                }
+                continue;
+            }
+            auto centroid = root;
+            for (int i = count - 1; i > 0; --i)
+            {
+                const auto v = vertices_[i];
+                if (sizes_[v] >= (branches + 1) / 2)
+                {
+                    centroid = v;
+                    break;
+                }
+                sizes_[parents_[v]] += sizes_[v];
+            }
+            parts_.push_back({centroid, depth, 0});
+            removed_[centroid] = true;
+            reserve_path(centroid, depth);
+            if (centroid != root)
+            {
+                pending.emplace_back(root, depth + 1);
+            }
+            for (int to = first_[centroid]; to < first_[centroid + 1]; ++to)
+            {
+                if (!removed_[to])
+                {
+                    pending.emplace_back(to, depth + 1);
+                }
+            }
+        }
+    }
+
+    // 距離は非負の固定幅整数。大きい成分の整列を高々 8 回の安定な分配で済ませる。
+    void sort_members()
+    {
+        if (members_.size() <= 64)
+        {
+            std::sort(members_.begin(), members_.end(), [](auto a, auto b)
+                      {
+                          return a.distance < b.distance;
+                      });
+            return;
+        }
+        scratch_.resize(members_.size());
+        std::uint64_t mask = 0;
+        for (const auto &m : members_)
+        {
+            mask |= static_cast<std::uint64_t>(m.distance);
+        }
+        for (int shift = 0; mask != 0; shift += 8, mask >>= 8)
+        {
+            if ((mask & 255) == 0)
+            {
+                continue;
+            }
+            std::array<unsigned, 256> pos{};
+            const auto digit = [&](const Member &m)
+            {
+                return (m.distance >> shift) & 255;
+            };
+            for (const auto &m : members_)
+            {
+                ++pos[digit(m)];
+            }
+            unsigned sum = 0;
+            for (auto &p : pos)
+            {
+                auto old = p;
+                p = sum;
+                sum += old;
+            }
+            for (const auto &m : members_)
+            {
+                scratch_[pos[digit(m)]++] = m;
+            }
+            members_.swap(scratch_);
+        }
+    }
+
+    // 距離順の列から一つの枝を抜き出しても整列済み。
+    // 全体と各枝で同値をまとめ、双方の順位を同時に決める。
+    void weighted_ranks(int all, int depth)
+    {
+        sort_members();
+        last_.assign(layout_.buckets.size() - all, -1);
+        last_[0] = 0;
+        const auto rank = [&](int id, ContourDistance distance)
+        {
+            auto &prev = last_[id - all];
+            auto &count = layout_.buckets[id].size;
+            if (prev != distance)
+            {
+                ++count;
+            }
+            prev = distance;
+            return static_cast<int>(count - 1);
+        };
+        for (const auto &[v, parent, d] : members_)
+        {
+            auto &step = layout_.steps[layout_.paths[v].begin + depth];
+            step.all_position = rank(all, d);
+            step.branch_position = rank(step.branch, d);
+        }
+        assign_offsets(all);
+        auto &distances = layout_.weighted->distances;
+        distances[layout_.buckets[all].offset] = 0;
+        for (const auto &[v, parent, d] : members_)
+        {
+            const auto &step = layout_.steps[layout_.paths[v].begin + depth];
+            distances[layout_.buckets[all].offset + step.all_position] = d;
+            distances[layout_.buckets[step.branch].offset + step.branch_position] = d;
+        }
+    }
+
+    template <class Fn>
+    void neighbors(int v, int prev, Fn visit) const
+    {
+        const auto parent = parents_[v];
+        if (parent >= 0 && parent != prev && !removed_[parent])
+        {
+            visit(parent, v);
+        }
+        for (int child = first_[v]; child < first_[v + 1]; ++child)
+        {
+            if (child != prev && !removed_[child])
+            {
+                visit(child, child);
+            }
+        }
+    }
+
+    template <bool Uniform>
+    void process(Part part)
+    {
+        const auto [centroid, depth, length] = part;
+        const auto all = static_cast<int>(layout_.buckets.size());
+        auto &whole = layout_.buckets.emplace_back();
+        const auto save = [&](int v, ContourStep step)
+        {
+            layout_.steps[layout_.paths[v].begin + depth] = step;
+        };
+        if (length)
+        {
+            whole.size = length;
+            assign_offsets(all);
+            const auto start = Uniform ? 0 : static_cast<int>(layout_.weighted->positions.size());
+            ContourPosition coordinate;
+            int prev = -1, v = centroid;
+            for (int i = 0; i < length; ++i)
+            {
+                save(v, {all, ContourLayout::kLine, i, start});
+                if constexpr (!Uniform)
+                {
+                    layout_.weighted->positions.push_back(coordinate);
+                }
+                neighbors(v, prev, [&](int to, int edge)
+                          {
+                              if constexpr (!Uniform)
+                              {
+                                  coordinate = coordinate.shift(weights_[edge]);
+                              }
+                              prev = v;
+                              v = to;
+                          });
+            }
+            return;
+        }
+        removed_[centroid] = true;
+        whole.size = 1;
+        save(centroid, {all, -1, 0, 0});
+        members_.clear();
+        neighbors(centroid, -1, [&](int start, int edge)
+                  {
+                      const auto id = static_cast<int>(layout_.buckets.size());
+                      auto &branch = layout_.buckets.emplace_back();
+                      auto i = members_.size();
+                      members_.push_back({start, centroid, Uniform ? 1 : weights_[edge]});
+                      for (; i < members_.size(); ++i)
+                      {
+                          const auto [v, parent, d] = members_[i];
+                          const auto pos = Uniform ? static_cast<int>(d) : 0;
+                          save(v, {all, id, pos, pos - 1});
+                          neighbors(v, parent, [&](int to, int edge_id)
+                                    {
+                                        members_.push_back({to, v, Uniform ? d + 1 : contour_distance_add(d, weights_[edge_id])});
+                                    });
+                      }
+                      if constexpr (Uniform)
+                      {
+                          branch.size = static_cast<std::size_t>(members_.back().distance);
+                          whole.size = std::max(whole.size, branch.size + 1);
+                      }
+                  });
+        if constexpr (!Uniform)
+        {
+            weighted_ranks(all, depth);
+        }
+        else
+        {
+            assign_offsets(all);
+        }
+    }
+
+public:
+    // 幅優先順に番号を振り直し、v の子を [first_[v],first_[v+1]) に並べる。
+    ContourLayoutBuilder(ContourGraph graph, ContourLayout &layout, bool uniform)
+        : first_(graph.size() + 1), layout_(layout), removed_(graph.size()), parents_(graph.size(), -1), sizes_(graph.size())
+    {
+        if (!uniform)
+        {
+            weights_.resize(graph.size());
+        }
+        order_.reserve(graph.size());
+        order_.push_back(0);
+        removed_[0] = true;
+        for (std::size_t i = 0; i < order_.size(); ++i)
+        {
+            first_[i] = static_cast<int>(order_.size());
+            for (auto [to, length] : graph[order_[i]])
+            {
+                if (removed_[to])
+                {
+                    continue;
+                }
+                removed_[to] = true;
+                parents_[order_.size()] = static_cast<int>(i);
+                if (!uniform)
+                {
+                    weights_[order_.size()] = length;
+                }
+                order_.push_back(to);
+            }
+        }
+        first_.back() = static_cast<int>(graph.size());
+#ifndef SKIP_RUNTIME_CHECKS
+        if (order_.size() != graph.size())
+        {
+            throw std::invalid_argument("TreeContourIndex: graph is not a tree");
+        }
+#endif
+        std::fill(removed_.begin(), removed_.end(), 0);
+    }
+
+    void run()
+    {
+        decompose();
+        std::fill(removed_.begin(), removed_.end(), 0);
+        layout_.steps.resize(step_count_);
+        // 成分ごとに全体の表を 1 個、親子関係ごとに枝の表を 1 個だけ作る。
+        // process 内で使う表への参照は、この確保により無効にならない。
+        layout_.buckets.reserve(2 * parts_.size() - 1);
+        if (weights_.empty())
+        {
+            for (auto p : parts_)
+            {
+                process<true>(p);
+            }
+        }
+        else
+        {
+            layout_.weighted = std::make_unique<ContourLayout::Weighted>();
+            // 各段で全体と枝の最大 2 個の順位を持つ。各頂点の最終段では枝がない。
+            layout_.weighted->distances = std::make_unique_for_overwrite<ContourDistance[]>(2 * step_count_ - order_.size());
+
+            for (auto p : parts_)
+            {
+                process<false>(p);
+            }
+        }
+        // 公開 API が参照する添字は入力の頂点番号。
+        auto paths = layout_.paths;
+        for (std::size_t i = 0; i < order_.size(); ++i)
+        {
+            layout_.paths[order_[i]] = paths[i];
+        }
+    }
 };
 
-inline void append_contour_edge(ContourGraph &graph, TreeContourEdge edge, [[maybe_unused]] int n)
+inline void count_contour_edge(ContourGraph &graph, TreeContourEdge edge, [[maybe_unused]] int n)
 {
     const auto [u, v, length] = edge;
 #ifndef SKIP_RUNTIME_CHECKS
@@ -311,8 +664,8 @@ inline void append_contour_edge(ContourGraph &graph, TreeContourEdge edge, [[may
         throw std::invalid_argument("TreeContourIndex: negative edge length");
     }
 #endif
-    graph[u].push_back({v, length});
-    graph[v].push_back({u, length});
+    ++graph.offsets[u];
+    ++graph.offsets[v];
 }
 
 template <class Edge>
@@ -333,16 +686,36 @@ std::shared_ptr<const ContourLayout> build_contour_layout(int n, std::span<const
     {
         return result;
     }
+    if (n == 1)
+    {
+        result->paths.push_back({0, 1});
+        result->steps.push_back({0, -1, 0, 0});
+        result->buckets.push_back({1, 0});
+        result->cells = 1;
+        return result;
+    }
     ContourGraph graph(n);
+    result->scale = contour_edge(edges.front()).length;
+    bool uniform = true;
     for (const auto &input : edges)
     {
-        append_contour_edge(graph, contour_edge(input), n);
+        uniform &= result->scale == contour_edge(input).length;
+        count_contour_edge(graph, contour_edge(input), n);
     }
-#ifndef SKIP_RUNTIME_CHECKS
-    check_contour_tree(graph);
-#endif
+    for (int v = 1; v <= n; ++v)
+    {
+        graph.offsets[v] += graph.offsets[v - 1];
+    }
+    for (const auto &input : edges)
+    {
+        const auto [u, v, w] = contour_edge(input);
+        graph.arcs[--graph.offsets[u]] = {v, w};
+        graph.arcs[--graph.offsets[v]] = {u, w};
+    }
     result->paths.resize(n);
-    ContourLayoutBuilder(graph, *result).run();
+    ContourLayoutBuilder(std::move(graph), *result, uniform).run();
+    // 全ての辺長が等しければ全体の表の要素数は最大の辺数距離 + 1。
+    result->bound = static_cast<int>(std::min<std::size_t>(n, 2 * result->buckets.front().size - 1));
     return result;
 }
 
@@ -474,7 +847,7 @@ public:
             const auto &layout = *index_.layout_;
             for (std::size_t v = 0; v < initial.size(); ++v)
             {
-                for (const auto &step : layout.paths[v])
+                for (const auto &step : layout.path(v))
                 {
                     tree_.append_initial(layout.buckets[step.all], step.all_position, initial[v]);
                     if (step.branch >= 0)
@@ -491,7 +864,7 @@ public:
     {
         index_.check_vertex(v);
         const auto &layout = *index_.layout_;
-        for (const auto &step : layout.paths[v])
+        for (const auto &step : layout.path(v))
         {
             tree_.add(layout.buckets[step.all], step.all_position, delta);
             if (step.branch >= 0)
@@ -556,7 +929,7 @@ public:
         index_.check_vertex(v);
         auto result = initial_[v];
         const auto &layout = *index_.layout_;
-        for (const auto &step : layout.paths[v])
+        for (const auto &step : layout.path(v))
         {
             result += tree_.prefix(layout.buckets[step.all], step.all_position + 1);
             if (step.branch >= 0)

@@ -19,7 +19,9 @@ std::uint64_t count_distinct_subsequences(const Sequence &sequence,
 
 戻り値は `std::uint64_t` の剰余です。法は1以上で、0の場合は `std::invalid_argument` を送出します。空部分列も含める場合は、結果に1を足して再度剰余を取ります。
 
-左から順に要素を加え、直前に同じ値を使って作った部分列の重複を引きます。要素数を $N$ とすると、値の幅（最大値と最小値の差）が $N$ 未満なら $O(N)$ 時間、その他は座標圧縮を含めて $O(N\log(N+1))$ 時間です。追加領域は $O(N)$ です。
+左から順に要素を加え、直前に同じ値を使って作った部分列の重複を引きます。値が大きく離れていても、最大値に比例する配列を用意する必要はありません。
+
+要素数を $N$、整数型のビット幅を $B$ とすると、計算時間は最大で $O(NB)$、追加領域は $O(N)$ です。32ビットや64ビットなど型を固定すると、時間も $O(N)$ です。
 
 [使用例](../Examples/number_of_subsequences_example.cpp) ／ [Verify](../Verify/current/submissions/number_of_subsequences.cpp)
 

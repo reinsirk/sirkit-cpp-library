@@ -67,15 +67,7 @@ BUNDLES = {
         Component("Graph/SCC.cpp", "SCC_GRAPH"),
     ),
     "DSU_On_Tree": (Component("Graph/Subtree_Intervals.cpp", "SUBTREE_INTERVALS"),),
-    "Dynamic_Color_Component_Sum": (
-        Component("Graph/Heavy_Light_Decomposition.cpp", "UNWEIGHTED_GRAPH"),
-        Component("Graph/Heavy_Light_Decomposition.cpp", "HLD_QUERY_HELPERS"),
-        Component("Graph/Heavy_Light_Decomposition.cpp", "HEAVY_LIGHT_VALUES_FORWARD"),
-        Component("Graph/Heavy_Light_Decomposition.cpp", "HEAVY_LIGHT_DECOMPOSITION"),
-        Component("DataStructure/Fenwick_Tree.cpp", "HLD_FENWICK_ACCESS_FORWARD"),
-        Component("DataStructure/Fenwick_Tree.cpp", "FENWICK_STORAGE_TYPE"),
-        Component("DataStructure/Fenwick_Tree.cpp", "FENWICK_TREE"),
-    ),
+    "Dynamic_Color_Component_Sum": (Component("DataStructure/Hierarchical_Bitset.cpp", "HIERARCHICAL_BITSET"),),
     "Dynamic_Steiner_Subtree": LCA_COMPONENTS,
     "Dynamic_Tree_Distances": (
         *LCA_COMPONENTS,
@@ -127,14 +119,7 @@ BUNDLES = {
     ),
     "Tree_Walk_Orientation": (Component("Graph/Linear_LCA.cpp", "LINEAR_LCA"),),
     "Tree_Distance_Layers": LCA_COMPONENTS,
-    "Tree_Distance_Sums": (
-        Component("Graph/Heavy_Light_Decomposition.cpp", "UNWEIGHTED_GRAPH"),
-        Component("Graph/Heavy_Light_Decomposition.cpp", "HLD_QUERY_HELPERS"),
-        Component("Graph/Heavy_Light_Decomposition.cpp", "HEAVY_LIGHT_VALUES_FORWARD"),
-        Component("Graph/Heavy_Light_Decomposition.cpp", "HEAVY_LIGHT_DECOMPOSITION"),
-        Component("DataStructure/Lazy_Segment_Tree.cpp", "SEGMENT_ARRAY_CAPACITY"),
-        Component("DataStructure/Lazy_Segment_Tree.cpp", "LAZY_SEGMENT_TREE"),
-    ),
+    "Tree_Distance_Sums": (),
     "Tree_Marked_Diameter": LCA_COMPONENTS,
     "Tree_Mo": (
         *LCA_COMPONENTS,
@@ -153,13 +138,9 @@ BUNDLES = {
         Component("Graph/MST_Sensitivity.cpp", "MST_SENSITIVITY"),
     ),
     "Tree_Backedge_Absorption": (Component("Graph/Subtree_Intervals.cpp", "SUBTREE_INTERVALS"),),
-    "Tree_Edge_Color_Path_Counts": (
-        Component("Graph/Centroid_Decomposition.cpp", "UNWEIGHTED_GRAPH"),
-        Component("Graph/Centroid_Decomposition.cpp", "CENTROID_DECOMPOSITION"),
-    ),
+    "Tree_Edge_Color_Path_Counts": (),
     "Tree_Nearest_Marked": (
         Component("Graph/Centroid_Decomposition.cpp", "UNWEIGHTED_GRAPH"),
-        Component("Graph/Centroid_Decomposition.cpp", "CENTROID_DECOMPOSITION"),
     ),
     "Two_Nearest_Source_Groups": (Component("Graph/Shortest_Path_Edge_Usage.cpp", "SHORTEST_PATH_DISTANCE"),),
     "Undirected_Xor_Walks": (

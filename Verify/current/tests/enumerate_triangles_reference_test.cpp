@@ -56,6 +56,39 @@ int main()
             }
         }
     }
+    // 頂点番号に隙間を入れた完全グラフ。共通の出先が64個そろう場合と端数を通す。
+    for (int size : {63, 64, 65, 128, 129})
+    {
+        std::vector<std::pair<int, int>> edges;
+        for (int i = 0; i < size; ++i)
+        {
+            for (int j = 0; j < i; ++j) edges.emplace_back(2 * i, 2 * j);
+        }
+        edges.emplace_back(0, 1);
+        edges.emplace_back(3, 2);
+        std::ranges::shuffle(edges, random);
+        result.clear();
+        sirkit::enumerate_triangles(2 * size, edges, visit);
+        assert(result.size() == static_cast<std::size_t>(size * (size - 1) * (size - 2) / 6));
+        for (auto [a, b, c] : result) assert(((a | b | c) & 1) == 0);
+    }
+    // 両側の番号を交互に並べた完全二部グラフ。2辺の道は多いが三角形はない。
+    {
+        std::vector<std::pair<int, int>> edges;
+        for (int i = 0; i < 130; i += 2)
+            for (int j = 1; j < 130; j += 2) edges.emplace_back(i, j);
+        result.clear();
+        sirkit::enumerate_triangles(130, edges, visit);
+        assert(result.empty());
+    }
+    // 葉同士の辺が多くても、残った三角形だけは列挙する。
+    {
+        std::vector<std::pair<int, int>> edges{{0, 1}, {1, 2}, {2, 0}};
+        for (int i = 3; i < 203; i += 2) edges.emplace_back(i, i + 1);
+        result.clear();
+        sirkit::enumerate_triangles(203, edges, visit);
+        assert(result.size() == 1 && result.contains({0, 1, 2}));
+    }
     try
     {
         sirkit::enumerate_triangles(-1, {}, visit);

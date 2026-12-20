@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/range_affine_point_get
-// Submission: https://judge.yosupo.jp/submission/420414
+// Submission: https://judge.yosupo.jp/submission/424990
 
 // Library: DataStructure/Dual_Segment_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -27,6 +27,7 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <bit>
 #include <concepts>
 #include <cstddef>
 #include <functional>
@@ -77,6 +78,7 @@ class DualSegmentTree {
     std::size_t base_=1;
     unsigned height_=0;
     bool failed_=false;
+    bool read_since_apply_ = false;
 
     template<class Values> void initialize(const Values& values) {
         const std::size_t n=values.size();
@@ -119,6 +121,16 @@ class DualSegmentTree {
         apply_node(p*2,*lazy_[p]); apply_node(p*2+1,*lazy_[p]);
         lazy_[p].reset();
     }
+    template<bool Left>
+    void apply_side(std::size_t leaf, unsigned h, unsigned stop, const Action& f) {
+        for (; h > stop; --h) {
+            const auto p = leaf >> h;
+            push(p);
+            const auto child = leaf >> (h - 1);
+            if ((child & 1) == (Left ? 0 : 1)) apply_node(child ^ 1, f);
+        }
+        apply_node(leaf >> h, f);
+    }
     void push_path(std::size_t p) {
         for(unsigned h=height_;h>0;--h) push(p>>h);
     }
@@ -135,7 +147,8 @@ public:
     }
     DualSegmentTree(DualSegmentTree&& other) noexcept
         :config_(other.config_),values_(std::move(other.values_)),lazy_(std::move(other.lazy_)),
-         base_(std::exchange(other.base_,1)),height_(std::exchange(other.height_,0)),failed_(std::exchange(other.failed_,false)) {
+         base_(std::exchange(other.base_,1)),height_(std::exchange(other.height_,0)),failed_(std::exchange(other.failed_,false)),
+         read_since_apply_(std::exchange(other.read_since_apply_,false)) {
         other.values_.clear();other.lazy_.clear();
     }
     DualSegmentTree& operator=(DualSegmentTree&& other) noexcept {
@@ -144,6 +157,7 @@ public:
     void swap(DualSegmentTree& other) noexcept {
         using std::swap;swap(config_,other.config_);values_.swap(other.values_);lazy_.swap(other.lazy_);
         swap(base_,other.base_);swap(height_,other.height_);swap(failed_,other.failed_);
+        swap(read_since_apply_,other.read_since_apply_);
     }
     friend void swap(DualSegmentTree& a,DualSegmentTree& b) noexcept {a.swap(b);}
     std::size_t size() const noexcept{return values_.size();}
@@ -151,7 +165,7 @@ public:
     bool usable() const noexcept{return !failed_;}
     void clear() noexcept {
         std::vector<T>{}.swap(values_);std::vector<std::optional<Action>>{}.swap(lazy_);
-        base_=1;height_=0;failed_=false;
+        base_=1;height_=0;failed_=false;read_since_apply_=false;
     }
     void reset(const std::vector<T>& values) {DualSegmentTree next(values,config_);swap(next);}
     void reset(std::span<const T> values) {DualSegmentTree next(values,config_);swap(next);}
@@ -160,17 +174,40 @@ public:
         check_range(l,r);
         operate([&]{
             if(l==r)return;
+            read_since_apply_ = false;
             l+=base_;r+=base_;
-            // 境界の古い作用を先に降ろし、残る被覆節点には新しい作用を後から合成する。
-            push_path(l);push_path(r-1);
-            while(l<r) {if(l&1)apply_node(l++,f);if(r&1)apply_node(--r,f);l/=2;r/=2;}
+            // 両端の共通祖先は一度だけ伝播する。節点全体を覆えばそこで合成できる。
+            const unsigned a = std::countr_zero(l), b = std::countr_zero(r);
+            const unsigned split = static_cast<unsigned>(std::bit_width(l ^ (r - 1)));
+            const unsigned stop = std::min(a, b);
+            for (unsigned h = height_; h > stop && h >= split; --h) push(l >> h);
+            if (stop == split) {
+                apply_node(l >> stop, f);
+                return;
+            }
+            // 左端からは右の兄弟、右端からは左の兄弟を区間に含める。
+            apply_side<true>(l, split - 1, a, f);
+            apply_side<false>(r - 1, split - 1, b, f);
         });
     }
     void apply(std::size_t p,const Action& f) {
         check_point(p);operate([&]{push_path(base_+p);values_[p]=std::invoke(config_->mapping,f,values_[p]);});
     }
     T get(std::size_t p) {
-        check_point(p);return operate([&]{push_path(base_+p);return values_[p];});
+        check_point(p);return operate([&]{
+            // 区間更新後の最初の取得は、葉から古い順に作用させて兄弟への書き込みを省く。
+            // 取得が続くときは伝播して後続の取得で同じ作用を繰り返さない。
+            if (read_since_apply_) {
+                push_path(base_ + p);
+                return T(values_[p]);
+            }
+            read_since_apply_ = true;
+            T value = values_[p];
+            for (auto i = (base_ + p) / 2; i; i /= 2) {
+                if (lazy_[i]) value = std::invoke(config_->mapping, *lazy_[i], value);
+            }
+            return value;
+        });
     }
     T operator[](std::size_t p) {return get(p);}
     void set(std::size_t p,const T& value) {

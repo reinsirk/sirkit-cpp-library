@@ -53,7 +53,8 @@ std::vector<std::vector<Value>> tree_distances(int n, const std::vector<TreeCont
             {
                 if (distance[start][v] < 0)
                 {
-                    distance[start][v] = distance[start][u] + w;
+                    const auto remaining = std::numeric_limits<Value>::max() - distance[start][u];
+                    distance[start][v] = distance[start][u] + std::min(w, remaining);
                     queue.push_back(v);
                 }
             }
@@ -83,8 +84,14 @@ void check(int n, const std::vector<TreeContourEdge> &edges, bool weighted, std:
     for (int query = 0; query < 185; ++query)
     {
         const int v = static_cast<int>(random() % n), u = static_cast<int>(random() % n);
-        const Value left = static_cast<Value>(random() % (3 * n + 15)) - n / 2 - 5;
-        const Value right = static_cast<Value>(random() % (3 * n + 15)) - n / 2 - 5;
+        Value left = static_cast<Value>(random() % (3 * n + 15)) - n / 2 - 5;
+        Value right = static_cast<Value>(random() % (3 * n + 15)) - n / 2 - 5;
+        if (query % 3 == 0)
+        {
+            const auto d = all_distances[v][u];
+            left = query % 2 == 0 ? std::numeric_limits<Value>::min() : d;
+            right = d == std::numeric_limits<Value>::max() ? d : d + 1;
+        }
         const Value point_delta = static_cast<Value>(random() % 61) - 30;
         const Value range_delta = static_cast<Value>(random() % 61) - 30;
         sums.add(u, point_delta);
@@ -192,6 +199,28 @@ int main()
     assert(modular_from_values.sum(0, 1, 4).value == 0 && modular_range_from_values.get(2).value == 3);
 
     std::mt19937 random(822395);
+    // 1 辺の長さと始点からの累積距離とで、必要なビット数が異なる。
+    constexpr auto maximum = std::numeric_limits<Value>::max();
+    for (const auto n : {64, 65, 66, 127})
+    {
+        for (const auto length : std::array<Value, 6>{0, 1, 7, maximum, -1, -2})
+        {
+            for (const auto shape : {0, 1, 2})
+            {
+                std::vector<TreeContourEdge> edges;
+                for (int i = 1; i < n; ++i)
+                {
+                    const int p = shape == 0 ? i - 1 : (shape == 1 ? 0 : (i - 1) / 2);
+                    const auto w = length == -1 ? (i % 2 == 0 ? maximum - i : 0)
+                                 : length == -2 ? (static_cast<Value>(random()) << 16)
+                                                : length;
+                    edges.push_back({i, p, w});
+                }
+                std::shuffle(edges.begin(), edges.end(), random);
+                check(n, edges, true, random);
+            }
+        }
+    }
     for (int trial = 0; trial < 500; ++trial)
     {
         const int n = 1 + static_cast<int>(random() % 26);

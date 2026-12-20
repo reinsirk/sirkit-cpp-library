@@ -12,6 +12,9 @@
 // 補助領域O(A*(P+1))。同じ禁止語の重複は結果に影響しない。
 //
 // [同梱のAho–Corasick]
+// aho_corasick_links<Alphabet=26,First='a'>(patterns): stringまたはstring_viewのvectorからAhoLinksを返す。文字範囲は下記と同じ。
+// parentとfailureは状態ごとの親と失敗リンク。根は0。terminalは入力順の終端状態。空語・重複可。
+// 語数P、総文字数L、分岐点数Bに対しO(1+P+L+B*Alphabet)時間・領域。状態番号は追加順。
 // AhoCorasick<Alphabet=26,First='a'>: 符号なしバイトFirst..First+Alphabet-1を扱う。Alphabetは1..256。
 // ByteAhoCorasick: 全バイト版AhoCorasick<256,0>。各状態にAlphabet本の遷移を保持する。
 // add(pattern): 構築前に語を追加し0始まりIDを返す。空語・同じ語の重複も別ID。O(語長+新状態数*Alphabet)。
@@ -70,11 +73,15 @@
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <memory>
 #include <stdexcept>
+#include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -88,13 +95,15 @@ template <std::size_t Alphabet>
 struct AhoNode {
     std::array<int, Alphabet> next;
     int failure = 0, dictionary = -1, head = -1, parent = 0;
-    std::uint64_t terminal = 0, outputs = 0;
+    // 出力数は登録パターン数以下。テキスト全体の累計だけ64ビットにする。
+    int terminal = 0;
+    // build前は子なし(-1)、唯一の辺の文字、複数の子(-2)。幅優先順に出力数で置換する。
+    int child_hint_or_outputs = -1;
     AhoNode() noexcept { next.fill(-1); }
 };
 struct AhoPattern {
-    int state;
+    int state, next;
     std::size_t length;
-    int next;
 };
 inline void CheckAhoIndexLimit(std::size_t size, const char* message) {
     if (size >= static_cast<std::size_t>(std::numeric_limits<int>::max()))
@@ -163,6 +172,13 @@ class AhoCorasick {
         (void)pattern;
 #endif
     }
+    void initialize_root(std::size_t length) {
+        detail::CheckAhoIndexLimit(length, "AhoCorasick: too many states");
+        // Every prefix of the first word needs a node. Respect an explicit reservation.
+        if (nodes_.capacity() == 0)
+            nodes_.reserve(std::bit_ceil(length + 1));
+        nodes_.emplace_back();
+    }
 public:
     AhoCorasick() = default;
     AhoCorasick(const AhoCorasick&) = default;
@@ -204,7 +220,7 @@ public:
         if (built_) throw std::logic_error("AhoCorasick: add after build");
 #endif
         detail::CheckAhoIndexLimit(patterns_.size(), "AhoCorasick: too many patterns");
-        if (nodes_.empty()) nodes_.emplace_back();
+        if (nodes_.empty()) initialize_root(pattern.size());
         int state = 0;
         for (unsigned char c : pattern) {
             const auto symbol = letter(c);
@@ -215,11 +231,13 @@ public:
                 nodes_.emplace_back();
                 nodes_[next].parent = state;
                 nodes_[state].next[symbol] = next;
+                auto& hint = nodes_[state].child_hint_or_outputs;
+                hint = hint == -1 ? static_cast<int>(symbol) : -2;
             }
             state = next;
         }
         const int id = static_cast<int>(patterns_.size());
-        patterns_.push_back({state, pattern.size(), nodes_[state].head});
+        patterns_.push_back({state, nodes_[state].head, pattern.size()});
         nodes_[state].head = id; ++nodes_[state].terminal;
         return id;
     }
@@ -227,28 +245,46 @@ public:
         if (built_) return;
         if (nodes_.empty()) nodes_.emplace_back();
         std::vector<int> order; order.reserve(nodes_.size()); order.push_back(0);
-        nodes_[0].outputs = nodes_[0].terminal;
+        nodes_[0].child_hint_or_outputs = nodes_[0].terminal;
         for (std::size_t symbol = 0; symbol < Alphabet; ++symbol) {
             auto& next = nodes_[0].next[symbol];
             if (next == -1) next = 0;
             else {
                 nodes_[next].failure = 0;
                 nodes_[next].dictionary = nodes_[0].head != -1 ? 0 : -1;
-                nodes_[next].outputs = nodes_[next].terminal + nodes_[0].outputs;
                 order.push_back(next);
             }
         }
         for (std::size_t at = 1; at < order.size(); ++at) {
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__))
+            // Queued states already have a failure link, even across BFS levels.
+            if (at + 16 < order.size()) {
+                const auto &future = nodes_[order[at + 16]];
+                __builtin_prefetch(&future.failure);
+                __builtin_prefetch(&nodes_[future.failure].next);
+            }
+#endif
             const int state = order[at], fail = nodes_[state].failure;
-            for (std::size_t symbol = 0; symbol < Alphabet; ++symbol) {
-                auto& next = nodes_[state].next[symbol];
-                if (next == -1) next = nodes_[fail].next[symbol];
-                else {
-                    const int ancestor = nodes_[fail].next[symbol];
-                    nodes_[next].failure = ancestor;
-                    nodes_[next].dictionary = nodes_[ancestor].head != -1 ? ancestor : nodes_[ancestor].dictionary;
-                    nodes_[next].outputs = nodes_[next].terminal + nodes_[ancestor].outputs;
-                    order.push_back(next);
+            auto& node = nodes_[state];
+            const auto& fallback = nodes_[fail].next;
+            const int hint = node.child_hint_or_outputs;
+            node.child_hint_or_outputs = node.terminal + nodes_[fail].child_hint_or_outputs;
+            const auto link = [&](int next, int ancestor) {
+                nodes_[next].failure = ancestor;
+                nodes_[next].dictionary = nodes_[ancestor].head != -1 ? ancestor : nodes_[ancestor].dictionary;
+                order.push_back(next);
+            };
+            if (hint >= 0) {
+                const int child = node.next[hint];
+                node.next = fallback;
+                node.next[hint] = child;
+                link(child, fallback[hint]);
+            } else if (hint == -1) {
+                node.next = fallback;
+            } else {
+                for (std::size_t c = 0; c < Alphabet; ++c) {
+                    if (node.next[c] == -1) node.next[c] = fallback[c];
+                    else link(node.next[c], fallback[c]);
                 }
             }
         }
@@ -258,13 +294,13 @@ public:
         require_built(); check_state(state); return nodes_[state].next[letter(c)];
     }
     [[nodiscard]] int failure(int state) const { require_built(); check_state(state); return nodes_[state].failure; }
-    [[nodiscard]] std::uint64_t output_count(int state) const { require_built(); check_state(state); return nodes_[state].outputs; }
+    [[nodiscard]] std::uint64_t output_count(int state) const { require_built(); check_state(state); return nodes_[state].child_hint_or_outputs; }
     std::uint64_t count_total(std::string_view text) const {
         require_built();
-        int state = 0; auto total = nodes_[0].terminal;
+        int state = 0; std::uint64_t total = nodes_[0].terminal;
         for (unsigned char c : text) {
             state = nodes_[state].next[letter(c)];
-            total = detail::AddAhoMatchCount(total, nodes_[state].outputs);
+            total = detail::AddAhoMatchCount(total, nodes_[state].child_hint_or_outputs);
         }
         return total;
     }
@@ -275,7 +311,10 @@ public:
         int state = 0;
         for (unsigned char c : text) { state = nodes_[state].next[letter(c)]; ++visits[state]; }
         for (std::size_t at = order_.size(); at > 1; --at) {
-            const int current = order_[at - 1]; visits[nodes_[current].failure] += visits[current];
+            const int current = order_[at - 1];
+            // All descendants have contributed. Skip the node lookup for a zero subtotal.
+            if (visits[current] != 0)
+                visits[nodes_[current].failure] += visits[current];
         }
         std::vector<std::uint64_t> result(patterns_.size());
         for (std::size_t i = 0; i < patterns_.size(); ++i) result[i] = visits[patterns_[i].state];
@@ -300,6 +339,136 @@ public:
         return matches;
     }
 };
+#endif
+
+#ifndef SIRKIT_AHO_LINKS_DEFINED
+#define SIRKIT_AHO_LINKS_DEFINED
+struct AhoLinks {
+    std::vector<int> parent, failure, terminal;
+};
+
+template <std::size_t Alphabet = 26, unsigned First = 'a', class Word>
+AhoLinks aho_corasick_links(const std::vector<Word> &patterns) {
+    static_assert(std::is_same_v<Word, std::string> || std::is_same_v<Word, std::string_view>);
+    static_assert(Alphabet > 0 && Alphabet <= 256 && First <= 256 - Alphabet);
+    // Positive: one child. Negative: complemented index of a branching row.
+    struct Children {
+        int target = 0;
+        unsigned char symbol = 0;
+    };
+    std::vector<Children> children;
+    std::vector<std::array<int, Alphabet>> rows;
+    AhoLinks result;
+    const auto letter = [](unsigned char c) {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (static_cast<unsigned>(c) - First >= Alphabet)
+            throw std::out_of_range("AhoCorasick: character outside alphabet");
+#endif
+        return static_cast<unsigned char>(c - First);
+    };
+    std::size_t capacity = 1;
+    for (const auto &word : patterns) {
+        detail::CheckAhoIndexLimit(word.size(), "AhoCorasick: word too long");
+        capacity = std::min<std::size_t>(std::numeric_limits<int>::max(), capacity + word.size());
+    }
+    children.reserve(capacity);
+    result.parent.reserve(capacity);
+    result.terminal.reserve(patterns.size());
+    children.emplace_back();
+    result.parent.push_back(0);
+    const auto child = [&](int state, unsigned char symbol) {
+        const auto &node = children[state];
+        if (node.target < 0) return rows[~node.target][symbol];
+        return node.symbol == symbol ? node.target : 0;
+    };
+    std::string_view previous;
+    for (const auto &word : patterns) {
+        int state = 0;
+        std::size_t pos = 0;
+        // Backtrack only when the common prefix saves more edges than we climb.
+        if (previous.size() >= 8 && word.size() >= previous.size() / 2) {
+            const auto length = static_cast<std::size_t>(
+                std::mismatch(previous.begin(), previous.end(), word.begin(), word.end()).first - previous.begin());
+            if (length > previous.size() / 2) {
+                state = result.terminal.back();
+                for (std::size_t i = previous.size(); i > length; --i)
+                    state = result.parent[state];
+                pos = length;
+            }
+        }
+        previous = word;
+        for (; pos < word.size(); ++pos) {
+            const auto symbol = letter(word[pos]);
+            int next = child(state, symbol);
+            if (next == 0) {
+                detail::CheckAhoIndexLimit(children.size() + (word.size() - pos - 1), "AhoCorasick: too many states");
+                next = static_cast<int>(children.size());
+                auto &node = children[state];
+                if (node.target == 0) {
+                    node = {next, symbol};
+                } else {
+                    if (node.target > 0) {
+                        rows.emplace_back();
+                        rows.back()[node.symbol] = node.target;
+                        node.target = ~static_cast<int>(rows.size() - 1);
+                    }
+                    rows[~node.target][symbol] = next;
+                }
+                // The first missing edge starts a new chain. No more lookups for this word.
+                result.parent.push_back(state);
+                for (++pos; pos < word.size(); ++pos) {
+                    result.parent.push_back(next);
+                    children.push_back({++next, letter(word[pos])});
+                }
+                children.emplace_back();
+            }
+            state = next;
+        }
+        result.terminal.push_back(state);
+    }
+    result.failure.resize(children.size());
+    auto order = std::make_unique_for_overwrite<int[]>(children.size());
+    order[0] = 0;
+    std::size_t tail = 1;
+    // Every non-root node is enqueued exactly once, by its parent.
+    for (std::size_t i = 0; i < children.size(); ++i) {
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__))
+        if (i + 8 < tail) {
+            const int future = order[i + 8];
+            __builtin_prefetch(&children[future]);
+            __builtin_prefetch(&children[result.failure[future]]);
+        }
+#endif
+        const int state = order[i];
+        const auto enqueue = [&](int next, unsigned char symbol) {
+            if (state != 0) {
+                int suffix = result.failure[state];
+                int link = child(suffix, symbol);
+                while (!link && suffix) {
+                    suffix = result.failure[suffix];
+                    link = child(suffix, symbol);
+                }
+                result.failure[next] = link;
+            }
+            order[tail++] = next;
+        };
+        const auto &node = children[state];
+        if (node.target > 0) {
+            enqueue(node.target, node.symbol);
+        } else if (node.target < 0) {
+            auto &row = rows[~node.target];
+            const int fallback = children[result.failure[state]].target;
+            // BFS visits each row once. After its own edges are queued, a missing
+            // edge may inherit a known transition from a shallower row.
+            // Zero still means we must search the failure chain.
+            for (std::size_t c = 0; c < Alphabet; ++c) {
+                if (row[c]) enqueue(row[c], static_cast<unsigned char>(c));
+                else if (fallback < 0) row[c] = rows[~fallback][c];
+            }
+        }
+    }
+    return result;
+}
 #endif
 
 #ifndef SIRKIT_BYTE_AHO_CORASICK_DEFINED

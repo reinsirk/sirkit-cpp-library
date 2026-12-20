@@ -34,7 +34,31 @@ struct MemberAction {
  MemberValue mapping(const MemberValue& x)const{return {a*x.x+b};}
  MemberAction composition(const MemberAction& old)const{return {a*old.a,a*old.b+b};}
 };
+// 節点と一致する区間、片端だけがそろう区間、最下段をまたぐ区間をすべて試す。
+void check_boundaries() {
+    for (std::size_t n : {1, 15, 16, 17}) {
+        for (std::size_t l = 0; l < n; ++l) {
+            for (std::size_t r = l + 1; r <= n; ++r) {
+                Tree tree(n, 1, Map{}, Comp{});
+                tree.apply(0, n, F{2, 3});
+                tree.apply(l, r, F{3, 1});
+                tree.apply(0, n, F{4, 5});
+                // 葉に近い古い作用から順に適用し、再取得で二重に適用しない。
+                assert(tree.get(l) == 69);
+                assert(tree.get(l) == 69);
+                tree.apply(l, r, F{0, 7});
+                assert(tree[r - 1] == 7);
+                auto all = tree.values();
+                for (std::size_t i = 0; i < n; ++i) {
+                    assert(all[i] == (l <= i && i < r ? 7u : 25u));
+                }
+            }
+        }
+    }
+}
+
 int main(){
+ check_boundaries();
  using ::sirkit::detail::DualSegmentLayout;
  assert((DualSegmentLayout(0, 4, 1) == std::pair<std::size_t, unsigned>{1, 0}));
  assert((DualSegmentLayout(5, 5, 8) == std::pair<std::size_t, unsigned>{8, 3}));

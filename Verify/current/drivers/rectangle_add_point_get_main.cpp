@@ -1,42 +1,57 @@
 // SPDX-License-Identifier: CC0-1.0
-#include "Verify/current/common/fast_io.hpp"
+#include "Verify/current/common/unsigned_decimal_input.hpp"
+#include "Verify/current/common/unsigned_decimal_output.hpp"
 
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
 #include <vector>
 
 int main()
 {
-    int n = 0, q = 0;
-    verify_in >> n >> q;
-    const auto read_rectangle = []
+    // この問題では座標・重みともに 0 以上 10^9 以下。
+    VerifyUnsignedDecimalInput input;
+    const auto n = input.next(), q = input.next();
+    const auto read_rectangle = [&]
     {
-        RectangleAdd rectangle{};
-        verify_in >> rectangle.left >> rectangle.bottom >> rectangle.right >> rectangle.top >> rectangle.weight;
-        return rectangle;
+        return RectangleAdd{input.next(), input.next(), input.next(), input.next(), input.next()};
     };
-    std::vector<RectangleAdd> initial(n);
-    for (auto &rectangle : initial)
+    std::vector<RectangleAdd> initial;
+    initial.reserve(n);
+    for (std::uint32_t i = 0; i < n; ++i)
     {
-        rectangle = read_rectangle();
+        initial.push_back(read_rectangle());
     }
     std::vector<RectangleAddPointGetOperation> operations;
     operations.reserve(q);
-    for (int i = 0; i < q; ++i)
+    for (std::uint32_t i = 0; i < q; ++i)
     {
-        int type = 0;
-        verify_in >> type;
-        if (type == 0)
+        if (input.next() == 0)
         {
             operations.emplace_back(read_rectangle());
         }
         else
         {
-            RectanglePointGet point{};
-            verify_in >> point.x >> point.y;
-            operations.emplace_back(point);
+            operations.emplace_back(RectanglePointGet{input.next(), input.next()});
         }
     }
+    std::array<char, 65536> buffer;
+    auto *cursor = buffer.data();
+    const auto flush = [&]
+    {
+        const auto bytes = static_cast<std::size_t>(cursor - buffer.data());
+        cursor = buffer.data();
+        return std::fwrite(buffer.data(), 1, bytes, stdout) == bytes;
+    };
     for (auto answer : offline_rectangle_add_point_get(initial, operations))
     {
-        verify_out << answer << '\n';
+        if (buffer.data() + buffer.size() - cursor < 21 && !flush())
+        {
+            return 1;
+        }
+        cursor = verify_write_unsigned(cursor, answer);
+        *cursor++ = '\n';
     }
+    return flush() ? 0 : 1;
 }

@@ -72,6 +72,8 @@ const std::vector<Operation> operations{Operation::count(1, 4, 4),
 auto counts = sirkit::point_set_range_frequencies<int>(values, operations); // {1, 2}
 ```
 
+この例では、最初の照会で値が 4 の位置は添字 2 だけです。添字 3 を 4 に変えると、同じ区間で添字 2 と 3 が該当します。元の `values` は変化しません。
+
 操作数を $q$ とし、$n+2q\le 2^{32}-3$ が必要です。ハッシュによる値の分類を含めて期待 $O((n+q+1)\log(n+2))$ 時間、追加領域は $O(n+q+1)$ です。
 
 [使用例](../Examples/point_set_range_frequency_example.cpp) ／ [Verify](../Verify/current/submissions/point_set_range_frequency.cpp) ／ [Library Checker](https://judge.yosupo.jp/problem/point_set_range_frequency)

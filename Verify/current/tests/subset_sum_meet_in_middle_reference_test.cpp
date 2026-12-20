@@ -99,6 +99,15 @@ int main()
     check_error<std::overflow_error>(std::array<Sum, 3>{kMax, kMin, -1});
     check_error<std::length_error>(std::array<Sum, 45>{});
 
+    // 両列の端が重なる場合、負の奇数の総和、圧縮後に再び離れる場合。
+    check(std::array<Sum, 10>{1, 2, 3, 0, 10, -1, -2, -3, 0, -11}, extremes);
+    check(std::array<Sum, 6>{kMin, kMax, 0, 0, 0, 0}, extremes);
+    const std::array<Sum, 44> zeros{};
+    const sirkit::MeetInMiddleSubsetSum all_zero(zeros);
+    assert(all_zero.count_exact(0) == (std::uint64_t{1} << 44));
+    assert(all_zero.count_at_most(0) == (std::uint64_t{1} << 44));
+    assert(all_zero.count_exact(1) == 0);
+
     std::mt19937 random(407151);
     for (int trial = 0; trial < 290; ++trial)
     {

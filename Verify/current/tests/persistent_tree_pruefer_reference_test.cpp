@@ -34,6 +34,25 @@ template<class F> void must_throw(F f) {
 
 void persistent_sum_test() {
     using Tree = PersistentSegmentTree<I, std::plus<I>>;
+    // 32ビットの境界は実際に数十GiBの木を確保せずに検査する。
+    using Links = sirkit::detail::PersistentTreeLinks;
+    const auto direct = Links::encode(UINT32_MAX, UINT32_MAX - 1, 13);
+    assert(direct.child(UINT32_MAX, false) == UINT32_MAX - 1);
+    assert(direct.child(UINT32_MAX, true) == 13);
+    for (auto parent : {1ULL << 32, 1ULL << 57}) {
+        for (auto sibling : {0ULL, parent / 2 + 13}) {
+            const auto left = Links::encode(parent, parent - 1, sibling);
+            const auto right = Links::encode(parent, sibling, parent - 1);
+            assert(left.child(parent, false) == parent - 1 && left.child(parent, true) == sibling);
+            assert(right.child(parent, false) == sibling && right.child(parent, true) == parent - 1);
+        }
+    }
+    Tree huge(std::numeric_limits<std::size_t>::max(), {}, 0);
+    const auto last = huge.set(huge.empty_root(), huge.size() - 1, 17);
+    const auto both = huge.set(last, 0, 19);
+    assert(huge.prod(both, 0, huge.size()) == 36 && huge.get(last, 0) == 0);
+    Tree blank(std::vector<I>{}, {}, 0);
+    assert(blank.allocated_nodes() == 0);
     ::sirkit::detail::CheckPersistentTreeNodeCapacity(3, 4);
     must_throw([] { ::sirkit::detail::CheckPersistentTreeNodeCapacity(4, 4); });
 #ifndef SKIP_RUNTIME_CHECKS

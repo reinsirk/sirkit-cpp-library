@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 879f39f8f9f4825e12f7262389a245b788869df6281e9475c9e2f75d1c691ba6
 // Verify: https://judge.yosupo.jp/problem/convex_layers
-// Submission: https://judge.yosupo.jp/submission/419826
+// Submission: https://judge.yosupo.jp/submission/425802
 
 // Library: Geometry/Convex_Layers.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -12,14 +13,13 @@
 // convex_layers(points): 凸包の境界上にあるすべての点を取り除く操作を繰り返し、各点の削除回を返す。
 // 戻り値は入力順、最初の層は1。同じ座標の点は同じ層。辺上の点や一直線上の残点も同時に取り除く。
 // x、yそれぞれの最大値と最小値の差は10^6以下。超える場合はoverflow_error。
-// O(N log²(N+1))時間・O(N)領域。
+// O(N log(N+1))時間・O(N)領域。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
-#include <bit>
+#include <limits>
 #include <cstddef>
 #include <cstdint>
-#include <numeric>
 #include <span>
 #include <stdexcept>
 #include <utility>
@@ -34,181 +34,213 @@ namespace detail
 {
 using ConvexLayerPoint = std::pair<std::int64_t, std::int64_t>;
 
+inline std::int64_t layer_cross(const ConvexLayerPoint &a, const ConvexLayerPoint &b, const ConvexLayerPoint &c)
+{
+    return (b.first - a.first) * (c.second - a.second) - (b.second - a.second) * (c.first - a.first);
+}
+
+// 内部節の番号は右の子の開始位置、葉 i の番号は n+i。最大値は空の印に使う。
+template <class Operation>
+void with_layer_index(std::size_t count, Operation operation)
+{
+    if (count <= std::numeric_limits<std::uint32_t>::max() / 2)
+    {
+        operation.template operator()<std::uint32_t>();
+    }
+    else
+    {
+        operation.template operator()<std::size_t>();
+    }
+}
+
+template <class Index>
 class ConvexLayerHull
 {
-    using Index = std::size_t;
+    static constexpr Index kNone = Index(-1);
 
-    struct Bridge
+    struct Link
     {
-        Index branch = 0;
-        Index first = 0;
-        Index last = 0;
+        Index prev = kNone, next = kNone;
     };
 
-public:
-    ConvexLayerHull(std::span<const ConvexLayerPoint> points, std::int64_t direction)
-        : points_(points), direction_(direction), leaves_(std::bit_ceil(points.size())), tree_(2 * leaves_)
+    // 左の鎖を a まで、右の鎖を b から使う。切り離した a の次と b の前を保存する。
+    struct Bridge
     {
-        for (Index i = 0; i < points_.size(); ++i)
-        {
-            tree_[leaves_ + i] = {leaves_ + i, i, i};
-        }
-        for (auto node = leaves_; node > 1;)
-        {
-            --node;
-            Repair(node);
-        }
-    }
+        Index a, b, after, before;
+    };
 
-    bool Empty() const
+    struct Node
     {
-        return tree_[1].branch == 0;
-    }
+        Index first, last, left, right;
+        Bridge lower, upper;
+    };
 
-    void Boundary(std::vector<Index> &boundary) const
-    {
-        Collect(tree_[1], 0, points_.size() - 1, boundary);
-    }
-
-    void Erase(Index point)
-    {
-        auto node = leaves_ + point;
-        tree_[node] = {};
-        while (node > 1)
-        {
-            node /= 2;
-            const auto bridge = tree_[node];
-            if (bridge.branch != node || point == bridge.first || point == bridge.last)
-            {
-                Repair(node);
-            }
-        }
-    }
-
-private:
     std::span<const ConvexLayerPoint> points_;
-    std::int64_t direction_;
-    Index leaves_;
-    std::vector<Bridge> tree_;
+    std::vector<Link> lower_, upper_;
+    std::vector<Node> tree_;
+    Index n_, root_;
 
-    Bridge Child(Bridge hull, bool right) const
+    Index First(Index node) const
     {
-        return tree_[2 * hull.branch + right];
+        return node < n_ ? tree_[node].first : node - n_;
     }
 
-    static std::int64_t Cross(const ConvexLayerPoint &a, const ConvexLayerPoint &b, const ConvexLayerPoint &c)
+    Index Last(Index node) const
     {
-        return (b.first - a.first) * (c.second - a.second) - (b.second - a.second) * (c.first - a.first);
+        return node < n_ ? tree_[node].last : node - n_;
     }
 
-    void Collect(Bridge bridge, Index first, Index last, std::vector<Index> &boundary) const
+    // x+εy で左右を厳密に分離する。分割位置 m での直線 ac と db の高さの差を比較する。
+    // 傾きの分母を払うと定数項と ε の一次項だけが残る。
+    template <int Direction>
+    static bool AdvanceLeft(const ConvexLayerPoint &a, const ConvexLayerPoint &c, const ConvexLayerPoint &d,
+                            const ConvexLayerPoint &b, const ConvexLayerPoint &m)
     {
-        // 範囲はこの凸包上の点を少なくとも1つ含む。葉まで来たらその点を追加する。
-        if (bridge.branch >= leaves_)
-        {
-            boundary.push_back(bridge.first);
-            return;
-        }
-        if (first <= bridge.first)
-        {
-            Collect(Child(bridge, false), first, std::min(last, bridge.first), boundary);
-        }
-        if (bridge.last <= last)
-        {
-            Collect(Child(bridge, true), std::max(first, bridge.last), last, boundary);
-        }
+        const auto ac = layer_cross(a, c, m), db = layer_cross(d, b, m);
+        const auto ordinary = db * (c.first - a.first) - ac * (b.first - d.first);
+        const auto diff = ordinary != 0 ? ordinary : db * (c.second - a.second) - ac * (b.second - d.second);
+        return Direction * diff <= 0;
     }
 
-    std::int64_t CompareHeight(const ConvexLayerPoint &a, const ConvexLayerPoint &b,
-                               const ConvexLayerPoint &c, const ConvexLayerPoint &d,
-                               const ConvexLayerPoint &midpoint_twice) const
+    static Bridge Connect(std::vector<Link> &links, Index a, Index b)
     {
-        const auto height_numerator = [&](const ConvexLayerPoint &from, const ConvexLayerPoint &to)
-        {
-            return (2 * from.second - midpoint_twice.second) * (to.first - from.first) +
-                   (midpoint_twice.first - 2 * from.first) * (to.second - from.second);
-        };
-        const auto ab = height_numerator(a, b);
-        const auto cd = height_numerator(c, d);
-        // x+εyで厳密に左右分離する。分母を払った多項式の定数項、εの係数の順に調べる。
-        const auto ordinary = ab * (d.first - c.first) - cd * (b.first - a.first);
-        const auto comparison = ordinary != 0 ? ordinary : ab * (d.second - c.second) - cd * (b.second - a.second);
-        return ((comparison > 0) - (comparison < 0)) * direction_;
+        const auto c = links[a].next, d = links[b].prev;
+        links[a].next = b;
+        links[b].prev = a;
+        return {a, b, c, d};
     }
 
-    Bridge FindBridge(Index node, Bridge left, Bridge right) const
+    template <int Direction>
+    Bridge Join(std::vector<Link> &links, Index split, Index a, Index b) const
     {
-        const auto child_width = leaves_ >> std::bit_width(node);
-        const auto split = (2 * node + 1) * child_width - leaves_;
-        const ConvexLayerPoint midpoint_twice{points_[split - 1].first + points_[split].first,
-                                              points_[split - 1].second + points_[split].second};
-
-        // 分割位置での支持直線の高さは、傾きを増すと左の凸包で増加し右の凸包で減少する。
-        // 2つの辺の傾きと高さを比較し、共通接線の接点を含む子へ下りる。
-        while (left.first != left.last || right.first != right.last)
+        for (;;)
         {
-            const auto &a = points_[left.first], &b = points_[left.last];
-            const auto &c = points_[right.first], &d = points_[right.last];
-            if (left.first == left.last)
+            const auto c = links[a].next, d = links[b].prev;
+            const bool left = c != kNone && Direction * layer_cross(points_[a], points_[c], points_[b]) >= 0;
+            const bool right = d != kNone && Direction * layer_cross(points_[a], points_[d], points_[b]) >= 0;
+            if (!left && !right)
             {
-                right = Child(right, direction_ * Cross(c, d, a) < 0);
-                continue;
+                return Connect(links, a, b);
             }
-            if (right.first == right.last)
+            // 両方進める場合も、分割位置で外側の支持線は反対側の鎖を切らない。
+            if (left && (!right || AdvanceLeft<Direction>(points_[a], points_[c], points_[d], points_[b], points_[split - 1])))
             {
-                left = Child(left, direction_ * Cross(a, b, c) >= 0);
-                continue;
-            }
-
-            const auto slope_order = direction_ *
-                                     ((b.second - a.second) * (d.first - c.first) -
-                                      (d.second - c.second) * (b.first - a.first));
-            const auto height_order = CompareHeight(a, b, c, d, midpoint_twice);
-            if (slope_order == 0 && height_order == 0)
-            {
-                // 同一直線では、境界上の点を隠さない最も短い橋を選ぶ。
-                left = Child(left, true);
-                right = Child(right, false);
-            }
-            else if (slope_order <= 0)
-            {
-                if (height_order <= 0)
-                {
-                    left = Child(left, true);
-                }
-                else
-                {
-                    right = Child(right, false);
-                }
-            }
-            else if (height_order <= 0)
-            {
-                right = Child(right, true);
+                a = c;
             }
             else
             {
-                left = Child(left, false);
+                b = d;
             }
         }
-        return {node, left.first, right.first};
     }
 
-    void Repair(Index node)
+    Index Build(Index begin, Index end)
     {
-        const auto left = tree_[2 * node];
-        const auto right = tree_[2 * node + 1];
-        if (left.branch == 0)
+        if (end == begin + 1)
         {
-            tree_[node] = right;
+            return begin + n_;
         }
-        else if (right.branch == 0)
+        const auto split = begin + (end - begin) / 2;
+        auto &node = tree_[split];
+        node.first = begin;
+        node.last = end - 1;
+        node.left = Build(begin, split);
+        node.right = Build(split, end);
+        node.lower = Join<1>(lower_, split, begin, end - 1);
+        node.upper = Join<-1>(upper_, split, begin, end - 1);
+        return split;
+    }
+
+    static Bridge Detach(Bridge bridge, std::vector<Link> &links, std::span<const std::size_t> layers, std::size_t layer)
+    {
+        links[bridge.a].next = bridge.after;
+        links[bridge.b].prev = bridge.before;
+        // 前の境界に残った点は引き続き境界にある。子を更新する前に接点の候補を控える。
+        while (bridge.a != kNone && layers[bridge.a] == layer)
         {
-            tree_[node] = left;
+            bridge.a = links[bridge.a].prev;
         }
-        else
+        while (bridge.b != kNone && layers[bridge.b] == layer)
         {
-            tree_[node] = FindBridge(node, left, right);
+            bridge.b = links[bridge.b].next;
         }
+        return bridge;
+    }
+
+    template <int Direction>
+    void Restore(Index split, std::vector<Link> &links, Bridge &old, Bridge start) const
+    {
+        if (start.a == old.a && start.b == old.b)
+        {
+            old = Connect(links, start.a, start.b);
+            return;
+        }
+        old = Join<Direction>(links, split, start.a == kNone ? tree_[split].first : start.a,
+                             start.b == kNone ? tree_[split].last : start.b);
+    }
+
+    Index EraseRange(Index id, std::span<const std::size_t> &sorted, std::span<const std::size_t> layers, std::size_t layer)
+    {
+        if (id >= n_)
+        {
+            sorted = sorted.subspan(1);
+            return kNone;
+        }
+        auto &node = tree_[id];
+        const auto lower = Detach(node.lower, lower_, layers, layer);
+        const auto upper = Detach(node.upper, upper_, layers, layer);
+        if (sorted.front() < id)
+        {
+            node.left = EraseRange(node.left, sorted, layers, layer);
+        }
+        if (!sorted.empty() && sorted.front() <= node.last)
+        {
+            node.right = EraseRange(node.right, sorted, layers, layer);
+        }
+        if (node.left == kNone)
+        {
+            return node.right;
+        }
+        if (node.right == kNone)
+        {
+            return node.left;
+        }
+        node.first = First(node.left);
+        node.last = Last(node.right);
+        Restore<1>(id, lower_, node.lower, lower);
+        Restore<-1>(id, upper_, node.upper, upper);
+        return id;
+    }
+
+public:
+    explicit ConvexLayerHull(std::span<const ConvexLayerPoint> points)
+        : points_(points), lower_(points.size()), upper_(points.size()), tree_(points.size()),
+          n_(static_cast<Index>(points.size())), root_(Build(0, n_))
+    {
+    }
+
+    void Boundary(std::vector<std::size_t> &boundary) const
+    {
+        auto a = First(root_), b = a;
+        // 左端と右端は上下で共通なので、2本の鎖を同時に読み終える。
+        while (a != kNone)
+        {
+            const auto point = std::min(a, b);
+            boundary.push_back(point);
+            if (a == point)
+            {
+                a = lower_[a].next;
+            }
+            if (b == point)
+            {
+                b = upper_[b].next;
+            }
+        }
+    }
+
+    void Erase(std::span<const std::size_t> sorted, std::span<const std::size_t> layers, std::size_t layer)
+    {
+        root_ = EraseRange(root_, sorted, layers, layer);
     }
 };
 } // namespace detail
@@ -232,46 +264,121 @@ inline std::vector<std::size_t> convex_layers(std::span<const std::pair<std::int
         }
         return static_cast<std::int64_t>(difference);
     };
-    std::vector<std::size_t> order(points.size());
-    std::iota(order.begin(), order.end(), std::size_t{0});
-    std::ranges::sort(order, {}, [&](std::size_t i)
-                      {
-                          return points[i];
-                      });
+
+    // 各座標は平行移動後に20ビットに収まる。下位から10ビットずつ安定に整列する。
+    std::vector<std::size_t> order(points.size()), rank(points.size());
     std::vector<detail::ConvexLayerPoint> unique;
     unique.reserve(points.size());
-    std::vector<std::size_t> rank(points.size());
-    for (const auto i : order)
     {
-        const auto &[x, y] = points[i];
-        const detail::ConvexLayerPoint point{translate(x, min_x), translate(y, min_y)};
-        if (unique.empty() || unique.back() != point)
+        std::vector<std::uint64_t> keys(points.size());
+        std::uint64_t bits = 0;
+        for (std::size_t i = 0; i < points.size(); ++i)
         {
-            unique.push_back(point);
+            keys[i] = (std::uint64_t(translate(points[i].first, min_x)) << 20) | std::uint64_t(translate(points[i].second, min_y));
+            bits |= keys[i];
+            order[i] = i;
         }
-        rank[i] = unique.size() - 1;
+        for (unsigned shift = 0; shift < 40; shift += 10)
+        {
+            if (((bits >> shift) & 1023) == 0)
+            {
+                continue;
+            }
+            std::size_t counts[1024]{};
+            for (auto key : keys)
+            {
+                ++counts[(key >> shift) & 1023];
+            }
+            std::size_t offset = 0;
+            for (auto &count : counts)
+            {
+                count = std::exchange(offset, offset + count);
+            }
+            for (auto i : order)
+            {
+                rank[counts[(keys[i] >> shift) & 1023]++] = i;
+            }
+            order.swap(rank);
+        }
+        for (auto i : order)
+        {
+            const detail::ConvexLayerPoint point{keys[i] >> 20, keys[i] & ((1 << 20) - 1)};
+            if (unique.empty() || unique.back() != point)
+            {
+                unique.push_back(point);
+            }
+            rank[i] = unique.size() - 1;
+        }
     }
 
-    detail::ConvexLayerHull lower(unique, 1), upper(unique, -1);
-    std::vector<std::size_t> layers(unique.size()), boundary;
-    for (std::size_t layer = 1; !lower.Empty(); ++layer)
+    // 最初の境界は整列済みの列から直接求め、木を作る点数を減らす。
+    std::vector<std::size_t> layers(unique.size());
+    auto &boundary = order;
+    for (int sign : {1, -1})
     {
         boundary.clear();
-        lower.Boundary(boundary);
-        upper.Boundary(boundary);
-        for (const auto point : boundary)
+        for (std::size_t i = 0; i < unique.size(); ++i)
         {
-            if (layers[point] == 0)
+            while (boundary.size() >= 2 &&
+                   sign * detail::layer_cross(unique[boundary[boundary.size() - 2]], unique[boundary.back()], unique[i]) < 0)
             {
-                layers[point] = layer;
-                lower.Erase(point);
-                upper.Erase(point);
+                boundary.pop_back();
             }
+            boundary.push_back(i);
+        }
+        for (auto i : boundary)
+        {
+            layers[i] = 1;
         }
     }
-    for (auto &point : rank)
+
+    // 先頭の層を0に、内点を1から順に番号付けする。
+    std::size_t remaining = 0;
+    for (std::size_t i = 0; i < unique.size(); ++i)
     {
-        point = layers[point];
+        if (!layers[i])
+        {
+            unique[remaining++] = unique[i];
+            layers[i] = remaining;
+        }
+        else
+        {
+            layers[i] = 0;
+        }
+    }
+    for (auto &i : rank)
+    {
+        i = layers[i];
+    }
+    if (remaining)
+    {
+        unique.resize(remaining);
+        auto inner = std::span(layers).subspan(1, remaining);
+        std::ranges::fill(inner, 0);
+        detail::with_layer_index(remaining, [&]<class Index>()
+        {
+            detail::ConvexLayerHull<Index> hull(unique);
+            for (std::size_t layer = 2; ; ++layer)
+            {
+                boundary.clear();
+                hull.Boundary(boundary);
+                for (auto point : boundary)
+                {
+                    inner[point] = layer;
+                }
+                remaining -= boundary.size();
+                if (!remaining)
+                {
+                    break;
+                }
+                hull.Erase(boundary, inner, layer);
+            }
+        });
+    }
+    layers[0] = 1;
+    for (auto &i : rank)
+    {
+        i = layers[i];
     }
     return rank;
 }

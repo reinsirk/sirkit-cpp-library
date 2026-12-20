@@ -61,7 +61,6 @@ void check_limits()
 
     must_throw<std::length_error>([] { const Cut invalid(0, {}); });
     must_throw<std::length_error>([] { const Cut invalid(std::numeric_limits<int>::max() / 2 + 1, {}); });
-    must_throw<std::length_error>([] { static_cast<void>(sirkit::detail::star_cut_arc_slots(8, 15)); });
     must_throw<std::overflow_error>([] {
         const std::array both{Edge{0, 1, kMax}, Edge{1, 0, 1}};
         const Cut invalid(2, both);
@@ -122,6 +121,51 @@ std::uint64_t brute(const std::vector<std::uint64_t> &base, const std::vector<st
     return best;
 }
 
+// 1頂点と全体のほかに候補がある場合とない場合の両方で、最小値を何度も切り替える。
+void check_switches()
+{
+    for (const auto &edges : {
+             std::vector<Edge>{{0, 1, 5}, {1, 2, 5}, {2, 3, 5}, {3, 0, 5}},
+             std::vector<Edge>{{0, 1, 3}, {1, 0, 7}, {2, 3, 11}, {1, 2, 1}},
+             std::vector<Edge>{{0, 1, 3}, {1, 2, 3}, {2, 0, 3}, {2, 3, 0}}})
+    {
+        const auto base = cut_weights(4, edges);
+        std::vector<std::uint64_t> weights(4);
+        Cut cut(4, edges);
+        for (unsigned i = 1; i < 32; ++i)
+        {
+            const int v = std::countr_zero(i) % 4;
+            weights[v] ^= 32;
+            assert(cut.set_star_weight(v, weights[v]) == brute(base, weights));
+        }
+        auto copy = cut;
+        for (int v = 0; v < 4; ++v)
+        {
+            weights[v] = 0;
+            assert(copy.set_star_weight(v, 0) == brute(base, weights));
+        }
+        assert(cut.star_weight(0) == 32);
+        copy = std::move(cut);
+        assert(copy.star_weight(0) == 32 && cut.minimum_cut() == 0);
+    }
+}
+
+// 先に次数が小さくなった頂点を取り除き、ヒープが空になった後も以前の順にたどる。
+void check_contractions()
+{
+    const std::vector<Edge> edges{
+        {0, 1, 6}, {0, 5, 8}, {1, 5, 7}, {2, 3, 7}, {3, 4, 2}, {3, 6, 6}, {4, 5, 2}};
+    const auto base = cut_weights(7, edges);
+    std::vector<std::uint64_t> weights(7);
+    Cut cut(7, edges);
+    for (unsigned i = 1; i < 128; ++i)
+    {
+        const int v = std::countr_zero(i);
+        weights[v] ^= 256;
+        assert(cut.set_star_weight(v, weights[v]) == brute(base, weights));
+    }
+}
+
 void check_random()
 {
     std::mt19937 rng(570);
@@ -166,5 +210,7 @@ void check_random()
 int main()
 {
     check_limits();
+    check_switches();
+    check_contractions();
     check_random();
 }

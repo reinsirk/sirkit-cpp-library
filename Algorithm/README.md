@@ -5,6 +5,8 @@
 
 | ファイル | 対応する検証 |
 | --- | --- |
+| [Heap_Selection.cpp](Heap_Selection.cpp) | [D - Cake 123](../Verify/current/submissions/heap_selection.cpp) |
+| [Extremum_Search.cpp](Extremum_Search.cpp) | [Freefall](../Verify/current/submissions/extremum_search.cpp) |
 | [LIS.cpp](LIS.cpp) | [Longest Increasing Subsequence](../Verify/current/submissions/lis.cpp) |
 | [Radix_sort.cpp](Radix_sort.cpp) | [Counting Sort](../Verify/current/submissions/radix_sort.cpp) |
 | [next_combination.cpp](next_combination.cpp) | [E - Modulo MST](../Verify/current/submissions/next_combination.cpp) |

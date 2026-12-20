@@ -9,11 +9,10 @@
 // three_edge_connected_components(n,edges): 各成分の頂点列を返す。
 // 元の無向グラフで任意の2辺を除いても互いに到達できる頂点をまとめる（除く辺は0～2本）。
 // 頂点・成分番号は0始まり。多重辺を1本ずつ扱い、自己辺は無視する。空グラフの成分数は0。
-// どちらも決定的なO((n+m) log(n+1))時間・O(n+m)領域。再帰を使わない。
+// どちらも決定的なO((n+m) α(n+1))時間・O(n+m)領域。再帰を使わない。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
-#include <array>
 #include <cstddef>
 #include <numeric>
 #include <span>
@@ -88,15 +87,12 @@ public:
     }
 };
 
-inline std::vector<bool> three_edge_spanning_forest(
-    int n, std::span<const std::pair<int, int>> edges, ThreeEdgeDfs &dfs)
+inline ThreeEdgeDfs three_edge_dfs(int n, std::span<const std::pair<int, int>> edges)
 {
-    constexpr int kUnseen = -2;
-    std::vector<bool> tree(edges.size());
-    std::vector<std::vector<std::pair<int, std::size_t>>> graph(n);
-    for (std::size_t i = 0; i < edges.size(); ++i)
+    // 入力順を保った隣接配列。再帰から戻る代わりに親と次の読取位置を使う。
+    std::vector<std::size_t> begin(static_cast<std::size_t>(n) + 1);
+    for (const auto &[u, v] : edges)
     {
-        const auto &[u, v] = edges[i];
 #ifndef SKIP_RUNTIME_CHECKS
         if (u < 0 || u >= n || v < 0 || v >= n)
         {
@@ -105,13 +101,28 @@ inline std::vector<bool> three_edge_spanning_forest(
 #endif
         if (u != v)
         {
-            graph[u].emplace_back(v, i);
-            graph[v].emplace_back(u, i);
+            ++begin[u + 1];
+            ++begin[v + 1];
         }
     }
-    std::vector<std::size_t> cursor(n);
-    std::vector<int> path;
-    path.reserve(n);
+    std::partial_sum(begin.begin(), begin.end(), begin.begin());
+    std::vector<int> adjacent(begin.back());
+    auto cursor = begin;
+    for (const auto &[u, v] : edges)
+    {
+        if (u != v)
+        {
+            adjacent[cursor[u]++] = v;
+            adjacent[cursor[v]++] = u;
+        }
+    }
+    cursor = begin;
+
+    constexpr int kUnseen = -2;
+    ThreeEdgeDfs dfs{
+        std::vector<int>(n, kUnseen), std::vector<int>(n), {}, std::vector<std::ptrdiff_t>(n), std::vector<int>(n, -1)};
+    dfs.order.reserve(n);
+    ThreeEdgeAncestors unassigned(n);
     for (int root = 0; root < n; ++root)
     {
         if (dfs.parent[root] != kUnseen)
@@ -120,248 +131,90 @@ inline std::vector<bool> three_edge_spanning_forest(
         }
         dfs.parent[root] = -1;
         dfs.order.push_back(root);
-        path.push_back(root);
-        while (!path.empty())
+        int v = root;
+        while (v >= 0)
         {
-            const int v = path.back();
-            if (cursor[v] == graph[v].size())
+            if (cursor[v] == begin[v + 1])
             {
-                path.pop_back();
+                v = dfs.parent[v];
                 continue;
             }
-            const auto &[to, edge_id] = graph[v][cursor[v]++];
+            const int to = adjacent[cursor[v]++];
             if (dfs.parent[to] == kUnseen)
             {
                 dfs.parent[to] = v;
                 dfs.depth[to] = dfs.depth[v] + 1;
                 dfs.order.push_back(to);
-                tree[edge_id] = true;
-                path.push_back(to);
+                v = to;
+            }
+            else if (dfs.depth[to] > dfs.depth[v])
+            {
+                // 探索済みの子孫への辺だけが後退辺の上端。親子間の平行辺もここで数える。
+                ++dfs.crossing[to];
+                --dfs.crossing[v];
+                // 子孫の探索が済んでいるので、深い上端から順に木辺を確定できる。
+                for (int w = unassigned.first(to); dfs.depth[w] > dfs.depth[v]; w = unassigned.first(w))
+                {
+                    dfs.highest[w] = dfs.depth[v];
+                    unassigned.erase(w, dfs.parent[w]);
+                }
             }
         }
     }
-    return tree;
-}
-
-inline ThreeEdgeDfs three_edge_dfs(int n, std::span<const std::pair<int, int>> edges)
-{
-    ThreeEdgeDfs dfs{
-        std::vector<int>(n, -2), std::vector<int>(n), {}, std::vector<std::ptrdiff_t>(n), std::vector<int>(n, -1)};
-    dfs.order.reserve(n);
-    const auto tree = three_edge_spanning_forest(n, edges, dfs);
-
-    std::vector<std::vector<int>> back_descendants(n);
-    for (std::size_t i = 0; i < edges.size(); ++i)
-    {
-        auto [upper, lower] = edges[i];
-        if (tree[i] || upper == lower)
-        {
-            continue;
-        }
-        if (dfs.depth[upper] > dfs.depth[lower])
-        {
-            std::swap(upper, lower);
-        }
-        ++dfs.crossing[lower];
-        --dfs.crossing[upper];
-        back_descendants[upper].push_back(lower);
-    }
-    ThreeEdgeAncestors unassigned(n);
     for (auto it = dfs.order.rbegin(); it != dfs.order.rend(); ++it)
     {
-        const int u = *it;
-        if (dfs.parent[u] >= 0)
+        const int v = *it;
+        if (dfs.parent[v] >= 0)
         {
-            dfs.crossing[dfs.parent[u]] += dfs.crossing[u];
-        }
-        // 同じ木辺をまたぐ後退辺の上端は、逆DFS順で深い方から現れる。
-        for (const int descendant : back_descendants[u])
-        {
-            for (int v = unassigned.first(descendant); dfs.depth[v] > dfs.depth[u]; v = unassigned.first(v))
-            {
-                dfs.highest[v] = dfs.depth[u];
-                unassigned.erase(v, dfs.parent[v]);
-            }
+            dfs.crossing[dfs.parent[v]] += dfs.crossing[v];
         }
     }
     return dfs;
 }
 
-struct ThreeEdgeCutGroups
-{
-    std::vector<int> coordinate;
-    std::vector<int> period;
-};
-
-inline ThreeEdgeCutGroups three_edge_cut_groups(const ThreeEdgeDfs &dfs, std::size_t edge_count)
+inline ThreeEdgeComponentIds three_edge_components_from_dfs(const ThreeEdgeDfs &dfs, std::size_t edge_count)
 {
     const auto n = dfs.order.size();
-    ThreeEdgeCutGroups result{std::vector<int>(n, -1), {}};
-    std::vector<int> previous(n, -1), last(edge_count + 1, -1), path;
+    // 木辺をまたぐ後退辺の集合が等しいものを、根からの経路上でまとめる。
+    // 2本以上の場合、群の最後の辺の下端だけが最初の辺の上端と同じ成分に戻る。
+    std::vector<int> previous(n), last(edge_count + 1, -1), path;
     path.reserve(n);
+    ThreeEdgeComponentIds result{0, std::vector<int>(n, -1)};
+    auto &join = result.ids;
     for (const int v : dfs.order)
     {
         while (!path.empty() && path.back() != dfs.parent[v])
         {
             const int u = path.back();
             path.pop_back();
-            if (dfs.parent[u] >= 0 && dfs.crossing[u] > 0)
+            if (dfs.crossing[u] >= 2)
             {
                 last[dfs.crossing[u]] = previous[u];
             }
         }
-        if (dfs.parent[v] >= 0)
+        const auto size = dfs.crossing[v];
+        if (size >= 2)
         {
-            const auto size = dfs.crossing[v];
             const int nearest = last[size];
-            // 本数が等しく、深い側の後退辺がすべて浅い木辺もまたぐなら、後退辺の集合が一致する。
+            previous[v] = nearest;
+            last[size] = v;
             if (nearest >= 0 && dfs.highest[v] < dfs.depth[nearest])
             {
-                result.coordinate[v] = result.coordinate[nearest];
-                ++result.period[result.coordinate[v]];
+                // 同じ群の途中では2辺カットを越えられない。接続先を末尾へ移す。
+                join[v] = join[nearest];
+                join[nearest] = -1;
             }
             else
             {
-                result.coordinate[v] = static_cast<int>(result.period.size());
-                // 橋は2分割。後退辺1本の群も、木辺の本数より分割が1個多い。
-                result.period.push_back(size <= 1 ? 2 : 1);
-            }
-            if (size > 0)
-            {
-                previous[v] = nearest;
-                last[size] = v;
+                join[v] = dfs.parent[v];
             }
         }
         path.push_back(v);
     }
-    return result;
-}
-
-struct ThreeEdgeEvent
-{
-    std::size_t coordinate;
-    std::size_t state;
-};
-
-inline void rank_three_edge_events(std::vector<ThreeEdgeEvent> &events, std::size_t coordinates)
-{
-    const auto size = events.size();
-    std::vector<std::size_t> states(coordinates + 1), first(size), second(size), offsets(size + 1);
-    std::vector<std::array<std::size_t, 2>> keys(size);
-    std::iota(first.begin(), first.end(), std::size_t{0});
-    const auto sort_by = [&](int column, std::span<const std::size_t> input, std::span<std::size_t> output)
-    {
-        std::fill(offsets.begin(), offsets.end(), 0);
-        for (const auto i : input)
-        {
-            ++offsets[keys[i][column]];
-        }
-        std::size_t prefix = 0;
-        for (auto &value : offsets)
-        {
-            const auto count = value;
-            value = prefix;
-            prefix += count;
-        }
-        for (const auto i : input)
-        {
-            output[offsets[keys[i][column]]++] = i;
-        }
-    };
-    for (; coordinates > 1; coordinates = (coordinates + 1) / 2)
-    {
-        std::fill_n(states.begin(), coordinates + 1, 0);
-        for (std::size_t i = 0; i < size; ++i)
-        {
-            auto &[position, state] = events[i];
-            states[position] = state;
-            const auto left = position & ~std::size_t{1};
-            keys[i] = {states[left], states[left + 1]};
-            position /= 2;
-        }
-        // 片方ずつ計数ソートして同じ組に同じ番号を割り当てる。全ゼロの状態は0のまま。
-        sort_by(1, first, second);
-        sort_by(0, second, first);
-        std::array<std::size_t, 2> previous{};
-        std::size_t rank = 0;
-        for (const auto i : first)
-        {
-            if (keys[i] != previous)
-            {
-                previous = keys[i];
-                ++rank;
-            }
-            events[i].state = rank;
-        }
-    }
-}
-
-inline ThreeEdgeComponentIds three_edge_profiles(const ThreeEdgeDfs &dfs, const ThreeEdgeCutGroups &groups)
-{
-    const auto n = dfs.order.size();
-    std::vector<ThreeEdgeEvent> events;
-    events.reserve(2 * n);
-    std::vector<int> value(groups.period.size()), path;
-    path.reserve(n);
-    std::vector<std::size_t> active_event(n);
-    const auto change = [&](int v, bool enter)
-    {
-        const int coordinate = groups.coordinate[v];
-        if (coordinate < 0 || groups.period[coordinate] == 1)
-        {
-            return;
-        }
-        const int period = groups.period[coordinate];
-        auto &state = value[coordinate];
-        if (enter)
-        {
-            ++state;
-            if (state == period)
-            {
-                state = 0;
-            }
-        }
-        else
-        {
-            if (state == 0)
-            {
-                state = period;
-            }
-            --state;
-        }
-        events.push_back({static_cast<std::size_t>(coordinate), static_cast<std::size_t>(state)});
-    };
+    // 接続先は必ず祖先なので、DFSの行きがけ順にその場で成分番号へ置換できる。
     for (const int v : dfs.order)
     {
-        while (!path.empty() && path.back() != dfs.parent[v])
-        {
-            change(path.back(), false);
-            path.pop_back();
-        }
-        change(v, true);
-        path.push_back(v);
-        active_event[v] = events.size();
-    }
-    // 最後に残った祖先列は、この後に照会する頂点がないためイベントを戻す必要がない。
-    rank_three_edge_events(events, groups.period.size());
-
-    std::vector<int> component(events.size() + 1, -1), id(events.size() + 1);
-    ThreeEdgeComponentIds result{0, std::vector<int>(n)};
-    int root = -1;
-    for (const int v : dfs.order)
-    {
-        if (dfs.parent[v] < 0)
-        {
-            root = v;
-        }
-        const auto time = active_event[v];
-        const auto state = time == 0 ? 0 : events[time - 1].state;
-        if (component[state] != root)
-        {
-            component[state] = root;
-            id[state] = result.count++;
-        }
-        result.ids[v] = id[state];
+        join[v] = join[v] < 0 ? result.count++ : join[join[v]];
     }
     return result;
 }
@@ -375,8 +228,7 @@ inline ThreeEdgeComponentIds three_edge_connected_component_ids(
         throw std::length_error("three_edge_connected_components: negative vertex count");
     }
     const auto dfs = detail::three_edge_dfs(n, edges);
-    const auto groups = detail::three_edge_cut_groups(dfs, edges.size());
-    return detail::three_edge_profiles(dfs, groups);
+    return detail::three_edge_components_from_dfs(dfs, edges.size());
 }
 
 inline std::vector<std::vector<int>> three_edge_connected_components(

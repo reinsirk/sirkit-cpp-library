@@ -4,6 +4,27 @@
 
 ## API
 
+### maximum_pairs
+
+```cpp
+static std::vector<std::pair<int, int>> maximum_pairs(
+    int left, int right, std::span<const std::pair<int, int>> edges);
+```
+
+辺がすべて分かっていて、最大マッチングを一度だけ求めるときに使います。左と右の頂点数を `left` と `right` に、辺の一覧を `edges` に渡します。戻り値は選んだ辺を左の頂点番号順に並べた列です。辺数は `pairs.size()` で分かります。解が複数あるときはそのうちの一つを返します。
+
+```cpp
+std::vector<std::pair<int, int>> edges{{0, 0}, {0, 1}, {1, 0}};
+auto pairs = sirkit::BipartiteMatching::maximum_pairs(2, 2, edges);
+// 左0は右1、左1は右0と対応する。pairs は {{0, 1}, {1, 0}}。
+```
+
+辺の追加や最小頂点被覆の取得も行う場合は、インスタンスに `add_edge` で辺を追加して `solve()` を呼びます。
+
+**制約:** 頂点数は非負です。各辺 `(u, v)` は `0 <= u < left`、`0 <= v < right` を満たします。多重辺を許し、辺がなければ空の列を返します。
+
+**計算量:** 頂点数の合計を V、辺数を m とすると、時間は O((V+m)√(V+1))、追加領域は O(V+m) です。
+
 ### add_edge
 
 ```text

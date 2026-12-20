@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 147597453dd4983433ba4e73276b1fb6eb1ae018592864cfc31dccfccad1dccc
+// Verify-SHA256: eed8aff7724fd99c36eb3f4eac2d381a12c5acac9eeec1d4bf6c5a08b6cee5ff
 // Verify: https://atcoder.jp/contests/abc106/tasks/abc106_d
-// Submission: https://atcoder.jp/contests/abc106/submissions/81228397
+// Submission: https://atcoder.jp/contests/abc106/submissions/81516284
 
 // Library: Algorithm/Prefix_Sum_ND.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -11,6 +11,8 @@
 // API一覧
 // CumulativeSum2D<T>(h,w) / CumulativeSum3D<T>(h,w,d): 各軸の長さを指定。
 // CumulativeSumND<T,D>(shape): D次元版（D>=1）。Index=std::array<std::size_t,D>。
+// shape・point・left・rightには長さDの整数vectorも使用可。各値はsize_tに収まる非負整数。
+// 検査有効時はvectorの長さ違いにstd::invalid_argument。
 // add(point,value): 1点に加算。O(D)。
 // build(): 加算がすべて済んでから一度だけ実行。各軸で累積和を取る。O(DM)。
 // query(left,right): 点加算後の半開領域の和。O(2^D)。
@@ -26,7 +28,9 @@
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
 #include <array>
+#include <concepts>
 #include <cstddef>
+#include <limits>
 #include <stdexcept>
 #include <vector>
 
@@ -65,6 +69,11 @@ public:
         data_.resize(cells);
     }
 
+    template <std::integral I>
+    explicit CumulativeSumND(const std::vector<I> &shape) : CumulativeSumND(to_index(shape))
+    {
+    }
+
     explicit CumulativeSumND(std::size_t h, std::size_t w)
         requires(Dimensions == 2)
         : CumulativeSumND(Index{h, w})
@@ -82,6 +91,12 @@ public:
         check_build(false);
         T &cell = data_[point_index(point)];
         cell = cell + value;
+    }
+
+    template <std::integral I>
+    void add(const std::vector<I> &point, const T &value)
+    {
+        add(to_index(point), value);
     }
 
     void add(std::size_t i, std::size_t j, const T &value)
@@ -102,16 +117,30 @@ public:
         const std::size_t cells = data_.size();
         if (cells != 0)
         {
-            for (std::size_t axis = 0; axis < Dimensions; ++axis)
+            // 座標0の面は常に加法の単位元。最初の実データに足す必要はない。
+            for (std::size_t axis = 0; axis + 1 < Dimensions; ++axis)
             {
+                if (shape_[axis] == 1)
+                {
+                    continue;
+                }
                 const std::size_t step = strides_[axis];
                 const std::size_t width = step * (shape_[axis] + 1);
                 for (std::size_t start = 0; start < cells; start += width)
                 {
-                    for (std::size_t pos = start + step; pos < start + width; ++pos)
+                    for (std::size_t pos = start + 2 * step; pos < start + width; ++pos)
                     {
                         data_[pos] = data_[pos] + data_[pos - step];
                     }
+                }
+            }
+            // 最後の軸は連続しているので、直前の累積値をそのまま引き継ぐ。
+            const std::size_t width = shape_.back() + 1;
+            for (std::size_t start = 0; start < cells && width > 2; start += width)
+            {
+                for (std::size_t pos = start + 2; pos < start + width; ++pos)
+                {
+                    data_[pos] = data_[pos] + data_[pos - 1];
                 }
             }
         }
@@ -125,6 +154,24 @@ public:
         check_build(true);
         check_box(left, right);
         return data_.empty() ? T{} : box_sum<0>(left, right, 0);
+    }
+
+    template <std::integral L, std::integral R>
+    T query(const std::vector<L> &left, const std::vector<R> &right) const
+    {
+        return query(to_index(left), to_index(right));
+    }
+
+    template <std::integral L>
+    T query(const std::vector<L> &left, const Index &right) const
+    {
+        return query(to_index(left), right);
+    }
+
+    template <std::integral R>
+    T query(const Index &left, const std::vector<R> &right) const
+    {
+        return query(left, to_index(right));
     }
 
     T query(std::size_t i1, std::size_t j1, std::size_t i2, std::size_t j2) const
@@ -154,6 +201,24 @@ public:
         add_corners<0, false>(left, right, 0, value);
     }
 
+    template <std::integral L, std::integral R>
+    void imos(const std::vector<L> &left, const std::vector<R> &right, const T &value = T{1})
+    {
+        imos(to_index(left), to_index(right), value);
+    }
+
+    template <std::integral L>
+    void imos(const std::vector<L> &left, const Index &right, const T &value = T{1})
+    {
+        imos(to_index(left), right, value);
+    }
+
+    template <std::integral R>
+    void imos(const Index &left, const std::vector<R> &right, const T &value = T{1})
+    {
+        imos(left, to_index(right), value);
+    }
+
     void imos(std::size_t i1, std::size_t j1, std::size_t i2, std::size_t j2, const T &value = T{1})
         requires(Dimensions == 2)
     {
@@ -171,6 +236,12 @@ public:
     {
         check_build(true);
         return data_[point_index(point)];
+    }
+
+    template <std::integral I>
+    T imos_get(const std::vector<I> &point) const
+    {
+        return imos_get(to_index(point));
     }
 
     T imos_get(std::size_t i, std::size_t j) const
@@ -191,6 +262,40 @@ public:
     }
 
 private:
+    template <std::integral I>
+    static Index to_index(const std::vector<I> &values)
+    {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (values.size() != Dimensions)
+        {
+            throw std::invalid_argument("CumulativeSumND: dimension mismatch");
+        }
+#endif
+        Index index;
+        for (std::size_t axis = 0; axis < Dimensions; ++axis)
+        {
+            const I value = values[axis];
+#ifndef SKIP_RUNTIME_CHECKS
+            if constexpr (std::signed_integral<I>)
+            {
+                if (value < 0)
+                {
+                    throw std::out_of_range("CumulativeSumND: negative coordinate");
+                }
+            }
+            if constexpr (std::numeric_limits<I>::digits > std::numeric_limits<std::size_t>::digits)
+            {
+                if (value > std::numeric_limits<std::size_t>::max())
+                {
+                    throw std::out_of_range("CumulativeSumND: coordinate overflow");
+                }
+            }
+#endif
+            index[axis] = static_cast<std::size_t>(value);
+        }
+        return index;
+    }
+
     void check_build([[maybe_unused]] bool expected) const
     {
 #ifndef SKIP_RUNTIME_CHECKS

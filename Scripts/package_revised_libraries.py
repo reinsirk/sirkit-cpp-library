@@ -17,6 +17,10 @@ except ImportError:
 
 
 LIBRARIES = {
+    "heap_selection_example.cpp": "Algorithm/Heap_Selection.cpp",
+    "wide_prefix_sum_example.cpp": "DataStructure/Wide_Prefix_Sum.cpp",
+    "extremum_search_example.cpp": "Algorithm/Extremum_Search.cpp",
+    "tree_diameter_partition_example.cpp": "Graph/Tree_Diameter_Partition.cpp",
     "bellman_ford_example.cpp": "Graph/Bellman-Ford.cpp",
     "spfa_example.cpp": "Graph/Bellman-Ford_SFPA.cpp",
     "binary_trie_example.cpp": "DataStructure/Binary_Trie.cpp",
@@ -134,9 +138,11 @@ LIBRARIES = {
     "gaussian_elimination_example.cpp": "Math/Gaussian_Elimination.cpp",
     "binary_matrix_example.cpp": "Math/Binary_Matrix.cpp",
     "mo_example.cpp": "Algorithm/Mo.cpp",
+    "mo_2d_example.cpp": "Algorithm/Mo_2D.cpp",
     "convolution_example.cpp": "Math/Convolution.cpp",
     "polynomial_example.cpp": "Math/Polynomial.cpp",
     "cartesian_tree_example.cpp": "Graph/Cartesian_Tree.cpp",
+    "general_b_matching_example.cpp": "Graph/General_B_Matching.cpp",
     "general_matching_example.cpp": "Graph/General_Matching.cpp",
     "modular_arithmetic_example.cpp": "Math/Modular_Arithmetic.cpp",
     "range_inversions_example.cpp": "Algorithm/Range_Inversions.cpp",
@@ -578,11 +584,15 @@ def check_package_examples(root: Path) -> None:
         raise ValueError(f"Examples/ and the release registry differ: {unregistered=} {missing=}")
 
 
-def check_generated(root: Path) -> None:
-    check_package_examples(root)
+def check_components(root: Path) -> None:
     subprocess.run([sys.executable, str(root / "Scripts" / "generate_persistent_union_find.py"), "--check"], check=True)
     for generator in ("generate_geometry.py", "generate_zeta.py", "generate_combination.py", "generate_formal_power_series.py", "generate_linear_recurrence.py", "generate_gaussian_elimination.py", "generate_binary_matrix.py", "generate_convolution.py", "generate_polynomial.py", "generate_tree_distance_frequency.py", "generate_incremental_scc.py", "generate_incremental_minimum_spanning_forest.py", "generate_all_furthest_neighbors.py", "generate_concave_min_plus_convolution.py", "generate_factorization_helpers.py", "generate_sparse_matrix_determinant.py", "generate_shared_sources.py", "generate_substring_comparison.py", "generate_graph_expansion.py"):
         subprocess.run([sys.executable, str(root / "Scripts" / generator), "--check"], check=True)
+
+
+def check_generated(root: Path) -> None:
+    check_package_examples(root)
+    check_components(root)
     subprocess.run([sys.executable, str(root / "Scripts" / "check_source_api_docs.py"), "--check"], check=True)
     subprocess.run([sys.executable, str(root / "Scripts" / "prepare_verify.py"), "--check"], check=True)
     subprocess.run([sys.executable, str(root / "Scripts" / "generate_release_variants.py")], check=True)
@@ -625,7 +635,8 @@ def package(output: Path) -> None:
             if source_path.is_file() and source_path.suffix in (".cpp", ".md", ".inc", ".txt"):
                 entries[source_path.relative_to(root).as_posix()] = source_path.read_bytes()
     for pattern in ("Auto/CMakeLists.txt", "Auto/*.md", "Auto/include/**/*.hpp", "Auto/examples/*.cpp",
-                    "Auto/tests/*.cpp", "Auto/benchmarks/*.cpp"):
+                    "Auto/tests/*.cpp", "Auto/tests/run_case.cmake", "Auto/tests/cases/*.in",
+                    "Auto/tests/cases/*.out", "Auto/benchmarks/*.cpp"):
         for source_path in sorted(root.glob(pattern)):
             if source_path.is_file():
                 entries[source_path.relative_to(root).as_posix()] = source_path.read_bytes()
@@ -651,9 +662,17 @@ def package(output: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path, help="出力ZIPのパス")
+    parser.add_argument("--check-components", action="store_true", help="部品から生成した原本の同期だけを検査")
+    parser.add_argument("output", nargs="?", type=Path, help="出力ZIPのパス")
     args = parser.parse_args()
-    package(args.output)
+    if args.check_components:
+        if args.output is not None:
+            parser.error("--check-components では出力先を指定できません")
+        check_components(Path(__file__).resolve().parents[1])
+    elif args.output is None:
+        parser.error("出力ZIPのパスを指定してください")
+    else:
+        package(args.output)
 
 
 if __name__ == "__main__":

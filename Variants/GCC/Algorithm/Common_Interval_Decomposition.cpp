@@ -6,7 +6,7 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/common_interval_decomposition.md
 //
 // API一覧
-// common_interval_decomposition(permutation): 0..N-1の順列の強区間木を、親が先の順序で返す。O(N log(N+1))時間、O(N)領域。
+// common_interval_decomposition(permutation): 0..N-1の順列の強区間木を、親が先の順序で返す。O(N)時間・領域。
 // CommonIntervalNode: 位置[left,right)、値[value_begin,value_end)、親parent（根は-1）、種類kind。
 // 順列の部分区間の値が連続し、他の連続値区間と包含・互いに素であるとき強区間という。
 // CommonIntervalKind: leaf（1要素）、increasing/decreasing（子の値区間が順/逆順）、prime（それ以外）。
@@ -14,9 +14,7 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
-#include <bit>
 #include <cstddef>
-#include <cstdint>
 #include <limits>
 #include <span>
 #include <stdexcept>
@@ -57,165 +55,46 @@ inline int CommonIntervalSize(std::size_t count)
     return static_cast<int>(count);
 }
 
-class CommonIntervalScoreTree
+inline std::vector<int> CommonIntervalLimits(std::span<const int> p, int n)
 {
-    struct Entry
+    struct Links
     {
-        std::int64_t minimum;
-        std::int64_t pending;
+        int lower;
+        int upper;
     };
-
-public:
-    CommonIntervalScoreTree(int n, std::int64_t inactive)
-        : leaves_(static_cast<int>(std::bit_ceil(static_cast<unsigned>(n)))),
-          scores_(2 * static_cast<std::size_t>(leaves_), Entry{inactive, 0})
+    // まず逆順列を作り、値の昇順に位置を双方向リストで結ぶ。n は番兵。
+    std::vector<int> limit(n, -1);
+    for (int i = 0; i < n; ++i)
     {
+        const int x = p[i];
+#ifndef SKIP_RUNTIME_CHECKS
+        if (x < 0 || x >= n || limit[x] != -1)
+        {
+            throw std::invalid_argument("common_interval_decomposition: expected a permutation of 0..N-1");
+        }
+#endif
+        limit[x] = i;
     }
-
-    void add(int first, int last, std::int64_t delta)
+    std::vector<Links> path;
+    path.reserve(n + 1);
+    for (const auto x : p)
     {
-        if (first < last)
-        {
-            Add(1, 0, leaves_, first, last, delta);
-        }
+        path.push_back({x == 0 ? n : limit[x - 1], x + 1 == n ? n : limit[x + 1]});
     }
-
-    void set(int position, std::int64_t value)
+    path.push_back({-1, -1});
+    // 左から順に除く。残った値のうち p[i] から p[i+1] 側に隣接する値の
+    // 位置を記録する。長さ2以上の共通区間が i から始まるなら必ずこの位置を含む。
+    for (int i = 0; i + 1 < n; ++i)
     {
-        Set(1, 0, leaves_, position, value);
+        const auto [lower, upper] = path[i];
+        limit[i] = p[i + 1] < p[i] ? lower : upper;
+        path[lower].upper = upper;
+        path[upper].lower = lower;
     }
-
-    int last_zero_before(int limit)
-    {
-        return LastZero(1, 0, leaves_, limit);
-    }
-
-private:
-    int leaves_;
-    std::vector<Entry> scores_;
-
-    void Apply(int node, std::int64_t delta)
-    {
-        scores_[node].minimum += delta;
-        scores_[node].pending += delta;
-    }
-
-    void Push(int node)
-    {
-        if (const auto delta = scores_[node].pending; delta != 0)
-        {
-            Apply(2 * node, delta);
-            Apply(2 * node + 1, delta);
-            scores_[node].pending = 0;
-        }
-    }
-
-    void Pull(int node)
-    {
-        scores_[node].minimum = std::min(scores_[2 * node].minimum, scores_[2 * node + 1].minimum);
-    }
-
-    void Add(int node, int low, int high, int first, int last, std::int64_t delta)
-    {
-        if (first <= low && high <= last)
-        {
-            Apply(node, delta);
-            return;
-        }
-        Push(node);
-        const int middle = low + (high - low) / 2;
-        if (first < middle)
-        {
-            Add(2 * node, low, middle, first, last, delta);
-        }
-        if (middle < last)
-        {
-            Add(2 * node + 1, middle, high, first, last, delta);
-        }
-        Pull(node);
-    }
-
-    void Set(int node, int low, int high, int position, std::int64_t value)
-    {
-        if (high - low == 1)
-        {
-            scores_[node] = {value, 0};
-            return;
-        }
-        Push(node);
-        const int middle = low + (high - low) / 2;
-        if (position < middle)
-        {
-            Set(2 * node, low, middle, position, value);
-        }
-        else
-        {
-            Set(2 * node + 1, middle, high, position, value);
-        }
-        Pull(node);
-    }
-
-    int LastZero(int node, int low, int high, int limit)
-    {
-        if (low >= limit || scores_[node].minimum != 0)
-        {
-            return -1;
-        }
-        if (high - low == 1)
-        {
-            return low;
-        }
-        Push(node);
-        const int middle = low + (high - low) / 2;
-        const int right = LastZero(2 * node + 1, middle, high, limit);
-        return right >= 0 ? right : LastZero(2 * node, low, middle, limit);
-    }
-};
-
-struct CommonIntervalRawNode
-{
-    CommonIntervalNode interval;
-    int first_child = -1;
-    int next_sibling = -1;
-};
-
-inline std::vector<CommonIntervalNode> NormalizeCommonIntervals(
-    const std::vector<CommonIntervalRawNode> &raw, int root)
-{
-    struct Task
-    {
-        int node;
-        int parent;
-    };
-    std::vector<Task> pending{{root, -1}};
-    std::vector<CommonIntervalNode> result;
-    result.reserve(raw.size());
-    while (!pending.empty())
-    {
-        auto [index, parent] = pending.back();
-        pending.pop_back();
-        const auto &node = raw[index];
-        if (node.next_sibling >= 0)
-        {
-            pending.push_back({node.next_sibling, parent});
-        }
-        const auto kind = node.interval.kind;
-        const bool monotone = kind == CommonIntervalKind::increasing || kind == CommonIntervalKind::decreasing;
-        // 同じ向きの線形の親子を縮約する。残る節が強区間になる。
-        if (!monotone || parent < 0 || result[parent].kind != kind)
-        {
-            const int id = static_cast<int>(result.size());
-            result.push_back(node.interval);
-            result.back().parent = parent;
-            parent = id;
-        }
-        if (node.first_child >= 0)
-        {
-            pending.push_back({node.first_child, parent});
-        }
-    }
-    return result;
+    limit[n - 1] = n - 1;
+    return limit;
 }
+
 } // namespace detail
 
 inline std::vector<CommonIntervalNode> common_interval_decomposition(std::span<const int> permutation)
@@ -225,97 +104,86 @@ inline std::vector<CommonIntervalNode> common_interval_decomposition(std::span<c
         return {};
     }
     const int n = detail::CommonIntervalSize(permutation.size());
-#ifndef SKIP_RUNTIME_CHECKS
+    const auto limit = detail::CommonIntervalLimits(permutation, n);
+    struct Interval
     {
-        std::vector<bool> seen(n);
-        for (const auto x : permutation)
-        {
-            if (x < 0 || x >= n || seen[x])
-            {
-                throw std::invalid_argument("common_interval_decomposition: expected a permutation of 0..N-1");
-            }
-            seen[x] = true;
-        }
-    }
-#endif
-
-    const auto inactive = static_cast<std::int64_t>(n) + 1;
-    detail::CommonIntervalScoreTree score(n, inactive);
-    std::vector<detail::CommonIntervalRawNode> raw;
-    raw.reserve(n + (n - 1));
-    std::vector<int> forest;
-    forest.reserve(n);
-
-    struct Extremum
-    {
-        int first;
-        int value;
+        int left, low, high;
+        CommonIntervalKind kind;
     };
-    std::vector<Extremum> maxima, minima;
-    for (int r = 0; r < n; ++r)
-    {
-        // 左端lの値は max(P[l..r])-min(P[l..r])-(r-l)。0が連続値区間。
-        score.add(0, r, -1);
-        const auto replace_extrema = [&](std::vector<Extremum> &ranges, bool maximum)
-        {
-            int l = r;
-            while (!ranges.empty() &&
-                   (maximum ? ranges.back().value < permutation[r] : ranges.back().value > permutation[r]))
-            {
-                const auto [first, before] = ranges.back();
-                ranges.pop_back();
-                const auto delta = maximum ? permutation[r] - before : before - permutation[r];
-                score.add(first, l, delta);
-                l = first;
-            }
-            ranges.push_back({l, permutation[r]});
-        };
-        replace_extrema(maxima, true);
-        replace_extrema(minima, false);
-        score.set(r, 0);
+    std::vector<Interval> raw;
+    raw.reserve(n - 1);
 
-        forest.push_back(static_cast<int>(raw.size()));
-        raw.push_back({{r, r + 1, permutation[r], permutation[r] + 1, -1, CommonIntervalKind::leaf}});
-        for (;;)
+    // 右端の候補で森を区切る。各ブロックで値を覆う最小の半開区間を [low,high)
+    // とし、複数の根を含むときだけ several を立てる。先頭ブロックは末尾に置く。
+    struct Block
+    {
+        int right, low, high;
+        bool several;
+    };
+    std::vector<Block> blocks;
+    blocks.reserve(n);
+    for (int l = n - 1; l >= 0; --l)
+    {
+        const int x = permutation[l];
+        Block current{l + 1, x, x + 1, false};
+        // limit[l] を含まない右端は、左に延ばしても使えない。右端 n は必ず残る。
+        while (!blocks.empty() && blocks.back().right <= limit[l])
         {
-            const int l = score.last_zero_before(raw[forest.back()].interval.left);
-            if (l < 0)
+            const auto tail = blocks.back();
+            blocks.pop_back();
+            auto &last = blocks.back();
+            last.several = true;
+            last.low = std::min(last.low, tail.low);
+            last.high = std::max(last.high, tail.high);
+        }
+        // 近い候補から順に結合する。値の抜けは候補より右にはないので、
+        // 一度失敗したら、さらに右の候補もこの左端では共通区間にならない。
+        while (!blocks.empty())
+        {
+            const auto block = blocks.back();
+            const int low = std::min(block.low, current.low);
+            const int high = std::max(block.high, current.high);
+            if (high - low != block.right - l)
             {
                 break;
             }
-
-            // 現在の森の根を2個以上まとめる、最短の連続値区間を選ぶ。
-            int first_child = -1, count = 0, value_begin = n, value_end = 0;
-            for (;;)
-            {
-                const int child = forest.back();
-                forest.pop_back();
-                const auto &interval = raw[child].interval;
-                raw[child].next_sibling = first_child;
-                first_child = child;
-                ++count;
-                value_begin = std::min(value_begin, interval.value_begin);
-                value_end = std::max(value_end, interval.value_end);
-                if (interval.left == l)
-                {
-                    break;
-                }
-                score.set(interval.left, inactive);
-            }
-
-            // 2子より多い場合は、子の並びに非自明な連続値区間がない。
+            blocks.pop_back();
             auto kind = CommonIntervalKind::prime;
-            if (count == 2)
+            if (!block.several)
             {
-                kind = raw[first_child].interval.value_begin == value_begin
-                           ? CommonIntervalKind::increasing
-                           : CommonIntervalKind::decreasing;
+                kind = current.low == low ? CommonIntervalKind::increasing : CommonIntervalKind::decreasing;
             }
-            forest.push_back(static_cast<int>(raw.size()));
-            raw.push_back({{l, r + 1, value_begin, value_end, -1, kind}, first_child});
+            raw.push_back({l, low, high, kind});
+            current = {block.right, low, high, false};
         }
+        blocks.push_back(current);
     }
-    return detail::NormalizeCommonIntervals(raw, forest.back());
+
+    // 内部節を逆順に読むと左端の小さい順で、同じ左端なら親から先に現れる。
+    // 同じ向きの線形節をまとめながら各位置の葉を挿入する。
+    std::vector<CommonIntervalNode> result;
+    result.reserve(static_cast<std::size_t>(n) + raw.size());
+    int parent = -1;
+    for (int l = 0; l < n; ++l)
+    {
+        while (parent >= 0 && result[parent].right == l)
+        {
+            parent = result[parent].parent;
+        }
+        while (!raw.empty() && raw.back().left == l)
+        {
+            const auto [left, low, high, kind] = raw.back();
+            raw.pop_back();
+            if (parent >= 0 && kind != CommonIntervalKind::prime && result[parent].kind == kind)
+            {
+                continue;
+            }
+            result.push_back({left, left + (high - low), low, high, parent, kind});
+            parent = static_cast<int>(result.size()) - 1;
+        }
+        result.push_back({l, l + 1, permutation[l], permutation[l] + 1, parent, CommonIntervalKind::leaf});
+    }
+    return result;
 }
 
 #endif

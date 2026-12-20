@@ -48,6 +48,14 @@ int main()
     check({}, std::less<>{});
     check({7}, std::less<>{});
     check({7, 7, 7, 7}, std::greater<>{});
+    // 連続した候補をまとめて外す場合と、途中の欠落や同値で止まる場合。
+    for (const auto &row : {std::vector{1, 2, 3, 4, 5, 0}, std::vector{1, 2, 3, 4, 5, 1},
+                            std::vector{0, 5, 1, 2, 3, 4, 5, 0}, std::vector{1, 1, 1, 1, 1, 0},
+                            std::vector{9, 8, 8, 7, 6, 5, 4, 3, 2, 1, 10}})
+    {
+        check(row, std::less<>{});
+        check(row, std::greater<>{});
+    }
     std::mt19937 rng(43929);
     for (int trial = 0; trial < 500; ++trial)
     {

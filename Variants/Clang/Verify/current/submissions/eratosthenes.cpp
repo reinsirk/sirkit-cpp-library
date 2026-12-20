@@ -467,8 +467,10 @@ private:
         std::vector<Strike> strikes;
         for (std::uint64_t p = 131; p <= root; p += 2) {
             const auto index = p / 2;
-            if ((flags[index / 64] >> (index % 64)) & 1)
-                strikes.push_back({p, p * p / 2});
+            if ((flags[index / 64] >> (index % 64)) & 1) {
+                // p² を含む30周期の先頭。p>=131 なので最初の乗数も1より大きい。
+                strikes.push_back({p, p * (p / 30 * 30 + 1) / 2});
+            }
         }
         const std::uint64_t block_bits = std::max(std::uint64_t{262144},
             (root + 63) & ~std::uint64_t{63});
@@ -503,15 +505,27 @@ private:
             for (std::size_t i = 0; i < active; ++i) {
                 auto k = strikes[i].next;
                 const auto step = strikes[i].prime;
-                // 可変シフトが重い構成では、消去bitの回転を引き継ぐ。
-                for (; k + step * 3 < end; k += step * 4) {
-                    flags[k / 64] &= ~(std::uint64_t{1} << (k % 64));
-                    flags[(k + step * 1) / 64] &= ~(std::uint64_t{1} << ((k + step * 1) % 64));
-                    flags[(k + step * 2) / 64] &= ~(std::uint64_t{1} << ((k + step * 2) % 64));
-                    flags[(k + step * 3) / 64] &= ~(std::uint64_t{1} << ((k + step * 3) % 64));
+                // 3 と 5 の倍数は初期化で消去済み。乗数が法30で
+                // 1,7,11,13,17,19,23,29 の位置だけを奇数表で消す。
+                const auto clear = [flags](std::uint64_t bit) {
+                    flags[bit / 64] &= ~(std::uint64_t{1} << (bit % 64));
+                };
+                // step² <= limit_ かつ step >= 131 なので odds > 14 * step。
+                const auto stop = std::min(end, odds - 14 * step);
+                for (; k < stop; k += 15 * step) {
+                    clear(k);
+                    clear(k + 3 * step);
+                    clear(k + 5 * step);
+                    clear(k + 6 * step);
+                    clear(k + 8 * step);
+                    clear(k + 9 * step);
+                    clear(k + 11 * step);
+                    clear(k + 14 * step);
                 }
-                for (; k < end; k += step)
-                    flags[k / 64] &= ~(std::uint64_t{1} << (k % 64));
+                // ブロックをまたぐ周期も一度で処理する。表末尾の不完全な周期だけ個別に消す。
+                if (k < end) {
+                    for (; k < odds; k += step) clear(k);
+                }
                 strikes[i].next = k;
             }
         }

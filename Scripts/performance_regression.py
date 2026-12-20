@@ -11,6 +11,7 @@ REGRESSION_PROFILES = {
     "github-hosted": (15, {"kernel_elapsed_ns": 50_000, "child_cpu_ns": 1_000_000}),
 }
 WORST_CASE_POLICY = "library_worst_case"
+CASE_POLICY = "library_and_cases_v2"
 
 
 def tolerance_description(metric: str, profile: str) -> str:
@@ -46,3 +47,34 @@ def evaluate_worst(metric: str, cases: dict[str, dict[str, list[int]]], *, profi
     current = max(results, key=lambda name: (results[name]["observed_median_ns"], name))
     return {**_compare_medians(metric, results[base]["baseline_median_ns"], results[current]["observed_median_ns"], profile),
             "baseline_case": base, "observed_case": current, "compared_cases": len(results)}
+
+
+def confirmation_cases(metric: str, cases: dict, *, profile: str) -> set[str]:
+    """再測定は超過ケースと、両版の最大値を決めたケースに絞る。"""
+    failed = {name for name, samples in cases.items()
+              if evaluate(metric, samples, profile=profile)["status"] == "FAIL"}
+    if failed:
+        worst = evaluate_worst(metric, cases, profile=profile)
+        failed.update((worst["baseline_case"], worst["observed_case"]))
+    return failed
+
+
+def merge_measurements(first: dict, second: dict) -> dict:
+    """初回と再測定を同じ重みで集計する。元の記録は変更しない。"""
+    result = second.copy()
+    for key in ("checksum", "input_sha256", "expected_sha256"):
+        if first.get(key) != second.get(key):
+            raise ValueError(f"再測定で{key}が変わりました")
+    for field in ("samples_ns", "cpu_samples_ns", "output_sha256"):
+        if field not in first:
+            continue
+        values = {role: first[field][role] + second[field][role] for role in ("base", "current")}
+        result[field] = values
+        if field.endswith("samples_ns"):
+            result[field.replace("samples_ns", "median_ns")] = {k: median(v) for k, v in values.items()}
+    if "samples_ns" in first:
+        times = result["median_ns"]
+        result["current_over_base"] = times["current"] / times["base"]
+    if "orders" in first:
+        result["orders"] = first["orders"] + second["orders"]
+    return result

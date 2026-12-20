@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: e9dd1d87ae2325c4d6b19fe323f9a86939f0b750211c9f2fc8551452ca5332bf
+// Verify-SHA256: ac86dd9bce3ef40684b690676ea7a6a6dac7896d70ac6ba163048e022acaf196
 // Verify: https://atcoder.jp/contests/abc454/tasks/abc454_g
-// Submission: https://atcoder.jp/contests/abc454/submissions/81191860
+// Submission: https://atcoder.jp/contests/abc454/submissions/81518621
 
 // Library: Graph/DSU_On_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -175,99 +175,101 @@ public:
     }
 
     explicit DsuOnTree(SubtreeIntervals intervals)
-        : intervals_(std::move(intervals)),
-          heavy_(intervals_.size(), -1),
-          keep_(intervals_.size())
     {
-        const auto vertices = intervals_.order();
-        schedule_.reserve(vertices.size());
-        std::vector<int> pending;
-        for (int i = 0; i < size();)
+        const auto vertices = intervals.order();
+        order_.reserve(vertices.size());
+        steps_.resize(vertices.size());
+        // 先頭から走査手順を確定し、末尾から未処理の部分木の元の区間を積む。
+        // 未処理区間は互いに素で、各区間に未登録の頂点が1つ以上あるので重ならない。
+        const int n = intervals.size();
+        int pending = n;
+        for (int root = 0; root < n;)
         {
-            const int root = vertices[i];
-            pending.push_back(root);
-            i = intervals_.range(root).second;
-        }
-        while (!pending.empty())
-        {
-            const int v = pending.back();
-            pending.pop_back();
-            schedule_.push_back(v);
-            const auto [first, last] = intervals_.range(v);
-            int largest = 0;
-            for (int i = first + 1; i < last;)
+            const int end = intervals.range(vertices[root]).second;
+            steps_[--pending] = {root, end};
+            root = end;
+            while (pending < n)
             {
-                const int child = vertices[i];
-                const int end = intervals_.range(child).second;
-                if (end - i > largest)
+                auto [first, last] = steps_[pending++];
+                bool keep = false;
+                for (;;)
                 {
-                    largest = end - i;
-                    heavy_[v] = child;
+                    // 最大の子だけを手元に残す。候補が交代したら元の候補も軽い子になる。
+                    int heavy = first + 1;
+                    int largest = 0;
+                    for (int i = first + 1; i < last;)
+                    {
+                        const int next = intervals.range(vertices[i]).second;
+                        if (next - i > largest)
+                        {
+                            if (largest != 0)
+                            {
+                                steps_[--pending] = {heavy, heavy + largest};
+                            }
+                            heavy = i;
+                            largest = next - i;
+                        }
+                        else
+                        {
+                            steps_[--pending] = {i, next};
+                        }
+                        i = next;
+                    }
+                    // 新しい順序は親、重い部分木、軽い部分木の順。重い子は終了位置を反転して印を付ける。
+                    const int finish = static_cast<int>(order_.size()) + (last - first);
+                    order_.push_back(vertices[first]);
+                    steps_[order_.size() - 1] = {static_cast<int>(order_.size()) + largest, keep ? ~finish : finish};
+                    if (largest == 0)
+                    {
+                        break;
+                    }
+                    first = heavy;
+                    last = heavy + largest;
+                    keep = true;
                 }
-                i = end;
-            }
-            for (int i = first + 1; i < last;)
-            {
-                const int child = vertices[i];
-                if (child != heavy_[v])
-                {
-                    pending.push_back(child);
-                }
-                i = intervals_.range(child).second;
-            }
-            if (const int child = heavy_[v]; child != -1)
-            {
-                keep_[child] = true;
-                pending.push_back(child);
             }
         }
-        std::ranges::reverse(schedule_);
     }
 
     [[nodiscard]] int size() const noexcept
     {
-        return intervals_.size();
+        return static_cast<int>(order_.size());
     }
 
     template <typename Add, typename Remove, typename Answer>
     void run(Add &&add, Remove &&remove, Answer &&answer) const
     {
-        const auto vertices = intervals_.order();
-        for (int vertex : schedule_)
+        // 逆順では軽い部分木を先に処理し、親の直前に重い部分木の集計だけが残る。
+        for (int i = size(); i > 0;)
         {
-            const auto [first, last] = intervals_.range(vertex);
-            if (const int heavy = heavy_[vertex]; heavy != -1)
+            --i;
+            const auto step = steps_[i];
+            const int end = step.end < 0 ? ~step.end : step.end;
+            int vertex = order_[i];
+            std::invoke(add, order_[i]);
+            for (int j = step.light_begin; j < end; ++j)
             {
-                const auto [begin, end] = intervals_.range(heavy);
-                for (int i = first; i < begin; ++i)
-                {
-                    std::invoke(add, vertices[i]);
-                }
-                for (int i = end; i < last; ++i)
-                {
-                    std::invoke(add, vertices[i]);
-                }
-            }
-            else
-            {
-                std::invoke(add, vertex);
+                std::invoke(add, order_[j]);
             }
             std::invoke(answer, vertex);
-            if (!keep_[vertex])
+            if (step.end >= 0)
             {
-                for (int i = first; i < last; ++i)
+                for (int j = i; j < end; ++j)
                 {
-                    std::invoke(remove, vertices[i]);
+                    std::invoke(remove, order_[j]);
                 }
             }
         }
     }
 
 private:
-    SubtreeIntervals intervals_;
-    std::vector<int> heavy_;
-    std::vector<bool> keep_;
-    std::vector<int> schedule_;
+    struct Step
+    {
+        int light_begin;
+        int end;
+    };
+    std::vector<int> order_;
+    std::vector<Step> steps_;
 };
 
 #endif

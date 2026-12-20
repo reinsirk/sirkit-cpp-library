@@ -115,6 +115,24 @@ int main()
         compare(word(random, random() % 20, 1 + random() % 12), word(random, random() % 40, 1 + random() % 12));
     }
 
+    // b+1 が2の冪とその前後、c が64の倍数になる区間を各接頭辞で照合する。
+    {
+        const auto x = word(random, 41, 3);
+        const auto y = word(random, 512, 3);
+        const sirkit::PrefixSubstringLCS lcs(x, y);
+        for (std::size_t b : {62, 63, 64, 126, 127, 128, 254, 255, 256, 511})
+        {
+            const auto dp = reference(x, std::string_view(y).substr(b));
+            for (std::size_t a = 0; a <= x.size(); ++a)
+            {
+                for (std::size_t c = b; c <= y.size(); ++c)
+                {
+                    assert(lcs.length(a, b, c) == dp[a][c - b]);
+                }
+            }
+        }
+    }
+
     constexpr std::size_t kMaxSize = 1'000;
     const auto s = word(random, kMaxSize, 11);
     const auto t = word(random, kMaxSize, 13);

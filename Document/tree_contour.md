@@ -1,8 +1,11 @@
 # 木の距離区間と頂点の更新
 
-頂点 `v` からの距離が `[left, right)` に入る頂点を扱います。点加算と区間和、または区間加算と点取得を選べます。
+木の形と辺の長さを固定し、指定した頂点からの距離が `[left, right)` に入る頂点を扱います。頂点自身までの距離は 0 です。
 
-`VertexAddContourSum`・`ContourAddVertexGet` の構築では、`std::vector` をそのまま渡して要素型を推論できます。
+- 1 頂点の値を変え、条件を満たす頂点の値を合計するなら `VertexAddContourSum` を使います。
+- 条件を満たす全頂点に同じ値を加え、1 頂点の値を読むなら `ContourAddVertexGet` を使います。
+
+どちらも、初期値を `std::vector` で渡すと要素型を推論できます。
 
 ```cpp
 const std::array edges{std::pair{0, 1}, std::pair{1, 2}};
@@ -16,7 +19,9 @@ values.add_range(0, 1, 3, 7);
 auto point = values.get(2);  // 7
 ```
 
-頂点番号は0始まりです。距離は `std::int64_t` で、負の端点も使えます。空区間の和は0、加算は何もしません。距離が `INT64_MAX` 以上の頂点は、表せるどの半開区間にも入りません。値の型 `T` の既定値は `std::int64_t`。加法が可換で、`T{}` が単位元、`+=` と `-=` を使います。加減算は例外を送出せず、途中の値も `T` で表せることが前提です。
+頂点番号は 0 始まりです。距離区間の端点は `std::int64_t` で、負の値も使えます。`left >= right` なら和は 0 で、区間に加算しても値は変わりません。距離が `INT64_MAX` 以上の頂点は、表せるどの半開区間にも入りません。
+
+値の型 `T` の既定値は `std::int64_t` です。加法が可換で、`T{}` が単位元となる型を使います。`+=` と `-=` は例外を送出せず、途中の値も `T` で表せることが前提です。以下の計算量では値の演算とコピーを定数時間とします。
 
 ## `TreeContourIndex`
 
@@ -24,7 +29,9 @@ auto point = values.get(2);  // 7
 TreeContourIndex(int n, std::span<const std::pair<int, int>> edges);
 ```
 
-辺の長さをすべて1として無向木を前処理します。頂点数は0以上で、$2n-1$ が `int` に収まる範囲。$O(1+n\log^2(n+1))$ 時間、$O(1+n\log(n+1))$ 領域です。コピー間で前処理結果を共有します。
+辺の長さをすべて1として無向木を前処理します。頂点数 $n$ は 0 以上で、$2n-1$ が `int` に収まる範囲です。空木では空の辺列を渡します。構築に $O(1+n\log(n+1))$ 時間・領域を使い、コピー間で前処理の結果を共有します。
+
+木全体が道や星の場合、重みの有無にかかわらず、構築は $O(1+n)$ 時間・領域、各操作は $O(\log(n+1))$ 時間です。
 
 ## `TreeContourIndex::weighted`
 
@@ -32,7 +39,16 @@ TreeContourIndex(int n, std::span<const std::pair<int, int>> edges);
 static TreeContourIndex weighted(int n, std::span<const TreeContourEdge> edges);
 ```
 
-`TreeContourEdge{from, to, length}` を渡します。端点は `int`、長さは非負の `std::int64_t` です。計算量と所有は無重み版と同じです。
+`TreeContourEdge{from, to, length}` を渡します。端点は `int`、長さは非負の `std::int64_t` です。計算量と前処理結果の共有方法は無重み版と同じです。
+
+長さ 0 の辺でつながる頂点同士は、互いに距離 0 です。
+
+```cpp
+const std::array roads{sirkit::TreeContourEdge{0, 1, 0}, sirkit::TreeContourEdge{1, 2, 5}};
+const auto index = sirkit::TreeContourIndex::weighted(3, roads);
+sirkit::VertexAddContourSum sums(index, std::vector<int>{2, 3, 7});
+const auto near_sum = sums.sum(0, 0, 5);  // 5。頂点 0, 1 が入り、距離 5 の頂点 2 は除く。
+```
 
 ## `TreeContourIndex::size`
 

@@ -60,6 +60,31 @@ int main(int argc, char **)
     compare({kHigh | 123, 123}, {kHigh, kHigh | 7, 42});
     compare({kHigh, 1, 2, 8}, {kHigh, 1, 3, 4, 32});
 
+    // 連鎖の長さと右の残り本数を一括消去の境界の前後で変える。
+    for (unsigned depth : {4U, 5U, 6U})
+    {
+        Vectors chain;
+        for (unsigned i = 0; i < depth; ++i) chain.push_back(3ULL << i);
+        for (unsigned count : {3U, 4U, 5U})
+        {
+            Vectors right{1ULL << depth, (1ULL << depth) ^ 1};
+            for (unsigned i = 0; i < count; ++i) right.push_back(1ULL << i);
+            compare(chain, right);
+        }
+    }
+    // 最初の右の行に由来する情報を、64本のブロックを越えて使う。
+    Vectors repeated(130, 0);
+    repeated.front() = kHigh;
+    repeated[1] = kHigh ^ 1;
+    repeated.back() = 1;
+    Vectors chain64;
+    for (unsigned i = 0; i < 63; ++i) chain64.push_back(3ULL << i);
+    assert(sirkit::xor_basis_intersection(chain64, repeated) == Vectors{kHigh + 1});
+    compare({1, 2, 4, 8, 16, 32}, {63, 61, 60, 60, 3});
+    compare({0}, {32, 16, 8, 4, 2, 62, 63, 1, 1, 1, 1});
+    repeated[64] = 1;
+    assert(sirkit::xor_basis_intersection(chain64, repeated) == Vectors{kHigh + 1});
+
     std::mt19937_64 rng(3071227);
     for (std::size_t trial = 0; trial < 2400; ++trial)
     {

@@ -95,6 +95,29 @@ int main()
             assert(sum_exponential_powers_limit(ratio, degree) == reference_limit(ratio, degree));
         }
     }
+    // 偶数の連鎖と奇素数の平方、補間点が標本範囲に戻る場合を確かめる。
+    for (unsigned degree : {48u, 49u, 50u, 255u, 256u, 257u})
+    {
+        const auto values = sirkit::detail::exponential_power_samples(degree, degree + 1);
+        for (unsigned i = 0; i <= degree; ++i)
+        {
+            assert(values[i] == power(i, degree));
+        }
+        const auto limit = reference_limit(3, degree);
+        assert(sum_exponential_powers_limit(3, degree) == limit);
+        // 3^p = 3、(i+p)^d = i^d。最初の p 項の和は (1-3) * limit。
+        std::uint64_t expected = (kMod - 2) * limit % kMod;
+        std::uint64_t weight = 3;
+        for (unsigned i = 0; i <= degree + 2; ++i)
+        {
+            if (i >= degree)
+            {
+                assert(sum_exponential_powers(3, degree, kMod + i) == expected);
+            }
+            expected = (expected + weight * power(i, degree)) % kMod;
+            weight = weight * 3 % kMod;
+        }
+    }
     std::mt19937 rng(8301);
     for (int i = 0; i < 760; ++i)
     {

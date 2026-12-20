@@ -12,6 +12,36 @@ assert(grid.query(0, 1, 3, 4) == 12); // 行 [0, 3)、列 [1, 4)
 
 位置は0始まりです。領域は各軸で左端を含み、右端を含みません。計算量の `D` は次元数、`M` は各軸の長さに1を足した値の積です。
 
+## 各軸の長さと座標を vector で渡す
+
+次元数 `D` はコンパイル時に決めます。各軸の長さと座標には、実行時に読み込んだ `std::vector<int>` や `std::vector<std::size_t>` をそのまま使えます。2次元・3次元の別名でも同じです。
+
+```cpp
+std::vector<int> shape{2, 3, 4};
+sirkit::CumulativeSumND<long long, 3> sums(shape);
+std::vector<int> point{1, 0, 2};
+sums.add(point, 7);
+sums.build();
+
+std::vector<int> left{1, 0, 0};
+std::vector<std::size_t> right{2, 3, 4};
+assert(sums.query(left, right) == 7);
+assert(sums.query(left, {2, 3, 2}) == 0); // 第3軸の右端 2 は含まない
+```
+
+範囲に加算する場合は別の表を用意します。
+
+```cpp
+sirkit::CumulativeSum3D<int> cover(shape);
+cover.imos(left, right, 4);
+cover.build();
+assert(cover.imos_get(point) == 4);
+```
+
+- `shape`、`point`、`left`、`right` はそれぞれ長さ `D` の整数型の `std::vector` または `Index`（`std::array<std::size_t, D>`）です。左右で異なる型を使えます。
+- 各要素は `std::size_t` に収まる非負整数です。検査有効時は、vector の長さが違うと `std::invalid_argument`、値や座標が範囲外なら `std::out_of_range` を送出します。
+- vector からの変換は1本につき時間・一時領域ともに `O(D)` です。渡した vector への参照は保持しません。`shape()` の戻り値は常に `const Index &` です。
+
 ## 構築
 
 ```text
@@ -70,7 +100,7 @@ const Index &shape() const noexcept;
 
 各軸の長さを `O(1)` で返します。
 
-3次元の点は `(i, j, k)`、領域は `(i1, j1, k1, i2, j2, k2)` の順で指定します。`CumulativeSumND<T, D>`（`D >= 1`）では長さと座標を `Index = std::array<std::size_t, D>` で渡します。
+3次元の点は `(i, j, k)`、領域は `(i1, j1, k1, i2, j2, k2)` の順で指定します。`CumulativeSumND<T, D>`（`D >= 1`）では各軸の順番を構築時と同じにします。
 
 [使用例](../Examples/prefix_sum_nd_example.cpp) · [2次元Verify](../Verify/current/submissions/prefix_sum_2d.cpp) · [3次元Verify](../Verify/current/submissions/prefix_sum_3d.cpp) · [参考にしたNyaanの二次元累積和](https://nyaannyaan.github.io/library/data-structure-2d/2d-cumulative-sum.hpp)
 

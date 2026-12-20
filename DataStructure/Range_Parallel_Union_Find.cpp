@@ -42,6 +42,8 @@ public:
         }
         levels_.emplace_back(n, -1);
         components_ = static_cast<int>(n);
+        direct_remaining_ = 2 * n;
+        uniform_ = {components_ / 2, components_ / 2 + 1, 1};
     }
 
     RangeParallelUnionFind(const RangeParallelUnionFind &) = default;
@@ -49,6 +51,8 @@ public:
 
     RangeParallelUnionFind(RangeParallelUnionFind &&other) noexcept
         : levels_(std::move(other.levels_)), components_(std::exchange(other.components_, 0)),
+          direct_remaining_(other.direct_remaining_), uniform_(other.uniform_), checked_components_(other.checked_components_),
+          last_(other.last_),
           periods_(std::exchange(other.periods_, {})), recent_(std::exchange(other.recent_, 0))
     {
         other.levels_.clear();
@@ -60,6 +64,10 @@ public:
         {
             levels_ = std::move(other.levels_);
             components_ = std::exchange(other.components_, 0);
+            direct_remaining_ = other.direct_remaining_;
+            uniform_ = other.uniform_;
+            last_ = other.last_;
+            checked_components_ = other.checked_components_;
             periods_ = std::exchange(other.periods_, {});
             recent_ = std::exchange(other.recent_, 0);
             other.levels_.clear();
@@ -71,18 +79,77 @@ public:
     int merge_range(int a, int b, int length, OnMerge &&on_merge)
     {
         CheckRanges(a, b, length);
-        if (length == 0 || a == b || components_ == 1)
+        if (components_ == 1 || length == 0 || a == b)
         {
             return 0;
         }
 
+        return MergeNonempty(a, b, length, on_merge);
+    }
+
+private:
+    template <class OnMerge>
+    int MergeNonempty(int a, int b, int length, OnMerge &on_merge)
+    {
+        if (length < 8)
+        {
+            int count = 0;
+            for (int i = 0; i < length; ++i)
+            {
+                count += MergeBlock(0, a + i, b + i, on_merge);
+            }
+            return count;
+        }
         if (length < 128)
         {
-            return MergeSpan(a, b, length, on_merge);
+            if (a == last_.a && b == last_.b && length <= last_.length)
+            {
+                return 0;
+            }
+            // 成分が少なくなったら、中央を含む連続した同一成分の範囲を再利用する。
+            if (components_ <= size() / 512)
+            {
+                const int first = std::min(a, b), end = std::max(a, b) + length;
+                const auto &known = periods_[recent_];
+                if (known.start <= first && end <= known.end &&
+                    (a - b) % known.step == 0)
+                {
+                    return 0;
+                }
+                if (checked_components_ != components_)
+                {
+                    ExtendPeriod(uniform_);
+                    checked_components_ = components_;
+                }
+                if (uniform_.start <= first && end <= uniform_.end)
+                {
+                    return 0;
+                }
+            }
+            const int changes = MergeSpan(a, b, length, on_merge);
+            // 通知がすべて正常に終わった範囲だけを記録する。
+            last_ = {a, b, length};
+            return changes;
         }
 
         const int first = std::min(a, b), second = std::max(a, b);
         const int distance = second - first, end = second + length;
+        const auto &known = periods_[recent_];
+        if (known.start <= first && end <= known.end && distance % known.step == 0)
+        {
+            return 0;
+        }
+        // 区間全体が既存の一ブロックなら、対応が確定しているか直接確認できる。
+        if (std::has_single_bit(static_cast<unsigned>(length)))
+        {
+            const auto bits = std::countr_zero(static_cast<unsigned>(length));
+            const auto level = bits / kBranchBits;
+            if (bits % kBranchBits == 0 && level < levels_.size() &&
+                Find(levels_[level], a) == Find(levels_[level], b))
+            {
+                return 0;
+            }
+        }
         int prefix = 0, suffix = 0, representatives = 0, saved = 0;
         std::size_t best = recent_, weakest = recent_;
         for (std::size_t step = 0; step < periods_.size(); ++step)
@@ -130,6 +197,7 @@ public:
         return result;
     }
 
+public:
     int merge_range(int a, int b, int length)
     {
         return merge_range(a, b, length, [](int, int)
@@ -201,6 +269,14 @@ private:
 
     std::vector<std::vector<int>> levels_;
     int components_ = 0;
+    std::size_t direct_remaining_ = 0;
+    Period uniform_;
+    int checked_components_ = 0;
+    struct Span
+    {
+        int a = 0, b = 0, length = 0;
+    };
+    Span last_;
     std::array<Period, 4> periods_{};
     std::size_t recent_ = 0;
 
@@ -262,6 +338,17 @@ private:
         {
             return 0;
         }
+        int result = 0;
+        // 長い区間を直接走査する総量を2n組に制限し、上位段の構築を遅らせる。
+        if (length >= 128 && length >= size() / 16 && static_cast<std::size_t>(length) <= direct_remaining_)
+        {
+            direct_remaining_ -= length;
+            for (int i = 0; i < length; ++i)
+            {
+                result += MergeBlock(0, a + i, b + i, on_merge);
+            }
+            return result;
+        }
         const auto level = (std::bit_width(static_cast<unsigned>(length)) - 1) / kBranchBits;
         const int n = size();
         while (levels_.size() <= level)
@@ -271,7 +358,6 @@ private:
         }
         const int width = 1 << (kBranchBits * level);
         const int tail = length - width;
-        int result = 0;
         for (int offset = 0; offset < tail; offset += width)
         {
             result += MergeBlock(level, a + offset, b + offset, on_merge);

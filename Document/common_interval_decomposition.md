@@ -5,7 +5,14 @@
 ```cpp
 const std::array permutation{0, 2, 1, 3};
 auto tree = sirkit::common_interval_decomposition(permutation);
-// 根は [0,4)。その子は [0,1)、[1,3)、[3,4)。
+// 根 [0,4) の子は [0,1)、[1,3)、[3,4)。中央の子は降順。
+for (const auto &node : tree)
+{
+    if (node.parent == 0)
+    {
+        std::cout << node.left << ' ' << node.right << '\n';
+    }
+}
 ```
 
 ## `common_interval_decomposition`
@@ -14,11 +21,16 @@ auto tree = sirkit::common_interval_decomposition(permutation);
 std::vector<CommonIntervalNode> common_interval_decomposition(std::span<const int> permutation);
 ```
 
-`0` から `N-1` を1回ずつ含む `int` の順列を渡します。戻り値は `std::vector<CommonIntervalNode>` で、親が子より先に現れます。空列の結果は空です。通常版で範囲外や重複値を渡すと `std::invalid_argument` を送出します。節数の上限 $2N-1$ が `int` に収まらない場合は `std::length_error` です。
+`0` から `N-1` を1回ずつ含む `int` の順列を渡します。戻り値は `std::vector<CommonIntervalNode>` で、根の添字は `0` です。親が子より先に現れ、兄弟は左から順に並びます。子孫も間に入るため、直下の子を探すには例のように `parent` を調べます。空列の結果は空です。通常版で範囲外や重複値を渡すと `std::invalid_argument` を送出します。節数の上限 $2N-1$ が `int` に収まらない場合は `std::length_error` です。
 
-各節の `left, right` は位置、`value_begin, value_end` は値の半開区間です。`parent` は親の添字で、根では `-1` です。`kind` は1要素の `leaf`、子の値区間が昇順または降順になる `increasing` / `decreasing`、それ以外の `prime` です。
+| メンバー | 意味 |
+| --- | --- |
+| `left, right` | 位置の半開区間 `[left, right)` |
+| `value_begin, value_end` | 値の半開区間 `[value_begin, value_end)` |
+| `parent` | 親の添字。根では `-1` |
+| `kind` | 1要素なら `leaf`。子の値区間が昇順なら `increasing`、降順なら `decreasing`、それ以外なら `prime` |
 
-右端を伸ばしながら区間内の最大値・最小値の差を管理し、構成した木で同じ向きの線形節の親子をまとめます。要素数 $N$ に対して $O(N\log(N+1))$ 時間・$O(N)$ 領域です。
+順列の要素数を $N$ とすると、時間・領域はともに $O(N)$ です。右から左へ共通区間の候補をまとめ、同じ向きの線形節が親子になっている部分を一つの節にまとめます。
 
 [使用例](../Examples/common_interval_decomposition_example.cpp) ／ [Verify](../Verify/current/submissions/common_interval_decomposition_tree.cpp) ／ [原論文](https://arxiv.org/abs/1309.7141)
 

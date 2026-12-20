@@ -16,6 +16,68 @@ int main()
 {
     using sirkit::RangeParallelUnionFind;
 
+    // 偶数と奇数の成分が異なる間は、偶数幅の移動だけを省ける。
+    RangeParallelUnionFind alternating(2048);
+    assert(alternating.merge_range(0, 2, 2046) == 2046);
+    assert(alternating.merge_range(2, 6, 64) == 0);
+    assert(alternating.merge_range(2, 5, 64) == 1);
+
+    // 中央の連続成分を再利用し、両端の未結合頂点まで飛ばさない。
+    RangeParallelUnionFind points(2048);
+    for (int i = 1; i < 2046; ++i)
+    {
+        points.unite(i, i + 1);
+    }
+    assert(points.merge_range(50, 100, 64) == 0);
+    assert(points.merge_range(50, 100, 64) == 0);
+    RangeParallelUnionFind almost(2048);
+    assert(almost.merge_range(1, 2, 2045) == 2045);
+    assert(almost.merge_range(50, 100, 64) == 0);
+    assert(almost.merge_range(100, 50, 64) == 0);
+    assert(almost.merge_range(0, 100, 64) == 1);
+    assert(almost.merge_range(0, 100, 64) == 0);
+    assert(almost.merge_range(100, 1984, 64) == 1);
+    assert(almost.component_count() == 1);
+
+    // 隣接した別々の区間を繰り返し、直接走査からブロック処理へ移っても通知を重複させない。
+    RangeParallelUnionFind islands(8192);
+    int island_callbacks = 0;
+    for (int round = 0; round < 12; ++round)
+    {
+        for (int i = 0; i < 8; ++i)
+        {
+            const int a = 1024 * i;
+            const int merged = islands.merge_range(a, 512 + a, 512, [&](int, int) { ++island_callbacks; });
+            assert(merged == (round == 0 ? 512 : 0));
+        }
+    }
+    assert(island_callbacks == 4096 && islands.component_count() == 4096);
+    assert(islands.merge_range(0, 1, 8191) == 4095);
+
+    // 途中で通知が失敗した区間を、次回に結合済みとして省かない。
+    for (const int length : {64, 512})
+    {
+        RangeParallelUnionFind retry(1024);
+        int calls = 0;
+        try
+        {
+            retry.merge_range(0, 512, length, [&](int, int)
+                              {
+                                  if (++calls == 17)
+                                  {
+                                      throw std::runtime_error("callback");
+                                  }
+                              });
+            assert(false);
+        }
+        catch (const std::runtime_error &)
+        {
+        }
+        assert(calls == 17);
+        assert(retry.merge_range(0, 512, length) == length - 17);
+        assert(retry.merge_range(0, 512, length - 1) == 0);
+    }
+
     RangeParallelUnionFind empty;
     assert(empty.empty() && empty.size() == 0 && empty.component_count() == 0);
     assert(empty.merge_range(0, 0, 0) == 0);

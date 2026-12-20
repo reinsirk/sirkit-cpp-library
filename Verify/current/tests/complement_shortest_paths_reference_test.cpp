@@ -147,6 +147,27 @@ void check_random()
     }
 }
 
+void check_representation_boundary()
+{
+    for (int n : {63, 64, 65, 128, 129})
+    {
+        // 始点以外の辺を重複させても、最短経路を二重に除外しない。
+        const int threshold = n * ((n + 63) / 64);
+        std::vector<Edge> edges{{0, 1}, {0, 2}, {2, n - 1}};
+        for (int m : {threshold - 1, threshold, threshold + 1})
+        {
+            edges.resize(m, {1, n - 1});
+            compare(n, edges, 0, 2);
+            compare(n, edges, 0, 998244353);
+            compare(n, edges, n - 1, 0);
+        }
+    }
+    // 始点に接する辺だけで、一部の頂点が距離2になる。
+    const std::array star{Edge{0, 1}, Edge{2, 0}, Edge{1, 0}};
+    compare(5, star, 0, 0);
+    compare(5, star, 0, 2);
+}
+
 void check_large_modulus()
 {
     constexpr int kMiddleLayers = 70;
@@ -181,5 +202,6 @@ int main()
 {
     check_limits();
     check_random();
+    check_representation_boundary();
     check_large_modulus();
 }

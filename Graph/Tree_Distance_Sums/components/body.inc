@@ -17,41 +17,204 @@ class TreeDistanceSums
 
     struct Moments
     {
-        Number weighted_length{};
-        Number weighted_depth{};
-        Number length{};
-        Number depth_length{};
+        Number weighted_length{}, weighted_depth{};
+
+        void append(const Moments &other)
+        {
+            weighted_length = weighted_length + other.weighted_length;
+            weighted_depth = weighted_depth + other.weighted_depth;
+        }
     };
 
-    static Moments combine(const Moments &a, const Moments &b)
+    struct Block
     {
-        return {a.weighted_length + b.weighted_length, a.weighted_depth + b.weighted_depth,
-                a.length + b.length, a.depth_length + b.depth_length};
+        Number weight{};
+        Moments moments;
+
+        void append(const Block &other)
+        {
+            weight = weight + other.weight;
+            moments.append(other.moments);
+        }
+    };
+
+    struct Node
+    {
+        // head は重鎖の先頭、up はその親。previous / next は鎖内での照会 / 更新用。
+        int head = -1, up = -1, depth = 0, previous = -1, next = -1;
+        // 鎖の先頭に入る辺も含む辺長の累積和と、辺長×深さの累積和。
+        Number length{}, depth_length{};
+        // 根からの距離、その根経路上の総和、鎖全体の重み（先頭のみ）。
+        Number origin{}, prefix{}, total{};
+        Block block;
+
+        Moments weighted(Number amount) const
+        {
+            return {amount * length, amount * depth_length};
+        }
+    };
+
+    struct Branch
+    {
+        unsigned degree = 0;
+        int edge = 0, parent = -1, heavy = -1, size = 1;
+        Number weight{};
+    };
+
+    std::vector<Node> nodes_;
+    std::vector<int> index_;
+    Number total_weight_{}, weighted_origin_{};
+
+    int index(int v) const
+    {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (static_cast<std::size_t>(v) >= index_.size())
+        {
+            throw std::out_of_range("TreeDistanceSums: invalid vertex");
+        }
+#endif
+        return index_[v];
     }
 
-    static Moments identity()
+    // 根を残して葉を除く。残った接続辺の番号の XOR は、次数 1 のときその辺の番号。
+    static std::vector<int> peel(int n, int root, std::span<const TreeDistanceSumEdge<T>> edges, std::span<const T> weights, std::vector<Branch> &tree)
     {
-        return {};
+        for (int i = 0; i < n - 1; ++i)
+        {
+            for (auto v : {edges[i].from, edges[i].to})
+            {
+#ifndef SKIP_RUNTIME_CHECKS
+                if (static_cast<std::size_t>(v) >= tree.size())
+                {
+                    throw std::out_of_range("TreeDistanceSums: invalid vertex");
+                }
+#endif
+                ++tree[v].degree;
+                tree[v].edge ^= i;
+            }
+        }
+        std::vector<int> order;
+        order.reserve(n);
+        for (int i = 0; i < n; ++i)
+        {
+            if (!weights.empty())
+            {
+                tree[i].weight = static_cast<Number>(weights[i]);
+            }
+            if (i != root && tree[i].degree == 1)
+            {
+                order.push_back(i);
+            }
+        }
+        for (std::size_t i = 0; i < order.size(); ++i)
+        {
+            const int v = order[i];
+            auto &node = tree[v];
+#ifndef SKIP_RUNTIME_CHECKS
+            if (node.degree != 1)
+            {
+                throw std::invalid_argument("TreeDistanceSums: not a tree");
+            }
+#endif
+            const auto &edge = edges[node.edge];
+            const auto p = edge.from ^ edge.to ^ v;
+            node.parent = p;
+            auto &parent = tree[p];
+            parent.size += node.size;
+            parent.weight = parent.weight + node.weight;
+            if (parent.heavy < 0 || tree[parent.heavy].size < node.size)
+            {
+                parent.heavy = v;
+            }
+            parent.edge ^= node.edge;
+            if (--parent.degree == 1 && p != root)
+            {
+                order.push_back(p);
+            }
+        }
+#ifndef SKIP_RUNTIME_CHECKS
+        if (order.size() != edges.size())
+        {
+            throw std::invalid_argument("TreeDistanceSums: not a tree");
+        }
+#endif
+        order.push_back(root);
+        return order;
     }
 
-    static Moments update(const Number &delta, Moments value)
+    // 親を含む重鎖から順に、各鎖に連続した番号を割り当てる。
+    void build_chains(int n, int root, std::span<const TreeDistanceSumEdge<T>> edges, const std::vector<Branch> &tree, const std::vector<int> &order, bool initialized)
     {
-        value.weighted_length = value.weighted_length + delta * value.length;
-        value.weighted_depth = value.weighted_depth + delta * value.depth_length;
-        return value;
+        total_weight_ = tree[root].weight;
+        index_.resize(n);
+        nodes_.reserve(n);
+        std::vector<std::pair<int, int>> stack;
+        for (auto it = order.rbegin(); it != order.rend(); ++it)
+        {
+            const auto p = tree[*it].parent;
+            if (p >= 0 && tree[p].heavy == *it)
+            {
+                continue;
+            }
+            const int head = static_cast<int>(nodes_.size());
+            const int up = p >= 0 ? index_[p] : -1;
+            stack.clear();
+            for (int v = *it; v >= 0; v = tree[v].heavy)
+            {
+                const int id = static_cast<int>(nodes_.size());
+                index_[v] = id;
+                auto &node = nodes_.emplace_back();
+                node.head = head;
+                node.up = up;
+                const auto &subtree = tree[v];
+                if (id == head)
+                {
+                    node.total = subtree.weight;
+                }
+                if (subtree.parent >= 0)
+                {
+                    const auto &parent = nodes_[index_[subtree.parent]];
+                    const auto length = static_cast<Number>(edges[subtree.edge].length);
+                    node.depth = parent.depth + 1;
+                    node.origin = parent.origin + length;
+                    node.prefix = parent.prefix + node.origin;
+                    node.length = length;
+                    node.depth_length = length * static_cast<Number>(node.depth);
+                    if (id != head)
+                    {
+                        node.length = node.length + parent.length;
+                        node.depth_length = node.depth_length + parent.depth_length;
+                    }
+                }
+                const auto below = subtree.heavy >= 0 ? tree[subtree.heavy].size : 0;
+                // 自分と軽い子の部分木を合わせた重み。重い子の分は鎖の先で数える。
+                if (initialized)
+                {
+                    const auto own = subtree.heavy >= 0 ? subtree.weight - tree[subtree.heavy].weight : subtree.weight;
+                    node.block = {own, node.weighted(own)};
+                    weighted_origin_ = weighted_origin_ + node.block.moments.weighted_length;
+                }
+                // 割り当てた整数区間 (below, size] に含まれる 2 の冪の倍数の最大指数 + 1。
+                // 左右で最も近い、より優先度の高い頂点へそれぞれリンクする。
+                const int priority = std::bit_width(static_cast<unsigned>(subtree.size ^ below));
+                while (!stack.empty() && stack.back().first < priority)
+                {
+                    auto &left = nodes_[stack.back().second];
+                    left.next = id;
+                    if (initialized)
+                    {
+                        node.block.append(left.block);
+                    }
+                    stack.pop_back();
+                }
+                if (!stack.empty())
+                {
+                    node.previous = stack.back().second;
+                }
+                stack.emplace_back(priority, id);
+            }
+        }
     }
-
-    static Number compose(const Number &a, const Number &b)
-    {
-        return a + b;
-    }
-
-    static Number zero()
-    {
-        return {};
-    }
-
-    using Aggregates = LazySegmentTree<Moments, combine, identity, Number, update, compose, zero>;
 
 public:
     TreeDistanceSums(int n, std::span<const TreeDistanceSumEdge<T>> edges,
@@ -61,111 +224,129 @@ public:
         {
             throw std::length_error("TreeDistanceSums: negative vertex count");
         }
-        if (edges.size() != static_cast<std::size_t>(n == 0 ? 0 : n - 1) ||
-            (!weights.empty() && weights.size() != static_cast<std::size_t>(n)))
+        if (edges.size() != static_cast<std::size_t>(n == 0 ? 0 : n - 1) || (!weights.empty() && weights.size() != static_cast<std::size_t>(n)))
         {
             throw std::invalid_argument("TreeDistanceSums: inconsistent sizes");
         }
-        Graph graph(n);
-        for (const auto &[u, v, length] : edges)
-        {
 #ifndef SKIP_RUNTIME_CHECKS
-            if (static_cast<std::size_t>(u) >= graph.size() || static_cast<std::size_t>(v) >= graph.size())
-            {
-                throw std::out_of_range("TreeDistanceSums: invalid vertex");
-            }
+        if (root < 0 || root >= std::max(1, n))
+        {
+            throw std::out_of_range("TreeDistanceSums: invalid root");
+        }
 #endif
-            graph[u].push_back(v);
-            graph[v].push_back(u);
-        }
-        layout_.build(graph, root);
-        std::vector<Number> edge_length(n), subtree_weight(n);
-        for (const auto &[u, v, length] : edges)
+        if (n == 0)
         {
-            const int child = layout_.parent(u) == v ? u : v;
-            edge_length[child] = static_cast<Number>(length);
+            return;
         }
-        depth_length_.resize(n);
-        prefix_length_.resize(n);
-        for (const int v : layout_.order())
-        {
-            const int parent = layout_.parent(v);
-            if (parent != -1)
-            {
-                depth_length_[v] = depth_length_[parent] + edge_length[v];
-                prefix_length_[v] = prefix_length_[parent] + depth_length_[v];
-            }
-            if (!weights.empty())
-            {
-                subtree_weight[v] = static_cast<Number>(weights[v]);
-                total_weight_ = total_weight_ + subtree_weight[v];
-                weighted_origin_ = weighted_origin_ + subtree_weight[v] * depth_length_[v];
-            }
-        }
-        std::vector<Moments> leaves(n);
-        for (const int v : std::views::reverse(layout_.order()))
-        {
-            const int parent = layout_.parent(v);
-            if (parent != -1)
-            {
-                subtree_weight[parent] = subtree_weight[parent] + subtree_weight[v];
-            }
-            const auto length = edge_length[v];
-            const auto depth = static_cast<Number>(layout_.depth(v));
-            const auto weighted = length * subtree_weight[v];
-            leaves[layout_.index(v)] = {weighted, weighted * depth, length, length * depth};
-        }
-        aggregates_.assign(leaves);
+        std::vector<Branch> tree(n);
+        auto order = peel(n, root, edges, weights, tree);
+        build_chains(n, root, edges, tree, order, !weights.empty());
     }
 
     void add(int v, const T &delta)
     {
+        int i = index(v);
         const auto amount = static_cast<Number>(delta);
-        layout_.path_apply(layout_.root(), v, aggregates_, amount, true);
         total_weight_ = total_weight_ + amount;
-        weighted_origin_ = weighted_origin_ + amount * depth_length_[v];
+        weighted_origin_ = weighted_origin_ + amount * nodes_[i].origin;
+        // 根に入る辺はない。根の項は、鎖全体と先頭からの区間との差でも相殺される。
+        while (i > 0)
+        {
+            const auto &node = nodes_[i];
+            const Block update{amount, node.weighted(amount)};
+            for (int j = i; j >= 0; j = nodes_[j].next)
+            {
+                nodes_[j].block.append(update);
+            }
+            auto &mass = nodes_[node.head].total;
+            mass = mass + amount;
+            i = node.up;
+        }
     }
 
+private:
+    // id までの鎖に入る辺について、部分木重みを掛けた辺長と深さ付き辺長を求める。
+    Moments local(int id) const
+    {
+        const auto &node = nodes_[id];
+        if (node.head == id)
+        {
+            return node.weighted(node.total);
+        }
+        auto prefix = node.block;
+        for (int j = node.previous; j >= 0; j = nodes_[j].previous)
+        {
+            prefix.append(nodes_[j].block);
+        }
+        // id より先の頂点の重みは、全て id までの累積値に掛ける。
+        prefix.moments.append(node.weighted(nodes_[node.head].total - prefix.weight));
+        return prefix.moments;
+    }
+
+    Moments origin_moments(int id) const
+    {
+        Moments result;
+        for (int i = id; i > 0; i = nodes_[i].up)
+        {
+            result.append(local(i));
+        }
+        return result;
+    }
+
+    Number at(int i, const Moments &value) const
+    {
+        return total_weight_ * nodes_[i].origin + weighted_origin_ - value.weighted_length - value.weighted_length;
+    }
+
+    Number prefix(int id, const Moments &value) const
+    {
+        const auto count = static_cast<Number>(static_cast<std::uint64_t>(nodes_[id].depth) + 1);
+        const auto lca_sum = count * value.weighted_length - value.weighted_depth;
+        return total_weight_ * nodes_[id].prefix + weighted_origin_ * count - lca_sum - lca_sum;
+    }
+
+public:
     [[nodiscard]] T sum_at(int v)
     {
-        const auto moment = origin_moments(v);
-        return static_cast<T>(vertex_value(v, moment));
+        const int id = index(v);
+        return static_cast<T>(at(id, origin_moments(id)));
     }
 
     [[nodiscard]] T sum_path(int u, int v)
     {
-        const int middle = layout_.lca(u, v);
-        const auto middle_moments = origin_moments(middle);
-        const auto middle_prefix = prefix_value(middle, middle_moments);
-        const auto first = u == middle ? middle_prefix : prefix_value(u, origin_moments(u));
-        const auto last = v == middle ? middle_prefix : prefix_value(v, origin_moments(v));
-        return static_cast<T>(first + last - middle_prefix - middle_prefix + vertex_value(middle, middle_moments));
+        if (u == v)
+        {
+            return sum_at(u);
+        }
+        const int x = index(u), y = index(v);
+        int a = x, b = y;
+        Moments left, right;
+        // 先頭番号が大きい方は他方の祖先ではない。共通の重鎖まで左右の和を別々に集める。
+        while (nodes_[a].head != nodes_[b].head)
+        {
+            if (nodes_[a].head > nodes_[b].head)
+            {
+                left.append(local(a));
+                a = nodes_[a].up;
+            }
+            else
+            {
+                right.append(local(b));
+                b = nodes_[b].up;
+            }
+        }
+        const auto mid = std::min(a, b);
+        const auto common = origin_moments(nodes_[mid].up);
+        const auto middle = local(mid);
+        auto moment = common;
+        moment.append(middle);
+        left.append(common);
+        right.append(common);
+        left.append(a == mid ? middle : local(a));
+        right.append(b == mid ? middle : local(b));
+        const auto m = prefix(mid, moment);
+        return static_cast<T>(prefix(x, left) + prefix(y, right) - m - m + at(mid, moment));
     }
-
-private:
-    [[nodiscard]] Moments origin_moments(int v)
-    {
-        return layout_.path_prod(layout_.root(), v, Moments{}, aggregates_, combine, true);
-    }
-
-    [[nodiscard]] Number vertex_value(int v, const Moments &value) const
-    {
-        return total_weight_ * depth_length_[v] + weighted_origin_ - value.weighted_length - value.weighted_length;
-    }
-
-    [[nodiscard]] Number prefix_value(int v, const Moments &value) const
-    {
-        const auto count = static_cast<Number>(static_cast<std::uint64_t>(layout_.depth(v)) + 1);
-        const auto lca_sum = count * value.weighted_length - value.weighted_depth;
-        return total_weight_ * prefix_length_[v] + weighted_origin_ * count - lca_sum - lca_sum;
-    }
-
-    HeavyLightDecomposition layout_;
-    Aggregates aggregates_;
-    std::vector<Number> depth_length_;
-    std::vector<Number> prefix_length_;
-    Number total_weight_{};
-    Number weighted_origin_{};
 };
 
 template <class T, class Allocator>

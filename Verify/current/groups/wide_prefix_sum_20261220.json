@@ -1,0 +1,30 @@
+{
+  "entries": [
+    {
+      "id": "wide_prefix_sum",
+      "libraries": [
+        "DataStructure/Wide_Prefix_Sum.cpp"
+      ],
+      "driver": "Verify/current/drivers/wide_prefix_sum_main.cpp",
+      "title": "Point Add Range Sum",
+      "problem_url": "https://judge.yosupo.jp/problem/point_add_range_sum",
+      "selection_reason": "初期配列の構築、点加算、半開区間の和を直接検証する。",
+      "coverage": [
+        "64ビット整数",
+        "区間和",
+        "点加算"
+      ],
+      "samples": [
+        {
+          "input": "5 5\n1 2 3 4 5\n1 0 5\n1 2 4\n0 3 10\n1 0 5\n1 0 3\n",
+          "output": "15\n7\n25\n6\n"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://judge.yosupo.jp/submission/425946"
+      ],
+      "stamp_submission": "line"
+    }
+  ]
+}

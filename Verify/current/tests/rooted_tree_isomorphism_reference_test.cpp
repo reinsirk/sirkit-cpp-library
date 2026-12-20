@@ -18,6 +18,38 @@ int main()
     catch (const std::length_error &)
     {
     }
+    // 深い櫛形の木を2本並べ、同じ高さでだけ分類を共有することを確かめる。
+    {
+        constexpr int height = 50000;
+        constexpr int size = 2 * height + 1;
+        std::vector<int> parent(2 * size, -1);
+        for (int base : {0, size})
+        {
+            for (int i = 1; i < size; ++i)
+            {
+                parent[base + i] = base + ((i - 1) / 2) * 2;
+            }
+        }
+        const auto result = sirkit::rooted_subtree_classes(parent);
+        assert(result.count == height + 1);
+        for (int i = 0; i < size; ++i)
+        {
+            assert(result.class_id[i] == result.class_id[size + i]);
+            if (i % 2 == 1) assert(result.class_id[i] == result.class_id[size - 1]);
+        }
+    }
+    // 同じ接頭辞から、完成する場合と次の葉を足す場合の両方が生じる。
+    // 根0と根5では葉と「葉を1つ持つ子」の順が異なる。根10では葉が1つ少ない。
+    {
+        const std::vector<int> parent{-1, 0, 0, 0, 3, -1, 5, 6, 5, 5, -1, 10, 10, 12};
+        const auto [count, id] = sirkit::rooted_subtree_classes(parent);
+        assert(count == 4 && id[0] == id[5] && id[0] != id[10]);
+        assert(id[3] == id[6] && id[6] == id[12]);
+        for (int v : id)
+        {
+            assert(0 <= v && v < count);
+        }
+    }
     std::mt19937 random(907);
     for (int size = 0; size <= 46; ++size)
     {

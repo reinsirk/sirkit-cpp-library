@@ -171,10 +171,12 @@ python3 Scripts/ci_cpp_guidelines.py --guide google --clang-tidy clang-tidy-18 -
 
 手元の環境で現在版のケース別の時間を知りたい場合は、[手元でライブラリの性能を測る](performance_measurement.md)を参照してください。
 
+高速化の採否を決めるときは、改修直前のコミットを `base` に指定します。次の例では、作業ツリーがきれいな状態で `base=$(git rev-parse HEAD)` を実行してから改修します。未コミットの変更がある場合は改修直前のソースを別途保存し、同じ計測コードで比較してください。
+
 手元の比較には、通常版の各ライブラリに対応するVerifyプログラムを使います。Library Checker対応のライブラリは、公式入力の小規模例・最大バイト数・各generator系列・専用難ケースから選びます。ほかのライブラリには決定的な入力を用意しています。
 
 ```sh
-python3 Scripts/ci_performance_all.py --base origin/main --compiler g++ \
+python3 Scripts/ci_performance_all.py --base "$base" --compiler g++ \
   --cache /tmp/all-performance-cache --output /tmp/all-performance
 ```
 
@@ -185,7 +187,7 @@ python3 Scripts/ci_performance_all.py --base origin/main --compiler g++ \
 LCAの構築・照会を分けて測るには[Google Benchmarkの手順](performance_measurement.md#google-benchmarkでライブラリ本体を測る)を参照してください。Fenwick Tree・Union Find・Rolling Hashは次のスクリプトでも測れます。入力生成・独立参照・起動・入出力は計測外です。構築・操作・破棄・checksum集約を含めます。
 
 ```sh
-python3 Scripts/ci_benchmark.py --base origin/main --compiler g++ --output /tmp/kernel-performance
+python3 Scripts/ci_benchmark.py --base "$base" --compiler g++ --output /tmp/kernel-performance
 ```
 
 代表3本の各14ケース、計42ケースを実行します。小規模・大規模・2の冪の直前直後に加え、200万要素をCI用stress上限とします。この値はAPIやオンライン問題の最大制約ではありません。
@@ -198,6 +200,10 @@ python3 Scripts/ci_benchmark.py --base origin/main --compiler g++ --output /tmp/
 
 Verify全体は子プロセスのCPU時間、本体はテスト用プログラム内の経過時間を使います。ライブラリとコンパイル設定の組み合わせごとに、比較可能な全ケースで反復測定の中央値を求めます。最も遅いケースが両版で異なる場合も、基準版と現行版それぞれの中央値の最大値を比べます。
 
-ローカルの比較上限は、基準版の最大値にその5%と最小許容幅の大きい方を加えた値です。最小許容幅はVerify全体で100 µs、本体で5 µsです。現行版の最大値が上限を超えたときは、そのライブラリの比較対象をすべて再測定し、再測定でも上限を超えた場合に性能退行で失敗します。
+ローカルでは各ケースと最大値の両方を判定します。上限はそれぞれの基準値に、基準値の5%と最小許容幅の大きい方を加えた値です。最小許容幅はVerify全体で100 µs、本体で5 µsです。
 
-ローカルの`summary.md`と`result.json`に、両版の最悪ケースと判定を表示します。ケース別の測定値と比率は参考として記録します。比較元にコードがない場合や旧版の出力が独立参照と一致しない場合は、理由を記録して比較不能と表示します。現在版の誤答・ビルド失敗・計測漏れは失敗です。
+例えば、ケースAが100 msから70 msに短縮しても、ケースBが10 msから90 msに延びたら再測定します。上限を超えたケースと、両版で最大値を記録したケースを選び、実行順を逆にしてもう一度測ります。初回と再測定の全測定値から中央値を求め直し、どれか一つでも上限を超えれば退行と判定します。
+
+本体の測定では、C++側で計測直前に同じ処理を1回実行して正答を照合します。Python側で追加のプロセスを起動する回数は既定で0回です。`--warmups` で変更できます。Verify全体の測定は従来どおり既定で1回ウォームアップします。
+
+`summary.md` と `result.json` にケース別の結果と両版の最重ケースを記録します。比較元にコードがない場合や旧版の出力が独立参照と一致しない場合は、理由を記録して比較不能と表示します。現在版の誤答・ビルド失敗・計測漏れは失敗です。

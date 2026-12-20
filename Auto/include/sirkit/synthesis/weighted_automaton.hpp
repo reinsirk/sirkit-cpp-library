@@ -2,18 +2,33 @@
 // 数学的参考: https://maspypy.com/ecottea_dp_estimate_method
 // 数学的参考: https://doi.org/10.1145/337244.337257
 // 数学的参考: https://www.cs.ox.ac.uk/james.worrell/MA-learning.pdf
-// recover_weighted_automaton<Field>(alphabet, state_bound, oracle, options):
+// recover_weighted_automaton<Field>(alphabet, oracle, options = {})
+//   上限を1から自動探索。長さ4以下の短い語と長さ5〜12の乱択語、validation_wordsで検証。
+//   空でないアルファベットでは経験的な一致。assume_state_boundとrandom_suffix_trialsは使えない。
+// recover_weighted_automaton<Field>(alphabet, state_bound, oracle, options = {})
+// 例: 「a の後に b がある位置の組」を数える関数 brute から評価器を作る。
+// auto r = recover_weighted_automaton<Field>("ab", 3, brute);
+// r.automaton.evaluate("aabbb") は Field(6)。Field は例として PrimeField<998244353>。
+// alphabet (string_view): 入力に使える1バイト文字を重複なく並べる。例は "ab"。
+// state_bound (size_t): 各文字で線形に更新できる状態の成分数の上限。
+//   例は (定数1, a の個数, ab の組数) の3成分。文字列が長くても3で足りる。
+// oracle: 空文字列を含む各語を string_view で受け取り、答えを Field で返す関数。
+// options (WeightedRecoveryOptions): 省略時は照会した語でのみ一致を確認。
+//   validation_words に追加の照合用の語を渡せる。実行例は Auto/README.md を参照。
 // 語の評価を照会し、Hankel行列の基底から線形表現を求める。評価関数は純粋関数とする。
 // assume_state_boundを指定する場合は、未知の表現の次元がstate_bound以下であることが前提。
 // random_suffix_trialsで列を乱択できる。この場合はassume_state_boundを指定できない。
 // oracle_threads>1は各Hankel行の未照会の語を並列に評価する。オラクルは並行呼び出しに対応すること。
 // 予算超過はlength_error。照会と得られた表現が矛盾する場合はdomain_error。
-// PrimeFieldの表現はserialize_weighted_automaton / deserialize_weighted_automatonで往復できる。
-// emit_weighted_automaton_cpp: 標準C++の重み付き評価関数sirkit_synthesized::weighted_evaluateを出力する。
+// PrimeField・素数法のACL modint・Fraction・符号付き整数は保存と読み込みに対応。
+// serialize_weighted_automaton(model) で保存し、deserialize_weighted_automaton<T>(text) で読み込む。
+// 整数指定時はFractionで復元して整数基底に変換。中間値や評価の積和が範囲外ならoverflow_error。
+// emit_weighted_automaton_cpp: Fraction版のみMath/Fraction.cppが必要。評価関数sirkit_synthesized::weighted_evaluateを出力する。
 
 #ifndef SIRKIT_SYNTHESIS_WEIGHTED_AUTOMATON_HPP
 #define SIRKIT_SYNTHESIS_WEIGHTED_AUTOMATON_HPP
 
+#include <Math/Fraction.cpp>
 #include <Math/Gaussian_Elimination.cpp>
 #include <String/String_Radix_Order.cpp>
 
@@ -23,12 +38,16 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
+#include <limits>
 #include <charconv>
 #include <climits>
 #include <cstddef>
 #include <cstdint>
+#include <concepts>
 #include <functional>
 #include <locale>
+#include <optional>
 #include <random>
 #include <span>
 #include <sstream>
@@ -61,6 +80,28 @@ inline SymbolTable index_alphabet(std::string_view alphabet)
     return indices;
 }
 
+template<class T>
+T add_product(T sum, T a, T b)
+{
+    if constexpr (std::signed_integral<T>)
+    {
+        constexpr auto lo = std::numeric_limits<T>::min();
+        constexpr auto hi = std::numeric_limits<T>::max();
+        if ((a > 0 && (b > hi / a || b < lo / a)) ||
+            (a < 0 && ((b > 0 && a < lo / b) || (b < 0 && a < hi / b))))
+            throw std::overflow_error("weighted automaton: product out of range");
+        const auto product = a * b;
+        if ((product > 0 && sum > hi - product) || (product < 0 && sum < lo - product))
+            throw std::overflow_error("weighted automaton: sum out of range");
+        return static_cast<T>(sum + product);
+    }
+    else
+    {
+        sum += a * b;
+        return sum;
+    }
+}
+
 template<class Field>
 void advance_state(std::span<const Field> state, const Matrix<Field> &matrix, std::span<Field> next)
 {
@@ -71,7 +112,7 @@ void advance_state(std::span<const Field> state, const Matrix<Field> &matrix, st
             continue;
         const auto row = matrix.row(i);
         for (std::size_t j = 0; j < next.size(); ++j)
-            next[j] += state[i] * row[j];
+            next[j] = add_product(next[j], state[i], row[j]);
     }
 }
 
@@ -80,7 +121,7 @@ template<class Field>
 {
     Field result{0};
     for (std::size_t i = 0; i < state.size(); ++i)
-        result += state[i] * final[i];
+        result = add_product(result, state[i], final[i]);
     return result;
 }
 
@@ -276,6 +317,11 @@ inline std::vector<std::string> make_suffixes(std::string_view alphabet, std::si
     return suffixes;
 }
 
+struct CandidateMismatch : std::domain_error
+{
+    using std::domain_error::domain_error;
+};
+
 // Row operations preserve the span of the original rows and the selected submatrix rank.
 template<class Field>
 class RowBasis
@@ -296,7 +342,7 @@ public:
         if (it == row.end())
             return false;
         if (pivots.size() == rank_bound)
-            throw std::domain_error("weighted automaton: sampled rank exceeds the state bound");
+            throw CandidateMismatch("weighted automaton: sampled rank exceeds the state bound");
         const auto pivot = static_cast<std::size_t>(it - row.begin());
         const auto inverse = Field{1} / *it;
         if (*it * inverse != Field{1})
@@ -315,12 +361,10 @@ private:
     std::vector<std::vector<Field>> rows_;
 };
 
-} // namespace weighted_detail
-
 template<class Field, class Oracle>
-[[nodiscard]] WeightedRecovery<Field> recover_weighted_automaton(
-    std::string_view alphabet, std::size_t state_bound, Oracle &&oracle,
-    WeightedRecoveryOptions options = {})
+WeightedRecovery<Field> recover_candidate(
+    std::string_view alphabet, std::size_t state_bound, Oracle &oracle,
+    WeightedRecoveryOptions options, std::unordered_map<std::string, Field> &cache)
 {
     const auto indices = weighted_detail::index_alphabet(alphabet);
     if (options.oracle_threads == 0)
@@ -333,11 +377,15 @@ template<class Field, class Oracle>
                 throw std::invalid_argument("weighted automaton: validation word contains an invalid symbol");
     auto remaining_bytes = options.max_word_bytes;
     const auto suffixes = weighted_detail::make_suffixes(alphabet, state_bound, options, remaining_bytes);
-    std::unordered_map<std::string, Field> cache;
     // The empty-prefix row asks for every suffix before any other row.
     if (suffixes.size() > 32)
         cache.reserve(std::min(suffixes.size(), options.max_oracle_calls));
     std::size_t maximum_query_length = 0;
+    for (const auto &sample : cache)
+    {
+        charge_words(remaining_bytes, sample.first.size());
+        maximum_query_length = std::max(maximum_query_length, sample.first.size());
+    }
     const auto remember = [&](std::string word, Field value) {
         maximum_query_length = std::max(maximum_query_length, word.size());
         cache.emplace(std::move(word), value);
@@ -448,11 +496,198 @@ template<class Field, class Oracle>
     for (const auto word : options.validation_words)
         query(std::string(word));
     if (!weighted_detail::verify_samples(model, indices, cache, maximum_query_length, options.max_matrix_elements))
-        throw std::domain_error("weighted automaton: model disagrees with an oracle sample");
+        throw CandidateMismatch("weighted automaton: model disagrees with an oracle sample");
 
     const auto assurance = options.assume_state_bound || alphabet.empty() ? Assurance::proven
                                                                           : Assurance::empirically_verified;
     return {std::move(model), assurance, cache.size(), maximum_query_length};
+}
+
+} // namespace weighted_detail
+
+template<class Field, class Oracle>
+    requires (!std::integral<Field>)
+[[nodiscard]] WeightedRecovery<Field> recover_weighted_automaton(
+    std::string_view alphabet, std::size_t state_bound, Oracle &&oracle,
+    WeightedRecoveryOptions options = {})
+{
+    std::unordered_map<std::string, Field> cache;
+    return weighted_detail::recover_candidate<Field>(alphabet, state_bound, oracle, options, cache);
+}
+
+template<class Field, class Oracle>
+    requires (!std::integral<Field> && std::invocable<Oracle &, std::string_view>)
+[[nodiscard]] WeightedRecovery<Field> recover_weighted_automaton(
+    std::string_view alphabet, Oracle &&oracle, WeightedRecoveryOptions options = {})
+{
+    if (options.assume_state_bound || options.random_suffix_trials)
+        throw std::invalid_argument("weighted automaton: automatic search requires exhaustive, empirical recovery");
+    (void)weighted_detail::index_alphabet(alphabet);
+    // Generate the same validation set for every candidate. Finish building
+    // the strings before taking views, including for small-string storage.
+    std::vector<std::string> probes(1);
+    for (std::size_t i = 0; i < probes.size() && probes[i].size() < 4; ++i)
+    {
+        if (probes.size() >= 128) break;
+        for (char c : alphabet)
+        {
+            if (i != 0 && probes.size() >= 128) break;
+            probes.push_back(probes[i] + c);
+        }
+    }
+    if (!alphabet.empty())
+    {
+        std::mt19937_64 rng(options.seed);
+        for (std::size_t i = 0; i < 32; ++i)
+        {
+            std::string word(5 + i % 8, '\0');
+            for (auto &c : word) c = alphabet[rng() % alphabet.size()];
+            probes.push_back(std::move(word));
+        }
+    }
+    std::vector<std::string_view> validation(options.validation_words.begin(), options.validation_words.end());
+    for (const auto &word : probes)
+    {
+        weighted_detail::charge_words(options.max_word_bytes, word.size());
+        validation.push_back(word);
+    }
+    options.validation_words = validation;
+    std::unordered_map<std::string, Field> cache;
+    for (std::size_t bound = 1; ; ++bound)
+    {
+        try
+        {
+            return weighted_detail::recover_candidate<Field>(alphabet, bound, oracle, options, cache);
+        }
+        catch (const weighted_detail::CandidateMismatch &)
+        {
+            // A nonempty alphabet needs at least bound suffixes. Other
+            // exceptions (including oracle failures) must reach the caller.
+            if (alphabet.empty() || bound >= options.max_suffixes)
+                throw std::length_error("weighted automaton: automatic search exhausted the suffix budget");
+        }
+    }
+}
+
+namespace weighted_detail {
+
+// The reachable prefix basis need not span the integer lattice. Adjoin one
+// fractional successor at a time, keeping the representation equivalent.
+template<std::signed_integral Integer>
+WeightedAutomaton<Integer> integral_model(const WeightedAutomaton<Fraction> &model)
+{
+    const auto n = model.state_count();
+    std::vector<Fraction> initial(model.initial().begin(), model.initial().end());
+    std::vector<Fraction> final(model.final().begin(), model.final().end());
+    std::vector<Matrix<Fraction>> matrices(model.transitions().begin(), model.transitions().end());
+
+    // In the selected suffix coordinates each enlargement divides the index
+    // by at least two. The initial index is at most n! * (2^63)^n.
+    auto remaining = n * (64 + std::bit_width(n));
+    for (;;)
+    {
+        std::vector<Fraction> row;
+        for (const auto &matrix : matrices)
+        {
+            for (std::size_t i = 0; i < n; ++i)
+            {
+                if (std::ranges::all_of(matrix.row(i), &Fraction::is_integer))
+                    continue;
+                row.assign(matrix.row(i).begin(), matrix.row(i).end());
+                break;
+            }
+            if (!row.empty()) break;
+        }
+        if (row.empty()) break;
+        if (remaining-- == 0)
+            throw std::domain_error("weighted automaton: no integral realization within the index bound");
+
+        // Integer parts already belong to the lattice. Euclidean column
+        // operations reduce the new vector to one fractional coordinate.
+        for (auto &x : row) x -= x.trunc();
+        std::size_t p = 0;
+        while (row[p] == 0) ++p;
+        for (std::size_t j = p + 1; j < n; ++j)
+        {
+            auto k = j;
+            while (row[k] != 0)
+            {
+                const auto q = (row[k] / row[p]).trunc();
+                row[k] -= q * row[p];
+                // B[p] += q B[k], so coordinates transform by the inverse.
+                initial[k] -= q * initial[p];
+                final[p] += q * final[k];
+                for (auto &matrix : matrices)
+                    for (std::size_t i = 0; i < n; ++i)
+                        matrix(p, i) += q * matrix(k, i);
+                for (auto &matrix : matrices)
+                    for (std::size_t i = 0; i < n; ++i)
+                        matrix(i, k) -= q * matrix(i, p);
+                if (row[k] != 0) std::swap(p, k);
+            }
+        }
+        // The reduced numerator is coprime to d, so adjoining it is
+        // equivalent to replacing the basis vector B[p] by B[p]/d.
+        const Fraction d = row[p].denominator();
+        initial[p] *= d;
+        final[p] /= d;
+        if (!final[p].is_integer())
+            throw std::domain_error("weighted automaton: non-integral output");
+        for (auto &matrix : matrices)
+            for (std::size_t i = 0; i < n; ++i)
+                if (i != p)
+                {
+                    matrix(p, i) /= d;
+                    matrix(i, p) *= d;
+                }
+    }
+    const auto convert = [](Fraction x) {
+        if (!x.is_integer() || !std::in_range<Integer>(x.numerator()))
+            throw std::overflow_error("weighted automaton: coefficient out of range");
+        return static_cast<Integer>(x.numerator());
+    };
+    std::vector<Integer> start(n), output(n);
+    std::ranges::transform(initial, start.begin(), convert);
+    std::ranges::transform(final, output.begin(), convert);
+    std::vector<Matrix<Integer>> result;
+    for (const auto &matrix : matrices)
+        std::ranges::transform(matrix.values(), result.emplace_back(n, n).values().begin(), convert);
+    return {std::string(model.alphabet()), std::move(start), std::move(result), std::move(output)};
+}
+
+template<std::signed_integral Integer, class Oracle>
+WeightedRecovery<Integer> recover_integer(std::string_view alphabet, std::optional<std::size_t> bound,
+                                          Oracle &oracle, WeightedRecoveryOptions options)
+{
+    static_assert(sizeof(Integer) <= sizeof(std::int64_t));
+    auto lift = [&](std::string_view word) {
+        const auto value = std::invoke(oracle, word);
+        if (!std::in_range<Integer>(value))
+            throw std::overflow_error("weighted automaton: oracle value out of range");
+        return Fraction(value);
+    };
+    auto recovered = bound ? recover_weighted_automaton<Fraction>(alphabet, *bound, lift, options)
+                           : recover_weighted_automaton<Fraction>(alphabet, lift, options);
+    return {integral_model<Integer>(recovered.automaton), recovered.assurance,
+            recovered.oracle_calls, recovered.maximum_query_length};
+}
+
+} // namespace weighted_detail
+
+template<std::signed_integral Integer, class Oracle>
+[[nodiscard]] WeightedRecovery<Integer> recover_weighted_automaton(
+    std::string_view alphabet, std::size_t state_bound, Oracle &&oracle,
+    WeightedRecoveryOptions options = {})
+{
+    return weighted_detail::recover_integer<Integer>(alphabet, state_bound, oracle, options);
+}
+
+template<std::signed_integral Integer, class Oracle>
+    requires std::invocable<Oracle &, std::string_view>
+[[nodiscard]] WeightedRecovery<Integer> recover_weighted_automaton(
+    std::string_view alphabet, Oracle &&oracle, WeightedRecoveryOptions options = {})
+{
+    return weighted_detail::recover_integer<Integer>(alphabet, std::nullopt, oracle, options);
 }
 
 namespace weighted_detail {
@@ -471,21 +706,103 @@ inline std::uint64_t read_unsigned(std::istream &input)
     return value;
 }
 
+template<class T>
+concept Modular = requires(T x) { T::mod(); x.val(); } ||
+                   requires(T x) { T::modulus; x.value(); };
+
+template<class T>
+std::uint32_t modulus()
+{
+    if constexpr (requires { T::mod(); })
+        return T::mod();
+    else
+        return T::modulus;
+}
+
+template<Modular T>
+auto residue(T x)
+{
+    if constexpr (requires { x.val(); })
+        return x.val();
+    else
+        return x.value();
+}
+
+template<class T>
+std::string domain()
+{
+    if constexpr (Modular<T>)
+        return std::to_string(modulus<T>()); // Preserve the V1 prime-field format.
+    else if constexpr (std::same_as<T, Fraction>)
+        return "fraction64";
+    else
+    {
+        static_assert(std::signed_integral<T> && sizeof(T) <= 8);
+        return "i" + std::to_string(std::numeric_limits<T>::digits + 1);
+    }
+}
+
+inline std::int64_t read_signed(std::istream &input)
+{
+    std::string token;
+    std::int64_t value;
+    if (!(input >> token))
+        throw std::invalid_argument("weighted automaton: missing integer");
+    const auto [end, error] = std::from_chars(token.data(), token.data() + token.size(), value);
+    if (error != std::errc{} || end != token.data() + token.size())
+        throw std::invalid_argument("weighted automaton: invalid signed integer");
+    return value;
+}
+
+template<class T>
+T read_value(std::istream &input)
+{
+    if constexpr (Modular<T>)
+    {
+        const auto x = read_unsigned(input);
+        if (x >= modulus<T>())
+            throw std::invalid_argument("weighted automaton: residue is out of range");
+        return T(x);
+    }
+    else if constexpr (std::same_as<T, Fraction>)
+    {
+        const auto num = read_signed(input), den = read_signed(input);
+        if (den <= 0)
+            throw std::invalid_argument("weighted automaton: invalid denominator");
+        return Fraction(num, den);
+    }
+    else
+    {
+        const auto x = read_signed(input);
+        if (!std::in_range<T>(x))
+            throw std::invalid_argument("weighted automaton: integer is out of range");
+        return static_cast<T>(x);
+    }
+}
+
 } // namespace weighted_detail
 
-template<std::uint32_t Mod>
-[[nodiscard]] std::string serialize_weighted_automaton(const WeightedAutomaton<PrimeField<Mod>> &model)
+template<class Field>
+[[nodiscard]] std::string serialize_weighted_automaton(const WeightedAutomaton<Field> &model)
 {
     std::ostringstream out;
     out.imbue(std::locale::classic());
-    out << weighted_detail::kWeightedFormat << ' ' << Mod << ' '
+    out << weighted_detail::kWeightedFormat << ' ' << weighted_detail::domain<Field>() << ' '
         << model.alphabet().size() << ' ' << model.state_count() << '\n';
     for (const char letter : model.alphabet())
         out << static_cast<unsigned int>(static_cast<unsigned char>(letter)) << ' ';
     out << '\n';
     const auto write_values = [&](auto values) {
         for (const auto value : values)
-            out << value.value() << ' ';
+        {
+            if constexpr (weighted_detail::Modular<Field>)
+                out << weighted_detail::residue(value);
+            else if constexpr (std::same_as<Field, Fraction>)
+                out << value.numerator() << ' ' << value.denominator();
+            else
+                out << static_cast<std::int64_t>(value);
+            out << ' ';
+        }
         out << '\n';
     };
     write_values(model.initial());
@@ -495,18 +812,18 @@ template<std::uint32_t Mod>
     return out.str();
 }
 
-template<std::uint32_t Mod>
-[[nodiscard]] WeightedAutomaton<PrimeField<Mod>> deserialize_weighted_automaton(
+template<class Field>
+[[nodiscard]] WeightedAutomaton<Field> deserialize_weighted_automaton(
     std::string_view text, std::size_t max_elements = 4'000'000)
 {
-    using Field = PrimeField<Mod>;
     std::istringstream input{std::string(text)};
     input.imbue(std::locale::classic());
     std::string magic;
     if (!(input >> magic) || magic != weighted_detail::kWeightedFormat)
         throw std::invalid_argument("weighted automaton: unknown model format");
-    if (weighted_detail::read_unsigned(input) != Mod)
-        throw std::invalid_argument("weighted automaton: model uses a different modulus");
+    std::string domain;
+    if (!(input >> domain) || domain != weighted_detail::domain<Field>())
+        throw std::invalid_argument("weighted automaton: model uses a different coefficient domain");
     const auto alphabet_size = weighted_detail::read_unsigned(input);
     const auto rank = weighted_detail::read_unsigned(input);
     if (alphabet_size > static_cast<std::uint64_t>(UCHAR_MAX) + 1)
@@ -526,12 +843,7 @@ template<std::uint32_t Mod>
     (void)weighted_detail::index_alphabet(alphabet);
     const auto read_values = [&](std::span<Field> values) {
         for (auto &value : values)
-        {
-            const auto residue = weighted_detail::read_unsigned(input);
-            if (residue >= Mod)
-                throw std::invalid_argument("weighted automaton: residue is out of range");
-            value = Field(residue);
-        }
+            value = weighted_detail::read_value<Field>(input);
     };
     const auto size = static_cast<std::size_t>(rank);
     std::vector<Field> initial(size), final(size);
@@ -551,32 +863,85 @@ template<std::uint32_t Mod>
 }
 
 template<std::uint32_t Mod>
-[[nodiscard]] std::string emit_weighted_automaton_cpp(const WeightedAutomaton<PrimeField<Mod>> &model)
+[[nodiscard]] WeightedAutomaton<PrimeField<Mod>> deserialize_weighted_automaton(
+    std::string_view text, std::size_t max_elements = 4'000'000)
 {
+    return deserialize_weighted_automaton<PrimeField<Mod>>(text, max_elements);
+}
+
+template<class Field>
+[[nodiscard]] std::string emit_weighted_automaton_cpp(const WeightedAutomaton<Field> &model)
+{
+    constexpr bool modular = weighted_detail::Modular<Field>;
+    constexpr bool rational = std::same_as<Field, Fraction>;
     std::ostringstream out;
     out.imbue(std::locale::classic());
     out << "// SPDX-License-Identifier: CC0-1.0\n"
-        << "#include <array>\n#include <cstddef>\n#include <cstdint>\n"
-        << "#include <stdexcept>\n#include <string_view>\n\n"
-        << "namespace sirkit_synthesized {\n"
-        << "inline std::uint32_t weighted_evaluate(std::string_view word)\n{\n"
-        << "    constexpr std::size_t n = " << model.state_count() << ";\n"
-        << "    constexpr std::uint64_t modulus = " << Mod << "ULL;\n"
-        << "    constexpr std::array<unsigned char, " << model.alphabet().size() << "> alphabet{";
+        << "// Generated by Sirkit Auto: sirkit::synthesis::emit_weighted_automaton_cpp(model).\n"
+        << "// https://github.com/reinsirk/sirkit-cpp-library/blob/main/Auto/include/sirkit/synthesis/weighted_automaton.hpp\n"
+        << "// A fixed C++ template embeds the initial vector, per-symbol transition matrices and final vector.\n"
+        << "// weighted_evaluate multiplies these in input order. The emitter runs locally without an AI service.\n"
+        << "// Model: states=" << model.state_count() << ", symbols=" << model.alphabet().size() << ".\n"
+        << "#include <array>\n#include <cstddef>\n#include <cstdint>\n#include <limits>\n"
+        << "#include <stdexcept>\n#include <string_view>\n";
+    if constexpr (rational) out << "#include <Math/Fraction.cpp>\n";
+    const auto type = modular ? "std::uint32_t" : rational ? "sirkit::Fraction" :
+        "std::int" + std::to_string(sizeof(Field) * CHAR_BIT) + "_t";
+    out << "\nnamespace sirkit_synthesized {\ninline " << type << " weighted_evaluate(std::string_view word)\n{\n"
+        << "    using T = " << (modular ? "std::uint64_t" : type) << ";\n"
+        << "    constexpr std::size_t n = " << model.state_count() << ";\n";
+    if constexpr (modular)
+        out << "    constexpr T modulus = " << weighted_detail::modulus<Field>() << "ULL;\n"
+            << "    auto add = [](T s, T a, T b) { return (s + a * b) % modulus; };\n";
+    else if constexpr (rational)
+        out << "    auto add = [](T s, T a, T b) { return s + a * b; };\n";
+    else
+        out << R"cpp(    auto add = [](T sum, T a, T b) {
+        constexpr auto lo = std::numeric_limits<T>::min();
+        constexpr auto hi = std::numeric_limits<T>::max();
+        if ((a > 0 && (b > hi / a || b < lo / a)) ||
+            (a < 0 && ((b > 0 && a < lo / b) || (b < 0 && a < hi / b))))
+            throw std::overflow_error("weighted automaton: product out of range");
+        const auto product = a * b;
+        if ((product > 0 && sum > hi - product) || (product < 0 && sum < lo - product))
+            throw std::overflow_error("weighted automaton: sum out of range");
+        return static_cast<T>(sum + product);
+    };
+)cpp";
+    const auto integer = [&](std::int64_t x) {
+        if (x == std::numeric_limits<std::int64_t>::min())
+            out << "(-9223372036854775807LL-1)";
+        else
+            out << x;
+    };
+    const auto emit = [&](Field x) {
+        if constexpr (modular)
+            out << weighted_detail::residue(x);
+        else if constexpr (rational)
+        {
+            out << "T{";
+            integer(x.numerator());
+            out << ',' << x.denominator() << '}';
+        }
+        else
+            integer(x);
+        out << ',';
+    };
+    out << "    constexpr std::array<unsigned char, " << model.alphabet().size() << "> alphabet{";
     for (const char letter : model.alphabet())
         out << static_cast<unsigned int>(static_cast<unsigned char>(letter)) << ',';
-    out << "};\n    std::array<std::uint64_t, n> state{";
+    out << "};\n    std::array<T, n> state{";
     for (const auto value : model.initial())
-        out << value.value() << ',';
-    out << "};\n    constexpr std::array<std::uint64_t, n> output{";
+        emit(value);
+    out << "};\n    constexpr std::array<T, n> output{";
     for (const auto value : model.final())
-        out << value.value() << ',';
-    out << "};\n    static constexpr std::array<std::array<std::uint64_t, n*n>, alphabet.size()> matrices{{\n";
+        emit(value);
+    out << "};\n    static constexpr std::array<std::array<T, n*n>, alphabet.size()> matrices{{\n";
     for (const auto &transition : model.transitions())
     {
         out << "        {";
         for (const auto value : transition.values())
-            out << value.value() << ',';
+            emit(value);
         out << "},\n";
     }
     out << R"cpp(    }};
@@ -587,20 +952,33 @@ template<std::uint32_t Mod>
             ++index;
         if (index == alphabet.size())
             throw std::invalid_argument("weighted automaton: word contains an invalid symbol");
-        std::array<std::uint64_t, n> next{};
+        std::array<T, n> next{};
         for (std::size_t i = 0; i < n; ++i)
             for (std::size_t j = 0; j < n; ++j)
-                next[j] = (next[j] + state[i] * matrices[index][i*n + j]) % modulus;
+                next[j] = add(next[j], state[i], matrices[index][i*n + j]);
         state = next;
     }
-    std::uint64_t result = 0;
+    T result{};
     for (std::size_t i = 0; i < n; ++i)
-        result = (result + state[i] * output[i]) % modulus;
-    return static_cast<std::uint32_t>(result);
+        result = add(result, state[i], output[i]);
+    return )cpp" << (modular ? "static_cast<std::uint32_t>(result)" : "result") << R"cpp(;
 }
 } // namespace sirkit_synthesized
 )cpp";
     return out.str();
+}
+
+// Keep calls with an explicit modulus, e.g. serialize_weighted_automaton<101>(m).
+template<std::uint32_t Mod>
+[[nodiscard]] std::string serialize_weighted_automaton(const WeightedAutomaton<PrimeField<Mod>> &model)
+{
+    return serialize_weighted_automaton<PrimeField<Mod>>(model);
+}
+
+template<std::uint32_t Mod>
+[[nodiscard]] std::string emit_weighted_automaton_cpp(const WeightedAutomaton<PrimeField<Mod>> &model)
+{
+    return emit_weighted_automaton_cpp<PrimeField<Mod>>(model);
 }
 
 } // namespace sirkit::synthesis

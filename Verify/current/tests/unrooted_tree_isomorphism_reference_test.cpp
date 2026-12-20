@@ -137,6 +137,11 @@ int main()
     check_leaves(5, star, {{0, 1}, {0, 2}, {0, 3}});
     check_leaves(5, path, {{0, 1}, {0, 2}, {0, 3}});
     check_leaves(5, star, {{0, 1}, {1, 2}, {2, 3}});
+    // 根の位置、辺の向き、子の並びを変えた櫛形。重心までの経路を反転する。
+    const Tree comb{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {1, 5}, {2, 6}, {3, 7}};
+    const Tree reordered{{0, 6}, {5, 1}, {0, 3}, {4, 3}, {7, 3}, {1, 0}, {1, 2}};
+    assert(sirkit::unrooted_trees_equal(8, comb, reordered));
+    check_leaves(8, comb, {{0, 1}, {1, 2}, {2, 3}, {3, 4}, {1, 5}, {3, 6}});
     constexpr int kN = 40000;
     Tree a(kN - 1), b(kN - 2);
     for (int v = 0; v < kN - 1; ++v)
@@ -185,6 +190,10 @@ int main()
     {
         check_error<std::out_of_range>([&] { (void)sirkit::unrooted_trees_equal(2, unit, std::span(&invalid, 1)); });
     }
+    const Tree parallel{{0, 1}, {1, 0}};
+    const Tree loop{{0, 0}};
+    check_error<std::invalid_argument>([&] { (void)sirkit::unrooted_trees_equal(2, unit, loop); });
+    check_error<std::invalid_argument>([&] { (void)sirkit::unrooted_trees_equal(3, parallel, parallel); });
     const Tree cycle{{0, 1}, {0, 2}, {1, 2}};
     const Tree disconnected_cycle{{1, 2}, {1, 3}, {2, 3}};
     const Tree simple{{0, 1}, {1, 2}, {2, 3}};

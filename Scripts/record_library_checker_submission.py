@@ -232,6 +232,8 @@ def prepare_import(root: Path, identifier: str, url: str, response_content: byte
         record["memory_bytes"] = overview["memory"]
     if isinstance(overview.get("is_latest"), bool):
         record["is_latest"] = overview["is_latest"]
+        if not overview["is_latest"]:
+            record["needs_resubmission"] = True
     # 判定の記録後にSubmissionコメントを最新URLへ更新しても、同じ本文を照合できるようにする。
     if (metadata_normalization_safe(current) and metadata_normalization_safe(uploaded)
             and verify_status.normalized_source(current) == verify_status.normalized_source(uploaded)):

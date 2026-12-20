@@ -8,7 +8,7 @@
 explicit DistinctSubsequenceOrder(std::string_view text)
 ```
 
-長さ $n$ のバイト列を $O(n+1)$ 時間・領域で索引化します。コピーは索引を共有します。
+長さ $n$ のバイト列を $O(n+1)$ 時間・領域で索引化します。入力は内部に保存するので、構築後に元の文字列を変更しても構いません。コピーは読み取り専用の索引を共有します。
 
 ## `size`
 
@@ -24,7 +24,7 @@ explicit DistinctSubsequenceOrder(std::string_view text)
 std::optional<std::string> kth_smallest(std::uint64_t rank) const
 ```
 
-1始まりの `rank` 番目の部分列を返します。範囲外なら `std::nullopt` です。
+1始まりの `rank` 番目の部分列を返します。例えば `"aba"` から作れる部分列は `"a", "aa", "ab", "aba", "b", "ba"` の順で、4番目は `"aba"` です。`rank` が0か種類数を超えると `std::nullopt` を返します。
 
 ## `rank_of`
 
@@ -32,7 +32,7 @@ std::optional<std::string> kth_smallest(std::uint64_t rank) const
 std::optional<std::uint64_t> rank_of(std::string_view pattern) const
 ```
 
-`pattern` の辞書順順位を取得します。空文字列や作れない部分列なら `std::nullopt` です。
+`pattern` が辞書順で何番目かを1始まりで返します。空文字列や作れない部分列なら `std::nullopt` です。
 
 ## `prefix_count`
 
@@ -40,9 +40,9 @@ std::optional<std::uint64_t> rank_of(std::string_view pattern) const
 std::uint64_t prefix_count(std::string_view prefix) const
 ```
 
-`prefix` で始まる部分列の種類数を数えます。空の `prefix` なら `count_distinct()` と同じ値です。
+`prefix` で始まる部分列の種類数を数えます。`prefix` 自身も非空の部分列なら1種類に含めます。空の `prefix` なら `count_distinct()` と同じ値です。
 
-種類数と `rank_of` は `UINT64_MAX` で頭打ちになります。`kth_smallest` は指定できるすべての順位に対して正確です。異なるバイトの種類数を $\sigma$、クエリの入力または出力の長さを $k$ とすると、順位と復元は $O(\sigma k\log(n+2)+1)$、接頭辞の件数は $O(k\log(n+2)+1)$ 時間です。
+種類数と `rank_of` は `UINT64_MAX` で頭打ちになります。`kth_smallest` は指定できるすべての順位に対して正確です。元の列に含まれる異なるバイトの種類数を $\sigma$、クエリの入力または出力の長さを $k$ とすると、順位と復元は $O(\sigma k+1)$、接頭辞の件数は $O(k+1)$ 時間です。
 
 ## 使用例
 

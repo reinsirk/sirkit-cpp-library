@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 5bdebd9106aab3dea660fcc97a83146fe759c7fc1141d86a7322807a50e76b2e
 // Verify: https://judge.yosupo.jp/problem/log_of_set_power_series
-// Submission: https://judge.yosupo.jp/submission/422923
+// Submission: https://judge.yosupo.jp/submission/423423
 
 // Library: Math/Set_Power_Series.cpp
 // SPDX-License-Identifier: CC0-1.0

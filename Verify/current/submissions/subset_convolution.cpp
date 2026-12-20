@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: aa33a77cf592a65761d716e80cd1c76416c3368676d0e54eb1ccffb7bff5adcf
 // Verify: https://judge.yosupo.jp/problem/subset_convolution
-// Submission: https://judge.yosupo.jp/submission/422926
+// Submission: https://judge.yosupo.jp/submission/423426
 
 // Library: Math/Set_Power_Series.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -32,12 +32,12 @@ void *operator new(std::size_t size)
     throw std::bad_alloc();
 }
 
-void operator delete(void *pointer) noexcept
+[[gnu::noinline]] void operator delete(void *pointer) noexcept
 {
     std::free(pointer);
 }
 
-void operator delete(void *pointer, std::size_t) noexcept
+[[gnu::noinline]] void operator delete(void *pointer, std::size_t) noexcept
 {
     std::free(pointer);
 }
@@ -146,6 +146,95 @@ void failed_copy_assignment()
     expect_result(original.query(0, 6), 3, 2);
 }
 
+void compare_interval(const Index &index, std::string_view text, std::array<char, 3> pattern,
+                      std::size_t left, std::size_t right)
+{
+    const auto expected = brute(text, left, right, pattern);
+    const auto result = index.query(left, right);
+    if (expected)
+    {
+        expect_result(result, expected->pivot, expected->pairs);
+    }
+    else
+    {
+        assert(!result);
+    }
+}
+
+void word_boundaries()
+{
+    // 同じ中央に対応する左文字がちょうど 64 個。しきい値を記す語もまたぐ。
+    const std::string runs = std::string(64, 'a') + "b/" + std::string(64, 'b');
+    const Index index(runs, 'a', '/', 'b');
+    expect_result(index.query(0, runs.size()), 65, 64);
+    expect_result(index.query(63, runs.size()), 65, 1);
+    expect_result(index.query(64, runs.size()), 65, 0);
+    assert(!index.query(0, 65));
+    assert(!index.query(66, runs.size()));
+
+    // 語末の中央を同じ位置の左文字や右文字として再利用してはいけない。
+    for (const std::size_t n : {63, 64, 65, 127, 128, 129, 192})
+    {
+        const std::string repeated(n, 'x');
+        const Index same(repeated, 'x', 'x', 'x');
+        for (std::size_t l = 0; l <= n; ++l)
+        {
+            assert(!same.query(l, l));
+            for (std::size_t r = l + 1; r <= n; ++r)
+            {
+                const auto pairs = (r - l - 1) / 2;
+                expect_result(same.query(l, r), l + pairs, pairs);
+            }
+        }
+    }
+}
+
+void byte_patterns()
+{
+    std::string bytes;
+    for (int value = 0; value < 256; ++value)
+    {
+        bytes += static_cast<char>(value);
+    }
+    for (std::size_t i = 1; i + 1 < bytes.size(); ++i)
+    {
+        const Index index(bytes, bytes[i - 1], bytes[i], bytes[i + 1]);
+        expect_result(index.query(0, bytes.size()), i, 1);
+        assert(!index.query(0, i));
+        assert(!index.query(i + 1, bytes.size()));
+    }
+
+    std::mt19937 random(1381299);
+    for (int trial = 0; trial < 200; ++trial)
+    {
+        std::array<char, 3> pattern{};
+        for (auto &c : pattern)
+        {
+            c = static_cast<char>(random() % 256);
+        }
+        if (trial % 3 == 0)
+        {
+            pattern[trial % 2 ? 0 : 2] = pattern[1];
+        }
+        if (trial % 5 == 0)
+        {
+            pattern[0] = pattern[2];
+        }
+        std::string text(65 + random() % 190, '\0');
+        for (auto &c : text)
+        {
+            c = pattern[random() % 3];
+        }
+        const Index index(text, pattern[0], pattern[1], pattern[2]);
+        for (int q = 0; q < 24; ++q)
+        {
+            const auto i = random() % (text.size() + 1);
+            const auto j = random() % (text.size() + 1);
+            compare_interval(index, text, pattern, std::min(i, j), std::max(i, j));
+        }
+    }
+}
+
 void randomized_cases()
 {
     constexpr std::array<char, 4> alphabet{'a', 'b', '/', '\0'};
@@ -168,16 +257,7 @@ void randomized_cases()
         {
             for (std::size_t r = l; r <= text.size(); ++r)
             {
-                const auto expected = brute(text, l, r, pattern);
-                const auto result = index.query(l, r);
-                if (expected)
-                {
-                    expect_result(result, expected->pivot, expected->pairs);
-                }
-                else
-                {
-                    assert(!result);
-                }
+                compare_interval(index, text, pattern, l, r);
             }
         }
     }
@@ -186,6 +266,8 @@ void randomized_cases()
 int main()
 {
     boundary_cases();
+    word_boundaries();
+    byte_patterns();
     randomized_cases();
     failed_copy_assignment();
 }

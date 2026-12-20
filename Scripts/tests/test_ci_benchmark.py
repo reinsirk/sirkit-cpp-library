@@ -5,6 +5,7 @@ import argparse
 import io
 import json
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -122,6 +123,13 @@ class GitAndFailureTests(unittest.TestCase):
             self.assertEqual(data["results"], [])
             self.assertNotIn("PASS", (path / "summary.md").read_text())
 
+    def test_process_warmups_are_opt_in(self):
+        with patch.object(bench, "run") as run:
+            bench.main(["--output", "unused"])
+            self.assertEqual(run.call_args.args[0].warmups, 0)
+            bench.main(["--output", "unused", "--warmups", "2"])
+            self.assertEqual(run.call_args.args[0].warmups, 2)
+
     def test_invalid_repetitions_are_rejected_before_execution(self):
         with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as caught:
             bench.main(["--base", "HEAD", "--output", "/tmp/unused-benchmark-test", "--repetitions", "0"])
@@ -227,20 +235,20 @@ class RegressionRunnerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bench.performance_regression.evaluate("child_cpu_ns", {"base": [1, 2], "current": [1]})
 
-    def test_case_slowdown_under_the_worst_case_limit_does_not_trigger_a_rerun(self):
+    def test_individual_regression_below_maximum_retries_only_suspects_and_maximum(self):
+        initial = (1_000_000, 900_000, 400_000, 600_000)
         with tempfile.TemporaryDirectory() as folder:
-            report = self.run_pair(folder, (1_000_000, 900_000, 400_000, 600_000), expected=0)
-        self.assertEqual(report["status"], "PASS")
+            report = self.run_pair(folder, initial, confirmed=initial, expected=1)
         self.assertEqual(report["worst_case_regressions"]["fenwick"]["status"], "PASS")
-        self.assertEqual(report["worst_case_confirmations"], {})
         self.assertEqual(report["results"][1]["performance_regression"]["status"], "FAIL")
+        self.assertEqual([len(r["samples_ns"]["current"]) for r in report["results"]], [6, 6, 3, 3])
 
     def test_hosted_kernel_ignores_small_regressions_and_requires_a_repeat_for_large_ones(self):
         for initial, confirmed, status in ((1_060_000, None, "PASS"),
-                                            (1_200_000, 1_150_000, "PASS"),
-                                            (1_200_000, 1_150_001, "FAIL")):
+                                            (1_200_000, 1_100_000, "PASS"),
+                                            (1_200_000, 1_100_001, "FAIL")):
             with self.subTest(initial=initial, confirmed=confirmed), tempfile.TemporaryDirectory() as folder:
-                other = (900_000, 700_000, 600_000)
+                other = (800_000, 700_000, 600_000)
                 rerun = (confirmed, *other) if confirmed is not None else None
                 report = self.run_pair(folder, (initial, *other), confirmed=rerun,
                                        expected=int(status == "FAIL"), profile="github-hosted")
@@ -250,27 +258,16 @@ class RegressionRunnerTests(unittest.TestCase):
         gate = bench.performance_regression.evaluate("kernel_elapsed_ns", samples, profile="github-hosted")
         self.assertEqual((gate["limit_ns"], gate["status"]), (150_000, "FAIL"))
 
-    def test_worst_case_overshoot_reruns_the_entire_library_and_checks_boundary(self):
-        for confirm, status in ((1_050_000, "PASS"), (1_050_001, "FAIL")):
+    def test_initial_slow_run_still_counts_when_second_run_is_fast(self):
+        for confirm, status in ((900_000, "PASS"), (900_001, "FAIL")):
             with self.subTest(confirm=confirm), tempfile.TemporaryDirectory() as folder:
-                initial = (975_000, 1_200_000, 500_000, 450_000)
-                confirmed = (975_000, confirm, 500_000, 450_000)
+                initial = (1_200_000, 800_000, 500_000, 450_000)
+                confirmed = (confirm, *initial[1:])
                 report = self.run_pair(folder, initial, confirmed=confirmed, expected=int(status == "FAIL"))
-                self.assertEqual(report["status"], status)
-                self.assertEqual(report["performance_regression_passed"], status == "PASS")
-                self.assertNotIn("performance_limits", report)
                 worst = report["worst_case_regressions"]["fenwick"]
-                self.assertEqual(worst["baseline_case"], "2048:0")
-                self.assertEqual(worst["observed_case"], "2048:1")
-                self.assertEqual(worst["observed_median_ns"], confirm)
+                self.assertEqual(worst["observed_median_ns"], (initial[0] + confirm) / 2)
                 self.assertEqual(worst["status"], status)
-                self.assertEqual(report["results"][1]["performance_regression"]["status"], "FAIL")
-                self.assertEqual(report["worst_case_confirmations"]["fenwick"], {
-                    f"2048:{pattern}": {"base": [self.baseline[pattern]] * 3, "current": [time] * 3}
-                    for pattern, time in enumerate(initial)
-                })
-                self.assertTrue(all(row["samples_ns"]["current"] == [time] * 3
-                                    for row, time in zip(report["results"], confirmed, strict=True)))
+                self.assertEqual(report["results"][0]["samples_ns"]["current"], [initial[0]] * 3 + [confirm] * 3)
 
     baseline = (1_000_000, 800_000, 700_000, 600_000)
 
@@ -297,17 +294,20 @@ class RegressionRunnerTests(unittest.TestCase):
              patch.object(bench, "measure", side_effect=measure), redirect_stdout(io.StringIO()):
             self.assertEqual(bench.run(args), expected)
         report = json.loads((args.output / "result.json").read_bytes())
-        self.assertEqual(report["regression_policy"], "library_worst_case")
+        self.assertEqual(report["regression_policy"], bench.performance_regression.CASE_POLICY)
         self.assertEqual(report["regression_profile"], profile)
         self.assertEqual(report["compile_profile"], "atcoder")
         self.assertIn("-std=gnu++23", report["flags"])
         self.assertIn("-DSKIP_RUNTIME_CHECKS", report["flags"])
         self.assertEqual([call.args[-1] for call in build.call_args_list], [report["flags"]] * 2)
         self.assertEqual(order[:4], [("base", pattern) for pattern in range(4)])
-        self.assertEqual(order[4:], [] if confirmed is None else [("current", pattern) for pattern in range(4)])
+        expected_patterns = [] if confirmed is None else [0]
+        if initial[1] == 900_000:
+            expected_patterns.append(1)
+        self.assertEqual(order[4:], [("current", p) for p in expected_patterns])
         summary = (args.output / "summary.md").read_text()
         self.assertIn("現在の最大ケース", summary)
-        self.assertIn("ケース参考判定", summary)
+        self.assertIn("ケース判定", summary)
         return report
 
 
@@ -323,9 +323,22 @@ class RuntimeTests(unittest.TestCase):
             args = argparse.Namespace(output=Path(directory), base="HEAD", compiler=self.compiler,
                                       quick=True, repetitions=5, warmups=1, id=None,
                                       limits=fixed_limits(directory))
-            with redirect_stdout(io.StringIO()):self.assertEqual(bench.run(args), 0)
+            with redirect_stdout(io.StringIO()):
+                exit_code = bench.run(args)
             report = json.loads((Path(directory) / "result.json").read_text())
-            self.assertEqual(report["status"], "PASS")
+            self.assertTrue(report["current_measurements_passed"])
+            self.assertTrue(report["performance_limits_passed"])
+            self.assertEqual(report["compared_cases"], 12)
+            # 実時間は環境で変わる。測定値から独立に合否を求め、終了コードまで照合する。
+            passed = True
+            for row in report["results"]:
+                base, current = (statistics.median(row["samples_ns"][k]) for k in ("base", "current"))
+                within_limit = current <= base + max(base * .05, 5000)
+                self.assertEqual(row["performance_regression"]["status"], "PASS" if within_limit else "FAIL")
+                passed &= within_limit
+            self.assertEqual(report["performance_regression_passed"], passed)
+            self.assertEqual(report["status"], "PASS" if passed else "FAIL")
+            self.assertEqual(exit_code, 0 if passed else 1)
             self.assertEqual(len(report["results"]), 12)
             self.assertEqual(report["expected_cases"], 12)
             self.assertEqual(report["scale_scope"], "smoke_only")

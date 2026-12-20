@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: ca43410db7b8626928f5312aab7c0c496aee1089f1b86ab7d7c8ee55b94ba13b
+// Verify-SHA256: 76708cb75be03f1aae22fed8b0117186c90c0ebeaf3779f6f6d7f8933ec2b6bf
 // Verify: https://yukicoder.me/problems/no/1744
-// Submission: https://yukicoder.me/submissions/1205206
+// Submission: https://yukicoder.me/submissions/1206519
 
 // Library: Graph/Bipartite_Matching_Analysis.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -12,7 +12,7 @@
 //   edgesは(left_id,right_id)で、左右別々に0始まり。多重辺のIDも入力順で区別する。
 //   matching_sizeは最大サイズ。edge_roleは入力辺順のforbidden/optional/mandatory。
 //   左右のcan_be_freeは、該当頂点を未対応にする最大マッチングがあるか。
-//   n=left+right。最大マッチング1回とO(n+m)の追加処理、領域O(n+m)。
+//   n=left+right。森はO(n+m)時間。一般には最大マッチング1回とO(n+m)の追加処理、領域O(n+m)。
 
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
@@ -405,10 +405,44 @@ public:
         for (int u = 0; u < left_size(); ++u) if (left_[u] != -1) result.emplace_back(u, left_[u]);
         return result;
     }
-    int solve() { return solve_impl(true); }
+    int solve() { return solve_impl(true, {}); }
+
+    static std::vector<std::pair<int, int>> maximum_pairs(
+            int left, int right, std::span<const std::pair<int, int>> edges) {
+        BipartiteMatching matching;
+        matching.left_.assign(count(left), -1);
+        matching.right_.assign(count(right), -1);
+        Rows rows;
+        rows.start.resize(matching.left_.size() + 1);
+        for (auto [u, v] : edges) {
+            matching.check_left(u);
+            matching.check_right(v);
+            ++rows.start[u];
+        }
+        // 各行の終端から逆順に埋めると、最後に開始位置が残る。
+        for (std::size_t i = 1; i < rows.start.size(); ++i) rows.start[i] += rows.start[i - 1];
+        rows.to.resize(edges.size());
+        for (auto [u, v] : edges) rows.to[--rows.start[u]] = v;
+        matching.edges_ = edges.size();
+        matching.maximum_ = edges.empty();
+        matching.solve_impl(true, std::move(rows));
+        return matching.pairs();
+    }
 
 private:
-    int solve_impl(bool allow_contraction) {
+    struct Rows {
+        std::vector<std::size_t> start;
+        std::vector<int> to;
+        std::span<const int> operator[](int u) const {
+            return std::span<const int>(to).subspan(start[u], start[u + 1] - start[u]);
+        }
+    };
+
+    int solve_impl(bool allow_contraction, Rows rows) {
+        const bool packed = !rows.start.empty();
+        auto adjacent_left = [&](int u) -> std::span<const int> {
+            return packed ? rows[u] : std::span<const int>(graph_[u]);
+        };
         if (maximum_) return cardinality_;
         if (cardinality_ == std::min(left_size(), right_size())) { maximum_ = true; return cardinality_; }
         if (cardinality_ == 0) {
@@ -418,7 +452,7 @@ private:
                 int matched = 0, i = 0;
                 for (; i < left_count; ++i) {
                     const int u = Reverse ? left_count - 1 - i : i;
-                    const auto& row = graph_[u];
+                    const auto row = adjacent_left(u);
                     if (row.empty()) continue;
                     for (std::size_t j = 0; j < row.size(); ++j) {
                         const int v = row[Reverse ? row.size() - 1 - j : j];
@@ -455,7 +489,8 @@ private:
         double left_degree_cost = 0, right_degree_cost = 0;
         bool degree_two = true, has_leaf = false;
         std::size_t degree_two_right = 0;
-        for (const auto& row : graph_) {
+        for (int u = 0; u < left_size(); ++u) {
+            const auto row = adjacent_left(u);
             active_left += !row.empty();
             degree_two = degree_two && row.size() <= 2;
             has_leaf = has_leaf || row.size() == 1;
@@ -480,20 +515,29 @@ private:
         const auto label_size = transpose ? right_.size() : left_.size();
         const auto push_size = transpose ? left_.size() : right_.size();
         std::vector<int> distance(std::max(n, label_size)), queue, path_left, path_right;
-        // PR中は左CSRのoffset、HKへ進んだら辺の走査位置として使う。
-        std::vector<std::size_t> next(n + 1);
         queue.reserve(distance.size()); path_left.reserve(n); path_right.reserve(std::max(n, right_.size()));
         auto cursor = offsets;
-        std::vector<int> reverse_edges(edges_), forward_edges(edges_), active(push_size);
-        std::size_t position = 0;
-        for (int u = 0; u < left_size(); ++u) {
-            next[u] = position;
-            for (int v : graph_[u]) {
-                reverse_edges[cursor[v]++] = u;
-                forward_edges[position++] = v;
+        if (cursor.size() < n) cursor.resize(n);
+        std::vector<int> reverse_edges(edges_), active(push_size);
+        // 一括構築した左側の隣接列は、縮約・再割当・増加路探索でもそのまま使う。
+        const auto& next = rows.start;
+        auto& forward_edges = rows.to;
+        if (!packed) {
+            rows.start.resize(n + 1);
+            forward_edges.resize(edges_);
+            std::size_t position = 0;
+            for (int u = 0; u < left_size(); ++u) {
+                rows.start[u] = position;
+                for (int v : graph_[u]) {
+                    reverse_edges[cursor[v]++] = u;
+                    forward_edges[position++] = v;
+                }
             }
+            rows.start[n] = forward_edges.size();
+        } else {
+            for (int u = 0; u < left_size(); ++u)
+                for (int v : rows[u]) reverse_edges[cursor[v]++] = u;
         }
-        next[n] = position;
         constexpr std::size_t kDegreeTwoShare = 4, kMinimumShrinkShare = 8;
         if (allow_contraction && cardinality_ == 0 && !degree_two && !has_leaf &&
             degree_two_right >= (static_cast<std::size_t>(active_right) + kDegreeTwoShare - 1) / kDegreeTwoShare) {
@@ -547,7 +591,7 @@ private:
                         if (!tree[v]) reduced.add_edge(component[u], static_cast<int>(cursor[v]));
                     }
                 // 各木は内部で頂点数-1本と、外部に最大1本を使える。
-                const int outside = reduced.solve_impl(false);
+                const int outside = reduced.solve_impl(false, {});
                 // 縮約先のsolve終了後は確保を行わない。
                 // 外部辺の左端点を根にし、元の根までの木の辺だけ対応を逆向きにする。
                 for (std::size_t id = 0; id < path_left.size(); ++id) {
@@ -581,6 +625,7 @@ private:
                 return cardinality_;
             }
             path_left.clear();
+            std::fill(distance.begin(), distance.end(), 0);
         }
 
         if (cardinality_ == 0 && (has_leaf || degree_two)) {
@@ -588,7 +633,7 @@ private:
             // CSRのcursorとHK用のpath配列を再利用。次数は辺数と同じsize_tで持つ。
             std::vector<std::size_t> degree_left(n);
             for (int u = 0; u < left_size(); ++u) {
-                degree_left[u] = graph_[u].size();
+                degree_left[u] = rows[u].size();
                 if (degree_left[u] == 1) path_left.push_back(u);
             }
             for (int v = 0; v < right_size(); ++v) {
@@ -650,7 +695,7 @@ private:
                 return std::span<const int>(reverse_edges).subspan(offsets[v], offsets[v + 1] - offsets[v]);
             };
             auto forward_neighbors = [&](int u) {
-                return std::span<const int>(forward_edges).subspan(next[u], next[u + 1] - next[u]);
+                return rows[u];
             };
             auto label_neighbors = [&](int u) -> std::span<const int> {
                 if constexpr (Transpose) return reverse_neighbors(u);
@@ -676,7 +721,9 @@ private:
                     }
                 }
             };
-            remaining -= unit; relabel();
+            // 空の対応では全頂点が始点で、距離は初期値の0のまま。
+            remaining -= unit;
+            if (cardinality_ != 0) relabel();
             std::size_t head = 0, tail = 0, pending = 0;
             for (int v = 0; v < push_count; ++v) if (pushes[v] == -1) active[pending++] = v;
             tail = pending == pushes.size() ? 0 : pending;
@@ -720,20 +767,21 @@ private:
             for (std::size_t head = 0; head < queue.size(); ++head) {
                 const int u = queue[head];
                 if (shortest != -1 && distance[u] >= shortest) continue;
-                for (const int v : graph_[u]) {
+                for (const int v : rows[u]) {
                     const int mate = right_[v];
                     if (mate == -1) { if (shortest == -1) shortest = distance[u] + 1; }
                     else if (distance[mate] == -1) { distance[mate] = distance[u] + 1; queue.push_back(mate); }
                 }
             }
             if (shortest == -1) break;
-            std::fill(next.begin(), next.end(), 0);
+            // 右側の作業領域を左各行の次の探索位置に再利用する。
+            std::copy_n(next.begin(), n, cursor.begin());
             for (int start = 0; start < left_size(); ++start) if (left_[start] == -1) {
                 path_left.clear(); path_right.clear(); path_left.push_back(start);
                 while (!path_left.empty()) {
                     const int u = path_left.back(); bool descended = false, augmented = false;
-                    while (next[u] < graph_[u].size()) {
-                        const int v = graph_[u][next[u]++], mate = right_[v];
+                    while (cursor[u] < next[u + 1]) {
+                        const int v = forward_edges[cursor[u]++], mate = right_[v];
                         if (mate == -1) {
                             // 右の未対応集合は増加で縮む。ここで届く未対応頂点はBFSの最短層にある。
                             left_[u] = v; right_[v] = u; distance[u] = -1;
@@ -791,6 +839,83 @@ struct BipartiteMatchingAnalysis
 
 namespace detail
 {
+// 葉から親へ「この辺を使わずに自分を空けられるか」を伝える。
+// 全辺が消えたときだけ結果を確定する。平行辺を含む閉路が残れば一般解法に戻る。
+inline bool analyze_matching_forest(int left, int right, std::span<const std::pair<int, int>> edges,
+                                    BipartiteMatchingAnalysis &result)
+{
+    struct State
+    {
+        int degree = 0, edge_xor = 0, offers = 0;
+    };
+    const int n = left + right;
+    std::vector<State> state(n);
+    const int m = static_cast<int>(edges.size()); // 呼び出し側で m < n を確認済み
+    for (int id = 0; id < m; ++id)
+    {
+        const auto [u, v] = edges[id];
+#ifndef SKIP_RUNTIME_CHECKS
+        if (u < 0 || u >= left || v < 0 || v >= right)
+        {
+            throw std::out_of_range("bipartite matching analysis: vertex");
+        }
+#endif
+        ++state[u].degree;
+        ++state[left + v].degree;
+        state[u].edge_xor ^= id;
+        state[left + v].edge_xor ^= id;
+    }
+    std::vector<int> order;
+    order.reserve(n);
+    for (int u = 0; u < n; ++u)
+    {
+        if (state[u].degree == 1) order.push_back(u);
+    }
+    auto other = [&](int u, int id) {
+        const auto [a, b] = edges[id];
+        return u == a ? left + b : a;
+    };
+    int size = 0;
+    std::size_t removed = 0;
+    for (std::size_t i = 0; i < order.size(); ++i)
+    {
+        const int u = order[i];
+        if (state[u].degree == 0) continue; // 成分の最後の辺は片側からだけ処理する
+        order[removed++] = u;
+        const int id = state[u].edge_xor;
+        const int v = other(u, id);
+        auto &parent = state[v];
+        parent.edge_xor ^= id;
+        if (--parent.degree == 1) order.push_back(v);
+        // 親にとって最初の候補だけが部分木の最大本数を1増やす。
+        if (state[u].offers == 0)
+        {
+            if (parent.offers == 0) ++size;
+            ++parent.offers;
+        }
+    }
+    if (removed != edges.size()) return false;
+
+    result.matching_size = size;
+    result.edge_role.resize(removed);
+    while (removed != 0)
+    {
+        const int u = order[--removed];
+        const int id = state[u].edge_xor;
+        const bool up = state[u].offers == 0;
+        const bool down = state[other(u, id)].offers == static_cast<int>(up);
+        state[u].offers += down;
+        result.edge_role[id] = up && down ? BipartiteEdgeRole::mandatory
+                             : up || down ? BipartiteEdgeRole::optional
+                                          : BipartiteEdgeRole::forbidden;
+    }
+    result.left_can_be_free.resize(left);
+    result.right_can_be_free.resize(right);
+    for (int u = 0; u < left; ++u) result.left_can_be_free[u] = state[u].offers == 0;
+    for (int v = 0; v < right; ++v) result.right_can_be_free[v] = state[left + v].offers == 0;
+    return true;
+}
+
 inline std::vector<bool> matching_reachability(
     const Graph &arcs, std::span<const int> matching, int offset)
 {
@@ -833,15 +958,18 @@ inline BipartiteMatchingAnalysis analyze_bipartite_matching(
         throw std::length_error("bipartite matching analysis: too many vertices");
     }
     const int n = left + right;
-    BipartiteMatching matching(left, right);
-    for (const auto &[u, v] : edges)
-    {
-        matching.add_edge(u, v);
-    }
     BipartiteMatchingAnalysis result;
-    result.matching_size = matching.solve();
-    const auto left_matches = matching.left_matches();
-    const auto right_matches = matching.right_matches();
+    if (edges.size() < static_cast<std::size_t>(n) && detail::analyze_matching_forest(left, right, edges, result))
+    {
+        return result;
+    }
+    std::vector<int> left_matches(left, -1), right_matches(right, -1);
+    for (auto [u, v] : BipartiteMatching::maximum_pairs(left, right, edges))
+    {
+        left_matches[u] = v;
+        right_matches[v] = u;
+        ++result.matching_size;
+    }
 
     Graph arcs(n), reverse(n);
     SccGraph strongly_connected(n);

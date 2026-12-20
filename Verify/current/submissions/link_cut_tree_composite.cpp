@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: aa38f58ae412d1db929abf8705f4ff247dfc3d0cc9828d6692b30fb94c8e9169
+// Verify-SHA256: f7b640b05af1fb36521825cdebe69f97863449a765f40314e6550b5114846187
 // Verify: https://judge.yosupo.jp/problem/dynamic_tree_vertex_set_path_composite
-// Submission: https://judge.yosupo.jp/submission/422760
+// Submission: https://judge.yosupo.jp/submission/425819
 
 // Library: DataStructure/Link_Cut_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -12,11 +12,12 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/link_cut_tree.md
 //
 // API一覧
-// [LinkCutTree<T=int64_t, Op=plus<T>, Action=内部の作用なし型, Mapping=内部既定型, Composition=内部既定型>]
+// [LinkCutTree<T=int64_t, Op=plus<T>, Action=内部の作用なし型, Mapping=内部既定型, Composition=内部既定型, Commutative=false>]
 // LinkCutTree(values={}, identity=T{}, op=Op{}, mapping=Mapping{}, composition=Composition{}): vector/spanの各値を持つ孤立頂点を構築。O(n+1)時間・領域。
 // from_parents(values,parents,identity=T{},op=Op{},mapping=Mapping{},composition=Composition{}): 親列から森を線形時間で構築。根は-1。
 // 親列の長さ・添字・閉路を検査する。時間・追加領域はO(n+1)。
 // Tはcopyable、Opはconst呼出可能な結合演算、identityは左右の単位元。非可換でも可。演算・コピー等をO(1)とする。
+// 可換なOpにはCommutative=trueで逆順の集約を省ける。整数のstd::plus<T>では自動で省く。
 // 作用を使う場合はAction/Mapping/Compositionを指定。mapping(f,積,頂点数)、composition(new,old)はnewを後に作用。
 // 作用は全頂点へ同じように適用でき、積に分配し、反転と可換であること。値・演算の数値範囲も利用者の前提。
 // 値操作・演算・作用等から同じ木へ再入しない。
@@ -80,7 +81,8 @@ inline void CheckLinkCutCapacity(std::size_t n, std::size_t nodes) {
 template<class T = std::int64_t, class Op = std::plus<T>,
          class Action = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::NoLinkCutAction,
          class Mapping = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::NoLinkCutMapping<T>,
-         class Composition = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::NoLinkCutComposition>
+         class Composition = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::NoLinkCutComposition,
+         bool Commutative = false>
 class LinkCutTree {
     static constexpr bool has_action = !std::is_same_v<Action, /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::NoLinkCutAction>;
     static_assert(std::copyable<T>);
@@ -98,6 +100,11 @@ class LinkCutTree {
         Config(const T& id, Op operation, Mapping map, Composition compose)
             : identity(id), op(std::move(operation)), mapping(std::move(map)), composition(std::move(compose)) {}
     };
+    static constexpr bool builtin_sum = std::is_integral_v<T> && std::is_same_v<Op, std::plus<T>>;
+    static constexpr bool commutative = Commutative || builtin_sum;
+    struct NoBackward {
+        explicit NoBackward(const T&) noexcept {}
+    };
     struct Node {
         // Positive for an auxiliary-tree edge. Negative for the
         // represented-tree parent of the first vertex on this path.
@@ -105,7 +112,12 @@ class LinkCutTree {
         static constexpr std::uint32_t kReverse = std::uint32_t{1} << 31;
         static constexpr std::uint32_t kCount = kReverse - 1;
         std::uint32_t count_and_reverse;
-        T value, forward, backward;
+        T value, forward;
+        [[no_unique_address]] std::conditional_t<commutative, NoBackward, T> backward;
+        const T& reverse_value() const {
+            if constexpr (commutative) return forward;
+            else return backward;
+        }
         [[no_unique_address]] /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::LinkCutLazyState<Action, has_action> lazy;
         std::size_t count() const noexcept { return count_and_reverse & kCount; }
         bool reversed() const noexcept { return (count_and_reverse & kReverse) != 0; }
@@ -122,16 +134,46 @@ class LinkCutTree {
     std::size_t size_ = 0;
     bool failed_ = false;
 
-    template<class Values> void initialize(const Values& values) {
-        const auto n = values.size();
+    void reserve_nodes(std::size_t n) {
         detail::CheckLinkCutCapacity(n, nodes_.max_size());
         nodes_.reserve(n + 1);
         nodes_.emplace_back(config_->identity, 0);
-        for (std::size_t i = 0; i < n; ++i) nodes_.emplace_back(values[i]);
         size_ = n;
+    }
+    template<class Values> void initialize(const Values& values) {
+        reserve_nodes(values.size());
+        for (std::size_t i = 0; i < size_; ++i) nodes_.emplace_back(values[i]);
     }
     template<class Values> LinkCutTree(const Values& values, std::shared_ptr<const Config> config)
         : config_(std::move(config)) { initialize(values); }
+    LinkCutTree(std::shared_ptr<const Config> config, std::span<const T> values, std::span<const int> parents)
+        : config_(std::move(config)) {
+        reserve_nodes(values.size());
+        const int n = static_cast<int>(size_);
+        bool smaller = true, larger = true;
+        for (int child = 0; child < n; ++child) {
+            const int p = parents[child];
+            if (p < -1 || p >= n) throw std::out_of_range("LinkCutTree: parent");
+            smaller &= p < child;
+            larger &= p == -1 || p > child;
+            nodes_.emplace_back(values[child]).parent = -(p + 1);
+        }
+        // 各辺を子から親へたどるとき、番号が必ず増えるか、必ず減るなら閉路はない。
+        if (smaller || larger) return;
+        // 検査中の鎖に戻れば閉路。以前に検査した鎖に合流したらそこで終える。
+        std::vector<std::uint8_t> visited(n);
+        for (int child = 0; child < n; ++child) {
+            int current = child;
+            while (current >= 0 && visited[current] == 0) {
+                visited[current] = 1;
+                current = parents[current];
+            }
+            if (current >= 0 && visited[current] == 1) throw std::invalid_argument("LinkCutTree: parent cycle");
+            for (current = child; current >= 0 && visited[current] == 1; current = parents[current]) {
+                visited[current] = 2;
+            }
+        }
+    }
     void check_vertex(int vertex) const {
 #ifndef SKIP_RUNTIME_CHECKS
         if (vertex < 0 || static_cast<std::size_t>(vertex) >= size_) throw std::out_of_range("LinkCutTree: vertex");
@@ -148,7 +190,13 @@ class LinkCutTree {
         auto& node = nodes_[vertex];
         const int left = node.child[0], right = node.child[1];
         node.set_count(nodes_[left].count() + 1 + nodes_[right].count());
-        if constexpr (requires {
+        if constexpr (builtin_sum) {
+            node.forward = nodes_[left].forward + node.value + nodes_[right].forward;
+        } else if constexpr (commutative) {
+            const auto& op = config_->op;
+            const T part = std::invoke(op, nodes_[left].forward, node.value);
+            node.forward = std::invoke(op, part, nodes_[right].forward);
+        } else if constexpr (requires {
             config_->op.path_aggregate(nodes_[left].forward, nodes_[left].backward, node.value,
                                        nodes_[right].forward, nodes_[right].backward);
         }) {
@@ -157,18 +205,19 @@ class LinkCutTree {
             node.forward = std::move(forward);
             node.backward = std::move(backward);
         } else {
-        T forward = left == 0 ? node.value : std::invoke(config_->op, nodes_[left].forward, node.value);
-        if (right != 0) forward = std::invoke(config_->op, forward, nodes_[right].forward);
-        T backward = right == 0 ? node.value : std::invoke(config_->op, nodes_[right].backward, node.value);
-        if (left != 0) backward = std::invoke(config_->op, backward, nodes_[left].backward);
-        node.forward = std::move(forward); node.backward = std::move(backward);
+            T forward = left == 0 ? node.value : std::invoke(config_->op, nodes_[left].forward, node.value);
+            if (right != 0) forward = std::invoke(config_->op, forward, nodes_[right].forward);
+            T backward = right == 0 ? node.value : std::invoke(config_->op, nodes_[right].backward, node.value);
+            if (left != 0) backward = std::invoke(config_->op, backward, nodes_[left].backward);
+            node.forward = std::move(forward); node.backward = std::move(backward);
         }
     }
     void reverse(int vertex) {
         if (vertex == 0) return;
         auto& node = nodes_[vertex];
         using std::swap;
-        swap(node.child[0], node.child[1]); swap(node.forward, node.backward);
+        swap(node.child[0], node.child[1]);
+        if constexpr (!commutative) swap(node.forward, node.backward);
         node.flip();
     }
     void apply_node(int vertex, const Action& action) requires(has_action) {
@@ -176,11 +225,15 @@ class LinkCutTree {
         auto& node = nodes_[vertex];
         T value = std::invoke(config_->mapping, action, node.value, std::size_t{1});
         T forward = std::invoke(config_->mapping, action, node.forward, node.count());
-        T backward = std::invoke(config_->mapping, action, node.backward, node.count());
+        if constexpr (!commutative) {
+            T backward = std::invoke(config_->mapping, action, node.backward, node.count());
+            node.backward = std::move(backward);
+        }
         std::optional<Action> pending;
         if (node.lazy.pending) pending.emplace(std::invoke(config_->composition, action, *node.lazy.pending));
         else pending.emplace(action);
-        node.value = std::move(value); node.forward = std::move(forward); node.backward = std::move(backward);
+        node.value = std::move(value);
+        node.forward = std::move(forward);
         node.lazy.pending = std::move(pending);
     }
     void push(int vertex) {
@@ -197,7 +250,8 @@ class LinkCutTree {
     }
     void attach_child(int parent, int side, int child) noexcept {
         nodes_[parent].child[side] = child;
-        if (child != 0) nodes_[child].parent = parent;
+        // 頂点0は空の子を表す。0の親は参照しないため同じ書き込みでよい。
+        nodes_[child].parent = parent;
     }
     void replace_auxiliary_top(int vertex, int old) noexcept {
         const int above = nodes_[old].parent;
@@ -211,7 +265,7 @@ class LinkCutTree {
         auto &old = nodes_[previous];
         top.set_count(old.count());
         top.forward = old.forward;
-        top.backward = old.backward;
+        if constexpr (!commutative) top.backward = old.backward;
     }
     void splay(int vertex) {
         // Tags above the rotated subtree still cover the same vertices.
@@ -237,17 +291,12 @@ class LinkCutTree {
             const int side = nodes_[parent].child[1] == vertex;
             transfer_aggregate(vertex, grandparent);
             replace_auxiliary_top(vertex, grandparent);
-            if (side == top_side) {
-                attach_child(grandparent, side, nodes_[parent].child[side ^ 1]);
-                attach_child(parent, side, nodes_[vertex].child[side ^ 1]);
-                attach_child(parent, side ^ 1, grandparent);
-                attach_child(vertex, side ^ 1, parent);
-            } else {
-                attach_child(grandparent, top_side, nodes_[vertex].child[side]);
-                attach_child(parent, side, nodes_[vertex].child[top_side]);
-                attach_child(vertex, top_side, parent);
-                attach_child(vertex, side, grandparent);
-            }
+            // 回転後、元の祖父を子に持つのは同方向なら親、逆方向なら自分。
+            const int middle = side == top_side ? parent : vertex;
+            attach_child(grandparent, top_side, nodes_[middle].child[top_side ^ 1]);
+            attach_child(parent, side, nodes_[vertex].child[side ^ 1]);
+            attach_child(middle, top_side ^ 1, grandparent);
+            attach_child(vertex, side ^ 1, parent);
             pull(grandparent);
             pull(parent);
         }
@@ -277,10 +326,22 @@ class LinkCutTree {
         for (;;) { push(vertex); if (nodes_[vertex].child[0] == 0) break; vertex = nodes_[vertex].child[0]; }
         splay(vertex); return vertex;
     }
-    bool expose(int first, int last) {
-        make_root_impl(first); access(last);
-        // 接続していればfirstはlastの補助木内へ入り、別成分なら親0のまま。
-        return first == last || nodes_[first].parent != 0;
+    // 合流点を補助木の根に置いたまま返す。右部分木が first へ、
+    // 経路の親でつながった lower が last へ下る道。別成分なら {0, 0}。
+    std::pair<int, int> split_path(int first, int last) {
+        const int top = access<false>(first);
+        int lower = 0;
+        for (int current = last;; current = -nodes_[current].parent) {
+            splay(current);
+            if (nodes_[current].parent == 0) {
+                // 同じ補助木であれば、もとの根 top は current 自身か、
+                // 今の splay で current の下へ移った頂点のいずれか。
+                if (current != top && nodes_[top].parent == 0) return {0, 0};
+                return {current, lower};
+            }
+            prefer(current, lower);
+            lower = current;
+        }
     }
 public:
     explicit LinkCutTree(std::span<const T> values = {}, const T& identity = T{}, Op op = Op{},
@@ -290,27 +351,8 @@ public:
                                                    const T& identity = T{}, Op op = Op{},
                                                    Mapping mapping = Mapping{}, Composition composition = Composition{}) {
         if (parents.size() != values.size()) throw std::invalid_argument("LinkCutTree: parent count");
-        LinkCutTree tree(values, identity, std::move(op), std::move(mapping), std::move(composition));
-        const int n = static_cast<int>(values.size());
-        for (const int parent : parents) {
-            if (parent < -1 || parent >= n) throw std::out_of_range("LinkCutTree: parent");
-        }
-        // A chain can enter a finished chain, reach a root, or revisit
-        // the current chain. Only the last of those is a cycle.
-        std::vector<std::uint8_t> visited(values.size());
-        for (int child = 0; child < n; ++child) {
-            int current = child;
-            while (current >= 0 && visited[current] == 0) {
-                visited[current] = 1;
-                current = parents[current];
-            }
-            if (current >= 0 && visited[current] == 1) throw std::invalid_argument("LinkCutTree: parent cycle");
-            for (current = child; current >= 0 && visited[current] == 1; current = parents[current]) {
-                visited[current] = 2;
-                tree.nodes_[current + 1].parent = -(parents[current] + 1);
-            }
-        }
-        return tree;
+        auto config = std::make_shared<Config>(identity, std::move(op), std::move(mapping), std::move(composition));
+        return LinkCutTree(std::move(config), values, parents);
     }
     explicit LinkCutTree(const std::vector<T>& values, const T& identity = T{}, Op op = Op{},
                          Mapping mapping = Mapping{}, Composition composition = Composition{})
@@ -346,7 +388,7 @@ public:
     friend void swap(LinkCutTree& first, LinkCutTree& second) noexcept { first.swap(second); }
     bool connected(int first, int last) {
         check_vertex(first); check_vertex(last);
-        return operate([&] { return first == last || find_root_impl(first + 1) == find_root_impl(last + 1); });
+        return operate([&] { return first == last || split_path(first + 1, last + 1).first != 0; });
     }
     void make_root(int vertex) { check_vertex(vertex); operate([&] { make_root_impl(vertex + 1); }); }
     int find_root(int vertex) { check_vertex(vertex); return operate([&] { return find_root_impl(vertex + 1) - 1; }); }
@@ -416,30 +458,24 @@ public:
         return operate([&]() -> std::optional<T> {
             const int u = first + 1, v = last + 1;
             if (u == v) { splay(u); return nodes_[u].value; }
-            access(u);
-            int lower = 0;
-            for (int current = v;; current = -nodes_[current].parent) {
-                splay(current);
-                const auto &node = nodes_[current];
-                if (node.parent == 0) {
-                    if (current != u && nodes_[u].parent == 0) return std::nullopt;
-                    // The two preferred paths meet here at their LCA.
-                    // The old right branch leads to u and lower leads to v.
-                    const int toward_first = node.child[1];
-                    T result = toward_first == 0
-                        ? node.value : std::invoke(config_->op, nodes_[toward_first].backward, node.value);
-                    if (lower != 0) result = std::invoke(config_->op, result, nodes_[lower].forward);
-                    prefer(current, lower);
-                    return result;
-                }
-                prefer(current, lower);
-                lower = current;
-            }
+            const auto [middle, lower] = split_path(u, v);
+            if (middle == 0) return std::nullopt;
+            const auto& node = nodes_[middle];
+            const int toward_first = node.child[1];
+            T result = toward_first == 0 ? node.value :
+                std::invoke(config_->op, nodes_[toward_first].reverse_value(), node.value);
+            if (lower != 0) result = std::invoke(config_->op, result, nodes_[lower].forward);
+            return result;
         });
     }
     std::size_t path_size(int first, int last) {
         check_vertex(first); check_vertex(last);
-        return operate([&] { return expose(first + 1, last + 1) ? nodes_[last + 1].count() : std::size_t{0}; });
+        return operate([&]() -> std::size_t {
+            if (first == last) return 1;
+            const auto [middle, lower] = split_path(first + 1, last + 1);
+            if (middle == 0) return 0;
+            return nodes_[nodes_[middle].child[1]].count() + 1 + nodes_[lower].count();
+        });
     }
     std::optional<std::size_t> path_length(int first, int last) {
         const auto count = path_size(first, last);
@@ -448,14 +484,24 @@ public:
     std::optional<int> kth_on_path(int first, int last, std::size_t k) {
         check_vertex(first); check_vertex(last);
         return operate([&]() -> std::optional<int> {
-            if (!expose(first + 1, last + 1) || k >= nodes_[last + 1].count()) return std::nullopt;
-            int current = last + 1;
+            const auto [middle, lower] = split_path(first + 1, last + 1);
+            if (middle == 0) return std::nullopt;
+            const int upper = nodes_[middle].child[1];
+            const auto before = nodes_[upper].count();
+            if (k == before) return middle - 1;
+            // first 側では後ろから、last 側では前から数える。
+            const int side = k < before;
+            int current = side ? upper : lower;
+            if (!side) {
+                k -= before + 1;
+                if (k >= nodes_[lower].count()) return std::nullopt;
+            }
             for (;;) {
                 push(current);
-                const auto left = nodes_[nodes_[current].child[0]].count();
-                if (k < left) current = nodes_[current].child[0];
-                else if (k == left) { splay(current); return current - 1; }
-                else { k -= left + 1; current = nodes_[current].child[1]; }
+                const auto count = nodes_[nodes_[current].child[side]].count();
+                if (k < count) current = nodes_[current].child[side];
+                else if (k == count) { splay(current); return current - 1; }
+                else { k -= count + 1; current = nodes_[current].child[side ^ 1]; }
             }
         });
     }
@@ -463,10 +509,20 @@ public:
         transform(vertex, [&](const T& value) { return std::invoke(config_->mapping, action, value, std::size_t{1}); });
     }
     bool apply(int first, int last, const Action& action) requires(has_action) {
+        if (first == last) {
+            apply(first, action);
+            return true;
+        }
         check_vertex(first); check_vertex(last);
         return operate([&] {
-            if (!expose(first + 1, last + 1)) return false;
-            apply_node(last + 1, action); return true;
+            const auto [middle, lower] = split_path(first + 1, last + 1);
+            if (middle == 0) return false;
+            auto& node = nodes_[middle];
+            apply_node(node.child[1], action);
+            apply_node(lower, action);
+            node.value = std::invoke(config_->mapping, action, node.value, std::size_t{1});
+            pull(middle);
+            return true;
         });
     }
     std::optional<int> lca(int root, int first, int last) {
@@ -474,8 +530,10 @@ public:
         return operate([&]() -> std::optional<int> {
             const int r = root + 1, u = first + 1, v = last + 1;
             make_root_impl(r);
-            if (find_root_impl(u) != r || find_root_impl(v) != r) return std::nullopt;
-            access(u); return access(v) - 1;
+            // 連結なら、r は合流点自身か合流点の補助木内にある。
+            const int middle = split_path(u, v).first;
+            if (middle == 0 || (middle != r && nodes_[r].parent == 0)) return std::nullopt;
+            return middle - 1;
         });
     }
 };

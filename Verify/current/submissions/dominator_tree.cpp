@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/dominatortree
-// Submission: https://judge.yosupo.jp/submission/419643
+// Submission: https://judge.yosupo.jp/submission/425012
 
 // Library: Graph/Dominator_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -46,9 +46,11 @@ inline std::vector<int> dominator_tree(const std::vector<std::vector<int>> &grap
         throw std::out_of_range("dominator_tree: root");
     }
 #endif
-    // DFS順は1始まりとし、0は未訪問および未接続を表す。
-    std::vector<int> number(graph.size());
-    std::vector<int> vertex{0, root}, parent{0, 0};
+    // DFS順は1始まりとし、未訪問は-1、未接続の祖先は0。
+    std::vector<int> number(graph.size(), -1);
+    std::vector<int> vertex{0, root}, parent{0, 1};
+    std::vector<std::vector<int>> extra(2);
+    bool tree_only = true;
     struct Frame
     {
         int vertex;
@@ -72,26 +74,35 @@ inline std::vector<int> dominator_tree(const std::vector<std::vector<int>> &grap
             throw std::out_of_range("dominator_tree: edge endpoint");
         }
 #endif
-        if (number[to] == 0)
+        const int u = number[from];
+        const int v = number[to];
+        if (v == -1)
         {
             number[to] = static_cast<int>(vertex.size());
             vertex.push_back(to);
-            parent.push_back(number[from]);
+            parent.push_back(u);
+            extra.emplace_back();
             stack.push_back({to});
+        }
+        else if (parent[v] != 1)
+        {
+            // 根とその直下の頂点には、直近支配点を変える辺がない。
+            extra[v].push_back(u);
+            tree_only = false;
         }
     }
 
     const int size = static_cast<int>(vertex.size());
-    std::vector<std::vector<int>> predecessors(size), bucket(size);
-    for (int i = 1; i < size; ++i)
+    if (tree_only)
     {
-        for (int to : graph[vertex[i]])
+        for (int i = 2; i < size; ++i)
         {
-            predecessors[number[to]].push_back(i);
+            number[vertex[i]] = vertex[parent[i]];
         }
+        number[root] = root;
+        return number;
     }
-
-    std::vector<int> semi(size), label(size), ancestor(size), immediate(size);
+    std::vector<int> semi(size), label(size), ancestor(size), immediate(size), head(size);
     std::iota(semi.begin(), semi.end(), 0);
     std::iota(label.begin(), label.end(), 0);
     std::vector<int> path;
@@ -118,32 +129,41 @@ inline std::vector<int> dominator_tree(const std::vector<std::vector<int>> &grap
 
     for (int i = size - 1; i >= 2; --i)
     {
-        for (int previous : predecessors[i])
+        // 木の辺の寄与は親の番号。未処理の頂点の semi は自身の番号のままにする。
+        int best = parent[i];
+        for (int previous : extra[i])
         {
-            semi[i] = std::min(semi[i], semi[eval(previous)]);
+            best = std::min(best, semi[eval(previous)]);
+            if (best == 1)
+            {
+                break;
+            }
         }
-        bucket[semi[i]].push_back(i);
+        semi[i] = best;
+        // 確定前の immediate は、同じ半支配点を持つ頂点のリストに使う。
+        immediate[i] = head[semi[i]];
+        head[semi[i]] = i;
         ancestor[i] = parent[i];
-        auto &pending = bucket[parent[i]];
-        for (int node : pending)
+        auto &pending = head[parent[i]];
+        while (pending != 0)
         {
+            const int node = pending;
+            pending = immediate[node];
             const int representative = eval(node);
             immediate[node] = semi[representative] < semi[node] ? representative : parent[i];
         }
-        pending.clear();
     }
 
-    std::vector<int> result(graph.size(), -1);
-    result[root] = root;
+    number[root] = root;
     for (int i = 2; i < size; ++i)
     {
         if (immediate[i] != semi[i])
         {
             immediate[i] = immediate[immediate[i]];
         }
-        result[vertex[i]] = vertex[immediate[i]];
+        number[vertex[i]] = vertex[immediate[i]];
     }
-    return result;
+    return number;
 }
 
 #endif

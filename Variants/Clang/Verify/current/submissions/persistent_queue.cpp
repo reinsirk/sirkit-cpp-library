@@ -117,12 +117,21 @@ public:
         /*SIRKIT_NS_REWRITE_V1:R:OjpyZWluc2lyazo6ZGV0YWls*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::CheckPersistentQueueNodeCount(nodes.size(), std::numeric_limits<Index>::max());
         const auto id = static_cast<Index>(nodes.size() + 1);
         const auto parent = version.back_;
-        const auto previous_jump = Jump(parent);
-        const auto next_jump = Jump(previous_jump);
-        const auto depth = Depth(parent);
-        const auto previous_depth = Depth(previous_jump);
-        // 先頭2ブロックが同長なら、新しいノードと合わせて長さ2s+1のブロックにする。
-        const auto jump = depth - previous_depth == previous_depth - Depth(next_jump) ? next_jump : parent;
+        Index depth = 0, jump = parent;
+        if (parent != 0)
+        {
+            const auto &tail = At(parent);
+            depth = tail.depth;
+            if (tail.jump != 0)
+            {
+                const auto &previous = At(tail.jump);
+                // 先頭2ブロックが同長なら、新しいノードと合わせて長さ2s+1にする。
+                if (depth - previous.depth == previous.depth - Depth(previous.jump))
+                {
+                    jump = previous.jump;
+                }
+            }
+        }
         nodes.emplace_back(parent, jump, depth + 1, std::move_if_noexcept(value));
         return MakeVersion(version.front_ == 0 ? id : version.front_, id);
     }
@@ -135,12 +144,24 @@ public:
             return {};
         }
 
-        const auto target_depth = At(version.front_).depth + 1;
         auto id = version.back_;
+        if (At(id).parent == version.front_)
+        {
+            return MakeVersion(id, id);
+        }
+        const auto front_depth = At(version.front_).depth;
+        const auto target_depth = front_depth + 1;
         while (At(id).depth > target_depth)
         {
             const auto &node = At(id);
-            id = Depth(node.jump) >= target_depth ? node.jump : node.parent;
+            // 親へ進むと深さは1、番号は1以上減る。差が等しければ
+            // ここから先頭までの番号は連続し、先頭の次は必ず先頭番号+1。
+            if (id - version.front_ == node.depth - front_depth)
+            {
+                return MakeVersion(version.front_ + 1, version.back_);
+            }
+            // ジャンプ先も先頭も同じ祖先列にあるので、番号の大小で前後が分かる。
+            id = node.jump > version.front_ ? node.jump : node.parent;
         }
         return MakeVersion(id, version.back_);
     }
@@ -156,11 +177,6 @@ private:
     [[nodiscard]] Index Depth(Index index) const noexcept
     {
         return index == 0 ? 0 : At(index).depth;
-    }
-
-    [[nodiscard]] Index Jump(Index index) const noexcept
-    {
-        return index == 0 ? 0 : At(index).jump;
     }
 
     [[nodiscard]] Version MakeVersion(Index front, Index back) const noexcept

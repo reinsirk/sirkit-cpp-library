@@ -77,12 +77,43 @@ void compare(const Points &points)
 
 int main()
 {
+    // 残った右側だけで鎖を列挙できる。大きな入力向けの添字型でも同じ結果を確認する。
+    const auto limit = std::numeric_limits<std::uint32_t>::max() / 2;
+    for (auto count : {limit, limit + 1})
+    {
+        sirkit::detail::with_layer_index(count, [&]<class Index>()
+        {
+            assert(sizeof(Index) == (count == limit ? sizeof(std::uint32_t) : sizeof(std::size_t)));
+            const Points points{{0, 0}, {1, 1}, {2, 0}, {3, 0}};
+            sirkit::detail::ConvexLayerHull<Index> hull(points);
+            const std::vector<std::size_t> removed{0, 1}, layers{1, 1, 0, 0};
+            hull.Erase(removed, layers, 1);
+            std::vector<std::size_t> boundary;
+            hull.Boundary(boundary);
+            assert((boundary == std::vector<std::size_t>{2, 3}));
+        });
+    }
+    compare({{0,0}, {0,6}, {6,0}, {6,6}, {3,6}, {3,0}, {1,1}, {1,5}, {5,1}, {5,5}, {3,3}});
     compare({});
     compare({{0, 0}});
     compare({{1, 1}, {1, 1}, {1, 1}});
     compare({{0, 0}, {0, 1}, {0, 2}, {1, 1}, {2, 1}, {3, 1}});
     compare({{4, 4}, {4, 0}, {0, 4}, {0, 0}, {2, 0}, {4, 2}, {2, 4}, {0, 2}, {2, 2}});
     compare({{0, 0}, {1, 2}, {0, 2}, {1, 1}, {0, 1}, {0, 0}, {0, 1}, {1, 0}});
+    // 10ビットの桁境界をまたぐ座標と、上位の桁だけが異なる内点を混ぜる。
+    compare({{0, 0}, {0, 8192}, {8192, 0}, {8192, 8192}, {1023, 1024}, {1024, 1023},
+             {1024, 1024}, {1024, 1024}, {2048, 1024}, {2048, 2048}, {3072, 3072}});
+    // 同じ x の縦線上で接点が重なり、両側の接点が同時に消える。
+    Points columns;
+    for (int x = -4; x <= 4; ++x)
+    {
+        for (int y = -6; y <= 6; ++y)
+        {
+            columns.emplace_back(x, y);
+        }
+    }
+    compare(columns);
+
     constexpr auto hi = std::numeric_limits<std::int64_t>::max();
     constexpr auto lo = std::numeric_limits<std::int64_t>::min();
     compare({{hi, lo}, {hi, lo + 1'000'000}, {hi - 1'000'000, lo}, {hi - 1'000'000, lo + 1'000'000}, {hi - 500'000, lo + 500'000}});
@@ -123,6 +154,14 @@ int main()
             y = random() % scale_y;
         }
         compare(points);
+    }
+
+    // 外側を削るたびに左右の部分木が偏る。不完全な木と同一点の重複も含める。
+    Points skewed;
+    for (int i = 1; i <= 32; ++i)
+    {
+        skewed.insert(skewed.end(), {{-i, 0}, {i, i}, {i, -i}, {i, -i}});
+        compare(skewed);
     }
 
     Points diamonds, vertical;

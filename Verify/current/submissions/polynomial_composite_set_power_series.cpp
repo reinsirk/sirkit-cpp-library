@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 6b315c9fbc2fa5f8bf71b250e3224c0579bd337e24022ac395388554cfab1049
 // Verify: https://judge.yosupo.jp/problem/polynomial_composite_set_power_series
-// Submission: https://judge.yosupo.jp/submission/422924
+// Submission: https://judge.yosupo.jp/submission/423424
 
 // Library: Math/Set_Series_Composition.cpp
 // SPDX-License-Identifier: CC0-1.0

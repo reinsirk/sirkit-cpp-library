@@ -13,6 +13,7 @@
 // 問い合わせはO(log(N+1)+1)。前処理の作業領域はO(N)。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
+#include <algorithm>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
@@ -38,42 +39,12 @@ class PrefixSubstringLCS
         Index before = 0;
     };
 
-    struct Level
+    static Index Ones(const RankBlock *level, Index end)
     {
-        std::vector<RankBlock> blocks;
-        Index zero_count;
-
-        Level(const std::vector<Index> &values, std::vector<Index> &next, Index bit)
-            : blocks(values.size() / kWordBits + 1)
-        {
-            for (Index i = 0; i < values.size(); ++i)
-            {
-                const auto one = static_cast<std::uint64_t>((values[i] >> bit) & 1);
-                blocks[i / kWordBits].bits |= one << (i % kWordBits);
-            }
-            Index ones = 0;
-            for (auto &block : blocks)
-            {
-                block.before = ones;
-                ones += static_cast<Index>(std::popcount(block.bits));
-            }
-            zero_count = values.size() - ones;
-
-            Index zero_position = 0, one_position = zero_count;
-            for (const auto value : values)
-            {
-                auto &position = ((value >> bit) & 1) != 0 ? one_position : zero_position;
-                next[position++] = value;
-            }
-        }
-
-        Index Ones(Index end) const
-        {
-            const auto &block = blocks[end / kWordBits];
-            const auto mask = (std::uint64_t{1} << (end % kWordBits)) - 1;
-            return block.before + static_cast<Index>(std::popcount(block.bits & mask));
-        }
-    };
+        const auto &block = level[end / kWordBits];
+        const auto mask = (std::uint64_t{1} << (end % kWordBits)) - 1;
+        return block.before + static_cast<Index>(std::popcount(block.bits & mask));
+    }
 
 public:
     PrefixSubstringLCS(std::string_view s, std::string_view t) : prefix_size_(s.size()), substring_size_(t.size())
@@ -84,7 +55,8 @@ public:
         }
         std::vector<Index> thresholds(t.size()), ordered(t.size()), next(t.size());
         std::iota(thresholds.begin(), thresholds.end(), Index{1});
-        const auto bits = std::bit_width(t.size());
+        stride_ = t.size() / kWordBits + 2;
+        bits_ = std::bit_width(t.size());
         rows_.reserve(s.size());
 
         for (const char symbol : s)
@@ -102,12 +74,34 @@ public:
 
             // 各行をウェーブレット行列に変換し、区間内のしきい値を数える。
             auto &levels = rows_.emplace_back();
-            levels.reserve(bits);
+            levels.reserve(bits_ * stride_);
             ordered = thresholds;
-            for (auto bit = bits; bit != 0; --bit)
+            for (auto bit = bits_; bit != 0; --bit)
             {
-                levels.emplace_back(ordered, next, bit - 1);
-                ordered.swap(next);
+                Index ones = 0;
+                // 各段の先頭に0の総数を置き、以降は64要素ごとに1の累積数を持つ。
+                auto &header = levels.emplace_back();
+                for (Index start = 0; start <= t.size(); start += kWordBits)
+                {
+                    std::uint64_t word = 0;
+                    const auto width = std::min(kWordBits, t.size() - start);
+                    for (Index i = 0; i < width; ++i)
+                    {
+                        word |= std::uint64_t((ordered[start + i] >> (bit - 1)) & 1) << i;
+                    }
+                    levels.push_back({word, ones});
+                    ones += static_cast<Index>(std::popcount(word));
+                }
+                header.before = t.size() - ones;
+                if (bit > 1)
+                {
+                    Index position[2] = {0, header.before};
+                    for (const auto value : ordered)
+                    {
+                        next[position[(value >> (bit - 1)) & 1]++] = value;
+                    }
+                    ordered.swap(next);
+                }
             }
         }
     }
@@ -124,24 +118,19 @@ public:
         {
             return 0;
         }
-        const auto &row = rows_[a - 1];
+        const auto *level = rows_[a - 1].data();
         const auto limit = b + 1;
-        Index first = b, last = c, count = 0, bit = row.size();
-        for (const auto &layer : row)
+        Index first = b, last = c, count = 0;
+        // b+1 未満を数える。末尾の0だけが残れば、以降の段で答えは増えない。
+        const auto stop = static_cast<Index>(std::countr_zero(limit));
+        for (Index bit = bits_; bit > stop; --bit, level += stride_)
         {
-            --bit;
-            const auto first_one = layer.Ones(first), last_one = layer.Ones(last);
-            if (((limit >> bit) & 1) != 0)
-            {
-                count += (last - first) - (last_one - first_one);
-                first = layer.zero_count + first_one;
-                last = layer.zero_count + last_one;
-            }
-            else
-            {
-                first -= first_one;
-                last -= last_one;
-            }
+            const auto first_one = Ones(level + 1, first), last_one = Ones(level + 1, last);
+            const auto first_zero = first - first_one, last_zero = last - last_one;
+            const bool one = ((limit >> (bit - 1)) & 1) != 0;
+            count += one ? last_zero - first_zero : 0;
+            first = one ? level->before + first_one : first_zero;
+            last = one ? level->before + last_one : last_zero;
         }
         return count;
     }
@@ -149,7 +138,8 @@ public:
 private:
     [[maybe_unused]] std::size_t prefix_size_;
     [[maybe_unused]] std::size_t substring_size_;
-    std::vector<std::vector<Level>> rows_;
+    Index stride_ = 0, bits_ = 0;
+    std::vector<std::vector<RankBlock>> rows_;
 };
 
 #endif

@@ -120,6 +120,43 @@ class PerformanceCaseTests(unittest.TestCase):
         rows = data.splitlines()
         ints = lambda line: list(map(int, line.split()))
         emit = lambda xs: " ".join(map(str, xs))
+        if key == "extremum_search":
+            a, b = ints(rows[0])
+            return str(min(a / math.sqrt(i + 1) + b * i for i in range(a // b + 1)))
+        if key == "heap_selection":
+            x, y, z, k = ints(rows[0])
+            arrays = list(map(ints, rows[1:]))
+            assert list(map(len, arrays)) == [x, y, z]
+            return emit(sorted(map(sum, itertools.product(*arrays)), reverse=True)[:k])
+        if key == "tree_diameter_partition":
+            n, k = ints(rows[0])
+            adj = [[] for _ in range(n)]
+            assert len(rows) == n
+            for line in rows[1:]:
+                u, v = ints(line)
+                adj[u - 1].append(v - 1)
+                adj[v - 1].append(u - 1)
+            distances = []
+            for start in range(n):
+                dist = [-1] * n
+                dist[start] = 0
+                queue = deque([start])
+                while queue:
+                    u = queue.popleft()
+                    for v in adj[u]:
+                        if dist[v] == -1:
+                            dist[v] = dist[u] + 1
+                            queue.append(v)
+                assert min(dist) == 0
+                distances.append(dist)
+            return str(min(max(min(row[c] for c in centers) for row in distances)
+                           for centers in itertools.combinations(range(n), k)))
+        if key == "mo_2d_grid_filling":
+            h, w, _, x, y = ints(rows[0])
+            grid = list(map(ints, rows[1:]))
+            return emit(len({grid[i][j] for i in range(h) for j in range(w)
+                             if not (r <= i < r + x and c <= j < c + y)})
+                        for r in range(h - x + 1) for c in range(w - y + 1))
         if key == "prefix_sum_3d":
             return emit(cuboid_oracle(data))
         if key == "all_pairs":

@@ -65,6 +65,10 @@ int main()
     compare(std::array<std::string_view, 3>{"ababa", "xabax", "aba"});
     compare(std::array<std::string_view, 3>{"aaaabb", "aaa", "zaaaa"});
     const std::string binary{char(255), '\0', char(127), char(255)};
+    compare(std::array<std::string_view, 2>{binary, std::string_view(binary).substr(1)});
+    compare(std::array<std::string_view, 2>{"aaaaaa", "baaaab"});
+    compare(std::array<std::string_view, 2>{"abc", "xyz"});
+    compare(std::array<std::string_view, 2>{"a", "a"});
     compare(std::array<std::string_view, 3>{binary, std::string_view(binary).substr(1), binary});
 
     std::mt19937 random(523047);

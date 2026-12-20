@@ -16,7 +16,11 @@ BalancedPivotSubsequenceIndex(std::string_view text, char left, char middle, cha
 
 ## `query`
 
-半開区間 `[left, right)` を $O(1+\log(n+1))$ 時間で調べます。同じ長さの部分列を作れる中央が複数あれば、最も左を選びます。中央の文字が区間内になければ `std::nullopt` です。検査が有効なら、範囲外の区間や左右の逆転には `std::out_of_range` を送出します。
+```cpp
+std::optional<BalancedPivotSubsequenceResult> query(std::size_t left, std::size_t right) const;
+```
+
+0 始まりの半開区間 `[left, right)` を $O(1)$ 時間で調べます。同じ長さの部分列を作れる中央が複数あれば、最も左を選びます。中央の文字が区間内になければ `std::nullopt` です。検査が有効なら、範囲外の区間や左右の逆転には `std::out_of_range` を送出します。
 
 ## `BalancedPivotSubsequenceResult`
 
@@ -32,6 +36,11 @@ BalancedPivotSubsequenceIndex(std::string_view text, char left, char middle, cha
 const sirkit::BalancedPivotSubsequenceIndex index("a/a/bb", 'a', '/', 'b');
 const auto answer = index.query(0, 6);
 assert(answer && answer->pivot == 3 && answer->length() == 5); // aa/bb
+
+// 最後の b を外すと、どちらの / でも左右 1 個ずつ選べる。
+const auto shorter = index.query(0, 5);
+assert(shorter && shorter->pivot == 1 && shorter->pairs == 1);
+assert(!index.query(4, 6)); // bb には中央がない
 ```
 
 [実装](../String/Balanced_Pivot_Subsequence.cpp)・[使用例の全体](../Examples/balanced_pivot_subsequence_example.cpp)・[Verify](../Verify/current/submissions/balanced_pivot_subsequence.cpp)

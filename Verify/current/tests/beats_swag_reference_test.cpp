@@ -33,6 +33,25 @@ void verify_all(SegmentTreeBeats& tree, const std::vector<I>& a) {
         for (auto r = l; r <= a.size(); ++r) verify_range(tree, a, l, r);
 }
 void beats_boundaries() {
+    // 同じ極値を複数箇所で切り、差と個数の積が64ビットを超える。
+    SegmentTreeBeats extremes({low, high, low, high});
+    extremes.chmin(0, 4, low + 1);
+    extremes.add(0, 4, high);
+    assert(extremes.sum(0, 4) == -2);
+    verify_all(extremes, {-1, 0, -1, 0});
+    extremes.reset({high, low, high, low});
+    extremes.chmax(0, 4, high - 1);
+    extremes.add(0, 4, low);
+    assert(extremes.sum(0, 4) == -6);
+    verify_all(extremes, {-1, -2, -1, -2});
+
+    // 非一様な子に上下限と加算をまとめて伝え、部分更新後に親を再集計する。
+    SegmentTreeBeats mixed({low, high, low, high, 0, 0});
+    mixed.chmin(0, 6, 10);
+    mixed.chmax(0, 6, -10);
+    mixed.add(0, 6, 3);
+    mixed.add(2, 5, -2);
+    verify_all(mixed, {-7, 13, -9, 11, 1, 3});
     SegmentTreeBeats empty;
     verify_all(empty, {});
     empty.chmin(0, 0, low); empty.chmax(0, 0, high); empty.add(0, 0, high);

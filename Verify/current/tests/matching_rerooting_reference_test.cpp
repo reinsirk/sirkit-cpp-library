@@ -36,6 +36,19 @@ void matching_validate(BipartiteMatching& matching,const std::vector<std::vector
     const int left=static_cast<int>(graph.size());
     check(matching.left_size()==left&&matching.right_size()==right&&matching.matching_size()==optimum);
     check(matching.is_maximum());check(matching.solve()==optimum);
+    std::vector<std::pair<int, int>> edges;
+    for (int u = 0; u < left; ++u)
+        for (int v : matching.neighbors(u)) edges.emplace_back(u, v);
+    const auto batch = BipartiteMatching::maximum_pairs(left, right, edges);
+    check(batch.size() == static_cast<std::size_t>(optimum));
+    int previous = -1;
+    std::vector<bool> used(static_cast<std::size_t>(right));
+    for (auto [u, v] : batch) {
+        check(previous < u && u < left && 0 <= v && v < right);
+        check(graph[u][v] && !used[v]);
+        used[v] = true;
+        previous = u;
+    }
     std::vector<bool> seen_left(static_cast<std::size_t>(left)),seen_right(static_cast<std::size_t>(right));
     for(auto[u,v]:matching.pairs()){check(u>=0&&u<left&&v>=0&&v<right);check(graph[static_cast<std::size_t>(u)][static_cast<std::size_t>(v)]);check(!seen_left[static_cast<std::size_t>(u)]&&!seen_right[static_cast<std::size_t>(v)]);seen_left[static_cast<std::size_t>(u)]=true;seen_right[static_cast<std::size_t>(v)]=true;check(matching.match_left(u)==v&&matching.match_right(v)==u);}
     check(matching.pairs().size()==static_cast<std::size_t>(optimum));

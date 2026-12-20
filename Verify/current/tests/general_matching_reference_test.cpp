@@ -96,6 +96,22 @@ void long_path() {
     for(std::int32_t i=0;i<n;i+=2)require(graph.mate(i)==i+1&&graph.mate(i+1)==i);
 }
 void many_odd_cycles() {
+    {
+        // 全て次数 2。多重辺の両端には三角形の外側に当たる頂点がない。
+        GeneralMatching g(8);
+        g.add_edge(0, 1);
+        g.add_edge(1, 0);
+        for (int u : {2, 5}) {
+            g.add_edge(u, u + 1);
+            g.add_edge(u + 1, u + 2);
+            g.add_edge(u + 2, u);
+        }
+        solved(g);
+        require(g.matching_size() == 3);
+        g.add_edge(3, 7);
+        solved(g);
+        require(g.is_perfect());
+    }
     // 共通頂点を持つ多数の三角形と最後の葉。全頂点を覆う対応は一意。
     for(const std::int32_t cycles : {257,513})for(const std::int32_t isolated : {0,17}) {
         const auto leaf=2*cycles+1;GeneralMatching graph(leaf+1+isolated);
@@ -122,7 +138,223 @@ void search_tree_transitions() {
         graph.clear_matching();require(graph.solve()==cycles+triangles);valid(graph);
     }
 }
+void bounded_matching()
+{
+    GeneralMatching empty;
+    require(empty.solve_b({}).empty());
+#ifndef SKIP_RUNTIME_CHECKS
+    rejected([&] { (void)empty.solve_b(std::vector<std::int32_t>{1}); });
+    rejected([&] { (void)GeneralMatching(1).solve_b(std::vector<std::int32_t>{-1}); });
+#endif
+    constexpr auto limit = std::numeric_limits<std::int32_t>::max();
+    require(detail::GeneralMatchingCheckedNodes(limit) == limit);
+    rejected([&] { (void)detail::GeneralMatchingCheckedNodes(std::size_t{limit} + 1); });
+
+    GeneralMatching path(5);
+    path.add_edge(1, 2);
+    path.add_edge(0, 1);
+    path.add_edge(1, 0);
+    path.add_edge(2, 3);
+    path.add_edge(3, 4);
+    require((path.solve_b(std::vector<std::int32_t>{1, 1, 1, 1, 0}) == std::vector<std::size_t>{1, 3}));
+    GeneralMatching sparse(9);
+    sparse.add_edge(1, 2);
+    sparse.add_edge(0, 1);
+    sparse.add_edge(2, 3);
+    require(sparse.solve_b(std::vector<std::int32_t>(9, 1)).size() == 2);
+    std::mt19937 rng(41219);
+    for (int trial = 0; trial < 3000; ++trial)
+    {
+        const int n = 2 + static_cast<int>(rng() % 7);
+        GeneralMatching graph(n);
+        std::vector<std::int32_t> b(n);
+        for (auto &v : b)
+            v = static_cast<std::int32_t>(rng() % 5);
+        for (int i = 0; i < 12; ++i)
+            graph.add_edge(static_cast<int>(rng() % n), static_cast<int>(rng() % n));
+        graph.solve();
+        const auto original = graph.pairs();
+        const auto ids = graph.solve_b(b);
+        require(graph.is_maximum() && graph.pairs() == original);
+        const auto edges = graph.edges();
+        std::vector<int> degree(n);
+        std::size_t last = 0;
+        for (auto id : ids)
+        {
+            require(id >= last && id < edges.size());
+            last = id + 1;
+            const auto [u, v] = edges[id];
+            require(++degree[u] <= b[u] && ++degree[v] <= b[v]);
+        }
+        for (unsigned mask = 0; mask < (1U << edges.size()); ++mask)
+        {
+            if (static_cast<std::size_t>(std::popcount(mask)) <= ids.size())
+                continue;
+            std::ranges::fill(degree, 0);
+            bool feasible = true;
+            for (unsigned bits = mask; bits; bits &= bits - 1)
+            {
+                const auto [u, v] = edges[std::countr_zero(bits)];
+                if (++degree[u] > b[u] || ++degree[v] > b[v])
+                {
+                    feasible = false;
+                    break;
+                }
+            }
+            require(!feasible);
+        }
+    }
+}
+
+static void competing_roots() {
+    // 全始点が同じ未使用の中継点を先に訪れる。各回で1本ずつしか増えない。
+    for (int k : {27, 65, 140}) {
+        GeneralMatching graph(4 * k);
+        for (int i = 0; i < k; ++i) graph.add_edge(k + i, 2 * k + i);
+        require(graph.solve() == k);
+        for (int i = 0; i < k; ++i) {
+            for (int j = 0; j < k; ++j) graph.add_edge(i, k + j);
+            graph.add_edge(2 * k + i, 3 * k + i);
+        }
+        require(graph.solve() == 2 * k);
+        valid(graph);
+    }
+    // 長さ5の増加路。多重辺があっても両端の空き枠は1つずつ。
+    constexpr int k = 68;
+    GeneralMatching graph(6 * k + 1);
+    for (int i = 0; i < k; ++i) {
+        graph.add_edge(k + i, 2 * k + i);
+        graph.add_edge(3 * k + i, 4 * k + i);
+    }
+    for (int i = 0; i < k; ++i) {
+        for (int j = 0; j < k; ++j) graph.add_edge(i, k + j);
+        graph.add_edge(2 * k + i, 3 * k + i);
+        graph.add_edge(4 * k + i, 5 * k + i);
+        graph.add_edge(4 * k + i, 5 * k + i);
+    }
+    std::vector<std::int32_t> b(graph.size(), 1);
+    b.back() = 2;
+    auto ids = graph.solve_b(b);
+    require(ids.size() == 3 * k);
+    for (auto id : ids) {
+        auto [u, v] = graph.edges()[id];
+        require(--b[u] == 0 && --b[v] == 0);
+    }
+    b.assign(graph.size(), 1);
+    require(graph.solve_b(b).size() == 3 * k);
+
+    // 密なグラフに2点の葉の成分と、相手が同じ葉を加える。
+    GeneralMatching dense(45);
+    for (int u = 0; u < 41; ++u)
+        for (int v = 0; v < u; ++v) dense.add_edge(u, v);
+    dense.add_edge(0, 41); dense.add_edge(0, 42); dense.add_edge(43, 44);
+    require(dense.solve() == 22);
+    valid(dense);
+}
+
+static void nested_blossoms() {
+    // 2本の長い交互路の先で三角形を縮約した直後に、両方の枝と根を巻き込む。
+    // 入れ子の花の中から未対応のもう1点へ抜けると完全マッチングになる。
+    for (int d : {4, 30, 94, 127, 500, 999}) {
+        GeneralMatching graph(4 * d + 4);
+        const int a = 4 * d + 1, b = a + 1, t = a + 2;
+        for (int i = 1; i < a; i += 2) graph.add_edge(i, i + 1);
+        graph.add_edge(a, b);
+        require(graph.solve() == 2 * d + 1);
+        for (int start : {0, 2 * d}) {
+            graph.add_edge(0, start + 1);
+            for (int i = 2; i < 2 * d; i += 2)
+                graph.add_edge(start + i, start + i + 1);
+        }
+        graph.add_edge(2 * d, a);
+        graph.add_edge(2 * d, b);
+        graph.add_edge(2 * d, 4 * d);
+        graph.add_edge(b, t);
+        require(graph.solve() == 2 * d + 2);
+        valid(graph);
+    }
+    // 高次数の頂点に始点が集まる。パスと無関係な成分を増やしても結果は同じ。
+    for (int pairs : {0, 2048}) {
+        const int k = 5;
+        GeneralMatching graph(4 * k + 2 * pairs);
+        for (int i = 0; i < k; ++i) graph.add_edge(k + i, 2 * k + i);
+        for (int i = 0; i < pairs; ++i) graph.add_edge(4 * k + 2 * i, 4 * k + 2 * i + 1);
+        require(graph.solve() == k + pairs);
+        for (int i = 0; i < k; ++i) {
+            for (int j = 0; j < k; ++j) graph.add_edge(i, k + j);
+            graph.add_edge(2 * k + i, 3 * k + i);
+        }
+        for (int i = 0; i < 65; ++i) graph.add_edge(0, k);
+        require(graph.solve() == 2 * k + pairs);
+        valid(graph);
+    }
+}
+
+static void dense_exchanges() {
+    // 4 を使った増加の後、0 に残った候補 4 は利用できない。
+    GeneralMatching choices(8);
+    for (auto [a, b] : std::vector<std::pair<int, int>>{
+             {0, 1}, {2, 3}, {0, 4}, {2, 4}, {3, 5}, {1, 6}, {0, 7}})
+        choices.add_edge(a, b);
+    for (int i = 0; i < 300; ++i) choices.add_edge(2 * (i % 4), 2 * (i % 4) + 1);
+    require(choices.solve() == 4);
+    valid(choices);
+    // 辺数が多く、上界には届かない場合。
+    GeneralMatching star(8);
+    for (int i = 0; i < 300; ++i) star.add_edge(0, 1 + i % 7);
+    require(star.solve() == 1);
+    valid(star);
+    // 三角形の両端から同じ点を提案しても、その点を2度は使えない。
+    GeneralMatching triangle(4);
+    for (int i = 0; i < 95; ++i) {
+        triangle.add_edge(0, 1);
+        triangle.add_edge(2, 0);
+        triangle.add_edge(1, 2);
+    }
+    for (int i = 0; i < 3; ++i) triangle.add_edge(1, 3);
+    require(triangle.solve() == 2);
+    valid(triangle);
+    // 密でも次数2の頂点を含めば通常探索に渡す。
+    GeneralMatching two(4);
+    for (int i = 0; i < 130; ++i) two.add_edge(0, 1);
+    for (int i = 0; i < 2; ++i) {
+        two.add_edge(2, 0);
+        two.add_edge(1, 3);
+    }
+    require(two.solve() == 2);
+    valid(two);
+    GeneralMatching g(9);
+    auto view = g.partners();
+    for (int i = 0; i < 310; ++i) g.add_edge(0, 1);
+    g.add_edge(2, 0);
+    g.add_edge(1, 2);
+    g.add_edge(1, 3);
+    require(g.solve() == 2 && view.data() == g.partners().data());
+    valid(g);
+    // 以前の候補が別の組に入った後の交換。孤立点も残す。
+    g.add_edge(4, 5);
+    g.add_edge(6, 4);
+    g.add_edge(6, 7);
+    g.add_edge(5, 8);
+    require(g.solve() == 4);
+    valid(g);
+    // 1本と3本の道だけでは上界に届かない。通常探索へ戻って長さ5の道を使う。
+    GeneralMatching path(6);
+    for (int i = 0; i < 202; ++i) path.add_edge(1, 2);
+    for (int i = 0; i < 3; ++i) {
+        path.add_edge(3, 4);
+        path.add_edge(0, 1);
+        path.add_edge(2, 3);
+        path.add_edge(4, 5);
+    }
+    require(path.solve() == 3);
+    valid(path);
+}
+
 int main(){
+    dense_exchanges();
+    competing_roots();nested_blossoms();
+    bounded_matching();
     const auto maximum_edges = std::vector<std::int32_t>{}.max_size() / 2;
     require(sirkit::detail::GeneralMatchingArcCount(maximum_edges) == 2 * maximum_edges);
     bool rejected_capacity = false;

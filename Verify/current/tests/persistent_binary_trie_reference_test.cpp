@@ -39,6 +39,71 @@ void test_branches()
     assert(wide.count_xor_less({}, all, std::numeric_limits<std::uint64_t>::max()) == 1);
 }
 
+void test_prefixes()
+{
+    using Wide = sirkit::PersistentBinaryTrie<std::uint64_t>;
+    using Key = std::uint64_t;
+    const Key high = Key{1} << 63;
+    const Key mid = Key{1} << 32;
+    Wide trie;
+    std::vector<Wide::Version> prefix(1);
+    const std::vector<Key> values{0, 1, mid, high, high + 1, high + mid, high, ~Key{0}, 0};
+    for (const auto value : values)
+    {
+        prefix.push_back(trie.insert(prefix.back(), value));
+    }
+    for (const Key mask : values)
+    {
+        for (std::size_t left = 0; left < values.size(); ++left)
+        {
+            std::vector<Key> sorted;
+            for (auto right = left + 1; right <= values.size(); ++right)
+            {
+                sorted.push_back(values[right - 1] ^ mask);
+                std::sort(sorted.begin(), sorted.end());
+                for (unsigned i = 0; i < sorted.size(); ++i)
+                {
+                    assert(trie.kth_xor(prefix[left], prefix[right], i, mask) == sorted[i]);
+                }
+                for (const Key bound : values)
+                {
+                    const auto less = std::lower_bound(sorted.begin(), sorted.end(), bound) - sorted.begin();
+                    assert(trie.count_xor_less(prefix[left], prefix[right], bound, mask) == less);
+                }
+            }
+        }
+    }
+    auto current = prefix.back();
+    for (const auto value : values)
+    {
+        current = *trie.erase(current, value);
+    }
+    assert(trie.size(current) == 0);
+    assert(trie.count(prefix.back(), high) == 2);
+
+    Trie small;
+    const auto one = small.insert({}, 1);
+    const auto pair = small.insert(one, 0);
+    const auto large = small.insert(pair, 31);
+    const auto reduced = *small.erase(large, 31);
+    const auto extra = small.insert(pair, 2);
+    const auto collapsed = *small.erase(*small.erase(small.insert(one, 31), 31), 1);
+    assert(small.kth_xor(collapsed, pair, 0) == 0);
+    const auto lone = *small.erase(small.insert(one, 31), 31);
+    assert(small.kth_xor(lone, pair, 0) == 0);
+    assert(small.count_xor_less(lone, pair, 1) == 1);
+    assert(small.count(pair, 0) == 1);
+    assert(small.kth_xor(reduced, extra, 0, 31) == 29);
+    assert(small.count_xor_less(reduced, extra, 30, 31) == 1);
+    assert(!small.erase(pair, 7));
+    assert(!small.erase(large, 8));
+    assert(!small.erase(large, 30));
+    assert(small.count(pair, 31) == 0);
+    assert(small.count(large, 8) == 0);
+    assert(small.count_xor_less(one, large, 31) == 1);
+    assert(small.count_xor_less(pair, pair, 0) == 0);
+}
+
 void test_random()
 {
     std::mt19937 random(14901);
@@ -135,5 +200,6 @@ int main(int argc, char **argv)
                                           });
 #endif
     test_branches();
+    test_prefixes();
     test_random();
 }

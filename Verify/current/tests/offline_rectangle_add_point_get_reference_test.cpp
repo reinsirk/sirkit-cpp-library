@@ -116,6 +116,162 @@ int main()
         assert(offline_rectangle_add_point_get(initial, operations) == brute_force(initial, operations));
     }
 
+    // 同じ x で左右の辺と照会が重なる。分割境界の前後も逐次解と照合する。
+    for (int n : {340, 341, 342, 1024})
+    {
+        std::vector<RectangleAddPointGetOperation> operations;
+        for (int i = 0; i < n; ++i)
+        {
+            if (i % 2 == 0)
+            {
+                operations.emplace_back(RectangleAdd{-1, -i, 1, i + 1, i % 4 ? i : -i - 1});
+            }
+            else
+            {
+                operations.emplace_back(RectanglePointGet{i % 3 - 1, coordinate()});
+            }
+        }
+        assert(offline_rectangle_add_point_get({}, operations) == brute_force({}, operations));
+    }
+    // 大きな外れ値で y が一つのバケットに集中し、下段では疎な更新を巻き戻す。
+    {
+        const auto high = std::numeric_limits<std::int64_t>::max();
+        const std::vector<RectangleAdd> initial{{0, -1, 1, high / 2, high}};
+        std::vector<RectangleAddPointGetOperation> operations{RectanglePointGet{std::int64_t{1} << 40, high}};
+        for (int i = 0; i < 50000; ++i)
+        {
+            if (i % 157 == 0)
+            {
+                operations.emplace_back(RectangleAdd{0, i, 1, i + 257, high});
+            }
+            operations.emplace_back(RectanglePointGet{i % 2, i});
+        }
+        assert(offline_rectangle_add_point_get(initial, operations) == brute_force(initial, operations));
+    }
+
+    // 疎な区間を直接計算する上限とその前後。左右の辺、負の重み、末尾の追加を含む。
+    for (int count : {31, 32, 33, 255, 256, 257})
+    {
+        std::vector<RectangleAddPointGetOperation> operations;
+        for (int i = 0; i < count; ++i)
+        {
+            operations.emplace_back(RectangleAdd{-i, -1, i + 1, 2, i % 2 ? -i : i + 1});
+            operations.emplace_back(RectanglePointGet{-i, 0});
+            operations.emplace_back(RectanglePointGet{i + 1, 1});
+        }
+        for (int i = 0; i < 600; ++i)
+        {
+            operations.emplace_back(RectanglePointGet{0, i % 4 - 1});
+        }
+        operations.emplace_back(RectangleAdd{-1, 0, 1, 1, 5});
+        assert(offline_rectangle_add_point_get({}, operations) == brute_force({}, operations));
+    }
+    // 更新を先頭に集中させる。小区間の逆更新では前半に含まれる点を飛ばす。
+    {
+        std::vector<RectangleAddPointGetOperation> operations;
+        for (int i = 0; i < 300; ++i)
+        {
+            operations.emplace_back(RectangleAdd{i % 13, i, 15, i + 17, i + 1});
+            operations.emplace_back(RectanglePointGet{i % 16, i});
+        }
+        for (int i = 0; i < 50000; ++i)
+        {
+            operations.emplace_back(RectanglePointGet{0, i});
+        }
+        assert(offline_rectangle_add_point_get({}, operations) == brute_force({}, operations));
+    }
+    // 照会の2倍の更新数を境に分岐数が変わる。各段の端数と末尾の差分を検査する。
+    for (int count : {511, 512, 513})
+    {
+        std::vector<RectangleAdd> initial;
+        for (int i = 0; i < count; ++i)
+        {
+            initial.push_back({0, i % 256 - 128, 10, 128, i % 2 ? -i : i + 1});
+        }
+        std::vector<RectangleAddPointGetOperation> operations;
+        for (int i = 0; i < 256; ++i)
+        {
+            operations.emplace_back(RectanglePointGet{1, i - 128});
+        }
+        assert(offline_rectangle_add_point_get(initial, operations) == brute_force(initial, operations));
+    }
+    // 横方向の帯数が上限の前後。左右の境界そのものと帯の内側を照合する。
+    for (int bands : {7, 8, 9})
+    {
+        std::vector<RectangleAddPointGetOperation> operations;
+        for (int i = 0; i < 600; ++i)
+        {
+            const int l = i % (bands - 1);
+            operations.emplace_back(RectangleAdd{2 * l, -5, 2 * l + 2, 5, i - 301});
+            operations.emplace_back(RectanglePointGet{i % (2 * bands), i % 13 - 6});
+        }
+        assert(offline_rectangle_add_point_get({}, operations) == brute_force({}, operations));
+    }
+    // 更新と照会をまとめて繰り返す。偏った分割、初期分、最後の照会以降の更新も含む。
+    for (int batch : {1, 3, 300, 2000})
+    {
+        std::vector<RectangleAddPointGetOperation> operations;
+        for (int block = 0; block < 3; ++block)
+        {
+            for (int i = 0; i < 301; ++i)
+            {
+                operations.emplace_back(RectangleAdd{i % 19, -5, 20 + i % 7, 5, i - 149});
+            }
+            for (int i = 0; i < batch; ++i)
+            {
+                operations.emplace_back(RectanglePointGet{(i + 15 * block) % 31, i % 13 - 6});
+            }
+        }
+        operations.emplace_back(RectangleAdd{0, 0, 3, 4, 77});
+        assert(offline_rectangle_add_point_get({}, operations) == brute_force({}, operations));
+    }
+    // 中央をまたぐ追加列が区間の4分の3を超え、その後にも追加がある。
+    for (int prefix : {0, 5})
+    {
+        std::vector<RectangleAddPointGetOperation> operations{RectanglePointGet{0, 0}};
+        for (int i = 0; i < 601; ++i)
+        {
+            if (i == prefix || i == 600)
+            {
+                operations.emplace_back(RectanglePointGet{31, 0});
+            }
+            operations.emplace_back(RectangleAdd{i % 19, -1, 23, 1, 2});
+        }
+        operations.emplace_back(RectanglePointGet{14, 0});
+        assert(offline_rectangle_add_point_get({}, operations) == brute_force({}, operations));
+    }
+    // 時間分割の中央が連続する左右の辺の間になる。全ビット幅の基数ソートも通す。
+    {
+        const auto low = std::numeric_limits<std::int64_t>::min();
+        const auto high = std::numeric_limits<std::int64_t>::max();
+        std::vector<RectangleAddPointGetOperation> operations;
+        for (int i = 0; i < 257; ++i)
+        {
+            operations.emplace_back(RectangleAdd{low, low, high, high, high});
+        }
+        for (int i = 0; i < 513; ++i)
+        {
+            operations.emplace_back(RectanglePointGet{i % 2 ? low : high, i % 3 ? low : high});
+        }
+        assert(offline_rectangle_add_point_get({}, operations) == brute_force({}, operations));
+    }
+    for (unsigned trial = 0; trial < 24; ++trial)
+    {
+        std::vector<RectangleAddPointGetOperation> operations;
+        for (unsigned i = 0; i < 1300; ++i)
+        {
+            if (random() % 5 < trial % 5)
+            {
+                operations.emplace_back(rectangle());
+            }
+            else
+            {
+                operations.emplace_back(RectanglePointGet{coordinate(), coordinate()});
+            }
+        }
+        assert(offline_rectangle_add_point_get({}, operations) == brute_force({}, operations));
+    }
+
     assert(sirkit::detail::CheckedRectangleAddPointGetEventCount(1, 2, 4, 10) == 10);
     for (const auto &count : {std::vector<std::size_t>{0, 0, 11}, {4, 0, 4}, {2, 2, 4}})
     {

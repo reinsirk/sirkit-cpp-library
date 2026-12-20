@@ -58,4 +58,257 @@ void boundaries(){
  BinaryMatrix a(2,65),b(2,64);auto old=a;rejected([&]{a.set(2,0);});rejected([&]{a.test(0,65);});rejected([&]{a.flip(0,SIZE_MAX);});rejected([&]{a.row_words(2);});rejected([&]{a.swap_rows(0,2);});rejected([&]{a.xor_rows(0,1,66);});rejected([&]{a+=b;});rejected([&]{a*=b;});rejected([&]{a.determinant();});rejected([&]{a.inverse();});rejected([&]{a.pow(0);});rejected([&]{a.solve(std::vector<std::uint8_t>{0});});rejected([&]{a.solve(std::vector<std::uint8_t>{0,2});});require(a==old);rejected([&]{zero_columns.solve(std::vector<std::uint8_t>{2,0,0});});require(!zero_columns.solve(std::vector<std::uint8_t>{1,2,0}));BinaryMatrix z(0,1);rejected([&]{z.determinant();});rejected([&]{z.inverse();});rejected([&]{z.pow(0);});
 #endif
 }
-int main(){small_exhaustive();random_cases();boundaries();std::cout<<"binary matrix independent checks="<<checks<<'\n';}
+void row_strings()
+{
+    for (std::size_t cols : {0U, 1U, 7U, 8U, 9U, 63U, 64U, 65U, 129U})
+    {
+        auto matrix = BinaryMatrix(2, cols);
+        std::string bits(cols, '1');
+        matrix.set_row(0, bits).set_row(1, bits);
+        for (unsigned mask = 0; mask < 256; ++mask)
+        {
+            for (std::size_t j = 0; j < cols; ++j)
+                bits[j] = ((mask >> (j % 8)) & 1U) ? '1' : '0';
+            require(&matrix.set_row(1, bits) == &matrix);
+            require(matrix.row_string(1) == bits);
+            for (std::size_t j = 0; j < cols; ++j)
+                require(matrix.test(0, j) && matrix.test(1, j) == (bits[j] == '1'));
+            if (cols % 64) require((matrix.row_words(1).back() >> (cols % 64)) == 0);
+        }
+    }
+#ifndef SKIP_RUNTIME_CHECKS
+    auto matrix = BinaryMatrix::identity(65);
+    const auto original = matrix;
+    rejected([&] { matrix.row_string(65); });
+    rejected([&] { matrix.set_row(65, std::string(65, '0')); });
+    rejected([&] { matrix.set_row(0, std::string(64, '1')); });
+    rejected([&] { matrix.set_row(0, std::string(66, '1')); });
+    rejected([&] { matrix.set_row(0, std::string(64, '1') + "x"); });
+    require(matrix == original);
+#endif
+}
+void block_products()
+{
+    // The long product crosses two words, a 16-bit group and a final partial group.
+    // A repeated set of input rows keeps the independent reference small.
+    for (auto [r, m, k] : {std::array{1535U, 64U, 449U}, {1536U, 64U, 448U},
+                           {1536U, 63U, 449U}, {1536U, 64U, 449U}, {1537U, 159U, 4097U},
+                           {1023U, 512U, 961U}, {1024U, 512U, 961U}, {1536U, 511U, 961U}, {1536U, 512U, 960U}, {1536U, 512U, 961U},
+                           {1537U, 593U, 1025U}, {1537U, 4177U, 1025U}})
+    {
+        Bytes a(16, std::vector<std::uint8_t>(m)), b(m, std::vector<std::uint8_t>(k));
+        for (auto &row : a) for (auto &x : row) x = static_cast<std::uint8_t>(rng(2));
+        for (auto &row : b) for (auto &x : row) x = static_cast<std::uint8_t>(rng(2));
+        std::fill(a[0].begin(), a[0].end(), 0);
+        std::fill(a[1].begin(), a[1].end(), 1);
+        const auto expected = packed(product(a, b, k), k);
+        const auto pattern = packed(a, m);
+        BinaryMatrix left(r, m);
+        for (unsigned i = 0; i < r; ++i) left.set_row(i, pattern.row_string(i % a.size()));
+        const auto result = left * packed(b, k);
+        for (unsigned i = 0; i < r; ++i)
+            require(result.row_string(i) == expected.row_string(i % a.size()));
+    }
+    // At 512 inner bits the budget is two exceptions per row. Cross it on
+    // the last row only. The remaining 17 bits must contribute exactly once.
+    {
+        constexpr unsigned r = 1024, m = 529, k = 963;
+        Bytes a(4, std::vector<std::uint8_t>(m)), b(m, std::vector<std::uint8_t>(k));
+        for (unsigned i = 0; i < a.size(); ++i)
+        {
+            std::fill_n(a[i].begin(), 512, i % 2);
+            a[i][0] ^= 1;
+            a[i][511] ^= 1;
+            a[i][512 + i] = 1;
+            a[i][528] = 1;
+        }
+        for (unsigned i = 0; i < m; ++i)
+            for (unsigned j = 0; j < k; ++j)
+                b[i][j] = ((i + 1) * (j + 3) % 101) < 45;
+        BinaryMatrix left(r, m);
+        const auto pattern = packed(a, m), right = packed(b, k);
+        for (unsigned i = 0; i < r; ++i) left.set_row(i, pattern.row_string(i % a.size()));
+        const auto expected = packed(product(a, b, k), k);
+        const auto result = left * right;
+        for (unsigned i = 0; i < r; ++i) require(result.row_string(i) == expected.row_string(i % a.size()));
+        left.flip(r - 1, 256);
+        auto adjusted = result;
+        for (unsigned j = 0; j < k; ++j) if (b[256][j]) adjusted.flip(r - 1, j);
+        require(left * right == adjusted);
+    }
+    // Exercise the row/column thresholds, partial inner words and short final tiles.
+    using Shape = std::array<std::size_t, 3>;
+    for (auto [r, m, k] : {Shape{3, 4097, 1}, Shape{63, 129, 65}, Shape{64, 15, 16}, Shape{64, 16, 16},
+                           Shape{65, 17, 15}, Shape{65, 17, 16}, Shape{64, 63, 129},
+                           Shape{64, 64, 4095}, Shape{65, 65, 4096}, Shape{64, 83, 4097}})
+    {
+        Bytes a(r, std::vector<std::uint8_t>(m)), b(m, std::vector<std::uint8_t>(k));
+        for (auto &row : a)
+            for (auto &x : row) x = static_cast<std::uint8_t>(rng(2));
+        for (auto &row : b)
+            for (auto &x : row) x = static_cast<std::uint8_t>(rng(2));
+        std::fill(a[0].begin(), a[0].end(), 0);
+        std::fill(a[1].begin(), a[1].end(), 1);
+        const auto left = packed(a, m), right = packed(b, k);
+        const auto expected = product(a, b, k);
+        compare(left * right, expected, k);
+        compare(left, a, m);
+        compare(right, b, k);
+    }
+}
+void determinant_panels() {
+    // 32列の境界、64文字の一括変換と端数、最後の支点の欠落。
+    for (std::size_t n : {511u, 512u, 513u, 543u, 544u, 545u, 639u, 640u, 641u}) {
+        BinaryMatrix m(n, n);
+        for (std::size_t i = 0; i < n; ++i) {
+            std::string bits(n, '0');
+            bits[i] = '1';
+            for (std::size_t j = 0; j < i; ++j) bits[j] = rng(2) ? '1' : '0';
+            m.set_row(n - 1 - i, bits);
+            require(m.row_string(n - 1 - i) == bits);
+        }
+        require(m.determinant());
+        m.flip(0, n - 1);
+        require(!m.determinant());
+    }
+    // 直接加算から表へ切り替えた後にも、更新不要の行と4表すべてを使う行を置く。
+    for (std::size_t count : {1u, 63u, 64u, 65u}) {
+        auto m = BinaryMatrix::identity(577);
+        for (std::size_t i = 0; i < count; ++i) m.set(i + 32, i % 32);
+        for (std::size_t i = 0; i < 32; ++i) m.set(576, i);
+        require(m.determinant());
+        m.xor_rows(31, 31);
+        require(!m.determinant());
+    }
+}
+void block_elimination() {
+    BinaryMatrix wide(512, 521);
+    for (std::size_t i = 0; i < 512; ++i) wide.set(i, i, true);
+    wide.set(0, 520, true);
+    require(wide.rank() == 512);
+    for (std::size_t rows : {511u, 512u, 513u}) {
+        for (std::size_t cols : {63u, 64u, 65u, 73u}) {
+            Bytes a(rows, std::vector<std::uint8_t>(cols));
+            for (auto& row : a) for (std::size_t j = 0; j < cols; ++j)
+                if (j < 16 || j >= 24) row[j] = static_cast<std::uint8_t>(rng(2));
+            for (auto& row : a) row[3] = row[1] ^ row[2];
+            auto m = packed(a, cols);
+            require(m.rank() == naive_rank(a, cols));
+            const auto rhs = naive_apply(a, std::vector<std::uint8_t>(cols, 1));
+            solution_case(m, a, cols, rhs, false);
+            const auto sol = m.solve(rhs);
+            require(sol.has_value());
+            std::vector<std::size_t> expected;
+            for (std::size_t j = 0; j < cols; ++j)
+                if (j != 3 && (j < 16 || j >= 24)) expected.push_back(j);
+            require(sol->pivot_columns == expected);
+        }
+    }
+    // 2語ずつの更新で端数がある幅とない幅。行加算の逆操作は列加算になる。
+    for (std::size_t n : {575u, 576u, 577u}) {
+        auto m = BinaryMatrix::identity(n), inv = m;
+        for (std::size_t i = 0; i < 8 * n; ++i) {
+            const auto a = rng(n), b = (a + 1 + rng(n - 1)) % n;
+            m.xor_rows(a, b);
+            for (std::size_t j = 0; j < n; ++j)
+                if (inv.test(j, a)) inv.flip(j, b);
+        }
+        require(m.determinant());
+        require(m.inverse() == inv);
+        m.xor_rows(n - 1, n - 1);
+        require(!m.determinant());
+        require(!m.inverse());
+    }
+    // 右の支点から左の8行を経由して上の行へ伝わる項も含めて検査する。
+    for (std::size_t size : {512u, 513u, 519u, 520u, 521u, 527u}) {
+        auto upper = BinaryMatrix::identity(size);
+        for (std::size_t i = 8; i < size; ++i) upper.set(i - 8, i);
+        auto expected = BinaryMatrix::identity(size);
+        for (std::size_t i = 0; i < size; ++i)
+            for (auto j = i + 8; j < size; j += 8) expected.set(i, j);
+        require(upper.inverse() == expected);
+        upper.set(3, 3, false);
+        require(!upper.inverse());
+    }
+    auto dense = BinaryMatrix::identity(512);
+    for (std::size_t i = 1; i < 512; ++i) dense.set(i, 0);
+    require(dense.inverse() == dense);
+    // 最初の支点を遠くから取り、次の8列では探索範囲が縮む。
+    // L は対角以下がすべて1。Lの逆は対角とその直下だけが1。
+    for (std::size_t last : {63u, 64u, 65u, 255u, 512u}) {
+        auto lower = BinaryMatrix::identity(513);
+        auto expected = BinaryMatrix::identity(513);
+        for (std::size_t i = 1; i < 513; ++i) {
+            lower.xor_rows(i, i - 1);
+            expected.set(i, i - 1);
+        }
+        // Lの列交換に対しては逆行列の行を交換する。
+        for (std::size_t i = 0; i < last; ++i) lower.flip(i, 0).flip(i, last);
+        expected.swap_rows(0, last);
+        require(lower.inverse() == expected);
+    }
+    // 後退代入を直接行う場合と表を使う場合の境界。非対角部分の2乗は0。
+    for (std::size_t k : {15u, 16u, 17u}) {
+        auto strip = BinaryMatrix::identity(521);
+        for (std::size_t i = 0; i < k; ++i)
+            for (std::size_t j = k; j < 521; ++j) strip.set(i, j);
+        require(strip.inverse() == strip);
+    }
+    // 先頭行だけに非対角成分がある。支点の下を消す必要がなく、逆行列は自分自身。
+    auto top = BinaryMatrix::identity(512);
+    for (std::size_t i = 1; i < 512; ++i) top.set(0, i);
+    require(top.inverse() == top);
+    auto sparse = BinaryMatrix::identity(512);
+    sparse.set(500, 509);
+    require(sparse.inverse() == sparse);
+    // 逆順に現れる支点、行の入れ替え、最後の半端なブロックを同時に通す。
+    constexpr std::size_t n = 513;
+    auto m = BinaryMatrix::identity(n);
+    for (std::size_t i = 1; i < n; ++i) m.xor_rows(i, i - 1);
+    for (std::size_t i = 0; i < n / 2; ++i) m.swap_rows(i, n - 1 - i);
+    require(m.determinant());
+    auto inv = m.inverse();
+    require(inv && m * *inv == BinaryMatrix::identity(n) && *inv * m == BinaryMatrix::identity(n));
+    m.xor_rows(0, 0);
+    require(!m.inverse() && m.rank() == n - 1);
+    std::vector<std::uint8_t> rhs(n);
+    rhs[0] = 1;
+    require(!m.solve(rhs));
+}
+void streamed_rank() {
+    for (std::size_t cols : {0u, 1u, 3u, 63u, 64u, 65u, 129u}) {
+        for (std::size_t rows : {0u, 1u, 82u, 512u}) {
+            Bytes a(rows, std::vector<std::uint8_t>(cols));
+            for (auto& row : a) for (auto& x : row) x = static_cast<std::uint8_t>(rng(2));
+            auto m = packed(a, cols);
+            std::size_t calls = 0;
+            const auto rank = BinaryMatrix::rank_from_rows(rows, cols, [&] {
+                require(calls < rows);
+                return m.row_string(calls++);
+            });
+            require(rank == naive_rank(a, cols));
+            require(calls == (cols ? rows : 0));
+        }
+    }
+    const std::array<std::string_view, 5> input{"10", "01", "11", "00", "next"};
+    std::size_t calls = 0;
+    require(BinaryMatrix::rank_from_rows(4, 2, [&] { return input.at(calls++); }) == 2);
+    require(input.at(calls) == "next");
+#ifndef SKIP_RUNTIME_CHECKS
+    rejected([] {
+        int i = 0;
+        BinaryMatrix::rank_from_rows(2, 1, [&] { return i++ == 0 ? "1" : "x"; });
+    });
+    BinaryMatrix checked(1, 17);
+    for (std::size_t i = 0; i < 17; ++i) {
+        std::string bits(17, '1');
+        bits[i] = i % 2 ? '2' : static_cast<char>(0xff);
+        rejected([&] { checked.set_row(0, bits); });
+        require(checked.row_string(0) == std::string(17, '0'));
+    }
+    rejected([] { BinaryMatrix::rank_from_rows(1, 2, [] { return "1"; }); });
+    rejected([] { BinaryMatrix::rank_from_rows(1, 2, [] { return "1X"; }); });
+    rejected([] { BinaryMatrix::rank_from_rows(1, 65, [] { return "1"; }); });
+#endif
+}
+int main(){small_exhaustive();random_cases();boundaries();row_strings();block_products();determinant_panels();block_elimination();streamed_rank();std::cout<<"binary matrix independent checks="<<checks<<'\n';}

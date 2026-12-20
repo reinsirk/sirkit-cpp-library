@@ -34,6 +34,22 @@ static std::vector<std::uint32_t> shifted(const std::vector<std::uint32_t>&f,std
  }return out;
 }
 int main(){
+ // 右の子が小さい場合と巡回積の境界。最高次の折り返しも含めて直接評価と比べる。
+ for (int n : {136,137,193,256,257,511,512,1025}) {
+     std::vector<std::uint32_t> x(n), f(2*n);
+     for (int i=0; i<n; ++i) x[i]=(i*i)%97;
+     for (int i=0; i<2*n; ++i) f[i]=prime-1-i;
+     const ProductTree tree(x);
+     const auto values=tree.evaluate(f);
+     for (int i=0; i<n; ++i) check(values[i]==eval(f,x[i]));
+ }
+ // 重複点と0を含む不完全な積木。次数が点数を超える場合も調べる。
+ for (int n : {128, 129, 257}) {
+     std::vector<std::uint32_t> x(n), f(2*n+3, prime-1);
+     for (int i=0; i<n; ++i) x[i]=i%3 ? prime-1 : 0;
+     const auto y = ProductTree(x).evaluate(f);
+     for (int i=0; i<n; ++i) check(y[i]==eval(f,x[i]));
+ }
  std::mt19937_64 rng(781222);ProductTree empty;check(empty.empty()&&empty.polynomial().coefficients()==std::vector<std::uint32_t>{1});check(empty.evaluate(std::vector<int>{1,2}).empty());check(empty.interpolate(std::vector<int>{}).empty());
  for(std::size_t n:{0,1,2,3,7,17,31,32,33,63,64,65,129}){
   std::set<std::uint32_t>seen;std::vector<std::uint32_t>x;while(x.size()<n){const auto value=static_cast<std::uint32_t>(rng()%prime);if(seen.insert(value).second)x.push_back(value);}

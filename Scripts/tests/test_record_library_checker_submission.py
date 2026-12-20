@@ -66,6 +66,12 @@ class RecordSubmissionTest(unittest.TestCase):
         self.assertEqual(record["evidence_kind"], "supplied_api_response")
         self.assertFalse((self.root / "Verify/current/judgements.json").exists())
 
+    def test_old_test_set_ac_keeps_verdict_but_requires_resubmission(self):
+        self.response["overview"]["is_latest"] = False
+        record = self.prepare()["record"]
+        self.assertEqual(record["status"], "AC")
+        self.assertTrue(record["needs_resubmission"])
+
     def test_live_response_provenance_is_distinct(self):
         result = importer.prepare_import(self.root, "example", self.url, self.payload(), fetched_live=True)
         self.assertEqual(result["record"]["evidence_kind"], "public_judge_api")

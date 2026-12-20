@@ -516,31 +516,32 @@ def confirm_worst_case(row: dict, binaries: dict[str, Path], cases: list[dict],
     paired = paired_cpu_samples(row["cases"])
     if not paired:
         return
-    worst = performance_regression.evaluate_worst("child_cpu_ns", paired, profile=regression_profile)
-    if worst["status"] == "FAIL":
-        # 最大のケースは再計測で変わり得るため、比較できた全ケースを取り直す。
-        row["worst_case_confirmation"] = paired
+    retry = performance_regression.confirmation_cases("child_cpu_ns", paired, profile=regression_profile)
+    if retry:
+        row["worst_case_confirmation"] = {k: paired[k] for k in sorted(retry)}
         reverse_order = dict(reversed(tuple(binaries.items())))
         for index, case in enumerate(cases):
-            if case["name"] not in paired:
+            if case["name"] not in retry:
                 continue
             with stage_case(case):
                 result = measure_with_comparison(reverse_order, case, entry, work, "MEASURED",
                                                  regression_profile=regression_profile, **options)
             if result["comparison"] != "MEASURED":
                 result["performance_regression"].update(status="FAIL", reason="BASELINE_CONFIRMATION_UNAVAILABLE")
+            else:
+                result = performance_regression.merge_measurements(row["cases"][index], result)
+                result["performance_regression"] = regression_result(result, regression_profile=regression_profile)
             row["cases"][index] = result
         paired = paired_cpu_samples(row["cases"])
         if not paired:
             return
-        worst = performance_regression.evaluate_worst("child_cpu_ns", paired, profile=regression_profile)
-    row["worst_case_regression"] = worst
+    row["worst_case_regression"] = performance_regression.evaluate_worst("child_cpu_ns", paired, profile=regression_profile)
 
 
-def library_regression_status(row: dict) -> str:
+def library_regression_status(row: dict, *, individual: bool = True) -> str:
     status = row.get("worst_case_regression", {}).get("status", "NOT_COMPARABLE")
     if row.get("status") == "FAIL" or any(
-            case["comparison"] != "MEASURED" and case["performance_regression"]["status"] == "FAIL"
+            (individual or case["comparison"] != "MEASURED") and case["performance_regression"]["status"] == "FAIL"
             for case in row["cases"]):
         return "FAIL"
     return status
@@ -577,8 +578,11 @@ def complete(report: dict, *, entries: dict | None = None, nonlc=None) -> bool:
             return False
         for case in cases:
             samples = case.get("samples_ns", {}).get("current", [])
+            repeated = (report.get("regression_policy") == performance_regression.CASE_POLICY
+                        and case.get("comparison") == "MEASURED"
+                        and case["name"] in row.get("worst_case_confirmation", {}))
             if (case.get("status") != "PASS" or case.get("correctness_passed") is not True
-                    or len(samples) != report["repetitions"] or any(type(n) is not int or n <= 0 for n in samples)):
+                    or len(samples) != report["repetitions"] * (2 if repeated else 1) or any(type(n) is not int or n <= 0 for n in samples)):
                 return False
     return True
 
@@ -592,13 +596,13 @@ def write_report(output: Path, report: dict) -> None:
     bounds = []
     if regression_profile is not None:
         tolerance = performance_regression.tolerance_description("child_cpu_ns", regression_profile)
-        bounds.append(f"上限は基準の最大値に{tolerance}を加えた値です。超過時は全比較ケースを再測定します。")
+        bounds.append(f"各基準値に{tolerance}を加えた上限を使います。超過したケースと両版の最大ケースを再測定し、初回と合わせて判定します。")
     lines = ["## 全ライブラリのVerifyプログラム性能", "", "状態: " + report["status"], "",
              "現在版の入力規模・wall時間・子プロセスCPU時間の中央値と生データを保存します。",
              "wall時間はプロセス起動・入出力・runnerの待機遅延を含みます。本体だけのkernel測定・オンライン時間とは区別します。",
              "基準指定時は共通のケースごとにCPU時間の中央値を求め、ライブラリごとに各版の最大値を比較します。",
              *bounds,
-             "ケースごとの時間比較は参考です。実行・比較エラーと、明示指定した固定予算は別途検査します。", "",
+             "各ケースと最大値がすべて上限内なら合格です。実行・比較エラーと、明示指定した固定予算は別途検査します。", "",
              "入力プロファイル: " + report["size_profile"], "",
              "CPU: " + str(report.get("cpu_model", "unknown")),
              "環境: " + str(report.get("platform", "unknown")),
@@ -624,9 +628,9 @@ def write_report(output: Path, report: dict) -> None:
             baseline = f"{baseline_cpu/1e6:.3f}" if baseline_cpu is not None else "—"
             ratio = f"{comparison['observed_median_ns'] / base_cpu:.3f}×" if base_cpu else "—"
             budget = f"{fixed['limit_ns']/1e6:.3f} ({fixed['status']})" if fixed else "—"
-            judgement = comparison.get("reason", "個別比較 " + comparison["status"] + "（参考）"
+            judgement = comparison.get("reason", "個別比較 " + comparison["status"]
                                        if comparison else "計測のみ")
-            lines.append(f"| {row['library']} | {row['verify_id']} | {case['name']} | {description} | {med['current']/1e6:.3f} | {cpu:.3f} | {baseline} | {ratio} | {budget} | {judgement} | {case['input_bytes']} | {report['repetitions']} |")
+            lines.append(f"| {row['library']} | {row['verify_id']} | {case['name']} | {description} | {med['current']/1e6:.3f} | {cpu:.3f} | {baseline} | {ratio} | {budget} | {judgement} | {case['input_bytes']} | {len(case['samples_ns']['current'])} |")
     if report.get("base_revision"):
         counts = report.get("performance_regression_counts", {})
         lines += ["", "比較元 " + report["base_revision"],
@@ -696,10 +700,11 @@ def run(args: argparse.Namespace) -> int:
         if limits is not None:
             report.update(performance_limits=limits.metadata, performance_limits_passed=False)
         revision = ci_benchmark.resolve_base(args.base, root) if args.base else None
+        report["base_ref"] = args.base
         report["base_revision"] = revision
         regression_profile = getattr(args, "regression_profile", performance_regression.LOCAL_PROFILE)
         if revision is not None:
-            report.update(regression_policy=performance_regression.WORST_CASE_POLICY, regression_profile=regression_profile,
+            report.update(regression_policy=performance_regression.CASE_POLICY, regression_profile=regression_profile,
                           performance_regression_passed=False,
                           performance_regression_counts={})
         compiler = shutil.which(args.compiler)

@@ -137,6 +137,16 @@ jobs:
           fi
           "$CXX" "${options[@]}" -std=c++20 generated_headers.cpp -o generated_headers
           ./generated_headers
+          for kind in integer limit acl fraction; do
+            ../auto_test_weighted_coefficients "$kind" > coefficients.hpp
+            includes=(-I.)
+            if [[ "$kind" == fraction ]]; then
+              includes+=("-I$GITHUB_WORKSPACE")
+            fi
+            "$CXX" "${options[@]}" "${includes[@]}" -std=c++20 "-DTEST_$kind" \
+              "$GITHUB_WORKSPACE/Auto/tests/generated_coefficients.cpp" -o generated_coefficients
+            ./generated_coefficients
+          done
 
   examples:
     name: C++23 (${{ matrix.compiler }}, ${{ matrix.arithmetic }}${{ matrix.compile_profile != 'standard' && ', AtCoder' || '' }}${{ matrix.architecture == 'arm64' && ', ARM64' || '' }})

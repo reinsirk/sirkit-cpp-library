@@ -18,8 +18,8 @@ TreeDiameterResult tree_diameter(int n, std::span<const TreeDiameterEdge> edges)
 
 戻り値の `length` は直径の長さ、`path` は経路上の頂点列です。頂点が0個なら長さ0と空の列を、1個の場合や全辺の重みが0の場合は長さ0と `{0}` を返します。直径の長さが `std::int64_t` の範囲を超えたときの例外は `std::overflow_error` です。
 
-頂点数を `n` として、時間と追加領域は `O(n)` です。走査と経路の復元は反復で行います。
+頂点数を `n` として、時間と追加領域は `O(n)` です。葉を順に取り除き、最長の枝を記録します。経路の復元も含めて再帰は使いません。
 
-[使用例](../Examples/tree_diameter_example.cpp) ／ [Verify](../Verify/current/submissions/tree_diameter.cpp) ／ [Luzhiledの解説](https://ei1333.github.io/luzhiled/snippets/tree/tree-diameter.html)
+[使用例](../Examples/tree_diameter_example.cpp) ／ [Verify](../Verify/current/submissions/tree_diameter.cpp) ／ [Luzhiledの別解（2回の探索）](https://ei1333.github.io/luzhiled/snippets/tree/tree-diameter.html)
 
 [アルゴリズム解説](algorithms/tree_diameter.md)

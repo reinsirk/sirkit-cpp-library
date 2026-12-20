@@ -74,6 +74,40 @@ void Random()
     }
 }
 
+void UnevenLevels()
+{
+    // 最下段に1要素と2要素の節点が混在する全パターンで両端を動かす。
+    for (std::size_t n = 1; n <= 33; ++n)
+    {
+        sirkit::RangeAddRangeMin<int> tree(n);
+        std::vector<int> model(n);
+        for (std::size_t l = 0; l < n; ++l)
+        {
+            for (auto r = l + 1; r <= n; ++r)
+            {
+                const int delta = (l + r) % 2 ? 7 : -5;
+                tree.add(l, r, delta);
+                for (auto i = l; i < r; ++i)
+                {
+                    model[i] += delta;
+                }
+                for (std::size_t i = 0; i < n; ++i)
+                {
+                    Expect(tree.minimum(i, i + 1) == model[i]);
+                }
+                Expect(tree.minimum(l, r) == *std::min_element(model.begin() + l, model.begin() + r));
+            }
+        }
+    }
+
+    // 左半分の保留値を打ち消す。先に子へ加えると型の上限を超える。
+    const auto high = std::numeric_limits<int>::max();
+    sirkit::RangeAddRangeMin<int> tree(std::vector<int>{high, high, high, high, 0, 0, 0, 0});
+    tree.add(0, 4, -5);
+    tree.add(0, 5, 5);
+    Expect(tree.minimum(0, 4) == high && tree.minimum(4, 5) == 5);
+}
+
 void Boundaries()
 {
     sirkit::RangeAddRangeMin<long long> empty;
@@ -112,5 +146,6 @@ void Boundaries()
 int main()
 {
     Random();
+    UnevenLevels();
     Boundaries();
 }

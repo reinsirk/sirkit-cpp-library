@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "../Graph/General_Matching.cpp"
 #include <iostream>
+#include <vector>
 #include <utility>
 
 using namespace sirkit;
@@ -27,4 +28,12 @@ int main() {
     std::cout << moved.solve() << '\n';
     swap(moved,copy); copy.clear();
     std::cout << moved.empty() << ' ' << copy.empty() << ' ' << copy.is_perfect() << '\n';
+    GeneralMatching multi(3);
+    multi.add_edge(0, 1);
+    multi.add_edge(0, 1);
+    multi.add_edge(1, 2);
+    const std::vector<std::int32_t> limits{2, 2, 0};
+    for (auto id : multi.solve_b(limits))
+        std::cout << id << ' ';
+    std::cout << '\n';
 }

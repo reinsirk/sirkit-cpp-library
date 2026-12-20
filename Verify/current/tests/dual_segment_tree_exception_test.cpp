@@ -38,9 +38,11 @@ using Tree=DualSegmentTree<I,I,Map,Comp>;
 void verify(Tree& t){assert(t.usable());auto v=t.values();for(std::size_t i=0;i<v.size();++i)assert(v[i]==static_cast<I>(i));}
 void operation_failures(){
  auto b=std::make_shared<Budget>();std::vector<I>a(37);for(std::size_t i=0;i<a.size();++i)a[i]=i;Tree source(a,Map{b},Comp{b});int failures=0;
- for(int kind=0;kind<2;++kind)for(int allowance=0;allowance<20;++allowance)for(int operation=0;operation<7;++operation){
+ for(int kind=0;kind<2;++kind)for(int allowance=0;allowance<80;++allowance)for(int operation=0;operation<9;++operation){
   Tree target=source;target.apply(0,37,5);target.apply(2,36,7);*b=Budget{};if(kind==0)b->map=allowance;else b->compose=allowance;bool failed=false;
-  try{switch(operation){case 0:target.apply(1,35,8);break;case 1:target.get(3);break;case 2:target.set(4,3);break;case 3:target.transform(4,[](I x){return x+1;});break;case 4:target.values();break;case 5:target.apply(4,7);break;case 6:target.apply(0,37,1);target.apply(0,37,2);break;}}
+  try{switch(operation){case 0:target.apply(1,35,8);break;case 1:target.get(3);break;case 2:target.set(4,3);break;case 3:target.transform(4,[](I x){return x+1;});break;case 4:target.values();break;case 5:target.apply(4,7);break;case 6:target.apply(0,37,1);target.apply(0,37,2);break;
+  case 7:target.get(4);target.get(5);break;
+  case 8:target.apply(0,32,4);target.apply(3,30,1);target.values();break;}}
   catch(const std::runtime_error&){failed=true;++failures;}*b=Budget{};
   if(failed){assert(!target.usable());try{target.get(0);assert(false);}catch(const std::logic_error&){}auto copied=target;assert(!copied.usable());auto moved=std::move(target);assert(target.empty()&&target.usable()&&!moved.usable());moved.reset(a);verify(moved);target.clear();assert(target.empty()&&target.usable());}else assert(target.usable());verify(source);
  }

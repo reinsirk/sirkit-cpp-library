@@ -9,7 +9,7 @@ explicit DsuOnTree(std::span<const int> parents);
 explicit DsuOnTree(SubtreeIntervals intervals);
 ```
 
-頂点番号は0始まりで、`parents[v]` は頂点 `v` の親です。根の親は `-1` とし、根が複数ある森も扱えます。構築済みの [SubtreeIntervals](subtree_intervals.md) を渡すと、その部分木区間を共有します。頂点数を `n` として、どちらも構築は `O(n)` 時間・追加領域です。
+頂点番号は0始まりで、`parents[v]` は頂点 `v` の親です。根の親は `-1` とし、根が複数ある森も扱えます。構築済みの [SubtreeIntervals](subtree_intervals.md) を渡すと、構築中はその部分木区間を共有し、構築後は走査用の順序と区間だけを保持します。頂点数を `n` として、どちらも構築は `O(n)` 時間・追加領域です。
 
 ## size
 

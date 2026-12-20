@@ -151,6 +151,12 @@ class Fraction {
         else if (left >= right) n = left - right;
         else { n = right - left; negative = right_negative; }
         if (n == Wide{}) return {};
+        // 同じ分母で分子の絶対値が分母より小さければ、余りはその絶対値。
+        if (da == db && n.fits(da - 1)) {
+            const auto h = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::fraction_gcd(n.low(), da);
+            if (h == 1) return result(n, Wide(da), negative);
+            return result(Wide(n.low() / h), Wide(da / h), negative);
+        }
         // 各分数は既約なので、和の分子との追加の共通因子はgの約数だけ。
         const auto h = g == 1 ? 1 : /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::fraction_gcd(n.divmod(g).second, g);
         if (h != 1) n = n.divmod(h).first;
@@ -193,14 +199,22 @@ public:
     friend constexpr Fraction operator-(const Fraction& a, const Fraction& b) { return combine(a, b, true); }
     friend constexpr Fraction operator*(const Fraction& a, const Fraction& b) {
         if (a.num_ == 0 || b.num_ == 0) return {};
+        if (b.num_ == b.den_) [[unlikely]] return a;
+        if (a.num_ == a.den_) [[unlikely]] return b;
         const auto na = magnitude(a.num_), nb = magnitude(b.num_);
         const auto da = static_cast<std::uint64_t>(a.den_), db = static_cast<std::uint64_t>(b.den_);
+        if (db == 1) [[unlikely]] {
+            const auto h = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::fraction_gcd(nb, da);
+            return result(Wide::product(na, nb / h), Wide(da / h), (a.num_ < 0) != (b.num_ < 0));
+        }
         const auto g = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::fraction_gcd(na, db), h = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::fraction_gcd(nb, da);
         return result(Wide::product(na / g, nb / h), Wide::product(da / h, db / g), (a.num_ < 0) != (b.num_ < 0));
     }
     friend constexpr Fraction operator/(const Fraction& a, const Fraction& b) {
         if (b.num_ == 0) throw std::domain_error("Fraction: division by zero");
         if (a.num_ == 0) return {};
+        // 分母が等しければ、分子の比をそのまま正規化できる。
+        if (a.den_ == b.den_) [[unlikely]] return Fraction(a.num_, b.num_);
         const auto na = magnitude(a.num_), nb = magnitude(b.num_);
         const auto da = static_cast<std::uint64_t>(a.den_), db = static_cast<std::uint64_t>(b.den_);
         const auto g = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::fraction_gcd(na, nb), h = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::fraction_gcd(da, db);

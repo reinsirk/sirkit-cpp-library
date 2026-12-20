@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 769ea754decf561f9840f4d4213584998b5d62f30be36cfcaf7aac6f097b8d0d
 // Verify: https://judge.yosupo.jp/problem/min_plus_convolution_concave_arbitrary
-// Submission: https://judge.yosupo.jp/submission/419864
+// Submission: https://judge.yosupo.jp/submission/425836
 
 // Library: Algorithm/Concave_Min_Plus_Convolution.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -9,7 +10,7 @@
 // API一覧
 // min_plus_convolution_concave_arbitrary(a,b): kごとにmin(a[i]+b[j]) (i+j=k)を返す。
 // aは隣接差分が非増加の凹数列、bは任意。int64_tで和が表現可能であること。片方が空なら空。
-// n=a.size()、m=b.size()。結果の長さはINT_MAX以下。O((n+m)log(n+m+1))時間・O(n+m)領域。
+// n=a.size()、m=b.size()。結果の長さはINT_MAX以下。O(n+m log log(min(n,m)+3))時間、結果以外O(min(n,m)+1)領域。
 //
 // [同梱の行最小値探索]
 // 参考: https://ei1333.github.io/library/dp/monotone-minima.hpp
@@ -326,6 +327,255 @@ inline bool ConcaveSumFits(std::int64_t x, std::int64_t y)
     }
     return y >= std::numeric_limits<std::int64_t>::min() - x;
 }
+
+// Step=-1 は両方の列と出力を末尾からたどる。行 k、列 j の値は a[k-j]+b[j]。
+// j の降順で比較し、同値なら大きい j を優先する。
+template <int Step>
+struct ConcaveRows
+{
+    const std::int64_t *a;
+    const std::int64_t *b;
+    std::int64_t *result;
+    int affine = 1;
+
+    std::int64_t cost(int row, int col) const
+    {
+        return a[Step * (row - col)] + b[Step * col];
+    }
+
+    void apply(int from, int to, int col) const
+    {
+        for (int row = from; row < to; ++row)
+        {
+            result[Step * row] = std::min(result[Step * row], cost(row, col));
+        }
+    }
+
+    // 全ての行で有効な列だけを受け取る。端の2行の最適列の間だけを調べればよい。
+    void rectangle(int from, int to, std::span<const int> cols) const
+    {
+        int left = 0, right = 0;
+        for (int i = 1; i < static_cast<int>(cols.size()); ++i)
+        {
+            if (cost(from, cols[i]) < cost(from, cols[left]))
+            {
+                left = i;
+            }
+            if (cost(to - 1, cols[i]) < cost(to - 1, cols[right]))
+            {
+                right = i;
+            }
+        }
+        // 先頭行で既により小さい値を与えた列は、ここで扱う列より添字が小さい。
+        if (cost(from, cols[left]) > result[Step * from])
+        {
+            return;
+        }
+        if (right - left < 3)
+        {
+            for (int i = left; i <= right; ++i)
+            {
+                apply(from, to, cols[i]);
+            }
+            return;
+        }
+        const auto best = smawk(to - from, right - left + 1, [&](int row, int j, int k)
+                                {
+                                    return cost(from + row, cols[left + k]) < cost(from + row, cols[left + j]);
+                                });
+        for (int k = from; k < to; ++k)
+        {
+            result[Step * k] = std::min(result[Step * k], cost(k, cols[left + best[k - from]]));
+        }
+    }
+
+    int min_col(int row, int lo, int hi) const
+    {
+        auto best = cost(row, lo);
+        for (int j = lo + 1; j <= hi; ++j)
+        {
+            best = std::min(best, cost(row, j));
+        }
+        while (cost(row, hi) != best)
+        {
+            --hi;
+        }
+        return hi;
+    }
+
+    // 列 [from,top) が行 [top,end) で最適になれるかを調べる。
+    // 常に有効な start と top も比較に使う。区画外の列は自分の区画で処理する。
+    std::vector<int> candidates(int start, int from, int top, int end) const
+    {
+        const int first = min_col(top, from, top);
+        if (cost(top, start) < cost(top, first))
+        {
+            return {};
+        }
+        int last = min_col(end - 1, from, first);
+        if (cost(end - 1, start) < cost(end - 1, last))
+        {
+            last = start;
+        }
+        if (first == last)
+        {
+            if (first == top)
+            {
+                return {};
+            }
+            return {first};
+        }
+
+        // 両端の最適列の優劣が入れ替わる隣接2行。両方で負ける中間列は不要。
+        int low = top, high = end - 1;
+        while (high - low > 1)
+        {
+            const int mid = std::midpoint(low, high);
+            if (cost(mid, first) <= cost(mid, last))
+            {
+                low = mid;
+            }
+            else
+            {
+                high = mid;
+            }
+        }
+        std::vector<int> kept;
+        const auto x = cost(low, first), y = cost(high, last);
+        for (int j = std::min(first, top - 1); j >= std::max(from, last); --j)
+        {
+            if (cost(low, j) <= x || cost(high, j) <= y)
+            {
+                kept.push_back(j);
+            }
+        }
+        return kept;
+    }
+
+    // 行と列を同じ幅に分け、対角より下の長方形をまとめて処理する。
+    void distribute(int start, int end, int width, std::vector<std::vector<int>> &by_row) const
+    {
+        const int blocks = static_cast<int>(by_row.size());
+        for (int i = blocks - 2; i >= 0; --i)
+        {
+            const int from = start + i * width;
+            const int top = from + width;
+            const auto cols = candidates(start, from, top, end);
+            if (cols.empty())
+            {
+                continue;
+            }
+            if (cols.size() == 1)
+            {
+                for (int t = i + 1; t < blocks; ++t)
+                {
+                    by_row[t].push_back(cols.front());
+                }
+                continue;
+            }
+            // 後続の各行ブロックの先頭と末尾だけを一度の SMAWK で調べる。
+            const int count = blocks - i - 1;
+            const auto best = smawk(2 * count, static_cast<int>(cols.size()), [&](int row, int j, int k)
+                                    {
+                                        int r = top + (row / 2) * width;
+                                        if (row % 2)
+                                        {
+                                            r += std::min(width, end - r) - 1;
+                                        }
+                                        return cost(r, cols[k]) < cost(r, cols[j]);
+                                    });
+            for (int t = 0; t < count; ++t)
+            {
+                for (int j = best[2 * t]; j <= best[2 * t + 1]; ++j)
+                {
+                    by_row[i + 1 + t].push_back(cols[j]);
+                }
+            }
+        }
+    }
+
+    void triangle(int start, int size) const
+    {
+        const int end = start + size;
+        if (start != 0)
+        {
+            bool needed = false;
+            for (int j = start; j < end; ++j)
+            {
+                needed |= cost(j, j) <= result[Step * j];
+            }
+            if (!needed)
+            {
+                return;
+            }
+        }
+        // a の等差部分では、既存の候補は全て同じだけ変化する。
+        if (size <= affine)
+        {
+            auto best = cost(start, start);
+            result[Step * start] = std::min(result[Step * start], best);
+            if (size > 1)
+            {
+                // 差が int64_t に収まらなくても、更新後の和は必ず収まる。
+                const auto delta = static_cast<std::uint64_t>(a[Step]) - a[0];
+                for (int j = start + 1; j < end; ++j)
+                {
+                    best = std::min(cost(j, j), static_cast<std::int64_t>(best + delta));
+                    result[Step * j] = std::min(result[Step * j], best);
+                }
+            }
+            return;
+        }
+        if (size <= 64)
+        {
+            for (int j = start; j < end; ++j)
+            {
+                // 初出の行で既存の列に負ければ、後続の行でも勝てない。
+                if (cost(j, j) <= result[Step * j])
+                {
+                    apply(j, end, j);
+                }
+            }
+            return;
+        }
+        int width = 4;
+        while (width < 4 * (size / width))
+        {
+            width *= 2;
+        }
+        width = std::max(width, affine);
+        std::vector<std::vector<int>> by_row((size - 1) / width + 1);
+        distribute(start, end, width, by_row);
+        int row = start;
+        for (const auto &cols : by_row)
+        {
+            const int next = row + std::min(width, end - row);
+            if (!cols.empty())
+            {
+                rectangle(row, next, cols);
+            }
+            triangle(row, next - row);
+            row = next;
+        }
+    }
+
+    void solve(int cols)
+    {
+        if (cols > 1)
+        {
+            affine = 2;
+            while (affine < cols &&
+                   static_cast<std::uint64_t>(a[Step * affine]) - a[Step * (affine - 1)] ==
+                       static_cast<std::uint64_t>(a[Step]) - a[0] &&
+                   (a[Step * affine] >= a[Step * (affine - 1)]) == (a[Step] >= a[0]))
+            {
+                ++affine;
+            }
+        }
+        triangle(0, cols);
+    }
+};
+
 }
 
 inline std::vector<std::int64_t> min_plus_convolution_concave_arbitrary(std::span<const std::int64_t> a,
@@ -345,61 +595,93 @@ inline std::vector<std::int64_t> min_plus_convolution_concave_arbitrary(std::spa
         }
     }
 #endif
-    const auto [amin, amax] = std::minmax_element(a.begin(), a.end());
-    const auto [bmin, bmax] = std::minmax_element(b.begin(), b.end());
-    if (!/*SIRKIT_NS_REWRITE_V1:R:OjpyZWluc2lyazo6ZGV0YWls*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ConcaveSumFits(*amin, *bmin) || !/*SIRKIT_NS_REWRITE_V1:R:OjpyZWluc2lyazo6ZGV0YWls*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ConcaveSumFits(*amax, *bmax))
+    const auto amin = std::min(a.front(), a.back());
+    const auto amax = *std::max_element(a.begin(), a.end());
+    const auto bmin = *std::min_element(b.begin(), b.end());
+    const auto bmax = *std::max_element(b.begin(), b.end());
+    if (!/*SIRKIT_NS_REWRITE_V1:R:OjpyZWluc2lyazo6ZGV0YWls*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ConcaveSumFits(amin, bmin) || !/*SIRKIT_NS_REWRITE_V1:R:OjpyZWluc2lyazo6ZGV0YWls*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ConcaveSumFits(amax, bmax))
     {
         throw std::overflow_error("min_plus_convolution_concave_arbitrary: sum exceeds int64_t");
     }
     std::vector<std::int64_t> result(length, std::numeric_limits<std::int64_t>::max());
-    const auto width = a.size();
-    const auto apply = [&](std::size_t left, std::size_t right, std::size_t first, std::size_t last)
+    constexpr std::size_t direct = 8;
+    if (std::min(a.size(), b.size()) <= direct)
     {
-        if (first >= last)
+        if (a.size() < b.size())
         {
-            return;
+            std::swap(a, b);
         }
-        if (right - left <= 4 || last - first <= 4)
+        for (std::size_t j = 0; j < b.size(); ++j)
         {
-            for (auto k = left; k < right; ++k)
+            for (std::size_t i = 0; i < a.size(); ++i)
             {
-                for (auto j = first; j < last; ++j)
-                {
-                    result[k] = std::min(result[k], a[k - j] + b[j]);
-                }
+                result[i + j] = std::min(result[i + j], a[i] + b[j]);
             }
-            return;
         }
-        // 凹列に対する最小列は、bの添字を逆順に並べると非減少になる。
-        const auto cost = [&](int row, int column)
-        {
-            const auto k = left + static_cast<std::size_t>(row);
-            const auto j = last - 1 - static_cast<std::size_t>(column);
-            return a[k - j] + b[j];
-        };
-        const auto argmin = smawk(static_cast<int>(right - left), static_cast<int>(last - first),
-                                  [&](int r, int j, int k)
-                                  {
-                                      return cost(r, k) < cost(r, j);
-                                  });
-        for (std::size_t i = 0; i < argmin.size(); ++i)
-        {
-            result[left + i] = std::min(result[left + i], cost(static_cast<int>(i), argmin[i]));
-        }
-    };
-    const auto solve = [&](const auto &self, std::size_t left, std::size_t right, std::size_t lo, std::size_t hi) -> void
+        return result;
+    }
+    // a のいずれかの端が常に使えるなら、端の候補に勝てない中央部をまとめて除ける。
+    if (a.size() <= b.size())
     {
-        // b[j]が有効な出力区間は[j,j+width)。親で扱えなかった候補だけをこの区間へ割り当てる。
-        const auto lower = right > width ? right - width : 0;
-        apply(left, right, std::max(lo, lower), std::min(hi, left + 1));
-        if (right - left > 1)
+        const auto upper = std::max(a.front(), a.back()) + bmax;
+        for (std::size_t t = 1; t <= direct; ++t)
         {
-            const auto middle = std::midpoint(left, right);
-            self(self, left, middle, 0, lower);
-            self(self, middle, right, left + 1, b.size());
+            if (std::min(a[t], a[a.size() - 1 - t]) + bmin >= upper)
+            {
+                for (std::size_t i = 0; i < t; ++i)
+                {
+                    const auto k = a.size() - 1 - i;
+                    for (std::size_t j = 0; j < b.size(); ++j)
+                    {
+                        result[i + j] = std::min(result[i + j], a[i] + b[j]);
+                        result[k + j] = std::min(result[k + j], a[k] + b[j]);
+                    }
+                }
+                return result;
+            }
         }
-    };
-    solve(solve, 0, length, 0, b.size());
+    }
+
+    // b を長さ n 以下に区切る。各区画を左の三角形、中央の長方形、右の三角形に分ける。
+    const int n = static_cast<int>(a.size());
+    std::vector<std::int64_t> scratch;
+    for (std::size_t j = 0; j < b.size(); j += a.size())
+    {
+        const int cols = static_cast<int>(std::min(a.size(), b.size() - j));
+        // 前の区画と重なる出力は分けて求め、列の有効範囲が異なる値で枝刈りしない。
+        auto *out = result.data() + j;
+        if (j > 0)
+        {
+            scratch.assign(n, std::numeric_limits<std::int64_t>::max());
+            out = scratch.data();
+        }
+        /*SIRKIT_NS_REWRITE_V1:R:OjpyZWluc2lyazo6ZGV0YWls*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ConcaveRows<1> forward{a.data(), b.data() + j, out};
+        forward.solve(cols);
+        if (cols < n)
+        {
+            std::vector<int> all(cols);
+            std::iota(all.rbegin(), all.rend(), 0);
+            for (int row = cols; row < n;)
+            {
+                const int next = row + std::min(n - row, std::max(1024, cols));
+                forward.rectangle(row, next, all);
+                row = next;
+            }
+        }
+        if (j > 0)
+        {
+            for (int k = 0; k < n; ++k)
+            {
+                result[j + k] = std::min(result[j + k], scratch[k]);
+            }
+        }
+        if (cols > 1)
+        {
+            /*SIRKIT_NS_REWRITE_V1:R:OjpyZWluc2lyazo6ZGV0YWls*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ConcaveRows<-1> reverse{a.data() + n - 1, b.data() + j + cols - 1,
+                                                       result.data() + (j + n + cols - 2)};
+            reverse.solve(cols - 1);
+        }
+    }
     return result;
 }
 #endif
@@ -413,281 +695,159 @@ namespace sirkit {}
 using namespace sirkit;
 
 // SPDX-License-Identifier: CC0-1.0
-// Verify I/O: Verify/current/common/fast_io.hpp
+// Verify support: Verify/current/common/unsigned_decimal_input.hpp
 // SPDX-License-Identifier: CC0-1.0
-#include <algorithm>
-#include <array>
-#include <charconv>
+#ifndef SIRKIT_VERIFY_UNSIGNED_DECIMAL_INPUT_DEFINED
+#define SIRKIT_VERIFY_UNSIGNED_DECIMAL_INPUT_DEFINED
+
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
-#include <limits>
 #include <stdexcept>
-#include <string>
-#include <string_view>
-#include <type_traits>
-#include <vector>
 
-#ifndef SIRKIT_VERIFY_FAST_IO_DEFINED
-#define SIRKIT_VERIFY_FAST_IO_DEFINED
+// 空白区切りの10桁以内の非負整数。入力の末尾には空白がなくてもよい。
+class VerifyUnsignedDecimalInput
+{
+    static constexpr std::size_t capacity = 1 << 17;
+    unsigned char buffer_[capacity + 11];
+    std::size_t pos_ = 0, end_ = 0;
 
-// VerifyInput(file=stdin): 非所有のFILEから読む。別の入力方式と混用しない。
-// >> 整数: 64bit以下の十進整数を読む。検査省略時は値域内の正しい入力を前提とする。
-// >> char/string: 空白を飛ばし、1文字／空白までの文字列を読む。
-// >> 浮動小数点: 十進文字列を変換する。通常のCロケールで使う。
-// bool / !: 直前までの読み取りが成功しているか／失敗したかを返す。
-class VerifyInput {
-    static constexpr std::size_t buffer_size = 1 << 17;
-    std::FILE* file_;
-    std::array<unsigned char, buffer_size + 1> buffer_;
-    std::size_t position_ = 0, size_ = 0;
-    bool good_ = true;
-
-    int peek() {
-        if (position_ == size_) {
-            size_ = std::fread(buffer_.data(), 1, buffer_size, file_);
-            buffer_[size_] = 0; // 補充後の末尾は常に数字でない番兵。
-            position_ = 0;
-            if (size_ == 0) return EOF;
-        }
-        return buffer_[position_];
-    }
-
-    int skip_space() {
-        int c;
-        while ((c = peek()) != EOF && c <= ' ') ++position_;
-        if (c == EOF) good_ = false;
-        return c;
+    void refill()
+    {
+        if (pos_ > end_) throw std::runtime_error("missing integer");
+        end_ -= pos_;
+        std::memmove(buffer_, buffer_ + pos_, end_);
+        pos_ = 0;
+        end_ += std::fread(buffer_ + end_, 1, capacity - end_, stdin);
+        std::memset(buffer_ + end_, 0, 11);
     }
 
 public:
-    explicit VerifyInput(std::FILE* file = stdin) : file_(file) {}
-    VerifyInput(const VerifyInput&) = delete;
-    VerifyInput& operator=(const VerifyInput&) = delete;
-
-    explicit operator bool() const noexcept { return good_; }
-    bool operator!() const noexcept { return !good_; }
-
-    template<class T>
-        requires (std::is_integral_v<T> && sizeof(T) <= sizeof(std::uint64_t)
-                  && !std::is_same_v<T, char>)
-    VerifyInput& operator>>(T& result) {
-        if (!good_) return *this;
-        int c = skip_space();
-        if (c == EOF) return *this;
-        bool negative = false;
-        if (c == '-' || c == '+') {
-            negative = c == '-';
-            ++position_;
-            c = peek();
+    // AtMostEightDigits は8桁以下と保証できる欄だけで指定する。
+    template <bool AtMostEightDigits = false>
+    std::uint32_t next()
+    {
+        for (;;)
+        {
+            if (pos_ + 11 > end_) refill();
+            if (pos_ == end_) throw std::runtime_error("missing integer");
+            if (buffer_[pos_] > ' ') break;
+            ++pos_;
         }
-        if (c == EOF) {
-            good_ = false;
-            return *this;
+        const auto *p = buffer_ + pos_;
+        if (p[1] <= ' ')
+        {
+            pos_ += 2;
+            return *p - '0';
         }
-#ifndef SKIP_RUNTIME_CHECKS
-        if (c < '0' || c > '9') {
-            good_ = false;
-            return *this;
+        std::uint32_t value = 0;
+        if constexpr (std::endian::native == std::endian::little)
+        {
+            std::uint64_t word;
+            std::memcpy(&word, p, 8);
+            // 数字はビット4が立ち、空白・改行・タブ・番兵では立たない。
+            const unsigned len = std::countr_zero(~word & 0x1010101010101010ULL) / 8;
+            word <<= ((8 - len) * 8) & 63;
+            word &= 0x0f0f0f0f0f0f0f0fULL;
+            const auto pairs = (word * 10 + (word >> 8)) & 0x00ff00ff00ff00ffULL;
+            const auto quads = (pairs * 100 + (pairs >> 16)) & 0x0000ffff0000ffffULL;
+            value = static_cast<std::uint32_t>(quads) * 10000 + static_cast<std::uint32_t>(quads >> 32);
+            p += len;
         }
-        // 先頭の0を除けば、20桁以下の末尾直前の値はuint64_tに収まる。
-        while (c == '0') {
-            ++position_;
-            c = peek();
+        if constexpr (!AtMostEightDigits || std::endian::native != std::endian::little)
+        {
+            while (*p > ' ') value = value * 10 + (*p++ - '0');
         }
-        std::uint64_t previous = 0;
-        unsigned last_digit = 0;
-        std::size_t digits = 0;
+        pos_ = static_cast<std::size_t>(p - buffer_);
+        ++pos_;
+        return value;
+    }
+};
 #endif
-        std::uint64_t value = 0;
-#ifdef SKIP_RUNTIME_CHECKS
-        // バッファ末尾の番兵で内側の範囲判定を省き、数字が境界をまたぐときだけ補充する。
-        for (;;) {
-            const unsigned char* first = buffer_.data() + position_;
-            const unsigned char* cursor = first;
-            while (static_cast<unsigned>(*cursor - '0') < 10) {
-                value = value * 10 + static_cast<unsigned>(*cursor - '0');
-                ++cursor;
+
+// Verify support: Verify/current/common/unsigned_decimal_line.hpp
+// SPDX-License-Identifier: CC0-1.0
+#ifndef SIRKIT_VERIFY_UNSIGNED_DECIMAL_LINE_DEFINED
+#define SIRKIT_VERIFY_UNSIGNED_DECIMAL_LINE_DEFINED
+
+// Verify support: Verify/current/common/unsigned_decimal_output.hpp
+// SPDX-License-Identifier: CC0-1.0
+#ifndef SIRKIT_VERIFY_UNSIGNED_DECIMAL_OUTPUT_DEFINED
+#define SIRKIT_VERIFY_UNSIGNED_DECIMAL_OUTPUT_DEFINED
+
+#include <charconv>
+#include <cstdint>
+#include <cstring>
+
+// out から20バイト以上書けること。末尾の次の位置を返す。
+inline char *verify_write_unsigned(char *out, std::uint64_t value)
+{
+    struct Digits
+    {
+        char table[10000][4];
+        constexpr Digits()
+        {
+            for (unsigned i = 0; i < 10000; ++i)
+            {
+                unsigned x = i;
+                for (int j = 3; j >= 0; --j)
+                {
+                    table[i][j] = static_cast<char>('0' + x % 10);
+                    x /= 10;
+                }
             }
-            position_ += static_cast<std::size_t>(cursor - first);
-            if (position_ != size_) break;
-            c = peek();
-            if (c == EOF) break;
         }
-#else
-        while (c >= '0' && c <= '9') {
-            previous = value;
-            last_digit = static_cast<unsigned>(c - '0');
-            if (digits <= 20) ++digits;
-            value = value * 10 + static_cast<unsigned>(c - '0');
-            ++position_;
-            c = peek();
+    };
+    static constexpr Digits digits;
+    // 9〜16桁では下8桁を一度に分離し、4桁ずつ転記する。
+    if (value >= 100'000'000 && value < 10'000'000'000'000'000ULL)
+    {
+        const unsigned high = value / 100'000'000;
+        const unsigned low = value % 100'000'000;
+        if (high >= 10000)
+        {
+            out = std::to_chars(out, out + 4, high / 10000).ptr;
+            std::memcpy(out, digits.table[high % 10000], 4);
+            out += 4;
         }
-#endif
-#ifndef SKIP_RUNTIME_CHECKS
-        constexpr auto maximum = std::numeric_limits<std::uint64_t>::max();
-        if ((c != EOF && c > ' ') || digits > 20
-            || (digits == 20 && (previous > maximum / 10
-                || (previous == maximum / 10 && last_digit > maximum % 10)))) {
-            good_ = false;
-            return *this;
-        }
-        std::uint64_t limit = static_cast<std::uint64_t>(std::numeric_limits<T>::max());
-        if constexpr (std::is_signed_v<T>) limit += negative;
-        else if (negative && value != 0) good_ = false;
-        if (value > limit) good_ = false;
-        if (!good_) return *this;
-#endif
-        if constexpr (std::is_signed_v<T>) {
-            constexpr std::uint64_t minimum_magnitude =
-                static_cast<std::uint64_t>(std::numeric_limits<T>::max()) + 1;
-            // -(最小値)は評価せず、絶対値が最大値+1のときだけ最小値を使う。
-            result = negative
-                ? (value == minimum_magnitude ? std::numeric_limits<T>::min()
-                                  : static_cast<T>(-static_cast<T>(value)))
-                : static_cast<T>(value);
-        } else result = static_cast<T>(value);
-        return *this;
+        else out = std::to_chars(out, out + 4, high).ptr;
+        std::memcpy(out, digits.table[low / 10000], 4);
+        std::memcpy(out + 4, digits.table[low % 10000], 4);
+        return out + 8;
     }
+    return std::to_chars(out, out + 20, value).ptr;
 
-    VerifyInput& operator>>(char& result) {
-        if (!good_) return *this;
-        const int c = skip_space();
-        if (c != EOF) {
-            result = static_cast<char>(c);
-            ++position_;
-        }
-        return *this;
-    }
-
-    VerifyInput& operator>>(std::string& result) {
-        if (!good_) return *this;
-        int c = skip_space();
-        if (c == EOF) return *this;
-        result.clear();
-        for (;;) {
-            const std::size_t first = position_;
-            while (position_ < size_ && buffer_[position_] > ' ') ++position_;
-            result.append(reinterpret_cast<const char*>(buffer_.data() + first), position_ - first);
-            if (position_ != size_ || peek() == EOF) break;
-        }
-        return *this;
-    }
-
-    template<class T> requires std::is_floating_point_v<T>
-    VerifyInput& operator>>(T& result) {
-        std::string token;
-        *this >> token;
-        if (!good_) return *this;
-#ifndef SKIP_RUNTIME_CHECKS
-        char* end = nullptr;
-        const long double value = std::strtold(token.c_str(), &end);
-        if (end != token.c_str() + token.size()) good_ = false;
-        else result = static_cast<T>(value);
-#else
-        result = static_cast<T>(std::strtold(token.c_str(), nullptr));
-#endif
-        return *this;
-    }
-};
-
-// VerifyOutput(file=stdout): 非所有のFILEへ書く。破棄時にflushし、FILEは閉じない。
-// << 整数/char/文字列/浮動小数点: 値を出力する。整数は64bit以下に対応する。
-// fixed(digits): 浮動小数点を小数点以下digits桁で出力する（digits>=0）。
-// flush(): バッファの内容をFILEへ渡す。bool / !で書き込み失敗を確認できる。
-class VerifyOutput {
-    static constexpr std::size_t buffer_size = 1 << 17;
-    std::FILE* file_;
-    std::array<char, buffer_size> buffer_;
-    std::size_t size_ = 0;
-    int precision_ = 6;
-    bool fixed_ = false, good_ = true;
-
-    void write(std::string_view text) {
-        while (!text.empty() && good_) {
-            if (size_ == buffer_.size()) flush();
-            const auto count = std::min(text.size(), buffer_.size() - size_);
-            std::memcpy(buffer_.data() + size_, text.data(), count);
-            size_ += count;
-            text.remove_prefix(count);
-        }
-    }
-
-public:
-    explicit VerifyOutput(std::FILE* file = stdout) : file_(file) {}
-    VerifyOutput(const VerifyOutput&) = delete;
-    VerifyOutput& operator=(const VerifyOutput&) = delete;
-    ~VerifyOutput() { flush(); }
-
-    explicit operator bool() const noexcept { return good_; }
-    bool operator!() const noexcept { return !good_; }
-
-    VerifyOutput& fixed(int digits) {
-        if (digits < 0) throw std::invalid_argument("negative output precision");
-        fixed_ = true;
-        precision_ = digits;
-        return *this;
-    }
-
-    void flush() noexcept {
-        std::size_t written = 0;
-        while (written < size_ && good_) {
-            const auto count = std::fwrite(buffer_.data() + written, 1, size_ - written, file_);
-            if (count == 0) good_ = false;
-            written += count;
-        }
-        size_ = 0;
-    }
-
-    template<class T>
-        requires (std::is_integral_v<T> && sizeof(T) <= sizeof(std::uint64_t)
-                  && !std::is_same_v<T, char>)
-    VerifyOutput& operator<<(T value) {
-        if constexpr (std::is_same_v<T, bool>) return *this << static_cast<char>('0' + value);
-        else {
-            constexpr std::size_t capacity = std::numeric_limits<std::uint64_t>::digits10 + 3;
-            if (buffer_.size() - size_ < capacity) flush();
-            if (!good_) return *this;
-            const auto end = std::to_chars(buffer_.data() + size_, buffer_.data() + size_ + capacity, value).ptr;
-            size_ = static_cast<std::size_t>(end - buffer_.data());
-            return *this;
-        }
-    }
-
-    VerifyOutput& operator<<(char value) {
-        if (size_ == buffer_.size()) flush();
-        if (good_) buffer_[size_++] = value;
-        return *this;
-    }
-
-    VerifyOutput& operator<<(std::string_view value) { write(value); return *this; }
-    VerifyOutput& operator<<(const std::string& value) { write(value); return *this; }
-    VerifyOutput& operator<<(const char* value) { write(value); return *this; }
-
-    template<class T> requires std::is_floating_point_v<T>
-    VerifyOutput& operator<<(T value) {
-        char local[128];
-        const char* format = fixed_ ? "%.*Lf" : "%.*Lg";
-        const int count = std::snprintf(local, sizeof(local), format, precision_,
-                                        static_cast<long double>(value));
-        if (count < 0) good_ = false;
-        else if (static_cast<std::size_t>(count) < sizeof(local))
-            write(std::string_view(local, static_cast<std::size_t>(count)));
-        else {
-            std::vector<char> text(static_cast<std::size_t>(count) + 1);
-            std::snprintf(text.data(), text.size(), format, precision_, static_cast<long double>(value));
-            write(std::string_view(text.data(), static_cast<std::size_t>(count)));
-        }
-        return *this;
-    }
-};
-
-inline VerifyInput verify_in;
-inline VerifyOutput verify_out;
+}
 #endif
 
+#include <array>
+#include <cstddef>
+#include <cstdio>
+
+// 空列も含め、空白区切りの非負整数列を1行出力する。
+template <class ValueAt>
+bool verify_unsigned_line(std::size_t count, ValueAt value_at)
+{
+    std::array<char, 64 * 1024> buffer;
+    char *out = buffer.data();
+    for (std::size_t i = 0; i < count; ++i)
+    {
+        if (out > buffer.data() + buffer.size() - 22)
+        {
+            const auto bytes = static_cast<std::size_t>(out - buffer.data());
+            if (std::fwrite(buffer.data(), 1, bytes, stdout) != bytes) return false;
+            out = buffer.data();
+        }
+        if (i) *out++ = ' ';
+        out = verify_write_unsigned(out, value_at(i));
+    }
+    *out++ = '\n';
+    const auto bytes = static_cast<std::size_t>(out - buffer.data());
+    return std::fwrite(buffer.data(), 1, bytes, stdout) == bytes;
+}
+#endif
 
 #include <cstddef>
 #include <cstdint>
@@ -695,20 +855,12 @@ inline VerifyOutput verify_out;
 
 int main()
 {
-    std::size_t n, m;
-    verify_in >> n >> m;
+    VerifyUnsignedDecimalInput input;
+    const auto n = input.next<true>();
+    const auto m = input.next<true>();
     std::vector<std::int64_t> a(n), b(m);
-    for (auto &x : a)
-    {
-        verify_in >> x;
-    }
-    for (auto &x : b)
-    {
-        verify_in >> x;
-    }
-    const auto result = min_plus_convolution_concave_arbitrary(a, b);
-    for (std::size_t i = 0; i < result.size(); ++i)
-    {
-        verify_out << result[i] << (i + 1 == result.size() ? '\n' : ' ');
-    }
+    for (auto &x : a) x = input.next();
+    for (auto &x : b) x = input.next();
+    const auto result = sirkit::min_plus_convolution_concave_arbitrary(a, b);
+    return !verify_unsigned_line(result.size(), [&](std::size_t i) { return result[i]; });
 }

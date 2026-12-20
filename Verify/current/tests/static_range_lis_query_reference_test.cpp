@@ -78,10 +78,61 @@ void check_index_widths()
     {
     }
 }
+
+void check_unit_product()
+{
+    using Perm = std::vector<std::size_t>;
+    constexpr auto limit = sirkit::detail::kLisSmallProduct;
+    std::mt19937 rng(723);
+    for (std::size_t n : {limit - 1, limit, limit + 1})
+    {
+        Perm id(n), out(n), work(12 * n);
+        std::iota(id.begin(), id.end(), 0);
+        auto a = id, b = id;
+        std::shuffle(a.begin(), a.end(), rng);
+        std::reverse(b.begin(), b.end());
+        sirkit::detail::StaticLisUnitProduct<std::size_t>(id, a, out, work);
+        assert(out == a);
+        sirkit::detail::StaticLisUnitProduct<std::size_t>(a, id, out, work);
+        assert(out == a);
+        sirkit::detail::StaticLisUnitProduct<std::size_t>(a, b, out, work);
+        assert(out == b);
+
+        // 境界の両側で、順列から復元した行列の素朴な min-plus 積と照合する。
+        std::shuffle(b.begin(), b.end(), rng);
+        sirkit::detail::StaticLisUnitProduct<std::size_t>(a, b, out, work);
+        const auto matrix = [n](const Perm &p)
+        {
+            std::vector<Perm> d(n + 1, Perm(n + 1));
+            for (auto i = n; i != 0; --i)
+            {
+                for (std::size_t j = 0; j <= n; ++j)
+                {
+                    d[i - 1][j] = d[i][j] + (p[i - 1] < j);
+                }
+            }
+            return d;
+        };
+        const auto x = matrix(a), y = matrix(b), z = matrix(out);
+        for (std::size_t i = 0; i <= n; ++i)
+        {
+            for (std::size_t j = 0; j <= n; ++j)
+            {
+                auto best = n;
+                for (std::size_t k = 0; k <= n; ++k)
+                {
+                    best = std::min(best, x[i][k] + y[k][j]);
+                }
+                assert(z[i][j] == best);
+            }
+        }
+    }
+}
 } // namespace
 
 int main()
 {
+    check_unit_product();
     check_index_widths();
     assert(sirkit::static_range_lis_lengths(std::array{1, 2}, {}).empty());
     for (std::size_t size = 0; size <= 7; ++size)

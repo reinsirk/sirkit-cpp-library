@@ -14,12 +14,14 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <bit>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <span>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 
@@ -40,27 +42,109 @@ class RangeAddRangeMin
 public:
     explicit RangeAddRangeMin(std::size_t n = 0) : nodes_(Allocate(n))
     {
+        if (n && !std::has_single_bit(n))
+        {
+            boundary_.resize(n + 1);
+            Map(1, 0, n, std::bit_floor(n));
+            boundary_[n] = 4 * std::bit_floor(n);
+        }
     }
 
     explicit RangeAddRangeMin(std::span<const T> values) : RangeAddRangeMin(values.size())
     {
-        if (!values.empty())
+        const auto n = size();
+        const auto base = std::bit_floor(n);
+        if (boundary_.empty())
         {
-            Build(0, 0, values.size(), values);
+            for (std::size_t i = 0; i < n; ++i)
+            {
+                nodes_[n + i].minimum = values[i];
+            }
+        }
+        else
+        {
+            std::size_t i = 0, child = 2 * base;
+            for (auto p = base; p < 2 * base; ++p)
+            {
+                const auto first = values[i++];
+                if (boundary_[i] & 1)
+                {
+                    const auto second = values[i++];
+                    nodes_[child++].minimum = first;
+                    nodes_[child++].minimum = second;
+                    nodes_[p].minimum = std::min(first, second);
+                }
+                else
+                {
+                    nodes_[p].minimum = first;
+                }
+            }
+        }
+        for (auto i = base; i > 1;)
+        {
+            Pull(--i);
         }
     }
 
     [[nodiscard]] std::size_t size() const noexcept
     {
-        return (nodes_.size() + 1) / 2;
+        return nodes_.size() / 2;
     }
 
     void add(std::size_t left, std::size_t right, T value)
     {
         CheckRange(left, right);
-        if (left != right)
+        if (left == right)
         {
-            Add(0, 0, size(), left, right, value);
+            return;
+        }
+        if (const auto top = Top(left, right))
+        {
+            Apply(top, value);
+            if (top != 1)
+            {
+                Pull(1);
+            }
+            return;
+        }
+        auto [l, r, a, b] = Locate(left, right);
+        if (l == r)
+        {
+            AddEndpoint(l, a ? a : b, value);
+        }
+        else
+        {
+            // 両端から、区間に収まる最大の部分木を選ぶ。既存の保留加算を子へ移さない。
+            const auto height = static_cast<std::size_t>(std::bit_width(l ^ r) - 1);
+            const auto u = a ? 0 : std::min<std::size_t>(height, std::countr_zero(l));
+            const auto v = b ? 0 : std::min<std::size_t>(height, std::countr_one(r));
+            l >>= u;
+            r >>= v;
+            AddEndpoint(l, a, value);
+            AddEndpoint(r, b, value);
+            // 左端が左の子なら右隣も区間内。右端では左右を逆にする。
+            for (auto i = u; i < height; ++i)
+            {
+                Apply(l ^ 1, l & 1 ? 0 : value);
+                l /= 2;
+                Pull(l);
+            }
+            for (auto i = v; i < height; ++i)
+            {
+                Apply(r ^ 1, r & 1 ? value : 0);
+                r /= 2;
+                Pull(r);
+            }
+        }
+        while (l > 1)
+        {
+            l /= 2;
+            const auto old = nodes_[l].minimum;
+            Pull(l);
+            if (nodes_[l].minimum == old)
+            {
+                break;
+            }
         }
     }
 
@@ -71,12 +155,36 @@ public:
         {
             return std::nullopt;
         }
-        return Min(0, 0, size(), left, right);
+        if (const auto top = Top(left, right))
+        {
+            return top == 1 ? nodes_[1].minimum : nodes_[top].minimum + nodes_[1].added;
+        }
+        auto [l, r, a, b] = Locate(left, right);
+        T x = a ? nodes_[l].added + nodes_[a].minimum : nodes_[l].minimum;
+        T y = b ? nodes_[r].added + nodes_[b].minimum : nodes_[r].minimum;
+
+        // 兄弟になるまで左右を別に集約し、共通の祖先の加算は一度だけ足す。
+        while (l / 2 != r / 2)
+        {
+            x = l & 1 ? x : std::min(x, nodes_[l ^ 1].minimum);
+            y = r & 1 ? std::min(y, nodes_[r ^ 1].minimum) : y;
+            l /= 2;
+            r /= 2;
+            x += nodes_[l].added;
+            y += nodes_[r].added;
+        }
+        x = l == r ? (b ? y : x) : std::min(x, y);
+        while (l > 1)
+        {
+            l /= 2;
+            x += nodes_[l].added;
+        }
+        return x;
     }
 
     [[nodiscard]] std::optional<T> all_minimum() const noexcept
     {
-        return nodes_.empty() ? std::optional<T>{} : std::optional<T>{nodes_[0].minimum};
+        return nodes_.empty() ? std::optional<T>{} : std::optional<T>{nodes_[1].minimum};
     }
 
 private:
@@ -88,7 +196,7 @@ private:
         {
             throw std::length_error("RangeAddRangeMin: too many elements");
         }
-        return std::vector<Node>(size == 0 ? 0 : 2 * size - 1);
+        return std::vector<Node>(2 * size);
     }
 
     void CheckRange([[maybe_unused]] std::size_t left, [[maybe_unused]] std::size_t right) const
@@ -101,63 +209,88 @@ private:
 #endif
     }
 
-    void Build(std::size_t p, std::size_t begin, std::size_t end, std::span<const T> values)
+    // base = bit_floor(n)。節点 [base, 2*base) は各1～2要素を持つ。
+    // 節点pの左端を2p、2要素の間を2p+1と表す。nが2の冪なら表は不要。
+    std::vector<std::size_t> boundary_;
+
+    void Map(std::size_t p, std::size_t l, std::size_t r, std::size_t base)
     {
-        if (end - begin == 1)
+        if (p >= base)
         {
-            nodes_[p].minimum = values[begin];
+            boundary_[l] = 2 * p;
+            if (l + 1 < r)
+            {
+                boundary_[l + 1] = 2 * p + 1;
+            }
             return;
         }
-        const auto mid = begin + (end - begin) / 2;
-        const auto r = p + 2 * (mid - begin);
-        Build(p + 1, begin, mid, values);
-        Build(r, mid, end, values);
-        nodes_[p].minimum = std::min(nodes_[p + 1].minimum, nodes_[r].minimum);
+        const auto m = l + (r - l) / 2;
+        Map(2 * p, l, m, base);
+        Map(2 * p + 1, m, r, base);
     }
 
-    // 子の値は親の保留加算を含まない。区間加算と最小値が可換なので押し下げを省く。
-    void Add(std::size_t p, std::size_t begin, std::size_t end,
-             std::size_t left, std::size_t right, T value)
+    // 根とその直下は境界表を引かずに区間を特定できる。
+    std::size_t Top(std::size_t left, std::size_t right) const
     {
-        auto &node = nodes_[p];
-        if (left <= begin && end <= right)
+        if (left == 0)
         {
-            node.minimum += value;
-            node.added += value;
+            if (right == size())
+            {
+                return 1;
+            }
+            return right == size() / 2 ? 2 : 0;
+        }
+        return right == size() && left == size() / 2 ? 3 : 0;
+    }
+
+    struct Range
+    {
+        std::size_t l, r; // 両端の節点（両端を含む）
+        std::size_t a, b; // 端で片方だけ使う子の番号。節点全体なら0。
+    };
+
+    Range Locate(std::size_t left, std::size_t right) const
+    {
+        auto l = size() + left, end = size() + right;
+        if (!boundary_.empty())
+        {
+            const auto x = boundary_[left], y = boundary_[right];
+            if ((x | y) & 1)
+            {
+                // 2要素の節点だけ、子を2*base以降に左から詰める。
+                // 境界iより前の余分な要素数は i - (boundary_[i]/2 - base)。
+                const auto offset = 4 * std::bit_floor(size());
+                return {x / 2, (y - 1) / 2, x & 1 ? offset + 2 * left - x : 0,
+                        y & 1 ? offset + 2 * right - y - 1 : 0};
+            }
+            l = x / 2;
+            end = y / 2;
+        }
+        // 両端が同時にそろう段まで一度に上がる。
+        const auto shift = std::countr_zero(l | end);
+        return {l >> shift, (end - 1) >> shift, 0, 0};
+    }
+
+    void AddEndpoint(std::size_t p, std::size_t child, T value)
+    {
+        if (child == 0)
+        {
+            Apply(p, value);
             return;
         }
-        const auto mid = begin + (end - begin) / 2;
-        const auto r = p + 2 * (mid - begin);
-        if (left < mid)
-        {
-            Add(p + 1, begin, mid, left, right, value);
-        }
-        if (right > mid)
-        {
-            Add(r, mid, end, left, right, value);
-        }
-        node.minimum = node.added + std::min(nodes_[p + 1].minimum, nodes_[r].minimum);
+        nodes_[child].minimum += value;
+        nodes_[p].minimum = nodes_[p].added + std::min(nodes_[child].minimum, nodes_[child ^ 1].minimum);
     }
 
-    T Min(std::size_t p, std::size_t begin, std::size_t end, std::size_t left, std::size_t right) const
+    void Apply(std::size_t p, T value)
     {
-        const auto &node = nodes_[p];
-        if (left <= begin && end <= right)
-        {
-            return node.minimum;
-        }
-        const auto mid = begin + (end - begin) / 2;
-        const auto r = p + 2 * (mid - begin);
-        if (right <= mid)
-        {
-            return node.added + Min(p + 1, begin, mid, left, right);
-        }
-        if (left >= mid)
-        {
-            return node.added + Min(r, mid, end, left, right);
-        }
-        return node.added + std::min(Min(p + 1, begin, mid, left, right),
-                                     Min(r, mid, end, left, right));
+        nodes_[p].minimum += value;
+        nodes_[p].added += value;
+    }
+
+    void Pull(std::size_t p)
+    {
+        nodes_[p].minimum = nodes_[p].added + std::min(nodes_[2 * p].minimum, nodes_[2 * p + 1].minimum);
     }
 };
 

@@ -53,9 +53,9 @@ GeneralMatching greedy_then_augment() {
 }
 void run_checks() {
     std::size_t failures=0;
-    for(int operation=0;operation<8;++operation) {
+    for(int operation=0;operation<10;++operation) {
         bool success=false;
-        for(std::ptrdiff_t budget=0;budget<20;++budget) {
+        for(std::ptrdiff_t budget=0;budget<64;++budget) {
             auto target=operation==0?GeneralMatching(9):operation==7?greedy_then_augment():partial();GeneralMatching source(12);source.add_edge(0,1);source.add_edge(1,2);source.solve();
             const auto partners=saved(target.partners());const auto edges=saved(target.edges());const auto old_size=target.size(),old_count=target.matching_size();const bool old_maximum=target.is_maximum();
             const auto* pp=target.partners().data();const auto* ep=target.edges().data();const auto before=live_allocations.load();bool failed=false;allocation_countdown=budget;
@@ -68,6 +68,13 @@ void run_checks() {
                 if(operation==5)assert(target.solve()==4);
                 if(operation==6){auto pairs=target.pairs();assert(pairs.size()==3);}
                 if(operation==7)assert(target.solve()==5);
+                if (operation >= 8) {
+                    // 同じ未完成の対応から、全上限1の経路と補助グラフの両方を試す。
+                    const std::int32_t limits[]{1, 1, 1, operation == 8 ? 1 : 2, 1, 1, 1, 1, 0};
+                    const auto ids = target.solve_b(limits);
+                    assert(ids.size() == 4);
+                    assert(target.matching_size() == old_count && target.is_maximum() == old_maximum);
+                }
             }catch(const std::bad_alloc&){failed=true;++failures;}
             allocation_countdown=-1;
             if(failed) {

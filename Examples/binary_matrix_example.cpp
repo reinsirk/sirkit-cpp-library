@@ -3,6 +3,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
+#include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -11,8 +13,14 @@ void print(const BinaryMatrix& a) {
     for(std::size_t i=0;i<a.rows();++i){for(std::size_t j=0;j<a.cols();++j)std::cout<<a.test(i,j);std::cout<<'\n';}
 }
 int main() {
+    const std::vector<std::string> lines{"10", "01", "11", "next"};
+    std::size_t cursor = 0;
+    const auto rank = BinaryMatrix::rank_from_rows(3, 2, [&]() -> std::string_view {
+        return lines.at(cursor++);
+    });
+    if (rank != 2 || lines.at(cursor) != "next") return 1;
     BinaryMatrix a(2,3);
-    a.set(0,0).set(0,2).set(1,1).set(1,2);
+    a.set_row(0, "101").set_row(1, "011");
     const auto transpose=a.transpose();
     print(transpose);
     const auto product=a*transpose;
