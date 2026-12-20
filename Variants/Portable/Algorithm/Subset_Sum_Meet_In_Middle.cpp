@@ -11,6 +11,7 @@
 // nを重みの個数として、前処理・各照会はO(2^ceil(n/2))時間。保存領域はO(2^ceil(n/2))、照会の追加領域はO(1)。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -18,7 +19,6 @@
 #include <optional>
 #include <span>
 #include <stdexcept>
-#include <vector>
 
 // SIRKIT_NAMESPACE_OPEN_V1
 namespace sirkit {
@@ -44,16 +44,17 @@ public:
 
     [[nodiscard]] std::optional<Selection> select_max_at_most(std::int64_t limit) const
     {
-        auto last = data_->right.size();
+        const auto right_half = data_->right.view();
+        auto last = right_half.size();
         std::optional<Selection> best;
-        for (const auto &left : data_->left)
+        for (const auto &left : data_->left.view())
         {
-            last = right_prefix_end<false>(left.sum, limit, last);
+            while (last != 0 && left.sum + right_half[last - 1].sum > limit) --last;
             if (last == 0)
             {
                 break;
             }
-            const auto &right = data_->right[last - 1];
+            const auto &right = right_half[last - 1];
             const auto sum = left.sum + right.sum;
             const auto mask = left.mask | (std::uint64_t{right.mask} << data_->left_size);
             if (sum == limit)
@@ -70,26 +71,57 @@ public:
 
     [[nodiscard]] std::uint64_t count_at_most(std::int64_t limit) const
     {
-        return count_bounded<false>(limit);
+        const auto right = data_->right.view();
+        auto last = right.size();
+        auto remaining = data_->right_count;
+        std::uint64_t count = 0;
+        for (const auto &left : data_->left.view())
+        {
+            while (last != 0 && left.sum + right[last - 1].sum > limit) remaining -= right[--last].count;
+            if (last == 0) break;
+            count += std::uint64_t{left.count} * remaining;
+        }
+        return count;
     }
 
     [[nodiscard]] std::uint64_t count_exact(std::int64_t target) const
     {
-        return count_bounded<false>(target) - count_bounded<true>(target);
+        const auto right = data_->right.view();
+        auto last = right.size();
+        std::uint64_t count = 0;
+        for (const auto &left : data_->left.view())
+        {
+            while (last != 0 && left.sum + right[last - 1].sum > target) --last;
+            if (last == 0) break;
+            if (left.sum + right[last - 1].sum == target)
+            {
+                count += std::uint64_t{left.count} * right[last - 1].count;
+                --last;
+            }
+        }
+        return count;
     }
 
 private:
     struct Entry
     {
         std::int64_t sum;
-        std::uint32_t mask;
+        std::uint32_t mask, count;
+    };
+
+    struct Half
+    {
+        std::unique_ptr<Entry[]> entries;
+        std::size_t size, offset;
+
+        std::span<const Entry> view() const { return {entries.get() + offset, size}; }
     };
 
     struct Data
     {
-        std::vector<Entry> left;
-        std::vector<Entry> right;
+        Half left, right;
         std::size_t left_size;
+        std::uint32_t right_count;
     };
 
     static constexpr std::size_t kMaxSize = 44;
@@ -123,85 +155,78 @@ private:
             }
         }
         const auto left_size = weights.size() / 2;
-        return {make_half(weights.first(left_size)), make_half(weights.subspan(left_size)), left_size};
+        return {make_half(weights.first(left_size)), make_half(weights.subspan(left_size)), left_size,
+                std::uint32_t{1} << (weights.size() - left_size)};
     }
 
-    static std::vector<Entry> make_half(std::span<const std::int64_t> weights)
+    static Half make_half(std::span<const std::int64_t> weights)
     {
-        std::vector<Entry> entries;
-        entries.reserve(std::size_t{1} << weights.size());
-        entries.push_back({0, 0});
+        Half half{std::make_unique_for_overwrite<Entry[]>(std::size_t{1} << weights.size()), 1, 0};
+        half.entries[0] = {0, 0, 1};
+        std::int64_t total = 0;
         for (std::size_t i = 0; i < weights.size(); ++i)
         {
+            auto *entries = half.entries.get() + half.offset;
             const auto weight = weights[i];
+            total += weight;
             const auto bit = std::uint32_t{1} << i;
-            std::size_t unselected = entries.size();
-            std::size_t selected = entries.size();
-            entries.resize(unselected + selected);
-            // 整列済みの列を、重みを加えた同じ列と末尾から併合する。
-            while (unselected != 0 && selected != 0)
+            auto a = half.size, b = half.size, dest = 2 * half.size;
+            // 二列が離れていれば比較せず、前から順に対応する位置へ書く。
+            if (entries[0].sum + weight > entries[a - 1].sum)
             {
-                const auto selected_sum = entries[selected - 1].sum + weight;
-                const auto dest = unselected + selected - 1;
-                if (entries[unselected - 1].sum > selected_sum)
+                for (std::size_t j = 0; j < a; ++j)
                 {
-                    --unselected;
-                    entries[dest] = entries[unselected];
+                    entries[a + j] = {entries[j].sum + weight, entries[j].mask | bit, entries[j].count};
+                }
+                half.size *= 2;
+                continue;
+            }
+            if (entries[a - 1].sum + weight < entries[0].sum)
+            {
+                for (std::size_t j = 0; j < a; ++j)
+                {
+                    entries[a + j] = entries[j];
+                    entries[j].sum += weight;
+                    entries[j].mask |= bit;
+                }
+                half.size *= 2;
+                continue;
+            }
+            // 和が全体の半分以上の項だけを末尾から作る。
+            while (a != 0 && b != 0)
+            {
+                const auto x = entries[a - 1].sum;
+                const auto y = entries[b - 1].sum + weight;
+                const auto sum = std::max(x, y);
+                if (sum < total - sum) break;
+                if (x > y)
+                {
+                    entries[--dest] = entries[--a];
                 }
                 else
                 {
-                    --selected;
-                    entries[dest] = {selected_sum, entries[selected].mask | bit};
+                    auto entry = entries[--b];
+                    entry.sum = y;
+                    entry.mask |= bit;
+                    if (x == y) entry.count += entries[--a].count;
+                    entries[--dest] = entry;
                 }
             }
-            while (selected != 0)
+            const auto end = 2 * half.size;
+            // 補集合との対応で下半分を復元する。中央の和は既に全通りを数えた。
+            const auto first = dest + (entries[dest].sum == total - entries[dest].sum);
+            const auto gap = dest - (end - first);
+            const auto all = 2 * bit - 1;
+            for (auto j = first; j < end; ++j)
             {
-                --selected;
-                auto &entry = entries[selected];
-                entry.sum += weight;
-                entry.mask |= bit;
+                const auto entry = entries[j];
+                entries[dest - 1 - (j - first)] = {total - entry.sum, all ^ entry.mask, entry.count};
             }
+            // 圧縮で余った先頭を捨てる。offset + size は各段で高々2倍。
+            half.offset += gap;
+            half.size = end - gap;
         }
-        return entries;
-    }
-
-    template<bool Strict>
-    std::size_t right_prefix_end(std::int64_t left_sum, std::int64_t limit, std::size_t last) const
-    {
-        while (last != 0)
-        {
-            const auto sum = left_sum + data_->right[last - 1].sum;
-            if constexpr (Strict)
-            {
-                if (sum < limit)
-                {
-                    break;
-                }
-            }
-            else if (sum <= limit)
-            {
-                break;
-            }
-            --last;
-        }
-        return last;
-    }
-
-    template<bool Strict>
-    std::uint64_t count_bounded(std::int64_t limit) const
-    {
-        std::uint64_t count = 0;
-        auto last = data_->right.size();
-        for (const auto &left : data_->left)
-        {
-            last = right_prefix_end<Strict>(left.sum, limit, last);
-            if (last == 0)
-            {
-                break;
-            }
-            count += last;
-        }
-        return count;
+        return half;
     }
 };
 

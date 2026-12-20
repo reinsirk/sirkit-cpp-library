@@ -7,6 +7,33 @@
 
 ## API
 
+### aho_corasick_links
+
+```text
+template <std::size_t Alphabet = 26, unsigned First = 'a', class Word>
+AhoLinks aho_corasick_links(const std::vector<Word> &patterns);
+```
+
+辞書の親子関係や接尾辞の関係だけが必要なときに使います。テキストを検索する場合は、下の `AhoCorasick` を使ってください。
+
+```cpp
+std::vector<std::string> words = {"he", "she", "he", ""};
+auto links = sirkit::aho_corasick_links(words);
+int she = links.terminal[1];       // 5
+int sh = links.parent[she];        // 4
+int he = links.failure[she];       // 2。辞書にある接頭辞のうち、she の最長の真の接尾辞
+```
+
+状態番号は根が0で、語を入力順に読み、新しい接頭辞が現れるたびに1から振ります。返り値は次の3本の `std::vector<int>` を所有し、元の語を破棄しても使えます。
+
+- `parent[v]` は末尾の1文字を除いた状態です。根の親は0です。
+- `failure[v]` は先頭から1文字以上を除いて得られる最長の状態です。候補が空文字列だけの場合も、根自身の場合も0です。
+- `terminal[i]` は入力の第 `i` 語の終端です。例では `{2, 5, 2, 0}` となり、重複する語は同じ状態を指します。
+
+**制約:** `Word` は `std::string` または `std::string_view` です。参照先の文字列は呼び出し中に有効である必要があります。文字範囲は `AhoCorasick` と同じです。範囲外の文字は検査有効時に `std::out_of_range`、根を含む状態数が `INT_MAX` を超えると `std::length_error` になります。辞書が空なら根だけが残り、`terminal` は空です。
+
+**計算量:** 総文字数を L、子が2個以上ある状態数を B として、時間・領域ともに O(1+P+L+B×Alphabet) です。全語が長い接頭辞を共有する場合も、総文字数に応じて領域を予約します。
+
 ### AhoCorasick
 
 ```text

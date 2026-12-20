@@ -19,6 +19,28 @@ explicit PrefixSum(std::span<const T> values = {});
 
 長さ `N` の配列から累積和を作ります。空配列も渡せます。`T{}` は加法の単位元で、累積和と差が `T` に収まることが前提です。時間・領域は `O(N)` です。
 
+## 値を読みながら構築する
+
+```cpp
+template <class ValueAt>
+PrefixSum(std::size_t n, ValueAt value_at);
+```
+
+元の配列を残す必要がない場合は、要素数 `n` と、添字 `i` を受け取ってその位置の値を返す関数 `value_at` を渡します。次の例では、標準入力の整数を順番に読みながら累積和を作ります。合計の型は明示します。
+
+```cpp
+std::size_t n;
+std::cin >> n;
+const sirkit::PrefixSum<std::int64_t> sums(n, [](std::size_t) {
+    std::int64_t x;
+    std::cin >> x;
+    return x;
+});
+std::cout << sums.sum(0, n) << '\n';
+```
+
+`value_at(i)` は `i = 0, 1, …, n-1` の順に各1回呼ばれます。`n = 0` なら呼びません。戻り値は `T` の累積和に加算できる型にします。関数は構築後に保持しません。呼び出しと加算が定数時間なら構築時間は $O(n+1)$、累積和の保存領域は $O(n+1)$ です。先頭のゼロを含めて `n+1` 個の要素が `std::vector<T>::max_size()` を超える場合は `std::length_error` を送出します。
+
 ## `prefix`
 
 ```text

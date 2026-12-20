@@ -167,8 +167,41 @@ int main()
     exhaustive_boxes<2>({2, 3});
     exhaustive_boxes<3>({2, 1, 3});
     exhaustive_boxes<4>({2, 2, 1, 3});
+    exhaustive_boxes<2>({1, 1});
     scalar_api();
     imos_api();
+
+    using Grid = sirkit::CumulativeSum2D<int>;
+    std::vector<int> shape{2, 3};
+    const std::vector<int> left{1, 0};
+    const std::vector<std::size_t> right{2, 3};
+    Grid points(shape);
+    shape.clear();
+    points.add(left, 5);
+    points.add({1, 2}, 7);
+    points.build();
+    assert(points.query(left, right) == 12);
+    assert(points.query(left, {2, 2}) == 5);
+    assert(points.query(Grid::Index{1, 1}, right) == 7);
+    Grid boxes(right);
+    boxes.imos(left, right, 3);
+    boxes.imos(left, {2, 1});
+    boxes.imos({1, 1}, right, -2);
+    boxes.build();
+    assert(boxes.imos_get(left) == 4);
+    assert(boxes.imos_get(std::vector<int>{1, 2}) == 1);
+    assert(boxes.imos_get(0, 2) == 0);
+    sirkit::CumulativeSumND<int, 4> hyper(std::vector<int>{1, 1, 2, 3});
+    hyper.add(std::vector<int>{0, 0, 1, 2}, 9);
+    hyper.build();
+    assert(hyper.query({}, std::vector<int>{1, 1, 2, 3}) == 9);
+
+#ifndef SKIP_RUNTIME_CHECKS
+    expect_exception<std::invalid_argument>([&] { Grid bad(shape); });
+    expect_exception<std::invalid_argument>([&] { points.query(left, std::vector<int>{2, 3, 4}); });
+    expect_exception<std::out_of_range>([&] { Grid bad(std::vector<int>{-1, 2}); });
+    expect_exception<std::out_of_range>([&] { boxes.imos_get(std::vector<int>{1, -1}); });
+#endif
 
     const std::size_t largest = std::numeric_limits<std::size_t>::max();
     sirkit::CumulativeSum3D<int> empty(0, largest, 2);

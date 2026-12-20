@@ -6,6 +6,7 @@
 // API一覧
 // PrefixSum: std::vectorを渡して要素型を推論できる。
 // PrefixSum<T>(values={}): 長さNの配列から累積和を作る。時間・領域O(N)。空配列も可。
+// PrefixSum<T>(n,value_at): i=0..n-1の順にvalue_at(i)を1回ずつ呼んで構築。O(n)領域。
 // size(): 元の配列の要素数。O(1)。
 // prefix(r): [0,r)の和。0<=r<=size()。O(1)。
 // sum(l,r): [l,r)の和。0<=l<=r<=size()。O(1)。空区間の和は0。
@@ -28,19 +29,29 @@ class PrefixSum
 {
 public:
     explicit PrefixSum(std::span<const T> values = {})
+        : PrefixSum(values.size(), [values](std::size_t i) -> const T & { return values[i]; })
     {
-        sums_.reserve(values.size());
+    }
+
+    template <class ValueAt>
+    PrefixSum(std::size_t n, ValueAt value_at)
+    {
+        if (n == 0) return;
+        if (n >= sums_.max_size()) throw std::length_error("PrefixSum: size");
+        // S[0] も保持し、左右どちらの端点もそのまま添字にする。
+        sums_.reserve(n + 1);
         T total{};
-        for (const T &value : values)
+        sums_.push_back(total);
+        for (std::size_t i = 0; i < n; ++i)
         {
-            total = total + value;
+            total = total + value_at(i);
             sums_.push_back(total);
         }
     }
 
     std::size_t size() const noexcept
     {
-        return sums_.size();
+        return sums_.empty() ? 0 : sums_.size() - 1;
     }
 
     T prefix(std::size_t right) const
@@ -68,7 +79,7 @@ public:
 private:
     T prefix_unchecked(std::size_t right) const
     {
-        return right == 0 ? T{} : sums_[right - 1];
+        return sums_.empty() ? T{} : sums_[right];
     }
 
     std::vector<T> sums_;

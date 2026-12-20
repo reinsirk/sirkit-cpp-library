@@ -4,6 +4,10 @@
 
 using namespace sirkit;
 int main() {
+    const std::vector<std::string> words = {"he", "she", "he", ""};
+    const auto links = aho_corasick_links(words);
+    const int she = links.terminal[1];
+    if (links.failure[she] != links.terminal[0] || links.parent[she] != 4) return 1;
     AhoCorasick<> automaton;
     automaton.add("he"); automaton.add("she"); automaton.add("he"); automaton.add("");
     automaton.build();

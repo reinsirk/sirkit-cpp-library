@@ -191,6 +191,31 @@ void CheckRandom()
     }
 }
 
+void CheckPartialRuns()
+{
+    std::vector<Affine> values;
+    for (Index i = 0; i < 97; ++i)
+    {
+        values.emplace_back(i + 2, i * i + 7);
+    }
+    Array tree(values);
+    for (auto [left, right] : {std::pair<Index, Index>{2, 17}, {25, 58}, {65, 96}, {44, 66}})
+    {
+        const Affine value(left + 3, right + 1);
+        tree.assign(left, right, value);
+        std::fill(values.begin() + left, values.begin() + right, value);
+    }
+    for (Index left = 0; left < values.size(); ++left)
+    {
+        auto expected = Identity();
+        for (Index i = left; i < values.size(); ++i)
+        {
+            expected = Compose(expected, values[i]);
+            assert(Same(tree.prod(left, i + 1), expected));
+        }
+    }
+}
+
 void CheckAlternatingBorders()
 {
     constexpr std::size_t n = 8192;
@@ -222,5 +247,6 @@ int main()
     CheckConstructor();
     CheckHugeLength();
     CheckRandom();
+    CheckPartialRuns();
     CheckAlternatingBorders();
 }

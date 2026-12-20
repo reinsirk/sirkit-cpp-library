@@ -48,6 +48,26 @@ void append(std::string_view more);
 
 **計算量:** 1バイトは償却O(Alphabet)、最悪O(n+Alphabet)。mバイトの追加はO(Alphabet*m)。
 
+### append_with_suffixes
+
+```cpp
+std::vector<std::int32_t> append_with_suffixes(std::string_view more);
+```
+
+文字列をまとめて追加し、各バイトを追加した時点の最長回文接尾辞の頂点番号を返します。戻り値の要素数は `more.size()` です。すでに木に入っている文字列も含めて接尾辞を探します。
+
+```cpp
+sirkit::PalindromicTree<> tree("ab");
+auto ids = tree.append_with_suffixes("ac");
+// "aba" の最長回文接尾辞は "aba"、"abac" では "c"。
+auto first = tree.length(ids[0]);  // 3
+auto last = tree.length(ids[1]);   // 1
+```
+
+空の入力では木を変更せず、空の配列を返します。`append` と同じバイト範囲を指定してください。検査有効時に不正なバイトがあると、その直前までの追加を反映して `std::invalid_argument` を送出します。番号が不要なら `append(more)` で戻り値の配列を省けます。
+
+**計算量:** 1バイトずつ追加する場合と同じ償却時間で、戻り値に O(m) 領域を使います。
+
 ### size
 
 ```text

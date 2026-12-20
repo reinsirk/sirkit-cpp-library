@@ -63,6 +63,26 @@ int main()
         }
     }
 
+    // z^p a z^q は、z だけの p+q 種類と z^i a z^j の (p+1)(q+1) 種類。
+    // a の位置を区画境界の前後に置き、同じ枝を何度も飛ばす順位を調べる。
+    for (std::uint64_t q : {1023, 1024, 1025, 3072})
+    {
+        constexpr std::uint64_t p = 2050;
+        const std::string prefix(p, 'z');
+        const std::string text = prefix + 'a' + std::string(q, 'z');
+        const sirkit::DistinctSubsequenceOrder order(text);
+        const auto total = p + q + (p + 1) * (q + 1);
+        assert(order.count_distinct() == total);
+        assert(order.prefix_count("a") == q + 1);
+        assert(order.prefix_count(prefix + 'a') == q + 1);
+        assert(order.prefix_count(prefix + "za") == 0);
+        assert(order.rank_of(prefix) == p * (q + 2));
+        assert(order.kth_smallest(p * (q + 2)) == prefix);
+        assert(order.kth_smallest(p * (q + 2) + 1) == prefix + 'a');
+        assert(order.kth_smallest(total) == std::string(p + q, 'z'));
+        assert(!order.rank_of(prefix + "za"));
+    }
+
     std::string all_bytes;
     for (unsigned byte = 0; byte < 64; ++byte)
     {
@@ -78,6 +98,11 @@ int main()
     assert(saturated.kth_smallest(cap) == std::string({char{0}, char{63}, char{64}}));
     assert(saturated.rank_of(std::string(1, 64)) == cap);
     assert(saturated.prefix_count(std::string(1, 0)) == cap);
+    // 順位が上限に達しても、残りの文字が本当に存在するかを確認する。
+    assert(!saturated.rank_of(std::string(2, 64)));
+    const sirkit::DistinctSubsequenceOrder longer(all_bytes + "xy");
+    assert(longer.rank_of(std::string(1, 64) + "x") == cap);
+    assert(!longer.rank_of(std::string(1, 64) + "xx"));
     const auto shared = saturated;
     const auto moved = std::move(saturated);
     assert(shared.kth_smallest(cap) == moved.kth_smallest(cap));

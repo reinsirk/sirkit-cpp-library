@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/lyndon_factorization
-// Submission: https://judge.yosupo.jp/submission/419649
+// Submission: https://judge.yosupo.jp/submission/425027
 
 // Library: String/Lyndon_Factorization.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -13,6 +13,7 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <cstddef>
+#include <cstring>
 #include <string_view>
 #include <vector>
 
@@ -30,18 +31,46 @@ inline std::vector<std::size_t> lyndon_factorization(std::string_view text)
         std::size_t scan = begin + 1;
         std::size_t compare = begin;
         // 同じ Lyndon 語の繰り返しとして読める最長接頭辞を探す。
-        for (; scan < text.size(); ++scan)
+        while (scan < text.size())
         {
-            const auto current = static_cast<unsigned char>(text[compare]);
-            const auto next = static_cast<unsigned char>(text[scan]);
-            if (current > next)
+            // 両位置から32文字一致すれば、周期を保ったまま進める。
+            if (text.size() - scan >= 32 &&
+                std::memcmp(text.data() + compare, text.data() + scan, 32) == 0)
+            {
+                compare += 32;
+                scan += 32;
+                continue;
+            }
+            const auto end = text.size() - scan < 32 ? text.size() : scan + 32;
+            for (; scan < end; ++scan)
+            {
+                const auto current = static_cast<unsigned char>(text[compare]);
+                const auto next = static_cast<unsigned char>(text[scan]);
+                if (current > next)
+                {
+                    break;
+                }
+                compare = current < next ? begin : compare + 1;
+            }
+            if (scan != end)
             {
                 break;
             }
-            compare = current < next ? begin : compare + 1;
         }
         const auto period = scan - compare;
         // scan までに読み切れた因子を一括で出す。
+        const auto count = (scan - begin) / period;
+        if (count >= 64)
+        {
+            const auto offset = boundaries.size();
+            boundaries.resize(offset + count);
+            for (std::size_t i = 0; i < count; ++i)
+            {
+                boundaries[offset + i] = begin + (i + 1) * period;
+            }
+            begin += count * period;
+            continue;
+        }
         do
         {
             begin += period;

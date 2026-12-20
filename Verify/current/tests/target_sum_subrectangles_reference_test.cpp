@@ -41,6 +41,19 @@ void boundary_cases()
     assert(count_subrectangles_with_sum(0, 100, 0, unused) == 0);
     assert(count_subrectangles_with_sum(100, 0, 10, unused) == 0);
 
+    const auto zero = [](int, int) { return 0; };
+    assert(count_subrectangles_with_sum(1, 100000, 0, zero) == 5000050000ULL);
+    assert(count_subrectangles_with_sum(100000, 1, 1, zero) == 0);
+
+    // 幅が配列を使う上限の帯、その直後の帯、全て相殺される帯を混ぜる。
+    for (int step : {12, 13})
+    {
+        const auto alternating = [step](int r, int c) { return (r + c) % 2 ? -step : step; };
+        assert(count_subrectangles_with_sum(3, 2, 0, alternating) == 10);
+        assert(count_subrectangles_with_sum(3, 2, step, alternating) == 4);
+        assert(count_subrectangles_with_sum(3, 2, -step, alternating) == 4);
+    }
+
     constexpr Value low = std::numeric_limits<Value>::min();
     constexpr Value high = std::numeric_limits<Value>::max();
     const auto low_cell = [](int, int)

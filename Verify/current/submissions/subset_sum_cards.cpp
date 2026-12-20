@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://atcoder.jp/contests/abc271/tasks/abc271_d
-// Submission: https://atcoder.jp/contests/abc271/submissions/81108539
+// Submission: https://atcoder.jp/contests/abc271/submissions/81540158
 
 // Library: Algorithm/Subset_Sum.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -17,6 +17,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <memory>
 #include <optional>
 #include <span>
 #include <stdexcept>
@@ -51,13 +52,15 @@ inline std::optional<std::vector<std::size_t>> subset_sum(std::span<const std::s
         throw std::length_error("subset_sum: target too large");
     }
 
-    std::vector<std::size_t> choice(target + 1, values.size());
+    // 初めて到達した和だけ書き、復元時も到達済みの和だけを読む。
+    auto choice = std::make_unique_for_overwrite<std::size_t[]>(target + 1);
     constexpr unsigned kBits = 64;
     constexpr auto kOnes = std::numeric_limits<std::uint64_t>::max();
     const auto high = target / kBits;
     const auto last_mask = kOnes >> (kBits - 1 - target % kBits);
     std::vector<std::uint64_t> reachable(high + 1);
     reachable[0] = 1;
+    std::size_t limit = 0, first = 0;
     for (std::size_t i = 0; i < values.size(); ++i)
     {
         const auto value = values[i];
@@ -67,8 +70,11 @@ inline std::optional<std::vector<std::size_t>> subset_sum(std::span<const std::s
         }
         const auto whole = value / kBits;
         const auto bits = value % kBits;
+        // 既に全ビットが立った接頭部と、処理済みの値の総和を超える部分は変化しない。
+        limit += std::min(value, target - limit);
+        const auto low = std::max(whole, first);
         // 上位から移すことで、同じ要素を2回使わない。
-        for (auto word = high + 1; word-- > whole;)
+        for (auto word = limit / kBits + 1; word-- > low;)
         {
             auto added = reachable[word - whole] << bits;
             if (bits != 0 && word > whole)
@@ -88,7 +94,7 @@ inline std::optional<std::vector<std::size_t>> subset_sum(std::span<const std::s
                 fresh &= fresh - 1;
             }
         }
-        if (choice[target] != values.size())
+        if ((reachable[high] >> (target % kBits)) != 0)
         {
             for (auto sum = target; sum != 0;)
             {
@@ -99,6 +105,8 @@ inline std::optional<std::vector<std::size_t>> subset_sum(std::span<const std::s
             std::ranges::reverse(result);
             return result;
         }
+        // 目標ビットが未到達なので、最後のワードまでには必ず止まる。
+        while (reachable[first] == kOnes) ++first;
     }
     return std::nullopt;
 }

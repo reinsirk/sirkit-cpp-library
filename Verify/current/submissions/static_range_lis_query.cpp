@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: d9140b254704e70625bc2857653e4fb7aa22901e964c3c97bbea57fbc13049f6
+// Verify-SHA256: 25cb97e286db1e60edd5bc0ae7fbb2b45e77be874fd457d06dea9aa80e71ecb9
 // Verify: https://judge.yosupo.jp/problem/static_range_lis_query
-// Submission: https://judge.yosupo.jp/submission/422841
+// Submission: https://judge.yosupo.jp/submission/424985
 
 // Library: Algorithm/Static_Range_LIS.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -45,7 +45,7 @@ namespace sirkit {
 
 namespace detail
 {
-inline constexpr unsigned kLisSmallProduct = 24;
+inline constexpr unsigned kLisSmallProduct = 128;
 inline constexpr std::size_t kLisScalarLeaf = 512;
 inline constexpr std::size_t kLisVectorLeaf = 2048;
 
@@ -142,10 +142,9 @@ inline void StaticLisSmallProduct(std::span<const Index> a, std::span<const Inde
         while (j != 0 && order_b[j - 1] > value)
         {
             order_b[j] = order_b[j - 1];
-            if (inverse_a[j - 1] < inverse_a[j])
-            {
-                std::swap(inverse_a[j - 1], inverse_a[j]);
-            }
+            const auto x = inverse_a[j - 1], y = inverse_a[j];
+            inverse_a[j - 1] = std::max(x, y);
+            inverse_a[j] = std::min(x, y);
             --j;
         }
         order_b[j] = value;
@@ -162,6 +161,27 @@ inline void StaticLisUnitProduct(std::span<const Index> a, std::span<const Index
                                  std::span<Index> out, std::span<Index> work)
 {
     const auto n = a.size();
+    // 恒等順列はこの積の単位元。片側が恒等なら分割せずに済む。
+    const auto identity = [](std::span<const Index> p) {
+        for (std::size_t i = 0; i < p.size(); ++i)
+        {
+            if (p[i] != i)
+            {
+                return false;
+            }
+        }
+        return true;
+    };
+    if (identity(a))
+    {
+        std::copy(b.begin(), b.end(), out.begin());
+        return;
+    }
+    if (identity(b))
+    {
+        std::copy(a.begin(), a.end(), out.begin());
+        return;
+    }
     if (n <= kLisSmallProduct)
     {
         StaticLisSmallProduct(a, b, out);
@@ -170,9 +190,8 @@ inline void StaticLisUnitProduct(std::span<const Index> a, std::span<const Index
     const auto middle = n / 2;
     auto inverse_b = work.first(n), input_a = work.subspan(n, n), input_b = work.subspan(2 * n, n);
     auto row_origin = work.subspan(3 * n, n), column_origin = work.subspan(4 * n, n);
-    auto column_rank = work.subspan(5 * n, n);
     // 小さい積は片方ずつ計算し、同じ作業領域を使い回す。
-    const auto child_work = work.subspan(6 * n);
+    const auto child_work = work.subspan(5 * n);
     std::size_t lower_row = 0, upper_row = middle;
     std::size_t lower_col = 0, upper_col = middle;
     for (std::size_t i = 0; i < n; ++i)
@@ -189,11 +208,8 @@ inline void StaticLisUnitProduct(std::span<const Index> a, std::span<const Index
         const bool upper = inverse_b[j] >= middle;
         const auto k = upper ? upper_col++ : lower_col++;
         column_origin[k] = static_cast<Index>(j);
-        column_rank[j] = static_cast<Index>(k - upper * middle);
-    }
-    for (std::size_t k = 0; k < n; ++k)
-    {
-        input_b[k] = column_rank[b[k]];
+        // 元の行へ直接書き、列順位の表とその引き直しを省く。
+        input_b[inverse_b[j]] = static_cast<Index>(k - upper * middle);
     }
 
     StaticLisUnitProduct<Index>(input_a.first(middle), input_b.first(middle), out.first(middle), child_work);

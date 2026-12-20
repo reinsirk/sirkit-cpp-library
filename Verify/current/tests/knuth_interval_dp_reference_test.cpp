@@ -46,6 +46,28 @@ void boundary_cases()
     assert(single.get(0, 1) == 0 && !single.split(0, 1));
     assert(no_length.get(5, 5) == 0 && !no_length.split(5, 5));
 
+    // 長さ2だけを保存する場合と、長さ1の一時表を使う場合の境界。
+    for (int limit : {2, 3, 4, 128})
+    {
+        int calls = 0;
+        const KnuthIntervalDP flat(128, limit, [&](int left, int right)
+        {
+            assert(0 <= left && right <= 128 && 2 <= right - left && right - left <= limit);
+            ++calls;
+            return 0;
+        });
+        for (int span = 2; span <= limit; ++span)
+        {
+            for (int l = 0; l <= 128 - span; ++l)
+            {
+                assert(flat.get(l, l + span) == 0);
+                assert(flat.split(l, l + span) == l + span - 1);
+                --calls;
+            }
+        }
+        assert(calls == 0);
+    }
+
     KnuthIntervalDP tied(5, zero);
     assert(tied.get(0, 5) == 0 && tied.split(0, 5) == 4);
     auto copied = tied;

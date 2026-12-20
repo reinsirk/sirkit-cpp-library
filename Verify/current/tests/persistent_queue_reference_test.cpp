@@ -51,6 +51,37 @@ int main()
     assert(queue.front(queue.pop(branch)) == -17);
     assert(queue.front(queue.push(queue.pop(one), 21)) == 21);
 
+    // 共通の長い経路に分岐を加え、途中から連番になる場合を検査する。
+    Queue history;
+    Version prefix;
+    for (int i = 0; i < 256; ++i)
+    {
+        prefix = history.push(prefix, i);
+    }
+    const auto first_branch = history.push(prefix, -1);
+    auto second_branch = history.push(prefix, -2);
+    for (int i = 0; i < 256; ++i)
+    {
+        assert(history.front(second_branch) == i);
+        second_branch = history.pop(second_branch);
+    }
+    assert(history.front(second_branch) == -2);
+    assert(history.front(first_branch) == 0);
+
+    // 2本を交互に延ばすと、先頭の番号+1は常に別の枝に属する。
+    Version even, odd;
+    for (int i = 0; i < 1024; i += 2)
+    {
+        even = history.push(even, i);
+        odd = history.push(odd, i + 1);
+    }
+    for (int i = 0; i < 1024; i += 2)
+    {
+        assert(history.front(even) == i && history.front(odd) == i + 1);
+        even = history.pop(even);
+        odd = history.pop(odd);
+    }
+
     auto copy = queue;
     const auto branched_again = copy.push(two, queue.front(three));
     assert(queue.front(queue.pop(queue.pop(branched_again))) == 7);

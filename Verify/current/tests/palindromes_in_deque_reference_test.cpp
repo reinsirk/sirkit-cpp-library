@@ -99,6 +99,23 @@ int main()
 {
     exhaustive(Deque(), "", 7);
 
+    // 入れ子の回文で複数文字の表を作り、コピー後も両端から各文字で延長する。
+    Deque nested;
+    const std::string word = "zazmzazbzazmzaz";
+    for (char c : word)
+    {
+        nested.push_back(c);
+    }
+    for (char c = 'a'; c <= 'z'; ++c)
+    {
+        auto both = nested;
+        both.push_back(c);
+        compare(both, word + c);
+        both.pop_back();
+        both.push_front(c);
+        compare(both, c + word);
+    }
+
     std::mt19937 random(724194);
     for (int trial = 0; trial < 120; ++trial)
     {

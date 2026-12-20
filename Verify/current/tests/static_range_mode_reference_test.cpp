@@ -69,6 +69,15 @@ int main()
     const auto tied = fringe_mode.query(10, 88);
     assert(tied && (tied->first == 1 || tied->first == 2) && tied->second == 10);
     CheckAllRanges(fringe);
+    // 完全ブロックだけで全体の最頻数に達する場合と、端で初めて達する場合。
+    std::vector<int> grouped(144);
+    for (int i = 0; i < 144; ++i)
+    {
+        grouped[i] = i / 6;
+    }
+    CheckAllRanges(grouped);
+    grouped.back() = grouped.front();
+    CheckAllRanges(grouped);
 
     std::mt19937 rng(7336798);
     for (int trial = 0; trial < 650; ++trial)

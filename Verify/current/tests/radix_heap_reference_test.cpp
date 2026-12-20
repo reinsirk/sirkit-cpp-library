@@ -70,6 +70,15 @@ int main()
     }
 
     sirkit::RadixHeap<unsigned char, std::unique_ptr<int>> movable;
+    movable.emplace(8, std::make_unique<int>(88));
+    movable.emplace(15, std::make_unique<int>(15));
+    assert(*movable.pop().second == 88 && *movable.pop().second == 15);
+    movable.clear();
+    movable.emplace(7, std::make_unique<int>(1));
+    movable.emplace(7, std::make_unique<int>(2));
+    assert(movable.pop().first == 7 && movable.lower_bound() == 7);
+    assert(movable.pop().first == 7 && movable.empty());
+    movable.clear();
     movable.emplace(127, std::make_unique<int>(33));
     movable.emplace(10, std::make_unique<int>(44));
     assert(*movable.pop().second == 44 && *movable.pop().second == 33);

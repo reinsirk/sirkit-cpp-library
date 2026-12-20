@@ -2,7 +2,64 @@
 
 `LinkCutTree<T,Op>`は、辺を追加・削除する森で頂点の値とパスの和などを管理します。頂点番号は0始まりです。孤立頂点から `link` で辺を足す方法と、親の一覧から森を一括構築する方法があります。 [基本例](../Examples/link_cut_tree_example.cpp)・[非可換合成](../Examples/link_cut_tree_composite_example.cpp)・[遅延作用](../Examples/link_cut_tree_lazy_example.cpp)
 
-以下、Nは要素数です。値の演算・コピーをO(1)として計算量を記します。
+以下、Nは頂点数です。値の演算・コピーをO(1)として計算量を記します。
+
+```cpp
+sirkit::LinkCutTree<std::int64_t> tree(std::vector<std::int64_t>{2,4,1,7});
+tree.link(0,1); tree.link(1,2); tree.link(1,3);
+auto sum = tree.path_prod(2,3); // optionalに12が入る。1+4+7。
+tree.cut(1,3);
+auto missing = tree.path_prod(2,3); // nullopt。
+```
+
+同じ頂点へのパスでは集約値がその頂点の値、頂点数が1、辺数が0です。パス操作・`link`・`cut` は根の向きを変える場合があります。根が重要なら `make_root` または `lca` の引数で明示してください。取得も補助木を変更するため非 `const` です。
+
+## 演算とパス更新
+
+Opはconst呼出可能な結合演算、identityは左右の単位元です。左右の順序を保ち、写像合成などの非可換な集約も扱えます。T・Actionはcopyable、設定はconst呼出可能・move_constructibleで、破棄が例外を投げない型を使います。
+
+パス更新には`LinkCutTree<T,Op,Action,Mapping,Composition>`を指定します。Mappingは`mapping(f,集約値,頂点数)`で更新後の集約を返し、Compositionは`composition(newer,older)`でolderの後にnewerを適用する更新を返します。更新は集約へ分配でき、反転と可換であることが前提です。作用なしの型は更新用の状態を持ちません。
+
+構築はO(N+1)時間・領域、森操作は償却O(log(N+1))、1回は最悪O(N+1)です。値・更新のコピーや演算をO(1)とします。数値は途中計算も値域内に収め、コールバックから同じ木へ再入しないでください。
+
+### 可換な集約
+
+和や最小値など、`op(a,b) == op(b,a)` が常に成り立つときは、第6テンプレート引数 `Commutative` に `true` を指定できます。逆順の集約を保存せず、再計算も省きます。既定値は `false` です。整数型 `T` の `std::plus<T>` では指定を省いても同じ最適化を行います。
+
+次の例では頂点の値を合計し、経路上の各頂点に同じ数を足します。頂点数が `n` なら合計は `n * delta` 増えます。
+
+```cpp
+using I = std::int64_t;
+struct AddToSum {
+    I operator()(I delta, I sum, std::size_t n) const {
+        return sum + delta * static_cast<I>(n);
+    }
+};
+using Tree = sirkit::LinkCutTree<I, std::plus<>, I, AddToSum, std::plus<>, true>;
+const std::vector<I> values{1, 2, 3, 4};
+const std::vector<int> parents{-1, 0, 1, 1};
+auto tree = Tree::from_parents(values, parents);
+tree.apply(2, 3, 10);             // 頂点 2, 1, 3 がそれぞれ 13, 12, 14 に変わる
+auto sum = tree.path_prod(3, 2);  // 14 + 12 + 13 = 39
+```
+
+可換性が必要なのは頂点の値をまとめる `Op` です。更新の合成 `Composition` は順序によって結果が変わっても構いません。たとえば経路の和を求めるなら、各頂点の値を $ax+b$ に置き換える更新にも `true` を使えます。
+
+### 順序が重要な集約
+
+頂点ごとの写像をパス順に合成するときは、`Commutative` を既定値のまま使います。たとえば $f(x)=2x$ の後に $g(x)=x+1$ を適用すると $2x+1$ ですが、逆順では $2x+2$ になります。
+
+通常は `Op::operator()` だけで両方向を計算できます。計算の一部を共有できる場合は、`Op` に次のような `const` メンバー関数を追加できます。
+
+```cpp
+std::pair<T, T> path_aggregate(const T& left, const T& left_rev, const T& value,
+                               const T& right, const T& right_rev) const {
+    return {(*this)((*this)(left, value), right),
+            (*this)((*this)(right_rev, value), left_rev)};
+}
+```
+
+`left` と `right` はそれぞれ左右の部分木の正順の集約、`left_rev` と `right_rev` は逆順の集約です。空の部分木には両方向とも単位元を使います。ペアの第1要素は正順、第2要素は逆順です。上の式と結果が一致するように計算をまとめてください。たとえば一次関数の合成では、一次係数の積を両方向で共有できます。
 
 ## コンストラクタ
 
@@ -272,29 +329,11 @@ friend void swap(LinkCutTree& first, LinkCutTree& second) noexcept;
 
 **計算量:** O(1)。値型・比較器のswapの費用は別です。
 
-```cpp
-LinkCutTree<std::int64_t> tree(std::vector<std::int64_t>{2,4,1,7});
-tree.link(0,1); tree.link(1,2); tree.link(1,3);
-auto sum = tree.path_prod(2,3); // optionalに12が入る。1+4+7。
-tree.cut(1,3);
-auto missing = tree.path_prod(2,3); // nullopt。
-```
-
-同じ頂点へのパスでは集約値がその頂点の値、頂点数が1、辺数が0になります。パス操作・link・cutは根の向きを変える場合があります。根が重要ならmake_rootまたはlcaの引数で明示します。取得も補助木を変更するため非constです。
-
-## 演算とパス更新
-
-Opはconst呼出可能な結合演算、identityは左右の単位元です。左右の順序を保ち、写像合成などの非可換な集約も扱えます。T・Actionはcopyable、設定はconst呼出可能・move_constructibleで、破棄が例外を投げない型を使います。
-
-パス更新には`LinkCutTree<T,Op,Action,Mapping,Composition>`を指定します。Mappingは`mapping(f,集約値,頂点数)`で更新後の集約を返し、Compositionは`composition(newer,older)`でolderの後にnewerを適用する更新を返します。更新は集約へ分配でき、反転と可換であることが前提です。作用なしの型は更新用の状態を持ちません。
-
-構築はO(N+1)時間・領域、森操作は償却O(log(N+1))、1回は最悪O(N+1)です。値・更新のコピーや演算をO(1)とします。数値は途中計算も値域内に収め、コールバックから同じ木へ再入しないでください。
-
 ## 所有権と検査
 
 コピーは頂点・辺・遅延の領域が独立し、演算設定はconstで共有します。移動はnoexcept・O(1)、移動元は同じ設定の空の森として再利用できます。コピー代入・resetは確保やコピーの失敗時に元を保ちます。resetはO(旧N+新N+1)、clearはO(N+1)です。
 
-森操作中に値・演算・更新等が例外を投げると、`usable()==false`になります。reset・clear・代入で復旧するまで森操作はlogic_errorを投げます。失敗状態をコピー・移動した先も復旧が必要です。演算の外部状態は巻き戻しません。
+森操作中に値のコピーや演算で例外が出ると `usable() == false` になり、以後の森操作は `std::logic_error` を投げます。`reset`・`clear`・代入のいずれかで復旧してください。無効な木をコピー・移動した先も復旧が必要です。演算の外部状態は巻き戻しません。
 
 頂点番号は既定で検査し、`SKIP_RUNTIME_CHECKS`で除きます。N<=INT_MAXの容量保護、接続・辺・順位による戻り値、例外後の無効化は常に維持します。番号の入力検査エラーでは無効化しません。
 

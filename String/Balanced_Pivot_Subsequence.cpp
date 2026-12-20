@@ -6,17 +6,19 @@
 // BalancedPivotSubsequenceIndex(text,left,middle,right): 3バイトを指定し、固定文字列をO(n+1)時間・領域で前処理。
 // size(): 元の文字列のバイト数、O(1)。コピーは独立し、移動元は空になる。
 // query(l,r): 半開区間[l,r)でleft^k,middle,right^kとなる最長部分列の中央位置とk。中央がなければnullopt。
-// queryはO(1+log(n+1))時間。同点なら最小の中央位置を返す。指定3バイトが重なってもよい。
+// queryはO(1)時間。同点なら最小の中央位置を返す。指定3バイトが重なってもよい。
 // BalancedPivotSubsequenceResultのpivotは元の0始まり位置、pairsは両側それぞれの個数。length(): 2*pairs+1、O(1)。
 
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
-#include <algorithm>
+#include <bit>
 #include <cstddef>
-#include <iterator>
+#include <cstdint>
+#include <cstring>
 #include <optional>
 #include <stdexcept>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 
@@ -38,27 +40,162 @@ struct BalancedPivotSubsequenceResult
 
 class BalancedPivotSubsequenceIndex
 {
-    struct Counts
+    struct Rank
     {
-        std::size_t left;
-        std::size_t right;
+        std::uint64_t mask = 0;
+        std::size_t count = 0;
+
+        // この語の先頭より前の個数と、語の中で i より前の個数を足す。
+        std::size_t before(std::size_t i) const noexcept
+        {
+            const auto prefix = (std::uint64_t{1} << (i % 64)) - 1;
+            // 左右の文字が連続する区間では、popcount 命令がなくても長さをそのまま使える。
+            const auto active = mask & prefix;
+            return count + (active == prefix ? i % 64 : std::popcount(active));
+        }
     };
 
-    std::vector<Counts> prefixes_;
+    struct Block
+    {
+        Rank left, right;
+        std::uint64_t middle = 0;
+        std::size_t next = 0; // 次の語以降で最初の中央。なければ n_。
+    };
+
+    std::size_t n_ = 0;
+    std::vector<Block> blocks_;
+    std::vector<Rank> steps_;
     std::vector<std::size_t> pivots_;
+
+    // 8 バイトのうち key に等しい位置を下位から 1 ビットずつ並べる。
+    static std::uint64_t matches(std::uint64_t word, char key) noexcept
+    {
+        constexpr std::uint64_t ones = 0x0101010101010101ULL;
+        constexpr auto low = ones * 127;
+        const auto x = word ^ (ones * static_cast<unsigned char>(key));
+        // 下位 7 ビットに 127 を足すと非零のときだけ最上位ビットが立つ。
+        const auto high = ~(((x & low) + low) | x) & ~low;
+        // 各バイトの 1 を積の最上位バイトの異なる位置に集める。
+        return ((high >> 7) * 0x0102040810204080ULL) >> 56;
+    }
+
+    void build_masks(std::string_view text, char left, char middle, char right)
+    {
+        blocks_.resize(n_ / 64 + 1);
+        std::size_t i = 0;
+        if constexpr (std::endian::native == std::endian::little && sizeof(std::uint64_t) == 8)
+        {
+            for (; n_ - i >= 8; i += 8)
+            {
+                std::uint64_t word;
+                std::memcpy(&word, text.data() + i, 8);
+                auto &block = blocks_[i / 64];
+                block.left.mask |= matches(word, left) << (i % 64);
+                block.right.mask |= matches(word, right) << (i % 64);
+                block.middle |= matches(word, middle) << (i % 64);
+            }
+        }
+        for (; i < n_; ++i)
+        {
+            auto &block = blocks_[i / 64];
+            block.left.mask |= std::uint64_t{text[i] == left} << (i % 64);
+            block.right.mask |= std::uint64_t{text[i] == right} << (i % 64);
+            block.middle |= std::uint64_t{text[i] == middle} << (i % 64);
+        }
+    }
+
+    // 1 始まりの k 番目の左文字より後にある最初の中央を p(k) とする。
+    // 右文字の接頭辞個数を R として、k + R(p(k)+1) - 1 に印を付ける。
+    // 連続する 1〜64 個の k が同じ p に対応するときは一括で処理できる。
+    void append(std::size_t p, int count)
+    {
+        const auto first = pivots_.size() + blocks_[(p + 1) / 64].right.before(p + 1);
+        if (count == 1)
+        {
+            steps_[first / 64].mask |= std::uint64_t{1} << (first % 64);
+            pivots_.push_back(p);
+            return;
+        }
+        const auto end = first + count;
+        const auto mask = ~std::uint64_t{0} >> (64 - count);
+        steps_[first / 64].mask |= mask << (first % 64);
+        if (first / 64 != end / 64)
+        {
+            steps_[end / 64].mask |= (std::uint64_t{1} << (end % 64)) - 1;
+        }
+        pivots_.resize(pivots_.size() + count, p);
+    }
+
+    void build_steps()
+    {
+        for (std::size_t i = 0; i < blocks_.size(); ++i)
+        {
+            const auto &block = blocks_[i];
+            auto bits = block.left.mask;
+            while (bits)
+            {
+                // 最初の左文字より後に残る中央。なければ次の語以降を使う。
+                const auto middle = block.middle & ~(bits ^ (bits - 1));
+                const auto p = middle ? i * 64 + std::countr_zero(middle) : block.next;
+                if (p == n_)
+                {
+                    break;
+                }
+                // p より前の左文字はすべて p に対応する。middle が 0 なら語末まで。
+                const auto group = bits & ((middle & -middle) - 1);
+                append(p, std::popcount(group));
+                bits ^= group;
+            }
+        }
+        std::size_t count = 0;
+        for (auto &step : steps_)
+        {
+            step.count = count;
+            count += std::popcount(step.mask);
+        }
+    }
+
+    void swap(BalancedPivotSubsequenceIndex &other) noexcept
+    {
+        std::swap(n_, other.n_);
+        blocks_.swap(other.blocks_);
+        steps_.swap(other.steps_);
+        pivots_.swap(other.pivots_);
+    }
 
 public:
     BalancedPivotSubsequenceIndex(std::string_view text, char left, char middle, char right)
-        : prefixes_(text.size() + 1)
+        : n_(text.size())
     {
-        for (std::size_t i = 0; i < text.size(); ++i)
+        if (text.find(middle) == std::string_view::npos)
         {
-            const char byte = text[i];
-            prefixes_[i + 1] = {prefixes_[i].left + (byte == left), prefixes_[i].right + (byte == right)};
-            if (byte == middle)
+            return;
+        }
+        build_masks(text, left, middle, right);
+        std::size_t a = 0, b = 0;
+        for (auto &block : blocks_)
+        {
+            block.left.count = a;
+            block.right.count = b;
+            a += std::popcount(block.left.mask);
+            b += std::popcount(block.right.mask);
+        }
+        std::size_t next = n_;
+        for (auto i = blocks_.size(); i-- > 0;)
+        {
+            blocks_[i].next = next;
+            if (blocks_[i].middle)
             {
-                pivots_.push_back(i);
+                next = i * 64 + std::countr_zero(blocks_[i].middle);
             }
+        }
+        // 左右が同じ文字でも、a 個の位置を確保できれば a + b は size_t に収まる。
+        pivots_.reserve(a);
+        steps_.resize((a + b) / 64 + 1);
+        // 一方の文字がなければ、どの区間でも両側から 1 個以上は取れない。
+        if (a && b)
+        {
+            build_steps();
         }
     }
 
@@ -66,22 +203,25 @@ public:
 
     BalancedPivotSubsequenceIndex(BalancedPivotSubsequenceIndex &&other) noexcept
     {
-        prefixes_.swap(other.prefixes_);
-        pivots_.swap(other.pivots_);
+        swap(other);
     }
 
     BalancedPivotSubsequenceIndex &operator=(BalancedPivotSubsequenceIndex other) noexcept
     {
-        prefixes_.swap(other.prefixes_);
-        pivots_.swap(other.pivots_);
+        swap(other);
         return *this;
     }
 
     [[nodiscard]] std::size_t size() const noexcept
     {
-        return prefixes_.empty() ? 0 : prefixes_.size() - 1;
+        return n_;
     }
 
+#if defined(__GNUC__) && !defined(__clang__)
+    // GCC 15 で結果を optional の配列に代入する場合を考慮し、インライン化を避ける。
+    // nullopt の一時領域で異なる幅の書き込みと読み出しが続くと遅くなる。
+    [[gnu::noinline]]
+#endif
     [[nodiscard]] std::optional<BalancedPivotSubsequenceResult> query(std::size_t left, std::size_t right) const
     {
 #ifndef SKIP_RUNTIME_CHECKS
@@ -90,36 +230,27 @@ public:
             throw std::out_of_range("BalancedPivotSubsequenceIndex: invalid range");
         }
 #endif
-        const auto first = std::lower_bound(pivots_.begin(), pivots_.end(), left);
-        const auto beyond = std::lower_bound(first, pivots_.end(), right);
-        if (first == beyond)
+        if (blocks_.empty())
         {
             return std::nullopt;
         }
-        const auto left_count = [&](std::size_t pivot)
+        const auto &block = blocks_[left / 64];
+        const auto bits = block.middle >> (left % 64);
+        const auto first = bits ? left + std::countr_zero(bits) : block.next;
+        if (first >= right)
         {
-            return prefixes_[pivot].left - prefixes_[left].left;
-        };
-        const auto right_count = [&](std::size_t pivot)
-        {
-            return prefixes_[right].right - prefixes_[pivot + 1].right;
-        };
+            return std::nullopt;
+        }
 
-        // 中央を右へ動かすと左側の個数は増加し、右側の個数は減少する。
-        const auto split = std::partition_point(first, beyond, [&](std::size_t pivot)
+        // k + R(p(k)+1) <= L(left) + R(right) の最大の k を、印の個数から得る。
+        const auto count = block.left.before(left);
+        const auto t = count + blocks_[right / 64].right.before(right);
+        const auto k = steps_[t / 64].before(t);
+        if (k > count)
         {
-            return left_count(pivot) < right_count(pivot);
-        });
-        const auto left_pairs = split == first ? 0 : left_count(*std::prev(split));
-        const auto right_pairs = split == beyond ? 0 : right_count(*split);
-        const auto pairs = std::max(left_pairs, right_pairs);
-
-        // 最適な個数の左側を取れる最初の中央では、右側の個数も足りる。
-        const auto earliest = std::lower_bound(first, beyond, pairs, [&](std::size_t pivot, std::size_t count)
-        {
-            return left_count(pivot) < count;
-        });
-        return BalancedPivotSubsequenceResult{*earliest, pairs};
+            return BalancedPivotSubsequenceResult{pivots_[k - 1], k - count};
+        }
+        return BalancedPivotSubsequenceResult{first, 0};
     }
 };
 

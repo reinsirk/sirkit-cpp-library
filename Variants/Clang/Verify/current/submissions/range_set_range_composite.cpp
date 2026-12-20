@@ -22,7 +22,6 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
-#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -248,13 +247,19 @@ private:
         {
             return identity_;
         }
-        auto result = value;
-        for (auto bit = std::bit_floor(length) >> 1; bit != 0; bit >>= 1)
+        // 下位から二乗を進め、最初の立ったビットで積を初期化する。
+        auto factor = value;
+        for (; (length & 1) == 0; length >>= 1)
         {
-            result = Product(result, result);
-            if ((length & bit) != 0)
+            factor = Product(factor, factor);
+        }
+        auto result = factor;
+        while ((length >>= 1) != 0)
+        {
+            factor = Product(factor, factor);
+            if ((length & 1) != 0)
             {
-                result = Product(result, value);
+                result = Product(result, factor);
             }
         }
         return result;
@@ -510,6 +515,49 @@ private:
         return Join(before, Allocate(MakeRun(first, last, value, aggregate)), after);
     }
 
+    // 境界を含む経路だけをたどる。左部分木の接尾辞は前に、右部分木の接頭辞は後ろに合成する。
+    template <bool Prefix>
+    [[nodiscard]] S Side(Index index, std::uint64_t cut, S result) const noexcept
+    {
+        for (;;)
+        {
+            const auto &node = At(index);
+            if (Prefix ? cut <= node.begin : cut >= node.end)
+            {
+                index = Prefix ? node.left : node.right;
+                continue;
+            }
+            const bool full = Prefix ? cut >= node.end : cut <= node.begin;
+            auto part = full ? node.run_product : Power(node.value, Prefix ? cut - node.begin : node.end - cut);
+            if constexpr (Prefix)
+            {
+                if (node.left)
+                {
+                    part = Product(At(node.left).aggregate, part);
+                }
+                result = Product(result, part);
+                if (cut <= node.end)
+                {
+                    return result;
+                }
+                index = node.right;
+            }
+            else
+            {
+                if (node.right)
+                {
+                    part = Product(part, At(node.right).aggregate);
+                }
+                result = Product(part, result);
+                if (cut >= node.begin)
+                {
+                    return result;
+                }
+                index = node.left;
+            }
+        }
+    }
+
     [[nodiscard]] S Fold(Index index, std::uint64_t left, std::uint64_t right,
                          std::uint64_t begin, std::uint64_t end) const noexcept
     {
@@ -532,15 +580,16 @@ private:
                              : Power(node.value, std::min(right, node.end) - std::max(left, node.begin));
         if (left < node.begin)
         {
-            aggregate = Product(Fold(node.left, left, node.begin, begin, node.begin), aggregate);
+            aggregate = left == begin ? Product(At(node.left).aggregate, aggregate)
+                                      : Side<false>(node.left, left, aggregate);
         }
         if (node.end < right)
         {
-            aggregate = Product(aggregate, Fold(node.right, node.end, right, node.end, end));
+            aggregate = right == end ? Product(aggregate, At(node.right).aggregate)
+                                     : Side<true>(node.right, right, aggregate);
         }
         return aggregate;
     }
-
 };
 
 #endif

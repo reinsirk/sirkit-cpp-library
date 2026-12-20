@@ -25,9 +25,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
-#include <iterator>
 #include <limits>
-#include <map>
 #include <span>
 #include <stdexcept>
 #include <type_traits>
@@ -78,13 +76,22 @@ public:
         nodes_.reserve(2 * items.size() + 1);
         nodes_.push_back({0, 0, 0, 0, 0, identity_, identity_});
         recycled_.reserve(items.size());
+        runs_.resize(items.size());
+        // 各段の1ビットは下段の空でない64ビット語を表す。初期状態では全位置が区間の先頭。
+        for (auto count = items.size(); count != 0;)
+        {
+            const auto words = (count + 63) / 64;
+            starts_.emplace_back(words, ~std::uint64_t{0});
+            starts_.back().back() >>= words * 64 - count;
+            count = words == 1 ? 0 : words;
+        }
         tree_.assign(2 * base_, identity_);
         for (int i = 0; i < n_; ++i)
         {
             const auto &item = items[i];
             const auto node = static_cast<Index>(nodes_.size());
             nodes_.push_back({Pack(item.key, i), 0, 0, 1, 0, item.value, item.value});
-            runs_.emplace_hint(runs_.end(), i, Run{node, false});
+            runs_[i] = {node, false};
             tree_[base_ + i] = item.value;
         }
         for (auto i = base_; --i != 0;)
@@ -95,7 +102,7 @@ public:
 
     RangeSortAggregation(const RangeSortAggregation &other)
         : identity_(other.identity_), nodes_(other.nodes_), recycled_(other.recycled_), tree_(other.tree_),
-          runs_(other.runs_), n_(other.n_), base_(other.base_)
+          runs_(other.runs_), starts_(other.starts_), n_(other.n_), base_(other.base_)
     {
         nodes_.reserve(2 * static_cast<std::size_t>(n_) + 1);
         recycled_.reserve(n_);
@@ -113,7 +120,8 @@ public:
 
     RangeSortAggregation(RangeSortAggregation &&other) noexcept
         : identity_(other.identity_), nodes_(std::move(other.nodes_)), recycled_(std::move(other.recycled_)),
-          tree_(std::move(other.tree_)), runs_(std::move(other.runs_)), n_(std::exchange(other.n_, 0)),
+          tree_(std::move(other.tree_)), runs_(std::move(other.runs_)),
+          starts_(std::move(other.starts_)), n_(std::exchange(other.n_, 0)),
           base_(std::exchange(other.base_, 1))
     {
     }
@@ -145,25 +153,25 @@ public:
         {
             return;
         }
-        const auto first = SplitAt(left);
-        const auto last = SplitAt(right);
-        auto root = first->second.root;
-        for (auto it = std::next(first); it != last;)
+        SplitAt(left);
+        SplitAt(right);
+        auto root = runs_[left].root;
+        for (int next = left + nodes_[root].count; next < right; next = left + nodes_[root].count)
         {
-            root = Join(root, it->second.root);
-            UpdateAggregate(it->first, identity_);
-            it = runs_.erase(it);
+            root = Join(root, runs_[next].root);
+            MarkStart<false>(next);
+            UpdateAggregate(next, identity_);
         }
-        first->second = {root, descending};
+        runs_[left] = {root, descending};
         UpdateAggregate(left, Whole(root, descending));
     }
 
     void set(int index, std::int32_t key, S value)
     {
         CheckIndex(index);
-        const auto position = SplitAt(index);
+        SplitAt(index);
         SplitAt(index + 1);
-        auto &leaf = nodes_[position->second.root];
+        auto &leaf = nodes_[runs_[index].root];
         leaf.key = Pack(key, static_cast<Index>(leaf.key));
         leaf.forward = leaf.backward = value;
         UpdateAggregate(index, value);
@@ -172,10 +180,10 @@ public:
     [[nodiscard]] Item get(int index) const
     {
         CheckIndex(index);
-        const auto run = std::prev(runs_.upper_bound(index));
-        auto node = run->second.root;
-        int rank = index - run->first;
-        if (run->second.descending)
+        const auto run = Start(index);
+        auto node = runs_[run].root;
+        int rank = index - run;
+        if (runs_[run].descending)
         {
             rank = nodes_[node].count - rank - 1;
         }
@@ -204,16 +212,16 @@ public:
         {
             return identity_;
         }
-        const auto first = std::prev(runs_.upper_bound(left));
-        const auto last = std::prev(runs_.upper_bound(right - 1));
+        const auto first = Start(left);
+        const auto last = Start(right - 1);
         if (first == last)
         {
-            return Fold(first->second.root, left - first->first, right - first->first, first->second.descending);
+            return Fold(runs_[first].root, left - first, right - first, runs_[first].descending);
         }
-        const auto start = Fold(first->second.root, left - first->first, nodes_[first->second.root].count,
-                                first->second.descending);
-        const auto middle = Aggregate(std::next(first)->first, last->first);
-        const auto end = Fold(last->second.root, 0, right - last->first, last->second.descending);
+        const auto start = Fold(runs_[first].root, left - first, nodes_[runs_[first].root].count,
+                                runs_[first].descending);
+        const auto middle = Aggregate(first + nodes_[runs_[first].root].count, last);
+        const auto end = Fold(runs_[last].root, 0, right - last, runs_[last].descending);
         return Combine(Combine(start, middle), end);
     }
 
@@ -238,7 +246,8 @@ private:
     std::vector<Node> nodes_;
     std::vector<Index> recycled_;
     std::vector<S> tree_;
-    std::map<int, Run> runs_;
+    std::vector<Run> runs_;
+    std::vector<std::vector<std::uint64_t>> starts_;
     int n_ = 0;
     std::size_t base_ = 1;
 
@@ -250,6 +259,7 @@ private:
         recycled_.swap(other.recycled_);
         tree_.swap(other.tree_);
         runs_.swap(other.runs_);
+        starts_.swap(other.starts_);
         swap(n_, other.n_);
         swap(base_, other.base_);
     }
@@ -391,22 +401,68 @@ private:
         return {root, right};
     }
 
-    typename std::map<int, Run>::iterator SplitAt(int index)
+    // 位置0は削除しないため最上段の語は空にならず、上への伝播は必ず止まる。
+    template <bool Insert>
+    void MarkStart(std::size_t pos) noexcept
+    {
+        for (std::size_t level = 0;; ++level)
+        {
+            auto &word = starts_[level][pos / 64];
+            const auto mask = std::uint64_t{1} << (pos % 64);
+            if constexpr (Insert)
+            {
+                word |= mask;
+                if (word != mask)
+                {
+                    break;
+                }
+            }
+            else
+            {
+                word &= ~mask;
+                if (word != 0)
+                {
+                    break;
+                }
+            }
+            pos /= 64;
+        }
+    }
+
+    // pos 以下で最後の先頭を探す。位置0は常に先頭なので探索は必ず止まる。
+    [[nodiscard]] int Start(std::size_t pos) const noexcept
+    {
+        std::size_t level = 0;
+        for (;;)
+        {
+            const auto bits = starts_[level][pos / 64] & (~std::uint64_t{0} >> (63 - pos % 64));
+            if (bits != 0)
+            {
+                pos = pos / 64 * 64 + (std::bit_width(bits) - 1);
+                while (level != 0)
+                {
+                    pos = pos * 64 + (std::bit_width(starts_[--level][pos]) - 1);
+                }
+                return static_cast<int>(pos);
+            }
+            pos = pos / 64 - 1;
+            ++level;
+        }
+    }
+
+    void SplitAt(int index) noexcept
     {
         if (index == n_)
         {
-            return runs_.end();
+            return;
         }
-        const auto before = std::prev(runs_.upper_bound(index));
-        if (before->first == index)
+        const int before = Start(index);
+        if (before == index)
         {
-            return before;
+            return;
         }
-
-        auto &run = before->second;
-        // mapの確保後にトライを分割する。確保失敗なら元の区間を維持する。
-        const auto after = runs_.emplace_hint(std::next(before), index, Run{0, run.descending});
-        const int prefix = index - before->first;
+        auto &run = runs_[before];
+        const int prefix = index - before;
         const int rank = run.descending ? nodes_[run.root].count - prefix : prefix;
         auto [left, right] = Split(run.root, rank);
         if (run.descending)
@@ -414,10 +470,18 @@ private:
             std::swap(left, right);
         }
         run.root = left;
-        after->second.root = right;
-        UpdateAggregate(before->first, Whole(left, run.descending));
-        UpdateAggregate(index, Whole(right, run.descending));
-        return after;
+        runs_[index] = {right, run.descending};
+        MarkStart<true>(index);
+        // 分割前後で列順は同じ。二つの葉を含む共通祖先では積が変わらない。
+        auto a = base_ + before;
+        auto b = base_ + index;
+        tree_[a] = Whole(left, run.descending);
+        tree_[b] = Whole(right, run.descending);
+        for (a >>= 1, b >>= 1; a != b; a >>= 1, b >>= 1)
+        {
+            tree_[a] = Combine(tree_[2 * a], tree_[2 * a + 1]);
+            tree_[b] = Combine(tree_[2 * b], tree_[2 * b + 1]);
+        }
     }
 
     S Fold(Index index, int left, int right, bool descending) const noexcept

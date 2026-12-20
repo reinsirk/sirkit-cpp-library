@@ -159,6 +159,49 @@ void configuration_ownership(){
     second=moved;assert(second.path_prod(1,0)->value==10);
     first.clear();assert(first.empty());first.reset(std::vector<NonDefault>{NonDefault(1),NonDefault(10)});assert(first.link(0,1)&&first.path_prod(0,1)->value==0);
 }
+void split_path_tests() {
+    // The two branches meet below the root. Applying an action must
+    // leave both the root and all off-path descendants intact.
+    const std::vector<int> parents{-1, 0, 1, 1, 2, 3, 3, -1};
+    const std::vector<I> values{1, 2, 3, 4, 5, 6, 7, 8};
+    using Tree = LinkCutTree<I, std::plus<>, AffineAction, SumMapping, AffineComposition, true>;
+    auto tree = Tree::from_parents(values, parents);
+    assert(tree.apply(4, 5, {2, 1}));
+    assert(tree.apply(5, 4, {3, -1}));
+    assert(tree.path_prod(4, 5) == 130 && tree.path_prod(5, 4) == 130);
+    assert(tree.get(0) == 1 && tree.get(6) == 7 && tree.get(7) == 8);
+    const int order[]{4, 2, 1, 3, 5};
+    for (std::size_t i = 0; i < 5; ++i) {
+        assert(tree.kth_on_path(4, 5, i) == order[i]);
+        assert(tree.kth_on_path(5, 4, i) == order[4 - i]);
+    }
+    assert(!tree.kth_on_path(4, 5, std::numeric_limits<std::size_t>::max()));
+    assert(tree.lca(0, 4, 5) == 1 && !tree.lca(7, 4, 5));
+    assert(!tree.lca(4, 4, 7) && !tree.lca(4, 7, 7));
+    assert(tree.cut(1, 3));
+    assert(!tree.apply(4, 5, {0, 7}));
+    assert(!tree.connected(5, 4) && tree.path_size(4, 5) == 0);
+    assert(tree.link(2, 3) && tree.apply(3, 3, {0, 100}));
+    assert(tree.path_prod(5, 4) == 38 + 100 + 20 + 32);
+    assert(tree.path_prod(0, 6) == 1 + 14 + 20 + 100 + 7);
+
+    struct Both : Concat {
+        std::pair<std::string, std::string> path_aggregate(
+                const std::string& l, const std::string& lr, const std::string& x,
+                const std::string& r, const std::string& rr) const {
+            return {l + x + r, rr + x + lr};
+        }
+    };
+    using Letters = LinkCutTree<std::string, Both, char, AssignMapping, AssignComposition>;
+    const std::vector<std::string> labels{"a", "b", "c", "d", "e", "f", "g", "h"};
+    auto letters = Letters::from_parents(labels, parents);
+    assert(letters.path_prod(4, 5) == "ecbdf");
+    letters.make_root(5);
+    assert(letters.apply(1, 3, 'x'));
+    assert(letters.path_prod(5, 4) == "fxxce");
+    assert(letters.path_prod(4, 5) == "ecxxf");
+    assert(letters.path_prod(0, 6) == "axxg");
+}
 void boundaries(){
     const ::sirkit::detail::NoLinkCutAction idle;
     const auto propagated = ::sirkit::detail::NoLinkCutComposition{}(idle, idle);
@@ -175,6 +218,12 @@ void boundaries(){
     using Tree = LinkCutTree<>;
     assert(Tree::from_parents({}, {}).empty());
     const std::vector<I> values{1, 2, 3, 4};
+    auto increasing = Tree::from_parents(values, std::vector<int>{1, 2, 3, -1});
+    assert(increasing.find_root(0) == 3 && increasing.path_prod(0, 3) == 10);
+    try {
+        static_cast<void>(Tree::from_parents(values, std::vector<int>{-1, 0, 2, 1}));
+        assert(false);
+    } catch (const std::invalid_argument&) {}
     auto rooted = Tree::from_parents(values, std::vector<int>{2, 0, -1, -1});
     assert(rooted.find_root(1) == 2 && rooted.find_root(3) == 3);
     assert(rooted.path_prod(1, 2) == 6 && !rooted.path_prod(1, 3));
@@ -199,4 +248,4 @@ void boundaries(){
     assert(single.usable()&&single.get(0)==42);
 #endif
 }
-int main(){boundaries();configuration_ownership();sum_tests();noncommutative_tests();composite_tests();std::cout<<"link cut independent dynamic forest/sum/affine-action/noncommutative/composite OK\n";}
+int main(){split_path_tests();boundaries();configuration_ownership();sum_tests();noncommutative_tests();composite_tests();std::cout<<"link cut independent dynamic forest/sum/affine-action/noncommutative/composite OK\n";}

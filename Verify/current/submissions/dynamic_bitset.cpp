@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 93ffd3e3d7798de837f7d2d26c76cb213dc25575e2d2c2f04e56997c53acbfa0
 // Verify: https://judge.yosupo.jp/problem/matrix_product_mod_2
-// Submission: https://judge.yosupo.jp/submission/420415
+// Submission: https://judge.yosupo.jp/submission/423420
 
 // Library: DataStructure/Dynamic_Bitset.cpp
 // SPDX-License-Identifier: CC0-1.0

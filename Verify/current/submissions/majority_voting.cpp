@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/majority_voting
-// Submission: https://judge.yosupo.jp/submission/419861
+// Submission: https://judge.yosupo.jp/submission/424986
 
 // Library: DataStructure/Range_Majority.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -17,6 +17,7 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -69,7 +70,11 @@ std::vector<std::optional<T>> range_majority_queries(
     const std::vector<T> &values, std::span<const std::type_identity_t<RangeMajorityOperation<T>>> operations)
 {
     using Index = std::uint32_t;
-    using Location = std::pair<T, Index>;
+    struct Location
+    {
+        T value;
+        Index position, event;
+    };
     struct Vote
     {
         Index group = 0;
@@ -90,7 +95,7 @@ std::vector<std::optional<T>> range_majority_queries(
     locations.reserve(n + updates);
     for (std::size_t i = 0; i < n; ++i)
     {
-        locations.emplace_back(values[i], static_cast<Index>(i));
+        locations.emplace_back(values[i], static_cast<Index>(i), static_cast<Index>(i));
     }
     for (const auto &operation : operations)
     {
@@ -102,7 +107,8 @@ std::vector<std::optional<T>> range_majority_queries(
                 throw std::out_of_range("range_majority_queries: invalid position");
             }
 #endif
-            locations.emplace_back(set->value, static_cast<Index>(set->position));
+            locations.emplace_back(set->value, static_cast<Index>(set->position),
+                                   static_cast<Index>(locations.size()));
         }
 #ifndef SKIP_RUNTIME_CHECKS
         else
@@ -115,8 +121,66 @@ std::vector<std::optional<T>> range_majority_queries(
         }
 #endif
     }
-    std::sort(locations.begin(), locations.end());
-    locations.erase(std::unique(locations.begin(), locations.end()), locations.end());
+    // 同じ値の中だけ位置順が必要。負の整数も符号なしのビット列でまとめられる。
+    const auto sort_locations = [&]
+    {
+        if constexpr (std::is_integral_v<T> && sizeof(T) <= 4)
+        {
+            if (locations.size() >= 4096)
+            {
+                const auto bits = std::bit_width(static_cast<Index>(n - 1));
+                const auto key = [bits](const Location &p)
+                {
+                    return (static_cast<std::uint64_t>(static_cast<Index>(p.value)) << bits) | p.position;
+                };
+                // 全座標で共通の桁は安定整列しても順序が変わらない。
+                const auto first = key(locations.front());
+                std::uint64_t varying = 0;
+                for (const auto &p : locations)
+                {
+                    varying |= first ^ key(p);
+                }
+                std::vector<Location> buffer(locations.size());
+                for (unsigned shift = 0; shift < 64; shift += 11)
+                {
+                    if (((varying >> shift) & 2047) == 0)
+                    {
+                        continue;
+                    }
+                    const auto digit = [&](const Location &p)
+                    {
+                        return (key(p) >> shift) & 2047;
+                    };
+                    Index offsets[2048]{};
+                    for (const auto &p : locations)
+                    {
+                        ++offsets[digit(p)];
+                    }
+                    Index total = 0;
+                    for (auto &offset : offsets)
+                    {
+                        const auto count = offset;
+                        offset = total;
+                        total += count;
+                    }
+                    for (const auto &p : locations)
+                    {
+                        buffer[offsets[digit(p)]++] = p;
+                    }
+                    locations.swap(buffer);
+                }
+                return;
+            }
+        }
+        std::sort(locations.begin(), locations.end(), [](const Location &a, const Location &b)
+        {
+            return a.value == b.value ? a.position < b.position : a.value < b.value;
+        });
+    };
+    if (updates != 0 || !std::is_sorted(values.begin(), values.end()))
+    {
+        sort_locations();
+    }
 
     const auto combine = [](Vote a, Vote b) -> Vote
     {
@@ -127,23 +191,30 @@ std::vector<std::optional<T>> range_majority_queries(
         return a.balance > b.balance ? Vote{a.group, a.balance - b.balance} : Vote{b.group, b.balance - a.balance};
     };
 
-    std::vector<Index> current(n), group_of(locations.size()), counts(locations.size());
+    // 初期値と更新ごとに別の座標を与え、各位置で有効な座標は常に一つだけにする。
+    std::vector<Index> replacement(updates), current(n), group_of(locations.size());
+    std::vector<std::uint64_t> active(locations.size() / 64 + 1);
+    std::vector<Index> counts(active.size());
     std::vector<Index> group_begin;
     candidates.resize(2 * n);
     for (std::size_t i = 0; i < locations.size(); ++i)
     {
-        const auto &[value, position] = locations[i];
-        if (i == 0 || locations[i - 1].first != value)
+        const auto &[value, position, event] = locations[i];
+        if (i == 0 || locations[i - 1].value != value)
         {
             group_begin.push_back(static_cast<Index>(i));
         }
         const auto group = static_cast<Index>(group_begin.size() - 1);
         group_of[i] = group;
-        if (value == values[position])
+        if (event < n)
         {
             current[position] = static_cast<Index>(i);
             candidates[n + position] = {group, 1};
-            counts[i] = 1;
+            active[i / 64] |= std::uint64_t{1} << (i % 64);
+        }
+        else
+        {
+            replacement[event - n] = static_cast<Index>(i);
         }
     }
     group_begin.push_back(static_cast<Index>(locations.size()));
@@ -155,6 +226,7 @@ std::vector<std::optional<T>> range_majority_queries(
     }
     for (std::size_t i = 0; i < counts.size(); ++i)
     {
+        counts[i] += std::popcount(active[i]);
         const auto parent = i | (i + 1);
         if (parent < counts.size())
         {
@@ -164,7 +236,8 @@ std::vector<std::optional<T>> range_majority_queries(
 
     const auto modify = [&]<bool Add>(std::size_t index)
     {
-        for (; index < counts.size(); index |= index + 1)
+        active[index / 64] ^= std::uint64_t{1} << (index % 64);
+        for (index /= 64; index < counts.size(); index |= index + 1)
         {
             if constexpr (Add)
             {
@@ -178,7 +251,9 @@ std::vector<std::optional<T>> range_majority_queries(
     };
     const auto prefix_count = [&](std::size_t end)
     {
-        Index count = 0;
+        const auto mask = (std::uint64_t{1} << (end % 64)) - 1;
+        Index count = std::popcount(active[end / 64] & mask);
+        end /= 64;
         for (; end != 0; end &= end - 1)
         {
             count += counts[end - 1];
@@ -187,29 +262,32 @@ std::vector<std::optional<T>> range_majority_queries(
     };
 
     std::vector<std::optional<T>> result;
+    std::size_t update_id = 0;
     result.reserve(operations.size() - updates);
     for (const auto &operation : operations)
     {
         if (const auto *set = std::get_if<RangeMajoritySet<T>>(&operation))
         {
             auto &slot = current[set->position];
-            if (locations[slot].first == set->value)
+            const auto next = replacement[update_id++];
+            if (group_of[slot] == group_of[next])
             {
                 continue;
             }
-            // 同じ値・位置の座標を使い回し、現在の値の座標だけを有効にする。
-            const Location key{set->value, static_cast<Index>(set->position)};
-            const auto replacement = static_cast<Index>(std::lower_bound(locations.begin(), locations.end(), key) -
-                                                        locations.begin());
             modify.template operator()<false>(slot);
-            modify.template operator()<true>(replacement);
-            slot = replacement;
+            modify.template operator()<true>(next);
+            slot = next;
 
             auto i = n + set->position;
             candidates[i] = {group_of[slot], 1};
             for (i /= 2; i != 0; i /= 2)
             {
-                candidates[i] = combine(candidates[2 * i], candidates[2 * i + 1]);
+                const auto vote = combine(candidates[2 * i], candidates[2 * i + 1]);
+                if (vote.balance == candidates[i].balance && vote.group == candidates[i].group)
+                {
+                    break;
+                }
+                candidates[i] = vote;
             }
             continue;
         }
@@ -239,9 +317,14 @@ std::vector<std::optional<T>> range_majority_queries(
         const auto half = (right - left) / 2;
         if (candidate.balance <= half)
         {
+            if (static_cast<std::size_t>(end - begin) <= half)
+            {
+                result.emplace_back(std::nullopt);
+                continue;
+            }
             const auto position_less = [](const Location &coordinate, std::size_t position)
             {
-                return coordinate.second < position;
+                return coordinate.position < position;
             };
             const auto a = static_cast<std::size_t>(std::lower_bound(begin, end, left, position_less) - locations.begin());
             const auto b = static_cast<std::size_t>(std::lower_bound(begin, end, right, position_less) - locations.begin());
@@ -251,7 +334,7 @@ std::vector<std::optional<T>> range_majority_queries(
                 continue;
             }
         }
-        result.emplace_back(begin->first);
+        result.emplace_back(begin->value);
     }
     return result;
 }

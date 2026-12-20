@@ -10,7 +10,6 @@
 // 両端の取得・削除には要素が必要。重複可。追加・削除で取得済みの参照を無効にする。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
-#include <algorithm>
 #include <bit>
 #include <cstddef>
 #include <functional>
@@ -139,42 +138,54 @@ private:
 
     void sift_down(std::size_t index, bool min_level)
     {
+        if (min_level) sift_down_impl<true>(index);
+        else sift_down_impl<false>(index);
+    }
+
+    template <bool min_level>
+    void sift_down_impl(std::size_t index)
+    {
         const auto count = size();
-        while (index < count / 2)
+        // 4*index+6 < count を満たす節点数。孫が4個あれば、
+        // 左右の子はそれぞれの子より優先されないため、孫だけを比較する。
+        const auto full = count < 3 ? 0 : (count - 3) / 4;
+        while (index < full)
         {
-            const auto left = index * 2 + 1;
-            auto best = left;
-            if (left + 1 < count && earlier(left + 1, best, min_level))
-            {
-                ++best;
-            }
-            if (left < count / 2)
-            {
-                const auto first = left * 2 + 1;
-                const auto last = first + std::min<std::size_t>(4, count - first);
-                for (auto child = first; child < last; ++child)
-                {
-                    if (earlier(child, best, min_level))
-                    {
-                        best = child;
-                    }
-                }
-            }
-            if (!earlier(best, index, min_level))
-            {
-                break;
-            }
+            const auto first = index * 4 + 3;
+            const auto a = earlier(first + 1, first, min_level) ? first + 1 : first;
+            const auto b = earlier(first + 3, first + 2, min_level) ? first + 3 : first + 2;
+            const auto best = earlier(b, a, min_level) ? b : a;
+            if (!earlier(best, index, min_level)) return;
             std::swap(values_[best], values_[index]);
-            if (best <= left + 1)
-            {
-                break;
-            }
-            const auto parent = (best - 1) / 2;
-            if (earlier(parent, best, min_level))
-            {
-                std::swap(values_[parent], values_[best]);
-            }
+            repair_parent<min_level>(best);
             index = best;
+        }
+
+        // 孫が0～3個の末端では子も調べる。孫は全て葉なのでここで終わる。
+        if (index >= count / 2) return;
+        const auto left = index * 2 + 1;
+        auto best = left;
+        if (left + 1 < count && earlier(left + 1, left, min_level)) ++best;
+        if (left < count / 2)
+        {
+            for (auto child = left * 2 + 1; child < count; ++child)
+            {
+                if (earlier(child, best, min_level)) best = child;
+            }
+        }
+        if (!earlier(best, index, min_level)) return;
+        std::swap(values_[best], values_[index]);
+        if (best > left + 1) repair_parent<min_level>(best);
+    }
+
+    // 孫へ下ろした値が、中間の親との順序を逆転させた場合だけ直す。
+    template <bool min_level>
+    void repair_parent(std::size_t index)
+    {
+        const auto parent = (index - 1) / 2;
+        if (earlier(parent, index, min_level))
+        {
+            std::swap(values_[parent], values_[index]);
         }
     }
 

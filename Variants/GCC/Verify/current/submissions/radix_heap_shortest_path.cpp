@@ -24,6 +24,7 @@
 // topの参照は追加、削除、交換で無効になり得る。最大要素数をMとして領域O(W(M+1))。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <concepts>
@@ -98,7 +99,18 @@ public:
         RequireNonempty();
         if (buckets_[0].empty())
         {
-            Refill();
+            const auto index = FirstOutsideLowerBound();
+            auto &source = buckets_[index];
+            if (source.size() == 1)
+            {
+                value_type result = std::move(source.back());
+                source.pop_back();
+                lower_bound_ = result.first;
+                occupied_ &= occupied_ - 1;
+                --size_;
+                return result;
+            }
+            Refill(index);
         }
         auto &bucket = buckets_[0];
         value_type result = std::move(bucket.back());
@@ -186,30 +198,74 @@ private:
 #endif
     }
 
-    void Refill()
+    void Refill(std::size_t index)
     {
-        const auto index = FirstOutsideLowerBound();
         auto &source = buckets_[index];
-        const Key next_bound = source[MinIndex(source)].first;
-        std::array<std::size_t, kBucketCount> sizes{};
+        Key next_bound = source.front().first;
+        Key largest = next_bound;
         for (const auto &item : source)
         {
-            ++sizes[Bucket(item.first, next_bound)];
+            next_bound = std::min(next_bound, item.first);
+            largest = std::max(largest, item.first);
         }
-        // 移動先はすべて下位の空バケット。確保が終わるまではキーの下限も変えない。
-        for (std::size_t target = 0; target < index; ++target)
+        if (next_bound == largest)
         {
-            buckets_[target].reserve(sizes[target]);
+            buckets_[0].swap(source);
+        }
+        else
+        {
+            Redistribute(index, next_bound);
+            source.clear();
         }
         lower_bound_ = next_bound;
         occupied_ &= ~(std::uint64_t{1} << (index - 1));
-        for (auto &item : source)
+    }
+
+    void Redistribute(std::size_t index, Key next_bound)
+    {
+        auto &source = buckets_[index];
+        if constexpr (std::is_trivially_copyable_v<Value> && std::is_copy_constructible_v<Value>)
         {
-            const auto target = Bucket(item.first, lower_bound_);
-            buckets_[target].push_back(std::move(item));
-            MarkOccupied(target);
+            // 下位バケットはすべて空。コピー中は元を残し、確保失敗時は追加分だけ戻す。
+            const auto old_mask = occupied_;
+            try
+            {
+                for (const auto &item : source)
+                {
+                    const auto target = Bucket(item.first, next_bound);
+                    buckets_[target].push_back(item);
+                    MarkOccupied(target);
+                }
+            }
+            catch (...)
+            {
+                for (std::size_t i = 0; i < index; ++i)
+                {
+                    buckets_[i].clear();
+                }
+                occupied_ = old_mask;
+                throw;
+            }
         }
-        source.clear();
+        else
+        {
+            // ムーブ専用の値も、移動を始める前に全バケットの容量を確保する。
+            std::array<std::size_t, kBucketCount> sizes{};
+            for (const auto &item : source)
+            {
+                ++sizes[Bucket(item.first, next_bound)];
+            }
+            for (std::size_t target = 0; target < index; ++target)
+            {
+                buckets_[target].reserve(sizes[target]);
+            }
+            for (auto &item : source)
+            {
+                const auto target = Bucket(item.first, next_bound);
+                buckets_[target].push_back(std::move(item));
+                MarkOccupied(target);
+            }
+        }
     }
 
     std::array<std::vector<value_type>, kBucketCount> buckets_;

@@ -73,6 +73,43 @@ int main()
         const std::array queries{Query{0, length}, Query{3, length}, Query{3, 12}, Query{12, 12}, Query{9, length}};
         assert(sirkit::offline_distinct_count(wide, queries) == Direct(wide, queries));
     }
+    // 1語の最新位置、複数語の印、右端が対象範囲を超える空区間。
+    for (std::size_t n : {63, 64, 65, 127, 128, 129})
+    {
+        std::vector<std::int64_t> values(n + 1);
+        std::vector<Query> ranges{{n + 1, n + 1}};
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            values[i] = static_cast<std::int64_t>(i % 7);
+            ranges.push_back({i, n});
+            ranges.push_back({i, i + 1});
+        }
+        assert(sirkit::offline_distinct_count(values, ranges) == Direct(values, ranges));
+    }
+
+    // 同じスロットを起点とする値を並べ、最後の1要素で整列へ切り替える。
+    constexpr std::array<std::int64_t, 6> keys{0, 4181, 8362, 10946, 15127, 21892};
+    std::vector<std::int64_t> collisions(8192);
+    for (std::size_t i = 0; i < collisions.size(); ++i) collisions[i] = keys[i % 5];
+    const std::array ranges{Query{0, 8192}, Query{4095, 8192}, Query{8187, 8192}, Query{1, 64}};
+    assert(sirkit::offline_distinct_count(collisions, ranges) == Direct(collisions, ranges));
+    collisions.back() = keys.back();
+    assert(sirkit::offline_distinct_count(collisions, ranges) == Direct(collisions, ranges));
+
+    // 1語に左端と次の照会番号を詰められない場合も、番号を切り詰めない。
+    constexpr auto limit = std::numeric_limits<std::size_t>::max();
+    const sirkit::detail::DistinctQueryLinks links(129, limit);
+    assert(!links.packed);
+    const auto [left, next] = links.decode(links.encode(limit - 1, limit), {limit - 1, limit});
+    assert(left == limit - 1 && next == limit);
+    if constexpr (std::numeric_limits<std::size_t>::digits >= 64)
+    {
+        const sirkit::detail::DistinctQueryLinks packed(UINT32_MAX, UINT32_MAX);
+        assert(packed.packed);
+        const auto [l, id] = packed.decode(packed.encode(UINT32_MAX - 1, UINT32_MAX), {0, 0});
+        assert(l == UINT32_MAX - 1 && id == UINT32_MAX);
+    }
+
     std::mt19937 random(275063);
     for (std::size_t n = 1, combinations = 3; n <= 7; ++n, combinations *= 3)
     {

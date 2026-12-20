@@ -112,6 +112,35 @@ int main()
     }
 
     constexpr std::size_t kMaxSize = 500'000;
+    // 値を全単射で置き換えても答えは変わらない。8種類と9種類で符号化が切り替わる。
+    for (const int n : {255, 256, 257, 10000})
+    {
+        for (const int kinds : {8, 9, 31})
+        {
+            std::vector<int> dense(n);
+            std::vector<std::int64_t> sparse(n);
+            for (int i = 0; i < n; ++i)
+            {
+                const auto id = static_cast<int>(random() % kinds);
+                dense[i] = id;
+                sparse[i] = id == 0 ? signed_low : signed_high - (std::int64_t{id} << 32);
+            }
+            assert(sirkit::count_distinct_subsequences(sparse, high) ==
+                   sirkit::count_distinct_subsequences(dense, high));
+        }
+    }
+    std::vector<std::uint32_t> grouped(512);
+    for (unsigned i = 0; i < grouped.size(); ++i) grouped[i] = (i / 32) << 16;
+    const auto forward = sirkit::count_distinct_subsequences(grouped);
+    std::ranges::reverse(grouped);
+    assert(sirkit::count_distinct_subsequences(grouped) == forward);
+    // 最後の1要素で9種類になったとき、先頭から全体を再分類する。
+    for (unsigned i = 0; i < grouped.size(); ++i) grouped[i] = i % 8;
+    grouped.back() = 8;
+    const auto dense_result = sirkit::count_distinct_subsequences(grouped);
+    for (auto &x : grouped) x <<= 16;
+    assert(sirkit::count_distinct_subsequences(grouped) == dense_result);
+
     std::vector<std::uint64_t> maximum(kMaxSize, high);
     assert(sirkit::count_distinct_subsequences(maximum) == kMaxSize);
     for (std::size_t i = 0; i < maximum.size(); ++i)

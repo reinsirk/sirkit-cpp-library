@@ -22,6 +22,8 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <array>
+#include <bit>
+#include <cstdint>
 #include <cstddef>
 #include <deque>
 #include <stdexcept>
@@ -42,8 +44,9 @@ class PalindromesInDeque
 
     struct Node
     {
-        // quick[c]は、この回文内で直前の文字がcとなる最長の真の回文接尾辞。
-        std::array<Index, kAlphabet> quick{};
+        // 真の回文接尾辞の直前に現れる文字だけを記録する。
+        std::uint32_t mask = 0;
+        Index offset = 0;
         Index length = 0;
         Index suffix_link = kEmpty;
         Index terminal_count = 0; // 各接頭辞の最長回文接尾辞として現れる回数。
@@ -129,12 +132,16 @@ public:
 
 private:
     std::vector<Node> nodes_;
+    std::vector<Index> quick_;
+    std::array<std::array<Index, kAlphabet>, 2> roots_{};
     std::deque<Cell> text_;
     Index distinct_ = 0;
 
     void Swap(PalindromesInDeque &other) noexcept
     {
         nodes_.swap(other.nodes_);
+        quick_.swap(other.quick_);
+        roots_.swap(other.roots_);
         text_.swap(other.text_);
         std::swap(distinct_, other.distinct_);
     }
@@ -159,12 +166,31 @@ private:
 
     Index Transition(Index parent, Index letter) const
     {
+        if (parent <= kEmpty)
+        {
+            return roots_[parent][letter];
+        }
         auto child = nodes_[parent].first_child;
         while (child != kOdd && nodes_[child].letter != letter)
         {
             child = nodes_[child].next_sibling;
         }
         return child;
+    }
+
+    // 1文字だけなら答えは必ず接尾辞リンク。複数なら文字順に詰めた表を引く。
+    Index Quick(const Node &node, Index letter) const
+    {
+        const auto bit = std::uint32_t{1} << letter;
+        if ((node.mask & bit) == 0)
+        {
+            return kOdd;
+        }
+        if (node.mask == bit)
+        {
+            return node.suffix_link;
+        }
+        return quick_[node.offset + std::popcount(node.mask & (bit - 1))];
     }
 
     Index FindOrCreate(Index inner, Index letter, bool front)
@@ -179,18 +205,33 @@ private:
         node.length = inner == kOdd ? 1 : nodes_[inner].length + 2;
         if (inner != kOdd)
         {
-            node.suffix_link = Transition(nodes_[inner].quick[letter], letter);
+            node.suffix_link = Transition(Quick(nodes_[inner], letter), letter);
         }
         const Node &suffix = nodes_[node.suffix_link];
-        node.quick = suffix.quick;
         const auto following = suffix.length == 0 ? letter : At(suffix.length - 1, front).letter;
-        node.quick[following] = node.suffix_link;
+        node.mask = suffix.mask | (std::uint32_t{1} << following);
+        node.offset = quick_.size();
+        if (!std::has_single_bit(node.mask))
+        {
+            for (auto bits = node.mask; bits != 0; bits &= bits - 1)
+            {
+                const auto key = static_cast<Index>(std::countr_zero(bits));
+                quick_.push_back(key == following ? node.suffix_link : Quick(suffix, key));
+            }
+        }
         node.letter = letter;
         node.next_sibling = nodes_[inner].first_child;
 
         const auto id = nodes_.size();
         nodes_.push_back(node);
-        nodes_[inner].first_child = id;
+        if (inner <= kEmpty)
+        {
+            roots_[inner][letter] = id;
+        }
+        else
+        {
+            nodes_[inner].first_child = id;
+        }
         return id;
     }
 
@@ -203,20 +244,20 @@ private:
         }
 #endif
         const auto letter = static_cast<Index>(character - 'a');
-        auto inner = empty() ? kEmpty : Starts(0, front);
+        auto inner = empty() ? kEmpty : (front ? text_.front().prefix : text_.back().suffix);
         const auto length = nodes_[inner].length;
         if (length == size() || At(length, front).letter != letter)
         {
-            inner = nodes_[inner].quick[letter];
+            inner = Quick(nodes_[inner], letter);
         }
         const auto id = FindOrCreate(inner, letter, front);
         if (front)
         {
-            text_.push_front({letter});
+            text_.push_front({letter, id, kEmpty});
         }
         else
         {
-            text_.push_back({letter});
+            text_.push_back({letter, kEmpty, id});
         }
 
         auto &node = nodes_[id];
@@ -227,7 +268,6 @@ private:
         {
             Starts(suffix_start, front) = kEmpty;
         }
-        Starts(0, front) = id;
         Ends(node.length - 1, front) = id;
         // 最初の出現はその位置で最長の回文接尾辞になる。より長い回文があれば、
         // その接頭辞として同じ回文が先に現れてしまうため。
@@ -245,7 +285,7 @@ private:
             throw std::out_of_range("PalindromesInDeque: pop from empty string");
         }
 #endif
-        const auto id = Starts(0, front);
+        const auto id = (front ? text_.front().prefix : text_.back().suffix);
         auto &node = nodes_[id];
         const auto &suffix = nodes_[node.suffix_link];
         const auto suffix_start = node.length - suffix.length;

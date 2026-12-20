@@ -65,22 +65,24 @@ public:
         alphabet_.erase(std::unique(alphabet_.begin(), alphabet_.end()), alphabet_.end());
 
         ids_.resize(input.size());
-        offsets_.resize(alphabet_.size() + 1);
+        std::vector<int> offsets(alphabet_.size() + 1);
         for (std::size_t i = 0; i < input.size(); ++i)
         {
             const auto id = std::lower_bound(alphabet_.begin(), alphabet_.end(), input[i]) - alphabet_.begin();
             ids_[i] = static_cast<int>(id);
-            ++offsets_[id + 1];
+            ++offsets[id + 1];
         }
-        std::partial_sum(offsets_.begin(), offsets_.end(), offsets_.begin());
+        max_count_ = *std::max_element(offsets.begin(), offsets.end());
+        std::partial_sum(offsets.begin(), offsets.end(), offsets.begin());
         positions_.resize(input.size());
-        ranks_.resize(input.size());
+        occurrences_.reserve(input.size());
         {
-            auto next = offsets_;
+            auto next = offsets;
             for (int i = 0; i < size(); ++i)
             {
-                const auto rank = next[ids_[i]]++;
-                ranks_[i] = rank;
+                const auto id = ids_[i];
+                const auto rank = next[id]++;
+                occurrences_.push_back({rank, rank - offsets[id], offsets[id + 1] - rank - 1});
                 positions_[rank] = i;
             }
         }
@@ -113,6 +115,10 @@ public:
         if (first_block < last_block)
         {
             best = block_modes_[TableIndex(first_block, last_block - 1)];
+            if (best.count == max_count_)
+            {
+                return std::pair<T, int>{alphabet_[best.id], best.count};
+            }
             left_end = first_block * block_size_;
             right_begin = last_block * block_size_;
         }
@@ -121,23 +127,19 @@ public:
         // bestより1回多く出るかだけを調べ、見つかった分だけしきい値を上げる。
         for (int i = left; i < left_end; ++i)
         {
-            const auto id = ids_[i];
-            const auto rank = ranks_[i];
-            const auto remaining = offsets_[id + 1] - rank;
-            while (best.count < remaining && positions_[rank + best.count] < right)
+            const auto &occurrence = occurrences_[i];
+            while (best.count <= occurrence.after && positions_[occurrence.rank + best.count] < right)
             {
-                best = {id, best.count + 1};
+                best = {ids_[i], best.count + 1};
             }
         }
         for (int i = right; i > right_begin;)
         {
             --i;
-            const auto id = ids_[i];
-            const auto rank = ranks_[i];
-            const auto preceding = rank - offsets_[id];
-            while (best.count <= preceding && positions_[rank - best.count] >= left)
+            const auto &occurrence = occurrences_[i];
+            while (best.count <= occurrence.before && positions_[occurrence.rank - best.count] >= left)
             {
-                best = {id, best.count + 1};
+                best = {ids_[i], best.count + 1};
             }
         }
         return std::pair<T, int>{alphabet_[best.id], best.count};
@@ -149,21 +151,31 @@ private:
         int id = 0, count = 0;
     };
 
+    struct Occurrence
+    {
+        // positions_上の添字と、同じ値がこの位置より前・後に出る回数。
+        int rank, before, after;
+    };
+
     std::vector<T> alphabet_;
-    std::vector<int> ids_, offsets_, positions_, ranks_;
+    std::vector<Occurrence> occurrences_;
+    std::vector<int> ids_, positions_;
     std::vector<Candidate> block_modes_;
+    int max_count_ = 0;
     int block_size_ = 1, blocks_ = 0;
 
     [[nodiscard]] std::size_t TableIndex(int first, int last) const noexcept
     {
-        return static_cast<std::size_t>(first) * blocks_ + last;
+        // 終了ブロックごとに、開始位置が0からlastまでの候補を並べる。
+        return static_cast<std::size_t>(last) * (last + 1) / 2 + first;
     }
 
     void BuildBlockModes()
     {
-        block_size_ = static_cast<int>(std::sqrt(size())) + 1;
+        // 端の走査が軽いため、ブロックを少し広げて前計算の走査回数を抑える。
+        block_size_ = static_cast<int>(std::sqrt(size()) * 1.125) + 1;
         blocks_ = size() / block_size_;
-        block_modes_.resize(static_cast<std::size_t>(blocks_) * blocks_);
+        block_modes_.resize(TableIndex(0, blocks_));
         std::vector<int> counts(alphabet_.size());
         for (int first = 0; first < blocks_; ++first)
         {
@@ -173,13 +185,16 @@ private:
             for (int last = first; last < blocks_; ++last)
             {
                 const int end = (last + 1) * block_size_;
-                for (; i < end; ++i)
+                if (best.count < max_count_)
                 {
-                    const auto id = ids_[i];
-                    const auto count = ++counts[id];
-                    if (count > best.count)
+                    for (; i < end; ++i)
                     {
-                        best = {id, count};
+                        const auto id = ids_[i];
+                        const auto count = ++counts[id];
+                        if (count > best.count)
+                        {
+                            best = {id, count};
+                        }
                     }
                 }
                 block_modes_[TableIndex(first, last)] = best;

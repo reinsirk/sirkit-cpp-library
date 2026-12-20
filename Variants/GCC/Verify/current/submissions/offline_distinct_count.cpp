@@ -81,13 +81,18 @@ inline std::vector<std::size_t> DistinctPreviousPositions(std::span<const std::i
 {
     const auto n = values.size();
     std::vector<std::size_t> previous(n, n);
-    const auto [minimum, maximum] = std::minmax_element(values.begin(), values.end());
+    auto minimum = values.front(), maximum = minimum;
+    for (auto x : values)
+    {
+        minimum = std::min(minimum, x);
+        maximum = std::max(maximum, x);
+    }
     // 符号なしの差で、INT64_MINからINT64_MAXまでの幅も表せる。
-    const auto key = [low = static_cast<std::uint64_t>(*minimum)](std::int64_t value)
+    const auto key = [low = static_cast<std::uint64_t>(minimum)](std::int64_t value)
     {
         return static_cast<std::uint64_t>(value) - low;
     };
-    const auto span = key(*maximum);
+    const auto span = key(maximum);
     if (span < n)
     {
         std::vector<std::size_t> last(static_cast<std::size_t>(span) + 1, n);
@@ -96,6 +101,30 @@ inline std::vector<std::size_t> DistinctPreviousPositions(std::span<const std::i
             previous[i] = std::exchange(last[static_cast<std::size_t>(key(values[i]))], i);
         }
         return previous;
+    }
+    // 値域が広くても種類が少なければ、小さな表で直前の位置が求まる。
+    // 探索は各値5回まで。衝突が集中したら、列全体を従来通り整列する。
+    constexpr unsigned kSlotBits = 12;
+    constexpr std::size_t kSlots = 1U << kSlotBits;
+    if (n >= kSlots)
+    {
+        std::vector<std::size_t> slots(kSlots, n);
+        std::size_t i = 0;
+        for (; i < n; ++i)
+        {
+            const auto hash = key(values[i]) * std::uint64_t{0x9e3779b97f4a7c15ULL};
+            auto slot = static_cast<std::size_t>(hash >> (64 - kSlotBits));
+            int probes = 0;
+            while (slots[slot] != n && values[slots[slot]] != values[i])
+            {
+                if (++probes == 5) break;
+                slot = (slot + 1) % kSlots;
+            }
+            if (probes == 5) break;
+            previous[i] = std::exchange(slots[slot], i);
+        }
+        if (i == n) return previous;
+        // 途中まで書いた値は正しい。初出位置の n も変わっていない。
     }
     if (CanPackDistinctPositions(span, n))
     {
@@ -131,6 +160,29 @@ inline std::vector<std::size_t> DistinctPreviousPositions(std::span<const std::i
     }
     return previous;
 }
+
+// 右端ごとの連結リストを未回答の answer[id] に置く。
+// 1語に収まる場合は左端も同居させ、照会時のランダムアクセスを減らす。
+struct DistinctQueryLinks
+{
+    const bool packed;
+
+    DistinctQueryLinks(std::size_t length, std::size_t count)
+        : packed(std::numeric_limits<std::size_t>::digits >= 64 && CanPackDistinctPositions(length, count))
+    {
+    }
+
+    std::size_t encode(std::size_t left, std::size_t next) const
+    {
+        return packed ? static_cast<std::size_t>((std::uint64_t{left} << 32) | next) : next;
+    }
+
+    std::pair<std::size_t, std::size_t> decode(std::size_t link, const DistinctCountQuery &query) const
+    {
+        if (packed) return {std::uint64_t{link} >> 32, static_cast<std::uint32_t>(link)};
+        return {query.left, link};
+    }
+};
 } // namespace detail
 
 inline std::vector<std::size_t> offline_distinct_count(std::span<const std::int64_t> values,
@@ -157,36 +209,68 @@ inline std::vector<std::size_t> offline_distinct_count(std::span<const std::int6
         return answer;
     }
 
-    std::vector<std::size_t> head(n, no_query), next_query(no_query);
+    const auto previous = detail::DistinctPreviousPositions(values.first(n));
+    // 各右端での最新位置が1語に収まるなら、区間ごとに直接数える。
+    if (n <= 64)
+    {
+        std::array<std::uint64_t, 65> latest;
+        latest[0] = 0;
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            latest[i + 1] = latest[i] | (std::uint64_t{1} << i);
+            if (previous[i] != n) latest[i + 1] &= ~(std::uint64_t{1} << previous[i]);
+        }
+        for (std::size_t id = 0; id < no_query; ++id)
+        {
+            const auto [l, r] = queries[id];
+            if (l != r) answer[id] = std::popcount(latest[r] >> l);
+        }
+        return answer;
+    }
+    const detail::DistinctQueryLinks links(n, no_query);
+    std::vector<std::size_t> head(n, no_query);
     for (std::size_t id = 0; id < no_query; ++id)
     {
         const auto &[left, right] = queries[id];
         if (left != right)
         {
-            next_query[id] = std::exchange(head[right - 1], id);
+            const auto next = std::exchange(head[right - 1], id);
+            answer[id] = links.encode(left, next);
         }
     }
 
-    const auto previous = detail::DistinctPreviousPositions(values.first(n));
-
-    // 最新でなくなった位置だけを、0始まりのFenwick Treeに加える。
-    std::vector<std::size_t> tree(n);
+    // 各位置は一度だけ最新でなくなる。64位置を1語にまとめ、
+    // Fenwick木には語ごとの印の個数を入れる。
+    const auto words = (n - 1) / 64 + 1;
+    std::vector<std::uint64_t> marks(words);
+    std::vector<std::size_t> tree(words);
     std::size_t total = 0;
     for (std::size_t i = 0; i < n; ++i)
     {
-        total += previous[i] == n;
-        for (auto old = previous[i]; old < n; old |= old + 1)
+        const auto old = previous[i];
+        if (old == n)
         {
-            ++tree[old];
+            ++total;
         }
-        for (auto id = head[i]; id != no_query; id = next_query[id])
+        else
         {
-            std::size_t outside = 0;
-            for (auto left = queries[id].left; left != 0; left &= left - 1)
+            marks[old / 64] |= std::uint64_t{1} << (old % 64);
+            for (auto word = old / 64; word < words; word |= word + 1)
             {
-                outside += tree[left - 1];
+                ++tree[word];
             }
-            answer[id] = total + outside - queries[id].left;
+        }
+        for (auto id = head[i]; id != no_query;)
+        {
+            const auto [left, next] = links.decode(answer[id], queries[id]);
+            const auto mask = (std::uint64_t{1} << (left % 64)) - 1;
+            std::size_t outside = std::popcount(marks[left / 64] & mask);
+            for (auto word = left / 64; word != 0; word &= word - 1)
+            {
+                outside += tree[word - 1];
+            }
+            answer[id] = total + outside - left;
+            id = next;
         }
     }
     return answer;

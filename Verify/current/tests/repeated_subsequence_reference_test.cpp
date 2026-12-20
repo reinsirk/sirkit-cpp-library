@@ -165,9 +165,65 @@ void randomized_cases()
     }
 }
 
+void block_cases()
+{
+    std::mt19937 rng(346);
+    for (const int n : {63, 64, 65, 127, 128, 129, 1024, 4096})
+    {
+        for (int i = 0; i < 12; ++i)
+        {
+            std::string cycle(static_cast<std::size_t>(n), 'a');
+            std::string target(static_cast<std::size_t>(63 + i), 'a');
+            for (auto &c : cycle)
+            {
+                c = static_cast<char>(rng() % 3);
+            }
+            for (auto &c : target)
+            {
+                c = static_cast<char>(rng() % 3);
+            }
+            cycle.back() = target.front() = static_cast<char>(255);
+            const RepeatedSubsequenceIndex index(cycle);
+            const auto best = index.max_repetition(256, target);
+            assert(index.contains_expanded(256, target, best));
+            assert(!index.contains_expanded(256, target, best + 1));
+        }
+    }
+    // 反復数の上下界だけで絞った結果を、位置表による判定で両側から確認する。
+    for (const int n : {1, 2, 17, 64, 256, 1024})
+    {
+        for (int i = 0; i < 100; ++i)
+        {
+            std::string cycle(static_cast<std::size_t>(n), 'a');
+            std::string target(64 + rng() % 200, 'a');
+            for (auto &c : cycle)
+            {
+                c = static_cast<char>(rng() % 7);
+            }
+            for (auto &c : target)
+            {
+                c = cycle[rng() % cycle.size()];
+            }
+            constexpr auto maximum = std::numeric_limits<std::uint64_t>::max();
+            const std::uint64_t copies = i % 2 ? maximum : rng();
+            const RepeatedSubsequenceIndex index(cycle);
+            const auto best = index.max_repetition(copies, target);
+            assert(index.contains_expanded(copies, target, best));
+            assert(best == maximum || !index.contains_expanded(copies, target, best + 1));
+        }
+    }
+    // 周期末の直後から次の文字を探す。最初の文字は通常の二分探索を使う。
+    const std::string cycle = std::string(63, 'a') + 'b';
+    const std::string target = 'b' + std::string(63, 'a');
+    const RepeatedSubsequenceIndex index(cycle);
+    assert(index.max_repetition(100, target) == 50);
+    assert(index.max_repetition(7, target) == 3);
+}
+
 int main()
 {
     boundary_cases();
+    block_cases();
     randomized_cases();
     ownership_cases();
 }

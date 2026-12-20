@@ -51,6 +51,9 @@ int main()
     compare("aaaaaaaaaaaaaaaaaaaaaa");
     compare("abababa");
     compare("abcdabcdbaabcdabcdba");
+    // 同じ根が何周期も続き、両端に半端な一致が残る。
+    compare("zcabcabcabcabcabx");
+    compare("aaaaaaabaaaaaaacaaaaaaa");
     for (std::size_t n = 0; n <= 11; ++n)
     {
         for (std::size_t bits = 0; bits < (std::size_t{1} << n); ++bits)

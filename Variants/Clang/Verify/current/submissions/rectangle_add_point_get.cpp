@@ -19,6 +19,7 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
@@ -27,6 +28,9 @@
 #include <stdexcept>
 #include <variant>
 #include <vector>
+#if (!defined(SIRKIT_DISABLE_SIMD)) && (defined(__x86_64__))
+#include <immintrin.h>
+#endif
 
 // SIRKIT_NAMESPACE_OPEN_V1
 namespace sirkit {
@@ -88,11 +92,18 @@ inline std::vector<std::int64_t> offline_rectangle_add_point_get(
     }
 #endif
 
+    std::int64_t xmin = std::numeric_limits<std::int64_t>::max();
+    std::int64_t xmax = std::numeric_limits<std::int64_t>::min();
+    auto ymin = xmin, ymax = xmax;
     std::vector<std::int64_t> ys;
     for (const auto &operation : operations)
     {
         if (const auto *point = std::get_if<RectanglePointGet>(&operation))
         {
+            xmin = std::min(xmin, point->x);
+            xmax = std::max(xmax, point->x);
+            ymin = std::min(ymin, point->y);
+            ymax = std::max(ymax, point->y);
             ys.push_back(point->y);
         }
 #ifndef SKIP_RUNTIME_CHECKS
@@ -110,143 +121,570 @@ inline std::vector<std::int64_t> offline_rectangle_add_point_get(
 
     std::vector<Event> events;
     const auto capacity = std::min<std::size_t>(std::numeric_limits<Index>::max(), events.max_size());
-    events.reserve(detail::CheckedRectangleAddPointGetEventCount(
-        initial.size(), operations.size() - queries, queries, capacity));
-    std::sort(ys.begin(), ys.end());
-    ys.erase(std::unique(ys.begin(), ys.end()), ys.end());
-
-    const auto rank = [&](std::int64_t ordinate)
+    const auto count_limit = detail::CheckedRectangleAddPointGetEventCount(
+        initial.size(), operations.size() - queries, queries, capacity);
+    events.reserve(count_limit);
+    // 符号ビットを反転して符号付き順を保つ。10ビットずつの安定な基数ソート。
+    // 3桁分を一度に数え、全要素が同じ桁では並べ替えを省く。
+    const auto sort_ids = [](std::vector<Index> &ids, std::vector<Index> &buffer, const auto &coordinate)
     {
-        return static_cast<Index>(std::lower_bound(ys.begin(), ys.end(), ordinate) - ys.begin());
-    };
-    const auto append = [&](const RectangleAdd &rectangle)
-    {
-        const auto [left, bottom, right, top, weight] = rectangle;
-        if (weight == 0 || left == right)
+        const auto key = [&](Index id)
         {
+            return static_cast<std::uint64_t>(coordinate(id)) ^ (std::uint64_t{1} << 63);
+        };
+        // ごく短い列は度数表の初期化を避ける。
+        if (ids.size() <= 32)
+        {
+            ids[0] = 0;
+            for (std::size_t i = 1; i < ids.size(); ++i)
+            {
+                const auto id = static_cast<Index>(i);
+                auto j = i;
+                while (j != 0 && coordinate(ids[j - 1]) > coordinate(id))
+                {
+                    ids[j] = ids[j - 1];
+                    --j;
+                }
+                ids[j] = id;
+            }
             return;
         }
-        const auto begin = rank(bottom);
-        const auto end = rank(top);
-        if (begin == end)
+        // 最初の度数集計で、番号の初期化と桁の違いの検出も済ませる。
+        std::uint64_t diff = 0;
+        const auto prefix = key(0);
+        for (unsigned shift = 0; shift == 0 || diff != 0; shift += 30, diff >>= 30)
         {
-            return;
+            Index counts[3][1024]{};
+            for (std::size_t i = 0; i < ids.size(); ++i)
+            {
+                const auto k = key(static_cast<Index>(i)) >> shift;
+                if (shift == 0)
+                {
+                    ids[i] = static_cast<Index>(i);
+                    diff |= k ^ prefix;
+                }
+                ++counts[0][k & 1023];
+                ++counts[1][(k >> 10) & 1023];
+                ++counts[2][(k >> 20) & 1023];
+            }
+            for (unsigned j = 0; j < 30; j += 10)
+            {
+                if (((diff >> j) & 1023) == 0)
+                {
+                    continue;
+                }
+                auto &row = counts[j / 10];
+                Index start = 0;
+                for (auto &offset : row)
+                {
+                    const auto count = offset;
+                    offset = start;
+                    start += count;
+                }
+                for (auto id : ids)
+                {
+                    buffer[row[(key(id) >> (shift + j)) & 1023]++] = id;
+                }
+                ids.swap(buffer);
+            }
         }
-        const auto delta = static_cast<std::uint64_t>(weight);
-        events.push_back({left, delta, begin, end});
-        events.push_back({right, std::uint64_t{0} - delta, begin, end});
     };
-    for (const auto &rectangle : initial)
+
+    std::vector<Index> order, scratch;
+    std::size_t initial_events = 0;
+    const auto prepare = [&](const auto &rank, const auto &point_rank)
     {
-        append(rectangle);
+        const auto append = [&](const RectangleAdd &rectangle)
+        {
+            const auto [left, bottom, right, top, weight] = rectangle;
+            if (weight == 0 || left == right || left > xmax || right <= xmin)
+            {
+                return;
+            }
+            const auto begin = rank(bottom);
+            const auto end = rank(top);
+            if (begin == end)
+            {
+                return;
+            }
+            const auto delta = static_cast<std::uint64_t>(weight);
+            events.push_back({left, delta, begin, end});
+            events.push_back({right, std::uint64_t{0} - delta, begin, end});
+        };
+        for (const auto &rectangle : initial)
+        {
+            append(rectangle);
+        }
+        initial_events = events.size();
+        Index query_id = 0;
+        for (const auto &operation : operations)
+        {
+            if (const auto *point = std::get_if<RectanglePointGet>(&operation))
+            {
+                // 重み0の追加は登録しないので、weight=0を照会の印にできる。
+                events.push_back({point->x, 0, point_rank(*point, query_id), query_id});
+                ++query_id;
+            }
+            else
+            {
+                append(std::get<RectangleAdd>(operation));
+            }
+        }
+    };
+
+    // y の値域が狭ければ、最小値からの差をそのまま木の添字にできる。
+    std::size_t size;
+    const auto origin = static_cast<std::uint64_t>(ymin);
+    const auto span = static_cast<std::uint64_t>(ymax) - origin;
+    if (span < std::min<std::size_t>(2 * queries, std::numeric_limits<Index>::max()))
+    {
+        size = span + 1;
+        const auto rank = [&](std::int64_t y)
+        {
+            if (y < ymin)
+            {
+                return Index{0};
+            }
+            return y > ymax ? static_cast<Index>(size) : static_cast<Index>(y - ymin);
+        };
+        prepare(rank, [&](const RectanglePointGet &point, Index) { return static_cast<Index>(point.y - ymin); });
     }
-    const auto initial_events = events.size();
-    Index query_id = 0;
-    for (const auto &operation : operations)
+    else
     {
-        if (const auto *point = std::get_if<RectanglePointGet>(&operation))
+        // 照会の y 順から順位を直接書き戻し、点ごとの再探索を省く。
+        order.resize(queries);
+        scratch.resize(queries);
+        sort_ids(order, scratch, [&](Index id) { return ys[id]; });
         {
-            // 重み0の追加は登録しないので、weight=0を照会の印にできる。
-            events.push_back({point->x, 0, rank(point->y), query_id++});
+            std::vector<std::int64_t> unique;
+            unique.reserve(queries + 4);
+            for (auto id : order)
+            {
+                if (unique.empty() || unique.back() != ys[id])
+                {
+                    unique.push_back(ys[id]);
+                }
+                scratch[id] = static_cast<Index>(unique.size() - 1);
+            }
+            ys.swap(unique);
         }
-        else
+
+        // 上位ビットで候補を狭める。偏った入力でも各バケット内は二分探索する。
+        // 両端の外れ値で幅が広がるのを防ぐ。端の座標も先頭・末尾のバケットで検索する。
+        const auto margin = ys.size() / 64;
+        const auto low = ys[margin], high = ys[ys.size() - margin - 1];
+        const auto first = static_cast<std::uint64_t>(low);
+        const auto bits = std::bit_width(static_cast<std::uint64_t>(high) - first);
+        const auto used = std::min<std::size_t>(bits, std::min<std::size_t>(17, std::bit_width(ys.size()) + 1));
+        const auto bucket = [&](std::int64_t y)
         {
-            append(std::get<RectangleAdd>(operation));
+            return (static_cast<std::uint64_t>(std::clamp(y, low, high)) - first) >> (bits - used);
+        };
+        std::vector<Index> buckets((1u << used) + 1);
+        for (auto y : ys)
+        {
+            ++buckets[bucket(y) + 1];
         }
+        for (std::size_t i = 1; i < buckets.size(); ++i)
+        {
+            buckets[i] += buckets[i - 1];
+        }
+        // バケットの直後は必ず探索値以上。末尾にも番兵を置き、残り4個を一括比較する。
+        size = ys.size();
+        ys.resize(size + 4, std::numeric_limits<std::int64_t>::max());
+        const auto rank = [&](std::int64_t ordinate)
+        {
+            const auto id = bucket(ordinate);
+            std::size_t start = buckets[id];
+            auto count = buckets[id + 1] - buckets[id];
+            while (count > 4)
+            {
+                const auto half = count / 2;
+                start += ys[start + half - 1] < ordinate ? half : 0;
+                count -= half;
+            }
+            Index answer = static_cast<Index>(start);
+            for (unsigned j = 0; j < 4; ++j)
+            {
+                answer += ys[start + j] < ordinate;
+            }
+            return answer;
+        };
+
+        prepare(rank, [&](const RectanglePointGet &, Index id) { return scratch[id]; });
     }
 
+    // 全入力の検査を終えた後、どの照会にも影響しない末尾の辺を除く。
+    while (events.back().weight != 0)
+    {
+        events.pop_back();
+    }
     std::vector<std::int64_t> result(queries);
     if (events.size() == queries)
     {
         return result;
     }
 
-    std::vector<std::uint64_t> fenwick(ys.size());
-    const auto update = [&](std::size_t index, std::uint64_t delta)
+    constexpr std::size_t max_rectangles = 256;
+#if (!defined(SIRKIT_DISABLE_SIMD)) && (defined(__x86_64__))
+    const bool use_avx2 = __builtin_cpu_supports("avx2");
+    // 各境界を連続して置き、同じ点と複数の長方形の比較を自動ベクトル化する。
+    const auto direct_avx2 = [&](std::size_t first, std::size_t last) __attribute__((target("avx2")))
     {
-        for (; index < fenwick.size(); index |= index + 1)
+        std::int64_t x0[max_rectangles], x1[max_rectangles], y0[max_rectangles], y1[max_rectangles];
+        std::uint64_t weights[max_rectangles];
+        unsigned count = 0;
+        for (auto i = first; i < last; ++i)
         {
-            fenwick[index] += delta;
+            const auto &q = events[i];
+            if (q.weight != 0)
+            {
+                x0[count] = q.x;
+                x1[count] = events[++i].x;
+                y0[count] = q.begin;
+                y1[count] = q.end_or_answer;
+                weights[count++] = q.weight;
+                continue;
+            }
+            std::uint64_t sum = 0;
+            for (unsigned j = 0; j < count; ++j)
+            {
+                const auto inside = unsigned(x0[j] <= q.x) & unsigned(q.x < x1[j]) &
+                                    unsigned(y0[j] <= q.begin) & unsigned(q.begin < y1[j]);
+                sum += weights[j] & -std::uint64_t{inside};
+            }
+            auto &answer = result[q.end_or_answer];
+            answer = std::bit_cast<std::int64_t>(std::bit_cast<std::uint64_t>(answer) + sum);
         }
     };
+    const std::size_t sparse_limit = use_avx2 ? max_rectangles : 32;
+#else
+    constexpr std::size_t sparse_limit = 32;
+#endif
+    const auto direct = [&](std::size_t left, std::size_t last)
+    {
+#if (!defined(SIRKIT_DISABLE_SIMD)) && (defined(__x86_64__))
+        if (use_avx2 && last - left > 64)
+        {
+            direct_avx2(left, last);
+            return;
+        }
+#endif
+        const Event *rectangles[max_rectangles];
+        unsigned count = 0;
+        for (auto i = left; i < last; ++i)
+        {
+            const auto &q = events[i];
+            if (q.weight != 0)
+            {
+                rectangles[count++] = &q;
+                ++i;
+                continue;
+            }
+            std::uint64_t sum = 0;
+            for (unsigned j = 0; j < count; ++j)
+            {
+                const auto *e = rectangles[j];
+                const auto in_x = unsigned(e[0].x <= q.x) & unsigned(q.x < e[1].x);
+                const auto in_y = unsigned(q.begin - e->begin < e->end_or_answer - e->begin);
+                sum += e->weight & -std::uint64_t{in_x & in_y};
+            }
+            auto &answer = result[q.end_or_answer];
+            answer = std::bit_cast<std::int64_t>(std::bit_cast<std::uint64_t>(answer) + sum);
+        }
+    };
+    // 初期分を含めて追加が少なければ、横座標の整列と木の構築も不要。
+    if ((events.size() - queries) / 2 <= sparse_limit)
+    {
+        direct(0, events.size());
+        return result;
+    }
+
+    // 標準経路は4要素ずつ、AVX2では一度に複数のベクトルを読んで段数を減らす。
+    // 32ビット添字では4分木でも高々16段。
+#if (!defined(SIRKIT_DISABLE_SIMD)) && (defined(__x86_64__))
+    // 更新が照会の2倍以上なら、1段で読む量よりも更新の段数を優先する。
+    const bool wide = (events.size() - queries) / 2 >= 2 * queries;
+    const unsigned shift = use_avx2 ? (wide ? 4 : 3) : 2;
+#else
+    constexpr unsigned shift = 2;
+#endif
+    const auto fanout = std::size_t{1} << shift;
+    std::size_t offsets[16], storage = 0, levels = 0;
+    for (auto width = size; width != 0; width >>= shift)
+    {
+        offsets[levels++] = storage;
+        storage += (width + fanout) & ~(fanout - 1);
+    }
+    std::vector<std::uint64_t> tree(storage + 7);
+    // 各段の先頭を64バイト境界にそろえる。
+    const auto pad = (0 - reinterpret_cast<std::uintptr_t>(tree.data()) / sizeof(std::uint64_t)) & 7;
+    std::uint64_t *layers[16];
+    for (std::size_t j = 0; j < levels; ++j)
+    {
+        layers[j] = tree.data() + pad + offsets[j];
+    }
     const auto add = [&](const Event &event, std::uint64_t delta)
     {
-        update(event.begin, delta);
-        update(event.end_or_answer, std::uint64_t{0} - delta);
+        auto a = event.begin, b = event.end_or_answer;
+        auto **layer = layers;
+        do
+        {
+            auto *p = *layer++;
+            p[a] += delta;
+            p[b] -= delta;
+            a >>= shift;
+            b >>= shift;
+        } while (a != b);
     };
+#if (!defined(SIRKIT_DISABLE_SIMD)) && (defined(__x86_64__))
+    const auto get_avx2 = [&]<unsigned Bits>(std::size_t end) __attribute__((target("avx2")))
+    {
+        constexpr unsigned width = 1u << Bits;
+        // 先頭から端数だけ残す。最後の要素は次の段で数える。
+        alignas(32) static constexpr auto masks = []
+        {
+            std::array<std::array<std::int64_t, width>, width> table{};
+            for (unsigned i = 0; i < width; ++i)
+            {
+                std::fill_n(table[i].begin(), i, -1);
+            }
+            return table;
+        }();
+        auto sum = _mm256_setzero_si256();
+        for (std::size_t j = 0; j < levels; ++j)
+        {
+            const auto *p = layers[j] + (end & ~std::size_t{width - 1});
+            const auto *mask = masks[end & (width - 1)].data();
+            for (unsigned k = 0; k < width; k += 4)
+            {
+                const auto v = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(p + k));
+                const auto m = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(mask + k));
+                sum = _mm256_add_epi64(sum, _mm256_and_si256(v, m));
+            }
+            end >>= Bits;
+        }
+        alignas(32) std::uint64_t lanes[4];
+        _mm256_store_si256(reinterpret_cast<__m256i *>(lanes), sum);
+        return lanes[0] + lanes[1] + lanes[2] + lanes[3];
+    };
+#endif
     const auto get = [&](std::size_t index)
     {
-        std::uint64_t value = 0;
-        for (auto end = index + 1; end != 0; end &= end - 1)
+        if (size == 1)
         {
-            value += fenwick[end - 1];
+            return layers[0][0];
+        }
+#if (!defined(SIRKIT_DISABLE_SIMD)) && (defined(__x86_64__))
+        if (use_avx2)
+        {
+            return wide ? get_avx2.template operator()<4>(index + 1) : get_avx2.template operator()<3>(index + 1);
+        }
+#endif
+        std::uint64_t value = 0;
+        auto end = index + 1;
+        for (std::size_t j = 0; j < levels; ++j)
+        {
+            const auto *p = layers[j] + (end & ~std::size_t{3});
+            const auto len = end & 3;
+            value += p[0] & -std::uint64_t{len != 0};
+            value += p[1] & -std::uint64_t{len >= 2};
+            value += p[2] & -std::uint64_t{len == 3};
+            end >>= 2;
         }
         return value;
     };
 
-    // 各追加と、時間順で後ろにある照会の組を分割の境界で1回だけ処理する。
-    const auto sweep = [&](std::size_t left, std::size_t middle, std::size_t right)
+    // 照会点の範囲に入る左右の辺で x 軸を最大8帯に分けられる場合、
+    // 同じ帯の点はどの長方形に対しても x 方向の内外が一致する。
+    constexpr unsigned max_bands = 8;
+    std::int64_t cuts[max_bands]{xmin};
+    unsigned bands = 1;
+    for (const auto &event : events)
     {
-        auto cursor = left;
-        for (auto i = middle; i < right; ++i)
+        if (event.weight == 0 || event.x <= xmin || event.x > xmax)
         {
-            const auto &query = events[i];
-            if (query.weight != 0)
+            continue;
+        }
+        if (std::find(cuts, cuts + bands, event.x) == cuts + bands)
+        {
+            if (bands == max_bands)
             {
-                continue;
+                ++bands;
+                break;
             }
-            while (cursor < middle && events[cursor].x <= query.x)
+            cuts[bands++] = event.x;
+        }
+    }
+    if (bands <= max_bands)
+    {
+        std::sort(cuts, cuts + bands);
+        for (unsigned k = 0; k < bands; ++k)
+        {
+            if (k != 0)
             {
-                const auto &event = events[cursor++];
+                std::fill(tree.begin(), tree.end(), 0);
+            }
+            const auto x = cuts[k];
+            for (std::size_t i = 0; i < events.size(); ++i)
+            {
+                const auto &event = events[i];
+                if (event.weight != 0)
+                {
+                    const auto right = events[++i].x;
+                    if (event.x <= x && x < right)
+                    {
+                        add(event, event.weight);
+                    }
+                }
+                else if (event.x >= x && (k + 1 == bands || event.x < cuts[k + 1]))
+                {
+                    result[event.end_or_answer] = std::bit_cast<std::int64_t>(get(event.begin));
+                }
+            }
+        }
+        return result;
+    }
+
+    // 最初の照会以前の辺が多ければ、1回の走査で全照会に反映する。
+    while (events[initial_events].weight != 0)
+    {
+        initial_events += 2;
+    }
+    if (initial_events < events.size() / 4)
+    {
+        initial_events = 0;
+    }
+    // 同じ x なら過去の辺が照会より先に来る。
+    order.resize(events.size());
+    scratch.resize(events.size());
+    sort_ids(order, scratch, [&](Index id) { return events[id].x; });
+
+    // ids は時刻 [left,right) のイベントを x 順に保持する。
+    const auto divide = [&](auto &&self, Index *ids, Index *buffer, std::size_t left, std::size_t right) -> void
+    {
+        const bool root = left == 0 && initial_events != 0;
+        auto middle = root ? initial_events : left + (right - left) / 2;
+        if (!root)
+        {
+            // 最初と最後の照会番号から、区間内の照会数と追加数を求める。
+            // 最後の照会より後の辺はこの区間内では使わない。
+            auto first = left, last = right;
+            while (first < last && events[first].weight != 0)
+            {
+                first += 2;
+            }
+            if (first == last)
+            {
+                return;
+            }
+            while (events[last - 1].weight != 0)
+            {
+                last -= 2;
+            }
+            const auto points = events[last - 1].end_or_answer - events[first].end_or_answer + 1;
+            const auto rectangles = (last - left - points) / 2;
+            if (rectangles == 0)
+            {
+                return;
+            }
+            if (last - left <= 2 * max_rectangles || rectangles <= sparse_limit)
+            {
+                direct(left, last);
+                return;
+            }
+
+            // 先頭の照会だけの部分を除き、中央に近い「追加→照会」の境を選ぶ。
+            auto begin = left;
+            while (events[begin].weight == 0)
+            {
+                ++begin;
+            }
+            const auto length = last - begin;
+            middle = begin + length / 2;
+            auto cut = middle;
+            if (events[cut].weight != 0)
+            {
+                while (events[cut].weight != 0)
+                {
+                    ++cut;
+                }
+            }
+            else
+            {
+                while (events[cut - 1].weight == 0)
+                {
+                    --cut;
+                }
+            }
+            // 一括追加の後に照会だけが続くなら、この分割だけで内部の寄与が確定する。
+            const bool single_batch = cut - begin == 2 * rectangles &&
+                                      events[cut].end_or_answer - events[first].end_or_answer == begin - left;
+            if (single_batch || (cut - begin >= length / 4 && last - cut >= length / 4))
+            {
+                middle = cut;
+            }
+            else
+            {
+                // 偏る場合は中央で分け、左右の辺が別々にならないよう補正する。
+                auto j = middle;
+                while (j > begin && events[j - 1].weight != 0)
+                {
+                    --j;
+                }
+                middle += (middle - j) & 1;
+            }
+        }
+        auto before = buffer;
+        auto after = buffer + (middle - left);
+        for (std::size_t j = 0; j < right - left; ++j)
+        {
+            if (j + 16 < right - left)
+            {
+                __builtin_prefetch(&events[ids[j + 16]]);
+            }
+            const auto id = ids[j];
+            const auto &event = events[id];
+            const bool early = id < middle;
+            *(early ? before : after) = id;
+            before += early;
+            after += !early;
+            if (early)
+            {
                 if (event.weight != 0)
                 {
                     add(event, event.weight);
                 }
             }
-            auto &answer = result[query.end_or_answer];
-            answer = std::bit_cast<std::int64_t>(std::bit_cast<std::uint64_t>(answer) + get(query.begin));
-        }
-        for (auto i = left; i < cursor; ++i)
-        {
-            const auto &event = events[i];
-            if (event.weight != 0)
+            else if (event.weight == 0)
             {
-                add(event, std::uint64_t{0} - event.weight);
+                auto &answer = result[event.end_or_answer];
+                answer = std::bit_cast<std::int64_t>(std::bit_cast<std::uint64_t>(answer) + get(event.begin));
             }
         }
-    };
-    const auto by_x = [](const Event &a, const Event &b)
-    {
-        return a.x < b.x;
-    };
-    std::vector<Event> scratch(events.size() - initial_events);
-    const auto divide = [&](auto &&self, std::size_t left, std::size_t right) -> void
-    {
-        if (right - left <= 1)
+        // 小区間ごとに木全体を消すと二乗時間になるため、疎な場合は逆更新する。
+        if (middle - left >= tree.size() / 128)
         {
-            return;
+            std::fill(tree.begin(), tree.end(), 0);
         }
-        const auto middle = left + (right - left) / 2;
-        self(self, left, middle);
-        self(self, middle, right);
-        sweep(left, middle, right);
-
-        if (events[middle - 1].x > events[middle].x)
+        else
         {
-            const auto first = events.begin() + left;
-            const auto split = events.begin() + middle;
-            const auto last = events.begin() + right;
-            const auto end = std::merge(first, split, split, last, scratch.begin(), by_x);
-            std::copy(scratch.begin(), end, first);
+            for (auto it = buffer; it != before; ++it)
+            {
+                const auto &event = events[*it];
+                if (event.weight != 0)
+                {
+                    add(event, std::uint64_t{0} - event.weight);
+                }
+            }
         }
+        if (!root)
+        {
+            self(self, buffer, ids, left, middle);
+        }
+        self(self, before, ids + (middle - left), middle, right);
     };
-
-    divide(divide, initial_events, events.size());
-    if (initial_events != 0)
-    {
-        std::sort(events.begin(), events.begin() + initial_events, by_x);
-        sweep(0, initial_events, events.size());
-    }
+    divide(divide, order.data(), scratch.data(), 0, events.size());
     return result;
 }
 
@@ -260,318 +698,179 @@ namespace sirkit {}
 using namespace sirkit;
 
 // SPDX-License-Identifier: CC0-1.0
-// Verify I/O: Verify/current/common/fast_io.hpp
+// Verify support: Verify/current/common/unsigned_decimal_input.hpp
 // SPDX-License-Identifier: CC0-1.0
-#include <algorithm>
-#include <array>
-#include <charconv>
+#ifndef SIRKIT_VERIFY_UNSIGNED_DECIMAL_INPUT_DEFINED
+#define SIRKIT_VERIFY_UNSIGNED_DECIMAL_INPUT_DEFINED
+
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
-#include <limits>
 #include <stdexcept>
-#include <string>
-#include <string_view>
-#include <type_traits>
-#include <vector>
 
-#ifndef SIRKIT_VERIFY_FAST_IO_DEFINED
-#define SIRKIT_VERIFY_FAST_IO_DEFINED
+// 空白区切りの10桁以内の非負整数。入力の末尾には空白がなくてもよい。
+class VerifyUnsignedDecimalInput
+{
+    static constexpr std::size_t capacity = 1 << 17;
+    unsigned char buffer_[capacity + 11];
+    std::size_t pos_ = 0, end_ = 0;
 
-// VerifyInput(file=stdin): 非所有のFILEから読む。別の入力方式と混用しない。
-// >> 整数: 64bit以下の十進整数を読む。検査省略時は値域内の正しい入力を前提とする。
-// >> char/string: 空白を飛ばし、1文字／空白までの文字列を読む。
-// >> 浮動小数点: 十進文字列を変換する。通常のCロケールで使う。
-// bool / !: 直前までの読み取りが成功しているか／失敗したかを返す。
-class VerifyInput {
-    static constexpr std::size_t buffer_size = 1 << 17;
-    std::FILE* file_;
-    std::array<unsigned char, buffer_size + 1> buffer_;
-    std::size_t position_ = 0, size_ = 0;
-    bool good_ = true;
-
-    int peek() {
-        if (position_ == size_) {
-            size_ = std::fread(buffer_.data(), 1, buffer_size, file_);
-            buffer_[size_] = 0; // 補充後の末尾は常に数字でない番兵。
-            position_ = 0;
-            if (size_ == 0) return EOF;
-        }
-        return buffer_[position_];
-    }
-
-    int skip_space() {
-        int c;
-        while ((c = peek()) != EOF && c <= ' ') ++position_;
-        if (c == EOF) good_ = false;
-        return c;
+    void refill()
+    {
+        if (pos_ > end_) throw std::runtime_error("missing integer");
+        end_ -= pos_;
+        std::memmove(buffer_, buffer_ + pos_, end_);
+        pos_ = 0;
+        end_ += std::fread(buffer_ + end_, 1, capacity - end_, stdin);
+        std::memset(buffer_ + end_, 0, 11);
     }
 
 public:
-    explicit VerifyInput(std::FILE* file = stdin) : file_(file) {}
-    VerifyInput(const VerifyInput&) = delete;
-    VerifyInput& operator=(const VerifyInput&) = delete;
-
-    explicit operator bool() const noexcept { return good_; }
-    bool operator!() const noexcept { return !good_; }
-
-    template<class T>
-        requires (std::is_integral_v<T> && sizeof(T) <= sizeof(std::uint64_t)
-                  && !std::is_same_v<T, char>)
-    VerifyInput& operator>>(T& result) {
-        if (!good_) return *this;
-        int c = skip_space();
-        if (c == EOF) return *this;
-        bool negative = false;
-        if (c == '-' || c == '+') {
-            negative = c == '-';
-            ++position_;
-            c = peek();
+    // AtMostEightDigits は8桁以下と保証できる欄だけで指定する。
+    template <bool AtMostEightDigits = false>
+    std::uint32_t next()
+    {
+        for (;;)
+        {
+            if (pos_ + 11 > end_) refill();
+            if (pos_ == end_) throw std::runtime_error("missing integer");
+            if (buffer_[pos_] > ' ') break;
+            ++pos_;
         }
-        if (c == EOF) {
-            good_ = false;
-            return *this;
+        const auto *p = buffer_ + pos_;
+        if (p[1] <= ' ')
+        {
+            pos_ += 2;
+            return *p - '0';
         }
-#ifndef SKIP_RUNTIME_CHECKS
-        if (c < '0' || c > '9') {
-            good_ = false;
-            return *this;
+        std::uint32_t value = 0;
+        if constexpr (std::endian::native == std::endian::little)
+        {
+            std::uint64_t word;
+            std::memcpy(&word, p, 8);
+            // 数字はビット4が立ち、空白・改行・タブ・番兵では立たない。
+            const unsigned len = std::countr_zero(~word & 0x1010101010101010ULL) / 8;
+            word <<= ((8 - len) * 8) & 63;
+            word &= 0x0f0f0f0f0f0f0f0fULL;
+            const auto pairs = (word * 10 + (word >> 8)) & 0x00ff00ff00ff00ffULL;
+            const auto quads = (pairs * 100 + (pairs >> 16)) & 0x0000ffff0000ffffULL;
+            value = static_cast<std::uint32_t>(quads) * 10000 + static_cast<std::uint32_t>(quads >> 32);
+            p += len;
         }
-        // 先頭の0を除けば、20桁以下の末尾直前の値はuint64_tに収まる。
-        while (c == '0') {
-            ++position_;
-            c = peek();
+        if constexpr (!AtMostEightDigits || std::endian::native != std::endian::little)
+        {
+            while (*p > ' ') value = value * 10 + (*p++ - '0');
         }
-        std::uint64_t previous = 0;
-        unsigned last_digit = 0;
-        std::size_t digits = 0;
+        pos_ = static_cast<std::size_t>(p - buffer_);
+        ++pos_;
+        return value;
+    }
+};
 #endif
-        std::uint64_t value = 0;
-#ifdef SKIP_RUNTIME_CHECKS
-        // バッファ末尾の番兵で内側の範囲判定を省き、数字が境界をまたぐときだけ補充する。
-        for (;;) {
-            const unsigned char* first = buffer_.data() + position_;
-            const unsigned char* cursor = first;
-            while (static_cast<unsigned>(*cursor - '0') < 10) {
-                value = value * 10 + static_cast<unsigned>(*cursor - '0');
-                ++cursor;
+
+// Verify support: Verify/current/common/unsigned_decimal_output.hpp
+// SPDX-License-Identifier: CC0-1.0
+#ifndef SIRKIT_VERIFY_UNSIGNED_DECIMAL_OUTPUT_DEFINED
+#define SIRKIT_VERIFY_UNSIGNED_DECIMAL_OUTPUT_DEFINED
+
+#include <charconv>
+#include <cstdint>
+#include <cstring>
+
+// out から20バイト以上書けること。末尾の次の位置を返す。
+inline char *verify_write_unsigned(char *out, std::uint64_t value)
+{
+    struct Digits
+    {
+        char table[10000][4];
+        constexpr Digits()
+        {
+            for (unsigned i = 0; i < 10000; ++i)
+            {
+                unsigned x = i;
+                for (int j = 3; j >= 0; --j)
+                {
+                    table[i][j] = static_cast<char>('0' + x % 10);
+                    x /= 10;
+                }
             }
-            position_ += static_cast<std::size_t>(cursor - first);
-            if (position_ != size_) break;
-            c = peek();
-            if (c == EOF) break;
         }
-#else
-        while (c >= '0' && c <= '9') {
-            previous = value;
-            last_digit = static_cast<unsigned>(c - '0');
-            if (digits <= 20) ++digits;
-            value = value * 10 + static_cast<unsigned>(c - '0');
-            ++position_;
-            c = peek();
+    };
+    static constexpr Digits digits;
+    // 9〜16桁では下8桁を一度に分離し、4桁ずつ転記する。
+    if (value >= 100'000'000 && value < 10'000'000'000'000'000ULL)
+    {
+        const unsigned high = value / 100'000'000;
+        const unsigned low = value % 100'000'000;
+        if (high >= 10000)
+        {
+            out = std::to_chars(out, out + 4, high / 10000).ptr;
+            std::memcpy(out, digits.table[high % 10000], 4);
+            out += 4;
         }
-#endif
-#ifndef SKIP_RUNTIME_CHECKS
-        constexpr auto maximum = std::numeric_limits<std::uint64_t>::max();
-        if ((c != EOF && c > ' ') || digits > 20
-            || (digits == 20 && (previous > maximum / 10
-                || (previous == maximum / 10 && last_digit > maximum % 10)))) {
-            good_ = false;
-            return *this;
-        }
-        std::uint64_t limit = static_cast<std::uint64_t>(std::numeric_limits<T>::max());
-        if constexpr (std::is_signed_v<T>) limit += negative;
-        else if (negative && value != 0) good_ = false;
-        if (value > limit) good_ = false;
-        if (!good_) return *this;
-#endif
-        if constexpr (std::is_signed_v<T>) {
-            constexpr std::uint64_t minimum_magnitude =
-                static_cast<std::uint64_t>(std::numeric_limits<T>::max()) + 1;
-            // -(最小値)は評価せず、絶対値が最大値+1のときだけ最小値を使う。
-            result = negative
-                ? (value == minimum_magnitude ? std::numeric_limits<T>::min()
-                                  : static_cast<T>(-static_cast<T>(value)))
-                : static_cast<T>(value);
-        } else result = static_cast<T>(value);
-        return *this;
+        else out = std::to_chars(out, out + 4, high).ptr;
+        std::memcpy(out, digits.table[low / 10000], 4);
+        std::memcpy(out + 4, digits.table[low % 10000], 4);
+        return out + 8;
     }
+    return std::to_chars(out, out + 20, value).ptr;
 
-    VerifyInput& operator>>(char& result) {
-        if (!good_) return *this;
-        const int c = skip_space();
-        if (c != EOF) {
-            result = static_cast<char>(c);
-            ++position_;
-        }
-        return *this;
-    }
-
-    VerifyInput& operator>>(std::string& result) {
-        if (!good_) return *this;
-        int c = skip_space();
-        if (c == EOF) return *this;
-        result.clear();
-        for (;;) {
-            const std::size_t first = position_;
-            while (position_ < size_ && buffer_[position_] > ' ') ++position_;
-            result.append(reinterpret_cast<const char*>(buffer_.data() + first), position_ - first);
-            if (position_ != size_ || peek() == EOF) break;
-        }
-        return *this;
-    }
-
-    template<class T> requires std::is_floating_point_v<T>
-    VerifyInput& operator>>(T& result) {
-        std::string token;
-        *this >> token;
-        if (!good_) return *this;
-#ifndef SKIP_RUNTIME_CHECKS
-        char* end = nullptr;
-        const long double value = std::strtold(token.c_str(), &end);
-        if (end != token.c_str() + token.size()) good_ = false;
-        else result = static_cast<T>(value);
-#else
-        result = static_cast<T>(std::strtold(token.c_str(), nullptr));
-#endif
-        return *this;
-    }
-};
-
-// VerifyOutput(file=stdout): 非所有のFILEへ書く。破棄時にflushし、FILEは閉じない。
-// << 整数/char/文字列/浮動小数点: 値を出力する。整数は64bit以下に対応する。
-// fixed(digits): 浮動小数点を小数点以下digits桁で出力する（digits>=0）。
-// flush(): バッファの内容をFILEへ渡す。bool / !で書き込み失敗を確認できる。
-class VerifyOutput {
-    static constexpr std::size_t buffer_size = 1 << 17;
-    std::FILE* file_;
-    std::array<char, buffer_size> buffer_;
-    std::size_t size_ = 0;
-    int precision_ = 6;
-    bool fixed_ = false, good_ = true;
-
-    void write(std::string_view text) {
-        while (!text.empty() && good_) {
-            if (size_ == buffer_.size()) flush();
-            const auto count = std::min(text.size(), buffer_.size() - size_);
-            std::memcpy(buffer_.data() + size_, text.data(), count);
-            size_ += count;
-            text.remove_prefix(count);
-        }
-    }
-
-public:
-    explicit VerifyOutput(std::FILE* file = stdout) : file_(file) {}
-    VerifyOutput(const VerifyOutput&) = delete;
-    VerifyOutput& operator=(const VerifyOutput&) = delete;
-    ~VerifyOutput() { flush(); }
-
-    explicit operator bool() const noexcept { return good_; }
-    bool operator!() const noexcept { return !good_; }
-
-    VerifyOutput& fixed(int digits) {
-        if (digits < 0) throw std::invalid_argument("negative output precision");
-        fixed_ = true;
-        precision_ = digits;
-        return *this;
-    }
-
-    void flush() noexcept {
-        std::size_t written = 0;
-        while (written < size_ && good_) {
-            const auto count = std::fwrite(buffer_.data() + written, 1, size_ - written, file_);
-            if (count == 0) good_ = false;
-            written += count;
-        }
-        size_ = 0;
-    }
-
-    template<class T>
-        requires (std::is_integral_v<T> && sizeof(T) <= sizeof(std::uint64_t)
-                  && !std::is_same_v<T, char>)
-    VerifyOutput& operator<<(T value) {
-        if constexpr (std::is_same_v<T, bool>) return *this << static_cast<char>('0' + value);
-        else {
-            constexpr std::size_t capacity = std::numeric_limits<std::uint64_t>::digits10 + 3;
-            if (buffer_.size() - size_ < capacity) flush();
-            if (!good_) return *this;
-            const auto end = std::to_chars(buffer_.data() + size_, buffer_.data() + size_ + capacity, value).ptr;
-            size_ = static_cast<std::size_t>(end - buffer_.data());
-            return *this;
-        }
-    }
-
-    VerifyOutput& operator<<(char value) {
-        if (size_ == buffer_.size()) flush();
-        if (good_) buffer_[size_++] = value;
-        return *this;
-    }
-
-    VerifyOutput& operator<<(std::string_view value) { write(value); return *this; }
-    VerifyOutput& operator<<(const std::string& value) { write(value); return *this; }
-    VerifyOutput& operator<<(const char* value) { write(value); return *this; }
-
-    template<class T> requires std::is_floating_point_v<T>
-    VerifyOutput& operator<<(T value) {
-        char local[128];
-        const char* format = fixed_ ? "%.*Lf" : "%.*Lg";
-        const int count = std::snprintf(local, sizeof(local), format, precision_,
-                                        static_cast<long double>(value));
-        if (count < 0) good_ = false;
-        else if (static_cast<std::size_t>(count) < sizeof(local))
-            write(std::string_view(local, static_cast<std::size_t>(count)));
-        else {
-            std::vector<char> text(static_cast<std::size_t>(count) + 1);
-            std::snprintf(text.data(), text.size(), format, precision_, static_cast<long double>(value));
-            write(std::string_view(text.data(), static_cast<std::size_t>(count)));
-        }
-        return *this;
-    }
-};
-
-inline VerifyInput verify_in;
-inline VerifyOutput verify_out;
+}
 #endif
 
 
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
 #include <vector>
 
 int main()
 {
-    int n = 0, q = 0;
-    verify_in >> n >> q;
-    const auto read_rectangle = []
+    // この問題では座標・重みともに 0 以上 10^9 以下。
+    VerifyUnsignedDecimalInput input;
+    const auto n = input.next(), q = input.next();
+    const auto read_rectangle = [&]
     {
-        RectangleAdd rectangle{};
-        verify_in >> rectangle.left >> rectangle.bottom >> rectangle.right >> rectangle.top >> rectangle.weight;
-        return rectangle;
+        return RectangleAdd{input.next(), input.next(), input.next(), input.next(), input.next()};
     };
-    std::vector<RectangleAdd> initial(n);
-    for (auto &rectangle : initial)
+    std::vector<RectangleAdd> initial;
+    initial.reserve(n);
+    for (std::uint32_t i = 0; i < n; ++i)
     {
-        rectangle = read_rectangle();
+        initial.push_back(read_rectangle());
     }
     std::vector<RectangleAddPointGetOperation> operations;
     operations.reserve(q);
-    for (int i = 0; i < q; ++i)
+    for (std::uint32_t i = 0; i < q; ++i)
     {
-        int type = 0;
-        verify_in >> type;
-        if (type == 0)
+        if (input.next() == 0)
         {
             operations.emplace_back(read_rectangle());
         }
         else
         {
-            RectanglePointGet point{};
-            verify_in >> point.x >> point.y;
-            operations.emplace_back(point);
+            operations.emplace_back(RectanglePointGet{input.next(), input.next()});
         }
     }
+    std::array<char, 65536> buffer;
+    auto *cursor = buffer.data();
+    const auto flush = [&]
+    {
+        const auto bytes = static_cast<std::size_t>(cursor - buffer.data());
+        cursor = buffer.data();
+        return std::fwrite(buffer.data(), 1, bytes, stdout) == bytes;
+    };
     for (auto answer : offline_rectangle_add_point_get(initial, operations))
     {
-        verify_out << answer << '\n';
+        if (buffer.data() + buffer.size() - cursor < 21 && !flush())
+        {
+            return 1;
+        }
+        cursor = verify_write_unsigned(cursor, answer);
+        *cursor++ = '\n';
     }
+    return flush() ? 0 : 1;
 }

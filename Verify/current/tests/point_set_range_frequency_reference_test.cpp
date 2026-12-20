@@ -79,6 +79,52 @@ int main()
     }
 
     using Operation = sirkit::PointSetRangeFrequencyOperation<Value>;
+    for (std::size_t n : {16, 17, 128})
+    {
+        const std::vector<Value> initial(n, kLow);
+        assert(sirkit::point_set_range_frequencies<Value>(initial, std::array{Operation::set(0, 1)}).empty());
+        assert(sirkit::point_set_range_frequencies<Value>(initial, std::array{Operation::count(0, n, 1)}) ==
+               std::vector<std::uint32_t>{0});
+        const std::array ops{Operation::count(0, n, 1), Operation::set(0, 1), Operation::set(0, 1),
+                             Operation::count(0, n, 1), Operation::set(0, kLow), Operation::count(0, n, kLow)};
+        assert((sirkit::point_set_range_frequencies<Value>(initial, ops) ==
+                std::vector<std::uint32_t>{0, 1, static_cast<std::uint32_t>(n)}));
+    }
+    // 160 件の境界と、まばらな値の処理後に同じワードを再利用する場合。
+    for (std::size_t count : {159, 160, 161})
+    {
+        std::vector<Value> sparse(131072, 0);
+        std::fill_n(sparse.begin(), count, kLow);
+        std::fill_n(sparse.begin() + count, count, kHigh);
+        const std::array ops{Operation::count(0, sparse.size(), kLow), Operation::count(0, 64, kHigh),
+                             Operation::set(63, kHigh), Operation::count(63, 65, kHigh)};
+        assert((sirkit::point_set_range_frequencies<Value>(sparse, ops) ==
+                std::vector<std::uint32_t>{static_cast<std::uint32_t>(count), 0, 1}));
+        assert(sirkit::point_set_range_frequencies<Value>(sparse, std::array{ops[0]})[0] == count);
+    }
+    const std::vector<Value> dense(1024, 0);
+    std::vector<Operation> later(180, Operation::count(0, 1024, 0));
+    later.insert(later.begin(), Operation::set(0, 0));
+    assert(sirkit::point_set_range_frequencies<Value>(dense, later) == std::vector<std::uint32_t>(180, 1024));
+    // 一方の値だけに初期値が集中し、更新回数が多い場合と少ない場合。
+    const std::vector<Value> clustered(8192, kLow);
+    for (int changes : {2, 400})
+    {
+        std::vector<Operation> ops;
+        std::vector<std::uint32_t> expected;
+        for (int i = 0; i < changes; ++i)
+        {
+            ops.push_back(Operation::set(127, i % 2 == 0 ? kHigh : kLow));
+        }
+        for (int i = 0; i < 201; ++i)
+        {
+            ops.push_back(Operation::count(127, 8192, kLow));
+            ops.push_back(Operation::count(127, 8192, kHigh));
+            expected.push_back(8065);
+            expected.push_back(0);
+        }
+        assert(sirkit::point_set_range_frequencies<Value>(clustered, ops) == expected);
+    }
     const std::vector<Value> batch_initial(128, kLow);
     auto batch_values = batch_initial;
     std::vector<Operation> operations{Operation::count(0, 128, 1), Operation::count(32, 32, kLow)};

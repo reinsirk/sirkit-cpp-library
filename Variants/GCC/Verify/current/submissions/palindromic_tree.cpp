@@ -14,6 +14,7 @@
 // PalindromicTree()/PalindromicTree(string_view): 空/与えた文字列で構築。byte単位、Unicode文字単位ではない。
 // append(uint8_t): 末尾へ追加し最長回文接尾辞の頂点番号を返す。固定Alphabetで償却O(Alphabet)、最悪O(n+Alphabet)。
 // append(string_view): 順に追加、O(Alphabet*m)。自分のtext()の部分viewも可、その入力部分だけコピーする。
+// append_with_suffixes(string_view): 追加した各位置での最長回文接尾辞の頂点番号を順に返す。O(Alphabet*m)時間・返却O(m)。
 // 確保を先行し1byte追加は強い例外保証。文字列版の確保失敗では変更せず、途中の不正byteでは処理済み接頭辞を保持。
 // size()/empty()/distinct_palindrome_count()/last_node()/longest_suffix_length(): 長さ/空か/空を除く回文数/最後の頂点/最長回文接尾辞長。O(1)。
 // longest_palindrome(): Match{start,length}、最長回文の最初の出現。text(): 保存文字列のstring_view。O(1)。viewは更新/移動/交換まで。
@@ -68,9 +69,9 @@ class PalindromicTree {
     static_assert(Alphabet>0&&Alphabet<=256&&Base<256&&Alphabet<=256-Base);
     using Index=std::int32_t;
     struct Node {
-        std::array<Index,Alphabet> next;
         Index length=0,link=0,parent=0,start=0;
         std::uint32_t terminal=0;
+        std::array<Index,Alphabet> next;
         Node(){next.fill(-1);}
     };
     std::vector<Node> nodes_;
@@ -79,12 +80,8 @@ class PalindromicTree {
     mutable std::vector<std::uint64_t> counts_;
     mutable bool counts_valid_=false;
     static constexpr std::size_t index_limit=static_cast<std::size_t>(std::numeric_limits<Index>::max());
-    static void check_byte(std::uint8_t byte){
-#ifndef SKIP_RUNTIME_CHECKS
-        if(byte<Base||static_cast<std::size_t>(byte-Base)>=Alphabet)throw std::invalid_argument("PalindromicTree: byte");
-#else
-        (void)byte;
-#endif
+    static bool valid_byte(std::uint8_t byte) noexcept {
+        return static_cast<std::size_t>(byte - Base) < Alphabet;
     }
     void check_id(Index id)const{
 #ifndef SKIP_RUNTIME_CHECKS
@@ -106,20 +103,55 @@ class PalindromicTree {
         if(text_.capacity()<text_required) text_.reserve(detail::StringTreeGrowth(text_.capacity(), text_required, text_limit));
     }
     Index find_extendable(Index node,std::size_t position,std::uint8_t byte)const noexcept{
-        for(;;){const auto distance=static_cast<std::size_t>(nodes_[node].length+1);if(position>=distance&&static_cast<unsigned char>(text_[position-distance])==byte)return node;node=nodes_[node].link;}
+        // 長さ -1 の根はどの文字でも伸ばせる。
+        do {
+            const auto distance = static_cast<std::size_t>(nodes_[node].length + 1);
+            if (position >= distance && static_cast<unsigned char>(text_[position-distance]) == byte) return node;
+            node = nodes_[node].link;
+        } while (node != 0);
+        return 0;
     }
-    Index append_prepared(std::uint8_t byte){
+    Index append_prepared(std::size_t position, std::uint8_t byte){
         if(nodes_.empty()){nodes_.emplace_back();nodes_[0].length=-1;nodes_.emplace_back();}
-        const auto position=text_.size();text_.push_back(static_cast<char>(byte));
         const auto key=static_cast<std::size_t>(byte)-Base;const Index previous=find_extendable(last_,position,byte);
         Index current=nodes_[previous].next[key];
-        if(current==-1){
+        if (current == -1) [[unlikely]] {
             current=static_cast<Index>(nodes_.size());nodes_.emplace_back();nodes_[current].length=nodes_[previous].length+2;nodes_[current].parent=previous;nodes_[current].start=static_cast<Index>(position+1-static_cast<std::size_t>(nodes_[current].length));
             if(nodes_[current].length==1)nodes_[current].link=1;
             else{const auto suffix=find_extendable(nodes_[previous].link,position,byte);nodes_[current].link=nodes_[suffix].next[key];}
             nodes_[previous].next[key]=current;
+            // 既存の回文が再出現しても、最長の初出位置は変わらない。
+            if (nodes_[current].length > nodes_[best_].length) best_ = current;
         }
-        ++nodes_[current].terminal;last_=current;if(nodes_[current].length>nodes_[best_].length)best_=current;counts_valid_=false;return current-1;
+        ++nodes_[current].terminal;
+        last_ = current;
+        counts_valid_ = false;
+        return current - 1;
+    }
+    template<class Emit>
+    void append_sequence(std::string_view more, Emit emit) {
+        if(more.empty())return;
+        // text()から得たviewは、再確保より前にその部分だけ退避する。
+        const auto less=std::less<const char*>{};
+        if (!less(more.data(), text_.data()) && !less(text_.data() + text_.size(), more.data())){
+            const std::string copy(more);
+            append_sequence(std::string_view(copy), emit);
+            return;
+        }
+        prepare_append(more.size());
+        const auto start = text_.size();
+        // 本文は一括でコピーし、不正なバイトがあれば処理済みの接頭辞まで戻す。
+        text_.append(more);
+        for (auto i = start; i < text_.size(); ++i) {
+            const auto byte = static_cast<unsigned char>(text_[i]);
+#ifndef SKIP_RUNTIME_CHECKS
+            if (!valid_byte(byte)) {
+                text_.resize(i);
+                throw std::invalid_argument("PalindromicTree: byte");
+            }
+#endif
+            emit(append_prepared(i, byte));
+        }
     }
     void build_counts()const{
         if(counts_valid_)return;
@@ -152,13 +184,27 @@ public:
     Index suffix_link(Index id)const{check_id(id);return id<=0?-1:nodes_[static_cast<std::size_t>(id)+1].link-1;}
     std::size_t first_position(Index id)const{check_id(id);return id<=0?0:static_cast<std::size_t>(nodes_[static_cast<std::size_t>(id)+1].start);}
     void reserve(std::size_t text_capacity){if(text_capacity>size())prepare_append(text_capacity-size());}
-    Index append(std::uint8_t byte){check_byte(byte);prepare_append(1);return append_prepared(byte);}
-    void append(std::string_view more){
-        if(more.empty())return;
-        // text()から得たviewは、再確保より前にその部分だけ退避する。
-        const auto less=std::less<const char*>{};
-        if(!less(more.data(),text_.data())&&less(more.data(),text_.data()+text_.size())){const std::string copy(more);append(std::string_view(copy));return;}
-        prepare_append(more.size());for(unsigned char byte:more){check_byte(byte);append_prepared(byte);}
+    Index append(std::uint8_t byte) {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (!valid_byte(byte)) throw std::invalid_argument("PalindromicTree: byte");
+#endif
+        // 1文字で新しく必要な頂点は高々1つ。初回だけ根2個も確保する。
+        if (nodes_.empty() || nodes_.size() >= std::min(nodes_.capacity(), index_limit) ||
+            text_.size() >= std::min(text_.capacity(), index_limit - 2)) {
+            prepare_append(1);
+        }
+        const auto position = text_.size();
+        text_.push_back(static_cast<char>(byte));
+        return append_prepared(position, byte);
+    }
+    void append(std::string_view more) {
+        append_sequence(more, [](Index) {});
+    }
+    std::vector<Index> append_with_suffixes(std::string_view more) {
+        std::vector<Index> suffixes;
+        suffixes.reserve(more.size());
+        append_sequence(more, [&](Index id) { suffixes.push_back(id); });
+        return suffixes;
     }
     std::optional<Index> find(std::string_view pattern)const noexcept{
         if(pattern.empty())return 0;if(nodes_.empty())return std::nullopt;
@@ -464,5 +510,18 @@ inline VerifyOutput verify_out;
 
 #include <cstdint>
 #include <string>
-#include <vector>
-int main(){std::string text;verify_in>>text;PalindromicTree<>tree;tree.reserve(text.size());std::vector<std::int32_t>suffixes;suffixes.reserve(text.size());for(unsigned char byte:text)suffixes.push_back(tree.append(byte));verify_out<<tree.distinct_palindrome_count()<<'\n';for(std::int32_t id=1;id<=static_cast<std::int32_t>(tree.distinct_palindrome_count());++id)verify_out<<tree.parent(id)<<' '<<tree.suffix_link(id)<<'\n';for(std::size_t i=0;i<suffixes.size();++i){if(i)verify_out<<' ';verify_out<<suffixes[i];}verify_out<<'\n';}
+int main() {
+    std::string text;
+    verify_in >> text;
+    PalindromicTree<> tree;
+    const auto suffixes = tree.append_with_suffixes(text);
+    verify_out << tree.distinct_palindrome_count() << '\n';
+    for (std::int32_t id = 1; id <= static_cast<std::int32_t>(tree.distinct_palindrome_count()); ++id) {
+        verify_out << tree.parent(id) << ' ' << tree.suffix_link(id) << '\n';
+    }
+    for (std::size_t i = 0; i < suffixes.size(); ++i) {
+        if (i) verify_out << ' ';
+        verify_out << suffixes[i];
+    }
+    verify_out << '\n';
+}

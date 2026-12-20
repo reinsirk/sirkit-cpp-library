@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <map>
 #include <optional>
 #include <random>
@@ -87,6 +88,27 @@ int main()
     }
 
     std::mt19937 random(276139);
+    // 同じ位置を何度も更新し、64ビット境界と整列方法の切り替えをまたぐ。
+    for (std::size_t n : {1, 64, 65, 4095, 4096})
+    {
+        std::vector<int> sequence(n, -1);
+        std::vector<RangeMajorityOperation<int>> operations{RangeMajorityQuery{0, n}};
+        assert(range_majority_queries(sequence, operations) == brute(sequence, operations));
+        sequence[0] = std::numeric_limits<int>::max();
+        assert(range_majority_queries(sequence, operations) == brute(sequence, operations));
+        for (std::size_t i = 0; i < 4096; ++i)
+        {
+            const auto position = i % 2 == 0 ? n - 1 : random() % n;
+            const int value = i % 3 == 0 ? std::numeric_limits<int>::min() : -1;
+            operations.emplace_back(RangeMajoritySet<int>{position, value});
+            if (i % 31 == 0)
+            {
+                operations.emplace_back(RangeMajorityQuery{position, n});
+                operations.emplace_back(RangeMajorityQuery{0, n});
+            }
+        }
+        assert(range_majority_queries(sequence, operations) == brute(sequence, operations));
+    }
     for (const std::size_t alphabet : {1, 2, 3, 8})
     {
         for (std::size_t size = 1; size <= 20; ++size)

@@ -3,15 +3,22 @@
 #include <string>
 int main() {
     int n{}; verify_in >> n;
-    AhoCorasick<> automaton;
+    // The sum of all lengths is at most 10^6, so appending never relocates the bytes.
+    std::vector<char> storage;
+    storage.reserve(1'000'000);
+    std::string word;
+    std::vector<std::string_view> words;
+    words.reserve(n);
     for (int i = 0; i < n; ++i) {
-        std::string s; verify_in >> s;
-        automaton.add(s);
+        verify_in >> word;
+        const auto offset = storage.size();
+        storage.insert(storage.end(), word.begin(), word.end());
+        words.emplace_back(storage.data() + offset, word.size());
     }
-    automaton.build();
-    verify_out << automaton.state_count() << '\n';
-    for (int state = 1; state < automaton.state_count(); ++state)
-        verify_out << automaton.parent(state) << ' ' << automaton.failure(state) << '\n';
-    for (int i = 0; i < n; ++i) verify_out << (i ? " " : "") << automaton.pattern_state(i);
-    verify_out << '\n';
+    auto links = aho_corasick_links(words);
+    verify_out << links.parent.size() << '\n';
+    for (std::size_t i = 1; i < links.parent.size(); ++i)
+        verify_out << links.parent[i] << ' ' << links.failure[i] << '\n';
+    for (int i = 0; i < n; ++i)
+        verify_out << links.terminal[i] << (i + 1 == n ? '\n' : ' ');
 }

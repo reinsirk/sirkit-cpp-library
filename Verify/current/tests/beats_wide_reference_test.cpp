@@ -8,8 +8,31 @@ using namespace sirkit;
 #include <random>
 
 int main() {
-    assert(::sirkit::detail::CheckedBeatsNodeCount(2, 9) == 9);
-    for (const std::size_t limit : {0u, 8u}) {
+    for (const std::size_t n : {5u, 6u, 7u, 8u, 9u, 33u}) {
+        constexpr auto hi = std::numeric_limits<std::int64_t>::max();
+        constexpr auto lo = std::numeric_limits<std::int64_t>::min();
+        std::vector<std::int64_t> a(n, 0);
+        a.front() = hi;
+        a.back() = lo;
+        SegmentTreeBeats tree(a);
+        tree.add(1, n, 1);
+        tree.add(0, n - 1, -1);
+        --a.front();
+        ++a.back();
+        for (int sign : {1, -1}) {
+            bool overflow = false;
+            try { tree.add(sign > 0 ? 0 : 1, sign > 0 ? n - 1 : n, sign * 2); }
+            catch (const std::overflow_error&) { overflow = true; }
+            assert(overflow && tree.values() == a);
+        }
+        tree.chmin(0, n, 5);
+        tree.chmax(0, n, -5);
+        tree.add(0, n, 2);
+        assert(tree.get(0) == 7 && tree.get(n - 1) == -3);
+        assert(tree.sum(0, n) == 2 * static_cast<std::int64_t>(n));
+    }
+    assert(::sirkit::detail::CheckedBeatsNodeCount(2, 4) == 4);
+    for (const std::size_t limit : {0u, 3u}) {
         bool rejected = false;
         try { (void)::sirkit::detail::CheckedBeatsNodeCount(2, limit); }
         catch (const std::length_error&) { rejected = true; }

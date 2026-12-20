@@ -77,9 +77,40 @@ void CheckRandom()
     }
 }
 
+void CheckMergedRows()
+{
+    // 2の冪の前後で行を併合し、同じyが複数のブロックにまたがる場合を調べる。
+    for (int n : {1, 2, 3, 7, 8, 9, 31, 32, 33})
+    {
+        std::vector<Tree::Point> points;
+        for (int x = 0; x < n; ++x)
+        {
+            points.emplace_back(x, 0);
+            points.emplace_back(x, 2 * x + 1);
+        }
+        Tree tree(points);
+        for (std::size_t id = 0; id < points.size(); ++id)
+        {
+            tree.add(id, 1);
+        }
+        for (int b = -1; b <= 2 * n + 1; ++b)
+        {
+            for (int t = b; t <= 2 * n + 1; ++t)
+            {
+                const auto expected = std::count_if(points.begin(), points.end(), [&](auto p)
+                {
+                    return b <= p.second && p.second < t;
+                });
+                assert(tree.sum(0, b, n, t) == expected);
+            }
+        }
+    }
+}
+
 int main()
 {
     CheckRandom();
+    CheckMergedRows();
     constexpr auto kMin = std::numeric_limits<std::int64_t>::min();
     constexpr auto kMax = std::numeric_limits<std::int64_t>::max();
     std::vector<Tree::Point> points{{kMax, kMin}, {kMin, kMax}, {kMin, kMin}, {0, 0}, {0, 0}};

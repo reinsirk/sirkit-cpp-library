@@ -23,6 +23,8 @@ bool contains_expanded(std::uint64_t copies, std::string_view target,
 
 成立する最大の `repetitions` を `limit` 以下から求めます。`limit` の既定値は `UINT64_MAX` です。目標が空なら `limit` を返します。$O(1+m\log(n+2)\log(\mathrm{limit}+2))$ 時間です。
 
+長い目標で反復回数を何度も試す場合は、頻出するバイトの出現数を引く補助表を作ります。追加領域は最大 $O(1+m)$ で、呼び出しが終わると解放します。反復回数が決まっていて、成立するかだけを調べるなら、追加領域が定数の `contains_expanded` を使えます。
+
 ## 使用例
 
 ```cpp

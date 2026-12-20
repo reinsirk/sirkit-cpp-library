@@ -5,6 +5,7 @@
 ```cpp
 const sirkit::PrefixSubstringLCS lcs("abc", "zbcab");
 auto answer = lcs.length(2, 1, 5);  // "ab" と "bcab" のLCS長は2
+auto shorter = lcs.length(2, 1, 4); // "ab" と "bca" では順序が逆なので1
 ```
 
 ## `PrefixSubstringLCS`
@@ -13,7 +14,7 @@ auto answer = lcs.length(2, 1, 5);  // "ab" と "bcab" のLCS長は2
 PrefixSubstringLCS(std::string_view s, std::string_view t);
 ```
 
-引数は `std::string_view` です。比較はバイト単位で、空文字列も渡せます。$M=|s|$ と $N=|t|$ が正なら、前処理は $O(MN\log(N+1))$ 時間です。保存領域は64ビットのブロックを単位として $O(M(\lfloor N/64\rfloor+1)\log(N+1))$、前処理に使う作業領域は $O(N)$ です。
+構築時に渡した文字列は保持しません。構築後は元の文字列を変更したり破棄したりできます。比較はバイト単位で、空文字列も渡せます。$M=|s|$ と $N=|t|$ が正なら、前処理は $O(MN\log(N+1))$ 時間です。保存領域は64ビットのブロックを単位として $O(M(\lfloor N/64\rfloor+1)\log(N+1))$、前処理に使う作業領域は $O(N)$ です。
 
 ## `length`
 

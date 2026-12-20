@@ -146,6 +146,179 @@ void RandomHistory()
     }
 }
 
+// 葉を共有していても、切り出した位置や遅延情報が異なる場合は別の数列を表す。
+void Boundaries()
+{
+    std::vector<long long> values(513);
+    std::iota(values.begin(), values.end(), 1LL);
+    const Rope original(values);
+    const auto leaf = original.slice(0, 16);
+    const auto first = leaf.slice(0, 4);
+    Check(first.copy_from(1, 3, leaf.slice(4, 8)), {1, 6, 7, 4});
+    Check(first.copy_from(1, 3, first.reverse(0, 4)), {1, 3, 2, 4});
+    Check(first.copy_from(1, 3, first.affine(0, 4, 2, -1)), {1, 3, 5, 4});
+    Check(first.affine(0, 4, 2, 1).copy_from(1, 3, first), {3, 2, 3, 9});
+
+    // 同じ長さでも分割位置がずれる場合と、高さが変わる場合。
+    auto flipped = original.reverse(0, values.size());
+    auto expected = values;
+    std::reverse(expected.begin() + 1, expected.end() - 1);
+    Check(original.copy_from(1, values.size() - 1, flipped), expected);
+    expected = values;
+    std::swap(expected.front(), expected.back());
+    Check(flipped.copy_from(1, values.size() - 1, original), expected);
+
+    // 根の分割位置が同じでも、その左の子では反転によって64対65が65対64になる。
+    const Rope odd(std::vector<long long>(values.begin(), values.begin() + 129));
+    const auto pair = odd.concat(odd);
+    auto repeated = std::vector<long long>(values.begin(), values.begin() + 129);
+    repeated.insert(repeated.end(), values.begin(), values.begin() + 129);
+    auto changed = repeated;
+    std::reverse(changed.begin(), changed.begin() + 129);
+    std::copy(changed.begin() + 1, changed.begin() + 64, repeated.begin() + 1);
+    Check(pair.copy_from(1, 64, odd.reverse(0, 129).concat(odd)), repeated);
+
+    std::mt19937 rng(302591);
+    for (int n : {63, 64, 65, 127, 128, 129, 513})
+    {
+        std::vector<long long> a(values.begin(), values.begin() + n);
+        const Rope initial(a);
+        auto current = initial;
+        for (int j = 0; j < 120; ++j)
+        {
+            std::size_t left = rng() % n, right = rng() % n;
+            if (left > right)
+            {
+                std::swap(left, right);
+            }
+            ++right;
+            switch (j % 5)
+            {
+            case 0:
+                current = current.reverse(left, right);
+                std::reverse(a.begin() + left, a.begin() + right);
+                break;
+            case 1:
+                current = current.affine(left, right, -1, 4);
+                for (auto i = left; i < right; ++i)
+                {
+                    a[i] = 4 - a[i];
+                }
+                break;
+            case 2:
+            {
+                const auto [u, v] = current.split(left);
+                current = v.concat(u);
+                std::rotate(a.begin(), a.begin() + left, a.end());
+                break;
+            }
+            case 3:
+                current = current.copy_from(left, right, initial);
+                std::copy(values.begin() + left, values.begin() + right, a.begin() + left);
+                break;
+            case 4:
+            {
+                const auto from = n - right;
+                const auto old = a;
+                current = current.replace(left, right, current.slice(from, n - left));
+                std::copy(old.begin() + from, old.begin() + n - left, a.begin() + left);
+                break;
+            }
+            }
+            Check(current, a);
+            Expect(current.sum(left, right) == std::accumulate(a.begin() + left, a.begin() + right, 0LL));
+        }
+    }
+    Check(original, values);
+    auto zero = Rope(std::vector<long long>{0});
+    for (int i = 0; i < 100; ++i)
+    {
+        zero = zero.affine(0, 1, 2, 0);
+    }
+    Check(zero, {0});
+}
+
+struct Fixed
+{
+    const long long value;
+    explicit Fixed(long long x) : value(x)
+    {
+    }
+    friend Fixed operator+(Fixed a, Fixed b)
+    {
+        return Fixed(a.value + b.value);
+    }
+    friend Fixed operator*(Fixed a, Fixed b)
+    {
+        return Fixed(a.value * b.value);
+    }
+};
+
+struct Tracked
+{
+    static inline int live = 0;
+    static inline int budget = -1;
+    long long value;
+
+    explicit Tracked(long long x) : value(x)
+    {
+        ++live;
+    }
+    Tracked(const Tracked &other) : Tracked(other.value)
+    {
+    }
+    Tracked &operator=(const Tracked &) = default;
+    ~Tracked()
+    {
+        --live;
+    }
+
+    friend Tracked operator+(const Tracked &a, const Tracked &b)
+    {
+        if (budget == 0)
+        {
+            throw std::runtime_error("addition");
+        }
+        if (budget > 0)
+        {
+            --budget;
+        }
+        return Tracked(a.value + b.value);
+    }
+    friend Tracked operator*(const Tracked &a, const Tracked &b)
+    {
+        return Tracked(a.value * b.value);
+    }
+};
+
+void Ownership()
+{
+    const sirkit::PersistentAffineSequence fixed(std::vector<Fixed>{Fixed(7), Fixed(11), Fixed(5)});
+    Expect(fixed.sum(1, 3).value == 16);
+    const sirkit::PersistentAffineSequence across(std::vector<Fixed>(129, Fixed(5)));
+    Expect(across.sum(61, 66).value == 25);
+    using History = sirkit::PersistentAffineSequence<Tracked>;
+    {
+        const History base(std::vector<Tracked>(257, Tracked(2)));
+        const auto active = Tracked::live;
+        auto alias = base;
+        Expect(active == Tracked::live);
+        Tracked::budget = 50;
+        ExpectThrow<std::runtime_error>([&]
+                                        {
+                                            alias = base.affine(1, 256, Tracked(3), Tracked(2));
+                                        });
+        Tracked::budget = -1;
+        Expect(active == Tracked::live);
+        Expect(alias.total().value == 514);
+        alias = base.affine(1, 256, Tracked(3), Tracked(2));
+        Expect(alias.total().value == 2044);
+        alias = History{};
+        Expect(active == Tracked::live);
+    }
+    Expect(Tracked::live == 0);
+}
+
 void LimitsAndCopies()
 {
     Rope empty;
@@ -207,6 +380,8 @@ void LimitsAndCopies()
 
 int main()
 {
+    Boundaries();
+    Ownership();
     RandomHistory();
     LimitsAndCopies();
 }

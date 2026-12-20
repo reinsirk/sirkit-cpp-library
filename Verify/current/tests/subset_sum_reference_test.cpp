@@ -62,6 +62,19 @@ int main()
         assert(sum == static_cast<std::size_t>(target));
     }
     assert(!sirkit::subset_sum(words, 5000));
+    // 埋まったワードを更新対象から外した後も、シフト元としては参照する。
+    std::vector<std::size_t> dense(191, 1);
+    dense.push_back(128);
+    const auto chosen = sirkit::subset_sum(dense, 319);
+    assert(chosen && chosen->size() == dense.size());
+    for (std::size_t i = 0; i < dense.size(); ++i) assert((*chosen)[i] == i);
+
+    // 合計が目標を超えても、下位の未到達部分が後から必要になる。
+    std::vector<std::size_t> sparse(400, 64);
+    assert(!sirkit::subset_sum(sparse, 8193));
+    sparse.push_back(1);
+    const auto exact = sirkit::subset_sum(sparse, 8193);
+    assert(exact && exact->size() == 129 && exact->back() == 400);
     const auto enormous = std::numeric_limits<std::size_t>::max();
     try
     {

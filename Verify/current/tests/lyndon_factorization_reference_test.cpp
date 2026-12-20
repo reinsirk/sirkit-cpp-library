@@ -67,6 +67,22 @@ int main()
     }
     const std::string bytes{static_cast<char>(0xff), '\0', static_cast<char>(0x80)};
     assert((sirkit::lyndon_factorization(bytes) == std::vector<std::size_t>{0, 1, 3}));
+    for (int repeats : {15, 16, 17, 31, 32, 33, 63, 64, 65})
+    {
+        std::string text = "z";
+        std::vector<std::size_t> expected{0, 1};
+        for (int i = 0; i < repeats; ++i)
+        {
+            text += "bc";
+            expected.push_back(text.size());
+        }
+        text += "ba";
+        expected.push_back(text.size() - 1);
+        expected.push_back(text.size());
+        assert(sirkit::lyndon_factorization(text) == expected);
+        text.back() = 'd';
+        assert((sirkit::lyndon_factorization(text) == std::vector<std::size_t>{0, 1, text.size()}));
+    }
     const std::string equal(500'000, 'a');
     const auto boundaries = sirkit::lyndon_factorization(equal);
     assert(boundaries.size() == equal.size() + 1);
