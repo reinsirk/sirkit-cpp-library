@@ -56,6 +56,8 @@ int main(int argc, char **argv)
         assert(changed.evaluate(word) == affine(word));
 
     const auto acl = roundtrip(recover_weighted_automaton<Mint>("ab", 2, oracle).automaton);
+    const auto inferred = recover_weighted_automaton<Mint>("ab", oracle);
+    assert(serialize_weighted_automaton(inferred.automaton) == serialize_weighted_automaton(acl));
     const auto prime = deserialize_weighted_automaton<998244353>(serialize_weighted_automaton(acl));
     assert(serialize_weighted_automaton<998244353>(prime) == serialize_weighted_automaton(acl));
     assert(emit_weighted_automaton_cpp<998244353>(prime) == emit_weighted_automaton_cpp(acl));

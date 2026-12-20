@@ -11,20 +11,23 @@
 使う関数は `sirkit::synthesis::recover_weighted_automaton` です。短い文字列なら正しい答えを返せる関数（愚直解）を渡すと、Auto がその関数を何度も呼び、1文字ずつ読んで答えを計算する方法を探します。戻り値の `automaton` に文字列を渡すと、その計算方法で答えを求められます。
 
 ```text
+recover_weighted_automaton<Field>(alphabet, oracle, options = {})
 recover_weighted_automaton<Field>(alphabet, state_bound, oracle, options = {})
     -> WeightedRecovery<Field>
 ```
 
-`Field` は答えの計算に使う型です。ここでは 998244353 で割った余りを求めるので、`PrimeField<998244353>` を使います。第4引数は省略できます。まずは次のように3つの引数で呼び出します。
+`Field` は答えの計算に使う型です。ここでは 998244353 で割った余りを求めるので、`PrimeField<998244353>` を使います。上限が分からない場合は、文字集合と愚直解だけで始められます。
 
 ```cpp
 namespace synth = sirkit::synthesis;
 using Field = synth::PrimeField<998244353>;
 
 // brute は位置の組を全探索して答えを返す関数。実装は手順2にあります。
-auto result = synth::recover_weighted_automaton<Field>("ab", 3, brute);
+auto result = synth::recover_weighted_automaton<Field>("ab", brute);
 auto answer = result.automaton.evaluate("aabbb").value();  // 6
 ```
+
+上限が3と分かっている場合は `recover_weighted_automaton<Field>("ab", 3, brute)` と書けます。以下は上限を指定した場合の引数順です。
 
 | 引数 | この例で渡すもの | 自分の問題で用意するもの |
 | --- | --- | --- |
@@ -46,7 +49,24 @@ auto answer = result.automaton.evaluate("aabbb").value();  // 6
 
 最後に `P` を返せばよいので上限は3です。同じ文字集合でも、単に `a` の個数を求めるなら `(1, A)` の2成分で足ります。これらの更新式を Auto に渡す必要はありません。下の `brute` は位置の組を全探索します。
 
-上限が分からなければ、まず小さな値を仮置きし、次の手順で答えが違いそうな文字列を追加して確かめます。試した文字列で答えが合っても、未知の入力での一致は保証されません。
+#### 上限を省略したときに調べる範囲
+
+Auto は上限を1から1ずつ増やし、問い合わせたすべての答えと一致する最初のモデルを返します。この例では上限1と2で常に0を返す候補ができますが、検証語 `"ab"` の答えは1なので、上限3まで進みます。`result.automaton.state_count()` で得られた成分数を確認できます。
+
+- 空文字列と各1文字を必ず調べます。さらに文字集合の順に短い語から、長さ4以下、空文字列と各1文字を含めて計128語に達するまで追加します。
+- 文字集合が空でなければ長さ5〜12の語を各4個、合計32個生成します。乱数の種は `options.seed`（既定は0）です。愚直解はこの長さにも対応させてください。学習ではさらに長い語を問い合わせる場合があります。
+- `validation_words` を指定すると自動生成分に追加されます。どの試行でも同じ語への問い合わせは再利用し、`max_oracle_calls` は全試行の合計に適用します。予算を超えると `std::length_error` になります。
+
+例えば長さ13で初めて1になる関数は、短い語だけでは常に0を返す関数と区別できません。違いが表れる入力を追加できます。
+
+```cpp
+constexpr std::array<std::string_view, 1> extra{"aaaaaaaaaaaaa"};
+auto threshold = [](std::string_view w) { return Field(w.size() >= 13); };
+auto inferred = synth::recover_weighted_automaton<Field>(
+    "a", threshold, {.validation_words = extra});
+```
+
+文字集合が空の場合を除き、自動探索の結果は `Assurance::empirically_verified` です。未知の語での一致や真の最小次元を保証しません。自動探索で `assume_state_bound = true` や正の `random_suffix_trials` を指定すると `std::invalid_argument` になります。
 
 ### 2. 候補を復元してヘッダーに出力する
 
@@ -94,6 +114,10 @@ c++ -std=c++20 -O2 -pthread -I Auto/include -I . learn_ab.cpp -o learn_ab
 照合が通ると端末に `6 (3 states)` と表示され、`weighted_evaluate.hpp` ができます。表示の6は `"aabbb"` での評価値、3は復元したモデルが使う成分数です。`model.evaluate(word).value()` で別の語も試せます。
 
 ### 3. 生成した関数で入力を解く
+
+生成したヘッダーの冒頭には、生成関数名、[生成元のソース](include/sirkit/synthesis/weighted_automaton.hpp)、状態数と記号数がコメントで入ります。`emit_weighted_automaton_cpp` はモデルの初期ベクトル、記号ごとの遷移行列、最終ベクトルを固定の C++ テンプレートに埋め込みます。この出力処理はローカルで完結し、生成 AI を呼び出しません。
+
+提出用に展開するときも冒頭のコメントを残すと、第三者が生成手順をたどれます。同じ版のツールで再現できるよう、モデルを作ったプログラムや保存したモデルも手元に残してください。コメントが説明するのは評価コードの生成方法です。モデルの作成時刻や作成過程までは証明しません。
 
 `weighted_evaluate.hpp` には評価に必要な定数と関数が入っています。次を同じディレクトリの `use_ab.cpp` に保存し、標準入力から読んだ文字列を評価します。
 
@@ -172,14 +196,15 @@ c++ -std=c++20 -O2 -pthread -I Auto/include -I . score.cpp -o score
 ### 自分の問題に置き換える
 
 1. `brute` の本体を自分の愚直解に替えます。問題の標準入力を読む処理がある場合は、計算部分を `brute(word)` として取り出します。
-2. `"ab"` を実際のアルファベットに置き換え、文字を読むたびに更新する成分を数えて `state_bound` を決めます。素数を変えるときは `Field` の定義を変更します。
-3. 空文字列や、入力の順番によって答えが変わる語などを `validation_words` に入れます。上限の見積もりと照合結果から、[候補の保証](README.md#候補を採用する前に確認する)を確かめます。
+2. `"ab"` を実際のアルファベットに置き換え、文字を読むたびに更新する成分を数えて `state_bound` を決めるか、上限を省略して自動探索します。素数を変えるときは `Field` の定義を変更します。
+3. 空文字列や、入力の順番によって答えが変わる語などを `validation_words` に入れます。上限の指定方法と照合結果から、[候補の保証](README.md#候補を採用する前に確認する)を確かめます。
 
 `state_bound` が小さすぎる例も試せます。上の `learn_ab.cpp` で `state_bound` を2にすると、学習時に調べるのは空文字列、`"a"`、`"b"` だけで、答えはすべて0です。照合用の語を省くと常に0を返す候補が得られます。上のコードでは `"aabbb"` の答えが6なので、不一致を検出して `std::domain_error` が出ます。このように、候補の違いが答えに出る語を照合用に入れます。詳しい制約は[線形オートマトンと DP の復元](#線形オートマトンと-dp-の復元)を参照してください。
 
 ## 線形オートマトンと DP の復元
 
 ```text
+recover_weighted_automaton<Field>(alphabet, oracle, options = {})
 recover_weighted_automaton<Field>(alphabet, state_bound, oracle, options = {})
     -> WeightedRecovery<Field>
 ```
@@ -190,13 +215,13 @@ recover_weighted_automaton<Field>(alphabet, state_bound, oracle, options = {})
 - `alphabet` には使う文字を1バイトずつ重複なく並べます。例えば `"ab"` は `a` と `b` の2文字を許します。
 - `state_bound` には全入力の答えを再現できる線形表現の次元の上限を渡します。各文字を読んだ後の更新と最後の答えを、それぞれ線形に計算できる状態を考えて成分を数えます。定数を足す更新に必要な成分 `1` も数えます。3成分で書けるなら上限は3で、より少ない成分で表せる場合は `automaton.state_count()` が3を下回ります。
 - `oracle` には `std::string_view` を受け取り `Field` の答えを返す関数を渡します。空文字列にも答えられ、同じ語には常に同じ値を返す必要があります。
-- `options` は `WeightedRecoveryOptions` です。省略時は候補を作り、学習中に照会した語との一致を確認します。確認に使う語を追加するには `validation_words` を指定します。
+- `options` は `WeightedRecoveryOptions` です。上限の指定時は学習中に照会した語、上限の省略時はさらに自動生成した語でも一致を確認します。確認に使う語を追加するには `validation_words` を指定します。
 
 `result.automaton` は初期ベクトル、遷移行列、出力ベクトルを持ち、`evaluate(w)` で語を評価できます。`result.assurance` は保証の範囲、`oracle_calls` は実際に愚直解を呼んだ回数、`maximum_query_length` は照会した最長の語のバイト数です。
 
 ### 上限と照合の設定
 
-第2引数の `state_bound` は成分数の上限です。第4引数の `options` では、その上限を正しいと仮定するかどうかと、追加でどの文字列を照合するかを指定します。
+上限を指定する呼び方では、第2引数の `state_bound` は成分数の上限です。第4引数の `options` では、その上限を正しいと仮定するかどうかと、追加でどの文字列を照合するかを指定します。
 
 **上限を仮置きした場合**は、手順2のように `validation_words` だけを指定します。`options.assume_state_bound` の既定値は `false` です。`result.assurance` が `Assurance::empirically_verified` なら、愚直解に問い合わせたすべての文字列で答えが一致しています。
 

@@ -2,6 +2,9 @@
 // 数学的参考: https://maspypy.com/ecottea_dp_estimate_method
 // 数学的参考: https://doi.org/10.1145/337244.337257
 // 数学的参考: https://www.cs.ox.ac.uk/james.worrell/MA-learning.pdf
+// recover_weighted_automaton<Field>(alphabet, oracle, options = {})
+//   上限を1から自動探索。長さ4以下の短い語と長さ5〜12の乱択語、validation_wordsで検証。
+//   空でないアルファベットでは経験的な一致。assume_state_boundとrandom_suffix_trialsは使えない。
 // recover_weighted_automaton<Field>(alphabet, state_bound, oracle, options = {})
 // 例: 「a の後に b がある位置の組」を数える関数 brute から評価器を作る。
 // auto r = recover_weighted_automaton<Field>("ab", 3, brute);
@@ -41,8 +44,10 @@
 #include <climits>
 #include <cstddef>
 #include <cstdint>
+#include <concepts>
 #include <functional>
 #include <locale>
+#include <optional>
 #include <random>
 #include <span>
 #include <sstream>
@@ -312,6 +317,11 @@ inline std::vector<std::string> make_suffixes(std::string_view alphabet, std::si
     return suffixes;
 }
 
+struct CandidateMismatch : std::domain_error
+{
+    using std::domain_error::domain_error;
+};
+
 // Row operations preserve the span of the original rows and the selected submatrix rank.
 template<class Field>
 class RowBasis
@@ -332,7 +342,7 @@ public:
         if (it == row.end())
             return false;
         if (pivots.size() == rank_bound)
-            throw std::domain_error("weighted automaton: sampled rank exceeds the state bound");
+            throw CandidateMismatch("weighted automaton: sampled rank exceeds the state bound");
         const auto pivot = static_cast<std::size_t>(it - row.begin());
         const auto inverse = Field{1} / *it;
         if (*it * inverse != Field{1})
@@ -351,13 +361,10 @@ private:
     std::vector<std::vector<Field>> rows_;
 };
 
-} // namespace weighted_detail
-
 template<class Field, class Oracle>
-    requires (!std::integral<Field>)
-[[nodiscard]] WeightedRecovery<Field> recover_weighted_automaton(
-    std::string_view alphabet, std::size_t state_bound, Oracle &&oracle,
-    WeightedRecoveryOptions options = {})
+WeightedRecovery<Field> recover_candidate(
+    std::string_view alphabet, std::size_t state_bound, Oracle &oracle,
+    WeightedRecoveryOptions options, std::unordered_map<std::string, Field> &cache)
 {
     const auto indices = weighted_detail::index_alphabet(alphabet);
     if (options.oracle_threads == 0)
@@ -370,11 +377,15 @@ template<class Field, class Oracle>
                 throw std::invalid_argument("weighted automaton: validation word contains an invalid symbol");
     auto remaining_bytes = options.max_word_bytes;
     const auto suffixes = weighted_detail::make_suffixes(alphabet, state_bound, options, remaining_bytes);
-    std::unordered_map<std::string, Field> cache;
     // The empty-prefix row asks for every suffix before any other row.
     if (suffixes.size() > 32)
         cache.reserve(std::min(suffixes.size(), options.max_oracle_calls));
     std::size_t maximum_query_length = 0;
+    for (const auto &sample : cache)
+    {
+        charge_words(remaining_bytes, sample.first.size());
+        maximum_query_length = std::max(maximum_query_length, sample.first.size());
+    }
     const auto remember = [&](std::string word, Field value) {
         maximum_query_length = std::max(maximum_query_length, word.size());
         cache.emplace(std::move(word), value);
@@ -485,11 +496,77 @@ template<class Field, class Oracle>
     for (const auto word : options.validation_words)
         query(std::string(word));
     if (!weighted_detail::verify_samples(model, indices, cache, maximum_query_length, options.max_matrix_elements))
-        throw std::domain_error("weighted automaton: model disagrees with an oracle sample");
+        throw CandidateMismatch("weighted automaton: model disagrees with an oracle sample");
 
     const auto assurance = options.assume_state_bound || alphabet.empty() ? Assurance::proven
                                                                           : Assurance::empirically_verified;
     return {std::move(model), assurance, cache.size(), maximum_query_length};
+}
+
+} // namespace weighted_detail
+
+template<class Field, class Oracle>
+    requires (!std::integral<Field>)
+[[nodiscard]] WeightedRecovery<Field> recover_weighted_automaton(
+    std::string_view alphabet, std::size_t state_bound, Oracle &&oracle,
+    WeightedRecoveryOptions options = {})
+{
+    std::unordered_map<std::string, Field> cache;
+    return weighted_detail::recover_candidate<Field>(alphabet, state_bound, oracle, options, cache);
+}
+
+template<class Field, class Oracle>
+    requires (!std::integral<Field> && std::invocable<Oracle &, std::string_view>)
+[[nodiscard]] WeightedRecovery<Field> recover_weighted_automaton(
+    std::string_view alphabet, Oracle &&oracle, WeightedRecoveryOptions options = {})
+{
+    if (options.assume_state_bound || options.random_suffix_trials)
+        throw std::invalid_argument("weighted automaton: automatic search requires exhaustive, empirical recovery");
+    (void)weighted_detail::index_alphabet(alphabet);
+    // Generate the same validation set for every candidate. Finish building
+    // the strings before taking views, including for small-string storage.
+    std::vector<std::string> probes(1);
+    for (std::size_t i = 0; i < probes.size() && probes[i].size() < 4; ++i)
+    {
+        if (probes.size() >= 128) break;
+        for (char c : alphabet)
+        {
+            if (i != 0 && probes.size() >= 128) break;
+            probes.push_back(probes[i] + c);
+        }
+    }
+    if (!alphabet.empty())
+    {
+        std::mt19937_64 rng(options.seed);
+        for (std::size_t i = 0; i < 32; ++i)
+        {
+            std::string word(5 + i % 8, '\0');
+            for (auto &c : word) c = alphabet[rng() % alphabet.size()];
+            probes.push_back(std::move(word));
+        }
+    }
+    std::vector<std::string_view> validation(options.validation_words.begin(), options.validation_words.end());
+    for (const auto &word : probes)
+    {
+        weighted_detail::charge_words(options.max_word_bytes, word.size());
+        validation.push_back(word);
+    }
+    options.validation_words = validation;
+    std::unordered_map<std::string, Field> cache;
+    for (std::size_t bound = 1; ; ++bound)
+    {
+        try
+        {
+            return weighted_detail::recover_candidate<Field>(alphabet, bound, oracle, options, cache);
+        }
+        catch (const weighted_detail::CandidateMismatch &)
+        {
+            // A nonempty alphabet needs at least bound suffixes. Other
+            // exceptions (including oracle failures) must reach the caller.
+            if (alphabet.empty() || bound >= options.max_suffixes)
+                throw std::length_error("weighted automaton: automatic search exhausted the suffix budget");
+        }
+    }
 }
 
 namespace weighted_detail {
@@ -578,6 +655,23 @@ WeightedAutomaton<Integer> integral_model(const WeightedAutomaton<Fraction> &mod
     return {std::string(model.alphabet()), std::move(start), std::move(result), std::move(output)};
 }
 
+template<std::signed_integral Integer, class Oracle>
+WeightedRecovery<Integer> recover_integer(std::string_view alphabet, std::optional<std::size_t> bound,
+                                          Oracle &oracle, WeightedRecoveryOptions options)
+{
+    static_assert(sizeof(Integer) <= sizeof(std::int64_t));
+    auto lift = [&](std::string_view word) {
+        const auto value = std::invoke(oracle, word);
+        if (!std::in_range<Integer>(value))
+            throw std::overflow_error("weighted automaton: oracle value out of range");
+        return Fraction(value);
+    };
+    auto recovered = bound ? recover_weighted_automaton<Fraction>(alphabet, *bound, lift, options)
+                           : recover_weighted_automaton<Fraction>(alphabet, lift, options);
+    return {integral_model<Integer>(recovered.automaton), recovered.assurance,
+            recovered.oracle_calls, recovered.maximum_query_length};
+}
+
 } // namespace weighted_detail
 
 template<std::signed_integral Integer, class Oracle>
@@ -585,16 +679,15 @@ template<std::signed_integral Integer, class Oracle>
     std::string_view alphabet, std::size_t state_bound, Oracle &&oracle,
     WeightedRecoveryOptions options = {})
 {
-    static_assert(sizeof(Integer) <= sizeof(std::int64_t));
-    auto recovered = recover_weighted_automaton<Fraction>(alphabet, state_bound,
-        [&](std::string_view word) {
-            const auto value = std::invoke(oracle, word);
-            if (!std::in_range<Integer>(value))
-                throw std::overflow_error("weighted automaton: oracle value out of range");
-            return Fraction(value);
-        }, options);
-    return {weighted_detail::integral_model<Integer>(recovered.automaton), recovered.assurance,
-            recovered.oracle_calls, recovered.maximum_query_length};
+    return weighted_detail::recover_integer<Integer>(alphabet, state_bound, oracle, options);
+}
+
+template<std::signed_integral Integer, class Oracle>
+    requires std::invocable<Oracle &, std::string_view>
+[[nodiscard]] WeightedRecovery<Integer> recover_weighted_automaton(
+    std::string_view alphabet, Oracle &&oracle, WeightedRecoveryOptions options = {})
+{
+    return weighted_detail::recover_integer<Integer>(alphabet, std::nullopt, oracle, options);
 }
 
 namespace weighted_detail {
@@ -784,6 +877,11 @@ template<class Field>
     std::ostringstream out;
     out.imbue(std::locale::classic());
     out << "// SPDX-License-Identifier: CC0-1.0\n"
+        << "// Generated by Sirkit Auto: sirkit::synthesis::emit_weighted_automaton_cpp(model).\n"
+        << "// https://github.com/reinsirk/sirkit-cpp-library/blob/main/Auto/include/sirkit/synthesis/weighted_automaton.hpp\n"
+        << "// A fixed C++ template embeds the initial vector, per-symbol transition matrices and final vector.\n"
+        << "// weighted_evaluate multiplies these in input order. The emitter runs locally without an AI service.\n"
+        << "// Model: states=" << model.state_count() << ", symbols=" << model.alphabet().size() << ".\n"
         << "#include <array>\n#include <cstddef>\n#include <cstdint>\n#include <limits>\n"
         << "#include <stdexcept>\n#include <string_view>\n";
     if constexpr (rational) out << "#include <Math/Fraction.cpp>\n";

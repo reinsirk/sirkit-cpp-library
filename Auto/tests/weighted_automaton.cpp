@@ -9,6 +9,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <unordered_set>
 #include <vector>
 
 using Field = sirkit::synthesis::PrimeField<101>;
@@ -53,6 +54,49 @@ int main()
                     count += word[i] == 'a' && word[j] == 'b' && word[k] == 'a';
         return Field(count);
     };
+    std::unordered_set<std::string> seen;
+    auto inferred = recover_weighted_automaton<Field>("ab", [&](std::string_view word) {
+        check(seen.emplace(word).second, "cache samples across bounds");
+        return count_subsequences(word);
+    });
+    check(inferred.oracle_calls == seen.size() && inferred.maximum_query_length == 12 &&
+          inferred.assurance == Assurance::empirically_verified && inferred.automaton.state_count() == 4 &&
+          inferred.automaton.evaluate("ababaa") == count_subsequences("ababaa"), "automatic recovery");
+    check(seen.contains("abba") && seen.contains("aba"), "automatic short validation words");
+    auto parallel = recover_weighted_automaton<Field>("ab", count_subsequences, {.oracle_threads = 3});
+    check(parallel.oracle_calls == inferred.oracle_calls &&
+          serialize_weighted_automaton(parallel.automaton) == serialize_weighted_automaton(inferred.automaton),
+          "automatic parallel recovery");
+    auto length = recover_weighted_automaton<std::int64_t>("a", [](std::string_view word) {
+        return static_cast<int>(word.size());
+    });
+    check(length.automaton.evaluate("aaaaaaa") == 7, "automatic integer recovery");
+    check(recover_weighted_automaton<Field>("", count_subsequences).assurance == Assurance::proven,
+          "empty alphabet has one word");
+    check_throws<std::invalid_argument>([&] {
+        (void)recover_weighted_automaton<Field>("ab", count_subsequences, exact);
+    }, "cannot assume inferred bound");
+    check_throws<std::invalid_argument>([&] {
+        (void)recover_weighted_automaton<Field>("ab", count_subsequences, {.random_suffix_trials = 1});
+    }, "automatic search needs nested suffix sets");
+    check_throws<std::length_error>([&] {
+        (void)recover_weighted_automaton<Field>("ab", count_subsequences,
+                                                {.max_oracle_calls = inferred.oracle_calls - 1});
+    }, "total oracle budget");
+    check_throws<std::length_error>([&] {
+        (void)recover_weighted_automaton<Field>("ab", count_subsequences, {.max_suffixes = 1});
+    }, "automatic suffix budget");
+    check_throws<std::domain_error>([&] {
+        (void)recover_weighted_automaton<Field>("ab", [](std::string_view) -> Field {
+            throw std::domain_error("user oracle");
+        });
+    }, "propagate oracle failures");
+    const std::array<std::string_view, 1> extra{"aaaaaaaaaaaaa"};
+    auto length_threshold = [](std::string_view s) { return Field(s.size() >= 13); };
+    check(recover_weighted_automaton<Field>("a", length_threshold).automaton.state_count() == 0,
+          "finite validation can miss a late change");
+    check(recover_weighted_automaton<Field>("a", length_threshold, {.validation_words = extra})
+              .automaton.evaluate("aaaaaaaaaaaaaa") == Field(1), "extra validation triggers another trial");
     const auto patterns = recover_weighted_automaton<Field>("ab", 4, count_subsequences, exact);
     check(patterns.automaton.state_count() == 4, "aba subsequences should have rank four");
     check(patterns.assurance == Assurance::proven, "dimension assumption should certify the model");
@@ -131,7 +175,14 @@ int main()
     check(loaded.alphabet() == binary_alphabet, "serialization preserves binary alphabet");
     check(loaded.evaluate(byte_word) == binary(byte_word), "serialization round trip");
     check(serialize_weighted_automaton(loaded) == saved_model, "serialized format is canonical");
-    check(emit_weighted_automaton_cpp(loaded).find("weighted_evaluate") != std::string::npos,
+    const auto header = emit_weighted_automaton_cpp(loaded);
+    const auto preamble = header.substr(0, header.find("#include"));
+    check(preamble.find("sirkit::synthesis::emit_weighted_automaton_cpp") != std::string::npos &&
+          preamble.find("Auto/include/sirkit/synthesis/weighted_automaton.hpp") != std::string::npos &&
+          preamble.find("fixed C++ template") != std::string::npos &&
+          preamble.find("Model: states=1, symbols=2.") != std::string::npos, "generated header provenance");
+    check(header == emit_weighted_automaton_cpp(byte_model.automaton), "deterministic header");
+    check(header.find(" weighted_evaluate(std::string_view word)") != std::string::npos,
           "C++ code should export the standalone evaluator");
     check_throws<std::invalid_argument>([&] { (void)deserialize_weighted_automaton<103>(saved_model); },
                                        "serialized field mismatch");
