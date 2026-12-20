@@ -249,6 +249,7 @@
 | [exp\_of\_set\_power\_series](submissions/exp_of_set_power_series.cpp) | [Library Checker](https://judge.yosupo.jp/problem/exp_of_set_power_series) | 現行AC | [AC](https://judge.yosupo.jp/submission/423421) | 69 ms |
 | [exponential\_coefficient\_transform\_agc076\_d](submissions/exponential_coefficient_transform_agc076_d.cpp) | [AtCoder](https://atcoder.jp/contests/agc076/tasks/agc076_d) | 現行AC | [AC](https://atcoder.jp/contests/agc076/submissions/81515184) | 835 ms |
 | [extended\_gcd\_abc340\_f](submissions/extended_gcd_abc340_f.cpp) | [AtCoder](https://atcoder.jp/contests/abc340/tasks/abc340_f) | 現行AC | [AC](https://atcoder.jp/contests/abc340/submissions/81258942) | 1 ms |
+| [extremum\_search](submissions/extremum_search.cpp) | [AtCoder](https://atcoder.jp/contests/abc279/tasks/abc279_d) | 現行AC | [AC](https://atcoder.jp/contests/abc279/submissions/81566876) | 1 ms |
 | [eytzinger\_search](submissions/eytzinger_search.cpp) | [AtCoder](https://atcoder.jp/contests/abc231/tasks/abc231_c) | 現行AC | [AC](https://atcoder.jp/contests/abc231/submissions/81192617) | 31 ms |
 | [factorial](submissions/factorial.cpp) | [Library Checker](https://judge.yosupo.jp/problem/factorial) | 現行AC | [AC](https://judge.yosupo.jp/submission/422775) | 11 ms |
 | [factorization\_of\_polynomials](submissions/factorization_of_polynomials.cpp) | [Library Checker](https://judge.yosupo.jp/problem/factorization_of_polynomials) | 現行AC | [AC](https://judge.yosupo.jp/submission/420432) | 816 ms |

@@ -6122,6 +6122,31 @@
       }
     },
     {
+      "id": "extremum_search",
+      "title": "Freefall",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc279/tasks/abc279_d",
+      "libraries": [
+        "Algorithm/Extremum_Search.cpp"
+      ],
+      "source_hashes": {
+        "Algorithm/Extremum_Search.cpp": "591902f123265f169128be722b2483de839edc84aa1b0a562fef90621b29391f"
+      },
+      "submission": "Verify/current/submissions/extremum_search.cpp",
+      "submission_sha256": "492968aff9552954c5d9af3417447a1519a32a645e53a6af72a97bd755570274",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc279/submissions/81566876",
+        "submission_sha256": "492968aff9552954c5d9af3417447a1519a32a645e53a6af72a97bd755570274",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 1
+      }
+    },
+    {
       "id": "eytzinger_search",
       "title": "C - Counting 2",
       "status": "current_ac",
@@ -21363,7 +21388,7 @@
     }
   ],
   "counts": {
-    "current_ac": 764,
+    "current_ac": 765,
     "source_changed": 17,
     "tests_changed": 0,
     "unsubmitted": 0,

@@ -147832,6 +147832,116 @@
       }
     },
     {
+      "id": "extremum_search",
+      "libraries": [
+        "Algorithm/Extremum_Search.cpp"
+      ],
+      "driver": "Verify/current/drivers/extremum_search_main.cpp",
+      "title": "Freefall",
+      "problem_url": "https://atcoder.jp/contests/abc279/tasks/abc279_d",
+      "selection_reason": "落下時間を整数回の操作について最小化し、フィボナッチ探索の返す添字を検証する。",
+      "coverage": [
+        "単峰列の最小点",
+        "左端が最適",
+        "大きな探索範囲"
+      ],
+      "samples": [
+        {
+          "input": "10 1\n",
+          "output": "7.7735026919\n",
+          "source": "https://atcoder.jp/contests/abc279/tasks/abc279_d",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "5 10\n",
+          "output": "5.0000000000\n",
+          "source": "https://atcoder.jp/contests/abc279/tasks/abc279_d",
+          "origin": "AtCoder公式入力例2。"
+        },
+        {
+          "input": "1000000000000000000 100\n",
+          "output": "8772053214538.5976562500\n",
+          "source": "https://atcoder.jp/contests/abc279/tasks/abc279_d",
+          "origin": "AtCoder公式入力例3。"
+        }
+      ],
+      "acl_required": false,
+      "sample_checker": "float",
+      "absolute_tolerance": 1e-06,
+      "relative_tolerance": 1e-06,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc279/submissions/81566503",
+        "https://atcoder.jp/contests/abc279/submissions/81566876"
+      ],
+      "stamp_submission": "line",
+      "group": "extremum_search_20261220",
+      "judge_record": {
+        "id": "extremum_search",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc279/submissions/81566876",
+        "url_kind": "submission",
+        "user": "reinsirk",
+        "problem_url": "https://atcoder.jp/contests/abc279/tasks/abc279_d",
+        "submitted_stamp_sha256": "f9b71483b1b0ecdda351c605e0fd735068817d47f8f7c2a45293a5f6f5231fad",
+        "submission_sha256": "492968aff9552954c5d9af3417447a1519a32a645e53a6af72a97bd755570274",
+        "language": "C++23 (GCC 15.2.0)",
+        "memory_kib": 3848,
+        "submission_time": "2026-12-20T17:08:44+09:00",
+        "time_ms": 1,
+        "code_bytes": 21662,
+        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc279/submissions/81566503",
+        "score": 400,
+        "evidence_kind": "atcoder_user_confirmed",
+        "evidence_image_sha256": "cbd6d6dab53e178ef30b6018c2b086adbc590d0683b31c85b37c3de8a1666833",
+        "submission_url_evidence": "local_submission_annotation",
+        "code_length_matches_local_crlf": true,
+        "reconstructed_submission_sha256": "a991d8485089066852c412fc84fed957c283b467e3ce7cbeb8234f3a4bb07525",
+        "submitted_source_downloaded": false,
+        "history": [
+          {
+            "id": "extremum_search",
+            "status": "AC",
+            "url": "https://atcoder.jp/contests/abc279/submissions/81566503",
+            "url_kind": "submission",
+            "user": "reinsirk",
+            "problem_url": "https://atcoder.jp/contests/abc279/tasks/abc279_d",
+            "submitted_stamp_sha256": "ddc2863080612f9799a6bc4a4454fc3ac7fd5c3d061f3d293c797a11f5d404ac",
+            "submission_sha256": "dfc9fb107b66d5d2554b3e09c61378270769c05bff75ce2495ac9dc2b473fe30",
+            "language": "C++23 (GCC 15.2.0)",
+            "memory_kib": 4004,
+            "submission_time": "2026-12-20T16:46:59+09:00",
+            "time_ms": 1,
+            "code_bytes": 16050,
+            "embedded_submission_url_at_upload": null,
+            "score": 400,
+            "evidence_kind": "atcoder_user_confirmed",
+            "evidence_image_sha256": "1600f3750ec60ebf497695ed2b8d7b993985eb5e07dcb33aa7b99f614c92e04e",
+            "submission_url_evidence": "local_submission_annotation",
+            "code_length_matches_local_crlf": true,
+            "reconstructed_submission_sha256": "f4a4616534c6f5862bbee547904eb90d0003b9aab8cc4c0c96e9a5f266312f28",
+            "submitted_source_downloaded": false
+          }
+        ]
+      },
+      "source_hashes": {
+        "Algorithm/Extremum_Search.cpp": "591902f123265f169128be722b2483de839edc84aa1b0a562fef90621b29391f"
+      },
+      "submission_sha256": "492968aff9552954c5d9af3417447a1519a32a645e53a6af72a97bd755570274",
+      "submission": "Verify/current/submissions/extremum_search.cpp",
+      "bytes": 21064,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "40e99706aea584574bf4ec922231fc716890a22846f257b64fc7f033637a6cec",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "eytzinger_search",
       "libraries": [
         "Algorithm/Eytzinger_Search.cpp"

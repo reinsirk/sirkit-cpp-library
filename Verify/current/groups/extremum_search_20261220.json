@@ -1,0 +1,48 @@
+{
+  "entries": [
+    {
+      "id": "extremum_search",
+      "libraries": [
+        "Algorithm/Extremum_Search.cpp"
+      ],
+      "driver": "Verify/current/drivers/extremum_search_main.cpp",
+      "title": "Freefall",
+      "problem_url": "https://atcoder.jp/contests/abc279/tasks/abc279_d",
+      "selection_reason": "落下時間を整数回の操作について最小化し、フィボナッチ探索の返す添字を検証する。",
+      "coverage": [
+        "単峰列の最小点",
+        "左端が最適",
+        "大きな探索範囲"
+      ],
+      "samples": [
+        {
+          "input": "10 1\n",
+          "output": "7.7735026919\n",
+          "source": "https://atcoder.jp/contests/abc279/tasks/abc279_d",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "5 10\n",
+          "output": "5.0000000000\n",
+          "source": "https://atcoder.jp/contests/abc279/tasks/abc279_d",
+          "origin": "AtCoder公式入力例2。"
+        },
+        {
+          "input": "1000000000000000000 100\n",
+          "output": "8772053214538.5976562500\n",
+          "source": "https://atcoder.jp/contests/abc279/tasks/abc279_d",
+          "origin": "AtCoder公式入力例3。"
+        }
+      ],
+      "acl_required": false,
+      "sample_checker": "float",
+      "absolute_tolerance": 1e-06,
+      "relative_tolerance": 1e-06,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc279/submissions/81566503",
+        "https://atcoder.jp/contests/abc279/submissions/81566876"
+      ],
+      "stamp_submission": "line"
+    }
+  ]
+}
