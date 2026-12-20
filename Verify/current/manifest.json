@@ -166424,6 +166424,87 @@
       }
     },
     {
+      "id": "heap_selection",
+      "libraries": [
+        "Algorithm/Heap_Selection.cpp"
+      ],
+      "driver": "Verify/current/drivers/heap_selection_main.cpp",
+      "title": "D - Cake 123",
+      "problem_url": "https://atcoder.jp/contests/abc123/tasks/abc123_d",
+      "selection_reason": "降順に並べた二列の和を暗黙の二分ヒープとして探索し、上位k個の値を出力する。",
+      "coverage": [
+        "暗黙の二分木",
+        "重複を含む上位k個",
+        "降順比較"
+      ],
+      "samples": [
+        {
+          "input": "2 2 2 8\n4 6\n1 5\n3 8\n",
+          "output": "19\n17\n15\n14\n13\n12\n10\n8\n",
+          "origin": "AtCoder公式例1。",
+          "source": "https://atcoder.jp/contests/abc123/tasks/abc123_d"
+        },
+        {
+          "input": "3 3 3 5\n1 10 100\n2 20 200\n1 10 100\n",
+          "output": "400\n310\n310\n301\n301\n",
+          "origin": "AtCoder公式例2。",
+          "source": "https://atcoder.jp/contests/abc123/tasks/abc123_d"
+        },
+        {
+          "input": "10 10 10 20\n7467038376 5724769290 292794712 2843504496 3381970101 8402252870 249131806 6310293640 6690322794 6082257488\n1873977926 2576529623 1144842195 1379118507 6003234687 4925540914 3902539811 3326692703 484657758 2877436338\n4975681328 8974383988 2882263257 7690203955 514305523 6679823484 4263279310 585966808 3752282379 620585736\n",
+          "output": "23379871545\n22444657051\n22302177772\n22095691512\n21667941469\n21366963278\n21287912315\n21279176669\n21160477018\n21085311041\n21059876163\n21017997739\n20703329561\n20702387965\n20590247696\n20383761436\n20343962175\n20254073196\n20210218542\n20150096547\n",
+          "origin": "AtCoder公式例3。",
+          "source": "https://atcoder.jp/contests/abc123/tasks/abc123_d"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc123/submissions/81566504"
+      ],
+      "stamp_submission": "line",
+      "group": "heap_selection_20261220",
+      "judge_record": {
+        "id": "heap_selection",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc123/submissions/81566504",
+        "url_kind": "submission",
+        "user": "reinsirk",
+        "problem_url": "https://atcoder.jp/contests/abc123/tasks/abc123_d",
+        "submitted_stamp_sha256": "50e28f051013f6a6c6c49f527e7d16c1281c622ced070e179d213b482bf685f4",
+        "submission_sha256": "1474e1e18b883beed439acafb6989991760dc813594a7058e44cf71560372e66",
+        "language": "C++23 (GCC 15.2.0)",
+        "memory_kib": 12348,
+        "submission_time": "2026-12-20T16:47:10+09:00",
+        "time_ms": 76,
+        "code_bytes": 18499,
+        "embedded_submission_url_at_upload": null,
+        "score": 400,
+        "evidence_kind": "atcoder_user_confirmed",
+        "evidence_image_sha256": "30127df14fb135280b10ace81508be9fd6b0d93e9b1f56ab4c82259dc9e30e79",
+        "submission_url_evidence": "local_submission_annotation",
+        "code_length_matches_local_crlf": true,
+        "reconstructed_submission_sha256": "f9a66746c7704f4f1f5e0d4b746da37b41c0bd4b431195dfc078d676bf9ac5b9",
+        "submitted_source_downloaded": false
+      },
+      "source_hashes": {
+        "Algorithm/Heap_Selection.cpp": "f6f4c7eb9041d1bfe41120a819c1848f478c08183ae246e1ee1270c69b2ae685"
+      },
+      "submission_sha256": "1474e1e18b883beed439acafb6989991760dc813594a7058e44cf71560372e66",
+      "submission": "Verify/current/submissions/heap_selection.cpp",
+      "bytes": 18080,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "08e5de7fae1e31446d54730594c10f9fc453f8ae7356e2a692bd44f95fe6f14d",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "hypergraph_shortest_paths_merge",
       "libraries": [
         "Graph/Hypergraph_Shortest_Paths.cpp"

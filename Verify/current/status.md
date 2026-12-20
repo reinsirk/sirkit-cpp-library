@@ -344,6 +344,7 @@
 | [hash\_set\_toggle](submissions/hash_set_toggle.cpp) | [AtCoder](https://atcoder.jp/contests/abc073/tasks/abc073_c) | 参考検証・移行先あり | [AC](https://atcoder.jp/contests/abc073/submissions/80467524) | — |
 | [hash\_set\_unit](submissions/hash_set_unit.cpp) | ローカル | ローカル補足 | — | — |
 | [heap\_priority\_queue](submissions/heap_priority_queue.cpp) | [AtCoder](https://atcoder.jp/contests/abc234/tasks/abc234_d) | 参考検証・移行先あり | [AC](https://atcoder.jp/contests/abc234/submissions/80467513) | — |
+| [heap\_selection](submissions/heap_selection.cpp) | [AtCoder](https://atcoder.jp/contests/abc123/tasks/abc123_d) | 現行AC | [AC](https://atcoder.jp/contests/abc123/submissions/81566504) | 76 ms |
 | [histogram\_rook\_cover\_agc041\_f](submissions/histogram_rook_cover_agc041_f.cpp) | [AtCoder](https://atcoder.jp/contests/agc041/tasks/agc041_f) | 現行AC | [AC](https://atcoder.jp/contests/agc041/submissions/81192968) | 2 ms |
 | [hld\_jump](submissions/hld_jump.cpp) | [Library Checker](https://judge.yosupo.jp/problem/jump_on_tree) | 現行AC | [AC](https://judge.yosupo.jp/submission/421083) | 229 ms |
 | [hld\_path\_composite](submissions/hld_path_composite.cpp) | [Library Checker](https://judge.yosupo.jp/problem/vertex_set_path_composite) | 現行AC | [AC](https://judge.yosupo.jp/submission/422787) | 241 ms |
