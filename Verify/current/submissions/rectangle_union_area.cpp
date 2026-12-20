@@ -3,7 +3,7 @@
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/area_of_union_of_rectangles
-// Submission: https://judge.yosupo.jp/submission/421759
+// Submission: https://judge.yosupo.jp/submission/425294
 
 // Library: Geometry/Rectangle_Union_Area.cpp
 // SPDX-License-Identifier: CC0-1.0

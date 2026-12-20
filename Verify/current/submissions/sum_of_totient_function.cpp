@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/sum_of_totient_function
-// Submission: https://judge.yosupo.jp/submission/419943
+// Submission: https://judge.yosupo.jp/submission/425296
 
 // Library: Math/Summatory_Totient.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -80,9 +80,22 @@ inline std::vector<std::uint32_t> summatory_totient_prefix(std::uint64_t limit, 
             prefix[next] = prefix[i] * (prime - 1);
         }
     }
+    // limit は32ビットなので、総和は limit*(limit+1)/2 以下で64ビットに収まる。
+    std::uint64_t sum = 0;
+    if (limit <= mod)
+    {
+        for (std::uint64_t i = 1; i <= limit; ++i)
+        {
+            sum += prefix[i];
+            if (sum >= mod) sum -= mod;
+            prefix[i] = static_cast<std::uint32_t>(sum);
+        }
+        return prefix;
+    }
     for (std::uint64_t i = 1; i <= limit; ++i)
     {
-        prefix[i] = static_cast<std::uint32_t>((std::uint64_t{prefix[i]} + prefix[i - 1]) % mod);
+        sum += prefix[i];
+        prefix[i] = static_cast<std::uint32_t>(sum % mod);
     }
     return prefix;
 }
@@ -107,7 +120,10 @@ inline std::uint64_t summatory_totient_triangle(std::uint64_t x, std::uint32_t m
         return 0;
     }
 
-    const auto limit = detail::summatory_totient_limit(n);
+    const auto bound = detail::summatory_totient_limit(n);
+    // k = ceil(cbrt(n)) が9以上なら k²/3 >= √n。従来の表サイズ上限も保つ。
+    const auto limit = bound >= 81 && bound <= std::numeric_limits<std::uint32_t>::max()
+                     ? bound / 3 : bound;
     const auto prefix = detail::summatory_totient_prefix(limit, mod);
     if (n == limit)
     {
@@ -118,18 +134,39 @@ inline std::uint64_t summatory_totient_triangle(std::uint64_t x, std::uint32_t m
     for (auto index = count; index != 0; --index)
     {
         const auto x = n / index;
-        auto sum = detail::summatory_totient_triangle(x, mod);
-        // sum_{i=1}^x Φ(floor(x/i)) = 1 + 2 + ... + x。
-        for (std::uint64_t left = 2; left <= x;)
-        {
-            const auto quotient = x / left;
-            const auto right = x / quotient;
-            const auto value = quotient <= limit ? prefix[quotient] : large[n / quotient];
-            const auto term = (right - left + 1) % mod * value % mod;
-            sum = (sum >= term ? sum : sum + mod) - term;
-            left = right + 1;
-        }
-        large[index] = static_cast<std::uint32_t>(sum);
+        const auto triangle = detail::summatory_totient_triangle(x, mod);
+        const auto subtract = [&](auto value) {
+            using UInt = decltype(value);
+            std::uint64_t sum = 0;
+            UInt previous = value;
+            UInt d = 2;
+            for (;; ++d)
+            {
+                const auto q = value / d;
+                if (q < d) break;
+                // 小さい除数 d の項と、商が d-1 の区間を同じ除算で求める。
+                // floor(floor(n/index)/d) = floor(n/(index*d))。
+                sum += q <= limit ? prefix[q] : large[index * d];
+                const auto width = previous - q;
+                if constexpr (sizeof(UInt) == 4)
+                {
+                    // 全区間の項数は x-1。各項が32ビットなので最後にまとめて剰余を取れる。
+                    sum += std::uint64_t{width} * prefix[d - 1];
+                }
+                else
+                {
+                    // x < 2^48 なので反復は 2^24 回未満。積を縮約すれば総和も64ビットに収まる。
+                    sum += width % mod * prefix[d - 1] % mod;
+                }
+                previous = q;
+            }
+            const auto root = d - 1;
+            sum += std::uint64_t{previous - root} * prefix[root];
+            return sum % mod;
+        };
+        const auto terms = x <= std::numeric_limits<std::uint32_t>::max()
+                         ? subtract(static_cast<std::uint32_t>(x)) : subtract(x);
+        large[index] = static_cast<std::uint32_t>((triangle >= terms ? triangle : triangle + mod) - terms);
     }
     return large[1];
 }

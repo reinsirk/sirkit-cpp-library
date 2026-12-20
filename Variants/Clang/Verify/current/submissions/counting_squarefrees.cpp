@@ -125,16 +125,17 @@ inline std::vector<std::int32_t> squarefree_mobius_sieve(std::uint32_t limit)
     std::int64_t correction = -static_cast<std::int64_t>(count_large - 1) * prefix.back();
     for (auto i = count_large - 1; i != 0; --i)
     {
-        const auto x = detail::squarefree_isqrt(n / i);
-        std::int64_t mertens = 1;
-        for (std::uint64_t left = 2; left <= x;)
+        const auto x = static_cast<std::uint32_t>(detail::squarefree_isqrt(n / i));
+        const auto root = static_cast<std::uint32_t>(detail::squarefree_isqrt(x));
+        // M(x) = 1 - Σ_{j=2..x} M(x/j)。j > root の部分は μ(d) ごとに数える。
+        // d = 1 の寄与は x - root。残りは両側で商 x/d を共有する。
+        std::int64_t mertens = std::int64_t{1} - (x - root);
+        for (std::uint32_t d = 2; d <= root; ++d)
         {
-            const auto quotient = x / left;
-            const auto right = x / quotient;
-            // floor(sqrt(n/i))/left の下限を取ると floor(sqrt(n/(i*left^2)))。
-            const auto value = quotient <= limit ? prefix[quotient] : large[i * left * left];
-            mertens -= static_cast<std::int64_t>(right - left + 1) * value;
-            left = right + 1;
+            const auto quotient = x / d;
+            const auto mu = prefix[d] - prefix[d - 1];
+            const auto value = quotient <= limit ? prefix[quotient] : large[i * d * d];
+            mertens -= value + static_cast<std::int64_t>(quotient - root) * mu;
         }
         large[i] = mertens;
         correction += mertens;

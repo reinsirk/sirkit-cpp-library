@@ -127,9 +127,22 @@ int main()
     compare<2>(random);
     compare<3>(random);
     compare<kMod>(random);
+    compare<1000000007>(random);
+    compare<2147483647>(random);
     compare<4294967291u>(random);
 
     constexpr std::size_t kMaxN = 600;
+    // 逆対角だけ非零。唯一の完全マッチングは交差せず、遠い列との交換が続く。
+    Matrix nested(kMaxN, std::vector<std::uint32_t>(kMaxN));
+    std::uint64_t product = 1;
+    for (std::size_t i = 0; i < kMaxN / 2; ++i)
+    {
+        const auto weight = kMod - 1 - static_cast<std::uint32_t>(i);
+        nested[i][kMaxN - 1 - i] = weight;
+        nested[kMaxN - 1 - i][i] = kMod - weight;
+        product = product * weight % kMod;
+    }
+    assert(sirkit::pfaffian_mod(std::move(nested)) == product);
     Matrix max_matrix(kMaxN, std::vector<std::uint32_t>(kMaxN));
     for (std::size_t i = 0; i < kMaxN; ++i)
     {

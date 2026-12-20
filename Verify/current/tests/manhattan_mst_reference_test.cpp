@@ -154,6 +154,30 @@ int main()
         y = random() % 1000000;
     }
     Check(spread);
+
+    // 同じ順位、逆順、広い座標差を含め、点の整列方法が切り替わる前後を照合する。
+    std::vector<Point> ordered;
+    for (int i = 0; i < 1024; ++i)
+    {
+        ordered.emplace_back(i, -i);
+    }
+    Check(ordered);
+    for (const int n : {1023, 1024, 1025})
+    {
+        std::vector<Point> cloud(n);
+        for (auto &[x, y] : cloud)
+        {
+            x = (std::int64_t{1} << 60) + random() % 999;
+            y = -(std::int64_t{1} << 60) + random() % 999;
+        }
+        Check(cloud);
+        for (auto &[x, y] : cloud)
+        {
+            x = (x % 1000) * (std::int64_t{1} << 37);
+            y = (y % 1000) * (std::int64_t{1} << 35);
+        }
+        Check(cloud);
+    }
     Check(std::array<Point, 2>{{{0, 0}, {2, 1}}});
     constexpr auto kLimit = std::numeric_limits<std::int64_t>::max() / 4;
     Check(std::array<Point, 2>{{{-kLimit, -kLimit}, {kLimit, kLimit}}});

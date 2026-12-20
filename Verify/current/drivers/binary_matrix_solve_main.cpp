@@ -7,7 +7,7 @@
 int main() {
     std::size_t n{},m{};verify_in>>n>>m;
     BinaryMatrix a(n,m);
-    for(std::size_t i=0;i<n;++i){std::string row;verify_in>>row;for(std::size_t j=0;j<m;++j)a.set(i,j,row[j]=='1');}
+    for(std::size_t i=0;i<n;++i){std::string row;verify_in>>row;a.set_row(i,row);}
     std::string text;verify_in>>text;
     std::vector<std::uint8_t>rhs(n);for(std::size_t i=0;i<n;++i)rhs[i]=text[i]=='1';
     const auto result=a.solve(rhs);

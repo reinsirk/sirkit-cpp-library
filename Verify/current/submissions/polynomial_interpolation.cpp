@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 00875c099b11f8b8a44314b2df7af73aac0783705e0e39a08231137be614a16f
+// Verify-SHA256: e34b3fac0611d37c94707a3dc34d0b09b55ad9ebd4ab08c4ce2f198161961ccb
 // Verify: https://judge.yosupo.jp/problem/polynomial_interpolation
-// Submission: https://judge.yosupo.jp/submission/422821
+// Submission: https://judge.yosupo.jp/submission/424949
 
 // Library: Math/Polynomial.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -1180,12 +1180,58 @@ class ProductTree {
     std::size_t base_=0;
     std::vector<std::uint32_t> points_;
     std::vector<FormalPowerSeries> products_;
-    void evaluate_node(const FormalPowerSeries& f,std::size_t node,std::size_t begin,std::size_t width,std::vector<std::uint32_t>& out) const {
-        const auto count=std::min(width,size()-begin);
-        if(count<=32||f.size()<=32){for(std::size_t i=begin;i<begin+count;++i)out[i]=/*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::polynomial_horner(f,points_[i]);return;}
-        const auto half=width/2;
-        {const auto remainder=f%products_[node*2];evaluate_node(remainder,node*2,begin,half,out);}
-        if(begin+half<size()){const auto remainder=f%products_[node*2+1];evaluate_node(remainder,node*2+1,begin+half,half,out);}
+    // c[i] は f(x)/P_node(x) を無限遠で展開した x^(-i-1) の係数。
+    // 兄弟の多項式を掛ければ子の展開になる。葉での先頭係数は f(point)。
+    // 右の点数がごく少ない場合も、左右を合わせて線形時間で直接計算できる。
+    // 16項ずつ独立に足せば、ブロック内の剰余計算が不要になる。
+    // 長さwidthの巡回積で折り返す項は次数degree未満。左右でcの変換を共有する。
+    void distribute(const std::vector<std::uint32_t>& c, std::size_t node, std::size_t begin,
+                    std::size_t width, std::vector<std::uint32_t>& out) const {
+        if (width == 1) {
+            out[begin] = c[0];
+            return;
+        }
+        const auto half = width / 2;
+        if (c.size() <= half) {
+            distribute(c, node * 2, begin, half, out);
+            return;
+        }
+        std::vector<std::uint32_t> spectrum;
+        const bool direct = c.size() <= 128 || c.size() - half <= 8;
+        if (!direct) {
+            spectrum.resize(width);
+            std::copy(c.begin(), c.end(), spectrum.begin());
+            /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::fps_engine().transform(spectrum);
+        }
+        for (std::size_t side = 0; side < 2; ++side) {
+            const auto& sibling = products_[node * 2 + 1 - side].coefficients();
+            const auto degree = sibling.size() - 1;
+            std::vector<std::uint32_t> child(c.size() - degree);
+            if (direct) {
+                for (std::size_t i = 0; i < child.size(); ++i) {
+                    std::uint64_t sum = 0;
+                    std::size_t j = 0;
+                    for (; j + 16 <= degree; j += 16) {
+                        std::uint64_t block = 0;
+                        for (std::size_t k = 0; k < 16; ++k)
+                            block += std::uint64_t{c[i + j + k]} * sibling[j + k];
+                        sum += block % /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::polynomial_modulus;
+                    }
+                    for (; j <= degree; ++j) sum += std::uint64_t{c[i + j]} * sibling[j];
+                    child[i] = static_cast<std::uint32_t>(sum % /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::polynomial_modulus);
+                }
+            } else {
+                std::vector<std::uint32_t> product(width);
+                std::reverse_copy(sibling.begin(), sibling.end(), product.begin());
+                auto& engine = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::fps_engine();
+                engine.transform(product);
+                for (std::size_t i = 0; i < width; ++i)
+                    product[i] = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::polynomial_multiply(product[i], spectrum[i]);
+                engine.transform(product, true);
+                std::copy_n(product.begin() + degree, child.size(), child.begin());
+            }
+            distribute(child, node * 2 + side, begin + half * side, half, out);
+        }
     }
     template<std::integral T>
     void build(const std::vector<T>& points) {
@@ -1200,7 +1246,19 @@ class ProductTree {
         }
         for(std::size_t node=base_-1;node;--node){
             if(products_[node*2+1].size()==1)products_[node]=products_[node*2];
-            else products_[node]=products_[node*2]*products_[node*2+1];
+            else if (products_[node*2].size() == products_[node*2+1].size() && products_[node*2].size() > 32) {
+                // (x^h + a)(x^h + b) の低次部分 ab は長さ2hの変換で足りる。
+                const auto& a = products_[node*2].coefficients();
+                const auto& b = products_[node*2+1].coefficients();
+                const auto h = a.size() - 1;
+                auto product = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::fps_engine().convolution_normalized(
+                    {a.begin(), a.end()-1}, {b.begin(), b.end()-1});
+                product.resize(2*h + 1);
+                for (std::size_t i = 0; i < h; ++i)
+                    product[h+i] = (product[h+i] + a[i] + b[i]) % /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::polynomial_modulus;
+                product[2*h] = 1;
+                products_[node] = FormalPowerSeries(product);
+            } else products_[node]=products_[node*2]*products_[node*2+1];
         }
     }
 public:
@@ -1222,8 +1280,22 @@ public:
         if(f.size()>FormalPowerSeries::max_precision())throw std::length_error("ProductTree: polynomial too long");
         std::vector<std::uint32_t> result(size());
         if(empty())return result;
-        if(size()>32&&f.size()>32&&f.size()>size()){const auto remainder=f%products_[1];evaluate_node(remainder,1,0,base_,result);}
-        else evaluate_node(f,1,0,base_,result);
+        if (size() <= 32 || f.size() <= 32) {
+            for (std::size_t i = 0; i < size(); ++i)
+                result[i] = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::polynomial_horner(f, points_[i]);
+            return result;
+        }
+        if (f.size() > 2 * size()) return evaluate(f % products_[1]);
+        const auto& root = products_[1].coefficients();
+        FormalPowerSeries reversed(std::vector<std::uint32_t>(root.rbegin(), root.rend()));
+        const auto length = std::max(size(), f.size());
+        std::vector<std::uint32_t> numerator(length);
+        std::reverse_copy(f.coefficients().begin(), f.coefficients().end(), numerator.begin() + length - f.size());
+        auto expansion = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::fps_engine().convolution_normalized(
+            std::move(numerator), reversed.inverse(length).coefficients());
+        expansion.resize(length); // 高次の入力では次の行で先頭の多項式部分を捨てる。
+        expansion.erase(expansion.begin(), expansion.begin() + length - size());
+        distribute(expansion, 1, 0, base_, result);
         return result;
     }
     template<std::integral T>std::vector<std::uint32_t> evaluate(const std::vector<T>& coefficients)const{if(coefficients.size()>FormalPowerSeries::max_precision())throw std::length_error("ProductTree: polynomial too long");return evaluate(FormalPowerSeries(coefficients));}

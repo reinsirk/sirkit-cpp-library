@@ -1096,6 +1096,13 @@ namespace sirkit {
 
 } // namespace sirkit
 // SIRKIT_NAMESPACE_CLOSE_V1
+#include <bit>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
 #include <cstddef>
 
 // SIRKIT_NAMESPACE_OPEN_V1
@@ -1169,12 +1176,16 @@ inline CompositionRectangle CompositionGraeffe(const CompositionRectangle &denom
 {
     const auto half_width = (denominator.x_width + 1) / 2;
     const auto odd_width = denominator.x_width / 2;
-    const auto stride = 2 * half_width;
+    const auto stride = 2 * half_width - 1;
     const auto y_last = denominator.y_width - 1;
-    std::vector<std::uint32_t> even(y_last * stride + half_width), odd(y_last * stride + odd_width);
-    for (std::size_t y = 0; y <= y_last; ++y)
+    // 定数行を省いて二乗の変換長が短くなる場合だけ、1と交差項を別に足す。
+    const auto length = [&](std::size_t last) { return std::bit_ceil((2 * last + 1) * stride); };
+    const std::size_t skip = length(y_last - 1) < length(y_last);
+    std::vector<std::uint32_t> even((y_last - skip) * stride + half_width);
+    std::vector<std::uint32_t> odd((y_last - skip) * stride + odd_width);
+    for (std::size_t y = skip; y <= y_last; ++y)
     {
-        const auto offset = y * stride;
+        const auto offset = (y - skip) * stride;
         for (std::size_t x = 0; x < half_width; ++x)
         {
             even[offset + x] = denominator.at(2 * x, y);
@@ -1184,17 +1195,28 @@ inline CompositionRectangle CompositionGraeffe(const CompositionRectangle &denom
             odd[offset + x] = denominator.at(2 * x + 1, y);
         }
     }
-    // Q(x,y)=E(x²,y)+xO(x²,y)なら、Q(x,y)Q(-x,y)=E(x²,y)^2-x²O(x²,y)^2。
     const auto even_squared = fps_engine().square(even);
     const auto odd_squared = fps_engine().square(odd);
     CompositionRectangle result(half_width, std::min(y_limit, 2 * y_last + 1));
-    for (std::size_t y = 0; y < result.y_width; ++y)
+    for (std::size_t y = 2 * skip; y < result.y_width; ++y)
     {
-        const auto offset = y * stride;
+        const auto offset = (y - 2 * skip) * stride;
         result.at(0, y) = even_squared[offset];
         for (std::size_t x = 1; x < half_width; ++x)
         {
             result.at(x, y) = fps_subtract(even_squared[offset + x], odd_squared[offset + x - 1]);
+        }
+    }
+    if (skip)
+    {
+        result.at(0, 0) = 1;
+        for (std::size_t y = 1; y <= y_last; ++y)
+        {
+            for (std::size_t x = 0; x < half_width; ++x)
+            {
+                const auto value = even[(y - 1) * stride + x];
+                result.at(x, y) = fps_add(result.at(x, y), fps_add(value, value));
+            }
         }
     }
     return result;

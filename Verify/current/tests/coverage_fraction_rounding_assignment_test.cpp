@@ -36,6 +36,14 @@ int main() {
     assert(negative.abs() == positive && positive.inverse() == Fraction(4, 7));
     assert(negative.inverse() == Fraction(-4, 7) && Fraction{}.abs() == Fraction{});
     const Fraction smallest(std::numeric_limits<std::int64_t>::min());
+    assert(smallest * Fraction(1) == smallest);
+    assert(Fraction(1) * smallest == smallest);
+    assert(Fraction(-5, 12) * Fraction(-6) == Fraction(5, 2));
+    assert(Fraction(7, 12) - Fraction(1, 12) == Fraction(1, 2));
+    assert(Fraction(1, 7) - Fraction(4, 7) == Fraction(-3, 7));
+    assert(Fraction(1, 7) / Fraction(-2, 7) == Fraction(-1, 2));
+    assert(smallest / smallest == Fraction(1));
+    rejects<std::overflow_error>([&] { (void)(smallest / Fraction(-1)); });
     rejects<std::domain_error>([] { (void)Fraction{}.inverse(); });
     rejects<std::overflow_error>([&] { (void)smallest.abs(); });
     rejects<std::overflow_error>([&] { (void)smallest.inverse(); });

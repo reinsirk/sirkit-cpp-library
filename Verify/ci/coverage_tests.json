@@ -531,6 +531,7 @@
     "dfa_minimization_reference_test.cpp": ["String/DFA_Minimization.cpp"],
     "dice_orientation_reference_test.cpp": ["Geometry/Dice_Orientation.cpp"],
     "forest_coloring_reference_test.cpp": ["Graph/Forest_Coloring.cpp"],
+    "coverage_walsh_residues_test.cpp": ["Math/Walsh_Hadamard.cpp"],
     "coverage_wide_integer_portable_paths_test.cpp": ["DataStructure/Weighted_L1_Statistics.cpp", "Geometry/Integer_Geometry_3D.cpp", "Geometry/Delaunay_Triangulation.cpp"],
     "periodic_pattern_runs_reference_test.cpp": ["String/Periodic_Pattern_Runs.cpp"],
     "pattern_stamping_reference_test.cpp": ["String/Pattern_Stamping.cpp"],
@@ -1509,6 +1510,7 @@
     "coverage_zeta_i386_sparse_capacity_test.cpp"
   ],
   "x86_avx2_tests": [
+    "binomial_prefix_sum_reference_test.cpp",
     "ruf_reference_test.cpp"
   ],
   "x86_binary128_tests": [
@@ -1516,6 +1518,7 @@
     "coverage_geometry_segment_binary128_test.cpp"
   ],
   "x86_baseline_tests": [
+    "binomial_prefix_sum_reference_test.cpp",
     "convolution_f2_64_reference_test.cpp",
     "coverage_binary_matrix_bitset_shared_test.cpp",
     "coverage_convolution_ntt_api_extra_test.cpp",

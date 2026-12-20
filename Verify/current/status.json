@@ -338,20 +338,20 @@
         "Graph/Assignment.cpp"
       ],
       "source_hashes": {
-        "Graph/Assignment.cpp": "2d79a0e6f462f142747b5f386be49f0e0712fb40d6e92cf557b6cd6f705ed828"
+        "Graph/Assignment.cpp": "90576192f20a013f9c8e6c4e1ca51b282ce1c045f0f6c641eb4b5c42a8a6ef60"
       },
       "submission": "Verify/current/submissions/assignment.cpp",
-      "submission_sha256": "408191abf5ab28a2b9660e030317947728671183de2791591868efdde482a58d",
+      "submission_sha256": "315135b543befc129e6fca5bbe7cda191684f6cdc7e8de71dc553d14aa6f1b14",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/419813",
-        "submission_sha256": "408191abf5ab28a2b9660e030317947728671183de2791591868efdde482a58d",
-        "uploaded_source_sha256": "b553205546d4f9b7ed10340fdd641815e1288894abb2bf12d910c0425965996e",
+        "url": "https://judge.yosupo.jp/submission/424945",
+        "submission_sha256": "315135b543befc129e6fca5bbe7cda191684f6cdc7e8de71dc553d14aa6f1b14",
+        "uploaded_source_sha256": "bbc7841bbd59595dd1808910822266768fbc3787f955e73bd0c10de844a6a698",
         "source_match": "exact",
-        "time_ms": 106.0
+        "time_ms": 67.0
       }
     },
     {
@@ -560,121 +560,131 @@
     {
       "id": "binary_matrix_det",
       "title": "Determinant of Matrix (Mod 2)",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/matrix_det_mod_2",
       "libraries": [
         "Math/Binary_Matrix.cpp"
       ],
       "source_hashes": {
-        "Math/Binary_Matrix.cpp": "55f1d86fadec4ee810637c300890a6c8c2966aa5dc39b6508f5a82b45739d6b5"
+        "Math/Binary_Matrix.cpp": "20d23650304249044e2bd1f2d4f34c0b066f279a953053ae372cd83138deee8e"
       },
       "submission": "Verify/current/submissions/binary_matrix_det.cpp",
-      "submission_sha256": "af8431088ffd837482630192ebb428bea4adbb3e305be313ae30a82adbbf6382",
-      "submission_required": true,
+      "submission_sha256": "f510c5948932facddb30626dc7e79940127b82c2d5f8f9569f8eac6f0c9b79c1",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422016",
-        "submission_sha256": "605fef8e55bd156f4b9549cc5583cd3e27f124fe4628e226393e6266c95e7bb2",
-        "uploaded_source_sha256": "c3e953e319f64f33ba824cedc171b5da6838652229bf10f8de7a060848ade73d"
+        "url": "https://judge.yosupo.jp/submission/424346",
+        "submission_sha256": "6679ff00e2a9968d2a27d5f6240214f29c8a8f382f35e5d15644e1914ce1f4a2",
+        "uploaded_source_sha256": "cdfc6b02046f5379f1cb5290dae53320153278a3ad1db8b2fd8b355521e41f2f",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 28.0
       }
     },
     {
       "id": "binary_matrix_inverse",
       "title": "Inverse Matrix (Mod 2)",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/inverse_matrix_mod_2",
       "libraries": [
         "Math/Binary_Matrix.cpp"
       ],
       "source_hashes": {
-        "Math/Binary_Matrix.cpp": "55f1d86fadec4ee810637c300890a6c8c2966aa5dc39b6508f5a82b45739d6b5"
+        "Math/Binary_Matrix.cpp": "20d23650304249044e2bd1f2d4f34c0b066f279a953053ae372cd83138deee8e"
       },
       "submission": "Verify/current/submissions/binary_matrix_inverse.cpp",
-      "submission_sha256": "a9b7efe6072fe5372ce1535f41f0a18a6312c36ab77ae9cf79fa7a2783d3d9ac",
-      "submission_required": true,
+      "submission_sha256": "f8b30cd38c4188d6935009e3b393cbab2ac9aad69f2b2b9c855a39a435a12317",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422017",
-        "submission_sha256": "eabadeca2f94fa6f7b5612a0a770be551015921fff3efec38dd1fb79529bdec1",
-        "uploaded_source_sha256": "13ed353a687f6239bc48295df359253aa3db3497df3476fb8d8564f1d5e2867e"
+        "url": "https://judge.yosupo.jp/submission/424347",
+        "submission_sha256": "3702c2f993b1ed1f465ffc0aff17fd6f2011c5812987f0ead1109e8a8e9920d9",
+        "uploaded_source_sha256": "3395ada435947c538f8f4aad4770c810e9dd8814015f29299d25e754577cd75f",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 73.0
       }
     },
     {
       "id": "binary_matrix_product",
       "title": "Matrix Product (Mod 2)",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/matrix_product_mod_2",
       "libraries": [
         "Math/Binary_Matrix.cpp"
       ],
       "source_hashes": {
-        "Math/Binary_Matrix.cpp": "55f1d86fadec4ee810637c300890a6c8c2966aa5dc39b6508f5a82b45739d6b5"
+        "Math/Binary_Matrix.cpp": "20d23650304249044e2bd1f2d4f34c0b066f279a953053ae372cd83138deee8e"
       },
       "submission": "Verify/current/submissions/binary_matrix_product.cpp",
-      "submission_sha256": "c7f9d046999745850b5cb8be89bc0b12155eba3b499079150367230320a0b501",
-      "submission_required": true,
+      "submission_sha256": "646d45a861bb57ffc29f68ee5d9b21947f792268a4a1a9619177b428c2467065",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422019",
-        "submission_sha256": "cf48956e050088b0e2a4d32dcbd7dd67a0f6dca4f54867fa5160ace2c37520ba",
-        "uploaded_source_sha256": "a9639057398a503a803de307d77a307b3e5a8fdb128804ff966c1da6b96a58e0"
+        "url": "https://judge.yosupo.jp/submission/424348",
+        "submission_sha256": "f7da9cc7c970234109153b45d44a2c61e3388f895ae65f401ef9c4e1a5afb140",
+        "uploaded_source_sha256": "048fdc86a29377f888cf82daf8050ff8c0e6607cd44f06c23f5eee9ca851f355",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 33.0
       }
     },
     {
       "id": "binary_matrix_rank",
       "title": "Rank of Matrix (Mod 2)",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/matrix_rank_mod_2",
       "libraries": [
         "Math/Binary_Matrix.cpp"
       ],
       "source_hashes": {
-        "Math/Binary_Matrix.cpp": "55f1d86fadec4ee810637c300890a6c8c2966aa5dc39b6508f5a82b45739d6b5"
+        "Math/Binary_Matrix.cpp": "20d23650304249044e2bd1f2d4f34c0b066f279a953053ae372cd83138deee8e"
       },
       "submission": "Verify/current/submissions/binary_matrix_rank.cpp",
-      "submission_sha256": "8cd3a8d396a24e09d268e8ab9b722bf41a8a112deb93d6e9ac01d16a31bc3743",
-      "submission_required": true,
+      "submission_sha256": "944376bc8556f54adfeec8961e2e617304c7410a8f793bcb36035862ec7e8a3a",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422020",
-        "submission_sha256": "10462062a23649ed0f13b95c39c0adfbe4b2ec33a4a9a32f775b6232dd980634",
-        "uploaded_source_sha256": "97855866008ba3eaeaceb690317f514ee0daf87704e7e3f36c02c4368cdcc290"
+        "url": "https://judge.yosupo.jp/submission/424349",
+        "submission_sha256": "e14e43978c83e63572e91b4bd4da951d148bc15df7d6728bbd8de67908a0eec4",
+        "uploaded_source_sha256": "8792f1b26b20597495874497a6ffe97012c368cbe95b9a1948eb156c987857e7",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 122.0
       }
     },
     {
       "id": "binary_matrix_solve",
       "title": "System of Linear Equations (Mod 2)",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/system_of_linear_equations_mod_2",
       "libraries": [
         "Math/Binary_Matrix.cpp"
       ],
       "source_hashes": {
-        "Math/Binary_Matrix.cpp": "55f1d86fadec4ee810637c300890a6c8c2966aa5dc39b6508f5a82b45739d6b5"
+        "Math/Binary_Matrix.cpp": "20d23650304249044e2bd1f2d4f34c0b066f279a953053ae372cd83138deee8e"
       },
       "submission": "Verify/current/submissions/binary_matrix_solve.cpp",
-      "submission_sha256": "c320681712892998ab6abfd6f96f4606153166adcb701ccd5fbc8e7be7529c58",
-      "submission_required": true,
+      "submission_sha256": "19322e1e063aeb295324845392a030798b7c3decabc87fe4f7fdb394f013323d",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422021",
-        "submission_sha256": "fe6a2323284be83518649ec5f8206739ba0f0fb0408e620fd23dc536e0e1e73f",
-        "uploaded_source_sha256": "2654c2cb6f7040cf574568a5c3e419bfa983593d8178f76e1c9dcfd5d828a859"
+        "url": "https://judge.yosupo.jp/submission/424350",
+        "submission_sha256": "955fb0df607ba0ab93ad00f1d05b3fb1514eb9021e75da20e7455bc1b8d7e1e4",
+        "uploaded_source_sha256": "53fdb7fc0e65bb99d6b50fc708f94d738b59b12ece64d64d50d21dcb13481617",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 58.0
       }
     },
     {
@@ -1344,20 +1354,20 @@
         "Math/Walsh_Hadamard.cpp"
       ],
       "source_hashes": {
-        "Math/Walsh_Hadamard.cpp": "789f78c15c17c0fd97bea2e2a2e7557070584264bf6dd068ab5940dd5c938f64"
+        "Math/Walsh_Hadamard.cpp": "ccdfebce93c871603987b0e2e0a721222f5218b63470932717e541180c259cbf"
       },
       "submission": "Verify/current/submissions/bitwise_xor_convolution.cpp",
-      "submission_sha256": "7568e0423ccd5cd35799b4f193c76376a0225e8326d851212f259d3b995db952",
+      "submission_sha256": "3f1c080d5286158f30b1559597b88101c80595132aa912ff75548365e37a27c4",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/421048",
-        "submission_sha256": "7568e0423ccd5cd35799b4f193c76376a0225e8326d851212f259d3b995db952",
-        "uploaded_source_sha256": "d11a7511de1e056c7baf97d149ad3610b8bddcb4585b193e51d859be0e4e3232",
+        "url": "https://judge.yosupo.jp/submission/425105",
+        "submission_sha256": "3f1c080d5286158f30b1559597b88101c80595132aa912ff75548365e37a27c4",
+        "uploaded_source_sha256": "cbad4cf5685da9288539c4e72bb9bffc0841c381541ea90d421ffcf07e904c18",
         "source_match": "exact",
-        "time_ms": 83.0
+        "time_ms": 60.0
       }
     },
     {
@@ -2023,20 +2033,20 @@
         "Math/FPS_Composition.cpp"
       ],
       "source_hashes": {
-        "Math/FPS_Composition.cpp": "fa08860756afdc0685980876d15bab7469b5ecc366bcb61588525e27a0141699"
+        "Math/FPS_Composition.cpp": "d99dea6631c98d09a7c639848a3c1c3c303114e01f0acb45ec5e5066a1f1d038"
       },
       "submission": "Verify/current/submissions/composition_of_formal_power_series.cpp",
-      "submission_sha256": "99da3d18a33ca903907e20fab805dadba9ce85c6563fd169eb4ff7203b616ca0",
+      "submission_sha256": "5dbfe0a755253b0f57a4cbc60f51f7689ebda60ed20d1853043dd31de692b9b4",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422623",
-        "submission_sha256": "99da3d18a33ca903907e20fab805dadba9ce85c6563fd169eb4ff7203b616ca0",
-        "uploaded_source_sha256": "a50a9fba06a9b4c48f7776e22dccfd82b3144258fe73ad34d80f66b34b99a80e",
-        "source_match": "exact",
-        "time_ms": 25.0
+        "url": "https://judge.yosupo.jp/submission/424376",
+        "submission_sha256": "72ad466fe20ee547c2adfce757fb7a05fb1b8a75b8499b73dc4fbba4b860c1f0",
+        "uploaded_source_sha256": "59ed803d9732124dc458685b48691f6cfd688592090169f32c2fd76a2c54bb15",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 14.0
       }
     },
     {
@@ -2049,20 +2059,20 @@
         "Math/FPS_Composition.cpp"
       ],
       "source_hashes": {
-        "Math/FPS_Composition.cpp": "fa08860756afdc0685980876d15bab7469b5ecc366bcb61588525e27a0141699"
+        "Math/FPS_Composition.cpp": "d99dea6631c98d09a7c639848a3c1c3c303114e01f0acb45ec5e5066a1f1d038"
       },
       "submission": "Verify/current/submissions/composition_of_formal_power_series_large.cpp",
-      "submission_sha256": "8a3c532b1561291c431b6ce9cd6eb2cab76d35e90a3886ddb5f8f25a1178932f",
+      "submission_sha256": "e6faf9083003d98427cd7814e891c14ef311e1eb6fb89c20fbd8b4db98631062",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422622",
-        "submission_sha256": "8a3c532b1561291c431b6ce9cd6eb2cab76d35e90a3886ddb5f8f25a1178932f",
-        "uploaded_source_sha256": "93ca1f58f6605a78dd2b4c339729750ec8a462d9c11b583151350643ac6f7fad",
-        "source_match": "exact",
-        "time_ms": 385.0
+        "url": "https://judge.yosupo.jp/submission/424375",
+        "submission_sha256": "26aafb662272826f1f3ce6f15ca46f66767a7f7b3df60ab6a7b644dacfaaa4d7",
+        "uploaded_source_sha256": "2f89115c2e93038a2e4db52c1cca41df789b0e7cc030b88bf0ded4990991dfc8",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 330.0
       }
     },
     {
@@ -2075,20 +2085,20 @@
         "Math/FPS_Composition.cpp"
       ],
       "source_hashes": {
-        "Math/FPS_Composition.cpp": "fa08860756afdc0685980876d15bab7469b5ecc366bcb61588525e27a0141699"
+        "Math/FPS_Composition.cpp": "d99dea6631c98d09a7c639848a3c1c3c303114e01f0acb45ec5e5066a1f1d038"
       },
       "submission": "Verify/current/submissions/compositional_inverse_of_formal_power_series.cpp",
-      "submission_sha256": "a6f351260105fe521e524c9b208f1bf0ad048f380a1157a9fdf172c134ce9ea2",
+      "submission_sha256": "e5573711d0e4297adb712aaf58248edbb0d670a3d8312adf07270703fb421c7a",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422625",
-        "submission_sha256": "a6f351260105fe521e524c9b208f1bf0ad048f380a1157a9fdf172c134ce9ea2",
-        "uploaded_source_sha256": "d7cd5abf158273c8a060c9cad34744cd79ebb563a267a58b8be5e03ecbdba71d",
-        "source_match": "exact",
-        "time_ms": 27.0
+        "url": "https://judge.yosupo.jp/submission/424379",
+        "submission_sha256": "99a17cc6512dec474352c0d404d237f13866ee7787c47d38c014176c380a0136",
+        "uploaded_source_sha256": "564eddea3d0e14c57a9aaa85d9e8338a2ece7ac4923ec75f3d173a15ce24cc0d",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 31.0
       }
     },
     {
@@ -2101,20 +2111,20 @@
         "Math/FPS_Composition.cpp"
       ],
       "source_hashes": {
-        "Math/FPS_Composition.cpp": "fa08860756afdc0685980876d15bab7469b5ecc366bcb61588525e27a0141699"
+        "Math/FPS_Composition.cpp": "d99dea6631c98d09a7c639848a3c1c3c303114e01f0acb45ec5e5066a1f1d038"
       },
       "submission": "Verify/current/submissions/compositional_inverse_of_formal_power_series_large.cpp",
-      "submission_sha256": "8cd7e3c97b98a74f8872588cf0d373ef87f45469bdb5b06ce456dad3eb95a15c",
+      "submission_sha256": "2246ae0489a260c45333e39d1389c752ed4f3410e405eb5b8ab7e0dab0300403",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422624",
-        "submission_sha256": "8cd7e3c97b98a74f8872588cf0d373ef87f45469bdb5b06ce456dad3eb95a15c",
-        "uploaded_source_sha256": "2325ca16f09222410e3bf27b0c82bf617419e447be511b0d1d10bc8db782511d",
-        "source_match": "exact",
-        "time_ms": 706.0
+        "url": "https://judge.yosupo.jp/submission/424378",
+        "submission_sha256": "664f58c2f8e332f246a1e7aebdd46385df8254a7b5ac8983fb3dd47935b68b8f",
+        "uploaded_source_sha256": "3963590f751637ebf72e4544122f7fb077e3bdac750ebd251048bb7b611bd01d",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 601.0
       }
     },
     {
@@ -2275,20 +2285,20 @@
         "Geometry/Convex_Layers.cpp"
       ],
       "source_hashes": {
-        "Geometry/Convex_Layers.cpp": "aab9f60853635f18215b1d11c82053f0a1d4c14295949e0daec2e1fe7bfa3ad4"
+        "Geometry/Convex_Layers.cpp": "5989a25f971a4ecd1c2808c4f1254b1b04cc327624df6d94fad629ce5a892546"
       },
       "submission": "Verify/current/submissions/convex_layers.cpp",
-      "submission_sha256": "39e8aaf91bc67bd472271a29b7adeb98b333541859758d7d711265dfbaa69249",
+      "submission_sha256": "267c5410003e5b7f51ae926358b9a5289e440ec7e83f56b4b81d87f89d9d9b14",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/419826",
-        "submission_sha256": "39e8aaf91bc67bd472271a29b7adeb98b333541859758d7d711265dfbaa69249",
-        "uploaded_source_sha256": "f3689312d709d52a8cebab040447847fd531a47e5b45e6f8e58ece17b03dafe3",
+        "url": "https://judge.yosupo.jp/submission/425802",
+        "submission_sha256": "267c5410003e5b7f51ae926358b9a5289e440ec7e83f56b4b81d87f89d9d9b14",
+        "uploaded_source_sha256": "a6d2c827911d5ad0bf1bb89d945fcb320f650bac5af1ce979e7802e388ba7910",
         "source_match": "exact",
-        "time_ms": 503.0
+        "time_ms": 173.0
       }
     },
     {
@@ -2583,20 +2593,20 @@
         "Math/Prime_Counting.cpp"
       ],
       "source_hashes": {
-        "Math/Prime_Counting.cpp": "5d80a3473b4af97ab3446ba5fa223fd0abd89a852181b3f3a5af2bf26e0e3f0e"
+        "Math/Prime_Counting.cpp": "8ca180c4b25a40f2a63af4ae93d5133c8914f06967c0f82b90e7dd0a3abcf2f0"
       },
       "submission": "Verify/current/submissions/counting_primes.cpp",
-      "submission_sha256": "f8d8afe0af4035ab39fe7ab135bc9aeadd34b42a4edbd3c04e4b899ac703182a",
+      "submission_sha256": "4c73f391127157cd1ad7ff7165d9059539e0e5dfd7eb3b84fd8fa95c4e3e5163",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/419830",
-        "submission_sha256": "f8d8afe0af4035ab39fe7ab135bc9aeadd34b42a4edbd3c04e4b899ac703182a",
-        "uploaded_source_sha256": "8a44c5414c8a0d22c41aa07b25dee4810252088b7f5bd6e544284a8043f063f0",
+        "url": "https://judge.yosupo.jp/submission/425298",
+        "submission_sha256": "4c73f391127157cd1ad7ff7165d9059539e0e5dfd7eb3b84fd8fa95c4e3e5163",
+        "uploaded_source_sha256": "5b6a8242794fc4ac1abc7317e831fd4c0156389171a5d80a3529a794a985c303",
         "source_match": "exact",
-        "time_ms": 167.0
+        "time_ms": 20.0
       }
     },
     {
@@ -2661,20 +2671,20 @@
         "Math/Counting_Squarefrees.cpp"
       ],
       "source_hashes": {
-        "Math/Counting_Squarefrees.cpp": "2d691240d1c886fd9db02330fc24dfbcdb64510422a7b04b279cb6415a7bf791"
+        "Math/Counting_Squarefrees.cpp": "6b356d6e6483300ac256eb56332e63c8158509b8d88248c8ba6a10c31f5cc659"
       },
       "submission": "Verify/current/submissions/counting_squarefrees.cpp",
-      "submission_sha256": "6455c3adc79d383fa219b66f96fc969c122bf59585c9487af767a848c8bb62fd",
+      "submission_sha256": "7ee9ff543e868e2ccdb64492ed7b4f6bd8b462cec5446286c4c84d2cfdbe02c1",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/419833",
-        "submission_sha256": "6455c3adc79d383fa219b66f96fc969c122bf59585c9487af767a848c8bb62fd",
-        "uploaded_source_sha256": "acf4f148d29579f7df59d39fce547fa63569ca5ec304316ab41e640d5382492b",
+        "url": "https://judge.yosupo.jp/submission/425295",
+        "submission_sha256": "7ee9ff543e868e2ccdb64492ed7b4f6bd8b462cec5446286c4c84d2cfdbe02c1",
+        "uploaded_source_sha256": "93c2f50034cb6dbf1fb52b6f58ee04a03a7e610b3fb31525e07989b40348ae5a",
         "source_match": "exact",
-        "time_ms": 379.0
+        "time_ms": 152.0
       }
     },
     {
@@ -4006,10 +4016,10 @@
         "Geometry/Delaunay_Triangulation.cpp"
       ],
       "source_hashes": {
-        "Geometry/Delaunay_Triangulation.cpp": "f5a15a2bc18822a06a786d0cdf43b6e79f122b4d1b421bfea24dfb0c6ccded59"
+        "Geometry/Delaunay_Triangulation.cpp": "ecdd1eba78710633417ac8cb7c648c6eb166a4c4af56d9dbfbbf0ad2f4c9959a"
       },
       "submission": "Verify/current/submissions/delaunay_triangulation_reference.cpp",
-      "submission_sha256": "d48ef0b07d03e74af001fa5a15a8ddfd7b293989a92eaf738c85c9db22e27c61",
+      "submission_sha256": "9b49fd2a316b1686afc9c8c62ed372baf8f8ebe1c4b3b23c8e2afc4ccf866aac",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -5780,20 +5790,20 @@
         "Math/Eratosthenes.cpp"
       ],
       "source_hashes": {
-        "Math/Eratosthenes.cpp": "57129f730f21f2585551070c9b7b94eb52f98c4460a123656fd2d08ca6e140e7"
+        "Math/Eratosthenes.cpp": "714720d3b7ee74c92b8c621cc372f96c460074b5595803fb1ee3c4e3c37f4d94"
       },
       "submission": "Verify/current/submissions/eratosthenes.cpp",
-      "submission_sha256": "14904ab85e876e2e0cc96dd80fe38e8354d13c27e8c6ea8dbfe7c2dc195087e5",
+      "submission_sha256": "d783cb5c4653589cd13fc1c97cc22d56aee13b6c459eb844be8bc33523d63ae6",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/421075",
-        "submission_sha256": "14904ab85e876e2e0cc96dd80fe38e8354d13c27e8c6ea8dbfe7c2dc195087e5",
-        "uploaded_source_sha256": "d1a323c9bcf86c5fdf3faeee33f66d8e825ca86d1d7bbc059055701c7b6a5a65",
+        "url": "https://judge.yosupo.jp/submission/425092",
+        "submission_sha256": "d783cb5c4653589cd13fc1c97cc22d56aee13b6c459eb844be8bc33523d63ae6",
+        "uploaded_source_sha256": "7737c6ff174184eb31f54c72557bf8cded5aab7dca634a48af80904c0c061c14",
         "source_match": "exact",
-        "time_ms": 157.0
+        "time_ms": 111.0
       }
     },
     {
@@ -6028,7 +6038,7 @@
     {
       "id": "exp_of_set_power_series",
       "title": "Exp of Set Power Series",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/exp_of_set_power_series",
       "libraries": [
@@ -6038,15 +6048,17 @@
         "Math/Set_Power_Series.cpp": "ebe68dfb92e6ec40ab533bc47ebef17aaad185771951908d2f23f04c24525599"
       },
       "submission": "Verify/current/submissions/exp_of_set_power_series.cpp",
-      "submission_sha256": "f6972e05fb3835657b5a94abdf528a17aea329917fad219abf8ab15bea718437",
-      "submission_required": true,
+      "submission_sha256": "da60f6e0955278f0a2dd6bece79db6a3c3371b1da0bb9d1301e124d1f2151a6d",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422921",
-        "submission_sha256": "3fae0b8c03cc140d9638855fd82023d8a16f28d06ffee13ea4eb91c80d522457",
-        "uploaded_source_sha256": "6f737fc161147f7500f1098f04038ca667a1aa56f2b2ca90dce23adf52c481b6"
+        "url": "https://judge.yosupo.jp/submission/423421",
+        "submission_sha256": "da60f6e0955278f0a2dd6bece79db6a3c3371b1da0bb9d1301e124d1f2151a6d",
+        "uploaded_source_sha256": "8b2ae481f6e5805c25f40253270d50e2a5e291b6d7f3617a7831cedf65469ead",
+        "source_match": "exact",
+        "time_ms": 69
       }
     },
     {
@@ -6060,20 +6072,20 @@
         "Math/Polynomial_Moments.cpp"
       ],
       "source_hashes": {
-        "Math/Exponential_Coefficient_Transform.cpp": "607bb39fe0c5edbafb28a4e98e3fd9d3032d096895b66cfbcad860a792258a3f",
-        "Math/Polynomial_Moments.cpp": "628ac02cacf3b6b42058fad67f2ac5032751f08f1f88ec40892b5642c2926c51"
+        "Math/Exponential_Coefficient_Transform.cpp": "782dee90f5180405ea8f9e1726373b521d719db6895a795ad6755c7077c5e668",
+        "Math/Polynomial_Moments.cpp": "57fa042d523a4dc950ddfbc97bf37b1f8419736c588157280b2183a863baff3c"
       },
       "submission": "Verify/current/submissions/exponential_coefficient_transform_agc076_d.cpp",
-      "submission_sha256": "8e938a16eeec1499bdadba053ea079fce832be48d9460e4917dba3e96c0b90fd",
+      "submission_sha256": "5798e9a2148eaada1ac5797ccb7b27d5a8c85e8d284001627b93fd9b2c1965bf",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/agc076/submissions/81385651",
-        "submission_sha256": "8e938a16eeec1499bdadba053ea079fce832be48d9460e4917dba3e96c0b90fd",
+        "url": "https://atcoder.jp/contests/agc076/submissions/81515184",
+        "submission_sha256": "5798e9a2148eaada1ac5797ccb7b27d5a8c85e8d284001627b93fd9b2c1965bf",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 953
+        "time_ms": 835
       }
     },
     {
@@ -6570,17 +6582,17 @@
         "Math/Formal_Power_Series.cpp": "f2d481eb714759284ec544986f224992aa758628f754c9c236b2add220d88a3e"
       },
       "submission": "Verify/current/submissions/fps_inverse.cpp",
-      "submission_sha256": "228b5e34b45368bfb10821fe18639ed4a9794d568c926a1e3b5de3ffd4094f29",
+      "submission_sha256": "86ead6cd15ef913c0244b193f1da9b7f14d2417e20934e44284cc63ea8af94c3",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422780",
-        "submission_sha256": "228b5e34b45368bfb10821fe18639ed4a9794d568c926a1e3b5de3ffd4094f29",
-        "uploaded_source_sha256": "28d4387367dde97919c0ac94f558b9c7ea2871a1f064349b6dcb3347dc35b692",
+        "url": "https://judge.yosupo.jp/submission/425292",
+        "submission_sha256": "86ead6cd15ef913c0244b193f1da9b7f14d2417e20934e44284cc63ea8af94c3",
+        "uploaded_source_sha256": "be1385946011f9b10a25785d7aa3d5034d6eb19da0fb398b82cfcff4770c21c3",
         "source_match": "exact",
-        "time_ms": 71.0
+        "time_ms": 70.0
       }
     },
     {
@@ -6645,19 +6657,19 @@
         "Math/FPS_Composition.cpp"
       ],
       "source_hashes": {
-        "Math/FPS_Composition.cpp": "fa08860756afdc0685980876d15bab7469b5ecc366bcb61588525e27a0141699"
+        "Math/FPS_Composition.cpp": "d99dea6631c98d09a7c639848a3c1c3c303114e01f0acb45ec5e5066a1f1d038"
       },
       "submission": "Verify/current/submissions/fps_power_projection_abc439_g.cpp",
-      "submission_sha256": "f7fdfb0cf32339137025a6a86e5d37d74980f393432f197da49c6380b33c17e1",
+      "submission_sha256": "62bb4f095bbc058383e60ecf54e4060f6855e5e5e3e91552062e55a458ea19e2",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc439/submissions/81385750",
-        "submission_sha256": "f7fdfb0cf32339137025a6a86e5d37d74980f393432f197da49c6380b33c17e1",
+        "url": "https://atcoder.jp/contests/abc439/submissions/81499214",
+        "submission_sha256": "62bb4f095bbc058383e60ecf54e4060f6855e5e5e3e91552062e55a458ea19e2",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 829
+        "time_ms": 550
       }
     },
     {
@@ -6696,10 +6708,10 @@
         "Math/Fraction.cpp"
       ],
       "source_hashes": {
-        "Math/Fraction.cpp": "2742b9421df3880ae3347602e079cd61930266b98f124c9259b48d6730b2404b"
+        "Math/Fraction.cpp": "f784f2d6cd139e1dec8f1c5e55ef5adc06e417ba1c899659ebd261b42ed14b34"
       },
       "submission": "Verify/current/submissions/fraction_arithmetic.cpp",
-      "submission_sha256": "b6e54780e5e030ef9464599a6952ba33166781121865e4d4b1849b463a6f6077",
+      "submission_sha256": "e56fc54dc10b03e03ae0b828898536312c23360acbc9ab6f5cfd25acb6ac7fe0",
       "submission_required": false,
       "submission_policy": {
         "kind": "reference",
@@ -6727,10 +6739,10 @@
         "Math/Fraction.cpp"
       ],
       "source_hashes": {
-        "Math/Fraction.cpp": "2742b9421df3880ae3347602e079cd61930266b98f124c9259b48d6730b2404b"
+        "Math/Fraction.cpp": "f784f2d6cd139e1dec8f1c5e55ef5adc06e417ba1c899659ebd261b42ed14b34"
       },
       "submission": "Verify/current/submissions/fraction_sort.cpp",
-      "submission_sha256": "158acb484a0c166ef2626dabd983635bf07380196a69069fb45b7eff89259fcb",
+      "submission_sha256": "a82768bc45cf446025b87acaba81577fc43c903e37b89c3c260091eb61c520b8",
       "submission_required": false,
       "submission_policy": {
         "kind": "reference",
@@ -8007,7 +8019,7 @@
     {
       "id": "hafnian_of_matrix",
       "title": "Hafnian of Matrix",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/hafnian_of_matrix",
       "libraries": [
@@ -8017,15 +8029,17 @@
         "Math/Hafnian.cpp": "a3635644f023c10c646aaa1176567e7e66e22ac8bdfc5e2d4db629c49ebcbbc6"
       },
       "submission": "Verify/current/submissions/hafnian_of_matrix.cpp",
-      "submission_sha256": "5235d19c6b6975de30fda18f5c9927a75716b4a14bcb1a58e7fb8c28124d3cd1",
-      "submission_required": true,
+      "submission_sha256": "1d9c5633a963b6132c9c65f236a08a36a75015f1664bade0149bfb5f69ddf0cf",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422922",
-        "submission_sha256": "36fec3c2714e2cd2704fb6dca4a03dbd0291eea79ee5262740db3ca9bb6cbd7e",
-        "uploaded_source_sha256": "5ddd1cf23f9020ecd6411f31cf5e031bf11bfe1c78453efe52315ee1702e38f6"
+        "url": "https://judge.yosupo.jp/submission/423422",
+        "submission_sha256": "1d9c5633a963b6132c9c65f236a08a36a75015f1664bade0149bfb5f69ddf0cf",
+        "uploaded_source_sha256": "1c19dc5ef25d7fbc1ae0fe22df753a1dccac67962fa5b27ae2a056cd725eff0e",
+        "source_match": "exact",
+        "time_ms": 99
       }
     },
     {
@@ -8820,20 +8834,20 @@
         "Math/Xor_Basis_Intersection.cpp"
       ],
       "source_hashes": {
-        "Math/Xor_Basis_Intersection.cpp": "682a99a32df17f1ec600d290129366e0628d92519dc40ba690f9040f5c77c74f"
+        "Math/Xor_Basis_Intersection.cpp": "d214a51730266ea0bdaafada3ca91949509db94092d8244e7a0711b69c6be6bc"
       },
       "submission": "Verify/current/submissions/intersection_of_f2_vector_spaces.cpp",
-      "submission_sha256": "d8a023d3e2db6028f5afcd7f2e4f2b9d77aa7ab169af02963931057b8147949c",
+      "submission_sha256": "2a20f11480e173efdb87cc118151e55da393634968e734d9188e8e656a1b75ce",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/419854",
-        "submission_sha256": "d8a023d3e2db6028f5afcd7f2e4f2b9d77aa7ab169af02963931057b8147949c",
-        "uploaded_source_sha256": "c618cf047be04b336757aa6a2dacd11abdc27702628af7d241f5996c81d93d0e",
+        "url": "https://judge.yosupo.jp/submission/424953",
+        "submission_sha256": "2a20f11480e173efdb87cc118151e55da393634968e734d9188e8e656a1b75ce",
+        "uploaded_source_sha256": "6d1f1d5988a3641699c96e03a201c0c9c6d50cd36905ba02c7e37bb317b10544",
         "source_match": "exact",
-        "time_ms": 409.0
+        "time_ms": 295.0
       }
     },
     {
@@ -9435,19 +9449,19 @@
         "Math/Krawtchouk_Transform.cpp"
       ],
       "source_hashes": {
-        "Math/Krawtchouk_Transform.cpp": "748e327dc13b17e8c6145d4676df168b04a1c5842641f49931862e998baafb44"
+        "Math/Krawtchouk_Transform.cpp": "6ae6cb38fbb50cee218a1c2529e399b2db21c16440c803b2b80c7acdb80cf915"
       },
       "submission": "Verify/current/submissions/krawtchouk_transform_arc133_f.cpp",
-      "submission_sha256": "2c411c68e540eeaaa76ae85b2ecef7ab73a75664b1a949905684e8d76bb37b21",
+      "submission_sha256": "6efc7ce835fc969eea91a3c5577ed4db7f94dd362364801bf9167010fe278740",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/arc133/submissions/81385790",
-        "submission_sha256": "2c411c68e540eeaaa76ae85b2ecef7ab73a75664b1a949905684e8d76bb37b21",
+        "url": "https://atcoder.jp/contests/arc133/submissions/81515187",
+        "submission_sha256": "6efc7ce835fc969eea91a3c5577ed4db7f94dd362364801bf9167010fe278740",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 35
+        "time_ms": 36
       }
     },
     {
@@ -9537,19 +9551,19 @@
         "Geometry/L1_Origin_Line_Fit.cpp"
       ],
       "source_hashes": {
-        "Geometry/L1_Origin_Line_Fit.cpp": "62a4ca6227efed819a65cd1c97eee56dcdbe8f72e52c23f8fc100e2008c27d3f"
+        "Geometry/L1_Origin_Line_Fit.cpp": "1b60af71762e5786c854c75b194591fdcd0895f62b4950ee4d54518dc06100dd"
       },
       "submission": "Verify/current/submissions/l1_origin_line_fit.cpp",
-      "submission_sha256": "2728518dc474bbdf69ea97696a7f580b3c729b6c948d06eba2cf009a13bcc0bc",
+      "submission_sha256": "9d4f3e53aaa2118a7be0b06bc403ac39893916de503f85bd495a67de97d4d255",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc479/submissions/81193473",
-        "submission_sha256": "2728518dc474bbdf69ea97696a7f580b3c729b6c948d06eba2cf009a13bcc0bc",
+        "url": "https://atcoder.jp/contests/abc479/submissions/81561788",
+        "submission_sha256": "9d4f3e53aaa2118a7be0b06bc403ac39893916de503f85bd495a67de97d4d255",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 30
+        "time_ms": 10
       }
     },
     {
@@ -10323,7 +10337,7 @@
     {
       "id": "log_of_set_power_series",
       "title": "Log of Set Power Series",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/log_of_set_power_series",
       "libraries": [
@@ -10333,15 +10347,17 @@
         "Math/Set_Power_Series.cpp": "ebe68dfb92e6ec40ab533bc47ebef17aaad185771951908d2f23f04c24525599"
       },
       "submission": "Verify/current/submissions/log_of_set_power_series.cpp",
-      "submission_sha256": "573f4f7cff3377b2b2611914a440e0cd4b64cfe4f5eadf3d4143d109840c458a",
-      "submission_required": true,
+      "submission_sha256": "64d08c63224f4f160f185463e40327b3722483f36e8331a9aad273c4cd42a4b3",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422923",
-        "submission_sha256": "49568031f9e8da3855aeb21662ef94bd4e584fe1f672af288ae5b41fa144ef32",
-        "uploaded_source_sha256": "a695afd5e5b2e6f87f26e88cc99da59dcdb54adbc1d0dbd71e236db63e7dcce2"
+        "url": "https://judge.yosupo.jp/submission/423423",
+        "submission_sha256": "64d08c63224f4f160f185463e40327b3722483f36e8331a9aad273c4cd42a4b3",
+        "uploaded_source_sha256": "76581cd5eb1fa55a4690fc34c3150669485dce50405e9f5a3765c42a17ccdb2a",
+        "source_match": "exact",
+        "time_ms": 86
       }
     },
     {
@@ -10534,20 +10550,20 @@
         "Geometry/Manhattan_MST.cpp"
       ],
       "source_hashes": {
-        "Geometry/Manhattan_MST.cpp": "bec4302a42c0a0611f498b23dc6f1ce8242ce260a4679f843c39ae25cd128e44"
+        "Geometry/Manhattan_MST.cpp": "34a6c6f992576c5af53cd8e39eb16f6a7413a5f3751b91ea823639f062bd2768"
       },
       "submission": "Verify/current/submissions/manhattan_mst.cpp",
-      "submission_sha256": "06aef0d51293b85fdca2df06ebe5cb3e06fa77afd39ac8107b07855a47583c25",
+      "submission_sha256": "6254a9b4adf97f257dc045e1170fbd1152e2a3838b42368c0cb8451d8385b0f1",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/419650",
-        "submission_sha256": "06aef0d51293b85fdca2df06ebe5cb3e06fa77afd39ac8107b07855a47583c25",
-        "uploaded_source_sha256": "1e4b42d8e91ba103abd40ff788031c8aefded4c63a188d3fa04a665dfa6e5b86",
+        "url": "https://judge.yosupo.jp/submission/425024",
+        "submission_sha256": "6254a9b4adf97f257dc045e1170fbd1152e2a3838b42368c0cb8451d8385b0f1",
+        "uploaded_source_sha256": "ee983f84dceecc718d92dc90b623fd71e255d8de8a14c660a754ad9f7369deb2",
         "source_match": "exact",
-        "time_ms": 167.0
+        "time_ms": 109.0
       }
     },
     {
@@ -11928,20 +11944,20 @@
         "Math/Polynomial.cpp"
       ],
       "source_hashes": {
-        "Math/Polynomial.cpp": "a694b6babd00b048dce79caa19ab39d9fa08b64cadc7b947eaf7a3cae69221b3"
+        "Math/Polynomial.cpp": "5abca112c9a816b9d31fab2bb2fb55a1127e44c6b24052c6f58404324efd4dd6"
       },
       "submission": "Verify/current/submissions/multipoint_evaluation.cpp",
-      "submission_sha256": "327138235c20575f51f7620f931efac8d505b0e68a38256523adfb67600557b0",
+      "submission_sha256": "248591954ce51bdddaad13565577af566ddb0614a756b4d2f31e6199c6399fd0",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422809",
-        "submission_sha256": "327138235c20575f51f7620f931efac8d505b0e68a38256523adfb67600557b0",
-        "uploaded_source_sha256": "35054107bd628229fa7ea30b3de7f1f5e739aed6b78e6fc7459e2abbc4e6a911",
+        "url": "https://judge.yosupo.jp/submission/424948",
+        "submission_sha256": "248591954ce51bdddaad13565577af566ddb0614a756b4d2f31e6199c6399fd0",
+        "uploaded_source_sha256": "a5ad190322b58793d6dd82ae968ad1e3d6a064154eaedc04086997962c651a6a",
         "source_match": "exact",
-        "time_ms": 213.0
+        "time_ms": 110.0
       }
     },
     {
@@ -12030,20 +12046,20 @@
         "Math/Multivariate_Convolution.cpp"
       ],
       "source_hashes": {
-        "Math/Multivariate_Convolution.cpp": "a3f89f109631578b69a378ced0b7c69baeb3807b552d6de1407102172987b577"
+        "Math/Multivariate_Convolution.cpp": "894104ed0f09a0c609adf38d863b88aed0c649c3e24b9b1214c10972961378ac"
       },
       "submission": "Verify/current/submissions/multivariate_convolution.cpp",
-      "submission_sha256": "02b5f3767cfa4ec19996cf800a8beefc10070b99b1d8cde20eb6d0b55f7ccdb5",
+      "submission_sha256": "c8c1fc860d54642056a8697670e886e1aa206149dc05b6c7e44439b3446a219e",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422811",
-        "submission_sha256": "02b5f3767cfa4ec19996cf800a8beefc10070b99b1d8cde20eb6d0b55f7ccdb5",
-        "uploaded_source_sha256": "3377e13c0f6ce9d5320d9b32a084d51b290048b0b7fa4d93811959dcea5c809e",
+        "url": "https://judge.yosupo.jp/submission/425813",
+        "submission_sha256": "c8c1fc860d54642056a8697670e886e1aa206149dc05b6c7e44439b3446a219e",
+        "uploaded_source_sha256": "74f7c3a51b9c9aa948ea8e37a08805f65ade7f6cb0ed4f6e9bc68101446f74f3",
         "source_match": "exact",
-        "time_ms": 394.0
+        "time_ms": 53.0
       }
     },
     {
@@ -13734,20 +13750,20 @@
         "Math/Pfaffian.cpp"
       ],
       "source_hashes": {
-        "Math/Pfaffian.cpp": "41dceaadd8e2f30215966159f981576d8ac69239d7d5d107ee56b7d883f72e04"
+        "Math/Pfaffian.cpp": "139f96b986625ef766029f7294435bf421db2626eee61a080349bedffa2e1a02"
       },
       "submission": "Verify/current/submissions/pfaffian_of_matrix.cpp",
-      "submission_sha256": "4ae916c8b21b549b2e17705bcb223a1cdb8b8d7a8b3f14e40275a70b415bbcf7",
+      "submission_sha256": "aa38e8178316b150a65aab7ad88554ddcba10f0be6db42431add0a6a31e31a08",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/419882",
-        "submission_sha256": "4ae916c8b21b549b2e17705bcb223a1cdb8b8d7a8b3f14e40275a70b415bbcf7",
-        "uploaded_source_sha256": "c1c60aef47081bee7b91c4c71c79d8604998957205ccf492e7fc4042149cdc65",
+        "url": "https://judge.yosupo.jp/submission/425093",
+        "submission_sha256": "aa38e8178316b150a65aab7ad88554ddcba10f0be6db42431add0a6a31e31a08",
+        "uploaded_source_sha256": "6540435cc94d7cddc9c3fed8e1763f7e1bd1e0171bb5f152a2a93deb1daa0d65",
         "source_match": "exact",
-        "time_ms": 136.0
+        "time_ms": 109.0
       }
     },
     {
@@ -13786,20 +13802,20 @@
         "Geometry/Integer_Geometry_3D.cpp"
       ],
       "source_hashes": {
-        "Geometry/Integer_Geometry_3D.cpp": "9840cfac64ccd1d932bb9e664a1d1ee6501421c86c6d30c47e0d0333ed2de572"
+        "Geometry/Integer_Geometry_3D.cpp": "ec39f2afbcace7aab2b1e0214ec092d6cdfe0b4cbd9f4f4b81073c524957b332"
       },
       "submission": "Verify/current/submissions/point_plane_distance_sum.cpp",
-      "submission_sha256": "b8bfa2fbe6a37ba67b482dc2dd1f737e50edadbe21b07c0fd9ef0ed0e7728978",
+      "submission_sha256": "fe9c8baa9a8f275b21678915c15acfe2aa21081b1c4236302fd58cfe6cd152f7",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1203223",
-        "submission_sha256": "b8bfa2fbe6a37ba67b482dc2dd1f737e50edadbe21b07c0fd9ef0ed0e7728978",
-        "uploaded_source_sha256": "d197c2ef425c0e2ac8e513092ac46bb4df9e03b8b67175907101adead6c45cc7",
+        "url": "https://yukicoder.me/submissions/1206514",
+        "submission_sha256": "fe9c8baa9a8f275b21678915c15acfe2aa21081b1c4236302fd58cfe6cd152f7",
+        "uploaded_source_sha256": "e46faface373e0f2a0209fc8d207a6fff959687052dd2f66a800f6c2b4fc86ca",
         "source_match": "exact",
-        "time_ms": 109
+        "time_ms": 108
       }
     },
     {
@@ -14010,7 +14026,7 @@
     {
       "id": "polynomial_composite_set_power_series",
       "title": "Polynomial Composite Set Power Series",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/polynomial_composite_set_power_series",
       "libraries": [
@@ -14020,15 +14036,17 @@
         "Math/Set_Series_Composition.cpp": "ccb607cd41ee6714dcf74dbb18e2f119a7f1ebb2367d118b8c6c222b58de517e"
       },
       "submission": "Verify/current/submissions/polynomial_composite_set_power_series.cpp",
-      "submission_sha256": "f8bc6619c1756d729bf0d8aa556ff27739340f264b7d3c9b6ade9419ce4e8868",
-      "submission_required": true,
+      "submission_sha256": "80e102df65f96b9485d75a36649beb5180352dcd727fd714bc28c6f9ba9cd7ca",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422924",
-        "submission_sha256": "9b05fb7d712c94d0dee0cd4634120322394921fec82e41c883f3a20b2aaea4ea",
-        "uploaded_source_sha256": "bfe2ba8a9d95615d17e1bfd4221bad76a54e0e5912b56fed8c630a518020b369"
+        "url": "https://judge.yosupo.jp/submission/423424",
+        "submission_sha256": "80e102df65f96b9485d75a36649beb5180352dcd727fd714bc28c6f9ba9cd7ca",
+        "uploaded_source_sha256": "a8efe167d978ca9255a83f77c3849cbe6d6dc1fd62e563947671b329dc9e235b",
+        "source_match": "exact",
+        "time_ms": 111
       }
     },
     {
@@ -14041,20 +14059,20 @@
         "Math/Polynomial_Differential_Operator.cpp"
       ],
       "source_hashes": {
-        "Math/Polynomial_Differential_Operator.cpp": "d6a8feba59c62d6d66c529b1aa7bfcf20c1109a445b2988ac68ddd6cb60756e2"
+        "Math/Polynomial_Differential_Operator.cpp": "8939db2d2480523013e077b21b8117de36c07dfb0d7d9a646669fb7ab2e94bb8"
       },
       "submission": "Verify/current/submissions/polynomial_differential_operator_yuki2583.cpp",
-      "submission_sha256": "9e82c62f23f398e80a8af50bd512a204dad7e25a18a48621700519ef4a372132",
+      "submission_sha256": "4aab1e6cf9ed446724904c3c823cbefa129af6fc2cc042b0b751b866af78f5bb",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1205250",
-        "submission_sha256": "9e82c62f23f398e80a8af50bd512a204dad7e25a18a48621700519ef4a372132",
-        "uploaded_source_sha256": "8fa6a72591fd3d88f937ad20768bad6e140b894cfc89a2d27af06336ad2b4999",
-        "source_match": "exact",
-        "time_ms": 1102
+        "url": "https://yukicoder.me/submissions/1206088",
+        "submission_sha256": "f289667c49e32ca34e98758ff035001b8f96c66b5b946c31ee023ff3450fbae4",
+        "uploaded_source_sha256": "f289667c49e32ca34e98758ff035001b8f96c66b5b946c31ee023ff3450fbae4",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 1054
       }
     },
     {
@@ -14067,20 +14085,20 @@
         "Math/Polynomial.cpp"
       ],
       "source_hashes": {
-        "Math/Polynomial.cpp": "a694b6babd00b048dce79caa19ab39d9fa08b64cadc7b947eaf7a3cae69221b3"
+        "Math/Polynomial.cpp": "5abca112c9a816b9d31fab2bb2fb55a1127e44c6b24052c6f58404324efd4dd6"
       },
       "submission": "Verify/current/submissions/polynomial_interpolation.cpp",
-      "submission_sha256": "59a62f1aa769ff59408256817ebdcd8576eda5062cb6e8bdfd7cdd3c78adfaf2",
+      "submission_sha256": "897072c84300ab6f09af8bfa52f5b18d3d466001213a9391ef76ca65623e3800",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422821",
-        "submission_sha256": "59a62f1aa769ff59408256817ebdcd8576eda5062cb6e8bdfd7cdd3c78adfaf2",
-        "uploaded_source_sha256": "2749ad0865556e185ab3edb82c50ebdf2e5b852ae3238250a3591bb18f300e50",
+        "url": "https://judge.yosupo.jp/submission/424949",
+        "submission_sha256": "897072c84300ab6f09af8bfa52f5b18d3d466001213a9391ef76ca65623e3800",
+        "uploaded_source_sha256": "1a33e7345783b434df129952d119755f25fc402fe4ad13fc5c80094641db2ecf",
         "source_match": "exact",
-        "time_ms": 263.0
+        "time_ms": 163.0
       }
     },
     {
@@ -14144,20 +14162,20 @@
         "Math/Polynomial_Moments.cpp"
       ],
       "source_hashes": {
-        "Math/Polynomial_Moments.cpp": "628ac02cacf3b6b42058fad67f2ac5032751f08f1f88ec40892b5642c2926c51"
+        "Math/Polynomial_Moments.cpp": "57fa042d523a4dc950ddfbc97bf37b1f8419736c588157280b2183a863baff3c"
       },
       "submission": "Verify/current/submissions/polynomial_moments_yuki1875.cpp",
-      "submission_sha256": "f1fe488e33fea3e1c55a90a7d52c85ae9d08122901e5029204c9b111177d14b9",
+      "submission_sha256": "f29882df7e77577b35fb1624eafe756ba20ff60acb1e143b48e5745b6b489e27",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1205251",
-        "submission_sha256": "f1fe488e33fea3e1c55a90a7d52c85ae9d08122901e5029204c9b111177d14b9",
-        "uploaded_source_sha256": "c625b32b469a9ff133857ed99d8b950231f0b73ba9db1ddc8bfac477644435c4",
+        "url": "https://yukicoder.me/submissions/1206241",
+        "submission_sha256": "f29882df7e77577b35fb1624eafe756ba20ff60acb1e143b48e5745b6b489e27",
+        "uploaded_source_sha256": "6259ad4b2fb479641be3ecde5a23121e1730eee9f7555d82d7206e45725ab4bb",
         "source_match": "exact",
-        "time_ms": 182
+        "time_ms": 183
       }
     },
     {
@@ -14246,20 +14264,20 @@
         "Math/Polynomial.cpp"
       ],
       "source_hashes": {
-        "Math/Polynomial.cpp": "a694b6babd00b048dce79caa19ab39d9fa08b64cadc7b947eaf7a3cae69221b3"
+        "Math/Polynomial.cpp": "5abca112c9a816b9d31fab2bb2fb55a1127e44c6b24052c6f58404324efd4dd6"
       },
       "submission": "Verify/current/submissions/polynomial_taylor_shift.cpp",
-      "submission_sha256": "24245bbe418cd8d6a4de6a81a9e0ae548ee3dc1a98d40999ada7432084043e59",
+      "submission_sha256": "2fb30614b57e7d4929ef74e7e8ad5f139f2f8d6e105cabe0e3b02c506f81c701",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422826",
-        "submission_sha256": "24245bbe418cd8d6a4de6a81a9e0ae548ee3dc1a98d40999ada7432084043e59",
-        "uploaded_source_sha256": "8d1fc1ba8667c910e66a75f58fa1b6120f47ca0eb35a7593e7e907b572120845",
+        "url": "https://judge.yosupo.jp/submission/424950",
+        "submission_sha256": "2fb30614b57e7d4929ef74e7e8ad5f139f2f8d6e105cabe0e3b02c506f81c701",
+        "uploaded_source_sha256": "c054319996161d076a44a66e2fe9ac5f1d3570b53a252a64e8df315f0e64b5e4",
         "source_match": "exact",
-        "time_ms": 52.0
+        "time_ms": 55.0
       }
     },
     {
@@ -14291,7 +14309,7 @@
     {
       "id": "power_projection_of_set_power_series",
       "title": "Power Projection of Set Power Series",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/power_projection_of_set_power_series",
       "libraries": [
@@ -14301,15 +14319,17 @@
         "Math/Set_Series_Composition.cpp": "ccb607cd41ee6714dcf74dbb18e2f119a7f1ebb2367d118b8c6c222b58de517e"
       },
       "submission": "Verify/current/submissions/power_projection_of_set_power_series.cpp",
-      "submission_sha256": "628020de43e2364019e62c7c18a78bd2a60006caf3f8dd0bc4999e221a812428",
-      "submission_required": true,
+      "submission_sha256": "552aef1e830dc5ea32b71d5b9d80a5b115a970d947830fccb0f17c1164c0071c",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422925",
-        "submission_sha256": "884afe2ab9943a2d44a6dd882fb07b10e75397418e56e464c04bc33135371533",
-        "uploaded_source_sha256": "2d0411bbd26ecead6b4bd76192188d3fd1f163a76d1e1e89c132f691a3b964f8"
+        "url": "https://judge.yosupo.jp/submission/423425",
+        "submission_sha256": "552aef1e830dc5ea32b71d5b9d80a5b115a970d947830fccb0f17c1164c0071c",
+        "uploaded_source_sha256": "7389031af3d7c54d3bcc674b48db9b9db6fa1b970efb347605bcb9d35bb0028d",
+        "source_match": "exact",
+        "time_ms": 110
       }
     },
     {
@@ -14452,20 +14472,20 @@
         "Math/Fraction.cpp"
       ],
       "source_hashes": {
-        "Math/Fraction.cpp": "2742b9421df3880ae3347602e079cd61930266b98f124c9259b48d6730b2404b"
+        "Math/Fraction.cpp": "f784f2d6cd139e1dec8f1c5e55ef5adc06e417ba1c899659ebd261b42ed14b34"
       },
       "submission": "Verify/current/submissions/preferred_fraction_rational_approximation.cpp",
-      "submission_sha256": "31189d33238ec267cb08e7ab28d2d0aac695804614a1ce48c42d0e6bd590a406",
+      "submission_sha256": "8cf6aca5e8a6e1ba05d0b5e596cc9801bda88def5d48dfef83ae110dc4214b59",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/421108",
-        "submission_sha256": "31189d33238ec267cb08e7ab28d2d0aac695804614a1ce48c42d0e6bd590a406",
-        "uploaded_source_sha256": "f74dadf74ad6295b60f1ea9423f26ddcb446f78f5bc622d64f984d4ab69ba2f1",
+        "url": "https://judge.yosupo.jp/submission/425026",
+        "submission_sha256": "8cf6aca5e8a6e1ba05d0b5e596cc9801bda88def5d48dfef83ae110dc4214b59",
+        "uploaded_source_sha256": "778dc636ca61a28ca5a31db773e90ba8ff87ec2b3b646d34ea72911eff7ebe0f",
         "source_match": "exact",
-        "time_ms": 282.0
+        "time_ms": 259.0
       }
     },
     {
@@ -14840,20 +14860,20 @@
         "Math/Combination/Binomial_Prefix_Sum.cpp"
       ],
       "source_hashes": {
-        "Math/Combination/Binomial_Prefix_Sum.cpp": "aae7a0aa8c4f39fcee21c7c77700bf516bb93b04776b595ad96a67c851baddfb"
+        "Math/Combination/Binomial_Prefix_Sum.cpp": "ce6764ce3199f167dc9cdae733fdd100040dadd4189fad89fecb7bc122357c0b"
       },
       "submission": "Verify/current/submissions/prefix_sum_of_binomial_coefficient.cpp",
-      "submission_sha256": "8d6b33b4b90bc2f7499488939d1b213a4072c256d9200df5ce40938849b4afad",
+      "submission_sha256": "789001b90f97bc7bc2d76e5fd96d84276fbef6d859364304d72ae68c9bd8500d",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/420563",
-        "submission_sha256": "8d6b33b4b90bc2f7499488939d1b213a4072c256d9200df5ce40938849b4afad",
-        "uploaded_source_sha256": "a17ba7db073d65533494d32620dc621c3a4dbb9a2be399c2adf5f9aa42e39fbb",
+        "url": "https://judge.yosupo.jp/submission/425308",
+        "submission_sha256": "789001b90f97bc7bc2d76e5fd96d84276fbef6d859364304d72ae68c9bd8500d",
+        "uploaded_source_sha256": "e020a86ed5ae07d5353e70dff81620524eb3c70b60a776c8fe0addc148c0d479",
         "source_match": "exact",
-        "time_ms": 366.0
+        "time_ms": 37.0
       }
     },
     {
@@ -14920,10 +14940,10 @@
       ],
       "source_hashes": {
         "Math/prime_judge(Miller-Rabin).cpp": "7d1a1a8e0997eab642621ee9fa6262857c55f1e692f864e140927489d5379905",
-        "Math/Eratosthenes.cpp": "57129f730f21f2585551070c9b7b94eb52f98c4460a123656fd2d08ca6e140e7"
+        "Math/Eratosthenes.cpp": "714720d3b7ee74c92b8c621cc372f96c460074b5595803fb1ee3c4e3c37f4d94"
       },
       "submission": "Verify/current/submissions/primality_sieve_local.cpp",
-      "submission_sha256": "f45ab378f9b3e7c316c1f5c6545fd30b8bce713a4aa4e1b15932f044135bc852",
+      "submission_sha256": "b296b724d3707b7582ae0877695ae34e9117ec30074025d6782625ea885fed96",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -15731,17 +15751,17 @@
         "Geometry/Rectangle_Union_Area.cpp": "239fd00313bc40386cdb56889c79f83bd360f4fb32756a975a87771d851fe0e2"
       },
       "submission": "Verify/current/submissions/rectangle_union_area.cpp",
-      "submission_sha256": "0f5f8eba1416dccb9284f616cd3299ff70466ec018e754321cfd8f3471740ad3",
+      "submission_sha256": "acb0706533919d0d3382dc23344811dd73f401247df48e060fe7b66815a1d6e8",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/421759",
-        "submission_sha256": "0f5f8eba1416dccb9284f616cd3299ff70466ec018e754321cfd8f3471740ad3",
-        "uploaded_source_sha256": "f1d824bc5e8a81e2ee4e130518e862127ee034928c33e75b8bc1e8ee62ebcbab",
+        "url": "https://judge.yosupo.jp/submission/425294",
+        "submission_sha256": "acb0706533919d0d3382dc23344811dd73f401247df48e060fe7b66815a1d6e8",
+        "uploaded_source_sha256": "8c6f733c1eb2d807c65ad7bf17e630c74ce8a7452d4cdd86d13fcf8724221097",
         "source_match": "exact",
-        "time_ms": 86
+        "time_ms": 155.0
       }
     },
     {
@@ -17861,7 +17881,7 @@
     {
       "id": "subset_convolution",
       "title": "Subset Convolution",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/subset_convolution",
       "libraries": [
@@ -17871,15 +17891,17 @@
         "Math/Set_Power_Series.cpp": "ebe68dfb92e6ec40ab533bc47ebef17aaad185771951908d2f23f04c24525599"
       },
       "submission": "Verify/current/submissions/subset_convolution.cpp",
-      "submission_sha256": "a832c5d2151eb7d1baa0bb02bceba3e19b778d55355ed11ab43e622254643c1c",
-      "submission_required": true,
+      "submission_sha256": "6cae37156dc2e7a275f56bd9ecd82462fc11ccfa29a1a5e336d0450d2080815c",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422926",
-        "submission_sha256": "9e45deb036fd70d1580dec1dc3e60760c11360bcd74ec97bb271208343dcad17",
-        "uploaded_source_sha256": "ba570cd479af6c973ca61f9df41a0864504148f68e3c7e4b823d242d696dab7b"
+        "url": "https://judge.yosupo.jp/submission/423426",
+        "submission_sha256": "6cae37156dc2e7a275f56bd9ecd82462fc11ccfa29a1a5e336d0450d2080815c",
+        "uploaded_source_sha256": "1248e9b3c124f0d3aca64d642fc384ef063f9cc81c0e598c5a748af6075db6cd",
+        "source_match": "exact",
+        "time_ms": 97
       }
     },
     {
@@ -18326,20 +18348,20 @@
         "Math/Exponential_Polynomial_Sum.cpp"
       ],
       "source_hashes": {
-        "Math/Exponential_Polynomial_Sum.cpp": "c9756322854251c7cc0f279271ed19d0dfaaaf5adef3a6c794ef84714e08c69c"
+        "Math/Exponential_Polynomial_Sum.cpp": "b6510ca6a41a64e24c2d11fbed45e9cfdf27471e265713acf797fa5cd484b978"
       },
       "submission": "Verify/current/submissions/sum_of_exponential_times_polynomial.cpp",
-      "submission_sha256": "854870ea1e9918e15a346e4dcaaaa77e9de6633a75d56cdeb5d720604da8186e",
+      "submission_sha256": "52af160bf657f9e27350b7ad7b190ef0528c74ee9a202d0877c72840a5a99191",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/419942",
-        "submission_sha256": "854870ea1e9918e15a346e4dcaaaa77e9de6633a75d56cdeb5d720604da8186e",
-        "uploaded_source_sha256": "e97c1e609d87420709241e3878d4bef069fc51ebc3be66387f7c9737898528ab",
+        "url": "https://judge.yosupo.jp/submission/425301",
+        "submission_sha256": "52af160bf657f9e27350b7ad7b190ef0528c74ee9a202d0877c72840a5a99191",
+        "uploaded_source_sha256": "1f5caa8bac954450d3df9cc1984d9a02df896136a9c47bf555cb0559db728dc9",
         "source_match": "exact",
-        "time_ms": 457.0
+        "time_ms": 386.0
       }
     },
     {
@@ -18352,20 +18374,20 @@
         "Math/Exponential_Polynomial_Sum.cpp"
       ],
       "source_hashes": {
-        "Math/Exponential_Polynomial_Sum.cpp": "c9756322854251c7cc0f279271ed19d0dfaaaf5adef3a6c794ef84714e08c69c"
+        "Math/Exponential_Polynomial_Sum.cpp": "b6510ca6a41a64e24c2d11fbed45e9cfdf27471e265713acf797fa5cd484b978"
       },
       "submission": "Verify/current/submissions/sum_of_exponential_times_polynomial_limit.cpp",
-      "submission_sha256": "d3a7369d6bb5478c172073c8c1db0ae31d959147d465f17e33ae38e735099057",
+      "submission_sha256": "feddd2f8414e99a4cdcd72d2d75913860dd70449cb73619af12c6ccec9d4ff30",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/419941",
-        "submission_sha256": "d3a7369d6bb5478c172073c8c1db0ae31d959147d465f17e33ae38e735099057",
-        "uploaded_source_sha256": "230e71115e74ccd35570afc9e197c03cae1befd2a774a449a62af35d80398dbc",
+        "url": "https://judge.yosupo.jp/submission/425300",
+        "submission_sha256": "feddd2f8414e99a4cdcd72d2d75913860dd70449cb73619af12c6ccec9d4ff30",
+        "uploaded_source_sha256": "88069e3684538400213f949b9b2ce0d1af6382bad6f62007f4bcf13f052052af",
         "source_match": "exact",
-        "time_ms": 301.0
+        "time_ms": 239.0
       }
     },
     {
@@ -18430,20 +18452,20 @@
         "Math/Summatory_Totient.cpp"
       ],
       "source_hashes": {
-        "Math/Summatory_Totient.cpp": "043f2bec199aa59d6e328c416cb35aec1611f131afc63d58ca239d313584e283"
+        "Math/Summatory_Totient.cpp": "51d6b217ee389ccceb3c7adde54ee111decb2a452437fb373e6f5ee85bd9c8e3"
       },
       "submission": "Verify/current/submissions/sum_of_totient_function.cpp",
-      "submission_sha256": "82e04df1a5e44aa2bd4a7dec4f18ce5b4757c21c3d51d1de7d6d3d0733ef8cd6",
+      "submission_sha256": "60e198948b0ee6642dac14f326b0654649c8929d71f4f7de2c955757370c0332",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/419943",
-        "submission_sha256": "82e04df1a5e44aa2bd4a7dec4f18ce5b4757c21c3d51d1de7d6d3d0733ef8cd6",
-        "uploaded_source_sha256": "d0e93ac3b7765f2d8934013554f706e4fe9a02d605616e4062441ec9b4841222",
+        "url": "https://judge.yosupo.jp/submission/425296",
+        "submission_sha256": "60e198948b0ee6642dac14f326b0654649c8929d71f4f7de2c955757370c0332",
+        "uploaded_source_sha256": "939ce5eff74bd581079ded7c0c345be7fb28df2771998ba4ff600fee722715a5",
         "source_match": "exact",
-        "time_ms": 219.0
+        "time_ms": 42.0
       }
     },
     {
@@ -19481,18 +19503,18 @@
         "Geometry/Integer_Geometry_3D.cpp"
       ],
       "source_hashes": {
-        "Geometry/Integer_Geometry_3D.cpp": "9840cfac64ccd1d932bb9e664a1d1ee6501421c86c6d30c47e0d0333ed2de572"
+        "Geometry/Integer_Geometry_3D.cpp": "ec39f2afbcace7aab2b1e0214ec092d6cdfe0b4cbd9f4f4b81073c524957b332"
       },
       "submission": "Verify/current/submissions/triangular_prism_position.cpp",
-      "submission_sha256": "725ed6a4046f8b655d733c9ba227963470c3169fe612f94e13fc06a92cf2cb96",
+      "submission_sha256": "20ea2f7ee13dfa5d7e21ca51d21891002b920136f1f3d0a6cefcc4052d62338d",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1203588",
-        "submission_sha256": "725ed6a4046f8b655d733c9ba227963470c3169fe612f94e13fc06a92cf2cb96",
-        "uploaded_source_sha256": "27d97db8d1d24328c02d8fc37cf651e724a9d6c738b54172bae9429122ceeff9",
+        "url": "https://yukicoder.me/submissions/1206516",
+        "submission_sha256": "20ea2f7ee13dfa5d7e21ca51d21891002b920136f1f3d0a6cefcc4052d62338d",
+        "uploaded_source_sha256": "62fa7ceb64fc686816e516b4dc9a9f0b5c913c0bdbb205439780a069c3ed9603",
         "source_match": "exact",
         "time_ms": 1
       }
@@ -20271,17 +20293,17 @@
         "DataStructure/Weighted_L1_Statistics.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Weighted_L1_Statistics.cpp": "0faca1884487773f53c7e876217555b5bd8ec0f6a920d06185a0f661710dddbe"
+        "DataStructure/Weighted_L1_Statistics.cpp": "ecfb29785d3c6e6d932376ac0f5e10e3c8a922d29271507a6f3625a506bd0db4"
       },
       "submission": "Verify/current/submissions/weighted_l1_statistics_absolute_minima.cpp",
-      "submission_sha256": "a885e42dfdd8b308039a3b1074b272e239d0c32690f64a14051fb1384d646e48",
+      "submission_sha256": "b728f2401e3a1c0bd3aae2f60f98f84ecdbfb474ec21084534f5a80f1d60c9e3",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc127/submissions/81386228",
-        "submission_sha256": "a885e42dfdd8b308039a3b1074b272e239d0c32690f64a14051fb1384d646e48",
+        "url": "https://atcoder.jp/contests/abc127/submissions/81521475",
+        "submission_sha256": "b728f2401e3a1c0bd3aae2f60f98f84ecdbfb474ec21084534f5a80f1d60c9e3",
         "source_match": "atcoder_user_confirmed",
         "time_ms": 37
       }
@@ -20296,19 +20318,19 @@
         "DataStructure/Weighted_L1_Statistics.cpp"
       ],
       "source_hashes": {
-        "DataStructure/Weighted_L1_Statistics.cpp": "0faca1884487773f53c7e876217555b5bd8ec0f6a920d06185a0f661710dddbe"
+        "DataStructure/Weighted_L1_Statistics.cpp": "ecfb29785d3c6e6d932376ac0f5e10e3c8a922d29271507a6f3625a506bd0db4"
       },
       "submission": "Verify/current/submissions/weighted_l1_statistics_chalkboard.cpp",
-      "submission_sha256": "27b51d33b0e85e18dd6ea9f8d9558d4c7638289bcc4b5230634ef57c62e37ff1",
+      "submission_sha256": "65565b4c1607b5860cc95b13b32494eafe0dc606e7884ae17f67eb447de05e09",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc458/submissions/81386232",
-        "submission_sha256": "27b51d33b0e85e18dd6ea9f8d9558d4c7638289bcc4b5230634ef57c62e37ff1",
+        "url": "https://atcoder.jp/contests/abc458/submissions/81521477",
+        "submission_sha256": "65565b4c1607b5860cc95b13b32494eafe0dc606e7884ae17f67eb447de05e09",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 164
+        "time_ms": 126
       }
     },
     {
@@ -20397,20 +20419,20 @@
         "Math/Weighted_Taylor_Shifts.cpp"
       ],
       "source_hashes": {
-        "Math/Weighted_Taylor_Shifts.cpp": "ebdc2fd5ca5d1ccd49cfe67e5fdc3d8b7b06f6d933bc23bdf85b493287e38cfb"
+        "Math/Weighted_Taylor_Shifts.cpp": "32fd54af9153bcbe2d1efb00e700e8393d588dcba810328d889cfa0f72c093b6"
       },
       "submission": "Verify/current/submissions/weighted_taylor_shifts_yuki3793.cpp",
-      "submission_sha256": "8c17e2ab4cfb987bcc7ef2a940582f6c11f590d16b9b20e327183ea3bd501213",
+      "submission_sha256": "b1ff3e664a17931fbeb869d280d622cf62f005edcbc3de164270f6562bdd67df",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1205257",
-        "submission_sha256": "8c17e2ab4cfb987bcc7ef2a940582f6c11f590d16b9b20e327183ea3bd501213",
-        "uploaded_source_sha256": "0ac46f95b1283467d582923e2db51520b66467359ef55ce1c988793f68151d82",
+        "url": "https://yukicoder.me/submissions/1206242",
+        "submission_sha256": "b1ff3e664a17931fbeb869d280d622cf62f005edcbc3de164270f6562bdd67df",
+        "uploaded_source_sha256": "06a97ea4c8a070f8564f2a43409e233b01effcc53f0ea7cfefa18c4a5532df7c",
         "source_match": "exact",
-        "time_ms": 70
+        "time_ms": 71
       }
     },
     {
@@ -21310,8 +21332,8 @@
     }
   ],
   "counts": {
-    "current_ac": 748,
-    "source_changed": 32,
+    "current_ac": 759,
+    "source_changed": 21,
     "tests_changed": 0,
     "unsubmitted": 0,
     "non_ac": 0,

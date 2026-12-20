@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: ce6dca59e0a2ff432f4d3fd45d8c3a765dfd0a9ddc0b8cf06e2e625495031275
 // Verify: https://judge.yosupo.jp/problem/hafnian_of_matrix
-// Submission: https://judge.yosupo.jp/submission/422922
+// Submission: https://judge.yosupo.jp/submission/423422
 
 // Library: Math/Hafnian.cpp
 // SPDX-License-Identifier: CC0-1.0

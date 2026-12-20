@@ -41,6 +41,15 @@ int main()
             assert(sirkit::count_squarefrees(n) == prefix[n]);
         }
     }
+    // Mertens 関数の分割点が動く四乗数とその両隣。
+    for (unsigned d = 2; d <= 43; ++d)
+    {
+        const auto fourth = d * d * d * d;
+        for (unsigned n = fourth - 1; n <= fourth + 1; ++n)
+        {
+            assert(sirkit::count_squarefrees(n) == prefix[n]);
+        }
+    }
     // Pawlewicz, Counting Square-Free Numbers, Table 2.
     assert(sirkit::count_squarefrees(1'000'000'000'000ULL) == 607'927'102'274ULL);
     assert(sirkit::count_squarefrees(1'000'000'000'000'000'000ULL) == 607'927'101'854'022'750ULL);
