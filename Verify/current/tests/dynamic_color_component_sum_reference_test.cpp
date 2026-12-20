@@ -105,6 +105,8 @@ void check_contracts_and_extreme_weights()
         const std::array bad_edges{bad, edges[1]};
         expect_throw<std::out_of_range>([&] { Tree invalid(weights, colors, bad_edges); });
     }
+    const std::array self_loop{Edge{0, 0}, Edge{1, 2}};
+    expect_throw<std::invalid_argument>([&] { Tree invalid(weights, colors, self_loop); });
     const std::array repeated{Edge{0, 1}, Edge{1, 0}};
     expect_throw<std::invalid_argument>([&] { Tree invalid(weights, colors, repeated); });
 #endif
@@ -173,6 +175,71 @@ void test_small_random_trees()
     }
 }
 
+void test_branch_boundaries()
+{
+    // 長い鎖と軽い枝の混在。各色配置で1頂点を反転し、全始点を照合する。
+    const std::vector<Edge> edges{{0, 1}, {0, 2}, {1, 3}, {1, 4}, {2, 5}, {3, 6}, {5, 7}, {7, 8}};
+    const int n = static_cast<int>(edges.size()) + 1;
+    std::vector<std::vector<int>> graph(n);
+    for (const auto &[u, v] : edges)
+    {
+        graph[u].push_back(v);
+        graph[v].push_back(u);
+    }
+    std::vector<Weight> weights{2, 4, -1, 7, 3, -4, 1, 0, -2};
+    std::vector<int> colors(n);
+    for (int mask = 0; mask < (1 << n); ++mask)
+    {
+        for (int v = 0; v < n; ++v)
+        {
+            colors[v] = (mask >> v) & 1;
+        }
+        Tree tree(weights, colors, edges);
+        for (int v = 0; v < n; ++v)
+        {
+            colors[v] ^= 1;
+            tree.toggle(v);
+            tree.add_weight(v, v - 5);
+            weights[v] += v - 5;
+            for (int u = 0; u < n; ++u)
+            {
+                assert(tree.component_sum(u) == brute(graph, weights, colors, u));
+            }
+            tree.add_weight(v, 5 - v);
+            weights[v] -= v - 5;
+            colors[v] ^= 1;
+            tree.toggle(v);
+        }
+    }
+}
+
+void test_distant_boundaries()
+{
+    // 64 ビット語や集約段をまたいで、先頭の色境界を移動・消去する。
+    constexpr int n = 16385;
+    std::vector<Edge> edges;
+    for (int v = 1; v < n; ++v)
+    {
+        edges.emplace_back(v, v - 1);
+    }
+    Tree tree(std::vector<Weight>(n, 1), std::vector<int>(n), edges);
+    for (int v : {64, 4096, 16383, 8192})
+    {
+        tree.toggle(v);
+        assert(tree.component_sum(v) == 1);
+    }
+    assert(tree.component_sum(65) == 4096 - 65);
+    assert(tree.component_sum(8191) == 8192 - 4097);
+    tree.toggle(64);
+    assert(tree.component_sum(4095) == 4096);
+    tree.toggle(4096);
+    assert(tree.component_sum(0) == 8192);
+    tree.toggle(16383);
+    assert(tree.component_sum(n - 1) == n - 8193);
+    tree.toggle(8192);
+    assert(tree.component_sum(4096) == n);
+}
+
 void test_maximum_shapes()
 {
     constexpr int kN = 300000;
@@ -215,5 +282,7 @@ int main()
 {
     check_contracts_and_extreme_weights();
     test_small_random_trees();
+    test_branch_boundaries();
+    test_distant_boundaries();
     test_maximum_shapes();
 }

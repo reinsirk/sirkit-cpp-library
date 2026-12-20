@@ -9,7 +9,7 @@
 // build(span[,compare]) / build(vector[,compare]): 木を再構築。既定compareはstd::less<>。
 //   strict weak orderingのcompare(a,b)がtrueならaを優先。同値なら左の添字が先祖になる。
 //   頂点番号は入力の添字。入力値/comparatorは保持せず、入力を書き換えない。vector<bool>は対象外。
-//   長さn<=INT32_MAX、時間O(n)（比較O(n)回）・所有O(n)・追加作業O(n)。再帰なし。
+//   長さn<=INT32_MAX、時間O(n)（比較O(n)回）・所有O(n)・新しい木を除く追加作業O(1)。再帰なし。
 // size()/empty(): 頂点数/空か、root(): 根のstd::int32_t添字（空なら-1）。各O(1)。
 // parent(v)/left_child(v)/right_child(v): std::int32_t添字、根の親/存在しない子は-1。
 // children(v): {左の子,右の子}。parents()/left_children()/right_children(): const span。各O(1)。
@@ -81,25 +81,27 @@ public:
         const auto n = values.size();
         /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::CheckCartesianIndexCount(n);
         CartesianTree next;
-        next.parents_.assign(n, -1); next.left_.assign(n, -1); next.right_.assign(n, -1);
-        std::vector<std::int32_t> stack; stack.reserve(n);
+        next.parents_.reserve(n);
+        next.left_.reserve(n);
+        next.right_.assign(n, -1);
         for (std::size_t i = 0; i < n; ++i) {
             const auto vertex = static_cast<std::int32_t>(i);
+            // 右端から根への親リンクが単調スタックを兼ねる。
+            auto parent = vertex - 1;
             std::int32_t removed = -1;
-            while (!stack.empty() && std::invoke(compare, std::as_const(values[i]),
-                    std::as_const(values[static_cast<std::size_t>(stack.back())]))) {
-                removed = stack.back(); stack.pop_back();
+            while (parent != -1 && std::invoke(compare, std::as_const(values[i]),
+                    std::as_const(values[static_cast<std::size_t>(parent)]))) {
+                removed = parent;
+                // 左の子がなければ、挿入時の直前の頂点が今も親。
+                parent = next.left_[static_cast<std::size_t>(removed)] == -1
+                    ? removed - 1 : next.parents_[static_cast<std::size_t>(removed)];
             }
-            if (!stack.empty()) {
-                const auto parent = static_cast<std::size_t>(stack.back());
-                next.parents_[i] = stack.back(); next.right_[parent] = vertex;
-            }
-            if (removed != -1) {
-                next.parents_[static_cast<std::size_t>(removed)] = vertex; next.left_[i] = removed;
-            }
-            stack.push_back(vertex);
+            next.parents_.push_back(parent);
+            next.left_.push_back(removed);
+            if (parent == -1) next.root_ = vertex;
+            else next.right_[static_cast<std::size_t>(parent)] = vertex;
+            if (removed != -1) next.parents_[static_cast<std::size_t>(removed)] = vertex;
         }
-        if (!stack.empty()) next.root_ = stack.front();
         swap(next);
     }
     template<class T, class Allocator, class Compare = std::less<>>

@@ -78,6 +78,14 @@ int main()
     check({-1, 0, 0, 0, 3, 3, 4, 2, 1});
     check({2, 2, -1, -1, 3, -1});
 
+    // 直下の部分木の大きさが1,2,3,4と増え、重い子の候補が順に交代する。
+    check({-1, 0, 0, 0, 0, 2, 3, 3, 4, 4, 4, -1, 11});
+    // 多数の軽い子が待つ間に、重い子の下でも軽い子を積む。
+    std::vector<int> wide(257, 0);
+    wide[0] = -1;
+    std::fill(wide.begin() + 129, wide.end(), 1);
+    check(wide);
+
     std::mt19937 random(9131179);
     for (int test = 0; test < 950; ++test)
     {

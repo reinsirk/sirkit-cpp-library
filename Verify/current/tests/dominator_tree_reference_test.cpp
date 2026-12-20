@@ -70,6 +70,15 @@ std::vector<int> DeletionReference(const std::vector<std::vector<int>> &graph, i
 
 int main()
 {
+    // 1→3 の寄与は未処理の頂点1自身。1の親の0に置き換えてはいけない。
+    const std::vector<std::vector<int>> bypass{{1}, {2, 3}, {3}, {}};
+    assert(sirkit::dominator_tree(bypass, 0) == std::vector<int>({0, 0, 1, 1}));
+
+    // 根への戻り辺と根の子への辺だけなら DFS 木をそのまま使える。
+    // 到達不能な頂点の出辺は検査しない。
+    const std::vector<std::vector<int>> tree{{1}, {2, 3}, {0, 1}, {1}, {-1}};
+    assert(sirkit::dominator_tree(tree, 0) == std::vector<int>({0, 0, 1, 1, -1}));
+
     std::mt19937 random(35481);
     for (int n = 1; n <= 13; ++n)
     {

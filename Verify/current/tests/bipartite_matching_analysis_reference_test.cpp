@@ -88,6 +88,28 @@ int main()
     check(3, 2, {{0, 0}, {1, 0}, {1, 1}, {2, 1}});
     check(2, 3, {{0, 0}, {0, 1}, {1, 1}, {1, 2}});
 
+    check(4, 4, {{0, 0}, {1, 0}, {1, 1}, {2, 2}, {2, 3}});
+    check(4, 4, {{0, 0}, {1, 0}, {1, 1}, {0, 1}, {2, 1}, {2, 2}});
+    check(3, 3, {{0, 0}, {0, 0}, {1, 0}});
+
+    {
+        constexpr int n = 100000;
+        std::vector<Edge> path;
+        for (int i = 0; i < n; ++i)
+        {
+            path.emplace_back(i, i);
+            if (i + 1 < n) path.emplace_back(i + 1, i);
+        }
+        const auto result = sirkit::analyze_bipartite_matching(n, n, path);
+        assert(result.matching_size == n);
+        for (int i = 0; i < n; ++i)
+        {
+            assert(!result.left_can_be_free[i] && !result.right_can_be_free[i]);
+            assert(result.edge_role[2 * i] == sirkit::BipartiteEdgeRole::mandatory);
+            if (i + 1 < n) assert(result.edge_role[2 * i + 1] == sirkit::BipartiteEdgeRole::forbidden);
+        }
+    }
+
     std::mt19937 rng(17451744);
     for (int trial = 0; trial < 1050; ++trial)
     {
@@ -123,15 +145,17 @@ int main()
     }
     assert(rejected == 3);
 #ifndef SKIP_RUNTIME_CHECKS
-    const std::vector<Edge> edges{{0, 1}};
-    try
+    for (Edge bad : {Edge{-1, 0}, Edge{1, 0}, Edge{0, -1}, Edge{0, 1}})
     {
-        (void)sirkit::analyze_bipartite_matching(1, 1, edges);
+        try
+        {
+            (void)sirkit::analyze_bipartite_matching(1, 1, std::vector<Edge>{bad});
+        }
+        catch (const std::out_of_range &)
+        {
+            ++rejected;
+        }
     }
-    catch (const std::out_of_range &)
-    {
-        ++rejected;
-    }
-    assert(rejected == 4);
+    assert(rejected == 7);
 #endif
 }

@@ -17,6 +17,83 @@ struct BipartiteMatchingAnalysis
 
 namespace detail
 {
+// 葉から親へ「この辺を使わずに自分を空けられるか」を伝える。
+// 全辺が消えたときだけ結果を確定する。平行辺を含む閉路が残れば一般解法に戻る。
+inline bool analyze_matching_forest(int left, int right, std::span<const std::pair<int, int>> edges,
+                                    BipartiteMatchingAnalysis &result)
+{
+    struct State
+    {
+        int degree = 0, edge_xor = 0, offers = 0;
+    };
+    const int n = left + right;
+    std::vector<State> state(n);
+    const int m = static_cast<int>(edges.size()); // 呼び出し側で m < n を確認済み
+    for (int id = 0; id < m; ++id)
+    {
+        const auto [u, v] = edges[id];
+#ifndef SKIP_RUNTIME_CHECKS
+        if (u < 0 || u >= left || v < 0 || v >= right)
+        {
+            throw std::out_of_range("bipartite matching analysis: vertex");
+        }
+#endif
+        ++state[u].degree;
+        ++state[left + v].degree;
+        state[u].edge_xor ^= id;
+        state[left + v].edge_xor ^= id;
+    }
+    std::vector<int> order;
+    order.reserve(n);
+    for (int u = 0; u < n; ++u)
+    {
+        if (state[u].degree == 1) order.push_back(u);
+    }
+    auto other = [&](int u, int id) {
+        const auto [a, b] = edges[id];
+        return u == a ? left + b : a;
+    };
+    int size = 0;
+    std::size_t removed = 0;
+    for (std::size_t i = 0; i < order.size(); ++i)
+    {
+        const int u = order[i];
+        if (state[u].degree == 0) continue; // 成分の最後の辺は片側からだけ処理する
+        order[removed++] = u;
+        const int id = state[u].edge_xor;
+        const int v = other(u, id);
+        auto &parent = state[v];
+        parent.edge_xor ^= id;
+        if (--parent.degree == 1) order.push_back(v);
+        // 親にとって最初の候補だけが部分木の最大本数を1増やす。
+        if (state[u].offers == 0)
+        {
+            if (parent.offers == 0) ++size;
+            ++parent.offers;
+        }
+    }
+    if (removed != edges.size()) return false;
+
+    result.matching_size = size;
+    result.edge_role.resize(removed);
+    while (removed != 0)
+    {
+        const int u = order[--removed];
+        const int id = state[u].edge_xor;
+        const bool up = state[u].offers == 0;
+        const bool down = state[other(u, id)].offers == static_cast<int>(up);
+        state[u].offers += down;
+        result.edge_role[id] = up && down ? BipartiteEdgeRole::mandatory
+                             : up || down ? BipartiteEdgeRole::optional
+                                          : BipartiteEdgeRole::forbidden;
+    }
+    result.left_can_be_free.resize(left);
+    result.right_can_be_free.resize(right);
+    for (int u = 0; u < left; ++u) result.left_can_be_free[u] = state[u].offers == 0;
+    for (int v = 0; v < right; ++v) result.right_can_be_free[v] = state[left + v].offers == 0;
+    return true;
+}
+
 inline std::vector<bool> matching_reachability(
     const Graph &arcs, std::span<const int> matching, int offset)
 {
@@ -59,15 +136,18 @@ inline BipartiteMatchingAnalysis analyze_bipartite_matching(
         throw std::length_error("bipartite matching analysis: too many vertices");
     }
     const int n = left + right;
-    BipartiteMatching matching(left, right);
-    for (const auto &[u, v] : edges)
-    {
-        matching.add_edge(u, v);
-    }
     BipartiteMatchingAnalysis result;
-    result.matching_size = matching.solve();
-    const auto left_matches = matching.left_matches();
-    const auto right_matches = matching.right_matches();
+    if (edges.size() < static_cast<std::size_t>(n) && detail::analyze_matching_forest(left, right, edges, result))
+    {
+        return result;
+    }
+    std::vector<int> left_matches(left, -1), right_matches(right, -1);
+    for (auto [u, v] : BipartiteMatching::maximum_pairs(left, right, edges))
+    {
+        left_matches[u] = v;
+        right_matches[v] = u;
+        ++result.matching_size;
+    }
 
     Graph arcs(n), reverse(n);
     SccGraph strongly_connected(n);

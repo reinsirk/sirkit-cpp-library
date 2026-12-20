@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: e0c53c49709e0d6b94874120ff7c394754abf4bbc8c620087dcb2b9464b9eb28
+// Verify-SHA256: 78746b57b94bf9c463ab6f607424d8cf2ae42a64e87c2b7749a82e76e09dabca
 // Verify: https://atcoder.jp/contests/abc327/tasks/abc327_d
+// Submission: https://atcoder.jp/contests/abc327/submissions/81520631
 
 // Library: Graph/Bipartite_Coloring.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -18,6 +19,8 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
+#include <memory>
 #include <numeric>
 #include <optional>
 #include <span>
@@ -31,6 +34,12 @@ namespace sirkit {
 #ifndef SIRKIT_CYCLE_DETECTION_DEFINED
 #define SIRKIT_CYCLE_DETECTION_DEFINED
 
+struct Cycle
+{
+    std::vector<int> vertices;
+    std::vector<std::size_t> edge_ids;
+};
+
 namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_REWRITE_END_V1*/
 {
 inline std::size_t cycle_arc_count(std::size_t edges, std::size_t directions, std::size_t limit)
@@ -41,29 +50,19 @@ inline std::size_t cycle_arc_count(std::size_t edges, std::size_t directions, st
     }
     return edges * directions;
 }
-} // namespace detail
 
-struct Cycle
+template <class Index>
+std::optional<Cycle> find_cycle_indexed(int n, std::span<const std::pair<int, int>> edges, bool directed)
 {
-    std::vector<int> vertices;
-    std::vector<std::size_t> edge_ids;
-};
-
-inline std::optional<Cycle> find_cycle(int n, std::span<const std::pair<int, int>> edges, bool directed = true)
-{
-    if (n < 0)
-    {
-        throw std::length_error("find_cycle: negative vertex count");
-    }
     struct Arc
     {
         int to;
-        std::size_t id;
+        Index id;
     };
     const auto directions = directed ? 1U : 2U;
-    const auto arc_count = detail::cycle_arc_count(edges.size(), directions, std::vector<Arc>{}.max_size());
+    const auto arc_count = cycle_arc_count(edges.size(), directions, std::vector<Arc>{}.max_size());
 
-    std::vector<std::size_t> offset(static_cast<std::size_t>(n) + 1);
+    std::vector<Index> offset(static_cast<std::size_t>(n) + 1);
     for (const auto &[u, v] : edges)
     {
 #ifndef SKIP_RUNTIME_CHECKS
@@ -79,8 +78,9 @@ inline std::optional<Cycle> find_cycle(int n, std::span<const std::pair<int, int
         }
     }
     std::partial_sum(offset.begin(), offset.end(), offset.begin());
-    std::vector<Arc> adjacency(arc_count);
-    for (std::size_t id = 0; id < edges.size(); ++id)
+    // 各頂点の区間を末尾から埋める。全要素を一度ずつ書き込むので初期化は不要。
+    auto adjacency = std::make_unique_for_overwrite<Arc[]>(arc_count);
+    for (Index id = 0; id < edges.size(); ++id)
     {
         const auto [u, v] = edges[id];
         adjacency[--offset[u]] = {v, id};
@@ -93,21 +93,23 @@ inline std::optional<Cycle> find_cycle(int n, std::span<const std::pair<int, int
     struct Frame
     {
         int vertex;
-        std::size_t next;
-        std::size_t incoming;
+        Index next;
+        Index incoming;
     };
     constexpr int kUnseen = -1;
     constexpr int kFinished = -2;
     std::vector<int> position(n, kUnseen);
     std::vector<Frame> stack;
+    // 探索中の経路には同じ頂点や辺が重複しない。
+    stack.reserve(std::min(static_cast<std::size_t>(n), edges.size() + 1));
     for (int start = 0; start < n; ++start)
     {
-        if (position[start] != kUnseen)
+        if (offset[start] == offset[start + 1] || position[start] != kUnseen)
         {
             continue;
         }
         position[start] = 0;
-        stack.push_back({start, offset[start], edges.size()});
+        stack.push_back({start, offset[start], static_cast<Index>(edges.size())});
         while (!stack.empty())
         {
             auto &frame = stack.back();
@@ -145,6 +147,27 @@ inline std::optional<Cycle> find_cycle(int n, std::span<const std::pair<int, int
         }
     }
     return std::nullopt;
+}
+
+template <class SmallIndex>
+std::optional<Cycle> find_cycle_dispatch(int n, std::span<const std::pair<int, int>> edges, bool directed)
+{
+    // 無向辺は2方向を格納する。末尾の位置と親辺なしの番兵も表せる幅を選ぶ。
+    if (edges.size() <= std::numeric_limits<SmallIndex>::max() / (directed ? 1U : 2U))
+    {
+        return find_cycle_indexed<SmallIndex>(n, edges, directed);
+    }
+    return find_cycle_indexed<std::size_t>(n, edges, directed);
+}
+} // namespace detail
+
+inline std::optional<Cycle> find_cycle(int n, std::span<const std::pair<int, int>> edges, bool directed = true)
+{
+    if (n < 0)
+    {
+        throw std::length_error("find_cycle: negative vertex count");
+    }
+    return detail::find_cycle_dispatch<std::uint32_t>(n, edges, directed);
 }
 
 #endif

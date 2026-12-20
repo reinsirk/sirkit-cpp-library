@@ -8,22 +8,19 @@
 // set_color(v,c)/toggle(v): 0または1を設定/反転。toggleは新しい色を返す。
 // set_weight(v,x)/add_weight(v,x): 重みを代入/加算する。
 // component_sum(v): vと同色の頂点だけで到達できる全頂点（vを含む）の重みの和。
-// 更新・成分の集計はO(log²(n+1))。重みと和は64ビット幅で計算する。
-// 同梱のHeavyLightDecompositionとfenwick_treeは、各原本のAPI一覧を参照。
+// 更新・成分の集計はO(log(n+1))。重みと和は64ビット幅で計算する。
+// 同梱のHierarchicalBitsetは原本のAPI一覧を参照。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
-#include <array>
 #include <bit>
-#include <concepts>
 #include <cstddef>
 #include <cstdint>
-#include <functional>
 #include <limits>
 #include <optional>
 #include <span>
 #include <stdexcept>
-#include <type_traits>
+#include <string_view>
 #include <utility>
 #include <vector>
 

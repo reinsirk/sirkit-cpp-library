@@ -9,9 +9,9 @@ TreeEdgeColorPathCounts tree_edge_color_path_counts(
     int n, std::span<const TreeColorEdge> edges);
 ```
 
-`TreeColorEdge{from, to, color}` で無向辺を1本ずつ渡します。端点は0始まり、色は任意の `std::int64_t` です。空の木には空の辺列を渡します。負の頂点数か辺数が木と一致しない入力は `std::length_error` です。
+`TreeColorEdge{from, to, color}` で無向辺を1本ずつ渡します。端点は0始まり、色は任意の `std::int64_t` です。空の木には空の辺列を渡します。負の頂点数か辺数が木と一致しない入力は `std::length_error` です。 検査有効時は、端点が範囲外なら `std::out_of_range`、閉路や非連結があれば `std::invalid_argument` を送出します。
 
-戻り値の `one_color` と `two_colors` はそれぞれの頂点対の件数で、型は `std::uint64_t` です。両端を入れ替えた対は同じ1組として数えます。頂点数が0または1なら両方0です。時間は $O(1+n\log^2(n+1))$、領域は $O(n+1)$ です。
+戻り値の `one_color` と `two_colors` はそれぞれの頂点対の件数で、型は `std::uint64_t` です。両端を入れ替えた対は同じ1組として数えます。頂点数が0または1なら両方0です。時間・領域はともに $O(n+1)$ です。
 
 ## 使用例
 

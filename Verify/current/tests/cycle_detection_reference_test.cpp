@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "../../../Graph/Cycle_Detection.cpp"
 #include <cassert>
+#include <cstdint>
 #include <numeric>
 #include <random>
 #include <set>
@@ -16,6 +17,29 @@ int main()
     }
     catch (const std::length_error &)
     {
+    }
+    // 小さい添字型で、末尾と番兵が収まる最後の辺数と、その直後を再現する。
+    for (bool directed : {false, true})
+    {
+        const int limit = directed ? 255 : 127;
+        for (int n : {limit, limit + 1})
+        {
+            std::vector<std::pair<int, int>> ring;
+            for (int v = 0; v < n; ++v) ring.emplace_back(v, (v + 1) % n);
+            const auto check = [&](const auto &result)
+            {
+                assert(result && result->vertices.size() == ring.size());
+                assert(result->edge_ids.size() == ring.size());
+                for (int i = 0; i < n; ++i)
+                {
+                    const int v = directed ? i : (n - i) % n;
+                    assert(result->vertices[i] == v);
+                    assert(result->edge_ids[i] == static_cast<std::size_t>(directed ? i : n - 1 - i));
+                }
+            };
+            check(sirkit::detail::find_cycle_dispatch<std::uint8_t>(n, ring, directed));
+            check(sirkit::find_cycle(n, ring, directed));
+        }
     }
     std::mt19937 random(4816);
     for (int n = 0; n <= 12; ++n)

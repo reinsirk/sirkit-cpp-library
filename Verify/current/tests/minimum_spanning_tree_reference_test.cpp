@@ -142,6 +142,27 @@ int main()
         edge.weight = -7;
     }
     Check(17, large);
+    // 降順の末尾に同重みを作っても、同じ重みの採用順は辺番号順。
+    for (std::size_t i = 0; i < large.size(); ++i)
+    {
+        large[i] = {0, 1, -static_cast<std::int64_t>(i)};
+    }
+    const auto last = large.size() - 1;
+    assert(sirkit::minimum_spanning_forest(2, large) == std::vector<std::size_t>{last});
+    large.back().weight = large[last - 1].weight;
+    assert(sirkit::minimum_spanning_forest(2, large) == std::vector<std::size_t>{last - 1});
+    std::reverse(large.begin(), large.end());
+    assert(sirkit::minimum_spanning_forest(2, large) == std::vector<std::size_t>{0});
+    // 1〜6桁、途中の一定桁、4桁のまとまりをまたぐ重み差。
+    for (int shift : {0, 8, 16, 24, 32, 40})
+    {
+        for (auto &edge : large)
+        {
+            edge = {static_cast<int>(random() % 17), static_cast<int>(random() % 17),
+                    static_cast<std::int64_t>(random() % 8) << shift};
+        }
+        Check(17, large);
+    }
     large.assign(1024, {0, 0, 0});
     std::copy(extremes.begin(), extremes.end(), large.begin());
     assert((sirkit::minimum_spanning_forest(3, large) == std::vector<std::size_t>{1, 2}));

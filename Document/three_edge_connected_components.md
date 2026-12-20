@@ -16,7 +16,7 @@ ThreeEdgeComponentIds three_edge_connected_component_ids(
     int n, std::span<const std::pair<int, int>> edges);
 ```
 
-`count` は成分数、`ids[v]` は頂点 `v` の成分番号です。頂点番号と成分番号は0始まりです。平行辺は別々に数え、自己辺は無視します。空グラフの成分数は0です。頂点数 $n$、辺数 $m$ に対して $O((n+m)\log(n+1))$ 時間、$O(n+m)$ 領域です。
+`count` は成分数、`ids[v]` は頂点 `v` の成分番号です。頂点番号と成分番号は0始まりです。平行辺は別々に数え、自己辺は無視します。空グラフの成分数は0です。頂点数 $n$、辺数 $m$ に対して $O((n+m)\alpha(n+1))$ 時間、$O(n+m)$ 領域です。$\alpha$ は逆アッカーマン関数です。
 
 ## `three_edge_connected_components`
 

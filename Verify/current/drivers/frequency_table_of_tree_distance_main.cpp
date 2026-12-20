@@ -5,16 +5,16 @@ int main()
 {
     int n;
     verify_in >> n;
-    Graph graph(n);
+    std::vector<std::pair<int, int>> edges;
+    edges.reserve(n - 1);
     for (int i = 1; i < n; ++i)
     {
         int a, b;
         verify_in >> a >> b;
-        graph[a].push_back(b);
-        graph[b].push_back(a);
+        edges.emplace_back(a, b);
     }
 
-    const auto frequency = tree_distance_frequency(graph);
+    const auto frequency = tree_distance_frequency(n, edges);
     for (int d = 1; d < n; ++d)
     {
         if (d > 1)

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "../../../Graph/Tree_Nearest_Marked.cpp"
 
+#include <algorithm>
 #include <cassert>
+#include <cstdint>
+#include <limits>
 #include <optional>
 #include <queue>
 #include <random>
@@ -138,6 +141,84 @@ void check_random()
     }
 }
 
+void check_invalid_trees()
+{
+    constexpr auto kLimit = static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max());
+    sirkit::detail::check_tree_nearest_marked_size(kLimit);
+    bool too_large = false;
+    try
+    {
+        sirkit::detail::check_tree_nearest_marked_size(kLimit + 1);
+    }
+    catch (const std::length_error &)
+    {
+        too_large = true;
+    }
+    assert(too_large);
+#ifndef SKIP_RUNTIME_CHECKS
+    for (const auto &graph : std::vector<sirkit::Graph>{
+             {{1}}, {{0}}, {{1, 2}, {0, 0}, {0}}, {{1}, {}}, {{}, {}}, {{1, 2}, {0, 2}, {0, 1}}})
+    {
+        bool rejected = false;
+        try
+        {
+            static_cast<void>(Tree(graph));
+        }
+        catch (const std::invalid_argument &)
+        {
+            rejected = true;
+        }
+        assert(rejected);
+    }
+#endif
+}
+
+// 兄弟の葉と分岐のない部分を同じ木に置き、64 頂点の境界をまたぐ同距離と解除を確認。
+void check_blocks()
+{
+    constexpr int n = 264;
+    sirkit::Graph graph(n);
+    for (int v = 1; v < n; ++v)
+    {
+        int p = v < 132 ? 0 : v - 1;
+        graph[v].push_back(p);
+        graph[p].push_back(v);
+    }
+    std::reverse(graph[0].begin(), graph[0].end());
+    Tree tree(graph);
+    std::vector<bool> marked(n);
+    std::vector<std::vector<int>> distance(n);
+    for (int i = 0; i < n; ++i)
+    {
+        distance[i] = distances(graph, i);
+    }
+    const auto update = [&](int v)
+    {
+        marked[v] = !marked[v];
+        assert(tree.toggle(v) == marked[v]);
+        for (int i = 0; i < n; ++i)
+        {
+            assert(tree.nearest(i) == best_mark(distance[i], marked));
+        }
+    };
+    for (int i = 1; i < n; ++i)
+    {
+        update(i);
+    }
+    for (int i = 2; i < n; i += 2)
+    {
+        update(i);
+    }
+    Tree copy(tree);
+    for (int i = 1; i < n; i += 2)
+    {
+        update(i);
+    }
+    assert((copy.nearest(64) == Tree::Result{1, 2}));
+    assert((copy.nearest(196) == Tree::Result{195, 1}));
+    assert(!tree.nearest(64));
+}
+
 void check_long_path()
 {
     constexpr int kSize = 100'000;
@@ -162,5 +243,7 @@ int main()
 {
     check_limits();
     check_random();
+    check_invalid_trees();
+    check_blocks();
     check_long_path();
 }

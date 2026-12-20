@@ -13,6 +13,7 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <numeric>
@@ -46,7 +47,8 @@ inline ComplementBfsResult complement_bfs(int n, std::span<const std::pair<int, 
         throw std::out_of_range("complement_bfs: source vertex");
     }
 #endif
-    std::vector<std::vector<int>> graph(n);
+    std::vector<int> neighbor_of(n, -1);
+    bool has_inner_edge = false;
     for (const auto &[u, v] : edges)
     {
 #ifndef SKIP_RUNTIME_CHECKS
@@ -55,62 +57,198 @@ inline ComplementBfsResult complement_bfs(int n, std::span<const std::pair<int, 
             throw std::out_of_range("complement_bfs: edge endpoint");
         }
 #endif
-        graph[u].push_back(v);
-        graph[v].push_back(u);
+        if (u == source)
+        {
+            neighbor_of[v] = source;
+        }
+        else if (v == source)
+        {
+            neighbor_of[u] = source;
+        }
+        else
+        {
+            has_inner_edge = true;
+        }
     }
     if (n == 0)
     {
         return {};
     }
     ComplementBfsResult result{std::vector<int>(n, -1), std::vector<int>(n, -1), {}};
-    std::vector<int> next(n), neighbor_of(n, -1), visited;
-    visited.reserve(n);
-    std::iota(next.begin(), next.end(), std::uint32_t{1});
-    int head = 0;
-    int &before_source = source == 0 ? head : next[source - 1];
-    before_source = source + 1;
-    visited.push_back(source);
     result.distance[source] = 0;
-    for (std::size_t cursor = 0; cursor < visited.size(); ++cursor)
+    if (modulus != 0)
+    {
+        result.paths.resize(n);
+        result.paths[source] = 1 % modulus;
+    }
+
+    // 距離1の頂点には始点から直接行く経路が1本だけある。
+    std::vector<int> unseen, visited;
+    visited.reserve(n);
+    for (int v = 0; v < n; ++v)
+    {
+        if (v == source)
+        {
+            continue;
+        }
+        if (neighbor_of[v] == source)
+        {
+            unseen.push_back(v);
+        }
+        else
+        {
+            visited.push_back(v);
+            result.parent[v] = source;
+            result.distance[v] = 1;
+            if (modulus != 0)
+            {
+                result.paths[v] = result.paths[source];
+            }
+        }
+    }
+    if (visited.empty() || unseen.empty())
+    {
+        return result;
+    }
+
+    // 始点に接続する辺しかなければ、残る頂点はすべて距離2。
+    if (!has_inner_edge)
+    {
+        for (int v : unseen)
+        {
+            result.distance[v] = 2;
+            result.parent[v] = visited.front();
+            if (modulus != 0)
+            {
+                result.paths[v] = visited.size() % modulus;
+            }
+        }
+        return result;
+    }
+
+    const auto size = static_cast<std::size_t>(n);
+    const auto words = (size + 63) / 64;
+    // 行列全体が辺数以下の語数に収まる場合だけビット列を使う。
+    const bool dense = words <= edges.size() / size;
+    std::vector<std::uint64_t> rows;
+    std::vector<std::size_t> offset;
+    std::vector<int> graph;
+    if (dense)
+    {
+        rows.resize(size * words);
+        for (const auto &[u, v] : edges)
+        {
+            const auto a = static_cast<unsigned>(u);
+            const auto b = static_cast<unsigned>(v);
+            rows[a * words + b / 64] |= std::uint64_t{1} << (b % 64);
+            rows[b * words + a / 64] |= std::uint64_t{1} << (a % 64);
+        }
+    }
+    else
+    {
+        offset.resize(size + 1);
+        for (const auto &[u, v] : edges)
+        {
+            if (u != source && v != source)
+            {
+                ++offset[u];
+                ++offset[v];
+            }
+        }
+        std::partial_sum(offset.begin(), offset.end(), offset.begin());
+        graph.resize(offset.back());
+        for (const auto &[u, v] : edges)
+        {
+            if (u != source && v != source)
+            {
+                graph[--offset[u]] = v;
+                graph[--offset[v]] = u;
+            }
+        }
+    }
+    const auto adjacent = [&](int u, unsigned v)
+    {
+        return (rows[u * words + v / 64] >> (v % 64)) & 1;
+    };
+    const auto first_layer = visited.size();
+    for (std::size_t cursor = 0; cursor < visited.size() && !unseen.empty(); ++cursor)
     {
         const int u = visited[cursor];
-        for (const int v : graph[u])
+        if (!dense)
         {
-            neighbor_of[v] = u;
-        }
-        // 未訪問のまま残す候補は元グラフの隣接頂点に限られる。
-        int *link = &head;
-        while (*link != n)
-        {
-            const int v = *link;
-            if (neighbor_of[v] == u)
+            for (auto i = offset[u]; i < offset[u + 1]; ++i)
             {
-                link = &next[v];
+                neighbor_of[graph[i]] = u;
+            }
+        }
+        std::size_t kept = 0;
+        for (int v : unseen)
+        {
+            if (dense ? adjacent(u, v) : neighbor_of[v] == u)
+            {
+                unseen[kept++] = v;
             }
             else
             {
-                *link = next[v];
                 result.distance[v] = result.distance[u] + 1;
                 result.parent[v] = u;
                 visited.push_back(v);
             }
         }
+        unseen.resize(kept);
     }
-    if (modulus == 0)
+    if (modulus <= 1 || first_layer == visited.size())
     {
         return result;
     }
-    result.paths.resize(n);
+    if (dense)
+    {
+        // 直前の層と補辺の共通部分だけを列挙する。距離1の経路数は一律1。
+        std::vector<std::uint64_t> previous(words);
+        std::size_t begin = 0;
+        for (std::size_t i = first_layer; i < visited.size(); ++i)
+        {
+            const int u = visited[i];
+            if (result.distance[u] != result.distance[visited[i - 1]])
+            {
+                std::fill(previous.begin(), previous.end(), 0);
+                for (; begin < i; ++begin)
+                {
+                    const auto v = static_cast<unsigned>(visited[begin]);
+                    previous[v / 64] |= std::uint64_t{1} << (v % 64);
+                }
+            }
+            std::uint64_t count = 0;
+            for (std::size_t j = 0; j < words; ++j)
+            {
+                auto parents = previous[j] & ~rows[u * words + j];
+                if (result.distance[u] == 2)
+                {
+                    count += std::popcount(parents);
+                    continue;
+                }
+                while (parents)
+                {
+                    const auto add = result.paths[j * 64 + std::countr_zero(parents)];
+                    count = count >= modulus - add ? count - (modulus - add) : count + add;
+                    parents &= parents - 1;
+                }
+            }
+            result.paths[u] = count % modulus;
+        }
+        return result;
+    }
     std::vector<std::uint64_t> layer_total(static_cast<std::size_t>(result.distance[visited.back()]) + 1);
-    layer_total[0] = result.paths[source] = 1 % modulus;
+    layer_total[1] = first_layer % modulus;
     std::fill(neighbor_of.begin(), neighbor_of.end(), -1);
-    for (std::size_t cursor = 1; cursor < visited.size(); ++cursor)
+    for (std::size_t cursor = first_layer; cursor < visited.size(); ++cursor)
     {
         const int u = visited[cursor];
         const int layer = result.distance[u];
         auto count = layer_total[layer - 1];
-        for (const int v : graph[u])
+        for (auto i = offset[u]; i < offset[u + 1]; ++i)
         {
+            const int v = graph[i];
             if (result.distance[v] == layer - 1 && neighbor_of[v] != u)
             {
                 neighbor_of[v] = u;

@@ -17,6 +17,8 @@ ComplementBfsResult complement_bfs(int n, std::span<const std::pair<int, int>> e
 - `parent[v]` は最短経路で `v` の直前に訪れる頂点。始点と到達不能頂点では `-1`。
 - `paths[v]` は最短経路数を `modulus` で割った余り。到達できなければ `0`。`modulus=0` なら配列は空。
 
+距離だけが必要なら `modulus` を省略できます。経路の本数を指定した法で数える場合は、余りが0でも到達できることがあります。到達判定には `distance[v] != -1` を使ってください。
+
 補グラフの辺を列挙せず、頂点数 $n$、元の辺数 $m$ に対し $O(n+m)$ 時間・領域です。
 
 ## 使用例

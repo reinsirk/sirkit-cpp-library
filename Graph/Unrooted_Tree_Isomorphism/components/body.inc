@@ -17,7 +17,6 @@ class TreeShapeRoots
 {
 public:
     TreeShapeRoots(int n, std::span<const TreeShapeEdge> edges)
-        : graph_(n)
     {
 #ifndef SKIP_RUNTIME_CHECKS
         const int count = std::max(0, n - 1);
@@ -26,6 +25,13 @@ public:
             throw std::invalid_argument("unrooted tree isomorphism: number of edges");
         }
 #endif
+        if (n == 0)
+        {
+            return;
+        }
+        // 0 を残して葉を順に除く。隣接頂点番号の XOR は次数1で唯一の隣接頂点になる。
+        std::vector<int> degree(n), subtree(n, 1), largest_child(n);
+        parent_.resize(n);
         for (const auto &[u, v] : edges)
         {
 #ifndef SKIP_RUNTIME_CHECKS
@@ -34,27 +40,32 @@ public:
                 throw std::out_of_range("unrooted tree isomorphism: edge endpoint");
             }
 #endif
-            graph_[u].push_back(v);
-            graph_[v].push_back(u);
+            ++degree[u];
+            ++degree[v];
+            parent_[u] ^= v;
+            parent_[v] ^= u;
         }
-        if (n == 0)
+        for (int start = 1; start < n; ++start)
         {
-            return;
-        }
-
-        std::vector<int> parent(n, -2);
-        const auto order = orient(0, 0, parent);
-        std::vector<int> subtree(n, 1), largest_child(n);
-        for (auto i = order.rbegin(); i != order.rend(); ++i)
-        {
-            const int v = *i;
-            const int p = parent[v];
-            if (p != -1)
+            int v = start;
+            while (v != 0 && degree[v] == 1)
             {
+                const int p = parent_[v];
+                degree[v] = 0;
+                --degree[p];
+                parent_[p] ^= v;
                 subtree[p] += subtree[v];
                 largest_child[p] = std::max(largest_child[p], subtree[v]);
+                v = p;
             }
         }
+#ifndef SKIP_RUNTIME_CHECKS
+        if (subtree[0] != n)
+        {
+            throw std::invalid_argument("unrooted tree isomorphism: cycle or disconnected");
+        }
+#endif
+        parent_[0] = -1;
         for (int v = 0; v < n; ++v)
         {
             if (std::max(largest_child[v], n - subtree[v]) <= n / 2)
@@ -67,53 +78,28 @@ public:
     [[nodiscard]] std::vector<int> append_parents(std::vector<int> &combined) const
     {
         std::vector<int> roots;
+        combined.reserve(combined.size() + centers_.size() * parent_.size());
         for (int center : centers_)
         {
             const int base = static_cast<int>(combined.size());
-            combined.resize(combined.size() + graph_.size(), -2);
-            (void)orient(center, base, std::span<int>(combined).subspan(base));
+            for (int p : parent_)
+            {
+                combined.push_back(base + p);
+            }
+            // 根を0から重心に移すとき、両者を結ぶ経路上の親だけが変わる。
+            int previous = -1;
+            for (int v = center; v != -1; v = parent_[v])
+            {
+                combined[base + v] = previous;
+                previous = base + v;
+            }
             roots.push_back(base + center);
         }
         return roots;
     }
 
 private:
-    [[nodiscard]] std::vector<int> orient(int root, int offset, std::span<int> parent) const
-    {
-        std::vector<int> order;
-        order.reserve(graph_.size());
-        order.push_back(root);
-        parent[root] = -1;
-        for (std::size_t i = 0; i < order.size(); ++i)
-        {
-            const int v = order[i];
-            for (int w : graph_[v])
-            {
-                if (w + offset == parent[v])
-                {
-                    continue;
-                }
-#ifndef SKIP_RUNTIME_CHECKS
-                if (parent[w] != -2)
-                {
-                    throw std::invalid_argument("unrooted tree isomorphism: cycle");
-                }
-#endif
-                parent[w] = v + offset;
-                order.push_back(w);
-            }
-        }
-#ifndef SKIP_RUNTIME_CHECKS
-        if (order.size() != graph_.size())
-        {
-            throw std::invalid_argument("unrooted tree isomorphism: disconnected");
-        }
-#endif
-        return order;
-    }
-
-    std::vector<std::vector<int>> graph_;
-    std::vector<int> centers_;
+    std::vector<int> parent_, centers_;
 };
 
 struct TreeChildDifference
@@ -194,22 +180,29 @@ inline std::vector<int> tree_leaf_deletion_matches(
     std::vector<int> parents;
     const auto a = detail::TreeShapeRoots(n, tree).append_parents(parents);
     const auto b = detail::TreeShapeRoots(n - 1, smaller).append_parents(parents);
-    const auto classes = rooted_subtree_classes(parents).class_id;
-    std::vector<std::vector<int>> children(parents.size());
-    for (int v = 0; v < static_cast<int>(parents.size()); ++v)
+    // 子を分類順に受け取る。初めは offset[p+1] が親 p の書き込み位置、
+    // 全て書いた後は [offset[p], offset[p+1]) が子の範囲になる。
+    const int size = static_cast<int>(parents.size());
+    std::vector<int> offset(size + 2), child(size);
+    for (const int p : parents)
     {
-        if (parents[v] != -1)
+        if (p != -1)
         {
-            children[parents[v]].push_back(v);
+            ++offset[p + 2];
         }
     }
-    for (auto &group : children)
+    for (int i = 1; i <= size; ++i)
     {
-        std::ranges::sort(group, {}, [&](int v)
-                          {
-                              return classes[v];
-                          });
+        offset[i] += offset[i - 1];
     }
+    const auto classes = detail::classify_rooted_subtrees(parents, [&](int v, int p)
+    {
+        child[offset[p + 1]++] = v;
+    }).class_id;
+    const auto children = [&](int v)
+    {
+        return std::span<const int>(child).subspan(offset[v], offset[v + 1] - offset[v]);
+    };
 
     std::vector<bool> matching(n);
     std::vector<std::pair<int, int>> pending;
@@ -222,12 +215,12 @@ inline std::vector<int> tree_leaf_deletion_matches(
             {
                 const auto [u, v] = pending.back();
                 pending.pop_back();
-                const auto difference = detail::tree_child_difference(children[u], children[v], classes);
+                const auto difference = detail::tree_child_difference(children(u), children(v), classes);
                 if (!difference)
                 {
                     continue;
                 }
-                for (int child : children[u])
+                for (int child : children(u))
                 {
                     if (classes[child] == difference->extra_class)
                     {

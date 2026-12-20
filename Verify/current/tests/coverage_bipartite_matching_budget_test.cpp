@@ -27,6 +27,9 @@ void empty_sides_and_invalid_arguments() {
     rejects<std::length_error>([] { Matching invalid(0, -1); });
     Matching matching(1, 1);
 #ifndef SKIP_RUNTIME_CHECKS
+    const std::array bad_left{std::pair{1, 0}}, bad_right{std::pair{0, -1}};
+    rejects<std::out_of_range>([&] { Matching::maximum_pairs(1, 1, bad_left); });
+    rejects<std::out_of_range>([&] { Matching::maximum_pairs(1, 1, bad_right); });
     rejects<std::out_of_range>([&] { matching.add_edge(1, 0); });
     rejects<std::out_of_range>([&] { matching.add_edge(0, -1); });
 #endif
@@ -89,7 +92,9 @@ void long_paths_with_contended_vertex(bool transpose, bool hall_deficiency, bool
     const int left = chain_vertices + kContenders + hall_deficiency;
     const int right = chain_vertices + 1 + (hall_deficiency ? kContenders : 0);
     sirkit::BipartiteMatching matching(transpose ? right : left, transpose ? left : right);
+    std::vector<std::pair<int, int>> edges;
     const auto add = [&](int u, int v) {
+        edges.emplace_back(transpose ? v : u, transpose ? u : v);
         if (transpose) matching.add_edge(v, u);
         else matching.add_edge(u, v);
     };
@@ -127,6 +132,8 @@ void long_paths_with_contended_vertex(bool transpose, bool hall_deficiency, bool
     assert(matched == 1);
     if (hall_deficiency) assert(mate(left - 1) > chain_vertices);
     assert(matching.min_vertex_cover().size() == static_cast<std::size_t>(expected));
+    const auto pairs = sirkit::BipartiteMatching::maximum_pairs(matching.left_size(), matching.right_size(), edges);
+    assert(pairs.size() == static_cast<std::size_t>(expected));
 }
 
 } // namespace

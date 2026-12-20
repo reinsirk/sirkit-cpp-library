@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "../../../Graph/Tree_Distance_Sums.cpp"
 
+#include <algorithm>
 #include <cassert>
 #include <cstdint>
 #include <limits>
@@ -94,6 +95,9 @@ int main()
 
     const std::vector<Edge> line{{0, 1, 2}, {1, 2, 4}, {2, 3, -1}};
     const std::vector<T> init{1, 2, 3, 4};
+    Tree zero(4, line);
+    zero.add(2, 9);
+    assert(zero.sum_path(0, 3) == 9 * (6 + 4 - 1));
     Tree initial(4, line, init, 1);
     assert(initial.sum_at(1) == 26);
     assert(initial.sum_at(3) == 8);
@@ -145,6 +149,34 @@ int main()
         check_random(n, edges, weights, static_cast<int>(random() % n), random);
     }
 
+    // 部分木のサイズが 2 の冪をまたぐ鎖、星、完全二分木、くしの歯状の木。
+    for (const int n : {63, 64, 65, 127, 128, 129})
+    {
+        for (const int shape : {0, 1, 2, 3})
+        {
+            std::vector<Edge> edges;
+            for (int v = 1; v < n; ++v)
+            {
+                const auto p = shape == 0 ? v - 1 : shape == 1 ? 0
+                                                : shape == 2   ? (v - 1) / 2
+                                                : v < n / 2    ? v - 1
+                                                               : v - n / 2;
+                edges.push_back({v, p, v % 11 - 5});
+            }
+            std::shuffle(edges.begin(), edges.end(), random);
+            check_random(n, edges, std::vector<T>(n, 3), 0, random);
+            check_random(n, edges, std::vector<T>(n), n - 1, random);
+        }
+    }
+
+    // 根に入る辺はなく、根と軽い枝で重みを変えても同じ鎖を繰り返し足さない。
+    const std::vector<Edge> fork{{0, 1, 1}, {1, 2, 2}, {0, 3, 5}};
+    Tree branch(4, fork);
+    branch.add(0, 3);
+    branch.add(3, 7);
+    assert(branch.sum_at(2) == 3 * 3 + 7 * 8);
+    assert(branch.sum_path(0, 2) == 3 * 4 + 7 * (5 + 6 + 8));
+
     expect_error<std::length_error>([]
                                     {
                                         Tree bad(-1, {});
@@ -159,6 +191,25 @@ int main()
                                             Tree bad(4, line, wrong_size);
                                         });
 #ifndef SKIP_RUNTIME_CHECKS
+    expect_error<std::out_of_range>([]
+                                    {
+                                        Tree bad(0, {}, {}, 1);
+                                    });
+    expect_error<std::out_of_range>([&]
+                                    {
+                                        static_cast<void>(unit.sum_path(-1, -1));
+                                    });
+    // 根と別の成分で両端から葉を取り除くと、既に待ち列にある頂点の次数が 0 になる。
+    const std::vector<Edge> isolated_edge{{0, 0, 1}, {1, 2, 1}};
+    expect_error<std::invalid_argument>([&]
+                                        {
+                                            Tree bad(3, isolated_edge);
+                                        });
+    const std::vector<Edge> doubled{{0, 1, 1}, {1, 0, 1}};
+    expect_error<std::invalid_argument>([&]
+                                        {
+                                            Tree bad(3, doubled);
+                                        });
     for (const int id : {-1, 4})
     {
         expect_error<std::out_of_range>([&]

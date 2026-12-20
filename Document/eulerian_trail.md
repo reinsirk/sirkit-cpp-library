@@ -36,11 +36,20 @@ std::size_t add_edge(int u, int v);
 std::optional<Trail> find(int start = -1, bool circuit_only = false) const;
 ```
 
-全辺を通る路をoptional<Trail>で返し、存在しなければnulloptです。circuit_only=trueは閉路だけを許します。入力を変更せず繰り返し呼べます。
+全辺をちょうど1回ずつ通る路を返します。条件を満たす路がなければ `std::nullopt` です。登録した辺はそのまま残るので、開始点や閉路の指定を変えて再度呼べます。
 
-**制約:** start=-1は自動選択。明示する場合は有効な頂点番号です。
+- `start=-1` なら開始点を自動で選びます。指定する場合は有効な頂点番号を渡してください。
+- `circuit_only=true` なら始点と終点が同じ路だけを許します。
 
-**計算量:** O(N+M)時間・領域。
+```cpp
+sirkit::DirectedEulerianTrail graph(3);
+graph.add_edge(0, 1);
+graph.add_edge(1, 2);
+const auto path = graph.find();        // vertices は {0, 1, 2}、edges は {0, 1}
+const auto cycle = graph.find(0, true); // 0 に戻れないので std::nullopt
+```
+
+時間と追加領域はともに $O(N+M)$ です。
 
 ## edge
 

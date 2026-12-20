@@ -169,4 +169,45 @@ int main()
     const auto widest = minimum_diameter_spanning_tree(kSize, cycle);
     assert(widest && widest->diameter == (kSize - 1) * kWeight);
     assert(diameter_of(kSize, cycle, widest->edge_ids) == widest->diameter);
+
+    // 直径だけが上限を超える場合、頂点対距離も超える場合、縮約した葉まで届かない場合。
+    expect_error<std::overflow_error>(4, {{0, 1, kMax}, {1, 2, kMax}, {2, 3, kMax}, {3, 0, kMax}});
+    expect_error<std::overflow_error>(5, {{0, 1, 1}, {1, 2, 1}, {2, 0, 1}, {0, 3, kMax}, {1, 4, kMax}});
+    expect_error<std::overflow_error>(5, {{0, 1, kMax}, {1, 2, kMax}, {2, 3, 1}, {3, 4, 1}});
+    const std::vector<Edge> wide_cycle{{0, 1, kMax}, {1, 2, 1}, {2, 0, kMax - 1}};
+    assert(minimum_diameter_spanning_tree(3, wide_cycle)->diameter == kMax);
+
+    // 完全グラフではどの2頂点も隣接し、星形の木が直径2を達成する。
+    std::vector<Edge> clique;
+    for (int i = 0; i < 14; ++i)
+    {
+        for (int j = 0; j < i; ++j)
+        {
+            clique.push_back({i, j, 1});
+        }
+    }
+    const auto star = minimum_diameter_spanning_tree(14, clique);
+    assert(star && star->diameter == 2 && diameter_of(14, clique, star->edge_ids) == 2);
+    for (auto &edge : clique)
+    {
+        edge.weight = kMax;
+    }
+    try
+    {
+        static_cast<void>(minimum_diameter_spanning_tree(14, clique));
+        assert(false);
+    }
+    catch (const std::overflow_error &)
+    {
+    }
+
+    // どの頂点も遠心度11。隣り合う頂点の最遠点は重ならず、辺の中点で直径21になる。
+    std::vector<Edge> circulant;
+    for (int v = 0; v < 60; ++v)
+    {
+        circulant.push_back({v, (v + 1) % 60, 1});
+        circulant.push_back({v, (v + 3) % 60, 1});
+    }
+    const auto symmetric = minimum_diameter_spanning_tree(60, circulant);
+    assert(symmetric && symmetric->diameter == 21 && diameter_of(60, circulant, symmetric->edge_ids) == 21);
 }

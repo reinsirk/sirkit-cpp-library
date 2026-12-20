@@ -30,7 +30,7 @@ namespace detail
 {
 inline void check_tree_path_affine_capacity(std::size_t n)
 {
-    // 全体で5n個未満のクラスタを作り、番号をintに保持する。
+    // 公開上限を保ち、2n-1個のクラスタ番号と2つの累積和の合計をintに収める。
     if (n > static_cast<std::size_t>(std::numeric_limits<int>::max() / 5))
     {
         throw std::length_error("TreePathAffineSum: too many vertices");
@@ -71,14 +71,17 @@ public:
             return;
         }
 
-        struct Arc
+        // 0以外の葉を順に外す。残った辺番号と相手の頂点番号は
+        // XOR から復元できるので、無向の隣接リストを別途作らずに済む。
+        struct Vertex
         {
-            int to;
-            int edge;
+            int degree = 0, incoming = 0, neighbor = 0;
+            int count = 1, heavy = -1, first = -1, next = -1, completed = -1;
         };
-        std::vector<std::size_t> begin(n + 1);
-        for (const auto &edge : edges)
+        std::vector<Vertex> vertices(n);
+        for (int id = 0; id < static_cast<int>(edges.size()); ++id)
         {
+            const auto &edge = edges[id];
 #ifndef SKIP_RUNTIME_CHECKS
             if (edge.u < 0 || static_cast<std::size_t>(edge.u) >= n || edge.v < 0 ||
                 static_cast<std::size_t>(edge.v) >= n || edge.u == edge.v)
@@ -86,120 +89,106 @@ public:
                 throw std::invalid_argument("TreePathAffineSum: invalid endpoint");
             }
 #endif
-            ++begin[static_cast<std::size_t>(edge.u) + 1];
-            ++begin[static_cast<std::size_t>(edge.v) + 1];
+            auto &u = vertices[edge.u];
+            auto &v = vertices[edge.v];
+            ++u.degree;
+            ++v.degree;
+            u.incoming ^= id;
+            v.incoming ^= id;
+            u.neighbor ^= edge.v;
+            v.neighbor ^= edge.u;
         }
-        for (std::size_t v = 0; v < n; ++v)
+        std::vector<int> leaves, heads;
+        leaves.reserve(n);
+        for (int v = 1; v < static_cast<int>(n); ++v)
         {
-            begin[v + 1] += begin[v];
-        }
-        std::vector<Arc> adjacency(begin.back());
-        auto next = begin;
-        for (std::size_t i = 0; i < edges.size(); ++i)
-        {
-            const auto &edge = edges[i];
-            const auto id = static_cast<int>(i);
-            adjacency[next[edge.u]++] = {edge.v, id};
-            adjacency[next[edge.v]++] = {edge.u, id};
-        }
-
-        std::vector<int> parent(n, -1), incoming(n, -1), order{0};
-        order.reserve(n);
-        parent[0] = 0;
-        for (std::size_t i = 0; i < order.size(); ++i)
-        {
-            const int v = order[i];
-            for (std::size_t j = begin[v]; j != begin[static_cast<std::size_t>(v) + 1]; ++j)
+            if (vertices[v].degree == 1)
             {
-                const auto [to, edge] = adjacency[j];
-                if (edge == incoming[v])
-                {
-                    continue;
-                }
+                leaves.push_back(v);
+            }
+        }
+        for (std::size_t i = 0; i < leaves.size(); ++i)
+        {
+            const int v = leaves[i], p = vertices[v].neighbor;
 #ifndef SKIP_RUNTIME_CHECKS
-                if (parent[to] != -1)
-                {
-                    throw std::invalid_argument("TreePathAffineSum: cycle");
-                }
+            // 根のない連結成分では、最後の辺の両端が葉の列に入る。
+            if (vertices[v].degree != 1)
+            {
+                throw std::invalid_argument("TreePathAffineSum: disconnected tree");
+            }
 #endif
-                parent[to] = v;
-                incoming[to] = edge;
-                order.push_back(to);
+            auto &parent = vertices[p];
+            parent.incoming ^= vertices[v].incoming;
+            parent.neighbor ^= v;
+            if (--parent.degree == 1 && p != 0)
+            {
+                leaves.push_back(p);
+            }
+            parent.count += vertices[v].count;
+            int light = v;
+            if (parent.heavy == -1 || vertices[parent.heavy].count < vertices[v].count)
+            {
+                std::swap(light, parent.heavy);
+            }
+            if (light >= 0)
+            {
+                vertices[light].next = parent.first;
+                parent.first = light;
+                heads.push_back(light);
             }
         }
 #ifndef SKIP_RUNTIME_CHECKS
-        if (order.size() != n)
+        if (leaves.size() != n - 1)
         {
-            throw std::invalid_argument("TreePathAffineSum: disconnected tree");
+            throw std::invalid_argument("TreePathAffineSum: not a tree");
         }
 #endif
-        std::vector<int> subtree(n, 1), heavy(n, -1);
-        for (std::size_t i = n; i > 1; --i)
-        {
-            const int v = order[i - 1], p = parent[v];
-            subtree[p] += subtree[v];
-            if (heavy[p] == -1 || subtree[heavy[p]] < subtree[v])
-            {
-                heavy[p] = v;
-            }
-        }
-
-        clusters_.reserve(5 * n);
-        vertex_leaf_.reserve(n);
-        for (const auto &value : values)
-        {
-            vertex_leaf_.push_back(static_cast<int>(clusters_.size()));
-            clusters_.emplace_back();
-            auto &cluster = clusters_.back();
-            cluster.count = 1;
-            cluster.top_sum = cluster.bottom_sum = value;
-        }
-        edge_leaf_.resize(edges.size());
+        // 軽い子を登録した時点で、その子孫はすべて処理済み。
+        // この順に構築すれば、軽い子のパスの集計を親の側で使える。
+        heads.push_back(0);
+        clusters_.reserve(2 * n);
+        vertex_leaf_.resize(n);
+        edge_cluster_.resize(edges.size());
         edge_reversed_.resize(edges.size());
-        for (std::size_t i = 1; i < n; ++i)
+        std::vector<Part> complete, points, segments;
+        complete.reserve(heads.size());
+        std::vector<int> prefix;
+        // 軽い辺に下るたびに新しいパスが始まる。最長のパスには
+        // 他のパスの先頭を除いた頂点しか使わない。
+        points.reserve(heads.size());
+        segments.reserve(n - heads.size() + 1);
+        prefix.reserve(n + 1);
+        Builder builder{*this, values, edges};
+        for (const int head : heads)
         {
-            const int v = order[i], id = incoming[v];
-            const auto &edge = edges[id];
-            edge_leaf_[id] = static_cast<int>(clusters_.size());
-            edge_reversed_[id] = edge.u == v;
-            clusters_.emplace_back();
-            assign_edge(id, edge.toward_u, edge.toward_v);
-        }
-
-        std::vector<int> complete(n, -1), points, segments, prefix;
-        for (auto it = order.rbegin(); it != order.rend(); ++it)
-        {
-            const int head = *it;
-            if (head != 0 && heavy[parent[head]] == head)
-            {
-                continue;
-            }
             segments.clear();
-            for (int v = head; v != -1; v = heavy[v])
+            for (int v = head; v != -1; v = vertices[v].heavy)
             {
-                points.clear();
-                points.push_back(vertex_leaf_[v]);
-                for (std::size_t i = begin[v]; i != begin[static_cast<std::size_t>(v) + 1]; ++i)
+                Part segment{.vertex = v};
+                if (vertices[v].first >= 0)
                 {
-                    const auto [to, edge] = adjacency[i];
-                    if (parent[to] != v || to == heavy[v])
+                    points.clear();
+                    points.push_back(segment);
+                    for (int to = vertices[v].first; to != -1; to = vertices[to].next)
                     {
-                        continue;
+                        points.push_back(complete[vertices[to].completed]);
                     }
-                    // 軽い子の全体を根側だけに接続する部分木へ変える。
-                    const int child_path = join(edge_leaf_[edge], complete[to]);
-                    points.push_back(join(child_path, -1));
+                    const int weight = vertices[v].count - vertices[vertices[v].heavy].count;
+                    segment = builder.join_weighted(points, prefix, false, weight);
                 }
-                int segment = join_weighted(points, prefix);
-                if (heavy[v] != -1)
+                if (v != 0)
                 {
-                    segment = join(segment, edge_leaf_[incoming[heavy[v]]]);
+                    const int id = vertices[v].incoming;
+                    const auto &edge = edges[id];
+                    edge_reversed_[id] = edge.u == v;
+                    segment.edge = id;
                 }
                 segments.push_back(segment);
             }
-            complete[head] = join_weighted(segments, prefix);
+            vertices[head].completed = static_cast<int>(complete.size());
+            complete.push_back(builder.join_weighted(segments, prefix, true, vertices[head].count));
         }
-        root_cluster_ = complete[0];
+        root_cluster_ = builder.store(complete.back());
     }
 
     TreePathAffineSum(const TreePathAffineSum &) = default;
@@ -227,8 +216,9 @@ public:
 #endif
         const int index = vertex_leaf_[v];
         auto &leaf = clusters_[index];
-        leaf.top_sum = leaf.bottom_sum = value;
-        refresh_ancestors(index);
+        leaf.sum[1] = value;
+        leaf.sum[0] = apply(leaf.affine[0], value, 1);
+        refresh_ancestors<false>(index);
     }
 
     void set_edge(int id, const Affine &transform)
@@ -239,18 +229,18 @@ public:
     void set_edge(int id, const Affine &toward_u, const Affine &toward_v)
     {
 #ifndef SKIP_RUNTIME_CHECKS
-        if (id < 0 || static_cast<std::size_t>(id) >= edge_leaf_.size())
+        if (id < 0 || static_cast<std::size_t>(id) >= edge_cluster_.size())
         {
             throw std::out_of_range("TreePathAffineSum: edge index");
         }
 #endif
         assign_edge(id, toward_u, toward_v);
-        refresh_ancestors(edge_leaf_[id]);
+        refresh_ancestors<true>(edge_cluster_[id]);
     }
 
     [[nodiscard]] T all_prod() const
     {
-        return root_cluster_ == -1 ? T{0} : clusters_[root_cluster_].top_sum;
+        return root_cluster_ == -1 ? T{0} : clusters_[root_cluster_].sum[0];
     }
 
     [[nodiscard]] T sum_from(int root) const
@@ -258,28 +248,34 @@ public:
 #ifndef SKIP_RUNTIME_CHECKS
         check_vertex(root);
 #endif
+        if (root == 0)
+        {
+            return all_prod();
+        }
+        // route[0], route[1] は現在のクラスタの上端、下端から照会先への写像。
         int index = vertex_leaf_[root];
-        T answer = clusters_[index].top_sum;
-        Affine from_top, from_bottom;
+        T answer = clusters_[index].sum[1];
+        Affine route[2] = {clusters_[index].affine[1], {}};
         while (clusters_[index].parent != -1)
         {
             const int p = clusters_[index].parent;
             const auto &parent = clusters_[p];
-            if (parent.right == -1)
+            const auto &other = clusters_[index ^ 1];
+            if (!parent.compress)
             {
-                from_bottom = from_top;
-            }
-            else if (parent.left == index)
-            {
-                const auto &other = clusters_[parent.right];
-                answer = answer + apply(from_bottom, other.top_sum, other.count);
-                from_bottom = compose(from_bottom, other.top_from_bottom);
+                answer = answer + apply(route[0], other.sum[0], other.count);
+                route[1] = route[0];
+                if (parent.incoming)
+                {
+                    route[0] = compose(route[1], parent.affine[1]);
+                }
             }
             else
             {
-                const auto &other = clusters_[parent.left];
-                answer = answer + apply(from_top, other.bottom_sum, other.count);
-                from_top = compose(from_top, other.bottom_from_top);
+                const int side = index & 1;
+                auto &via = route[side ^ 1];
+                answer = answer + apply(via, other.sum[side], other.count);
+                via = compose(via, other.affine[side]);
             }
             index = p;
         }
@@ -289,13 +285,13 @@ public:
 private:
     struct Cluster
     {
-        int left = -1;
-        int right = -1;
         int parent = -1;
-        int count = 0;
-        Affine top_from_bottom, bottom_from_top;
-        T top_sum{0};
-        T bottom_sum{0};
+        unsigned count : 30 = 0;
+        unsigned compress : 1 = false;
+        unsigned incoming : 1 = false;
+        // sum[0], sum[1] は上端、下端に集めた総和。affine[i] は反対側から端 i への写像。
+        Affine affine[2];
+        T sum[2] = {T{0}, T{0}};
     };
 
     static T apply(const Affine &f, const T &sum, int count)
@@ -312,7 +308,7 @@ private:
     {
         clusters_.swap(other.clusters_);
         vertex_leaf_.swap(other.vertex_leaf_);
-        edge_leaf_.swap(other.edge_leaf_);
+        edge_cluster_.swap(other.edge_cluster_);
         edge_reversed_.swap(other.edge_reversed_);
         std::swap(root_cluster_, other.root_cluster_);
     }
@@ -329,85 +325,154 @@ private:
 
     void assign_edge(int id, const Affine &toward_u, const Affine &toward_v)
     {
-        auto &cluster = clusters_[edge_leaf_[id]];
+        auto &cluster = clusters_[edge_cluster_[id]];
         const bool reversed = edge_reversed_[id] != 0;
-        cluster.top_from_bottom = reversed ? toward_v : toward_u;
-        cluster.bottom_from_top = reversed ? toward_u : toward_v;
+        cluster.affine[0] = reversed ? toward_v : toward_u;
+        cluster.affine[1] = reversed ? toward_u : toward_v;
+        cluster.sum[0] = apply(cluster.affine[0], cluster.sum[1], cluster.count);
     }
 
-    void pull(int index)
+    void pull(int index, int child, bool update_map)
     {
         auto &node = clusters_[index];
-        const auto &left = clusters_[node.left];
-        if (node.right == -1)
+        const auto &left = clusters_[child];
+        const auto &right = clusters_[child + 1];
+        if (!node.compress)
         {
-            node.count = left.count;
-            node.top_sum = node.bottom_sum = left.top_sum;
+            // 同じ頂点で軽い子を束ねる。束の根だけが親への辺を持つ。
+            node.sum[1] = left.sum[0] + right.sum[0];
+            node.sum[0] = node.incoming ? apply(node.affine[0], node.sum[1], node.count) : node.sum[1];
             return;
         }
-        const auto &right = clusters_[node.right];
-        node.count = left.count + right.count;
-        node.top_sum = left.top_sum + apply(left.top_from_bottom, right.top_sum, right.count);
-        node.bottom_sum = right.bottom_sum + apply(right.bottom_from_top, left.bottom_sum, left.count);
-        node.top_from_bottom = compose(left.top_from_bottom, right.top_from_bottom);
-        node.bottom_from_top = compose(right.bottom_from_top, left.bottom_from_top);
+        node.sum[0] = left.sum[0] + apply(left.affine[0], right.sum[0], right.count);
+        node.sum[1] = right.sum[1] + apply(right.affine[1], left.sum[1], left.count);
+        if (update_map)
+        {
+            node.affine[0] = compose(left.affine[0], right.affine[0]);
+            node.affine[1] = compose(right.affine[1], left.affine[1]);
+        }
     }
 
+    template<bool EdgeUpdate>
     void refresh_ancestors(int index)
     {
+        // 変更した辺を含むパス内だけ、両端の間の写像も再計算する。
+        bool update_map = EdgeUpdate;
         for (int p = clusters_[index].parent; p != -1; p = clusters_[p].parent)
         {
-            pull(p);
+            pull(p, index & ~1, update_map);
+            index = p;
+            update_map = update_map && clusters_[p].compress;
         }
     }
 
-    int join(int left, int right)
+    // 兄弟を連続した偶数番・奇数番に置くため、結合まで格納を遅らせる。
+    struct Part
     {
-        const auto index = static_cast<int>(clusters_.size());
-        clusters_.emplace_back();
-        clusters_[index].left = left;
-        clusters_[index].right = right;
-        clusters_[left].parent = index;
-        if (right != -1)
-        {
-            clusters_[right].parent = index;
-        }
-        pull(index);
-        return index;
-    }
+        int vertex = -1, edge = -1, child = -1;
+        unsigned count : 30 = 1;
+        unsigned compress : 1 = false;
+    };
 
-    int join_interval(std::span<const int> parts, std::span<const int> prefix, int first, int last)
+    struct Builder
     {
-        if (last - first == 1)
-        {
-            return parts[first];
-        }
-        // 個数でなく含まれる頂点数の差が小さくなる場所で切る。
-        const auto target = (std::int64_t{prefix[first]} + prefix[last] + 1) / 2;
-        int cut = static_cast<int>(std::lower_bound(prefix.begin() + first + 1, prefix.begin() + last, target) - prefix.begin());
-        if (cut == last || (cut > first + 1 && std::int64_t{prefix[cut - 1]} + prefix[cut] >
-                                                   std::int64_t{prefix[first]} + prefix[last]))
-        {
-            --cut;
-        }
-        const int left = join_interval(parts, prefix, first, cut);
-        const int right = join_interval(parts, prefix, cut, last);
-        return join(left, right);
-    }
+        TreePathAffineSum &tree;
+        std::span<const T> values;
+        std::span<const Edge> edges;
 
-    int join_weighted(std::span<const int> parts, std::vector<int> &prefix)
-    {
-        prefix.clear();
-        prefix.push_back(0);
-        for (const int part : parts)
+        int store(const Part &part)
         {
-            prefix.push_back(prefix.back() + clusters_[part].count);
+            auto &clusters = tree.clusters_;
+            int index = static_cast<int>(clusters.size());
+            auto &node = clusters.emplace_back();
+            node.count = part.count;
+            node.compress = part.compress;
+            if (part.vertex >= 0)
+            {
+                tree.vertex_leaf_[part.vertex] = index;
+                node.sum[0] = node.sum[1] = values[part.vertex];
+            }
+            else
+            {
+                clusters[part.child].parent = clusters[part.child + 1].parent = index;
+                tree.pull(index, part.child, true);
+            }
+            if (part.edge >= 0)
+            {
+                tree.edge_cluster_[part.edge] = index;
+                node.incoming = true;
+                const auto &edge = edges[part.edge];
+                tree.assign_edge(part.edge, edge.toward_u, edge.toward_v);
+            }
+            return index;
         }
-        return join_interval(parts, prefix, 0, static_cast<int>(parts.size()));
-    }
+
+        Part join(const Part &left, const Part &right, bool compress)
+        {
+            const int child = store(left);
+            store(right);
+            const auto weight = static_cast<unsigned>(left.count + right.count);
+            return Part{.child = child, .count = weight, .compress = compress};
+        }
+
+        Part join_interval(std::span<const Part> parts, std::span<const int> prefix, int first, int last, bool compress)
+        {
+            if (last - first == 1)
+            {
+                return parts[first];
+            }
+            if (last - first == 2)
+            {
+                return join(parts[first], parts[first + 1], compress);
+            }
+            // 両側の頂点数の差が最小になる境界を選ぶ。
+            int cut;
+            if (prefix.empty())
+            {
+                cut = first + (last - first + 1) / 2;
+            }
+            else
+            {
+                const int sum = prefix[first] + prefix[last];
+                const auto it = std::lower_bound(prefix.begin() + first + 1, prefix.begin() + last, (sum + 1) / 2);
+                cut = static_cast<int>(it - prefix.begin());
+                if (cut == last || (cut > first + 1 && prefix[cut - 1] + prefix[cut] > sum))
+                {
+                    --cut;
+                }
+            }
+            const auto left = join_interval(parts, prefix, first, cut, compress);
+            const auto right = join_interval(parts, prefix, cut, last, compress);
+            return join(left, right, compress);
+        }
+
+        Part join_weighted(std::span<const Part> parts, std::vector<int> &prefix, bool compress, int weight)
+        {
+            if (parts.size() == 1)
+            {
+                return parts.front();
+            }
+            if (parts.size() == 2)
+            {
+                return join(parts[0], parts[1], compress);
+            }
+            // 各要素は1頂点以上。すべて1なら累積和を作らず中央で切れる。
+            if (static_cast<int>(parts.size()) == weight)
+            {
+                return join_interval(parts, {}, 0, static_cast<int>(parts.size()), compress);
+            }
+            prefix.clear();
+            prefix.push_back(0);
+            for (const auto &part : parts)
+            {
+                prefix.push_back(prefix.back() + part.count);
+            }
+            return join_interval(parts, prefix, 0, static_cast<int>(parts.size()), compress);
+        }
+    };
 
     std::vector<Cluster> clusters_;
-    std::vector<int> vertex_leaf_, edge_leaf_;
+    std::vector<int> vertex_leaf_, edge_cluster_;
     std::vector<unsigned char> edge_reversed_;
     int root_cluster_ = -1;
 };

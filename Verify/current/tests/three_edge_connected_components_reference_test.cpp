@@ -108,6 +108,11 @@ int main()
     check(5, {{0, 2}, {2, 1}, {0, 3}, {3, 1}, {0, 4}, {4, 1}}); // 各枝を切れても両端は3辺連結。
     check(5, {{0, 1}, {1, 2}, {2, 3}, {3, 4}, {0, 2}, {1, 3}, {2, 4}});
 
+    // 外側の群の途中に別の群が完全に入る。内側と外側の両方で成分へ戻る。
+    check(7, {{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}, {5, 6}, {0, 6}, {0, 6}, {1, 5}, {2, 4}});
+    // 兄弟の部分木で同じ本数の後退辺があっても、群を引き継がない。
+    check(7, {{0, 1}, {1, 2}, {2, 3}, {3, 1}, {3, 1}, {0, 4}, {4, 5}, {5, 6}, {6, 4}, {6, 4}});
+
     for (int n = 1; n <= 5; ++n)
     {
         std::vector<Edge> all;
@@ -157,6 +162,10 @@ int main()
     assert(three_edge_connected_component_ids(kVertices, chain).count == kVertices);
     chain.emplace_back(kVertices - 1, 0);
     assert(three_edge_connected_component_ids(kVertices, chain).count == kVertices);
+
+    chain.emplace_back(kVertices - 1, 0);
+    const auto joined = three_edge_connected_component_ids(kVertices, chain);
+    assert(joined.count == kVertices - 1 && joined.ids.front() == joined.ids.back());
 
     try
     {

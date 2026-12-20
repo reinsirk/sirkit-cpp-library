@@ -5,6 +5,7 @@
 #include <array>
 #include <bit>
 #include <cassert>
+#include <cstdint>
 #include <random>
 #include <set>
 #include <stdexcept>
@@ -174,6 +175,31 @@ void check(int n, const std::vector<Edge> &edges)
 int main()
 {
     using sirkit::tree_decomposition_width_two;
+    check(6, {{0,1}, {1,2}, {2,3}, {3,4}, {4,5}, {5,0}, {1,0}, {3,3}});
+    // 2を消去したときの補辺は、入力で向きを変えて重複していた辺と同じ。
+    check(8, {{0,2}, {0,3}, {0,4}, {1,2}, {1,5}, {1,6}, {0,1}, {1,0}});
+    // 片端でだけ保留リストを使う。
+    check(7, {{0,1}, {0,2}, {0,3}, {4,0}, {0,4}, {4,5}, {5,6}, {6,0}});
+    // 0,1 の両側で保留した多重辺と、2,3,4,5,6を消すたびにできる補辺が重なる。
+    check(7, {{0, 1}, {0, 2}, {1, 2}, {0, 3}, {1, 3}, {0, 4}, {1, 4},
+              {0, 5}, {1, 5}, {1, 0}, {6, 0}, {6, 1}, {1, 0}, {0, 0}});
+    // K4 の辺を細分したグラフ。次数2の頂点を消した後に完全グラフが残る。
+    check(6, {{0, 4}, {4, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 3}, {2, 5}, {5, 3}});
+    // リストの添字を8ビットに縮め、63本と64本の境界で大きな添字への切替を検証する。
+    std::vector<Edge> parallel;
+    for (int v = 2; v < 33; ++v)
+    {
+        parallel.emplace_back(0, v);
+        parallel.emplace_back(v, 1);
+    }
+    for (int count : {63, 64})
+    {
+        parallel.emplace_back(1, 0);
+        assert(static_cast<int>(parallel.size()) == count);
+        const auto result = sirkit::detail::select_width_two_index<std::uint8_t>(33, parallel);
+        assert(result && result->width == 2);
+        check_certificate(33, parallel, *result);
+    }
     check(0, {});
     check(1, {{0, 0}, {0, 0}});
     check(7, {{0, 1}, {1, 0}, {1, 2}, {2, 0}, {3, 4}, {4, 5}, {5, 6}});

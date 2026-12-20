@@ -1,6 +1,12 @@
 {
   "format": 1,
   "files": {
+    "Graph/Tree_Distance_Frequency.cpp": {
+      "sha256": "efb0afc5f8ed26dbd67157a65cc902f29f93709a084f9ce96f6402f802cbd29f",
+      "regions": [
+        {"line": 90, "reason": "#else は前処理指令だけの行。続く文は検査を省略した補足テストで計測する。"}
+      ]
+    },
     "Algorithm/Josephus.cpp": {
       "sha256": "4960340a967e797223d306080f45f29d5233d8e256dd2d46964fc42891ef0522",
       "regions": [
@@ -107,17 +113,23 @@
       ]
     },
     "Graph/Bipartite_Coloring.cpp": {
-      "sha256": "74d64f7bbdb4804456a805116695129868571aed31ceee54a5cb757ed2a0e225",
+      "sha256": "79207c1be013f8815665e148253fd383eeef3fe7f7936ad25ed525734fdf60cb",
       "regions": [
-        {"line": 60, "reason": "同梱したCycle_Detectionの空行。実行時の文を持たないが、一部の翻訳単位でLLVMが0回の行として報告する。"},
-        {"line": 87, "reason": "同梱したCycle_Detectionの空行。実行時の文を持たないが、一部の翻訳単位でLLVMが0回の行として報告する。"}
+        {"line": 58, "reason": "空行のため実行時の文はない。"},
+        {"line": 75, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 86, "reason": "空行のため実行時の文はない。"},
+        {"line": 97, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 149, "reason": "コメントだけの行で、実行時の文はない。"}
       ]
     },
     "Graph/Shortest_Weighted_Cycle.cpp": {
-      "sha256": "dae99e6fdffbb02ee2ffb0c9d64865703f50e6711be4a6d26453e6889e3b1706",
+      "sha256": "b4d82120645bfc0baf319219942fbb7d6142f1be932209bae87f57c5b34584ab",
       "regions": [
-        {"line": 64, "reason": "同梱したCycle_Detectionの空行。実行時の文を持たないが、一部の翻訳単位でLLVMが0回の行として報告する。"},
-        {"line": 91, "reason": "同梱したCycle_Detectionの空行。実行時の文を持たないが、一部の翻訳単位でLLVMが0回の行として報告する。"}
+        {"line": 61, "reason": "空行のため実行時の文はない。"},
+        {"line": 78, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 89, "reason": "空行のため実行時の文はない。"},
+        {"line": 100, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 152, "reason": "コメントだけの行で、実行時の文はない。"}
       ]
     },
     "String/Shortest_Common_Superstring.cpp": {
@@ -921,10 +933,11 @@
       ]
     },
     "Graph/Bipartite_Matching.cpp": {
-      "sha256": "b012698abf75e66d445f13109d50b65d345351a75886c80eede3c8eca6900c61",
+      "sha256": "a51330906a8b57b7c76a3e43ee137b7e6ce2707f01d7758e830cd43c5257ef47",
       "regions": [
-        {"line": 102, "reason": "原本の行はコメントのみで、実行時の文や初期化を持たない。"},
-        {"line": 103, "reason": "原本の行はコメントのみで、実行時の文や初期化を持たない。"}
+        {"line": 103, "reason": "原本の行はコメントのみで、実行時の文や初期化を持たない。"},
+        {"line": 104, "reason": "原本の行はコメントのみで、実行時の文や初期化を持たない。"},
+        {"line": 168, "reason": "原本の行はコメントのみで、実行時の文や初期化を持たない。"}
       ]
     },
     "Graph/Pruefer_Code.cpp": {
@@ -1033,18 +1046,6 @@
         {"line": 229, "reason": "原本の行はコメントのみで、実行時の文や初期化を持たない。"},
         {"line": 260, "reason": "原本の行はコメントのみで、実行時の文や初期化を持たない。"},
         {"line": 293, "reason": "原本の行はコメントのみで、実行時の文や初期化を持たない。"}
-      ]
-    },
-    "Graph/Tree_Edge_Color_Path_Counts.cpp": {
-      "sha256": "8741402eefbb809473c5d3fb98a2755d8adfdd0d4438554cd01b8337c21fc49d",
-      "regions": [
-        {"line": 55, "reason": "同梱したCentroidDecompositionの#else指令だけの行。実行時の文を持たない。"}
-      ]
-    },
-    "Graph/Eulerian_Trail.cpp": {
-      "sha256": "755fe05d493a9d4bdd1e02d5426a10a8fecf2f1721535bda43c38aab919ba98f",
-      "regions": [
-        {"region": [117, 13, 117, 48], "side": "true", "reason": "有向では出次数と入次数の差の総和は0で、走査を通過した非零の差は+1と−1が各高々1個。無向では次数の総和が偶数で、通過した奇次数は高々2個。いずれも候補が片方だけになることはない。"}
       ]
     }
   }

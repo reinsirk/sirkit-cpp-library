@@ -12,7 +12,9 @@
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <limits>
+#include <memory>
 #include <optional>
 #include <span>
 #include <stdexcept>
@@ -31,6 +33,12 @@ inline std::size_t EulerianArcCount(std::size_t edges) {
     if (edges > std::vector<std::size_t>{}.max_size() / copies)
         throw std::length_error("EulerianTrail: too many edges");
     return edges * copies;
+}
+
+template<class SmallIndex, class Find>
+auto EulerianDispatch(std::size_t arcs, Find find) {
+    if (arcs <= std::numeric_limits<SmallIndex>::max()) return find.template operator()<SmallIndex>();
+    return find.template operator()<std::size_t>();
 }
 }
 template<bool Directed = false>
@@ -82,8 +90,17 @@ public:
             return result;
         }
         const auto arcs = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::EulerianArcCount<Directed>(m);
-        std::vector<std::size_t> degree(n_), incoming;
-        if constexpr (Directed) incoming.resize(n_);
+        return detail::EulerianDispatch<std::uint32_t>(arcs, [&]<class Index> {
+            return find_indexed<Index>(start, circuit_only, arcs);
+        });
+    }
+private:
+    template<class Index>
+    std::optional<Trail> find_indexed(int start, bool circuit_only, std::size_t arcs) const {
+        const auto m = edges_.size();
+        auto degree = std::make_unique<Index[]>(n_);
+        std::unique_ptr<Index[]> incoming;
+        if constexpr (Directed) incoming = std::make_unique<Index[]>(n_);
         for (auto [u, v] : edges_) {
             ++degree[u];
             if constexpr (Directed) ++incoming[v]; else ++degree[v];
@@ -108,38 +125,50 @@ public:
                 else return std::nullopt;
             }
         }
-        if ((preferred == -1) != (second == -1)) return std::nullopt;
+        // 次数差の総和は0で、無向の奇数次数も偶数個。端点は必ず対になる。
         if (start == -1) start = preferred == -1 ? any : preferred;
         else if constexpr (Directed) {
             if ((preferred != -1 && start != preferred) || degree[start] == 0) return std::nullopt;
         } else if ((preferred != -1 && start != preferred && start != second) || degree[start] == 0) return std::nullopt;
-        std::vector<std::size_t> begin(static_cast<std::size_t>(n_) + 1);
-        for (int v = 0; v < n_; ++v) begin[v + 1] = begin[v] + degree[v];
-        std::vector<std::size_t> cursor(begin.begin(), begin.end() - 1), incident(arcs);
-        for (std::size_t id = 0; id < m; ++id) {
-            const auto [u, v] = edges_[id]; incident[cursor[u]++] = id;
-            if constexpr (!Directed) incident[cursor[v]++] = id;
+        // 次数を隣接区間の末尾に変換し、後ろから埋めて先頭位置にする。
+        auto &cursor = degree;
+        auto &end = incoming;
+        if constexpr (!Directed) end = std::make_unique_for_overwrite<Index[]>(n_);
+        Index total = 0;
+        for (int v = 0; v < n_; ++v) {
+            total += cursor[v];
+            end[v] = cursor[v] = total;
         }
-        std::copy_n(begin.begin(), n_, cursor.begin());
-        std::vector<unsigned char> used;
-        if constexpr (!Directed) used.resize(m);
-        std::vector<int> vertices; std::vector<std::size_t> edge_stack;
-        vertices.reserve(m + 1); edge_stack.reserve(m); vertices.push_back(start);
-        Trail result; result.vertices.reserve(m + 1); result.edges.reserve(m);
-        while (!vertices.empty()) {
-            const int v = vertices.back();
-            if constexpr (!Directed) while (cursor[v] != begin[v + 1] && used[incident[cursor[v]]]) ++cursor[v];
-            if (cursor[v] == begin[v + 1]) {
-                result.vertices.push_back(v); vertices.pop_back();
-                if (!edge_stack.empty()) { result.edges.push_back(edge_stack.back()); edge_stack.pop_back(); }
+        auto incident = std::make_unique_for_overwrite<Index[]>(arcs);
+        for (Index id = static_cast<Index>(m); id != 0;) {
+            const auto [u, v] = edges_[--id];
+            incident[--cursor[u]] = id;
+            if constexpr (!Directed) incident[--cursor[v]] = id;
+        }
+        std::vector<unsigned char> used(Directed ? 0 : m);
+        Trail result;
+        result.vertices.resize(m + 1);
+        result.edges.resize(m);
+        // 前方に探索中の路、後方に確定済みの路を保持する。
+        std::size_t top = 0, tail = m;
+        result.vertices[0] = start;
+        for (;;) {
+            const int v = result.vertices[top];
+            auto &pos = cursor[v];
+            if constexpr (!Directed) while (pos != end[v] && used[incident[pos]]) ++pos;
+            if (pos == end[v]) {
+                result.vertices[tail] = v;
+                if (top == 0) break;
+                result.edges[--tail] = result.edges[--top];
                 continue;
             }
-            const auto id = incident[cursor[v]++]; const auto [a, b] = edges_[id];
+            const auto id = incident[pos++];
+            const auto [a, b] = edges_[id];
             if constexpr (!Directed) used[id] = 1;
-            vertices.push_back(Directed ? b : (a == v ? b : a)); edge_stack.push_back(id);
+            result.edges[top] = id;
+            result.vertices[++top] = Directed ? b : (a == v ? b : a);
         }
-        if (result.edges.size() != m) return std::nullopt;
-        std::reverse(result.vertices.begin(), result.vertices.end()); std::reverse(result.edges.begin(), result.edges.end());
+        if (tail != 0) return std::nullopt;
         return result;
     }
 };

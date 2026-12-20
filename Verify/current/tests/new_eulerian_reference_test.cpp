@@ -28,6 +28,19 @@ template<bool Directed>std::uint64_t test(){
  try { EulerianTrail<Directed> invalid(-1); }
  catch (const std::length_error&) { rejected = true; }
  assert(rejected);
+ // 添字幅を切り替える境界を小さな整数型で再現する。
+ const auto width = []<class Index> { return sizeof(Index); };
+ assert(sirkit::detail::EulerianDispatch<std::uint8_t>(255, width) == 1);
+ assert(sirkit::detail::EulerianDispatch<std::uint8_t>(256, width) == sizeof(std::size_t));
+ // 最初に終点へ進んでも、残る閉路を答えの前方へ差し込める。
+ EulerianTrail<Directed> splice(4);
+ splice.add_edge(0, 1);
+ splice.add_edge(0, 2);
+ splice.add_edge(2, 3);
+ splice.add_edge(3, 0);
+ const auto joined = splice.find(0);
+ assert(joined && joined->vertices == std::vector<int>({0, 2, 3, 0, 1}));
+ assert(joined->edges == std::vector<std::size_t>({1, 2, 3, 0}));
  EulerianTrail<Directed> open(2);
  open.add_edge(0,1);
  const auto trail = open.find(0);

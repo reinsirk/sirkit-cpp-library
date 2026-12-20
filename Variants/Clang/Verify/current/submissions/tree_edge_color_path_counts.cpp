@@ -12,211 +12,20 @@
 // tree_edge_color_path_counts(n,edges): 木のパスに現れる辺色が1種類、2種類の頂点対数をそれぞれ返す。
 //   TreeColorEdge{from,to,color}。頂点は0始まり、色は任意のint64_t。
 // TreeEdgeColorPathCounts{one_color,two_colors}: 異なる2頂点を順序なしで数える。
-//   重心を通るパスだけを左右の枝の色集合から数える。O(n log²(n+1))時間、O(n)領域。
+//   同色でつながる辺をまとめ、成分ごとに集計。O(n+1)時間、O(n+1)領域。
 
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <limits>
-#include <map>
 #include <span>
 #include <stdexcept>
-#include <utility>
 #include <vector>
 
 
 // SIRKIT_NAMESPACE_OPEN_V1
 namespace sirkit {
-#ifndef SIRKIT_UNWEIGHTED_GRAPH_DEFINED
-#define SIRKIT_UNWEIGHTED_GRAPH_DEFINED
-using Graph = std::vector<std::vector<int>>;
-#endif
-
-#ifndef SIRKIT_CENTROID_DECOMPOSITION_DEFINED
-#define SIRKIT_CENTROID_DECOMPOSITION_DEFINED
-namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_REWRITE_END_V1*/ {
-inline void CheckCentroidVertexCount(std::size_t vertices) {
-    if (vertices > static_cast<std::size_t>(std::numeric_limits<int>::max()))
-        throw std::length_error("CentroidDecomposition vertex count");
-}
-}
-class CentroidDecomposition {
-public:
-    struct Ancestor {
-        int vertex;
-        int distance;
-        friend bool operator==(const Ancestor&, const Ancestor&) = default;
-    };
-private:
-    int root_ = -1;
-    bool stores_distances_ = false;
-    std::vector<int> parent_, depth_, component_size_, order_;
-    std::vector<std::vector<Ancestor>> ancestors_;
-
-    void check_vertex(int vertex) const {
-#ifndef SKIP_RUNTIME_CHECKS
-        if (vertex < 0 || static_cast<std::size_t>(vertex) >= size())
-            throw std::out_of_range("CentroidDecomposition vertex");
-#else
-        static_cast<void>(vertex);
-#endif
-    }
-    void check_distances() const {
-#ifndef SKIP_RUNTIME_CHECKS
-        if (!stores_distances_) throw std::logic_error("CentroidDecomposition distances not stored");
-#endif
-    }
-    void initialize(const Graph& graph, bool store_distances) {
-        const auto n = graph.size();
-        /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::CheckCentroidVertexCount(n);
-        stores_distances_ = store_distances;
-        parent_.assign(n, -1); depth_.resize(n); component_size_.resize(n); order_.reserve(n);
-        if (store_distances) ancestors_.resize(n);
-        if (n == 0) return;
-        std::vector<unsigned char> removed(n);
-        std::vector<int> traversal_parent(n, -2), subtree(n), component;
-        std::vector<std::pair<int,int>> pending{{0,-1}};
-        struct Visit { int vertex, parent, distance; };
-        std::vector<Visit> visits;
-        component.reserve(n);
-        while (!pending.empty()) {
-            const auto [start, above] = pending.back(); pending.pop_back();
-#ifndef SKIP_RUNTIME_CHECKS
-            const bool validate = above == -1;
-#endif
-            component.clear(); component.push_back(start);
-            traversal_parent[static_cast<std::size_t>(start)] = -1;
-            for (std::size_t i = 0; i < component.size(); ++i) {
-                const int vertex = component[i];
-                subtree[static_cast<std::size_t>(vertex)] = 1;
-#ifndef SKIP_RUNTIME_CHECKS
-                std::size_t parent_edges = 0;
-#endif
-                for (const int to : graph[static_cast<std::size_t>(vertex)]) {
-#ifndef SKIP_RUNTIME_CHECKS
-                    if (validate && (to < 0 || static_cast<std::size_t>(to) >= n || to == vertex))
-                        throw std::invalid_argument("CentroidDecomposition tree edge");
-#endif
-                    if (to == traversal_parent[static_cast<std::size_t>(vertex)]) {
-#ifndef SKIP_RUNTIME_CHECKS
-                        if (validate) ++parent_edges;
-#endif
-                        continue;
-                    }
-                    if (removed[static_cast<std::size_t>(to)]) continue;
-#ifndef SKIP_RUNTIME_CHECKS
-                    if (validate && traversal_parent[static_cast<std::size_t>(to)] != -2)
-                        throw std::invalid_argument("CentroidDecomposition input is not a tree");
-#endif
-                    traversal_parent[static_cast<std::size_t>(to)] = vertex;
-                    component.push_back(to);
-                }
-#ifndef SKIP_RUNTIME_CHECKS
-                if (validate && vertex != start && parent_edges != 1)
-                    throw std::invalid_argument("CentroidDecomposition asymmetric tree");
-#endif
-            }
-#ifndef SKIP_RUNTIME_CHECKS
-            if (validate && component.size() != n)
-                throw std::invalid_argument("CentroidDecomposition disconnected tree");
-#endif
-            for (auto it = component.rbegin(); it != component.rend(); ++it) {
-                const int above_vertex = traversal_parent[static_cast<std::size_t>(*it)];
-                if (above_vertex != -1)
-                    subtree[static_cast<std::size_t>(above_vertex)] += subtree[static_cast<std::size_t>(*it)];
-            }
-            const int count = static_cast<int>(component.size());
-            int centroid = start;
-            for (;;) {
-                int next = -1;
-                for (const int to : graph[static_cast<std::size_t>(centroid)]) {
-                    if (!removed[static_cast<std::size_t>(to)] &&
-                        traversal_parent[static_cast<std::size_t>(to)] == centroid &&
-                        subtree[static_cast<std::size_t>(to)] > count / 2) { next = to; break; }
-                }
-                if (next == -1) break;
-                centroid = next;
-            }
-            parent_[static_cast<std::size_t>(centroid)] = above;
-            depth_[static_cast<std::size_t>(centroid)] = above == -1 ? 0 : depth_[static_cast<std::size_t>(above)] + 1;
-            component_size_[static_cast<std::size_t>(centroid)] = count;
-            order_.push_back(centroid);
-            if (above == -1) root_ = centroid;
-            if (store_distances) {
-                visits.clear(); visits.push_back({centroid, -1, 0});
-                for (std::size_t i = 0; i < visits.size(); ++i) {
-                    const auto [vertex, from, distance] = visits[i];
-                    ancestors_[static_cast<std::size_t>(vertex)].push_back({centroid, distance});
-                    for (const int to : graph[static_cast<std::size_t>(vertex)])
-                        if (to != from && !removed[static_cast<std::size_t>(to)])
-                            visits.push_back({to, vertex, distance + 1});
-                }
-            }
-            removed[static_cast<std::size_t>(centroid)] = 1;
-            for (const int to : graph[static_cast<std::size_t>(centroid)])
-                if (!removed[static_cast<std::size_t>(to)]) pending.emplace_back(to, centroid);
-        }
-    }
-public:
-    CentroidDecomposition() = default;
-    explicit CentroidDecomposition(const Graph& graph, bool store_distances = true) { initialize(graph, store_distances); }
-    CentroidDecomposition(const CentroidDecomposition&) = default;
-    CentroidDecomposition& operator=(const CentroidDecomposition& other) {
-        if (this != &other) { CentroidDecomposition next(other); swap(next); }
-        return *this;
-    }
-    CentroidDecomposition(CentroidDecomposition&& other) noexcept { swap(other); }
-    CentroidDecomposition& operator=(CentroidDecomposition&& other) noexcept {
-        CentroidDecomposition next(std::move(other)); swap(next); return *this;
-    }
-    void swap(CentroidDecomposition& other) noexcept {
-        std::swap(root_, other.root_); std::swap(stores_distances_, other.stores_distances_);
-        parent_.swap(other.parent_); depth_.swap(other.depth_); component_size_.swap(other.component_size_);
-        order_.swap(other.order_); ancestors_.swap(other.ancestors_);
-    }
-    friend void swap(CentroidDecomposition& a, CentroidDecomposition& b) noexcept { a.swap(b); }
-    void build(const Graph& graph, bool store_distances = true) {
-        CentroidDecomposition next(graph, store_distances); swap(next);
-    }
-    void clear() noexcept {
-        root_ = -1; stores_distances_ = false;
-        parent_.clear(); depth_.clear(); component_size_.clear(); order_.clear(); ancestors_.clear();
-    }
-    std::size_t size() const noexcept { return parent_.size(); }
-    bool empty() const noexcept { return parent_.empty(); }
-    int root() const noexcept { return root_; }
-    bool stores_distances() const noexcept { return stores_distances_; }
-    int parent(int vertex) const { check_vertex(vertex); return parent_[static_cast<std::size_t>(vertex)]; }
-    int depth(int vertex) const { check_vertex(vertex); return depth_[static_cast<std::size_t>(vertex)]; }
-    int component_size(int vertex) const { check_vertex(vertex); return component_size_[static_cast<std::size_t>(vertex)]; }
-    const std::vector<int>& parents() const noexcept { return parent_; }
-    const std::vector<int>& depths() const noexcept { return depth_; }
-    const std::vector<int>& order() const noexcept { return order_; }
-    const std::vector<Ancestor>& ancestors(int vertex) const {
-        check_vertex(vertex); check_distances(); return ancestors_[static_cast<std::size_t>(vertex)];
-    }
-    std::int64_t distance(int u, int v) const {
-        const auto& a = ancestors(u); const auto& b = ancestors(v);
-        std::size_t i = 0;
-        while (i < a.size() && i < b.size() && a[i].vertex == b[i].vertex) ++i;
-        return static_cast<std::int64_t>(a[i - 1].distance) + b[i - 1].distance;
-    }
-    Graph centroid_tree() const {
-        Graph result(size());
-        for (std::size_t vertex = 0; vertex < size(); ++vertex) {
-            const int above = parent_[vertex];
-            if (above != -1) {
-                result[vertex].push_back(above);
-                result[static_cast<std::size_t>(above)].push_back(static_cast<int>(vertex));
-            }
-        }
-        return result;
-    }
-};
-#endif
-
 #ifndef SIRKIT_TREE_EDGE_COLOR_PATH_COUNTS_DEFINED
 #define SIRKIT_TREE_EDGE_COLOR_PATH_COUNTS_DEFINED
 
@@ -233,6 +42,170 @@ struct TreeEdgeColorPathCounts
     std::uint64_t two_colors{};
 };
 
+namespace detail
+{
+struct TwoColorComponent
+{
+    int color, parent, top; // 根に最も近い頂点 top で親成分につながる。
+    int first = 0, next = 0; // 子成分のリスト
+    int weight = 0, reach = 0;
+    int pending = 0, link = 0; // 同じ top を持つ他の成分から届いた集計待ちの枝
+};
+
+inline std::vector<int> tree_edge_color_ids(std::span<const TreeColorEdge> edges)
+{
+    // ID 0 は仮想の親用。色域が狭ければ最小値を引くだけで 1..m に収まる。
+    const auto [lo, hi] = std::ranges::minmax_element(edges, {}, &TreeColorEdge::color);
+    if (static_cast<std::uint64_t>(hi->color) - static_cast<std::uint64_t>(lo->color) < edges.size())
+    {
+        std::vector<int> label;
+        label.reserve(edges.size());
+        for (const auto &e : edges)
+        {
+            label.push_back(1 + static_cast<int>(e.color - lo->color));
+        }
+        return label;
+    }
+
+    // 色の一致だけが必要なので、負の色も符号なしのビット列として基数整列する。
+    const int m = static_cast<int>(edges.size());
+    std::vector<int> order(m), scratch(m);
+    int count[8][256]{};
+    for (int i = 0; i < m; ++i)
+    {
+        order[i] = i;
+        auto key = static_cast<std::uint64_t>(edges[i].color);
+        for (auto &row : count)
+        {
+            ++row[key & 255];
+            key >>= 8;
+        }
+    }
+    for (unsigned shift = 0; shift < 64; shift += 8)
+    {
+        auto &row = count[shift / 8];
+        const auto digit = [&](int i)
+        {
+            return (static_cast<std::uint64_t>(edges[i].color) >> shift) & 255;
+        };
+        if (row[digit(0)] == m)
+        {
+            continue;
+        }
+        int cursor = 0;
+        for (auto &x : row)
+        {
+            const int old = x;
+            x = cursor;
+            cursor += old;
+        }
+        for (const int i : order)
+        {
+            scratch[row[digit(i)]++] = i;
+        }
+        order.swap(scratch);
+    }
+    int classes = 0;
+    for (int i = 0; i < m; ++i)
+    {
+        if (i == 0 || edges[order[i]].color != edges[order[i - 1]].color)
+        {
+            ++classes;
+        }
+        scratch[order[i]] = classes;
+    }
+    return scratch;
+}
+
+inline std::vector<TwoColorComponent> tree_color_components(int n, std::span<const TreeColorEdge> edges)
+{
+    std::vector<unsigned> start(n + 1u);
+    for (const auto &[u, v, color] : edges)
+    {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (static_cast<unsigned>(u) >= static_cast<unsigned>(n) || static_cast<unsigned>(v) >= static_cast<unsigned>(n))
+        {
+            throw std::out_of_range("tree_edge_color_path_counts: invalid vertex");
+        }
+#endif
+        ++start[u];
+        ++start[v];
+    }
+    for (int i = 1; i < n; ++i)
+    {
+        start[i] += start[i - 1];
+    }
+    start[n] = start[n - 1];
+    std::vector<int> adjacency(2 * edges.size());
+    for (int i = 0; i < n - 1; ++i)
+    {
+        adjacency[--start[edges[i].from]] = i;
+        adjacency[--start[edges[i].to]] = i;
+    }
+    const auto label = tree_edge_color_ids(edges);
+
+    struct Enter
+    {
+        int v, incoming;
+    };
+    std::vector<Enter> order;
+    order.reserve(n);
+    order.push_back({0, -1});
+    std::vector<int> last(n), owner(n, -1);
+    owner[0] = 0;
+    std::vector<TwoColorComponent> groups;
+    groups.reserve(n);
+    groups.push_back({0, 0, -1});
+
+    // 親辺の属する成分を owner に記録する。頂点 v で始まる成分は連続して並ぶ。
+    for (std::size_t t = 0; t < order.size(); ++t)
+    {
+        const auto [v, incoming] = order[t];
+        const int a = owner[v];
+        const int begin = static_cast<int>(groups.size());
+        for (unsigned pos = start[v]; pos < start[v + 1]; ++pos)
+        {
+            const int edge = adjacency[pos];
+            if (edge == incoming)
+            {
+                continue;
+            }
+            const int u = edges[edge].from ^ edges[edge].to ^ v;
+#ifndef SKIP_RUNTIME_CHECKS
+            if (owner[u] != -1)
+            {
+                throw std::invalid_argument("tree_edge_color_path_counts: not a tree");
+            }
+#endif
+            order.push_back({u, edge});
+            const int c = label[edge];
+            if (c == groups[a].color)
+            {
+                owner[u] = a;
+            }
+            else
+            {
+                if (last[c] < begin)
+                {
+                    last[c] = static_cast<int>(groups.size());
+                    groups.push_back({c, a, v, 0, groups[a].first});
+                    groups[a].first = last[c];
+                }
+                owner[u] = last[c];
+            }
+            ++groups[owner[u]].weight;
+        }
+    }
+#ifndef SKIP_RUNTIME_CHECKS
+    if (order.size() != static_cast<std::size_t>(n))
+    {
+        throw std::invalid_argument("tree_edge_color_path_counts: disconnected");
+    }
+#endif
+    return groups;
+}
+} // namespace detail
+
 [[nodiscard]] inline TreeEdgeColorPathCounts tree_edge_color_path_counts(
     int n, std::span<const TreeColorEdge> edges)
 {
@@ -241,116 +214,66 @@ struct TreeEdgeColorPathCounts
         throw std::length_error("tree_edge_color_path_counts: inconsistent tree size");
     }
 
-    std::vector<std::int64_t> colors;
-    colors.reserve(edges.size());
-    for (const auto &edge : edges)
+    if (n < 2)
     {
-        colors.push_back(edge.color);
+        return {};
     }
-    std::ranges::sort(colors);
-    colors.erase(std::unique(colors.begin(), colors.end()), colors.end());
-
-    Graph graph(n);
-    std::vector<std::vector<std::pair<int, int>>> colored(n);
-    for (const auto &[u, v, label] : edges)
-    {
-#ifndef SKIP_RUNTIME_CHECKS
-        if (static_cast<std::size_t>(u) >= graph.size() || static_cast<std::size_t>(v) >= graph.size())
-        {
-            throw std::out_of_range("tree_edge_color_path_counts: invalid vertex");
-        }
-#endif
-        const int color = static_cast<int>(std::lower_bound(colors.begin(), colors.end(), label) - colors.begin());
-        graph[u].push_back(v);
-        graph[v].push_back(u);
-        colored[u].emplace_back(v, color);
-        colored[v].emplace_back(u, color);
-    }
-
-    const CentroidDecomposition layout(graph, false);
-    std::vector<bool> removed(n);
-    std::vector<int> one(colors.size()), two_containing(colors.size()), touched;
-    std::map<std::pair<int, int>, int> two;
-    struct Visit
-    {
-        int vertex;
-        int parent;
-        int first;
-        int second;
-    };
-    std::vector<Visit> pending;
-    std::vector<std::pair<int, int>> branch;
+    auto groups = detail::tree_color_components(n, edges);
+    std::vector<int> sibling(n), sum(n);
     TreeEdgeColorPathCounts result;
-    for (const int centroid : layout.order())
+    // top ごとに子から親へ。sibling は [begin,end) の番号だけが有効。
+    for (int end = static_cast<int>(groups.size()); end > 1;)
     {
-        removed[centroid] = true;
-        int one_total = 0;
-        for (const auto &[start, color] : colored[centroid])
+        int begin = end;
+        while (groups[begin - 1].top == groups[end - 1].top)
         {
-            if (removed[start])
-            {
-                continue;
-            }
-            branch.clear();
-            pending.push_back({start, centroid, color, -1});
-            while (!pending.empty())
-            {
-                const auto [v, previous, first, second] = pending.back();
-                pending.pop_back();
-                branch.emplace_back(first, second);
-                for (const auto &[u, next_color] : colored[v])
-                {
-                    if (u == previous || removed[u])
-                    {
-                        continue;
-                    }
-                    if (next_color == first || next_color == second)
-                    {
-                        pending.push_back({u, v, first, second});
-                    }
-                    else if (second == -1)
-                    {
-                        const auto [low, high] = std::minmax(first, next_color);
-                        pending.push_back({u, v, low, high});
-                    }
-                }
-            }
+            --begin;
+            sibling[groups[begin].color] = begin;
+        }
 
-            for (const auto &[first, second] : branch)
-            {
-                if (second == -1)
-                {
-                    result.one_color += 1 + one[first];
-                    result.two_colors += one_total - one[first] + two_containing[first];
-                }
-                else
-                {
-                    result.two_colors += 1 + one[first] + one[second] + two[{first, second}];
-                }
-            }
-            for (const auto &[first, second] : branch)
-            {
-                touched.push_back(first);
-                if (second == -1)
-                {
-                    ++one_total;
-                    ++one[first];
-                }
-                else
-                {
-                    touched.push_back(second);
-                    ++two_containing[first];
-                    ++two_containing[second];
-                    ++two[{first, second}];
-                }
-            }
-        }
-        for (const int color : touched)
+        std::uint64_t previous = 0;
+        for (int i = begin; i < end; ++i)
         {
-            one[color] = two_containing[color] = 0;
+            auto &a = groups[i];
+            const std::uint64_t w = a.weight;
+            result.one_color += w * (w + 1) / 2;
+            // 同じ top に接する成分どうしは、親成分の辺を通らない。
+            result.two_colors += previous * w;
+            previous += w;
+            for (int j = a.first; j != 0; j = groups[j].next)
+            {
+                auto &b = groups[j];
+                // A に片端がある組と、A の異なる頂点に接する同色の枝どうし。
+                result.two_colors += (w + sum[b.color]) * b.reach;
+                sum[b.color] += b.reach;
+
+                // A の枝が兄弟 K の色で始まるなら、その届く範囲と K を組にできる。
+                const int k = sibling[b.color];
+                // B は既に処理済みなので、最後に記録した同色の番号は必ず begin 以上。
+                if (k < end)
+                {
+                    result.two_colors += static_cast<std::uint64_t>(b.reach) * groups[k].weight;
+                    if (i < k)
+                    {
+                        // 両側とも枝に延ばす組は、後で K を処理するときに数える。
+                        b.link = groups[k].pending;
+                        groups[k].pending = j;
+                    }
+                }
+            }
+            // 親から A に入り、親の色と A の色だけで届く辺数。
+            a.reach = a.weight + sum[groups[a.parent].color];
+            for (int j = a.pending; j != 0; j = groups[j].link)
+            {
+                const auto &source = groups[groups[j].parent];
+                result.two_colors += static_cast<std::uint64_t>(groups[j].reach) * sum[source.color];
+            }
+            for (int j = a.first; j != 0; j = groups[j].next)
+            {
+                sum[groups[j].color] = 0;
+            }
         }
-        touched.clear();
-        two.clear();
+        end = begin;
     }
     return result;
 }

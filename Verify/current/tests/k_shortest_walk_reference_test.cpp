@@ -104,6 +104,19 @@ int main()
     }
 
     constexpr auto kMax = std::numeric_limits<std::int64_t>::max();
+    // 同じ上位ビットの候補を大量に作り、下限の更新と再分配を繰り返す。
+    std::vector<Edge> many_parallel;
+    Lengths expected;
+    for (int i = 0; i < 8192; ++i)
+    {
+        const auto weight = (std::int64_t{1} << 62) + i / 2;
+        many_parallel.push_back({0, 1, weight});
+        expected.push_back(weight);
+    }
+    assert(k_shortest_walk_lengths(2, 0, 1, many_parallel, 8193) == expected);
+    const std::vector<Edge> ties{{0, 0, 0}, {0, 0, 0}, {0, 1, kMax}};
+    assert(k_shortest_walk_lengths(2, 0, 1, ties, 5000) == Lengths(5000, kMax));
+
     const std::vector<Edge> boundary{{0, 1, 0}, {0, 1, kMax}};
     assert((k_shortest_walk_lengths(2, 0, 1, boundary, 3) == Lengths{0, kMax}));
 

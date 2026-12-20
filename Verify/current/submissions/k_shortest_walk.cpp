@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/k_shortest_walk
-// Submission: https://judge.yosupo.jp/submission/419856
+// Submission: https://judge.yosupo.jp/submission/425036
 
 // Library: Graph/K_Shortest_Walks.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -13,16 +13,16 @@
 // 自己辺・多重辺・辺の再利用を許す。同じ重さでも辺列が異なるウォークは個別に数える。
 // source==targetなら空ウォークも数える。存在数がk未満ならその分だけ返す。
 // k番目までに符号付き64ビットの範囲を超える長さがあればoverflow_error。
-// O(n+m log(m+1)+k log(k+1))時間・O(n+m log(m+1)+k)領域。
+// O(n+m log(m+1)+k)時間・O(n+m log(m+1)+k)領域。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
+#include <algorithm>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <deque>
-#include <functional>
 #include <initializer_list>
 #include <limits>
-#include <queue>
 #include <span>
 #include <stdexcept>
 #include <utility>
@@ -51,15 +51,112 @@ inline std::uint64_t add_walk_lengths(std::uint64_t a, std::uint64_t b)
     return a <= kWalkOverflow - b ? a + b : kWalkOverflow;
 }
 
-using WalkDistanceQueue = std::priority_queue<
-    std::pair<std::uint64_t, std::size_t>,
-    std::vector<std::pair<std::uint64_t, std::size_t>>,
-    std::greater<>>;
+// 取り出した長さ以上の候補だけを追加する単調キュー。
+class WalkDistanceQueue
+{
+    using Entry = std::pair<std::uint64_t, std::size_t>;
+    std::vector<Entry> buckets_[65];
+    std::uint64_t lower_ = 0;
+    std::uint64_t occupied_ = 0;
+
+    // 候補が少ない間は、分類も動的確保も不要。
+    Entry small_[4];
+    std::size_t count_ = 0;
+
+    void push(std::uint64_t length, std::size_t index)
+    {
+        const auto bucket = std::bit_width(length ^ lower_);
+        buckets_[bucket].emplace_back(length, index);
+        if (bucket != 0)
+        {
+            occupied_ |= std::uint64_t{1} << (bucket - 1);
+        }
+    }
+
+public:
+    bool empty() const
+    {
+        return count_ == 0 && occupied_ == 0 && buckets_[0].empty();
+    }
+
+    void emplace(std::uint64_t length, std::size_t index)
+    {
+        if (occupied_ == 0 && buckets_[0].empty())
+        {
+            if (count_ < 4)
+            {
+                small_[count_++] = {length, index};
+                return;
+            }
+            for (const auto &entry : small_)
+            {
+                push(entry.first, entry.second);
+            }
+            count_ = 0;
+        }
+        push(length, index);
+    }
+
+    Entry pop()
+    {
+        if (count_ != 0)
+        {
+            std::size_t best = 0;
+            for (std::size_t i = 1; i < count_; ++i)
+            {
+                if (small_[i].first < small_[best].first)
+                {
+                    best = i;
+                }
+            }
+            const auto result = small_[best];
+            small_[best] = small_[--count_];
+            return result;
+        }
+        if (buckets_[0].empty())
+        {
+            auto &entries = buckets_[std::countr_zero(occupied_) + 1];
+            occupied_ &= occupied_ - 1;
+            lower_ = entries.back().first;
+            if (entries.size() == 1)
+            {
+                const auto result = entries.back();
+                entries.clear();
+                return result;
+            }
+            for (const auto &entry : entries)
+            {
+                lower_ = std::min(lower_, entry.first);
+            }
+            // 下限と異なる最上位ビットが必ず下がるので、同じ列には戻らない。
+            for (const auto &[length, index] : entries)
+            {
+                push(length, index);
+            }
+            // 大きな列の容量を再分配のたびに残さない。
+            if (entries.size() >= 4096)
+            {
+                std::vector<Entry>().swap(entries);
+            }
+            else
+            {
+                entries.clear();
+            }
+        }
+        const auto result = buckets_[0].back();
+        buckets_[0].pop_back();
+        return result;
+    }
+};
 
 struct WalkShortestTree
 {
-    std::vector<std::uint64_t> distance;
-    std::vector<std::size_t> next_edge;
+    struct Vertex
+    {
+        std::uint64_t distance = kWalkUnreachable;
+        std::size_t next_edge = kWalkNoNode;
+    };
+    std::vector<Vertex> vertices;
     std::vector<int> settled;
 };
 
@@ -80,7 +177,7 @@ inline WalkShortestTree shortest_tree_to_walk_target(
             throw std::invalid_argument("k_shortest_walk_lengths: negative edge weight");
         }
 #endif
-        ++offsets[static_cast<std::size_t>(edge.to) + 1];
+        ++offsets[edge.to];
     }
     for (std::size_t i = 1; i < offsets.size(); ++i)
     {
@@ -88,27 +185,23 @@ inline WalkShortestTree shortest_tree_to_walk_target(
     }
 
     std::vector<std::size_t> incoming(edges.size());
+    // 終端から逆順に埋めると、各位置に入辺列の先頭が残る。
+    for (auto i = edges.size(); i != 0; --i)
     {
-        auto cursor = offsets;
-        for (std::size_t i = 0; i < edges.size(); ++i)
-        {
-            incoming[cursor[edges[i].to]++] = i;
-        }
+        incoming[--offsets[edges[i - 1].to]] = i - 1;
     }
 
     WalkShortestTree tree{
-        std::vector<std::uint64_t>(count, kWalkUnreachable),
-        std::vector<std::size_t>(count, kWalkNoNode),
+        std::vector<WalkShortestTree::Vertex>(count),
         {},
     };
     WalkDistanceQueue queue;
-    tree.distance[target] = 0;
+    tree.vertices[target].distance = 0;
     queue.emplace(0, target);
     while (!queue.empty())
     {
-        const auto [distance, v] = queue.top();
-        queue.pop();
-        if (distance != tree.distance[v])
+        const auto [distance, v] = queue.pop();
+        if (distance != tree.vertices[v].distance)
         {
             continue;
         }
@@ -118,11 +211,11 @@ inline WalkShortestTree shortest_tree_to_walk_target(
             const auto index = incoming[p];
             const auto &edge = edges[index];
             const auto next = add_walk_lengths(distance, static_cast<std::uint64_t>(edge.weight));
-            if (next < tree.distance[edge.from])
+            if (next < tree.vertices[edge.from].distance)
             {
-                tree.distance[edge.from] = next;
+                tree.vertices[edge.from].distance = next;
                 // 確定済み頂点への辺を選ぶので、零重みの閉路でも木は循環しない。
-                tree.next_edge[edge.from] = index;
+                tree.vertices[edge.from].next_edge = index;
                 queue.emplace(next, edge.from);
             }
         }
@@ -227,7 +320,7 @@ inline std::vector<std::int64_t> k_shortest_walk_lengths(
         return {};
     }
     const auto tree = detail::shortest_tree_to_walk_target(n, target, edges);
-    const auto shortest = tree.distance[source];
+    const auto shortest = tree.vertices[source].distance;
     if (shortest == detail::kWalkUnreachable)
     {
         return {};
@@ -244,18 +337,18 @@ inline std::vector<std::int64_t> k_shortest_walk_lengths(
     for (std::size_t i = 0; i < edges.size(); ++i)
     {
         const auto &edge = edges[i];
-        if (tree.distance[edge.to] == detail::kWalkUnreachable || tree.next_edge[edge.from] == i)
+        if (tree.vertices[edge.to].distance == detail::kWalkUnreachable || tree.vertices[edge.from].next_edge == i)
         {
             continue;
         }
         // 64ビットに収まらない長さは上限直後へまとめる。そこまで到達した場合だけ例外にする。
-        const auto length = detail::add_walk_lengths(static_cast<std::uint64_t>(edge.weight), tree.distance[edge.to]);
-        const auto extra = length - tree.distance[edge.from];
+        const auto length = detail::add_walk_lengths(static_cast<std::uint64_t>(edge.weight), tree.vertices[edge.to].distance);
+        const auto extra = length - tree.vertices[edge.from].distance;
         alternatives[edge.from] = heap.insert(alternatives[edge.from], extra, edge.to);
     }
     for (int v : tree.settled)
     {
-        const auto parent = tree.next_edge[v];
+        const auto parent = tree.vertices[v].next_edge;
         if (parent != kNone)
         {
             alternatives[v] = heap.inherit(alternatives[v], alternatives[edges[parent].to]);
@@ -269,8 +362,7 @@ inline std::vector<std::int64_t> k_shortest_walk_lengths(
     }
     while (!queue.empty())
     {
-        const auto [length, selected] = queue.top();
-        queue.pop();
+        const auto [length, selected] = queue.pop();
         result.push_back(detail::checked_walk_length(length));
         if (result.size() == k)
         {

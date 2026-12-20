@@ -6,7 +6,7 @@
 // SPDX-License-Identifier: CC0-1.0
 // 生成版: Clang用。
 // 生成元: Graph/Tree_Diameter.cpp
-// 参考（2回の木の走査）: https://ei1333.github.io/luzhiled/snippets/tree/tree-diameter.html
+// 参考（別解・2回の木の走査）: https://ei1333.github.io/luzhiled/snippets/tree/tree-diameter.html
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/tree_diameter.md
 //
 // API一覧
@@ -17,10 +17,10 @@
 // 長さがstd::int64_tの範囲を超えるとstd::overflow_error。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
-#include <numeric>
 #include <span>
 #include <stdexcept>
 #include <vector>
@@ -67,7 +67,16 @@ inline TreeDiameterResult tree_diameter(int n, std::span<const TreeDiameterEdge>
         return {0, {0}};
     }
 
-    std::vector<std::size_t> offset(vertices + 1);
+    struct State
+    {
+        int degree = 0;
+        int neighbor = 0;
+        std::int64_t weight = 0;
+        std::int64_t best = 0;
+        int child = -1;
+        int depth = 1;
+    };
+    std::vector<State> states(vertices);
     for (const auto &[from, to, weight] : edges)
     {
 #ifndef SKIP_RUNTIME_CHECKS
@@ -80,84 +89,72 @@ inline TreeDiameterResult tree_diameter(int n, std::span<const TreeDiameterEdge>
             throw std::invalid_argument("tree_diameter: loop or negative weight");
         }
 #endif
-        ++offset[from];
-        ++offset[to];
-    }
-    std::partial_sum(offset.begin(), offset.end(), offset.begin());
-
-    struct Arc
-    {
-        int to;
-        std::int64_t weight;
-    };
-    std::vector<Arc> arcs(2 * edges.size());
-    // 各頂点の区間を後ろから埋めると、offsetをそのまま区間の先頭に使える。
-    for (const auto &[from, to, weight] : edges)
-    {
-        arcs[--offset[from]] = {to, weight};
-        arcs[--offset[to]] = {from, weight};
+        ++states[from].degree;
+        ++states[to].degree;
+        states[from].neighbor ^= to;
+        states[to].neighbor ^= from;
+        states[from].weight ^= weight;
+        states[to].weight ^= weight;
     }
 
-    std::vector<int> parent(vertices, -1);
-    std::vector<std::int64_t> distance(vertices);
-    std::vector<int> order;
-    order.reserve(vertices);
-
-    const auto farthest_from = [&](int root, [[maybe_unused]] bool check_tree)
+    TreeDiameterResult result{0, {}};
+    int left = -1, center = 0, right = -1, path_size = 1;
+    [[maybe_unused]] int removed = 0;
+    for (int start = 0; start < n; ++start)
     {
-        int farthest = root;
-        order.clear();
-        order.push_back(root);
-        parent[root] = root;
-        distance[root] = 0;
-        for (std::size_t i = 0; i < order.size(); ++i)
+        int u = start;
+        while (states[u].degree == 1)
         {
-            const int from = order[i];
-            for (std::size_t j = offset[from]; j < offset[from + 1]; ++j)
+            // 残る辺が1本なら、隣接頂点と重みの XOR はその辺の値そのもの。
+            auto &leaf = states[u];
+            const int v = leaf.neighbor;
+            auto &next = states[v];
+            leaf.degree = 0;
+            --next.degree;
+            next.neighbor ^= u;
+            next.weight ^= leaf.weight;
+            ++removed;
+
+            if (leaf.weight > std::numeric_limits<std::int64_t>::max() - leaf.best - next.best)
             {
-                const auto &[to, weight] = arcs[j];
-                if (to == parent[from])
-                {
-                    continue;
-                }
-#ifndef SKIP_RUNTIME_CHECKS
-                if (check_tree && parent[to] != -1)
-                {
-                    throw std::invalid_argument("tree_diameter: cycle");
-                }
-#endif
-                if (weight > std::numeric_limits<std::int64_t>::max() - distance[from])
-                {
-                    throw std::overflow_error("tree_diameter: path length overflow");
-                }
-
-                parent[to] = from;
-                distance[to] = distance[from] + weight;
-                if (distance[to] > distance[farthest])
-                {
-                    farthest = to;
-                }
-                order.push_back(to);
+                throw std::overflow_error("tree_diameter: path length overflow");
             }
+            const auto branch = leaf.best + leaf.weight;
+            if (branch + next.best > result.length)
+            {
+                // v の child は今後変わる。両側とも削除済みの頂点から復元する。
+                result.length = branch + next.best;
+                left = u;
+                center = v;
+                right = next.child;
+                path_size = leaf.depth + next.depth;
+            }
+            if (branch > next.best)
+            {
+                next.best = branch;
+                next.child = u;
+                next.depth = leaf.depth + 1;
+            }
+            u = v;
         }
-        return farthest;
-    };
-
-    const int start = farthest_from(0, true);
+    }
 #ifndef SKIP_RUNTIME_CHECKS
-    if (order.size() != vertices)
+    if (removed != n - 1)
     {
-        throw std::invalid_argument("tree_diameter: disconnected");
+        throw std::invalid_argument("tree_diameter: cycle");
     }
 #endif
-    const int end = farthest_from(start, false);
-
-    TreeDiameterResult result{distance[end], {}};
-    for (int vertex = end; vertex != start; vertex = parent[vertex])
+    result.path.reserve(path_size);
+    for (int v = left; v != -1; v = states[v].child)
     {
-        result.path.push_back(vertex);
+        result.path.push_back(v);
     }
-    result.path.push_back(start);
+    std::reverse(result.path.begin(), result.path.end());
+    result.path.push_back(center);
+    for (int v = right; v != -1; v = states[v].child)
+    {
+        result.path.push_back(v);
+    }
     return result;
 }
 

@@ -75,10 +75,70 @@ void check(const std::vector<int> &cap, const std::vector<Edge> &edges, std::int
     }
     assert(sum == expected);
 }
+
+void check_star(int leaves, int limit, bool tied)
+{
+    std::vector<int> cap(leaves + 1, 1);
+    cap[0] = limit;
+    std::vector<Edge> edges;
+    std::vector<std::size_t> ids;
+    for (int i = 0; i < leaves; ++i)
+    {
+        const auto value = tied ? 5 : (std::int64_t{1} << (i % 45)) + i % 7;
+        // 葉を外す順と辺番号の順を逆にする。
+        edges.push_back({0, leaves - i, value});
+        ids.push_back(i);
+    }
+    std::stable_sort(ids.begin(), ids.end(), [&](auto a, auto b)
+                     { return edges[a].weight > edges[b].weight; });
+    ids.resize(limit);
+    std::int64_t expected = 0;
+    for (auto id : ids)
+    {
+        expected += edges[id].weight;
+    }
+    auto result = maximum_weight_tree_b_matching(cap, edges);
+    std::sort(ids.begin(), ids.end());
+    std::sort(result.edge_ids.begin(), result.edge_ids.end());
+    assert(result.edge_ids == ids);
+    assert(result.weight == expected);
+}
+
+void check_large_trees()
+{
+    for (int leaves : {15, 16, 17, 255, 256, 257, 1025})
+    {
+        for (int limit : {1, 2, leaves / 2, leaves - 1, leaves})
+        {
+            check_star(leaves, limit, true);
+            check_star(leaves, limit, false);
+        }
+    }
+    // 親辺を選ぶので、同点の3本のうち辺番号が小さい2本だけが残る。
+    const std::vector<Edge> edges{{1, 4, 8}, {1, 3, 8}, {1, 2, 8}, {0, 1, 11}};
+    const std::array cap{1, 3, 1, 1, 1};
+    auto result = maximum_weight_tree_b_matching(cap, edges);
+    std::sort(result.edge_ids.begin(), result.edge_ids.end());
+    assert((result.edge_ids == std::vector<std::size_t>{0, 1, 3}));
+    assert(result.weight == 27);
+
+    constexpr int n = 100000;
+    std::vector<Edge> path;
+    for (int i = 1; i < n; ++i)
+    {
+        path.push_back({i, i - 1, 1});
+    }
+    check(std::vector<int>(n, 1), path, n / 2);
+}
 } // namespace
 
 int main()
 {
+    check_large_trees();
+    // 頂点番号を int で表せない木。実際の巨大配列は不要。
+    constexpr auto too_many = static_cast<std::size_t>(std::numeric_limits<int>::max()) + 1;
+    expect_error<std::invalid_argument>([&]
+                                        { sirkit::detail::check_tree_b_matching_size(too_many + 1, too_many); });
     check({}, {}, 0);
     check({0}, {}, 0);
     check({999}, {}, 0);
@@ -137,6 +197,8 @@ int main()
                                             static_cast<void>(maximum_weight_tree_b_matching(bad_count, {&invalid, 1}));
                                         });
     }
+    expect_error<std::invalid_argument>([&]
+                                        { check({1, 1, 1, 1}, {{0, 0, 1}, {1, 2, 2}, {2, 3, 3}}, 0); });
     const std::array disconnected{Edge{0, 1, 4}, Edge{1, 0, 5}};
     expect_error<std::invalid_argument>([&]
                                         {
