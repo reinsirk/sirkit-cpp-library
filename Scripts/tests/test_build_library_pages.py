@@ -634,6 +634,8 @@ for (const [query, source] of Object.entries({json.dumps(cases, ensure_ascii=Fal
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "Auto").mkdir()
+            for guide in pages.AUTO_GUIDES:
+                (root / guide).write_text("# Guide\n", encoding="utf-8")
             (root / "Auto/README.md").write_text("# Auto\n[合成](synthesis.md#samples)\n", encoding="utf-8")
             (root / "Auto/synthesis.md").write_text(
                 "# 合成\n## サンプル\n[使用例](examples/synthesis.cpp)\n", encoding="utf-8")
@@ -645,6 +647,19 @@ for (const [query, source] of Object.entries({json.dumps(cases, ensure_ascii=Fal
             self.assertIn("{{ '/auto/synthesis.html' | relative_url }}#samples", overview)
             self.assertIn("{{ '/auto/index.html' | relative_url }}", synthesis)
             self.assertIn("/blob/recorded-revision/Auto/examples/synthesis.cpp", synthesis)
+
+    def test_auto_index_links_to_all_published_guides(self):
+        root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            pages.write_auto_guides(root, output, set(), "revision")
+            index = (output / "auto/index.md").read_text(encoding="utf-8")
+            for path in (root / "Auto").glob("*.md"):
+                if path.name == "README.md":
+                    continue
+                link = pages.AUTO_GUIDES["Auto/" + path.name]
+                self.assertIn(pages.site_link(link), index)
+                self.assertTrue((output / link).with_suffix(".md").is_file())
 
     def test_auto_navigation_requires_a_link_to_the_local_guide(self):
         with tempfile.TemporaryDirectory() as directory:

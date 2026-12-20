@@ -45,7 +45,13 @@ SOURCE_GROUPS = {"DataStructure": "データ構造", "Graph": "グラフ", "Math
                  "Geometry": "幾何", "Algorithm": "アルゴリズム", "Internal": "内部部品"}
 VARIANT_MANIFEST = "Variants/manifest.json"
 VARIANT_GUIDE = "Document/fast_variants.md"
-AUTO_GUIDES = {"Auto/README.md": "auto/index.html", "Auto/synthesis.md": "auto/synthesis.html"}
+AUTO_GUIDES = {
+    "Auto/README.md": "auto/index.html",
+    **{f"Auto/{name}.md": f"auto/{name}.html" for name in (
+        "synthesis", "weighted_automaton", "dfa", "recurrence", "sparse_interpolation",
+        "monoid", "incremental", "greedy", "oracle_batch",
+    )},
+}
 PAGE_KEYWORDS = ".competitive-verifier/page-keywords.json"
 SEARCH_INDEX = "assets/library-search.json"
 SEARCH_SCRIPT = "assets/library-search.mjs"
@@ -1013,10 +1019,11 @@ def build(root: Path, output: Path, reports: list[Path], *, production: bool = F
         subprocess.run(["bundle", "exec", "jekyll", "build", "--destination", str(output / "site")], cwd=output / "jekyll", check=True)
         auto_pages = {page.removesuffix(".html") for page in AUTO_GUIDES.values()}
         auto_home = AUTO_GUIDES["Auto/README.md"]
-        auto_details = AUTO_GUIDES["Auto/synthesis.md"]
+        auto_details = set(AUTO_GUIDES.values()) - {auto_home}
         navigation = {page: {auto_home} for page in ("index", *downloads)}
-        navigation[auto_home.removesuffix(".html")] = {auto_details}
-        navigation[auto_details.removesuffix(".html")] = {auto_home}
+        navigation[auto_home.removesuffix(".html")] = auto_details
+        for guide in auto_details:
+            navigation[guide.removesuffix(".html")] = {auto_home}
         validation = validate_site(output / "site",
                                    set(files) | set(downloads) | auto_pages | {"fast-guide", "licenses/index"}, baseurl,
                                    page_apis, downloads, version_links, expected_search=index,
