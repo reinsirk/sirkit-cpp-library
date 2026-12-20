@@ -20570,6 +20570,32 @@
       }
     },
     {
+      "id": "wide_prefix_sum",
+      "title": "Point Add Range Sum",
+      "status": "current_ac",
+      "judge": "judge.yosupo.jp",
+      "problem_url": "https://judge.yosupo.jp/problem/point_add_range_sum",
+      "libraries": [
+        "DataStructure/Wide_Prefix_Sum.cpp"
+      ],
+      "source_hashes": {
+        "DataStructure/Wide_Prefix_Sum.cpp": "16665884fda76f35c2a3f167fc826d8cd4f79bcd8ca887d5eaaac58fba755a26"
+      },
+      "submission": "Verify/current/submissions/wide_prefix_sum.cpp",
+      "submission_sha256": "2058c2c7cd538096dbf8d6719dd6386a71f7c797e68139ebe6c998d28721ef0f",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://judge.yosupo.jp/submission/425946",
+        "submission_sha256": "e0cc13164c1bee75a362df0fd6aa844e8198681e0297e92c9683d13fb6b0a032",
+        "uploaded_source_sha256": "c456098dba542860b94ca7d1e87b6adcb705a40f613deb13a2b9541c58f5d75b",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 41.0
+      }
+    },
+    {
       "id": "wildcard_pattern_matching",
       "title": "Wildcard Pattern Matching",
       "status": "current_ac",
@@ -21413,7 +21439,7 @@
     }
   ],
   "counts": {
-    "current_ac": 766,
+    "current_ac": 767,
     "source_changed": 17,
     "tests_changed": 0,
     "unsubmitted": 0,

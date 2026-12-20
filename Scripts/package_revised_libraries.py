@@ -18,6 +18,7 @@ except ImportError:
 
 LIBRARIES = {
     "heap_selection_example.cpp": "Algorithm/Heap_Selection.cpp",
+    "wide_prefix_sum_example.cpp": "DataStructure/Wide_Prefix_Sum.cpp",
     "extremum_search_example.cpp": "Algorithm/Extremum_Search.cpp",
     "tree_diameter_partition_example.cpp": "Graph/Tree_Diameter_Partition.cpp",
     "bellman_ford_example.cpp": "Graph/Bellman-Ford.cpp",

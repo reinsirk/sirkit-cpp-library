@@ -11,6 +11,7 @@ HashMapの削除とiteratorの計算量は[HashMapの説明](../Document/hash_ma
 
 | ファイル | 対応する検証 |
 | --- | --- |
+| [Wide_Prefix_Sum.cpp](Wide_Prefix_Sum.cpp) | [Point Add Range Sum](../Verify/current/submissions/wide_prefix_sum.cpp) |
 | [Binary_Trie.cpp](Binary_Trie.cpp) | [Set Xor-Min](../Verify/current/submissions/binary_trie.cpp) |
 | [Compressed_Binary_Trie.cpp](Compressed_Binary_Trie.cpp) | [Set Xor-Min（圧縮版）](../Verify/current/submissions/compressed_binary_trie.cpp) |
 | [Hash_map.cpp](Hash_map.cpp) | [Associative Array](../Verify/current/submissions/hash_map.cpp) |
