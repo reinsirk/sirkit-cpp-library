@@ -530,6 +530,16 @@ class QualityTests(unittest.TestCase):
         self.assertEqual(self.category(report, "performance")["status"], "PASS")
         self.assertIn("参考値", quality.markdown(report))
         self.assertIn("基準の最悪ケース", quality.markdown(report))
+        combined = deepcopy(value)
+        combined.update(regression_policy=quality.performance_regression.CASE_POLICY,
+                        status="FAIL", performance_regression_passed=False,
+                        worst_case_confirmations={"fenwick": deepcopy(groups)})
+        for item in combined["results"]:
+            for times in item["samples_ns"].values():
+                times *= 2
+        self.assertFalse(self.aggregate(combined)["errors"])
+        combined["worst_case_confirmations"]["fenwick"]["64:0"]["current"][0] += 1
+        self.assertTrue(self.aggregate(combined)["errors"])
         value["worst_case_regressions"]["fenwick"]["baseline_case"] = "64:0"
         self.assertTrue(self.aggregate(value)["errors"])
 
@@ -561,6 +571,19 @@ class QualityTests(unittest.TestCase):
         self.assertEqual(data["evidence"][1]["performance_regression"]["status"], "FAIL")
         self.assertEqual(row["worst_case_regression"]["baseline_case"], "example_00")
         self.assertEqual(row["worst_case_regression"]["observed_case"], "max_random_00")
+        combined = deepcopy(value)
+        combined.update(regression_policy=quality.performance_regression.CASE_POLICY,
+                        status="FAIL", performance_regression_passed=False, performance_regression_counts={"FAIL": 1})
+        updated, = combined["results"]
+        updated["worst_case_confirmation"] = deepcopy(groups)
+        for case in updated["cases"]:
+            case["cpu_samples_ns"] = {k: v * 2 for k, v in case["cpu_samples_ns"].items()}
+            case["samples_ns"] = deepcopy(case["cpu_samples_ns"])
+        checked = self.aggregate(combined)
+        self.assertFalse(checked["errors"])
+        self.assertEqual(self.category(checked, "performance")["status"], "FAIL")
+        del updated["worst_case_confirmation"]
+        self.assertTrue(self.aggregate(combined)["errors"])
         for wrong_profile in ("local", "unknown"):
             with self.subTest(profile=wrong_profile):
                 self.assertTrue(self.aggregate({**value, "regression_profile": wrong_profile})["errors"])

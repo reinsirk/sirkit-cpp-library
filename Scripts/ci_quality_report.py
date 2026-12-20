@@ -613,7 +613,7 @@ def worst_case_mode(value: dict, regression_mode: bool) -> bool:
     policy = value.get("regression_policy")
     if policy is None:
         return False
-    if not regression_mode or policy != performance_regression.WORST_CASE_POLICY:
+    if not regression_mode or policy not in (performance_regression.WORST_CASE_POLICY, performance_regression.CASE_POLICY):
         raise ReportError("性能退行の集計方法が不正です")
     return True
 
@@ -665,11 +665,30 @@ def checked_performance_regression(enabled: bool, row: dict, metric: str,
 
 
 def checked_worst_case(metric: str, paired: dict, recorded: dict | None, initial: dict | None,
-                       repetitions: int, *, profile: str, lost: set[str] | None = None) -> None:
+                       repetitions: int, *, profile: str, individual: bool = False, lost: set[str] | None = None) -> None:
     expected = performance_regression.evaluate_worst(metric, paired, profile=profile) if paired else None
     if recorded != expected:
         raise ReportError("最悪ケースの判定が生データと一致しません")
     lost = lost or set()
+    if individual:
+        if initial is not None and (not isinstance(initial, dict) or not initial):
+            raise ReportError("再測定前の記録が不正です")
+        initial = initial or {}
+        if not lost <= initial.keys() or initial.keys() - paired.keys() - lost:
+            raise ReportError("再測定のケースが一致しません")
+        first = {**paired, **initial}
+        retry = performance_regression.confirmation_cases(metric, first, profile=profile)
+        if retry != initial.keys():
+            raise ReportError("再測定対象が初回の判定と一致しません")
+        for key, samples in first.items():
+            for role, times in samples.items():
+                if len(times) != repetitions or metric == "kernel_elapsed_ns" and min(times) < 1:
+                    raise ReportError("初回測定の反復数または時間が不正です")
+                if key in paired:
+                    merged = paired[key][role]
+                    if len(merged) != repetitions * (2 if key in retry else 1) or merged[:repetitions] != times:
+                        raise ReportError("初回と再測定の集計が一致しません")
+        return
     if initial is None:
         if lost or expected and expected["status"] == "FAIL":
             raise ReportError("最悪ケースの再測定がありません")
@@ -711,6 +730,7 @@ def collect_performance(value: dict, root: Path, entries: dict, append) -> None:
         raise ReportError("性能測定の状態が不正です")
     regression_mode = validate_regression_mode(value)
     worst_mode = worst_case_mode(value, regression_mode)
+    individual = value.get("regression_policy") == performance_regression.CASE_POLICY
     regression_profile = report_regression_profile(value, worst_mode)
     worst_results = value.get("worst_case_regressions", {})
     confirmations = value.get("worst_case_confirmations", {})
@@ -734,8 +754,9 @@ def collect_performance(value: dict, root: Path, entries: dict, append) -> None:
         samples = row.get("samples_ns"); medians = row.get("median_ns")
         if not isinstance(samples, dict) or not isinstance(medians, dict) or set(samples) not in ({"current"}, {"base", "current"}) or set(medians) != set(samples):
             raise ReportError("性能測定の生データが不足しています")
+        count = len(samples["current"]) if individual and "base" in samples and isinstance(samples["current"], list) else repetitions
         for stage, times in samples.items():
-            if not isinstance(times, list) or len(times) != repetitions:
+            if not isinstance(times, list) or not times or len(times) != count:
                 raise ReportError("性能測定の反復数が一致しません")
             for time in times:
                 integer(time, minimum=1)
@@ -791,6 +812,10 @@ def collect_performance(value: dict, root: Path, entries: dict, append) -> None:
                 raise ReportError("本体性能の最悪ケース集計にケースの重複があります")
             group[case_key] = samples
         regressed = (worst or {}).get("status") == "FAIL" if worst_mode else regression.get("performance_regression", {}).get("status") == "FAIL"
+        if individual:
+            regression["individual_gate"] = True
+            regression["repeated"] = count > repetitions
+            regressed |= regression["performance_regression"]["status"] == "FAIL"
         if worst is not None:
             regression["worst_case_regression"] = worst
             if ratio is not None:
@@ -809,7 +834,7 @@ def collect_performance(value: dict, root: Path, entries: dict, append) -> None:
             status = "FAIL"
         append(library, "performance", dict(status=status, id=identifier, scope="代表本体（入出力・Verify mainは除外）",
                size=key[1], pattern=key[2], scale=scale, scale_scope=value.get("scale_scope"),
-               rounds=key[3], repetitions=repetitions, warmups=value.get("warmups"), samples_ns=samples,
+               rounds=key[3], repetitions=count, warmups=value.get("warmups"), samples_ns=samples,
                median_ns=medians, current_over_base=ratio, comparison="MEASURED" if ratio is not None else "NOT_REQUESTED" if value.get("comparison_requested") is False else "NO_BASELINE",
                compiler=value.get("compiler"), flags=value["flags"], cpu_model=value.get("cpu_model"),
                base_revision=value.get("base_revision"), source_mismatches=changed,
@@ -822,7 +847,7 @@ def collect_performance(value: dict, root: Path, entries: dict, append) -> None:
             raise ReportError("本体性能の最悪ケース集計に対象の欠落・追加があります")
         for identifier, paired in paired_by_id.items():
             checked_worst_case("kernel_elapsed_ns", paired, worst_results[identifier],
-                               confirmations.get(identifier), repetitions, profile=regression_profile)
+                               confirmations.get(identifier), repetitions, profile=regression_profile, individual=individual)
     validate_regression_summary(value, regressions_passed and compared == len(rows), failed_case=not regressions_passed)
     if compared != value.get("compared_cases") or len(rows) - compared != value.get("uncompared_cases"):
         raise ReportError("性能測定の集約件数と実行結果が不一致です")
@@ -963,6 +988,7 @@ def collect_all_performance(value: dict, root: Path, entries: dict, append) -> N
     changed_global += mismatches(root, {relative(runner.get("source")): sha(runner.get("sha256"))})
     regression_mode = validate_regression_mode(value)
     worst_mode = worst_case_mode(value, regression_mode)
+    individual = value.get("regression_policy") == performance_regression.CASE_POLICY
     regression_profile = report_regression_profile(value, worst_mode)
     limits = recorded_performance_limits(value, root)
     for row in rows:
@@ -1014,8 +1040,9 @@ def collect_all_performance(value: dict, root: Path, entries: dict, append) -> N
             samples, medians = case.get("samples_ns"), case.get("median_ns")
             if not isinstance(samples, dict) or set(samples) not in ({"current"}, {"base", "current"}) or not isinstance(medians, dict) or set(medians) != set(samples):
                 raise ReportError("全体性能の生データが不足しています")
+            count = len(samples["current"]) if individual and "base" in samples and isinstance(samples["current"], list) else repetitions
             for role, times in samples.items():
-                if not isinstance(times, list) or len(times) != repetitions:
+                if not isinstance(times, list) or not times or len(times) != count:
                     raise ReportError("全体性能の反復数が一致しません")
                 for ns in times:
                     integer(ns, minimum=1)
@@ -1041,7 +1068,7 @@ def collect_all_performance(value: dict, root: Path, entries: dict, append) -> N
             if not isinstance(cpu_samples, dict) or not isinstance(cpu_medians, dict) or set(cpu_samples) != set(samples) or set(cpu_medians) != set(samples):
                 raise ReportError("子プロセスCPU時間の記録が不足しています")
             for role, times in cpu_samples.items():
-                if not isinstance(times, list) or len(times) != repetitions:
+                if not isinstance(times, list) or len(times) != count:
                     raise ReportError("子プロセスCPU時間の反復数が一致しません")
                 for ns in times:
                     integer(ns)
@@ -1057,6 +1084,10 @@ def collect_all_performance(value: dict, root: Path, entries: dict, append) -> N
                 paired[case["name"]] = cpu_samples
             regressed = ((worst or {}).get("status") == "FAIL" or (unavailable or {}).get("status") == "FAIL"
                          if worst_mode else regression.get("performance_regression", {}).get("status") == "FAIL")
+            if individual:
+                regression["individual_gate"] = True
+                regression["repeated"] = count > repetitions
+                regressed |= regression["performance_regression"]["status"] == "FAIL"
             if worst is not None:
                 regression["worst_case_regression"] = worst
             if changed:
@@ -1072,7 +1103,7 @@ def collect_all_performance(value: dict, root: Path, entries: dict, append) -> N
                    timing_scope=value.get("timing_scope"), absolute_current=True, size_profile=value["size_profile"],
                    size=integer(case.get("input_bytes")), size_unit="input_bytes", pattern=case["name"],
                    workload=case.get("metadata", {}), combined_libraries=row["libraries"],
-                   repetitions=repetitions, warmups=value["warmups"], samples_ns=samples,
+                   repetitions=count, warmups=value["warmups"], samples_ns=samples,
                    median_ns=medians, cpu_samples_ns=cpu_samples, cpu_median_ns=cpu_medians,
                    current_over_base=ratio, comparison=comparison, compiler=compiler,
                    flags=value["flags"], cpu_model=value.get("cpu_model"), platform=value.get("platform"),
@@ -1082,10 +1113,10 @@ def collect_all_performance(value: dict, root: Path, entries: dict, append) -> N
                    **({"baseline_failure": case["baseline_failure"]} if regression_mode and "baseline_failure" in case else {})))
         if worst_mode:
             checked_worst_case("child_cpu_ns", paired, worst, initial, repetitions,
-                               profile=regression_profile, lost=lost)
+                               profile=regression_profile, lost=lost, individual=individual)
     if regression_mode:
         if worst_mode:
-            counts = Counter(ci_performance_all.library_regression_status(row) for row in rows)
+            counts = Counter(ci_performance_all.library_regression_status(row, individual=individual) for row in rows)
         else:
             counts = Counter(case["performance_regression"]["status"] for row in rows for case in row.get("cases", []))
         recorded_counts = value.get("performance_regression_counts")
@@ -1294,13 +1325,14 @@ def performance_timing_cells(row: dict) -> list[str]:
     ratio = "—"
     if regression and "baseline_median_ns" in regression:
         baseline = regression["baseline_median_ns"]
-        limit = None if row.get("worst_case_regression") else regression["limit_ns"]
+        advisory = row.get("worst_case_regression") and not row.get("individual_gate")
+        limit = None if advisory else regression["limit_ns"]
         if baseline:
             ratio = f"{regression['observed_median_ns'] / baseline:.3f}×"
         metric = "CPU" if regression["metric"] == "child_cpu_ns" else "wall"
         kind = "退行" if regression["status"] == "FAIL" else "通過"
-        confirmation = "・再測定" if "regression_confirmation" in row else ""
-        decision = "参考値" if row.get("worst_case_regression") else f"{kind}（{metric}{confirmation}）"
+        confirmation = "・再測定" if "regression_confirmation" in row or row.get("repeated") else ""
+        decision = "参考値" if advisory else f"{kind}（{metric}{confirmation}）"
         if fixed.get("status") == "FAIL":
             decision += "、固定上限超過"
     elif regression:
@@ -1373,7 +1405,7 @@ def markdown(report: dict) -> str:
     lines = ["# ローカルの品質検査", "", "合格と表示するのは、原本とテストのSHAが現在版に一致する結果です。オンラインACは別に表示します。",
              "正常系では入力例とAPIの契約を確認します。失敗系では、検査を有効にした版で期待した例外や失敗時の戻り値を確認します。確保やコールバックの失敗を起こすテストも含みます。異常終了は不合格です。",
              "Library Checkerの公式ケースは、外部の問題集の版を固定してローカルで照合します。「無し」は、対応するLibrary CheckerのVerifyが登録されていないライブラリです。",
-             "未測定・ソース変更・一部のみを区別します。性能は同じ条件内の参考値で、速度差だけでは合否を決めません。", "",
+             "未測定・ソース変更・一部のみを区別します。性能の比較には、測定時に指定した判定方式と許容幅を使います。", "",
              "実行状態: " + STATUS_LABELS[report["status"]], "",
              "| 通常版本体 | " + " | ".join(LABELS.values()) + " |", "| --- | " + " | ".join("---" for _ in CATEGORIES) + " |"]
     for library in report["libraries"]:

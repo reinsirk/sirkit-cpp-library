@@ -181,7 +181,7 @@ def markdown(report: dict) -> str:
         tolerance = performance_regression.tolerance_description(
             "kernel_elapsed_ns", report.get("regression_profile", performance_regression.LOCAL_PROFILE))
         lines.append("本体ごとに、基準・現在版それぞれのケース中央値の最大値を比較します。"
-                     f"上限は基準の最大値に{tolerance}を加えた値です。超過時は本体の全比較ケースを再測定します。")
+                     f"各ケースと最大値の上限は各基準値に{tolerance}を加えた値です。超過したケースと両版の最大ケースを再測定し、初回と合わせて判定します。")
     lines += ["", "状態: " + str(report["status"])]
     lines += ["", "コンパイル設定: " + code(report.get("compile_profile", "standard")),
               "フラグ: " + " ".join(map(code, report.get("flags", FLAGS)))]
@@ -198,7 +198,7 @@ def markdown(report: dict) -> str:
     if worst:
         descriptions = {(row["id"], f"{row['size']}:{row['pattern_id']}"):
                         f"{row['pattern']} ({row['size']:,})" for row in report["results"]}
-        lines += ["", "| 本体 | 比較件数 | 基準の最大ケース | 現在の最大ケース | 基準の最大値 ms | 現在の最大値 ms | 上限 ms | 退行判定 |",
+        lines += ["", "| 本体 | 比較件数 | 基準の最大ケース | 現在の最大ケース | 基準の最大値 ms | 現在の最大値 ms | 上限 ms | 最大値判定 |",
                   "| --- | ---: | --- | --- | ---: | ---: | ---: | --- |"]
         for identifier, gate in worst.items():
             before = code(descriptions[identifier, gate["baseline_case"]])
@@ -206,7 +206,7 @@ def markdown(report: dict) -> str:
             lines.append(f"| {identifier} | {gate['compared_cases']} | {before} | {after} | "
                          f"{gate['baseline_median_ns']/1e6:.3f} | {gate['observed_median_ns']/1e6:.3f} | "
                          f"{gate['limit_ns']/1e6:.3f} | {gate['status']} |")
-    lines += (["", "| 本体 | 入力 | 要素数 | 現在 ms | 基準 ms | 現在/基準 | ケース参考上限 ms | ケース参考判定 |",
+    lines += (["", "| 本体 | 入力 | 要素数 | 現在 ms | 基準 ms | 現在/基準 | ケース上限 ms | ケース判定 |",
                "| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |"] if compare else
               ["", "| 本体 | 入力 | 要素数 | 実行時間 ms | 固定予算 ms | 判定 |",
                "| --- | --- | ---: | ---: | ---: | --- |"])
@@ -262,12 +262,13 @@ def run(args: argparse.Namespace) -> int:
               "affinity": sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None,
               "results": [], "sources": {}}
     if args.base is not None:
-        report.update(regression_policy=performance_regression.WORST_CASE_POLICY, regression_profile=regression_profile,
+        report.update(regression_policy=performance_regression.CASE_POLICY, regression_profile=regression_profile,
                       worst_case_regressions={},
                       worst_case_confirmations={})
     write_report(output, report)
     try:
         revision = resolve_base(args.base) if args.base is not None else None
+        report["base_ref"] = args.base
         report["base_revision"] = revision
         report["comparison_requested"] = revision is not None
         limits = performance_limits.load(args.limits) if getattr(args, "limits", None) else None
@@ -322,10 +323,12 @@ def run(args: argparse.Namespace) -> int:
                 executables["current"] = build(compiler, current, fixture, common,
                                                directory / identifier, "current", flags)
 
-                def measure_row(case: dict, order: dict[str, Path]) -> dict:
+                def measure_row(case: dict, order: dict[str, Path], first: dict | None = None) -> dict:
                     size, pattern = case["size"], case["pattern_id"]
                     rounds = 1 if args.quick else max(1, 262144 // size)
                     row = measure(order, size, pattern, rounds, args.repetitions, args.warmups)
+                    if first is not None:
+                        row = performance_regression.merge_measurements(first, row)
                     if row["status"] == "MEASURED":
                         row["performance_regression"] = performance_regression.evaluate(
                             "kernel_elapsed_ns", row["samples_ns"], profile=regression_profile)
@@ -343,15 +346,16 @@ def run(args: argparse.Namespace) -> int:
                     write_report(output, report)
                 samples = paired_samples(report["results"][first_index:])
                 if samples:
-                    worst = performance_regression.evaluate_worst("kernel_elapsed_ns", samples, profile=regression_profile)
-                    if worst["status"] == "FAIL":
-                        report["worst_case_confirmations"][identifier] = samples
+                    retry = performance_regression.confirmation_cases("kernel_elapsed_ns", samples, profile=regression_profile)
+                    if retry:
+                        report["worst_case_confirmations"][identifier] = {k: samples[k] for k in sorted(retry)}
                         reversed_order = dict(reversed(tuple(executables.items())))
-                        confirmed = [measure_row(case, reversed_order) for case in plans[identifier]]
-                        worst = performance_regression.evaluate_worst(
-                            "kernel_elapsed_ns", paired_samples(confirmed), profile=regression_profile)
-                        report["results"][first_index:] = confirmed
-                    report["worst_case_regressions"][identifier] = worst
+                        for index, case in enumerate(plans[identifier], first_index):
+                            if f"{case['size']}:{case['pattern_id']}" in retry:
+                                report["results"][index] = measure_row(case, reversed_order, report["results"][index])
+                        samples = paired_samples(report["results"][first_index:])
+                    report["worst_case_regressions"][identifier] = performance_regression.evaluate_worst(
+                        "kernel_elapsed_ns", samples, profile=regression_profile)
                     write_report(output, report)
         expected = {(identifier, case["size"], case["pattern_id"])
                     for identifier, cases in plans.items() for case in cases}
@@ -368,11 +372,12 @@ def run(args: argparse.Namespace) -> int:
         report["status"] = ("CURRENT_ONLY" if revision is None else "NO_BASELINE" if not compared
                             else "PARTIAL" if report["uncompared_cases"] else "PASS")
         regressed = any(gate["status"] == "FAIL" for gate in report.get("worst_case_regressions", {}).values())
+        regressed |= any(row.get("performance_regression", {}).get("status") == "FAIL" for row in report["results"])
         if revision is not None:
             report["performance_regression_passed"] = compared == len(expected) and not regressed
         if regressed:
             report["status"] = "FAIL"
-            report["error"] = "再測定でも基準からの性能退行を検出しました。"
+            report["error"] = "初回と再測定の集計で性能退行を検出しました。"
         elif limits is not None and not report["performance_limits_passed"]:
             report["status"] = "FAIL"
             report["error"] = "固定性能予算を超過しました。正しさの照合結果と測定値はresultsへ保存しています。"
@@ -400,7 +405,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--id", action="append", choices=tuple(LIBRARIES))
     parser.add_argument("--quick", action="store_true", help="小規模の動作確認。性能判定には使わない")
     parser.add_argument("--repetitions", type=int, default=7)
-    parser.add_argument("--warmups", type=int, default=2)
+    parser.add_argument("--warmups", type=int, default=0)
     args = parser.parse_args(argv)
     if not 1 <= args.repetitions <= 100 or not 0 <= args.warmups <= 20:
         parser.error("repetitionsは1..100、warmupsは0..20")
