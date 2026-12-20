@@ -280,7 +280,8 @@
 | [functional\_graph\_fold\_max\_prefix](submissions/functional_graph_fold_max_prefix.cpp) | [AtCoder](https://atcoder.jp/contests/abc175/tasks/abc175_d) | 現行AC | [AC](https://atcoder.jp/contests/abc175/submissions/81192741) | 3 ms |
 | [furthest\_pair](submissions/furthest_pair.cpp) | [Library Checker](https://judge.yosupo.jp/problem/furthest_pair) | 現行AC | [AC](https://judge.yosupo.jp/submission/419850) | 80 ms |
 | [gcd\_of\_gaussian\_integers](submissions/gcd_of_gaussian_integers.cpp) | [Library Checker](https://judge.yosupo.jp/problem/gcd_of_gaussian_integers) | 現行AC | [AC](https://judge.yosupo.jp/submission/419851) | 33 ms |
-| [general\_matching](submissions/general_matching.cpp) | [Library Checker](https://judge.yosupo.jp/problem/general_matching) | 現行AC | [AC](https://judge.yosupo.jp/submission/421078) | 2 ms |
+| [general\_b\_matching](submissions/general_b_matching.cpp) | [Library Checker](https://judge.yosupo.jp/problem/general_matching) | 現行AC | [AC](https://judge.yosupo.jp/submission/425838) | 1 ms |
+| [general\_matching](submissions/general_matching.cpp) | [Library Checker](https://judge.yosupo.jp/problem/general_matching) | 現行AC | [AC](https://judge.yosupo.jp/submission/425839) | 2 ms |
 | [general\_weighted\_matching](submissions/general_weighted_matching.cpp) | [Library Checker](https://judge.yosupo.jp/problem/general_weighted_matching) | 現行AC | [AC](https://judge.yosupo.jp/submission/420442) | 266 ms |
 | [geometry\_area\_full](submissions/geometry_area_full.cpp) | ローカル | ローカル補足 | — | — |
 | [geometry\_area\_split](submissions/geometry_area_split.cpp) | ローカル | ローカル補足 | — | — |

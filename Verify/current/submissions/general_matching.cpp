@@ -1,9 +1,10 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 0a597ae9433da5497e43922129a3e326e863528aacb92b85879a9c85752fdf6c
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/general_matching
-// Submission: https://judge.yosupo.jp/submission/421078
+// Submission: https://judge.yosupo.jp/submission/425839
 
 // Library: Graph/General_Matching.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -17,7 +18,10 @@
 // reserve_edges(cap): 辺容量を予約、再確保時O(m)。edge_count()は自己loopを除いた追加件数。
 // edges(): 追加順のconst span<pair<int32_t,int32_t>>。重複・端点の入力順も保持する。
 // solve(): 現在の対応を最大マッチングへ拡張して総本数を返す。再帰なし。最大性既知ならO(1)。
-//   n頂点m辺としてO(n^3+nm)時間・追加O(n+m)領域。単純グラフではO(n^3)。
+//   n頂点m辺としてO(n+m min(n,m))時間・追加O(n+m)領域。
+// solve_b(limits): 頂点ごとの非負の次数上限を守る最大本数の辺集合。edges()の添字を昇順で返す。
+//   各辺は高々1回。通常の対応は変えない。補助頂点数は2m+Σmin(次数,上限)でINT32_MAX以下。
+//   O(n+m^2)時間、O(n+m)領域。完全二部の接続は一覧を共有する。
 // size()/empty()/matching_size()/is_maximum()/is_perfect(): O(1)。空グラフはperfect。
 // mate(v): 対応先のint32_t、未対応は-1。partners(): 全対応のconst span。各O(1)。
 // pairs(): u<vの対応辺をuの昇順で返す。O(n)時間・O(matching_size())領域。
@@ -32,9 +36,11 @@
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <memory>
 #include <numeric>
 #include <span>
 #include <stdexcept>
@@ -53,13 +59,107 @@ inline std::size_t GeneralMatchingArcCount(std::size_t edges) {
     return edges * 2;
 }
 
+inline std::int32_t GeneralMatchingCheckedNodes(std::size_t count)
+{
+    if (count > static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max()))
+        throw std::length_error("GeneralMatching::solve_b nodes");
+    return static_cast<std::int32_t>(count);
+}
+
 struct GeneralMatchingWorkspace {
-    std::vector<std::size_t> offsets, cursor;
-    std::vector<std::int32_t> neighbors, parent, base, queue;
-    std::vector<std::uint8_t> outer, ancestor, contracted;
-    std::uint8_t generation = 0;
+    std::vector<std::size_t> offsets;
+    std::unique_ptr<std::int32_t[]> storage;
+    std::span<std::int32_t> neighbors;
+    std::vector<std::int32_t> parent, base, queue;
+    std::vector<std::uint32_t> outer;
+    std::unique_ptr<std::int32_t[]> ancestor;
+    std::unique_ptr<std::int32_t[]> bridge;
+    // 探索木の偶数段だけを保持し、親から先にブロックへ詰める。
+    // 1ブロック内では path と live の共通ビットのうち最上位が、残っている直近の祖先。
+    struct Block {
+        std::size_t start;
+        std::uint32_t live;
+        std::int32_t up, count, top, leader;
+    };
+    std::vector<Block> blocks;
+    std::vector<std::int32_t> vertices;
+    std::unique_ptr<std::uint32_t[]> path;
+    std::int32_t width;
+
+    void prepare(std::size_t n) {
+        ancestor = std::make_unique_for_overwrite<std::int32_t[]>(n);
+        bridge = std::make_unique_for_overwrite<std::int32_t[]>(n);
+        path = std::make_unique_for_overwrite<std::uint32_t[]>(n);
+        width = std::bit_width(static_cast<std::uint32_t>(n));
+        // 根1点に、対応済みの辺ごとに1点ずつ。拡張前の領域も含めて各点4枠以下。
+        const auto count = n / 2 + 1;
+        blocks.reserve(count);
+        vertices.reserve(4 * count);
+    }
+    void add(std::int32_t x, std::int32_t p) noexcept {
+        if (p < 0 || blocks[base[p]].count == width) {
+            base[x] = static_cast<std::int32_t>(blocks.size());
+            path[x] = 1;
+            blocks.push_back({vertices.size(), 1, p, 1, base[x], -1});
+            vertices.push_back(x);
+            return;
+        }
+        base[x] = base[p];
+        auto &block = blocks[base[x]];
+        const auto k = block.count++;
+        // 格納場所の容量は2倍ずつ増やす。追加中に確保が起きないよう prepare で予約する。
+        if (std::has_single_bit(static_cast<std::uint32_t>(k))) {
+            const auto start = vertices.size();
+            vertices.resize(start + 2 * k);
+            std::copy_n(vertices.begin() + block.start, k, vertices.begin() + start);
+            block.start = start;
+        }
+        vertices[block.start + k] = x;
+        path[x] = path[p] | (std::uint32_t{1} << k);
+        block.live |= path[x] & ~path[p];
+    }
+    void contract(std::int32_t v, std::int32_t mate, std::int32_t common) noexcept {
+        // v と対応相手は同じ花に入る。以後どちらからでも最寄りの祖先を引ける。
+        ancestor[mate] = ancestor[v] = ~common;
+        blocks[base[v]].live &= ~std::bit_floor(path[v]);
+    }
+    std::int32_t leader(std::int32_t a) noexcept {
+        auto r = a;
+        while (blocks[r].leader >= 0) r = blocks[r].leader;
+        while (a != r) a = std::exchange(blocks[a].leader, r);
+        return r;
+    }
+    std::int32_t representative(std::int32_t vertex) noexcept {
+        if (ancestor[vertex] >= 0) return vertex;
+        auto v = ~ancestor[vertex];
+        if (ancestor[v] >= 0) return v;
+        std::int32_t lower = -1;
+        for (;;) {
+            auto a = base[v];
+            const auto bits = path[v] & blocks[a].live;
+            if (bits) {
+                const auto r = vertices[blocks[a].start + std::bit_width(bits) - 1];
+                ancestor[vertex] = ~r;
+                return r;
+            }
+            // 同一ブロックの最高点もなくなった。通過した満杯のブロック同士を併合する。
+            if (blocks[a].count == width) {
+                auto r = leader(a);
+                a = blocks[r].top;
+                if (lower >= 0) {
+                    if (blocks[r].leader > blocks[lower].leader) std::swap(r, lower);
+                    blocks[r].leader += blocks[lower].leader;
+                    blocks[lower].leader = r;
+                    blocks[r].top = a;
+                }
+                lower = r;
+            }
+            v = blocks[a].up;
+        }
+    }
     GeneralMatchingWorkspace(std::size_t n, std::size_t arcs)
-        : offsets(n + 1), cursor(n + 1), neighbors(arcs), parent(n) {}
+        : storage(std::make_unique_for_overwrite<std::int32_t[]>(arcs)),
+          neighbors(storage.get(), arcs), parent(n) {}
 };
 }
 #endif
@@ -79,92 +179,159 @@ class GeneralMatching {
         (void)vertex;
 #endif
     }
-    bool augment(std::int32_t root, /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::GeneralMatchingWorkspace& work) noexcept {
-        // cursorの先頭n要素は到達一覧、末尾は前回の到達数。
-        const auto previous_reached = work.cursor[partners_.size()];
-        if (previous_reached == 0 || previous_reached > partners_.size() / 4) {
-            std::fill(work.parent.begin(), work.parent.end(), -1);
-            std::iota(work.base.begin(), work.base.end(), std::int32_t{0});
-            std::fill(work.outer.begin(), work.outer.end(), std::uint8_t{0});
-        } else {
-            for (std::size_t index = 0; index < previous_reached; ++index) {
-                const auto vertex = work.cursor[index];
-                work.parent[vertex] = -1;
-                work.base[vertex] = static_cast<std::int32_t>(vertex);
-                work.outer[vertex] = 0;
-            }
-        }
-        // 前の一覧を読み終えてから、今回の到達一覧に置き換える。
-        std::size_t head = 0, tail = 0;
-        std::size_t reached = 1;
-        work.cursor[0] = static_cast<std::size_t>(root);
-        work.outer[static_cast<std::size_t>(root)] = 1; work.queue[tail++] = root;
-        auto join = [&](std::int32_t a, std::int32_t b) {
-            if (++work.generation == 0) {
-                std::fill(work.ancestor.begin(), work.ancestor.end(), std::uint8_t{0});
-                std::fill(work.contracted.begin(), work.contracted.end(), std::uint8_t{0});
-                work.generation = 1;
-            }
-            for (;;) {
-                a = work.base[static_cast<std::size_t>(a)];
-                work.ancestor[static_cast<std::size_t>(a)] = work.generation;
-                const auto mate = partners_[static_cast<std::size_t>(a)];
-                if (mate == -1) break;
-                a = work.parent[static_cast<std::size_t>(mate)];
-            }
-            for (;;) {
-                b = work.base[static_cast<std::size_t>(b)];
-                if (work.ancestor[static_cast<std::size_t>(b)] == work.generation) return b;
-                b = work.parent[static_cast<std::size_t>(partners_[static_cast<std::size_t>(b)])];
+    // 全未対応点を根にする。base は外点ならその根、内点は -2、未訪問点は -1。
+    // 異なる木をつなぐたびに対応を反転し、その2本の木は以降の探索に使わない。
+    // 外点間の辺がなければ増加路は存在しない。同じ木で見つけた場合は縮約に任せる。
+    template<class Adjacent>
+    bool batch(std::int32_t first, std::size_t bound, /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::GeneralMatchingWorkspace& work, const Adjacent& adjacent) noexcept {
+        const auto exchange = [&](std::int32_t x, std::int32_t y) {
+            while (true) {
+                const auto z = std::exchange(partners_[x], y);
+                if (z == -1) break;
+                x = work.parent[x];
+                partners_[z] = x;
+                y = z;
             }
         };
-        auto mark = [&](std::int32_t vertex, std::int32_t common, std::int32_t child) {
-            while (work.base[static_cast<std::size_t>(vertex)] != common) {
-                const auto mate = partners_[static_cast<std::size_t>(vertex)];
-                work.contracted[static_cast<std::size_t>(work.base[static_cast<std::size_t>(vertex)])] = work.generation;
-                work.contracted[static_cast<std::size_t>(work.base[static_cast<std::size_t>(mate)])] = work.generation;
-                work.parent[static_cast<std::size_t>(vertex)] = child;
-                child = mate; vertex = work.parent[static_cast<std::size_t>(mate)];
+        std::fill(work.base.begin(), work.base.end(), -1);
+        std::size_t tail = 0;
+        for (auto x = first; x < size(); ++x) {
+            if (partners_[x] < 0) {
+                work.base[x] = x;
+                work.queue[tail++] = x;
+            }
+        }
+        bool closed = true;
+        for (std::size_t h = 0; h < tail; ++h) {
+            const auto x = work.queue[h], r = work.base[x];
+            if (partners_[r] >= 0) continue;
+            const auto es = adjacent(static_cast<std::size_t>(x));
+            for (std::size_t i = 0; i < es.size(); ++i) {
+                const auto y = es[i], a = work.base[y];
+                if (a == -1) {
+                    const auto z = partners_[y];
+                    work.base[y] = -2;
+                    work.base[z] = r;
+                    work.parent[z] = x;
+                    work.queue[tail++] = z;
+                } else if (a >= 0) {
+                    closed = false;
+                    if (a == r || partners_[a] >= 0) continue;
+                    exchange(x, y);
+                    exchange(y, x);
+                    ++cardinality_;
+                    if (std::size_t(cardinality_) == bound) return true;
+                    break;
+                }
+            }
+        }
+        return closed;
+    }
+    template<class Adjacent>
+    bool augment(std::int32_t root, /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::GeneralMatchingWorkspace& work, const Adjacent &adjacent) noexcept {
+        // 始点は昇順。今回の外点を stamp、内点を stamp+1、確定済みを UINT32_MAX とする。
+        // stamp より小さければ、前の探索で訪れた頂点も含めて未訪問。
+        const auto stamp = 2u * static_cast<std::uint32_t>(root) + 1;
+        std::size_t head = 0, tail = 0;
+        work.ancestor[root] = 0;
+        std::int32_t generation = 0;
+        work.outer[root] = stamp;
+        work.queue[tail++] = root;
+        work.blocks.clear();
+        work.vertices.clear();
+        work.add(root, -1);
+        auto join = [&](std::int32_t a, std::int32_t b) {
+            // 1回の探索で花の縮約は頂点数未満。代表になり得る外点は追加時に印を消す。
+            ++generation;
+            // 両側から交互に祖先をたどり、共通祖先の上を何度も走査しない。
+            for (;;) {
+                a = work.representative(a);
+                if (work.ancestor[a] == generation) return a;
+                work.ancestor[a] = generation;
+                a = a == root ? -1 : work.parent[a];
+                if (b >= 0) std::swap(a, b);
+            }
+        };
+        // 花の内部には立ち入らず、両側から代表だけを縮約する。
+        // 新たに外点になる内点には、花を閉じた辺 (from,to) を記録する。
+        const auto absorb = [&](std::int32_t from, std::int32_t to, std::int32_t common)
+        {
+            auto v = work.representative(from);
+            while (v != common)
+            {
+                const auto mate = partners_[v];
+                work.bridge[mate] = from;
+                work.parent[mate] = to;
+                work.outer[mate] = stamp;
+                work.queue[tail++] = mate;
+                work.contract(v, mate, common);
+                v = work.representative(work.parent[v]);
+            }
+        };
+        // 発見した増加路だけ展開する。queue を未展開区間に、base を反転後の組に再利用する。
+        auto flip = [&](std::int32_t x, std::int32_t y)
+        {
+            std::size_t top = 0, count = 0;
+            work.base[count++] = x;
+            work.base[count++] = y;
+            work.queue[top++] = x;
+            work.queue[top++] = root;
+            while (top)
+            {
+                const auto end = work.queue[--top];
+                const auto u = work.queue[--top];
+                if (u == end) continue;
+                const auto a = work.bridge[u], b = work.parent[u];
+                work.base[count++] = a;
+                work.base[count++] = b;
+                work.queue[top++] = a;
+                work.queue[top++] = partners_[u];
+                work.queue[top++] = b;
+                work.queue[top++] = end;
+            }
+            for (std::size_t i = 0; i < count; i += 2)
+            {
+                const auto u = work.base[i], v = work.base[i + 1];
+                partners_[u] = v;
+                partners_[v] = u;
             }
         };
         while (head < tail) {
             const auto u = work.queue[head++]; const auto ui = static_cast<std::size_t>(u);
-            for (auto edge = work.offsets[ui]; edge < work.offsets[ui + 1]; ++edge) {
-                const auto v = work.neighbors[edge]; const auto vi = static_cast<std::size_t>(v);
-                if (work.base[ui] == work.base[vi] || partners_[ui] == v) continue;
-                if (work.outer[vi]) {
+            const auto neighbors = adjacent(ui);
+            auto current = work.representative(u);
+            for (std::size_t edge = 0; edge < neighbors.size(); ++edge) {
+                const auto v = neighbors[edge]; const auto vi = static_cast<std::size_t>(v);
+                if (work.outer[vi] == stamp) {
+                    if (current == work.representative(v)) continue;
                     const auto common = join(u, v);
-                    mark(u, common, v); mark(v, common, u);
-                    for (std::size_t index = 0; index < reached; ++index) {
-                        const auto i = work.cursor[index];
-                        if (work.contracted[static_cast<std::size_t>(work.base[i])] != work.generation) continue;
-                        work.base[i] = common;
-                        if (!work.outer[i]) { work.outer[i] = 1; work.queue[tail++] = static_cast<std::int32_t>(i); }
-                    }
-                } else if (work.parent[vi] == -1) {
-                    work.parent[vi] = u;
-                    work.cursor[reached++] = vi;
+                    absorb(u, v, common);
+                    absorb(v, u, common);
+                    current = common;
+                } else if (work.outer[vi] < stamp) {
                     if (partners_[vi] == -1) {
-                        // 縮約時に付け替えた親をたどり、増加路の対応を反転する。
-                        auto vertex = v;
-                        while (vertex != -1) {
-                            const auto parent = work.parent[static_cast<std::size_t>(vertex)];
-                            // 反転する各頂点に親がある。未対応の探索根と結ぶと次の頂点が-1になる。
-                            const auto next = partners_[static_cast<std::size_t>(parent)];
-                            partners_[static_cast<std::size_t>(vertex)] = parent;
-                            partners_[static_cast<std::size_t>(parent)] = vertex;
-                            vertex = next;
-                        }
-                        work.cursor[partners_.size()] = reached;
-                        ++cardinality_; return true;
+                        flip(u, v);
+                        ++cardinality_;
+                        return true;
                     }
+                    work.outer[vi] = stamp + 1;
                     const auto mate = partners_[vi];
-                    work.cursor[reached++] = static_cast<std::size_t>(mate);
-                    work.outer[static_cast<std::size_t>(mate)] = 1; work.queue[tail++] = mate;
+                    work.add(mate, current);
+                    work.parent[mate] = u;
+                    work.bridge[mate] = v;
+                    work.ancestor[mate] = 0;
+                    work.outer[mate] = stamp; work.queue[tail++] = mate;
                 }
             }
         }
-        work.cursor[partners_.size()] = reached;
+
+        // 内点を除くと、各外点の花はそれぞれ孤立した奇数成分になる。
+        // 花の内部と内点に接する辺はすでに上界まで使っている。残りの頂点だけで続けてよい。
+        work.outer[root] = UINT32_MAX;
+        for (std::size_t i = 1; i < tail; ++i) {
+            const auto v = work.queue[i];
+            work.outer[v] = work.outer[partners_[v]] = UINT32_MAX;
+        }
         return false;
     }
 public:
@@ -203,52 +370,459 @@ public:
         check_vertex(u); check_vertex(v); if (u == v) return;
         edges_.emplace_back(u, v); maximum_ = false;
     }
-    std::int32_t solve() {
+    std::int32_t solve() { return solve_edges(edges_); }
+private:
+    // 密なグラフで、隣接表の構築前に長さ1と3の増加路を試す。
+    // 全体の上界に届いたときだけ現在の対応に書き戻す。
+    bool fill_dense(std::span<const std::pair<std::int32_t, std::int32_t>> input, std::size_t bound) {
+        auto paired = partners_;
+        auto count = cardinality_;
+        std::vector<std::int32_t> offer(paired.size(), -1);
+        for (auto [x, y] : input) {
+            if (paired[x] >= 0) std::swap(x, y);
+            if (paired[x] >= 0) continue;
+            const auto t = paired[y];
+            if (t >= 0) {
+                // x は空き。選択辺 yt を xy と tz に替えられるか。
+                const auto z = offer[t];
+                if (z < 0 || x == z || paired[z] >= 0) {
+                    offer[y] = x;
+                    continue;
+                }
+                paired[t] = z;
+                paired[z] = t;
+            }
+            paired[x] = y;
+            paired[y] = x;
+            if (static_cast<std::size_t>(++count) == bound) {
+                std::copy(paired.begin(), paired.end(), partners_.begin());
+                cardinality_ = count;
+                maximum_ = true;
+                return true;
+            }
+        }
+        return false;
+    }
+    // 全上限が1の solve_b では辺を複製せず、元の列を読み取る。
+    std::int32_t solve_edges(std::span<const std::pair<std::int32_t, std::int32_t>> input) {
         if (maximum_) return cardinality_;
         if (static_cast<std::size_t>(cardinality_) == partners_.size() / 2) { maximum_ = true; return cardinality_; }
-        const auto n = partners_.size(), m = edges_.size();
+        const auto n = partners_.size(), m = input.size();
         // nは既に確保したint32_t配列の要素数なので、n+1はsize_tに収まる。
         const auto arcs = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::GeneralMatchingArcCount(m);
         /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::GeneralMatchingWorkspace work(n, arcs);
-        for (const auto& [u,v] : edges_) { ++work.offsets[static_cast<std::size_t>(u) + 1]; ++work.offsets[static_cast<std::size_t>(v) + 1]; }
-        std::size_t active_vertices = 0;
+        work.offsets.resize(n + 1);
+        for (const auto& [u, v] : input) { ++work.offsets[u + 1]; ++work.offsets[v + 1]; }
+        std::size_t active_vertices = 0, leaves = 0, twos = 0, largest = 0;
         for (std::size_t i = 0; i < n; ++i) {
-            work.offsets[i + 1] += work.offsets[i]; work.cursor[i] = work.offsets[i];
-            active_vertices += work.offsets[i + 1] != work.offsets[i];
+            const auto d = work.offsets[i + 1];
+            largest = std::max(largest, d);
+            leaves += d == 1;
+            twos += d == 2;
+            active_vertices += d != 0;
+            work.offsets[i + 1] += work.offsets[i];
         }
-        for (const auto& [u,v] : edges_) {
-            work.neighbors[work.cursor[static_cast<std::size_t>(u)]++] = v;
-            work.neighbors[work.cursor[static_cast<std::size_t>(v)]++] = u;
+        if (m / 32 >= n && !leaves && !twos && fill_dense(input.first(m / 64 >= n ? n * 64 : m), active_vertices / 2)) return cardinality_;
+        for (const auto& [u, v] : input) {
+            work.neighbors[work.offsets[u]++] = v;
+            work.neighbors[work.offsets[v]++] = u;
         }
+        std::move_backward(work.offsets.begin(), work.offsets.end() - 1, work.offsets.end());
+        work.offsets[0] = 0;
         // 親配列を一時的な対応表に使い、必要な確保が終わるまで結果を変更しない。
         std::copy(partners_.begin(), partners_.end(), work.parent.begin());
         auto next_cardinality = cardinality_;
-        for (std::size_t u = 0; u < n; ++u) if (work.parent[u] == -1) {
-            for (auto edge = work.offsets[u]; edge < work.offsets[u + 1]; ++edge) {
-                const auto v = work.neighbors[edge];
-                if (work.parent[static_cast<std::size_t>(v)] != -1) continue;
-                work.parent[u] = v; work.parent[static_cast<std::size_t>(v)] = static_cast<std::int32_t>(u);
-                ++next_cardinality; break;
+        // 密な部分にわずかな葉が接している場合は、葉を後回しにしない。
+        const bool peel = !cardinality_ && leaves > active_vertices / 8 && m / 2 < active_vertices;
+        if (!peel && leaves && m / 2 >= active_vertices) {
+            for (std::int32_t u = 0; u < size(); ++u) {
+                if (work.offsets[u + 1] - work.offsets[u] != 1 || work.parent[u] >= 0) continue;
+                const auto v = work.neighbors[work.offsets[u]];
+                if (work.parent[v] != -1) continue;
+                work.parent[u] = v;
+                work.parent[v] = u;
+                ++next_cardinality;
             }
         }
-        const auto matching_bound = active_vertices / 2;
-        // 貪欲な対応だけで上界に届けば、増加路探索用の5配列は確保しない。
+        if (!peel) {
+            for (std::size_t u = 0; u < n; ++u) {
+                if (work.parent[u] != -1) continue;
+                for (auto edge = work.offsets[u]; edge < work.offsets[u + 1]; ++edge) {
+                    const auto v = work.neighbors[edge];
+                    if (work.parent[v] != -1) continue;
+                    work.parent[u] = v;
+                    work.parent[v] = static_cast<std::int32_t>(u);
+                    ++next_cardinality;
+                    break;
+                }
+            }
+        }
+
+        auto matching_bound = active_vertices / 2;
+        // 貪欲解にまだ多くの不足があれば、次数1の頂点を優先して一度だけ作り直す。
+        // 残り次数は減るだけなので、各頂点がスタックに入るのは高々1回。
+        if ((leaves || twos > active_vertices / 2) && cardinality_ == 0 && matching_bound - std::size_t(next_cardinality) > active_vertices / 32) {
+            if (!peel) std::fill(work.parent.begin(), work.parent.end(), -1);
+            next_cardinality = 0;
+            work.queue.resize(n);
+            std::size_t pending = 0;
+            auto degree = std::make_unique_for_overwrite<std::size_t[]>(n);
+            for (std::size_t u = 0; u < n; ++u) {
+                degree[u] = work.offsets[u + 1] - work.offsets[u];
+                work.queue[pending] = static_cast<std::int32_t>(u);
+                pending += degree[u] == 1;
+            }
+            // 葉のない疎なグラフでは、1点を除いて外へ出られない三角形を先に扱う。
+            if (!pending) {
+                for (std::int32_t u = 0; u < size(); ++u) {
+                    if (degree[u] != 2 || work.offsets[u + 1] - work.offsets[u] != 2) continue;
+                    for (int j = 0; j < 2; ++j) {
+                        const auto v = work.neighbors[work.offsets[u] + j];
+                        if (v <= u || degree[v] != 2 || work.offsets[v + 1] - work.offsets[v] != 2) continue;
+                        const auto w = work.neighbors[work.offsets[u] + (1 - j)];
+                        const auto k = work.offsets[v];
+                        if (v == w || work.neighbors[k + (work.neighbors[k] == u)] != w) continue;
+                        degree[u] = degree[v] = arcs + 1;
+                        work.parent[u] = v;
+                        work.parent[v] = u;
+                        ++next_cardinality;
+                        degree[w] -= 2;
+                        if (degree[w] == 1) work.queue[pending++] = w;
+                        break;
+                    }
+                }
+            }
+            std::int32_t cursor = 0;
+            while (pending || cursor < size()) {
+                const auto u = pending ? work.queue[--pending] : cursor++;
+                // 使用済みの次数は 2m+1 から減らす。各点で高々 m 回減るので実際の次数 0..m と重ならない。
+                if (degree[u] - 1 >= m) continue;
+                // 残り次数が正なので、未処理の相手が必ず1つ以上ある。
+                auto i = work.offsets[u];
+                while (degree[work.neighbors[i]] > m) ++i;
+                const auto v = work.neighbors[i];
+                const bool leaf = degree[u] == 1;
+                degree[u] = degree[v] = arcs + 1;
+                work.parent[u] = v;
+                work.parent[v] = u;
+                ++next_cardinality;
+                if (std::size_t(next_cardinality) == matching_bound) break;
+                const auto erase = [&](std::int32_t x) {
+                    for (auto j = work.offsets[x]; j < work.offsets[x + 1]; ++j) {
+                        const auto w = work.neighbors[j];
+                        if (--degree[w] == 1) work.queue[pending++] = w;
+                    }
+                };
+                if (!leaf) erase(u);
+                erase(v);
+            }
+        }
+        // 未対応の頂点が1成分に高々1点なら、その成分ごとの上界に達している。
+        // 辺がない成分は訪問しない。未対応点を2点見つけた時点で検査を終える。
+        if (matching_bound - std::size_t(next_cardinality) > 1)
+        {
+            work.queue.resize(n);
+            work.outer.resize(n);
+            auto complete = [&]
+            {
+                for (std::size_t root = 0; root < n; ++root)
+                {
+                    if (work.parent[root] >= 0 || work.offsets[root] == work.offsets[root + 1]) continue;
+                    std::size_t pending = 0;
+                    work.outer[root] = 1;
+                    work.queue[pending++] = static_cast<std::int32_t>(root);
+                    while (pending)
+                    {
+                        const auto u = work.queue[--pending];
+                        for (auto i = work.offsets[u]; i < work.offsets[u + 1]; ++i)
+                        {
+                            const auto v = work.neighbors[i];
+                            if (work.outer[v]) continue;
+                            if (work.parent[v] < 0) return false;
+                            work.outer[v] = 1;
+                            work.queue[pending++] = v;
+                        }
+                    }
+                }
+                return true;
+            };
+            if (complete()) matching_bound = std::size_t(next_cardinality);
+            else std::fill(work.outer.begin(), work.outer.end(), 0u);
+        }
+        // 残りの作業領域も、対応を書き換える前に確保する。
         if (static_cast<std::size_t>(next_cardinality) != matching_bound) {
             work.base.resize(n); work.queue.resize(n); work.outer.resize(n);
-            work.ancestor.resize(n); work.contracted.resize(n);
+            work.prepare(n);
         }
         std::copy(work.parent.begin(), work.parent.end(), partners_.begin());
         cardinality_ = next_cardinality;
         if (static_cast<std::size_t>(cardinality_) != matching_bound) {
+            const auto adjacent = [&](std::size_t i) {
+                return std::span<const std::int32_t>(work.neighbors).subspan(
+                    work.offsets[i], work.offsets[i + 1] - work.offsets[i]);
+            };
+            // 残りが1本、または密な場合は、1点ずつの探索を優先する。
+            for (int pass = 0; pass < 24 && matching_bound - std::size_t(cardinality_) > 1 && m / 32 < n; ++pass) {
+                const auto prev = cardinality_;
+                if (batch(0, matching_bound, work, adjacent)) {
+                    maximum_ = true;
+                    return cardinality_;
+                }
+                if (prev == cardinality_ || (largest > 64 && std::size_t(cardinality_ - prev) < active_vertices / 1024)) break;
+            }
             for (std::int32_t root = 0; root < size(); ++root) {
                 const auto ri = static_cast<std::size_t>(root);
                 if (partners_[ri] == -1 && work.offsets[ri] != work.offsets[ri + 1]) {
-                    augment(root, work);
+                    augment(root, work, adjacent);
                     if (static_cast<std::size_t>(cardinality_) == matching_bound) break;
                 }
             }
         }
         maximum_ = true; return cardinality_;
+    }
+public:
+    // 辺の両端に1頂点ずつ置く。各端は相方か、自分の頂点の枠と対応する。
+    [[nodiscard]] std::vector<std::size_t> solve_b(std::span<const std::int32_t> limits) const
+    {
+        const auto n = partners_.size(), m = edges_.size();
+#ifndef SKIP_RUNTIME_CHECKS
+        if (limits.size() != n || std::ranges::any_of(limits, [](auto b) { return b < 0; }))
+            throw std::invalid_argument("GeneralMatching::solve_b limits");
+#endif
+        const auto ports = detail::GeneralMatchingArcCount(m);
+        detail::GeneralMatchingCheckedNodes(ports);
+        std::vector<std::size_t> first(n + 1), slot(n + 1), next(n + 1);
+        for (const auto &[u, v] : edges_)
+        {
+            ++first[u + 1];
+            ++first[v + 1];
+        }
+        slot[0] = ports;
+        auto bound = m;
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            const auto degree = first[i + 1];
+            const auto capacity = std::min(degree, static_cast<std::size_t>(limits[i]));
+            slot[i + 1] = slot[i] + capacity;
+            next[i] = capacity;
+            first[i + 1] += first[i];
+            bound = std::min(bound, m - degree + capacity);
+        }
+        const auto nodes = slot.back();
+        const auto node_count = detail::GeneralMatchingCheckedNodes(nodes);
+        bound = std::min(bound, (nodes - ports) / 2);
+        std::vector<std::size_t> result;
+        result.reserve(bound);
+        for (std::size_t i = 0; i < m; ++i)
+        {
+            const auto [u, v] = edges_[i];
+            if (next[u] && next[v])
+            {
+                --next[u];
+                --next[v];
+                result.push_back(i);
+            }
+        }
+        if (result.size() == bound)
+            return result;
+        if (n <= ports && std::ranges::all_of(limits, [](auto b) { return b <= 1; })) // 上限が 0, 1 で n が十分小さければ元の頂点を使う。
+        {
+            GeneralMatching single(size());
+            if (std::ranges::all_of(limits, [](auto b) { return b == 1; })) {
+                single.maximum_ = false;
+                single.solve_edges(edges_);
+            } else {
+                single.reserve_edges(m);
+                for (const auto &[u, v] : edges_)
+                    if (limits[u] && limits[v])
+                        single.add_edge(u, v);
+                single.solve();
+            }
+            result.clear();
+            for (std::size_t i = 0; i < m; ++i)
+            {
+                const auto [u, v] = edges_[i];
+                if (single.partners_[u] == v)
+                {
+                    result.push_back(i);
+                    single.partners_[u] = single.partners_[v] = -1;
+                }
+            }
+            return result;
+        }
+        GeneralMatching reduced(node_count);
+        detail::GeneralMatchingWorkspace work(nodes, ports);
+        work.base.resize(nodes);
+        work.queue.resize(nodes);
+        work.outer.resize(nodes);
+        work.prepare(nodes);
+        for (std::size_t i = m; i-- > 0;)
+        {
+            auto [u, v] = edges_[i];
+            work.neighbors[--first[u + 1]] = static_cast<std::int32_t>(2 * i);
+            work.neighbors[--first[v + 1]] = static_cast<std::int32_t>(2 * i + 1);
+            reduced.partners_[2 * i] = static_cast<std::int32_t>(2 * i + 1);
+            reduced.partners_[2 * i + 1] = static_cast<std::int32_t>(2 * i);
+        }
+        std::move(first.begin() + 1, first.end(), first.begin());
+        first[n] = ports;
+        next = slot;
+        if (n <= ports)
+        {
+            auto &remaining = work.base; // 残りを全て選べる頂点から処理する。
+            std::size_t pending = 0; // 枠が足りた時と使い切った時に各 1 回まで積む。
+            for (std::int32_t u = 0; u < size(); ++u) // 2 回目は枠のある頂点だけ。n + 枠数 <= nodes。
+            {
+                remaining[u] = static_cast<std::int32_t>(first[u + 1] - first[u]);
+                if (remaining[u] > 0 && remaining[u] <= limits[u])
+                    work.queue[pending++] = u;
+            }
+            if (pending)
+            {
+                auto &picked = work.outer;
+                std::int32_t cursor = 0;
+                while (pending || cursor < size())
+                {
+                    const auto u = pending ? work.queue[--pending] : cursor++;
+                    if (!remaining[u]) continue;
+                    for (auto k = first[u]; k < first[u + 1]; ++k)
+                    {
+                        const auto p = work.neighbors[k];
+                        const auto v = (p & 1) ? edges_[p / 2].first : edges_[p / 2].second;
+                        if (!remaining[v]) continue;
+                        if (next[u] < slot[u + 1] && next[v] < slot[v + 1])
+                        {
+                            ++next[u];
+                            ++next[v];
+                            picked[p / 2] = 1;
+                            if (next[v] == slot[v + 1] && remaining[v] > 1)
+                                work.queue[pending++] = v;
+                        }
+                        else if (next[v] < slot[v + 1] && std::size_t(remaining[v]) == slot[v + 1] - next[v] + 1)
+                            work.queue[pending++] = v;
+                        --remaining[v];
+                    }
+                    remaining[u] = 0;
+                }
+                result.clear();
+                for (std::size_t i = 0; i < m; ++i)
+                    if (picked[i]) result.push_back(i);
+                if (result.size() == bound) return result;
+                std::fill_n(work.outer.begin(), m, 0u);
+                next = slot;
+            }
+        }
+        auto link = [&](std::int32_t a, std::int32_t b)
+        {
+            reduced.partners_[a] = b;
+            reduced.partners_[b] = a;
+        };
+        for (auto edge : result)
+        {
+            const auto [u, v] = edges_[edge];
+            link(std::int32_t(2 * edge), std::int32_t(next[u]++));
+            link(std::int32_t(2 * edge + 1), std::int32_t(next[v]++));
+        }
+        reduced.cardinality_ = static_cast<std::int32_t>(m + result.size());
+        if (n <= ports)
+        {
+            const auto endpoint = [&](std::int32_t p)
+            {
+                const auto &edge = edges_[p / 2];
+                return (p & 1) ? edge.second : edge.first;
+            };
+            std::copy_n(first.begin(), n, work.base.begin()); // 空きが減るたびに候補の続きから探す。
+            const auto reach = [&](std::int32_t v)
+            {
+                auto &cursor = work.base[v];
+                while (std::size_t(cursor) != first[v + 1])
+                {
+                    const auto p = work.neighbors[cursor];
+                    const auto u = endpoint(p ^ 1);
+                    if (reduced.partners_[p] == (p ^ 1) && next[u] < slot[u + 1])
+                        return p;
+                    ++cursor;
+                }
+                return std::int32_t(-1);
+            };
+            for (auto i : result) // 選んだ辺 uv を xu, vy と交換する。
+            {
+                const auto [u, v] = edges_[i];
+                const auto p = reach(u);
+                if (p < 0) continue;
+                const auto q = reach(v);
+                if (q < 0) continue;
+                const auto x = endpoint(p ^ 1), y = endpoint(q ^ 1);
+                if (x == y && next[x] + 1 == slot[x + 1]) continue;
+                link(p, reduced.partners_[2 * i]);
+                link(q, reduced.partners_[2 * i + 1]);
+                link(std::int32_t(2 * i), std::int32_t(2 * i + 1));
+                link(p ^ 1, std::int32_t(next[x]++));
+                link(q ^ 1, std::int32_t(next[y]++));
+                if (std::size_t(++reduced.cardinality_) == m + bound) break;
+            }
+        }
+        struct Neighbors
+        {
+            std::span<const std::int32_t> list;
+            std::size_t start, count, opposite;
+            std::size_t size() const { return list.empty() ? count : list.size(); }
+            std::int32_t operator[](std::size_t i) const
+            {
+                if (!list.empty())
+                    return list[i];
+                return static_cast<std::int32_t>(i == 0 ? opposite : start + i - 1);
+            }
+        };
+        std::vector<std::int32_t> owner(nodes - ports);
+        for (std::size_t i = 0; i < n; ++i)
+            for (auto j = slot[i]; j < slot[i + 1]; ++j)
+                owner[j - ports] = static_cast<std::int32_t>(i);
+        struct Scan { std::int32_t epoch = -1, port = -1, slot = -1; }; // 各側で最初の外点だけが全接続を調べる。
+        std::vector<Scan> scans(n); // 一斉探索の印は負数、個別探索の印は空き枠の番号。
+        std::int32_t epoch = 0;
+        const auto adjacent = [&](std::size_t node) -> Neighbors
+        {
+            const std::size_t i = node < ports
+                ? std::size_t((node & 1) ? edges_[node / 2].second : edges_[node / 2].first)
+                : std::size_t(owner[node - ports]);
+            auto& s = scans[i];
+            if (s.epoch != epoch) s = {epoch};
+            if (node < ports) // 以後の外点は相手側の最初の外点と同じ花に入る。
+            {
+                if (s.port >= 0) return {{}, std::size_t(s.slot), std::size_t(1 + (s.slot >= 0)), node ^ 1};
+                s.port = std::int32_t(node);
+                return {{}, slot[i], 1 + slot[i + 1] - slot[i], node ^ 1};
+            }
+            if (s.slot >= 0) return {{}, 0, std::size_t(s.port >= 0), std::size_t(s.port)};
+            s.slot = std::int32_t(node);
+            return {std::span<const std::int32_t>(work.neighbors).subspan(first[i], first[i + 1] - first[i]), 0, 0, 0};
+        };
+        for (int pass = 0; pass < 64 && std::size_t(reduced.cardinality_) < m + bound; ++pass)
+        {
+            epoch = -2 - pass;
+            const auto prev = reduced.cardinality_;
+            if (reduced.batch(static_cast<std::int32_t>(ports), m + bound, work, adjacent))
+            {
+                bound = std::size_t(reduced.cardinality_) - m;
+                break;
+            }
+            if (prev == reduced.cardinality_) break;
+        }
+        for (std::size_t i = 0; i < n && static_cast<std::size_t>(reduced.cardinality_) < m + bound; ++i)
+        {
+            for (auto j = next[i]; j < slot[i + 1]; ++j)
+            {
+                epoch = static_cast<std::int32_t>(j);
+                if (reduced.partners_[j] == -1 && !reduced.augment(static_cast<std::int32_t>(j), work, adjacent))
+                    break; // 同じ頂点の未使用枠は隣接先が同一。
+            }
+        }
+        result.clear();
+        for (std::size_t i = 0; i < m; ++i)
+            if (reduced.partners_[2 * i] != static_cast<std::int32_t>(2 * i + 1))
+                result.push_back(i);
+        return result;
     }
     std::vector<std::pair<std::int32_t, std::int32_t>> pairs() const {
         std::vector<std::pair<std::int32_t, std::int32_t>> result;

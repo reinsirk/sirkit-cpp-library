@@ -1,5 +1,4 @@
 {
-  "Algorithm/Mo_2D.cpp": ["二次元Mo", "2次元Mo法", "Mo2D", "2D Mo", "長方形クエリ", "部分行列", "矩形内の種類数", "offline rectangle queries"],
   "Algorithm/Adjacent_Swap_Distance.cpp": ["隣接交換", "隣接スワップ", "最小交換回数", "重複要素", "転倒数", "順列の距離", "adjacent swap distance", "stable matching of duplicates"],
   "Algorithm/Adjacent_Swap_Parity.cpp": ["隣接交換", "偶奇", "転倒数", "重複要素", "交換距離", "Adjacent Swap", "Parity"],
   "Algorithm/Alien_Trick.cpp": ["Alien Trick", "WQS", "個数制約", "凸性", "ラグランジュ緩和", "二分探索", "ペナルティ"],
@@ -37,6 +36,7 @@
   "Algorithm/Maximum_Allowed_Pair.cpp": ["禁止組を除いた最大和", "禁止ペア", "組み合わせ最大化", "定食", "二列から一つずつ選ぶ", "maximum allowed pair", "maximum pair sum with exclusions", "forbidden pairs", "best legal pair", "set meal"],
   "Algorithm/Maximum_Subarray.cpp": ["最大部分和", "最大部分配列", "最大部分行列", "長方形", "Kadane", "Maximum Subarray"],
   "Algorithm/Mo.cpp": ["Mo法", "オフライン区間クエリ", "平方分割", "区間の追加削除", "更新付きMo", "Mo with updates"],
+  "Algorithm/Mo_2D.cpp": ["二次元Mo", "2次元Mo法", "Mo2D", "2D Mo", "長方形クエリ", "部分行列", "矩形内の種類数", "offline rectangle queries"],
   "Algorithm/Modular_Pair_Sum_Order.cpp": ["ペア和", "和の剰余", "余りの順位", "法付き加算", "行列の順位", "尺取り法", "二分探索", "modular pair sum", "Matrix Sort"],
   "Algorithm/Monge_Optimization.cpp": ["SMAWK", "全単調行列", "モンジュ", "分割統治DP", "行最小値", "min-plus convolution", "totally monotone"],
   "Algorithm/Monge_Shortest_Paths.cpp": ["Monge DAG", "Monge 最短路", "LARSCH", "四角不等式", "オンラインDP", "1D1D DP", "least weight subsequence", "最小重み部分列", "Aliens DP", "Baseball"],
@@ -277,7 +277,8 @@
   "Graph/Forest_Subset_Components.cpp": ["木DP", "森", "連結成分数", "誘導部分グラフ", "頂点部分集合", "数え上げ", "ヒストグラム", "木上の畳み込み", "tree DP", "forest", "induced subgraph", "component-count histogram", "vertex subsets", "tree knapsack", "Components"],
   "Graph/Functional_Graph.cpp": ["関数グラフ", "写像グラフ", "出次数1", "サイクルと木", "繰り返し遷移", "functional graph", "successor graph", "ダブリング"],
   "Graph/Functional_Graph_Fold.cpp": ["関数グラフの経路積", "Functional Graph Fold", "ダブリング", "doubling", "binary lifting", "モノイド", "非可換", "重み付き遷移"],
-  "Graph/General_Matching.cpp": ["一般グラフ最大マッチング", "マッチング", "完全マッチング", "花の縮約", "blossom algorithm", "Edmonds matching"],
+  "Graph/General_B_Matching.cpp": ["一般bマッチング", "次数制約", "最大辺集合", "多重グラフ", "Gabow", "general b-matching", "blossom", "maximum cardinality"],
+  "Graph/General_Matching.cpp": ["一般グラフ最大マッチング", "マッチング", "完全マッチング", "花の縮約", "blossom algorithm", "Edmonds matching", "一般 b-マッチング", "general b-matching", "次数上限付き辺集合"],
   "Graph/General_Weighted_Matching.cpp": ["一般グラフ重み付きマッチング", "maximum weight matching", "general weighted matching", "重み付きBlossom", "Edmonds", "奇閉路縮約", "非二部グラフ"],
   "Graph/Global_Min_Cut.cpp": ["大域最小カット", "グローバル最小カット", "最小重み辺カット", "Stoer Wagner", "global min cut", "undirected minimum cut"],
   "Graph/Graph_Metric_Realization.cpp": ["最短距離表", "距離行列", "グラフの復元", "最小辺重み", "三角不等式", "不要辺", "all-pairs distances", "metric realization", "graph reconstruction", "irreducible distances"],

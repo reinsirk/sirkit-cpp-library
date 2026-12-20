@@ -6902,6 +6902,32 @@
       }
     },
     {
+      "id": "general_b_matching",
+      "title": "Matching on General Graph",
+      "status": "current_ac",
+      "judge": "judge.yosupo.jp",
+      "problem_url": "https://judge.yosupo.jp/problem/general_matching",
+      "libraries": [
+        "Graph/General_B_Matching.cpp"
+      ],
+      "source_hashes": {
+        "Graph/General_B_Matching.cpp": "4aff2f203942b5dd10870b6577b4ae1577502e5dd2f908064885876b2e23918b"
+      },
+      "submission": "Verify/current/submissions/general_b_matching.cpp",
+      "submission_sha256": "c0b03061cf39bad67cf5689ce4b6e4b193cab22fe5a2bb31afa6f04ac0680aa2",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://judge.yosupo.jp/submission/425838",
+        "submission_sha256": "c0b03061cf39bad67cf5689ce4b6e4b193cab22fe5a2bb31afa6f04ac0680aa2",
+        "uploaded_source_sha256": "1bd3e98e08bdd784bb7fd1e38f6790b0d85350aa114efc02643acd16b30eb3ff",
+        "source_match": "exact",
+        "time_ms": 1.0
+      }
+    },
+    {
       "id": "general_matching",
       "title": "Matching on General Graph",
       "status": "current_ac",
@@ -6911,18 +6937,18 @@
         "Graph/General_Matching.cpp"
       ],
       "source_hashes": {
-        "Graph/General_Matching.cpp": "c501c90f0ded268e1aa09e631ae1fff1d5db296e395255e7aca902728d104c50"
+        "Graph/General_Matching.cpp": "8c8f70b4fb110349828a3c8c8acd57453c9ff68fcad45480a8359baf0fceb735"
       },
       "submission": "Verify/current/submissions/general_matching.cpp",
-      "submission_sha256": "40f4871fe97ac7c27c1501bd86809460f0d55fb7956c99c12cebcc014c18949d",
+      "submission_sha256": "aacca3c1f3d4907b34e4b0d6c81b32fb5d5952ef9754df4aba1b8ba5b62976ec",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/421078",
-        "submission_sha256": "40f4871fe97ac7c27c1501bd86809460f0d55fb7956c99c12cebcc014c18949d",
-        "uploaded_source_sha256": "7f7ccd10a5aef53efad8d9c1b03d8f552f08765aca3b21e42bd14e6ed0e77be1",
+        "url": "https://judge.yosupo.jp/submission/425839",
+        "submission_sha256": "aacca3c1f3d4907b34e4b0d6c81b32fb5d5952ef9754df4aba1b8ba5b62976ec",
+        "uploaded_source_sha256": "f2e4c22d7a8814e2f97fb39f46a962d5a770c4545906ceff3d73fd0087151359",
         "source_match": "exact",
         "time_ms": 2.0
       }
@@ -21284,7 +21310,7 @@
     }
   ],
   "counts": {
-    "current_ac": 747,
+    "current_ac": 748,
     "source_changed": 32,
     "tests_changed": 0,
     "unsubmitted": 0,

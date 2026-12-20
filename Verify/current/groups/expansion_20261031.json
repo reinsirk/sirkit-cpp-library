@@ -2639,6 +2639,49 @@
       ]
     },
     {
+      "id": "general_b_matching",
+      "gcc_optimization": "O3",
+      "libraries": [
+        "Graph/General_B_Matching.cpp"
+      ],
+      "driver": "Verify/current/drivers/general_b_matching_main.cpp",
+      "title": "Matching on General Graph",
+      "problem_url": "https://judge.yosupo.jp/problem/general_matching",
+      "reference_url": "https://arxiv.org/abs/1703.03998",
+      "selection_reason": "全頂点の容量を1にすると一般マッチングになる。選んだ辺を復元して出力する。",
+      "coverage": [
+        "general_b_matching"
+      ],
+      "limitations": "容量2以上と多重辺はローカルで全探索と照合する。",
+      "samples": [
+        {
+          "input": "6 7\n0 1\n1 2\n2 0\n3 4\n4 5\n5 3\n2 5\n",
+          "output": "3\n0 1\n2 5\n3 4\n",
+          "origin": "Library Checker公開形式で独立作成。2個の三角形と連結辺、部分集合DPで最大性を確認。"
+        },
+        {
+          "input": "4 4\n0 1\n1 2\n2 3\n3 0\n",
+          "output": "2\n0 1\n2 3\n",
+          "origin": "公開形式で独立作成。異なる最大対応もnonunique checkerで受理。"
+        },
+        {
+          "input": "1 0\n",
+          "output": "0\n",
+          "origin": "公開形式で独立作成。最小頂点数/辺なし。"
+        }
+      ],
+      "sample_checker": "general_matching",
+      "acl_required": false,
+      "submission_urls": [
+        "https://judge.yosupo.jp/submission/425766",
+        "https://judge.yosupo.jp/submission/425772",
+        "https://judge.yosupo.jp/submission/425776",
+        "https://judge.yosupo.jp/submission/425789",
+        "https://judge.yosupo.jp/submission/425838"
+      ],
+      "stamp_submission": "line"
+    },
+    {
       "id": "general_matching",
       "gcc_optimization": "O3",
       "libraries": [
@@ -2680,8 +2723,11 @@
         "https://judge.yosupo.jp/submission/417626",
         "https://judge.yosupo.jp/submission/417629",
         "https://judge.yosupo.jp/submission/417631",
-        "https://judge.yosupo.jp/submission/421078"
-      ]
+        "https://judge.yosupo.jp/submission/421078",
+        "https://judge.yosupo.jp/submission/425760",
+        "https://judge.yosupo.jp/submission/425839"
+      ],
+      "stamp_submission": "line"
     },
     {
       "libraries": [
