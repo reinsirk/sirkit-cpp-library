@@ -256968,6 +256968,81 @@
       }
     },
     {
+      "id": "tree_diameter_partition",
+      "libraries": [
+        "Graph/Tree_Diameter_Partition.cpp"
+      ],
+      "driver": "Verify/current/drivers/tree_diameter_partition_main.cpp",
+      "title": "Spread of Information",
+      "problem_url": "https://atcoder.jp/contests/arc116/tasks/arc116_e",
+      "selection_reason": "半径tで覆える木は直径2t以下。分割後の最小成分数を使って情報伝達時間を二分探索する。",
+      "coverage": [
+        "偶数の直径上限",
+        "パスと分岐",
+        "最小成分数"
+      ],
+      "samples": [
+        {
+          "input": "5 2\n1 2\n2 3\n3 4\n4 5\n",
+          "output": "1\n",
+          "source": "https://atcoder.jp/contests/arc116/tasks/arc116_e",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "5 1\n1 2\n1 3\n1 4\n5 4\n",
+          "output": "2\n",
+          "source": "https://atcoder.jp/contests/arc116/tasks/arc116_e",
+          "origin": "AtCoder公式入力例2。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/arc116/submissions/81566511"
+      ],
+      "stamp_submission": "line",
+      "group": "tree_diameter_partition_20261220",
+      "judge_record": {
+        "id": "tree_diameter_partition",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/arc116/submissions/81566511",
+        "url_kind": "submission",
+        "user": "reinsirk",
+        "problem_url": "https://atcoder.jp/contests/arc116/tasks/arc116_e",
+        "submitted_stamp_sha256": "74cbc825ed023a2d1149c29b797630a00db52c38cc00c600a726d17b6043fe3a",
+        "submission_sha256": "33d62bea9b5df8ce81bc47d8beea7e9278180940f652fd36a6720d8f5d047e47",
+        "language": "C++23 (GCC 15.2.0)",
+        "memory_kib": 10624,
+        "submission_time": "2026-12-20T16:47:20+09:00",
+        "time_ms": 149,
+        "code_bytes": 14884,
+        "embedded_submission_url_at_upload": null,
+        "score": 800,
+        "evidence_kind": "atcoder_user_confirmed",
+        "evidence_image_sha256": "8224c0e9a028db9c40e4a4022520dec550015a5ae4006e8ad5b3a1ee268c69ca",
+        "submission_url_evidence": "local_submission_annotation",
+        "code_length_matches_local_crlf": true,
+        "reconstructed_submission_sha256": "0c648e42dae24384c0ca77eed53819ab996a609c1b73e4f7f99bbd2b67333921",
+        "submitted_source_downloaded": false
+      },
+      "source_hashes": {
+        "Graph/Tree_Diameter_Partition.cpp": "0b579eb25e79beba077583241572963c17cb1da13ed19e09ec940f8dc130d50e"
+      },
+      "submission_sha256": "33d62bea9b5df8ce81bc47d8beea7e9278180940f652fd36a6720d8f5d047e47",
+      "submission": "Verify/current/submissions/tree_diameter_partition.cpp",
+      "bytes": 14541,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "54872e41d5571cc11192681588e138725b4b96462e7af6d9b5af93fcc451e225",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "tree_distance_layers",
       "libraries": [
         "Graph/Tree_Distance_Layers.cpp"

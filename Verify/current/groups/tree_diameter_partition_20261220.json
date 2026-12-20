@@ -1,0 +1,38 @@
+{
+  "entries": [
+    {
+      "id": "tree_diameter_partition",
+      "libraries": [
+        "Graph/Tree_Diameter_Partition.cpp"
+      ],
+      "driver": "Verify/current/drivers/tree_diameter_partition_main.cpp",
+      "title": "Spread of Information",
+      "problem_url": "https://atcoder.jp/contests/arc116/tasks/arc116_e",
+      "selection_reason": "半径tで覆える木は直径2t以下。分割後の最小成分数を使って情報伝達時間を二分探索する。",
+      "coverage": [
+        "偶数の直径上限",
+        "パスと分岐",
+        "最小成分数"
+      ],
+      "samples": [
+        {
+          "input": "5 2\n1 2\n2 3\n3 4\n4 5\n",
+          "output": "1\n",
+          "source": "https://atcoder.jp/contests/arc116/tasks/arc116_e",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "5 1\n1 2\n1 3\n1 4\n5 4\n",
+          "output": "2\n",
+          "source": "https://atcoder.jp/contests/arc116/tasks/arc116_e",
+          "origin": "AtCoder公式入力例2。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/arc116/submissions/81566511"
+      ],
+      "stamp_submission": "line"
+    }
+  ]
+}

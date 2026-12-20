@@ -17,6 +17,7 @@ except ImportError:
 
 
 LIBRARIES = {
+    "tree_diameter_partition_example.cpp": "Graph/Tree_Diameter_Partition.cpp",
     "bellman_ford_example.cpp": "Graph/Bellman-Ford.cpp",
     "spfa_example.cpp": "Graph/Bellman-Ford_SFPA.cpp",
     "binary_trie_example.cpp": "DataStructure/Binary_Trie.cpp",

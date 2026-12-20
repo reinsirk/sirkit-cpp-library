@@ -765,6 +765,7 @@
 | [tree\_backedge\_absorption](submissions/tree_backedge_absorption.cpp) | [AtCoder](https://atcoder.jp/contests/jsc2024-final/tasks/jsc2024_final_e) | 現行AC | [AC](https://atcoder.jp/contests/jsc2024-final/submissions/81219633) | 151 ms |
 | [tree\_decomposition\_width\_2](submissions/tree_decomposition_width_2.cpp) | [Library Checker](https://judge.yosupo.jp/problem/tree_decomposition_width_2) | 現行AC | [AC](https://judge.yosupo.jp/submission/425827) | 93 ms |
 | [tree\_diameter](submissions/tree_diameter.cpp) | [Library Checker](https://judge.yosupo.jp/problem/tree_diameter) | 現行AC | [AC](https://judge.yosupo.jp/submission/425006) | 42 ms |
+| [tree\_diameter\_partition](submissions/tree_diameter_partition.cpp) | [AtCoder](https://atcoder.jp/contests/arc116/tasks/arc116_e) | 現行AC | [AC](https://atcoder.jp/contests/arc116/submissions/81566511) | 149 ms |
 | [tree\_distance\_layers](submissions/tree_distance_layers.cpp) | [AtCoder](https://atcoder.jp/contests/abc267/tasks/abc267_f) | 現行AC | [AC](https://atcoder.jp/contests/abc267/submissions/81219659) | 76 ms |
 | [tree\_distance\_sums](submissions/tree_distance_sums.cpp) | [AtCoder](https://atcoder.jp/contests/scpc2026-div1/tasks/scpc2026_div1_l) | 現行AC | [AC](https://atcoder.jp/contests/scpc2026-div1/submissions/81561796) | 77 ms |
 | [tree\_edge\_color\_path\_counts](submissions/tree_edge_color_path_counts.cpp) | [Yukicoder](https://yukicoder.me/problems/no/1002) | 現行AC | [AC](https://yukicoder.me/submissions/1207365) | 30 ms |

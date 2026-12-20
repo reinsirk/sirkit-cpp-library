@@ -4,6 +4,7 @@
 
 | ファイル | 対応する検証 |
 | --- | --- |
+| [Tree_Diameter_Partition.cpp](Tree_Diameter_Partition.cpp) | [Spread of Information](../Verify/current/submissions/tree_diameter_partition.cpp) |
 | [Bellman-Ford.cpp](Bellman-Ford.cpp) | [E - Coins Respawn](../Verify/current/submissions/bellman_ford.cpp) |
 | [Bellman-Ford_SFPA.cpp](Bellman-Ford_SFPA.cpp) | [E - Coins Respawn](../Verify/current/submissions/spfa.cpp) |
 | [Dijkstra.cpp](Dijkstra.cpp) | [Shortest Path](../Verify/current/submissions/dijkstra.cpp) |

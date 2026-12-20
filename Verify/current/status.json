@@ -19065,6 +19065,31 @@
       }
     },
     {
+      "id": "tree_diameter_partition",
+      "title": "Spread of Information",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/arc116/tasks/arc116_e",
+      "libraries": [
+        "Graph/Tree_Diameter_Partition.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Tree_Diameter_Partition.cpp": "0b579eb25e79beba077583241572963c17cb1da13ed19e09ec940f8dc130d50e"
+      },
+      "submission": "Verify/current/submissions/tree_diameter_partition.cpp",
+      "submission_sha256": "33d62bea9b5df8ce81bc47d8beea7e9278180940f652fd36a6720d8f5d047e47",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/arc116/submissions/81566511",
+        "submission_sha256": "33d62bea9b5df8ce81bc47d8beea7e9278180940f652fd36a6720d8f5d047e47",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 149
+      }
+    },
+    {
       "id": "tree_distance_layers",
       "title": "Exactly K Steps",
       "status": "current_ac",
@@ -21338,7 +21363,7 @@
     }
   ],
   "counts": {
-    "current_ac": 763,
+    "current_ac": 764,
     "source_changed": 17,
     "tests_changed": 0,
     "unsubmitted": 0,
