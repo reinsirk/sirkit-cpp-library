@@ -120,6 +120,12 @@ class PerformanceCaseTests(unittest.TestCase):
         rows = data.splitlines()
         ints = lambda line: list(map(int, line.split()))
         emit = lambda xs: " ".join(map(str, xs))
+        if key == "mo_2d_grid_filling":
+            h, w, _, x, y = ints(rows[0])
+            grid = list(map(ints, rows[1:]))
+            return emit(len({grid[i][j] for i in range(h) for j in range(w)
+                             if not (r <= i < r + x and c <= j < c + y)})
+                        for r in range(h - x + 1) for c in range(w - y + 1))
         if key == "prefix_sum_3d":
             return emit(cuboid_oracle(data))
         if key == "all_pairs":

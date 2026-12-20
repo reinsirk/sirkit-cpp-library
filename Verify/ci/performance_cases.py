@@ -12,6 +12,7 @@ _EXPANSIONS = (performance_geometry_expansion, performance_graph_expansion, perf
                performance_sequence_expansion, performance_structure_expansion)
 
 LIBRARY_VERIFY_IDS = {
+    "Algorithm/Mo_2D.cpp": "mo_2d_grid_filling",
     "Algorithm/Prefix_Sum_ND.cpp": "prefix_sum_3d",
     "Graph/Topological.cpp": "preferred_topological_yuki",
     "Graph/Bellman-Ford_SFPA.cpp": "coverage_graph_spfa_all_pairs_yuki",
@@ -48,6 +49,9 @@ LIBRARY_VERIFY_IDS = {
 }
 # name, full dimensions, quick dimensions, independent answer basis
 _PROFILES = {
+    "mo_2d_grid_filling": (
+        ("tiles", {"n": 300, "tile": 20}, {"n": 12, "tile": 3}, "Subtract the number of fully covered monochromatic tiles."),
+        ("stripes", {"n": 300, "tile": 1}, {"n": 12, "tile": 1}, "A full-width window removes one distinct color per row.")),
     "prefix_sum_3d": (
         ("affine", {"n": 100, "q": 200000}, {"n": 5, "q": 48}, "Sum affine cell values via independent integer intervals."),
         ("constant", {"n": 100, "q": 200000}, {"n": 5, "q": 48}, "Each answer is 999 times the query volume.")),
@@ -160,6 +164,7 @@ _PROFILES.update({key: cases for module in _EXPANSIONS for key, cases in module.
 MAX_BYTES = 32 * 1024 * 1024
 _ROOT = Path(__file__).resolve().parents[2]
 _VALIDITY = {
+    "mo_2d_grid_filling": "Square grid of side at most 300 with at most 300 colors and a nonempty window.",
     "prefix_sum_3d": "N<=100, Q<=200000; values lie in[0,999], endpoints in[1,N].",
     "preferred_topological_yuki": "Forward edges on distinct vertices form a DAG; every edge has implicit unit multiplicity.",
     "all_pairs": "N<=100, M=N-1; weights1 and acyclic edges exclude negative cycles.",
@@ -279,6 +284,21 @@ def _generate(plan: dict, inp: _Writer, out: _Writer) -> None:
     key = _key(identifier)
     if key in _EXPANSION_GENERATORS:
         _EXPANSION_GENERATORS[key](plan, inp, out)
+    elif key == "mo_2d_grid_filling":
+        n, height = d["n"], d["tile"]
+        width = n if name == "stripes" else height
+        colors = (n // height) * (n // width)
+        h, w = n // 2, n if name == "stripes" else n // 2
+        inp.line(n, n, colors, h, w)
+        for i in range(n):
+            inp.line(*(1 + i // height * (n // width) + j // width for j in range(n)))
+
+        def covered(start, length, step):
+            return (start + length) // step - (start + step - 1) // step
+
+        for i in range(n - h + 1):
+            rows = covered(i, h, height)
+            out.line(*(colors - rows * covered(j, w, width) for j in range(n - w + 1)))
     elif key == "prefix_sum_3d":
         for fields, answer in stress_cases.cuboid_rows(d["n"], d["q"], constant=name == "constant"):
             inp.line(*fields)

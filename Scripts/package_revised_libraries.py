@@ -134,6 +134,7 @@ LIBRARIES = {
     "gaussian_elimination_example.cpp": "Math/Gaussian_Elimination.cpp",
     "binary_matrix_example.cpp": "Math/Binary_Matrix.cpp",
     "mo_example.cpp": "Algorithm/Mo.cpp",
+    "mo_2d_example.cpp": "Algorithm/Mo_2D.cpp",
     "convolution_example.cpp": "Math/Convolution.cpp",
     "polynomial_example.cpp": "Math/Polynomial.cpp",
     "cartesian_tree_example.cpp": "Graph/Cartesian_Tree.cpp",

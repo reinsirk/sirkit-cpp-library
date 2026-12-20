@@ -182179,6 +182179,83 @@
       }
     },
     {
+      "id": "mo_2d_grid_filling",
+      "libraries": [
+        "Algorithm/Mo_2D.cpp"
+      ],
+      "driver": "Verify/current/drivers/mo_2d_grid_filling_main.cpp",
+      "title": "Grid Filling",
+      "problem_url": "https://atcoder.jp/contests/abc278/tasks/abc278_e",
+      "selection_reason": "固定サイズの長方形を全位置に置き、外側に残る値の種類数を差分で更新する。",
+      "coverage": [
+        "マスの追加と削除",
+        "行と列の移動",
+        "登録順への復元"
+      ],
+      "samples": [
+        {
+          "input": "3 4 5 2 2\n2 2 1 1\n3 2 5 3\n3 4 4 3\n",
+          "output": "4 4 3\n5 3 4\n",
+          "source": "https://atcoder.jp/contests/abc278/tasks/abc278_e",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "2 3 3 1 3\n1 1 1\n1 2 3\n",
+          "output": "3\n1\n",
+          "source": "https://atcoder.jp/contests/abc278/tasks/abc278_e",
+          "origin": "自作。横一列を覆う。"
+        },
+        {
+          "input": "3 2 4 2 1\n1 2\n3 2\n3 4\n",
+          "output": "3 3\n3 3\n",
+          "source": "https://atcoder.jp/contests/abc278/tasks/abc278_e",
+          "origin": "自作。縦長の盤面で重複を扱う。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc278/submissions/81489129"
+      ],
+      "stamp_submission": "line",
+      "group": "mo_2d_20261214",
+      "judge_record": {
+        "id": "mo_2d_grid_filling",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc278/submissions/81489129",
+        "url_kind": "submission",
+        "title_on_screenshot": "E - Grid Filling",
+        "submission_time": "2026-12-14T19:02:02+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 500,
+        "time_ms": 25,
+        "memory_kib": 8264,
+        "code_bytes": 18315,
+        "submission_sha256": "cba9cfa5f7231a2bb3e2c5407bc2916e3f46b0c99b6ffca828680bb67cdef32b",
+        "submitted_stamp_sha256": "7d7b278027894f1e95f9a6e249d1b729202849264cb947ef7afcacc55502f545",
+        "evidence_kind": "atcoder_user_confirmed",
+        "evidence_image_sha256": "f1891d7116e8bba286a1f137e779ef8c8de60e85cfbd82cd21486dbbdab5be1a",
+        "submission_url_evidence": "local_submission_annotation",
+        "code_length_matches_local_crlf": true
+      },
+      "source_hashes": {
+        "Algorithm/Mo_2D.cpp": "29bd02939b068ba140a6fc61437ffc38a3b7f953664cc0dee7550e67ccf513a2"
+      },
+      "submission_sha256": "cba9cfa5f7231a2bb3e2c5407bc2916e3f46b0c99b6ffca828680bb67cdef32b",
+      "submission": "Verify/current/submissions/mo_2d_grid_filling.cpp",
+      "bytes": 17913,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "b1b404191add9df1f6740886fbafdd26ba481cde2e1f43e9307276f03420a3a7",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "mo_rollback_mode",
       "libraries": [
         "Algorithm/Mo.cpp"
