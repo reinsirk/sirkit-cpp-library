@@ -31,6 +31,14 @@ if(BUILD_TESTING)
     endforeach()
     target_include_directories(auto_test_weighted_coefficients PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../Verify/current/vendor")
     set_tests_properties(auto_oracle_batch PROPERTIES TIMEOUT 30)
+    add_executable(auto_cases tests/cases.cpp)
+    target_link_libraries(auto_cases PRIVATE sirkit_auto)
+    foreach(name IN ITEMS weighted dfa recurrence sparse monoid incremental greedy)
+        add_test(NAME auto_case_${name}
+                 COMMAND "${CMAKE_COMMAND}" "-Drunner=$<TARGET_FILE:auto_cases>" "-Dname=${name}"
+                         -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_case.cmake")
+    endforeach()
+
     add_test(NAME auto_recovery_demo COMMAND auto_demo)
     add_test(NAME auto_dfa_demo COMMAND auto_dfa_dot)
     add_test(NAME auto_synthesis_demo COMMAND auto_synthesis)
