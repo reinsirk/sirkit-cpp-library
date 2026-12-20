@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import hashlib
+import heapq
+import random
 from pathlib import Path
 
 from . import (performance_geometry_expansion, performance_graph_expansion, performance_math_expansion,
@@ -12,6 +14,9 @@ _EXPANSIONS = (performance_geometry_expansion, performance_graph_expansion, perf
                performance_sequence_expansion, performance_structure_expansion)
 
 LIBRARY_VERIFY_IDS = {
+    "Algorithm/Extremum_Search.cpp": "extremum_search",
+    "Algorithm/Heap_Selection.cpp": "heap_selection",
+    "Graph/Tree_Diameter_Partition.cpp": "tree_diameter_partition",
     "Algorithm/Mo_2D.cpp": "mo_2d_grid_filling",
     "Algorithm/Prefix_Sum_ND.cpp": "prefix_sum_3d",
     "Graph/Topological.cpp": "preferred_topological_yuki",
@@ -49,6 +54,15 @@ LIBRARY_VERIFY_IDS = {
 }
 # name, full dimensions, quick dimensions, independent answer basis
 _PROFILES = {
+    "extremum_search": (
+        ("interior", {"m": 790000, "b": 1}, {"m": 6, "b": 1}, "Choose A=2Bm^3 so the minimizer is exactly m^2-1."),
+        ("endpoint", {"m": 1, "b": 5 * 10**17}, {"m": 1, "b": 37}, "The derivative vanishes at zero and is positive thereafter.")),
+    "heap_selection": (
+        ("random", {"n": 1000, "k": 3000}, {"n": 7, "k": 23}, "Keep the largest K sums after each Cartesian product."),
+        ("ties", {"n": 1000, "k": 3000}, {"n": 5, "k": 71}, "Retain repeated sums at the selection boundary.")),
+    "tree_diameter_partition": (
+        ("path", {"n": 200000, "k": 317}, {"n": 13, "k": 3}, "Each radius-r center covers at most 2r+1 consecutive vertices."),
+        ("spider", {"arms": 600, "radius": 110}, {"arms": 3, "radius": 1}, "One center at the hub and one per arm attain the packing bound.")),
     "mo_2d_grid_filling": (
         ("tiles", {"n": 300, "tile": 20}, {"n": 12, "tile": 3}, "Subtract the number of fully covered monochromatic tiles."),
         ("stripes", {"n": 300, "tile": 1}, {"n": 12, "tile": 1}, "A full-width window removes one distinct color per row.")),
@@ -164,6 +178,9 @@ _PROFILES.update({key: cases for module in _EXPANSIONS for key, cases in module.
 MAX_BYTES = 32 * 1024 * 1024
 _ROOT = Path(__file__).resolve().parents[2]
 _VALIDITY = {
+    "extremum_search": "A and B are positive integers at most 10^18.",
+    "heap_selection": "Each list has at most 1000 values in [1,10^10]; K<=min(3000,N^3).",
+    "tree_diameter_partition": "A path or a subdivided star on N<=200000 vertices with 1<=K<N.",
     "mo_2d_grid_filling": "Square grid of side at most 300 with at most 300 colors and a nonempty window.",
     "prefix_sum_3d": "N<=100, Q<=200000; values lie in[0,999], endpoints in[1,N].",
     "preferred_topological_yuki": "Forward edges on distinct vertices form a DAG; every edge has implicit unit multiplicity.",
@@ -225,6 +242,7 @@ def plans_for_library(library: str, quick: bool = False) -> list[dict]:
         "bridge_block_orientation": "reachability_size_orientation",
         "reachability_chain_cover": "reachability_chain_cover",
         "tree_distance_layers": "tree_vertex_at_distance",
+        "extremum_search": "float",
         "polygon_chord_moments": "float",
         "half_plane_intersection": "float",
         "circle_polygon_intersection": "float",
@@ -284,6 +302,42 @@ def _generate(plan: dict, inp: _Writer, out: _Writer) -> None:
     key = _key(identifier)
     if key in _EXPANSION_GENERATORS:
         _EXPANSION_GENERATORS[key](plan, inp, out)
+    elif key == "extremum_search":
+        m, b = d["m"], d["b"]
+        inp.line(2 * b * m**3, b)
+        out.line(b * (3 * m**2 - 1))
+    elif key == "heap_selection":
+        n, k = d["n"], d["k"]
+        rng = random.Random(plan["seed"])
+        limit = 10**10 if name == "random" else 5
+        inp.line(n, n, n, k)
+        best = [0]
+        for _ in range(3):
+            values = [rng.randint(1, limit) for _ in range(n)]
+            inp.line(*values)
+            # A discarded partial sum has K competitors for every fixed suffix.
+            best = heapq.nlargest(k, (x + y for x in best for y in values))
+        for value in best:
+            out.line(value)
+    elif key == "tree_diameter_partition":
+        if name == "path":
+            n, k = d["n"], d["k"]
+            inp.line(n, k)
+            for v in range(1, n):
+                inp.line(v, v + 1)
+            out.line((n + k - 1) // k // 2)
+        else:
+            arms, r = d["arms"], d["radius"]
+            length = 3 * r + 1
+            inp.line(1 + arms * length, arms + 1)
+            for arm in range(arms):
+                first = 2 + arm * length
+                inp.line(1, first)
+                for v in range(first, first + length - 1):
+                    inp.line(v, v + 1)
+            # Centers at depths 0 and 2r+1 suffice. At radius r-1 the
+            # vertices at depths r+1 and 3r+1 on all arms need 2*arms centers.
+            out.line(r)
     elif key == "mo_2d_grid_filling":
         n, height = d["n"], d["tile"]
         width = n if name == "stripes" else height
