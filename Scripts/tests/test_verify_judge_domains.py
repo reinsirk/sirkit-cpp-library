@@ -49,7 +49,7 @@ class JudgeDomainsTest(unittest.TestCase):
     def test_summary_combines_aoj_hosts(self):
         data={'entries':[{'judge':host,'status':'unsubmitted'} for host in verify.ONLINE_JUDGE_NAMES],'counts':{'local_only':0}}
         text=status.readme_summary(data)
-        self.assertIn('| AOJ | 2 | 0 | 0 | 2 | 0 |',text)
-        self.assertIn('| Yukicoder | 1 | 0 | 0 | 1 | 0 |',text)
-        self.assertIn('| AtCoder | 1 | 0 | 0 | 1 | 0 |',text)
+        self.assertIn('| AOJ | 2 | 0 | 0 | 0 | 2 | 0 |',text)
+        self.assertIn('| Yukicoder | 1 | 0 | 0 | 0 | 1 | 0 |',text)
+        self.assertIn('| AtCoder | 1 | 0 | 0 | 0 | 1 | 0 |',text)
 if __name__=='__main__':unittest.main()

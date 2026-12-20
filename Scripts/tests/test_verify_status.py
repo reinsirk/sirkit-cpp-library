@@ -53,6 +53,16 @@ class VerifyStatusTest(unittest.TestCase):
         return subprocess.run([sys.executable, str(Path(status.__file__)), "--root", str(self.root), *args],
                               capture_output=True, text=True)
 
+    def test_old_library_checker_cases_require_resubmission(self):
+        old = self.record(is_latest=False)
+        self.journal([old])
+        row = self.row()
+        self.assertEqual(row["status"], "tests_changed")
+        self.assertTrue(row["submission_required"])
+        self.assertNotIn("time_ms", row["judgement"])
+        self.journal([self.record(is_latest=True, history=[old])])
+        self.assertEqual(self.row()["status"], "current_ac")
+
     def test_missing_judgements_are_unsubmitted(self):
         self.assertEqual(self.row()["status"], "unsubmitted")
 
@@ -72,7 +82,13 @@ class VerifyStatusTest(unittest.TestCase):
         update("--organize-submissions")
         self.assertTrue(pending.is_symlink())
         self.assertEqual(pending.resolve(), source)
-        self.assertEqual(list(queue.iterdir()), [pending])
+        manifest, readme = queue / "manifest.json", queue / "README.md"
+        data = json.loads(manifest.read_text())
+        item, = data["ready_to_submit"]
+        self.assertEqual(item["file_sha256"], status.digest(pending.read_bytes()))
+        self.assertIn("example.cpp", readme.read_text())
+        data["deferred_for_performance"] = ["other"]
+        manifest.write_text(json.dumps(data))
 
         self.entry["submission_urls"] = ["https://judge.yosupo.jp/submission/123"]
         self.entry["stamp_submission"] = "line"
@@ -81,6 +97,23 @@ class VerifyStatusTest(unittest.TestCase):
         update()
         self.assertFalse(pending.exists())
 
+        self.assertNotIn("example.cpp", readme.read_text())
+        self.assertEqual(json.loads(manifest.read_text()), {"ready_to_submit": [], "deferred_for_performance": ["other"],
+                                                            "awaiting_judgement": {"example": self.entry["submission_urls"][0]}})
+        url = self.entry["submission_urls"][0]
+        self.entry["pending_source_sha256"] = {url: status.digest(source.read_bytes())}
+        self.group([self.entry])
+        prepare()
+        update()
+        self.assertFalse(pending.exists())
+        self.write("Verify/current/common/fast_io.hpp", "int io_value = 3;\n")
+        prepare()
+        update()
+        self.assertEqual(pending.read_bytes(), source.read_bytes())
+        self.write("Verify/current/common/fast_io.hpp", "int io_value = 2;\n")
+        prepare()
+        update()
+        self.assertFalse(pending.exists())
         failed = dict(self.record(), status="WA")
         self.journal([failed])
         prepare()
@@ -119,12 +152,24 @@ class VerifyStatusTest(unittest.TestCase):
         self.journal([dict(self.record(), status="WA")])
         prepare()
         update()
+        self.assertEqual(json.loads(manifest.read_text())["ready_to_submit"], [])
         self.assertFalse(pending.is_symlink())
         self.assertEqual(pending.read_text(), "prepared copy\n")
         self.journal([self.record()])
         prepare()
         update()
         self.assertEqual(pending.read_text(), "prepared copy\n")
+
+    def test_manual_pending_source_is_not_advertised_as_generated(self):
+        queue = self.root / status.SUBMISSION_QUEUE
+        self.write(str(status.SUBMISSION_QUEUE / "example.cpp"), "manual")
+        with status.repository(self.root):
+            status.prepare_verify.prepare(False)
+        result = self.cli("--organize-submissions")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("手動編集", (queue / "README.md").read_text())
+        self.assertEqual((queue / "example.cpp").read_text(), "manual")
+        self.assertEqual(json.loads((queue / "manifest.json").read_text())["ready_to_submit"], [])
 
     def test_exact_ac_current_and_json_deterministic(self):
         self.journal([self.record()])
@@ -274,6 +319,9 @@ class VerifyStatusTest(unittest.TestCase):
         self.write("DataStructure/example.cpp", "int library_value = 3;\n")
         refresh()
         first = pending.read_bytes()
+        item, = json.loads((pending.parent / "manifest.json").read_text())["ready_to_submit"]
+        self.assertEqual(item["file_sha256"], status.digest(first))
+        self.assertNotEqual(item["file_sha256"], item["submission_sha256"])
         self.assertIn(b"Verify-SHA256:", first)
         self.assertNotIn(b"// Submission:", first)
         self.assertNotIn(b"Verify-SHA256:", self.source())

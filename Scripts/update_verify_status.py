@@ -25,9 +25,9 @@ except ImportError:
 ROOT = Path(__file__).resolve().parents[1]
 START = "<!-- VERIFY_STATUS:START -->"
 END = "<!-- VERIFY_STATUS:END -->"
-STATUSES = ("current_ac", "source_changed", "unsubmitted", "non_ac", "local_only")
+STATUSES = ("current_ac", "source_changed", "tests_changed", "unsubmitted", "non_ac", "local_only")
 LABELS = dict(current_ac="現行AC", source_changed="現行未照合・要再提出",
-              unsubmitted="未提出", non_ac="非AC", local_only="ローカル補足")
+              tests_changed="旧テストAC・要再提出", unsubmitted="未提出", non_ac="非AC", local_only="ローカル補足")
 SHA = re.compile(r"[0-9a-fA-F]{64}\Z")
 IDENTIFIER = re.compile(r"[A-Za-z0-9_-]+\Z")
 SUBMISSION_QUEUE = Path(".sirkit-local/to-submit")
@@ -398,6 +398,9 @@ def build_status(root: Path) -> dict:
                     break
             if not problem:
                 status = "local_only"
+            elif (matched and matched["status"] == "AC" and host == "judge.yosupo.jp"
+                  and matched.get("is_latest") is False):
+                status = "tests_changed"
             elif matched:
                 status = "current_ac" if matched["status"] == "AC" else "non_ac"
             elif any(r["status"] == "AC" for r in candidates):
@@ -424,7 +427,7 @@ def build_status(root: Path) -> dict:
                     "status", "url", "submission_sha256", "uploaded_source_sha256") if key in evidence}
                 if matched:
                     row["judgement"]["source_match"] = match
-                    if evidence.get("time_ms") is not None:
+                    if status != "tests_changed" and evidence.get("time_ms") is not None:
                         row["judgement"]["time_ms"] = evidence["time_ms"]
             rows.append(row)
     known = {e["id"] for e in entries}
@@ -463,8 +466,8 @@ def status_markdown(data: dict) -> str:
 
 def readme_summary(data: dict) -> str:
     lines = ["[Verify状況の一覧](Verify/current/status.md)（通常版の現行ソースと保存した判定を照合）", "",
-             "| 提出先 | 対象 | 現行AC | 現行未照合 | 未提出 | 非AC |",
-             "| --- | ---: | ---: | ---: | ---: | ---: |"]
+             "| 提出先 | 対象 | 現行AC | 現行未照合 | 旧テストAC | 未提出 | 非AC |",
+             "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for hosts, name in ((("judge.yosupo.jp",), "Library Checker"),
                         (("onlinejudge.u-aizu.ac.jp", "judge.u-aizu.ac.jp"), "AOJ"),
                         (("yukicoder.me",), "Yukicoder"), (("atcoder.jp",), "AtCoder")):
@@ -500,6 +503,47 @@ def generate(root: Path, *, readme: str = "Readme.md", status_only: bool = False
     return outputs
 
 
+def queue_index(queue: Path, rows: dict, files: dict, waiting: dict) -> dict[Path, str]:
+    """自動同期できたファイルだけを案内し、既存の保留情報は維持する。"""
+    manifest, readme = queue / "manifest.json", queue / "README.md"
+    for path in (manifest, readme):
+        if path.is_symlink() or path.exists() and not path.is_file():
+            raise ValueError(f"提出一覧の保存先を確認してください: {path}")
+    title = "# 提出待ちの Verify"
+    if readme.exists() and not readme.read_text().startswith(title + "\n"):
+        raise ValueError(f"提出フォルダに独自のREADMEがあります: {readme}")
+    data = json.loads(manifest.read_text()) if manifest.exists() else {"ready_to_submit": []}
+    if not isinstance(data, dict) or not isinstance(data.get("ready_to_submit"), list):
+        raise ValueError(f"提出一覧の形式を確認してください: {manifest}")
+    ready = []
+    lines = [title, ""]
+    if files:
+        lines += [f"提出用コードは{len(files)}件です。", "", "| 提出コード | 問題 |", "| --- | --- |"]
+    else:
+        lines.append("自動同期した提出用コードはありません。")
+    for path, stamped in files.items():
+        row = rows[path.stem]
+        item = {k: row[k] for k in ("id", "title", "judge", "problem_url", "submission_sha256")}
+        item.update(file=path.name, file_sha256=digest(stamped) if stamped is not None else row["submission_sha256"])
+        ready.append(item)
+        label = markdown(row["title"])
+        if row["problem_url"]:
+            label = f"[{label}]({safe_url(row['problem_url'])})"
+        lines.append(f"| [{path.name}]({path.name}) | {label} |")
+    data["ready_to_submit"] = ready
+    data["awaiting_judgement"] = waiting
+    if waiting:
+        lines += ["", "提出済み（判定記録の更新待ち）", ""]
+        for name, url in sorted(waiting.items()):
+            lines.append(f"- [{markdown(name)}]({safe_url(url)})")
+    manual = sorted(rows.keys() - {path.stem for path in files})
+    if manual:
+        lines += ["", "手動編集のため自動同期から除外したファイル", ""]
+        lines.extend(f"- `{name}.cpp`" for name in manual)
+    lines += ["", "[Verify状況](../../Verify/current/status.md)", ""]
+    return {manifest: json.dumps(data, ensure_ascii=False, indent=2) + "\n", readme: "\n".join(lines)}
+
+
 def organize_submissions(root: Path, data: dict) -> dict[str, int]:
     manifest = json.loads((root / "Verify/current/manifest.json").read_text())
     entries = {entry["id"]: entry for entry in manifest["entries"]}
@@ -507,8 +551,10 @@ def organize_submissions(root: Path, data: dict) -> dict[str, int]:
     if queue.resolve() != queue:
         raise ValueError(f"提出フォルダの保存先を確認してください: {queue}")
     sources = Path(os.path.relpath(root / "Verify/current/submissions", queue))
-    counts = {"unsubmitted": 0, "non_ac": 0, "source_changed": 0}
+    counts = {"unsubmitted": 0, "non_ac": 0, "source_changed": 0, "tests_changed": 0}
     candidates = {}
+    pending = {}
+    waiting = {}
     for row in data["entries"]:
         category = row["status"]
         if category not in counts or not row["submission_required"]:
@@ -518,12 +564,18 @@ def organize_submissions(root: Path, data: dict) -> dict[str, int]:
         urls = entry.get("submission_urls", [])
         recorded_url = row.get("judgement", {}).get("url")
         if urls and urls[-1] != recorded_url:
-            continue
+            # 判定待ちの間に原本や入出力が変わった場合は、新版を提出できるようにする。
+            pending_hash = entry.get("pending_source_sha256", {}).get(urls[-1])
+            if pending_hash is None or (isinstance(pending_hash, str) and pending_hash.lower() == row["submission_sha256"]):
+                waiting[name] = urls[-1]
+                continue
+            if not isinstance(pending_hash, str) or not SHA.fullmatch(pending_hash):
+                raise ValueError(f"判定待ちソースのSHA-256が不正です: {name}")
         if (not IDENTIFIER.fullmatch(name) or not row["submission_in_sync"]
                 or row["submission_sha256"] != entry["submission_sha256"]):
             raise ValueError(f"提出フォルダの更新前に提出コードを同期してください: {name}")
         candidates[queue / (name + ".cpp")] = entry
-        counts[category] += 1
+        pending[name] = row
 
     queue.mkdir(parents=True, exist_ok=True)
     copies_path = queue / ".generated-sha256.json"
@@ -548,8 +600,10 @@ def organize_submissions(root: Path, data: dict) -> dict[str, int]:
         else:
             replacements[path] = None
 
+    index = queue_index(queue, pending, replacements, waiting)
     new_copies = {}
     for path, stamped in replacements.items():
+        counts[pending[path.stem]["status"]] += 1
         if stamped is None:
             if path not in links:
                 if path in copies:
@@ -565,6 +619,9 @@ def organize_submissions(root: Path, data: dict) -> dict[str, int]:
         path.unlink()
     if new_copies or copies_path.is_file():
         copies_path.write_text(json.dumps(new_copies, indent=2, sort_keys=True) + "\n")
+    for path, text in index.items():
+        if not path.exists() or path.read_text() != text:
+            path.write_text(text)
     return counts
 
 

@@ -61,6 +61,7 @@ CATEGORIES = {"normal": "正常系", "failure": "失敗系", "library_checker": 
 LABELS = {"PASS": "合格", "FAIL": "失敗", "STALE": "ソース変更後は未検証", "UNAVAILABLE": "未実施",
           "NOT_APPLICABLE": "無し",
           "PARTIAL": "一部のみ", "current_ac": "現行AC", "source_changed": "現行未照合・要再提出",
+          "tests_changed": "旧テストAC・要再提出",
           "unsubmitted": "未提出", "non_ac": "非AC", "local_only": "ローカル補足"}
 LINK = re.compile(r'(!?\[[^\]\n]*\])\((<[^>\n]+>|(?:[^\s()]|\([^()\s]*\))+)(?:\s+"[^"]*")?\)')
 
