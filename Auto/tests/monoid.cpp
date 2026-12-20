@@ -171,8 +171,20 @@ void test_operations()
 
 void test_emission()
 {
-    for (const auto kind : kinds) {
+    constexpr std::array names{
+        "sum", "minimum", "maximum", "max_subarray", "max_subarray_with_empty",
+        "longest_equal_run", "balanced_parentheses",
+    };
+    static_assert(names.size() == kinds.size());
+    for (std::size_t i = 0; i < kinds.size(); ++i) {
+        const auto kind = kinds[i];
         const auto header = emit_interval_monoid_cpp(kind);
+        const auto preamble = header.substr(0, header.find("#pragma once"));
+        assert(preamble.find("sirkit::synthesis::emit_interval_monoid_cpp") != std::string::npos);
+        assert(preamble.find("Auto/include/sirkit/synthesis/monoid.hpp") != std::string::npos);
+        assert(preamble.find("fixed C++ template") != std::string::npos);
+        assert(preamble.ends_with(std::string("IntervalMonoidKind::") + names[i] + "\n"));
+        assert(header == emit_interval_monoid_cpp(kind));
         assert(header.starts_with("// SPDX-License-Identifier: CC0-1.0"));
         assert(header.find("namespace sirkit_synthesized_interval") != std::string::npos);
         assert(header.find("inline Node e()") != std::string::npos);

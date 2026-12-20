@@ -53,6 +53,15 @@ int main()
 
 `with_interval_monoid(fit->kind, callback)` は選んだ型 `IntervalMonoid<K>` をテンプレート引数にしてコールバックを呼びます。この型の `e()`、`lift(x)`、`op(left,right)`、`extract(node)` はそれぞれ単位元、1要素の要約、要約の合成、答えの抽出です。C++23 では `sirkit::SegmentTree<M::Node, M::op, M::e>` に渡せます。 `emit_interval_monoid_cpp(kind)` はこれらの関数と `Node` を `sirkit_synthesized_interval` 名前空間に出力します。 [Sirkit のセグメント木](../Document/segment_tree.md)
 
+生成したヘッダーの冒頭には、[生成元](include/sirkit/synthesis/monoid.hpp)、生成関数名、選択した規則が記録されます。例えば `IntervalMonoidKind::max_subarray` なら、次の呼び出しで同じ版からヘッダーを再生成できます。
+
+```cpp
+using namespace sirkit::synthesis;
+std::cout << emit_interval_monoid_cpp(IntervalMonoidKind::max_subarray);
+```
+
+この関数は指定した規則に対応する固定の C++ テンプレートをローカルで出力します。生成 AI は呼び出しません。規則を選ぶまでの過程も再現したい場合は、愚直解や学習用・照合用の配列を保存してください。
+
 上の例に `#include "DataStructure/Segment_Tree.cpp"` を追加し、`main` の末尾に次を入れて C++23 でビルドします。
 
 ```cpp
