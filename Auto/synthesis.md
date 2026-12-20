@@ -15,6 +15,18 @@ Auto/build/auto_synthesis --emit-monoid > interval_monoid.hpp
 
 自分の区間集計を試すときは、デモの `interval_oracle` を自分の愚直解に置き換え、`intervals` と `interval_holdout` を用意します。生成した `interval_monoid.hpp` を使う場合は、`sirkit_synthesized_interval` にある `lift` で各要素を要約し、`op` でつなぎ、`extract` で答えを取り出します。窓の集計はデモの `sum`、並べ方の目的値は `completion_cost` が愚直解に当たります。 [デモのソース](examples/synthesis.cpp)
 
+## デモを自分の問題に書き換える
+
+次の表の変数名は [デモのソース](examples/synthesis.cpp) と共通です。まず答えを計算する関数を書き、学習用と照合用に別々の入力を用意します。答えの一覧は関数を呼んで Auto が作ります。
+
+| 呼び出し | 第1引数 | 第2引数 | 第3引数 |
+| --- | --- | --- | --- |
+| `synthesize_interval_monoid(interval_oracle, intervals, interval_holdout)` | 1区間から最大部分配列和を求める関数 | 学習する区間の一覧 | 別の区間の一覧 |
+| `synthesize_incremental<Field>(batches, batch_holdout, sum)` | 学習する窓の一覧 | 別の窓の一覧 | 1つの窓の総和を返す関数 |
+| `synthesize_greedy_order<2>(pairs, schedule_holdout, completion_cost)` | 前後を入れ替えて比べる仕事のペアの一覧 | 照合用の仕事列の一覧 | 仕事列をその順で処理したときの費用を返す関数 |
+
+いずれも第4引数の `options` は省略できます。窓の例で `{{2, 4, 6}}` は長さ3の窓が1件、`{{2}, {4}, {6}}` は長さ1の窓が3件です。前者で総和を照合した後、`slide(8)` を呼ぶと先頭の2が抜け、窓は `{4, 6, 8}`、総和は18になります。
+
 ## 区間モノイド
 
 ```text
@@ -22,7 +34,7 @@ synthesize_interval_monoid(oracle, training, holdout = {}, options = {})
     -> std::optional<IntervalMonoidSynthesis>
 ```
 
-`training` と `holdout` はそれぞれ `span<const vector<int64_t>>` です。オラクルは `span<const int64_t>` を受け取り、答えを整数、真偽値、または `optional<int64_t>` で返します。空区間などで答えが定義されない場合は `nullopt` を使います。学習入力が空、または2群に同じ配列がある場合は例外です。各群内の重複は1回だけ照会します。
+`training` は候補を選ぶための配列の集まり、`holdout` は選んだ候補を照合するための別の配列の集まりです。どちらも `span<const vector<int64_t>>` で渡し、例えば `{-7, 3, 4, -2}` が1件の入力に当たります。`oracle` は配列1件を `span<const int64_t>` で受け取り、答えを整数、真偽値、または `optional<int64_t>` で返します。空区間などで答えが定義されない場合は `nullopt` を使います。学習入力が1件もない場合や2群に同じ配列がある場合は例外です。各群内の重複は1回だけ照会します。
 
 区間和、最小値、最大値、最大部分配列和（空の部分配列を許す場合と許さない場合）、同値の最長連続区間、括弧列の整合性を候補とします。括弧は開きを `1`、閉じを `-1` で表します。学習入力に合う候補のうち、小さい状態表現を優先して選びます。未使用入力では選んだ候補だけを照合します。一致すれば `empirically_verified`、未使用入力がなければ `unverified` です。
 
@@ -51,7 +63,7 @@ synthesize_incremental<Field>(training, holdout, oracle, options = {})
     -> std::optional<IncrementalGuess<Field>>
 ```
 
-素体上の `vector<Field>` の列を学習用と照合用に渡します。オラクルには集約値を返す関数を渡してください。 `model.terms()` と `model.denominator_power()` で推定した式が取得できます。重複した配列は1回だけ照会し、学習用に含まれる配列は照合用の件数に数えません。
+`training` には式の係数を決めるための配列、`holdout` にはその式の答えを確かめるための配列を渡します。どちらも `vector<Field>` の集まりで、1つの配列が1つの窓です。`oracle` は窓を受け取り、その集約値を `Field` で返す関数です。`model.terms()` と `model.denominator_power()` で推定した式が取得できます。重複した配列は1回だけ照会し、学習用に含まれる配列は照合用の件数に数えません。
 
 探索するのは、項数 `N`、和 `S`、二乗和 `Q` に関する2次以下の多項式を `N^k`（`0 ≤ k ≤ 2`）で割る式です。例えば母分散なら `(NQ-S²)/N²` です。各学習入力で集約値に分母を掛ければ、分子の未知係数に関して線形な式が得られます。使用する特徴や次数の異なる候補を低い複雑さから試し、既存の消去法で解きます。未使用入力に対して選んだ式を照合しても、未知の全入力での一致は保証されません。
 
@@ -71,7 +83,13 @@ find_greedy_counterexample<F>(order, items, objective, options = {})
 smith_weighted_completion_order() -> GreedySynthesisResult<2>
 ```
 
-各要素は `GreedyItem<F>`（`uint64_t` の特徴量を `F` 個持つ配列）です。目的関数には順列全体を渡します。既定では最小化し、`maximize` を指定すると最大化します。単一特徴の大小と、特徴2つの比の大小から、`std::sort` に渡せる規則を探します。各学習ペアを両順序で評価し、有利な順序に反する規則を落とします。
+各要素は `GreedyItem<F>`（`uint64_t` の特徴量を `F` 個持つ配列）です。例えば処理時間と重みを渡すなら `F = 2` です。
+
+- `exchange_pairs` は、順番を入れ替えて比較したい要素2個の組を並べたものです。各ペアは `std::array<GreedyItem<F>, 2>` です。
+- `holdouts` は、整列規則が最適な順序を返すか照合するための小さな要素列の集まりです。1件は `std::vector<GreedyItem<F>>` です。
+- `objective` は順列全体を `std::span<const GreedyItem<F>>` で受け取り、大小を比較できる目的値を返します。既定では最小化し、`options.maximize = true` で最大化します。
+
+単一特徴の大小と、特徴2つの比の大小から、`std::sort` に渡せる規則を探します。各学習ペアを両順序で評価し、有利な順序に反する規則を落とします。
 
 ペアの学習に使わなかった小入力を `holdouts` に渡します。それぞれ異なる順列を全列挙して最適値を求め、同順位を含めて規則が許すすべての並びが最適なものだけを残します。この照合結果も候補の絞り込みに使います。規則が同順位と判断した2要素の順番を `std::sort` は保証しないため、並び次第で目的値が悪化することがあります。その反例として、規則が許す悪い順列とより良い順列を取得するには `find_greedy_counterexample` を使います。
 
