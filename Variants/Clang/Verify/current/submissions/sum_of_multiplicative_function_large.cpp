@@ -1,5 +1,8 @@
 #define SKIP_RUNTIME_CHECKS
 // Profile: Variants/Clang; online judgement is recorded separately.
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC optimize("O3")
+#endif
 // Verify: https://judge.yosupo.jp/problem/sum_of_multiplicative_function_large
 
 // Library: Math/Multiplicative_Prefix_Sums.cpp
@@ -7,17 +10,20 @@
 // 生成版: Clang用。
 // 生成元: Math/Multiplicative_Prefix_Sums.cpp
 // 参考（Lucy DPと簡略化したMin_25篩）: https://atcoder.jp/contests/abc370/editorial/10906
+// 参考（小さい素因数を切り離して総和を求める方法）: https://judge.yosupo.jp/submission/420132
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/multiplicative_prefix_sums.md
 //
 // API一覧
 // [MultiplicativePrefixSums]
-// MultiplicativePrefixSums(n): n>=1を固定し、sqrt(n)以下の素数を準備する。O(sqrt(n) log log(n+2))時間。
-// size(), quotient(index): 相異なるfloor(n/i)の個数、昇順0始まりの座標。各O(1)時間。
-// prime_prefix_sums(weight, prefix): 完全乗法的weightの素数に限った累積和。prefix(x)は1..xのweightの総和。
-// prefix_sums(prime_sums, prime_power): 素数での累積和とf(p^e)を受け取り、f(1)=1の乗法的関数の累積和を返す。
-// prefix_sum(prime_sums, prime_power): n以下の総和1個だけを、最小素因数の列挙で求める。
-// 各コールバックとTの演算をO(1)とする。prime_prefix_sumsとprefix_sumsは各O(n^(3/4)/log(n+2))時間。
-// prefix_sumは探索する素因数列の個数に比例し、最悪O(n)時間。すべてO(sqrt(n))作業領域。
+// MultiplicativePrefixSums(n) は n>=1 を固定し、sqrt(n) 以下の素数を O(sqrt(n) log log(n+2)) 時間で求める。
+// n() は上限、size() は異なる商 floor(n/i) の個数を返す。quotient(j) は昇順で 0 始まりの第 j 項。
+// index_of(x) は商 x の添字を返す。該当する商がなければ nullopt。以上の参照は各 O(1) 時間。
+// prime_counts() は各商以下の素数の個数、prime_prefix_sums(weight, prefix) は素数での重みの累積和を返す。
+// weight は完全乗法的な関数で、prefix(x) は 1 から x までの重みの総和。
+// prefix_sums(prime_sums, prime_power) は f(1)=1 の乗法的関数の累積和を各商について返す。
+// prime_sums は各商以下の素数での f の総和、prime_power(p,e) は f(p^e)。
+// prefix_sum(prime_sums, prime_power) は入力の表を保ち、n 以下の総和を 1 個返す。
+// 各コールバックと値型の演算が O(1) なら、これらの集計は各 O(n^(3/4)/log(n+2)) 時間。作業領域はすべて O(sqrt(n))。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
@@ -26,8 +32,11 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <optional>
+#include <span>
 #include <stdexcept>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 // SIRKIT_NAMESPACE_OPEN_V1
@@ -59,45 +68,6 @@ class MultiplicativePrefixSums
         return index < small_ ? index + 1 : n_ / (size() - index);
     }
 
-    [[nodiscard]] u64 rank(u64 value) const noexcept
-    {
-        return value <= small_ ? value - 1 : size() - n_ / value;
-    }
-
-    // v>=p^2を降順に処理する。v/pも必ず同じ商の座標に含まれる。
-    template <class Update>
-    void process(u64 p, const Update &update) const
-    {
-        const auto square = p * p;
-        const auto end = std::min(large_, n_ / square);
-        const auto large_end = std::min(end, large_ / p);
-        for (u64 d = 1; d <= large_end; ++d)
-        {
-            const auto product = d * p;
-            update(size() - d, size() - product, n_ / product);
-        }
-        for (u64 d = large_end + 1; d <= end; ++d)
-        {
-            const auto divided = n_ / (d * p);
-            update(size() - d, divided - 1, divided);
-        }
-        for (u64 value = small_; value >= square; --value)
-        {
-            const auto divided = static_cast<u32>(value) / static_cast<u32>(p);
-            update(value - 1, divided - 1, divided);
-        }
-    }
-
-    static u64 compact_quotient(u64 dividend, u64 divisor) noexcept
-    {
-        // 呼び出し時は0<divisor<=dividend。被除数が32ビットなら除数も32ビットに収まる。
-        if (dividend <= std::numeric_limits<u32>::max())
-        {
-            return static_cast<u32>(dividend) / static_cast<u32>(divisor);
-        }
-        return dividend / divisor;
-    }
-
     void check_prime_table_size(std::size_t length) const
     {
 #ifndef SKIP_RUNTIME_CHECKS
@@ -111,114 +81,28 @@ class MultiplicativePrefixSums
     }
 
     template <class T>
-    static void subtract_equal_correction(T *end, std::size_t count, const T &correction)
+    static T difference(const T &a, const T &b)
     {
-        // Apply equal corrections to adjacent quotient coordinates in fixed
-        // groups so simple arithmetic types can use compiler vectorization.
-        constexpr std::size_t width = 16;
-        for (; count >= width; count -= width)
+        return static_cast<T>(a - b);
+    }
+
+    template <class T>
+    static T multiply(const T &a, const T &b)
+    {
+        // Promote narrow unsigned integers to unsigned arithmetic before
+        // multiplication. The default promotion to int can overflow.
+        if constexpr (std::is_unsigned_v<T> && sizeof(T) < sizeof(unsigned))
         {
-            auto *block = end - width;
-            for (std::size_t offset = width; offset > 0; --offset)
-            {
-                block[offset - 1] -= correction;
-            }
-            end = block;
+            return static_cast<T>(static_cast<unsigned>(a) * static_cast<unsigned>(b));
         }
-        for (; count > 0; --count)
+        else
         {
-            *--end -= correction;
+            return a * b;
         }
     }
 
     template <class T>
-    struct CachedPrime
-    {
-        u64 prime;
-        u64 square;
-        T prefix;
-        T first_power;
-        T second_power;
-#if defined(__SIZEOF_INT128__) && !defined(SIRKIT_FORCE_STANDARD_ARITHMETIC)
-        u64 reciprocal;
-#endif
-    };
-
-    [[nodiscard]] u64 divisor_rank(u64 value, u64 denominator) const noexcept
-    {
-        return denominator <= large_ ? size() - denominator : value - 1;
-    }
-
-    template <class T, class PrimePower>
-    [[nodiscard]] T sum_without_one(u64 value, u64 denominator, std::size_t first,
-                                    const std::vector<CachedPrime<T>> &rows, const std::vector<T> &prime_sums,
-                                    const PrimePower &prime_power, const std::vector<T> &semiprime_terms,
-                                    const std::vector<T> &large_terms) const
-    {
-        const auto below = first == 0 ? T{} : rows[first - 1].prefix;
-        T answer = prime_sums[divisor_rank(value, denominator)] - below;
-        if (denominator < large_terms.size())
-        {
-            answer += large_terms[denominator];
-        }
-        auto i = first;
-        for (; i < rows.size(); ++i)
-        {
-            const auto &row = rows[i];
-            const auto prime = row.prime;
-            const auto divided = compact_quotient(value, prime);
-            if (row.square > divided)
-            {
-                break;
-            }
-            const auto next_denominator = denominator * prime;
-            answer += row.first_power * sum_without_one(divided, next_denominator, i + 1, rows, prime_sums, prime_power, semiprime_terms, large_terms) + row.second_power;
-            auto current = compact_quotient(divided, prime);
-            auto divisor = next_denominator * prime;
-            auto power = row.second_power;
-            for (unsigned exponent = 3; current >= prime; ++exponent)
-            {
-                const auto next_power = prime_power(prime, exponent);
-                if (current < row.square)
-                {
-                    answer += power * (prime_sums[divisor_rank(current, divisor)] - row.prefix) + next_power;
-                }
-                else
-                {
-                    answer += power * sum_without_one(current, divisor, i + 1, rows, prime_sums, prime_power, semiprime_terms, large_terms) + next_power;
-                }
-                current = compact_quotient(current, prime);
-                divisor *= prime;
-                power = next_power;
-            }
-        }
-        // Once p^3 exceeds value, only p^2 and p*q with q>p remain.
-        // The p^2 term and the lower-prime correction are prefix sums.
-        const auto start = i;
-        const auto direct = large_ / denominator;
-        for (; i < rows.size() && rows[i].square <= value && rows[i].prime <= direct; ++i)
-        {
-            const auto &row = rows[i];
-            answer += row.first_power * prime_sums[size() - denominator * row.prime];
-        }
-        for (; i < rows.size() && rows[i].square <= value; ++i)
-        {
-            const auto &row = rows[i];
-#if defined(__SIZEOF_INT128__) && !defined(SIRKIT_FORCE_STANDARD_ARITHMETIC)
-            // The rounded-down reciprocal underestimates the quotient by at most one.
-            const auto estimate = static_cast<u64>((static_cast<__uint128_t>(value) * row.reciprocal) >> 64);
-            const auto divided = estimate + static_cast<u64>(value - estimate * row.prime >= row.prime);
-#else
-            const auto divided = compact_quotient(value, row.prime);
-#endif
-            answer += row.first_power * prime_sums[divided - 1];
-        }
-        answer += semiprime_terms[i] - semiprime_terms[start];
-        return answer;
-    }
-
-    template <class T>
-    static void add_weight(T &target, const T &amount)
+    static void add(T &target, const T &amount)
     {
         if constexpr (requires { target += amount; })
         {
@@ -226,153 +110,789 @@ class MultiplicativePrefixSums
         }
         else
         {
-            target -= T{} - amount;
+            target -= difference(T{}, amount);
         }
     }
 
-    [[nodiscard]] u64 batched_prime_floor() const noexcept
+    template <bool Remove, class T>
+    static void adjust(T &target, const T &amount)
     {
-        if (small_ < 4096)
+        if constexpr (Remove)
         {
-            return small_;
+            target -= amount;
         }
-        // At most three prime factors larger than sqrt(small_) fit.
-        const auto power = (3 * std::bit_width(n_)) / 10;
-        return std::max(square_root(small_), (u64{1} << power) / 4);
+        else
+        {
+            add(target, amount);
+        }
     }
 
-    template <class T, class Weight, class Power, class Collect>
-    void calculate_large_prime_products(const std::vector<T> &sums, u64 cutoff, const Weight &weight,
-                                        const Power &power, const Collect &collect) const
+    // In these loops the divisor is fixed and >= 2, and x=floor(n/q)
+    // with q >= 2. Rounding up adds less than 1/divisor to x/divisor:
+    // x < 2^63 and 2^shift < divisor <= 2^(shift+1).
+    class FixedDivisor
     {
+#if defined(__SIZEOF_INT128__) && !defined(SIRKIT_FORCE_STANDARD_ARITHMETIC)
+        unsigned shift_;
+        u64 multiplier_;
+
+    public:
+        explicit FixedDivisor(u64 divisor) noexcept
+            : shift_(static_cast<unsigned>(std::bit_width(divisor - 1) - 1)),
+              multiplier_(static_cast<u64>(((__uint128_t{1} << (64 + shift_)) - 1) / divisor) + 1)
+        {
+        }
+
+        u64 operator()(u64 x) const noexcept
+        {
+            return static_cast<u64>((static_cast<__uint128_t>(x) * multiplier_) >> 64) >> shift_;
+        }
+#else
+        u64 divisor_;
+
+    public:
+        explicit FixedDivisor(u64 divisor) noexcept : divisor_(divisor)
+        {
+        }
+
+        u64 operator()(u64 x) const noexcept
+        {
+            return x / divisor_;
+        }
+#endif
+    };
+
+    [[nodiscard]] std::size_t split_index() const
+    {
+        // Once p > floor(sqrt(small_)), p^4 > n. Keeping a few
+        // more small primes reduces the number of triples to evaluate.
+        const auto cutoff = 3 * square_root(small_) / 2;
+        return static_cast<std::size_t>(std::upper_bound(primes_.begin(), primes_.end(), cutoff) - primes_.begin());
+    }
+
+    template <bool Remove, class T, class Power>
+    void large_primes(std::span<const T> low, std::span<T> high, const std::vector<T> &weights,
+                      std::size_t first, const Power &power) const
+    {
+        // Here small_ >= 32 and the cutoff is <= small_/2.
+        // Bertrand's postulate ensures at least one larger prime.
         struct Row
         {
             u64 p;
-            u64 square;
+            u64 dividend;
             T first;
             T second;
         };
-        const auto first = std::upper_bound(primes_.begin(), primes_.end(), cutoff);
-        if (first == primes_.end())
-        {
-            return;
-        }
         std::vector<Row> rows;
-        rows.reserve(static_cast<std::size_t>(primes_.end() - first));
-        for (auto it = first; it != primes_.end(); ++it)
+        rows.reserve(primes_.size() - first);
+        for (auto i = first; i < primes_.size(); ++i)
         {
-            const u64 p = *it;
-            const auto first_weight = weight(p);
-            rows.push_back({p, p * p, first_weight, power(p, 2, first_weight, first_weight)});
+            const u64 p = primes_[i];
+            rows.push_back({p, n_ / p, weights[i], power(p, 2, weights[i], weights[i])});
         }
 
-        // Build a suffix difference table for products of two primes in
-        // the stored low prefix. Outside it, only the second prime can lie.
-        const auto extent = n_ / rows.front().square;
-        const auto total = size();
-        std::vector<T> pairs(extent + 1), tail(extent + 1);
+        // Pairs p<=q<=small_. Bucket short q ranges by their last
+        // denominator. On the other side there are fewer d than q.
+        const auto extent = rows.front().dividend / rows.front().p;
+        const auto bound = square_root(rows.front().dividend);
+        std::vector<u64> quotient(bound + 1);
+        for (u64 d = 2; d <= bound; ++d)
+        {
+            quotient[d] = n_ / d;
+        }
+        std::vector<T> pairs(extent + 1), tail(bound + 1);
         for (std::size_t i = 0; i < rows.size(); ++i)
         {
             const auto &row = rows[i];
-            const auto numerator = n_ / row.p;
-            const auto split = std::max(row.p, 3 * square_root(numerator));
+            const FixedDivisor divide(row.p);
+            const auto split = 3 * square_root(row.dividend);
             auto j = i + 1;
             for (; j < rows.size() && rows[j].p <= split; ++j)
             {
                 const auto &other = rows[j];
-                add_weight(pairs[compact_quotient(numerator, other.p)], row.first * other.first);
+                add(pairs[divide(other.dividend)], multiply(row.first, other.first));
             }
-            add_weight(pairs[compact_quotient(numerator, row.p)], row.second);
+            add(pairs[row.dividend / row.p], row.second);
             if (j == rows.size())
             {
                 continue;
             }
-            const auto threshold = rows[j].p;
-            const auto full = compact_quotient(numerator, small_);
-            const auto lower = sums[threshold - 2];
-            add_weight(pairs[full], row.first * (sums[small_ - 1] - lower));
-            const auto end = compact_quotient(numerator, threshold);
-            for (auto d = full + 1; d <= end; ++d)
+            const auto full = row.dividend / small_;
+            const auto end = row.dividend / rows[j].p;
+            add(pairs[full], multiply(row.first, low.back()));
+            pairs[end] = difference(pairs[end], multiply(row.first, low[rows[j].p - 2]));
+            for (u64 d = full + 1; d <= end; ++d)
             {
-                const auto upper = compact_quotient(numerator, d);
-                add_weight(tail[d], row.first * (sums[upper - 1] - lower));
+                const auto upper = divide(quotient[d]);
+                add(tail[d], multiply(row.first, low[upper - 1]));
             }
         }
         T suffix{};
         for (auto d = extent; d != 0; --d)
         {
-            add_weight(suffix, pairs[d]);
+            add(suffix, pairs[d]);
             pairs[d] = suffix;
-            add_weight(pairs[d], tail[d]);
+        }
+        for (u64 d = 1; d <= std::min(bound, extent); ++d)
+        {
+            add(pairs[d], tail[d]);
         }
 
-        // Every cofactor of a triple's smallest prime fits in the
-        // pair table. Evaluate the shorter side of the prime index split.
-        const auto triples_extent = extent / rows.front().p;
-        std::vector<T> triples(triples_extent + 1);
-        const auto triple_end = static_cast<std::size_t>(std::partition_point(rows.begin(), rows.end(), [this](const Row &row) {
-            return row.square <= n_ / row.p;
-        }) - rows.begin());
-        for (std::size_t i = 0; i < triple_end; ++i)
+        // In a triple with smallest factor p both remaining primes
+        // are <= small_. Include q>p, or subtract q<=p from all pairs.
+        std::vector<T> triples(extent / rows.front().p + 1);
+        const auto limit = std::partition_point(rows.begin(), rows.end(), [&](const Row &row)
+                                                {
+                                                    return row.p <= bound;
+                                                });
+        const auto candidates = static_cast<std::size_t>(limit - rows.begin());
+        std::vector<T> bias(candidates + 1);
+        for (std::size_t i = 0; i < candidates; ++i)
         {
             const auto &row = rows[i];
-            const auto numerator = n_ / row.p;
-            const auto end = numerator / row.square;
-            const auto cube = power(row.p, 3, row.first, row.second);
-            auto j = static_cast<std::size_t>(std::partition_point(rows.begin(), rows.end(), [numerator](const auto &x) {
-                return x.square <= numerator;
-            }) - rows.begin());
+            bias[i + 1] = difference(bias[i], multiply(row.first, low[row.p - 1]));
+            add(bias[i + 1], row.second);
+        }
+        for (std::size_t i = 0; i < candidates; ++i)
+        {
+            const auto &row = rows[i];
+            const auto end = row.dividend / (row.p * row.p);
+            if (end == 0)
+            {
+                break;
+            }
+            const T cube = power(row.p, 3, row.first, row.second);
+            auto j = static_cast<std::size_t>(std::partition_point(rows.begin(), limit, [&](const Row &x)
+                                                                  {
+                                                                      return x.p * x.p <= row.dividend;
+                                                                  }) - rows.begin());
             for (u64 d = 1; d <= end; ++d)
             {
-                const auto v = compact_quotient(numerator, d);
-                while (rows[j - 1].square > v)
+                const auto v = row.dividend / d;
+                while (rows[j - 1].p * rows[j - 1].p > v)
                 {
                     --j;
                 }
-                const auto pair_start = i + 1;
-                const auto excluded = pair_start < j - pair_start;
-                const auto lo = excluded ? 0 : pair_start;
-                const auto hi = excluded ? pair_start : j;
-                T selected{};
+                const auto start = i + 1;
+                const bool exclude = start < j - start;
+                const auto lo = exclude ? 0 : start;
+                const auto hi = exclude ? start : j;
+                T selected = difference(bias[hi], bias[lo]);
+                const FixedDivisor divide(d * row.p);
                 for (auto k = lo; k < hi; ++k)
                 {
                     const auto &q = rows[k];
-                    const auto last = compact_quotient(v, q.p);
-                    add_weight(selected, q.first * (sums[last - 1] - sums[q.p - 1]));
-                    add_weight(selected, q.second);
+                    add(selected, multiply(q.first, low[divide(q.dividend) - 1]));
                 }
-                if (excluded)
+                if (exclude)
                 {
-                    selected = pairs[d * row.p] - selected;
+                    selected = difference(pairs[d * row.p], selected);
                 }
-                const auto upper = compact_quotient(v, row.p);
-                add_weight(triples[d], row.first * selected);
-                add_weight(triples[d], row.second * (sums[upper - 1] - sums[row.p - 1]));
-                add_weight(triples[d], cube);
+                add(triples[d], multiply(row.first, selected));
+                add(triples[d], multiply(row.second, difference(low[v / row.p - 1], low[row.p - 1])));
+                add(triples[d], cube);
             }
         }
 
-        const auto low = sums[small_ - 1];
-        // Sweep from small quotients toward large ones. The sieve can
-        // subtract the contribution in place before a larger quotient uses it.
-        for (auto d = extent; d != 0; --d)
+        // Pairs with q>small_ use the prime sum at d*p. Visit the
+        // source before removing, or after restoring, the target.
+        for (u64 step = 1; step <= extent; ++step)
         {
+            const auto d = Remove ? extent + 1 - step : step;
             auto value = pairs[d];
-            if (d <= triples_extent)
+            if (d < triples.size())
             {
-                add_weight(value, triples[d]);
+                add(value, triples[d]);
             }
-            const auto max_p = large_ / d;
+            const auto max_prime = large_ / d;
             for (const auto &row : rows)
             {
-                if (row.p > max_p)
+                if (row.p > max_prime)
                 {
                     break;
                 }
-                add_weight(value, row.first * (sums[total - d * row.p] - low));
+                add(value, multiply(row.first, difference(high[large_ - d * row.p], low.back())));
             }
-            collect(d, value);
+            adjust<Remove>(high[large_ - d], value);
         }
+    }
+
+    // An endpoint at r contributes to d=1..r. During a prime step,
+    // queries are in increasing order q=m,2m,... . Cross whole blocks
+    // once and compute only the unfinished part for each query.
+    template <class T>
+    struct Endpoints
+    {
+        static constexpr u64 kWidth = 8;
+        static constexpr u64 kLookahead = 16;
+        std::vector<T> cells;
+        std::vector<T> blocks;
+        std::vector<T> groups;
+        T sum{};
+
+        explicit Endpoints(u64 length)
+            : cells(length + 1), blocks(length / kWidth + 1), groups(length / (kWidth * kWidth) + 1)
+        {
+        }
+
+        void append(u64 last, const T &term)
+        {
+            add(sum, term);
+            add(cells[last], term);
+            add(blocks[last / kWidth], term);
+            add(groups[last / (kWidth * kWidth)], term);
+        }
+
+        template <class Visit>
+        void scan(u64 stride, u64 count, const Visit &visit) const
+        {
+            T remaining = sum;
+            u64 index = 0;
+            for (u64 d = 1, q = stride; d <= count; ++d, q += stride)
+            {
+                if (d + kLookahead <= count)
+                {
+                    const auto ahead = q + stride * kLookahead;
+                    __builtin_prefetch(cells.data() + ahead);
+                    __builtin_prefetch(blocks.data() + ahead / kWidth);
+                }
+                T suffix{};
+                if (stride < kWidth)
+                {
+                    for (; index < q; ++index)
+                    {
+                        remaining = difference(remaining, cells[index]);
+                    }
+                    suffix = remaining;
+                }
+                else if (stride < kWidth * kWidth)
+                {
+                    for (; index < q / kWidth; ++index)
+                    {
+                        remaining = difference(remaining, blocks[index]);
+                    }
+                    suffix = remaining;
+                    for (u64 k = index * kWidth; k < q; ++k)
+                    {
+                        suffix = difference(suffix, cells[k]);
+                    }
+                }
+                else
+                {
+                    for (; index < q / (kWidth * kWidth); ++index)
+                    {
+                        remaining = difference(remaining, groups[index]);
+                    }
+                    suffix = remaining;
+                    for (u64 k = index * kWidth; k < q / kWidth; ++k)
+                    {
+                        suffix = difference(suffix, blocks[k]);
+                    }
+                    for (u64 k = q / kWidth * kWidth; k < q; ++k)
+                    {
+                        suffix = difference(suffix, cells[k]);
+                    }
+                }
+                visit(d, q, suffix);
+            }
+        }
+    };
+
+    // Enumerate composites <=small_ with first prime primes_[i].
+    // A prime is given its entire exponent before a larger one is chosen.
+    template <class T, class Power, class Emit>
+    void enumerate(std::size_t i, u64 x, const T &weight, const std::vector<T> &weights,
+                   const Power &power, const Emit &emit) const
+    {
+        const auto limit = x == 1 ? i + 1
+                                  : static_cast<std::size_t>(std::upper_bound(primes_.begin(), primes_.end(), small_ / x) - primes_.begin());
+        for (; i < limit; ++i)
+        {
+            const u64 p = primes_[i];
+            auto t = x * p;
+            T f = weights[i];
+            for (unsigned e = 1;;)
+            {
+                const auto term = multiply(weight, f);
+                if (x > 1 || e > 1)
+                {
+                    emit(static_cast<u32>(t), term);
+                }
+                if (t * p > small_)
+                {
+                    break;
+                }
+                enumerate(i + 1, t, term, weights, power, emit);
+                f = power(p, ++e, weights[i], f);
+                t *= p;
+            }
+        }
+    }
+
+    template <bool Remove, class T, class Power>
+    std::vector<T> small_primes(std::span<const T> low, std::span<T> high, const std::vector<T> &weights,
+                                std::size_t begin, std::size_t end, const Power &power, T first_total = T{}) const
+    {
+        struct Product
+        {
+            u32 number;
+            T weight;
+        };
+        std::vector<Product> products;
+        products.reserve(small_ / std::clamp<std::size_t>(begin + 2, 3, 8));
+        std::vector<std::size_t> length(end + 1);
+        std::vector<T> sums(end + 1);
+        sums[end] = low.back();
+        // A cofactor can use the current prime during removal only.
+        // The composites with first prime primes_[begin] are only
+        // needed once. Emit them at the point of use in either order.
+        constexpr std::size_t skip = static_cast<std::size_t>(!Remove);
+        for (auto i = end; i > begin + 1;)
+        {
+            --i;
+            sums[i] = sums[i + 1];
+            enumerate(i, 1, T{1}, weights, power, [&](u32 number, const T &term)
+                      {
+                          products.push_back({number, term});
+                          add(sums[i], term);
+                      });
+            length[i] = products.size();
+        }
+
+        if constexpr (Remove)
+        {
+            length[begin] = products.size();
+            sums[begin] = first_total;
+        }
+
+        Endpoints<T> endpoints(small_);
+        std::vector<T> extra;
+        for (std::size_t step = 0; step < end - begin; ++step)
+        {
+            const auto i = Remove ? begin + step : end - step - 1;
+            const u64 p = primes_[i];
+            const auto active = length[i + skip];
+            const T before = sums[i + skip];
+            std::array<T, 64> powers;
+            std::array<u64, 64> divisors;
+            unsigned count = 1;
+            powers[1] = weights[i];
+            divisors[1] = p;
+            if constexpr (!Remove)
+            {
+                while (divisors[count] <= n_ / p)
+                {
+                    divisors[count + 1] = divisors[count] * p;
+                    powers[count + 1] = power(p, count + 1, weights[i], powers[count]);
+                    ++count;
+                }
+                --count;
+                extra.assign(large_ / (p * p) + 1, T{});
+            }
+
+            // Cofactors >small_ use the old value at d*p^e. Buffer
+            // e>=2 until the last scan so all powers see the same row.
+            for (unsigned e = count; e != 0; --e)
+            {
+                const auto m = divisors[e];
+                if constexpr (Remove)
+                {
+                    // No endpoint contributions exist before the first
+                    // prime. The only exponent during removal is one.
+                    if (i == begin)
+                    {
+                        for (u64 d = 1; d <= large_ / m; ++d)
+                        {
+                            high[large_ - d] -= multiply(powers[1], difference(high[large_ - d * m], before));
+                        }
+                        break;
+                    }
+                }
+                endpoints.scan(m, large_ / m, [&](u64 d, u64 q, const T &suffix)
+                               {
+                                   const auto ahead = q + m * Endpoints<T>::kLookahead;
+                                   if (ahead <= large_)
+                                   {
+                                       __builtin_prefetch(high.data() + (large_ - ahead));
+                                   }
+                                   T source = high[large_ - q];
+                                   adjust<Remove>(source, suffix);
+                                   const auto term = multiply(powers[e], difference(source, before));
+                                   if constexpr (Remove)
+                                   {
+                                       high[large_ - d] -= term;
+                                   }
+                                   else if (e > 1)
+                                   {
+                                       add(extra[d], term);
+                                   }
+                                   else
+                                   {
+                                       add(high[large_ - d], term);
+                                       if (d < extra.size())
+                                       {
+                                           add(high[large_ - d], extra[d]);
+                                       }
+                                   }
+                               });
+            }
+
+            // For smaller cofactors, all d through floor(n/(p^e*t))
+            // get the same product. Group long prime ranges by d.
+            for (unsigned e = 1; e <= count; ++e)
+            {
+                const u64 numerator = n_ / divisors[e];
+                const auto f = powers[e];
+                if constexpr (!Remove)
+                {
+                    endpoints.append(std::min(large_, numerator / p), powers[e + 1]);
+                }
+                for (std::size_t k = 0; k < active; ++k)
+                {
+                    const auto &z = products[k];
+                    if (z.number <= numerator)
+                    {
+                        endpoints.append(std::min(large_, numerator / z.number), multiply(f, z.weight));
+                    }
+                }
+                if constexpr (Remove)
+                {
+                    if (i == begin)
+                    {
+                        enumerate(i, 1, f, weights, power, [&](u32 number, const T &term)
+                                  {
+                                      endpoints.append(std::min(large_, numerator / number), term);
+                                  });
+                    }
+                }
+                const auto split = std::min(numerator, 3 * square_root(numerator));
+                auto k = i + skip;
+                for (; k < primes_.size() && primes_[k] <= split; ++k)
+                {
+                    endpoints.append(std::min(large_, numerator / primes_[k]), multiply(f, weights[k]));
+                }
+                if (k == primes_.size() || primes_[k] > numerator)
+                {
+                    continue;
+                }
+                const auto full = numerator / small_;
+                if (full != 0)
+                {
+                    endpoints.append(full, multiply(f, low.back()));
+                }
+                const auto last = numerator / primes_[k];
+                endpoints.append(last, difference(T{}, multiply(f, low[primes_[k] - 2])));
+                for (u64 d = full + 1; d <= last; ++d)
+                {
+                    adjust<Remove>(high[large_ - d], multiply(f, low[numerator / d - 1]));
+                }
+            }
+        }
+        T running{};
+        for (auto d = large_; d != 0; --d)
+        {
+            add(running, endpoints.cells[d]);
+            adjust<Remove>(high[large_ - d], running);
+        }
+        if constexpr (!Remove)
+        {
+            // Reuse the endpoint buffer for the low cofactor sums.
+            auto &result = endpoints.cells;
+            std::fill(result.begin(), result.end(), T{});
+            for (const auto &z : products)
+            {
+                result[z.number] = z.weight;
+            }
+            if (begin < end)
+            {
+                enumerate(begin, 1, T{1}, weights, power, [&](u32 number, const T &term)
+                          {
+                              result[number] = term;
+                          });
+            }
+            running = T{};
+            for (u64 t = 1; t <= small_; ++t)
+            {
+                add(running, result[t]);
+                result[t] = low[t - 1];
+                add(result[t], running);
+            }
+            return std::move(result);
+        }
+        else
+        {
+            return {};
+        }
+    }
+
+    // For the smallest primes, convolve the old table G with p^e.
+    // This avoids repeatedly scanning the many admissible cofactors.
+    template <class T, class PrimePower>
+    void restore_prime(std::span<T> low, std::span<T> high, std::span<T> scratch,
+                       u64 p, const PrimePower &power) const
+    {
+        std::array<T, 64> powers;
+        std::array<u64, 64> divisors;
+        divisors[0] = 1;
+        unsigned count = 0;
+        while (divisors[count] <= n_ / p)
+        {
+            divisors[count + 1] = divisors[count] * p;
+            powers[count + 1] = power(p, count + 1);
+            ++count;
+        }
+
+        // floor(n/(d*p^e)) > small_. Read before overwriting.
+        for (u64 d = 1; d <= large_; ++d)
+        {
+            auto &value = high[large_ - d];
+            unsigned e = 1;
+            for (u64 q = d * p; q <= large_; q *= p, ++e)
+            {
+                add(value, multiply(powers[e], high[large_ - q]));
+            }
+        }
+
+        // For smaller quotients use G directly at short denominators.
+        // For d>mid, a cofactor t contributes through floor(z/t).
+        // Every even t has zero weight before restoring the prime 2.
+        std::fill_n(scratch.begin(), large_, T{});
+        for (unsigned e = 1; e <= count; ++e)
+        {
+            const auto z = n_ / divisors[e];
+            // sqrt(z) < large_ because z <= n_/2 and small_ >= 32.
+            const auto mid = square_root(z);
+            for (u64 d = large_ / divisors[e] + 1; d <= mid; ++d)
+            {
+                add(high[large_ - d], multiply(powers[e], low[z / d]));
+            }
+            const auto upper = z / (mid + 1);
+            const auto full = z / large_;
+            add(scratch[large_ - 1], multiply(powers[e], low[full]));
+            for (auto t = (full + 1) | 1; t <= upper; t += 2)
+            {
+                const auto term = multiply(powers[e], difference(low[t], low[t - 1]));
+                add(scratch[z / t - 1], term);
+            }
+            scratch[mid - 1] = difference(scratch[mid - 1], multiply(powers[e], low[upper]));
+        }
+        T correction{};
+        for (auto d = large_; d != 0; --d)
+        {
+            add(correction, scratch[d - 1]);
+            add(high[large_ - d], correction);
+        }
+
+        // Low values use the unique decomposition into a prime power
+        // and a cofactor with strictly larger prime factors.
+        for (u64 t = 1; t <= small_; ++t)
+        {
+            scratch[t - 1] = difference(low[t], low[t - 1]);
+        }
+        for (unsigned e = 1; e <= count; ++e)
+        {
+            const auto end = small_ / divisors[e];
+            for (u64 t = 1; t <= end; t += 2)
+            {
+                const auto term = multiply(powers[e], difference(low[t], low[t - 1]));
+                add(scratch[divisors[e] * t - 1], term);
+            }
+        }
+        T running{};
+        for (u64 t = 1; t <= small_; ++t)
+        {
+            add(running, scratch[t - 1]);
+            low[t] = running;
+        }
+    }
+
+    // For n below 1025^2 the product of any dividend and any low
+    // divisor fits in 32 bits. Round the reciprocal up once.
+    static constexpr u64 kDenseLimit = 1024;
+    static constexpr u64 kShortRoot = 32;
+
+    static constexpr auto kInverse = []
+    {
+        std::array<u64, kDenseLimit + 1> table{};
+        for (u64 i = 1; i < table.size(); ++i)
+        {
+            table[i] = ((u64{1} << 32) + i - 1) / i;
+        }
+        return table;
+    }();
+
+    // For n < 32^2 the exponent is at most 9. Direct restoration avoids the
+    // product lists. When v stays above small_, q tracks its denominator.
+    template <class T, class PrimePower>
+    void dense_sums(std::vector<T> &values, const PrimePower &power) const
+    {
+        const auto total = size();
+        for (auto it = primes_.rbegin(); it != primes_.rend(); ++it)
+        {
+            const u64 p = *it;
+            const auto divide = [factor = kInverse[p]](u64 x)
+            {
+                return x * factor >> 32;
+            };
+            const auto lower = values[p - 1];
+            std::array<T, std::bit_width(kShortRoot * kShortRoot - 1)> powers;
+            powers[1] = difference(lower, values[p - 2]);
+            unsigned count = 1;
+            for (u64 x = p * p; x <= n_; x *= p)
+            {
+                ++count;
+                powers[count] = power(p, count);
+            }
+            const auto end = p * p <= small_ ? total + 1 - p * p : divide(divide(n_));
+            for (u64 d = 1; d <= end; ++d)
+            {
+                auto v = d <= large_ ? n_ * kInverse[d] >> 32 : total + 1 - d;
+                auto q = d;
+                unsigned e = 1;
+                do
+                {
+                    v = divide(v);
+                    q *= p;
+                    const auto source = v <= small_ ? v - 1 : total - q;
+                    add(values[total - d], multiply(powers[e], difference(values[source], lower)));
+                    ++e;
+                    add(values[total - d], powers[e]);
+                } while (v >= p * p);
+            }
+        }
+        for (auto &value : values)
+        {
+            add(value, T{1});
+        }
+    }
+
+    template <class T, class Weight>
+    void dense_primes(std::vector<T> &values, const Weight &weight) const
+    {
+        const auto total = size();
+        for (const auto p : primes_)
+        {
+            const T lower = values[p - 2];
+            const T w = weight(u64{p});
+            const auto numerator = n_ * kInverse[p] >> 32;
+            const auto middle = large_ * kInverse[p] >> 32;
+            const auto end = std::min(large_, numerator * kInverse[p] >> 32);
+            for (u64 d = 1; d <= middle; ++d)
+            {
+                values[total - d] -= multiply(w, difference(values[total - d * p], lower));
+            }
+            for (u64 d = middle + 1; d <= end; ++d)
+            {
+                const auto t = numerator * kInverse[d] >> 32;
+                values[total - d] -= multiply(w, difference(values[t - 1], lower));
+            }
+            auto remaining = small_;
+            for (u64 x = small_ * kInverse[p] >> 32; x >= p; --x)
+            {
+                const auto term = multiply(w, difference(values[x - 1], lower));
+                for (; remaining >= x * p; --remaining)
+                {
+                    values[remaining - 1] -= term;
+                }
+            }
+        }
+    }
+
+    // For n below 4097^2, x*p < 2^38 and x*ceil(2^38/p) fits in u64.
+    // Stop the recursion at p^3 > x; then only pairs p*q remain.
+    template <class T, class PrimePower>
+    T direct_sum(const std::vector<T> &sums, const PrimePower &power) const
+    {
+        struct Row
+        {
+            u32 p;
+            u32 square;
+            T first;
+            T second;
+            T prefix;
+            T bias;
+            u64 inverse;
+        };
+        std::vector<Row> rows;
+        rows.reserve(primes_.size() + 1);
+        rows.push_back({0, 0, T{}, T{}, T{}, T{}, 0});
+        for (const auto p : primes_)
+        {
+            const T prefix = sums[p - 1];
+            const auto first = difference(prefix, sums[p - 2]);
+            const T second = power(u64{p}, 2u);
+            auto bias = rows.back().bias;
+            add(bias, difference(second, multiply(first, prefix)));
+            rows.push_back({p, p * p, first, second, prefix, bias, ((u64{1} << 38) + p - 1) / p});
+        }
+        const auto lookup = [&](u32 d, u32 x)
+        {
+            return sums[d <= large_ ? size() - d : x - 1];
+        };
+        const auto recurse = [&](auto &&self, u32 d, u32 x, std::size_t first) -> T
+        {
+            T answer = difference(lookup(d, x), rows[first - 1].prefix);
+            auto i = first;
+            for (; i < rows.size(); ++i)
+            {
+                const auto &row = rows[i];
+                auto q = static_cast<u32>(x * row.inverse >> 38);
+                if (q < row.square)
+                {
+                    break;
+                }
+                auto divisor = d * row.p;
+                add(answer, multiply(row.first, self(self, divisor, q, i + 1)));
+                add(answer, row.second);
+                T f = row.second;
+                for (unsigned e = 3;; ++e)
+                {
+                    q = static_cast<u32>(q * row.inverse >> 38);
+                    divisor *= row.p;
+                    const T next = power(u64{row.p}, e);
+                    const T part = q < row.square ? difference(lookup(divisor, q), row.prefix) : self(self, divisor, q, i + 1);
+                    add(answer, multiply(f, part));
+                    add(answer, next);
+                    if (q < row.square)
+                    {
+                        break;
+                    }
+                    f = next;
+                }
+            }
+            const auto start = i;
+            for (; i < rows.size() && rows[i].square <= x && d * rows[i].p <= large_; ++i)
+            {
+                add(answer, multiply(rows[i].first, sums[size() - d * rows[i].p]));
+            }
+            for (; i < rows.size() && rows[i].square <= x; ++i)
+            {
+                add(answer, multiply(rows[i].first, sums[(x * rows[i].inverse >> 38) - 1]));
+            }
+            add(answer, difference(rows[i - 1].bias, rows[start - 1].bias));
+            return answer;
+        };
+        T answer{1};
+        add(answer, recurse(recurse, 1, static_cast<u32>(n_), 1));
+        return answer;
+    }
+
+    template <class T, class PrimePower>
+    std::vector<T> restore(std::span<const T> low, std::span<T> high, std::size_t begin, const PrimePower &power) const
+    {
+        std::vector<T> weights;
+        weights.reserve(primes_.size());
+        for (const auto p : primes_)
+        {
+            weights.push_back(difference(low[p - 1], low[p - 2]));
+        }
+        const auto split = split_index();
+        const auto next = [&](u64 p, unsigned e, const T &, const T &) -> T
+        {
+            return power(p, e);
+        };
+        large_primes<false, T>(low, high, weights, split, next);
+        return small_primes<false, T>(low, high, weights, begin, split, next);
     }
 
 public:
@@ -408,6 +928,11 @@ public:
         }
     }
 
+    [[nodiscard]] u64 n() const noexcept
+    {
+        return n_;
+    }
+
     [[nodiscard]] u64 size() const noexcept
     {
         return small_ + large_;
@@ -424,134 +949,194 @@ public:
         return coordinate(index);
     }
 
+    [[nodiscard]] std::optional<u64> index_of(u64 x) const noexcept
+    {
+        if (x == 0 || x > n_)
+        {
+            return std::nullopt;
+        }
+        if (x <= small_)
+        {
+            return x - 1;
+        }
+        const auto d = n_ / x;
+        if (n_ / d != x)
+        {
+            return std::nullopt;
+        }
+        return size() - d;
+    }
+
     template <class Weight, class Prefix>
     [[nodiscard]] auto prime_prefix_sums(const Weight &weight, const Prefix &prefix) const
     {
         using T = std::remove_cvref_t<decltype(prefix(u64{1}))>;
         const auto total = size();
         std::vector<T> values(static_cast<std::size_t>(total));
-        for (u64 index = 0; index < total; ++index)
+        if (small_ <= kDenseLimit)
         {
-            values[index] = prefix(coordinate(index)) - T{1};
+            for (u64 index = 0; index < total; ++index)
+            {
+                values[index] = difference(prefix(coordinate(index)), T{1});
+            }
+            dense_primes(values, weight);
+            return values;
         }
-        const auto cutoff = batched_prime_floor();
-        for (const u64 prime : primes_)
+
+        std::vector<T> weights;
+        weights.reserve(primes_.size());
+        T running{};
+        u64 next = 1;
+        for (const u64 p : primes_)
         {
-            if (prime > cutoff)
+            for (; next < p; ++next)
             {
-                break;
+                values[next - 1] = running;
             }
-            const auto lower_primes = values[prime - 2];
-            const auto prime_weight = weight(prime);
-            const auto end = std::min(large_, compact_quotient(n_, prime * prime));
-            const auto direct = std::min(end, large_ / prime);
-            for (u64 d = 1, source = prime; d <= direct; ++d, source += prime)
-            {
-                values[total - d] -= prime_weight * (values[total - source] - lower_primes);
-            }
-
-            const auto numerator = compact_quotient(n_, prime);
-            const auto split = std::min(end, 2 * square_root(numerator));
-            auto d = direct + 1;
-            for (; d <= split; ++d)
-            {
-                const auto source = compact_quotient(numerator, d);
-                values[total - d] -= prime_weight * (values[source - 1] - lower_primes);
-            }
-            while (d <= end)
-            {
-                const auto source = compact_quotient(numerator, d);
-                const auto last = std::min(end, compact_quotient(numerator, source)); // 同じ商になる範囲の右端。
-                const auto correction = prime_weight * (values[source - 1] - lower_primes);
-                subtract_equal_correction(values.data() + (total - d + 1), static_cast<std::size_t>(last - d + 1), correction);
-                d = last + 1;
-            }
-
-            auto remaining = small_;
-            for (u64 source = small_ / prime; source >= prime; --source)
-            {
-                const auto first = source * prime;
-                const auto correction = prime_weight * (values[source - 1] - lower_primes);
-                subtract_equal_correction(values.data() + remaining, static_cast<std::size_t>(remaining - first + 1), correction);
-                remaining = first - 1;
-            }
+            weights.push_back(weight(p));
+            add(running, weights.back());
         }
-        calculate_large_prime_products(values, cutoff, weight,
-                                       [](u64, unsigned, const T &first, const T &previous)
-                                       { return first * previous; },
-                                       [&](u64 denominator, const T &amount)
-                                       { values[total - denominator] -= amount; });
+        for (; next <= small_; ++next)
+        {
+            values[next - 1] = running;
+        }
+
+        // Remove even composites before storing odd low cofactors.
+        for (u64 d = 1; d <= large_; ++d)
+        {
+            values[total - d] = difference(prefix(n_ / d), T{1});
+        }
+        for (u64 d = 1; d <= large_ / 2; ++d)
+        {
+            values[total - d] -= multiply(weights[0], values[total - 2 * d]);
+        }
+        for (u64 d = large_ / 2 + 1; d <= large_; ++d)
+        {
+            values[total - d] -= multiply(weights[0], difference(prefix((n_ / 2) / d), T{1}));
+        }
+        const auto low = std::span<const T>(values).first(small_);
+        const auto high = std::span<T>(values).subspan(small_);
+        const auto split = split_index();
+        const auto next_power = [](u64, unsigned, const T &first, const T &previous)
+        {
+            return multiply(first, previous);
+        };
+        // Compute H(small_) after removing the even composites.
+        const auto even = multiply(weights[0], difference(prefix(small_ / 2), T{1}));
+        const auto first_total = difference(difference(prefix(small_), T{1}), even);
+        small_primes<true, T>(low, high, weights, 1, split, next_power, first_total);
+        large_primes<true, T>(low, high, weights, split, next_power);
         return values;
+    }
+
+    [[nodiscard]] std::vector<u64> prime_counts() const
+    {
+        return prime_prefix_sums([](u64)
+                                 {
+                                     return u64{1};
+                                 },
+                                 [](u64 x)
+                                 {
+                                     return x;
+                                 });
     }
 
     template <class T, class PrimePower>
     [[nodiscard]] T prefix_sum(const std::vector<T> &prime_sums, const PrimePower &prime_power) const
     {
         check_prime_table_size(prime_sums.size());
-        const auto cutoff = batched_prime_floor();
-        const auto first_large = std::upper_bound(primes_.begin(), primes_.end(), cutoff);
-        std::vector<T> large_terms;
-        if (first_large != primes_.end())
+        if (primes_.empty())
         {
-            const u64 first = *first_large;
-            large_terms.resize(n_ / (first * first) + 1);
-            calculate_large_prime_products(prime_sums, cutoff,
-                                           [&](u64 prime) { return prime_power(prime, 1); },
-                                           [&](u64 prime, unsigned exponent, const T &, const T &)
-                                           { return prime_power(prime, exponent); },
-                                           [&](u64 denominator, const T &amount)
-                                           { large_terms[denominator] = amount; });
+            auto sum = prime_sums.back();
+            add(sum, T{1});
+            return sum;
         }
-        std::vector<CachedPrime<T>> rows;
-        const auto small_count = static_cast<std::size_t>(first_large - primes_.begin());
-        rows.reserve(small_count);
-        std::vector<T> semiprime_terms(small_count + 1);
-        for (auto it = primes_.begin(); it != first_large; ++it)
+        if (small_ <= 4096)
         {
-            const u64 prime = *it;
-            const auto prefix = prime_sums[prime - 1];
-            const auto first = prime_power(prime, 1);
-            const auto second = prime_power(prime, 2);
-            semiprime_terms[rows.size() + 1] = semiprime_terms[rows.size()] + (second - first * prefix);
-            rows.push_back({prime, prime * prime, prefix, first, second
-#if defined(__SIZEOF_INT128__) && !defined(SIRKIT_FORCE_STANDARD_ARITHMETIC)
-                            , std::numeric_limits<u64>::max() / prime
-#endif
-            });
+            return direct_sum(prime_sums, prime_power);
         }
-        return T{1} + sum_without_one(n_, 1, 0, rows, prime_sums, prime_power, semiprime_terms, large_terms);
+        const u64 leave = std::min(u64{29}, square_root(square_root(small_)));
+        const auto begin = static_cast<std::size_t>(std::upper_bound(primes_.begin(), primes_.end(), leave) - primes_.begin());
+        const auto source = std::span<const T>(prime_sums);
+        const auto suffix = source.subspan(small_);
+        std::vector<T> high(suffix.begin(), suffix.end());
+        const auto low = restore<T>(source.first(small_), high, begin, prime_power);
+
+        // Split each integer uniquely into powers of primes <=leave
+        // and a cofactor whose prime factors are all larger.
+        struct Entry
+        {
+            u64 divisor;
+            T weight;
+        };
+        std::vector<std::vector<Entry>> rows;
+        rows.reserve(begin);
+        for (std::size_t i = 0; i < begin; ++i)
+        {
+            const u64 p = primes_[i];
+            auto &row = rows.emplace_back();
+            u64 divisor = 1;
+            for (unsigned e = 1; divisor <= n_ / p; ++e)
+            {
+                divisor *= p;
+                row.push_back({divisor, prime_power(p, e)});
+            }
+        }
+        const auto combine = [&](auto &&self, u64 d, u64 x, std::size_t first) -> T
+        {
+            T sum{1};
+            if (x > leave)
+            {
+                add(sum, difference(x <= small_ ? low[x] : high[large_ - d], low[leave]));
+            }
+            for (auto i = first; i < rows.size() && primes_[i] <= x; ++i)
+            {
+                for (const auto &entry : rows[i])
+                {
+                    if (entry.divisor > x)
+                    {
+                        break;
+                    }
+                    add(sum, multiply(entry.weight, self(self, d * entry.divisor, x / entry.divisor, i + 1)));
+                }
+            }
+            return sum;
+        };
+        return combine(combine, 1, n_, 0);
     }
 
     template <class T, class PrimePower>
     [[nodiscard]] std::vector<T> prefix_sums(std::vector<T> prime_sums, const PrimePower &prime_power) const
     {
         check_prime_table_size(prime_sums.size());
-        for (auto it = primes_.rbegin(); it != primes_.rend(); ++it)
+        if (small_ < kShortRoot)
         {
-            const u64 prime = *it;
-            const auto prime_square = prime * prime;
-            const auto lower_primes = prime_sums[prime - 1];
-            std::array<T, 64> powers{};
-            for (u64 left = n_, exponent = 1; left >= prime; left /= prime, ++exponent)
-            {
-                powers[exponent] = prime_power(prime, static_cast<unsigned>(exponent));
-            }
-            process(prime, [&](u64 target, u64 divided_rank, u64 divided)
-                    {
-                        // 最小素因数がprimeの合成数を、primeの指数で分けて戻す。
-                        T value = powers[1] * (prime_sums[divided_rank] - lower_primes) + powers[2];
-                        for (unsigned e = 2; divided >= prime_square; ++e)
-                        {
-                            divided /= prime;
-                            value += powers[e] * (prime_sums[rank(divided)] - lower_primes) + powers[e + 1];
-                        }
-                        prime_sums[target] += value;
-                    });
+            dense_sums(prime_sums, prime_power);
+            return prime_sums;
         }
-        for (auto &value : prime_sums)
+        // For small_ >= 32 the cutoff is >= 7. Grouping the first four
+        // primes avoids the longest cofactor lists.
+        constexpr std::size_t begin = 4;
+        const auto high = std::span<T>(prime_sums).subspan(small_);
+        auto low = restore<T>(std::span<const T>(prime_sums).first(small_), high, begin, prime_power);
+
+        // Keep 1 and the integers with all prime factors above leave.
+        const auto leave = primes_[begin - 1];
+        const auto base = difference(T{1}, low[leave]);
+        std::fill_n(low.begin() + 1, leave, T{1});
+        for (u64 t = leave + 1; t <= small_; ++t)
         {
-            value += T{1};
+            add(low[t], base);
         }
+        for (auto &value : high)
+        {
+            add(value, base);
+        }
+        for (auto i = begin; i != 0; --i)
+        {
+            restore_prime<T>(low, high, std::span<T>(prime_sums).first(small_), primes_[i - 1], prime_power);
+        }
+        std::copy_n(low.begin() + 1, small_, prime_sums.begin());
         return prime_sums;
     }
 };
@@ -863,6 +1448,7 @@ class Residue
     static constexpr auto kRadix = (std::uint64_t{1} << 32) % kModulus;
     static constexpr auto kRadixSquared = kRadix * kRadix % kModulus;
     std::uint32_t value_;
+    friend struct PrimeSums;
 
     static std::uint32_t reduce(std::uint64_t product) noexcept
     {
@@ -890,6 +1476,11 @@ public:
         return *this;
     }
 
+    [[nodiscard]] bool is_one() const noexcept
+    {
+        return value_ == kRadix || value_ == kRadix + kModulus;
+    }
+
     friend Residue operator+(Residue left, Residue right)
     {
         return left += right;
@@ -906,6 +1497,11 @@ public:
         return left;
     }
 
+    [[nodiscard]] static Residue triangular(Residue x)
+    {
+        return x * (x + Residue{1}) * Residue{(kModulus + 1) / 2};
+    }
+
     [[nodiscard]] std::uint32_t value() const
     {
         const auto canonical = reduce(value_);
@@ -918,12 +1514,53 @@ struct PrimeSums
     Residue count;
     Residue sum;
 
-    explicit PrimeSums(std::uint64_t value = 0) : count(value), sum(value)
+    PrimeSums() = default;
+
+    explicit PrimeSums(std::uint64_t value) : count(value), sum(value)
     {
     }
 
     PrimeSums(Residue count_value, Residue sum_value) : count(count_value), sum(sum_value)
     {
+    }
+
+#if !defined(SIRKIT_DISABLE_SIMD) && defined(__SSE2__) && (defined(__GNUC__) || defined(__clang__))
+    // Keep the two Montgomery residues independent even when a lane
+    // underflows. Unsigned minimum corrects both at once.
+    using Lanes = std::uint32_t __attribute__((vector_size(8)));
+
+    [[nodiscard]] Lanes lanes() const
+    {
+        return Lanes{count.value_, sum.value_};
+    }
+
+    void assign(Lanes values)
+    {
+        count.value_ = values[0];
+        sum.value_ = values[1];
+    }
+
+    PrimeSums &operator+=(PrimeSums other)
+    {
+        const auto x = lanes() + other.lanes();
+        const auto y = x - 2 * Residue::kModulus;
+        assign(x < y ? x : y);
+        return *this;
+    }
+
+    PrimeSums &operator-=(PrimeSums other)
+    {
+        const auto x = lanes() - other.lanes();
+        const auto y = x + 2 * Residue::kModulus;
+        assign(x < y ? x : y);
+        return *this;
+    }
+#else
+    PrimeSums &operator+=(PrimeSums other)
+    {
+        count += other.count;
+        sum += other.sum;
+        return *this;
     }
 
     PrimeSums &operator-=(PrimeSums other)
@@ -932,14 +1569,20 @@ struct PrimeSums
         sum -= other.sum;
         return *this;
     }
+#endif
 
     friend PrimeSums operator-(PrimeSums left, PrimeSums right)
     {
         return left -= right;
     }
 
-    friend PrimeSums operator*(PrimeSums left, PrimeSums right)
+    friend PrimeSums operator*(const PrimeSums &left, const PrimeSums &right)
     {
+        // The factor on the left usually represents one integer.
+        if (left.count.is_one()) [[likely]]
+        {
+            return {right.count, left.sum * right.sum};
+        }
         return {left.count * right.count, left.sum * right.sum};
     }
 };
@@ -954,9 +1597,39 @@ int main()
         std::uint64_t n{};
         std::uint32_t a_raw{}, b_raw{};
         verify_in >> n >> a_raw >> b_raw;
+        if (a_raw == 0 && b_raw == 0)
+        {
+            verify_out << 1 << '\n';
+            continue;
+        }
         const Residue a = a_raw, b = b_raw;
         const sirkit::MultiplicativePrefixSums sieve(n);
         std::vector<Residue> values;
+        if (b_raw == 0)
+        {
+            const auto counts = sieve.prime_counts();
+            values.reserve(counts.size());
+            for (const auto x : counts)
+            {
+                values.emplace_back(a * Residue{x});
+            }
+        }
+        else if (a_raw == 0)
+        {
+            values = sieve.prime_prefix_sums([](std::uint64_t p)
+                                             {
+                                                 return Residue{p};
+                                             },
+                                             [](std::uint64_t x)
+                                             {
+                                                 return Residue::triangular(Residue{x});
+                                             });
+            for (auto &x : values)
+            {
+                x = b * x;
+            }
+        }
+        else
         {
             const auto prime_sums = sieve.prime_prefix_sums([](std::uint64_t p)
                                                             {
@@ -964,8 +1637,8 @@ int main()
                                                             },
                                                             [](std::uint64_t x)
                                                             {
-                                                                const auto sum = x % 2 != 0 ? Residue{x} * Residue{x / 2 + 1} : Residue{x / 2} * Residue{x + 1};
-                                                                return PrimeSums{Residue{x}, sum};
+                                                                const Residue value{x};
+                                                                return PrimeSums{value, Residue::triangular(value)};
                                                             });
             values.reserve(prime_sums.size());
             for (const auto &entry : prime_sums)

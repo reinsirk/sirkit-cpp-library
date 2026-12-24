@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "../../../Math/Combination_AtCoderMod.cpp"
 #include <atcoder/modint.hpp>
+#include "binomial_factorial_checks.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -130,8 +131,14 @@ void check_table_recovery() {
     SimpleMint::creates_before_failure = 64;
     rejects<std::bad_alloc>([&] { comb.prepare(64); });
     SimpleMint::creates_before_failure = -1;
+    require(comb.factorial(5).value.val() == 120);
+    require((comb.inverse_factorial(5) * comb.factorial(5)).value.val() == 1);
+    require(comb.P(5, 3).value.val() == 60);
     require(comb.COM(64, 4).value.val() == static_cast<int>(exact_small_k(64, 4) % SimpleMint::mod()));
     comb.prepare(SimpleMint::mod() - 1);
+    require(comb.factorial(5).value.val() == 120);
+    require((comb.inverse_factorial(5) * comb.factorial(5)).value.val() == 1);
+    require(comb.P(SimpleMint::mod() + 5, 3).value.val() == 60);
     require(comb.COM(10005, 3).value.val() == static_cast<int>(exact_small_k(10005, 3) % SimpleMint::mod()));
 }
 
@@ -154,7 +161,7 @@ void check_errors() {
     require(comb.H(1, -1).val() == 0);
     require(comb.H(0, 0).val() == 1);
     require(comb.H(0, 1).val() == 0);
-    require(comb.H(7, 3).val() == exact_small_k(9, 3) % 97);
+    require(static_cast<Int>(comb.H(7, 3).val()) == exact_small_k(9, 3) % 97);
     require(comb.H(top, 1).val() == top % 97);
     rejects<std::overflow_error>([&] { (void)comb.H(top, 2); });
 #ifndef SKIP_RUNTIME_CHECKS
@@ -175,6 +182,7 @@ void check_errors() {
     Dynamic::set_mod(97);
     const sirkit::PrimeBinomial<Dynamic> stale(8);
     Dynamic::set_mod(89);
+    binomial_factorial_checks::check_changed_modulus(stale);
     rejects<std::logic_error>([&] { (void)stale.COM(8, 2); });
     rejects<std::logic_error>([&] { (void)stale.H(1, 0); });
     Dynamic::set_mod(97);
@@ -184,6 +192,11 @@ void check_errors() {
 } // namespace
 
 int main() {
+    binomial_factorial_checks::check_prime([](std::uint32_t mod, std::uint32_t limit, Int steps) {
+        using Mint = atcoder::dynamic_modint<833>;
+        Mint::set_mod(static_cast<int>(mod));
+        return sirkit::PrimeBinomial<Mint>(limit, steps);
+    });
     const auto capacity = std::numeric_limits<std::size_t>::max();
     require(sirkit::detail::prime_binomial_table_bound(capacity - 1, capacity) == capacity - 1);
     rejects<std::length_error>([&] {

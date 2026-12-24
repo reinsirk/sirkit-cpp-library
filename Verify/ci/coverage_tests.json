@@ -1392,6 +1392,10 @@
     "bitwise_xor_convolution_reference_test.cpp": ["Math/Walsh_Hadamard.cpp"]
   },
   "support": {
+    "coverage_atcoder_prime_binomial_test.cpp": ["Verify/current/tests/binomial_factorial_checks.hpp"],
+    "coverage_binomial_boundaries_api_extra_test.cpp": ["Verify/current/tests/binomial_factorial_checks.hpp"],
+    "coverage_binomial_factor_frontier_test.cpp": ["Verify/current/tests/binomial_factorial_checks.hpp"],
+    "coverage_combination_mod_api_test.cpp": ["Verify/current/tests/binomial_factorial_checks.hpp"],
     "divisibility_chains_portable_factorization_test.cpp": ["Verify/current/tests/pollard_rho_reference_test.cpp"],
     "matrix_rotate_round2_64bit_box_test.cpp": ["Verify/current/tests/matrix_rotate_round2_64bit_checks.hpp"],
     "matrix_rotate_round2_64bit_double_enum_test.cpp": ["Verify/current/tests/matrix_rotate_round2_64bit_checks.hpp"],
@@ -1432,7 +1436,7 @@
     "coverage_polynomial_fps_api_extra_test.cpp": ["Verify/current/tests/formal_power_series_reference_test.cpp"],
     "coverage_polynomial_ntt_api_extra_test.cpp": ["Verify/current/tests/ntt_montgomery_reference_test.cpp"],
     "coverage_polynomial_public_api_extra_test.cpp": ["Verify/current/tests/coverage_fps_native_api_extra_test.cpp"],
-    "coverage_prime_binomial_boundaries_api_extra_test.cpp": ["Verify/current/tests/coverage_binomial_boundaries_api_extra_test.cpp"],
+    "coverage_prime_binomial_boundaries_api_extra_test.cpp": ["Verify/current/tests/coverage_binomial_boundaries_api_extra_test.cpp", "Verify/current/tests/binomial_factorial_checks.hpp"],
     "coverage_recurrence_scalar_ntt_api_extra_test.cpp": ["Verify/current/tests/ntt_montgomery_reference_test.cpp"],
     "coverage_rollback_weighted_portable_wide_paths_test.cpp": ["Verify/current/tests/coverage_rollback_weighted_wide_paths_test.cpp"],
     "coverage_rolling_hash_portable_build_test.cpp": ["Verify/current/tests/rolling_hash_build_test.cpp"],

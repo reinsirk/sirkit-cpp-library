@@ -1,8 +1,8 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: a4deae1e1935c5eeac1648c60eb7477e0725ad13df2defa89f18fc2a2c5d408e
+// Verify-SHA256: 45b18397ed7137a828221761cc2ed3a0a2c3e7c3ec9400c80736b47c257a5a45
 #define NDEBUG
 // Verify: https://atcoder.jp/contests/dp/tasks/dp_y
-// Submission: https://atcoder.jp/contests/dp/submissions/81218584
+// Submission: https://atcoder.jp/contests/dp/submissions/81617440
 
 // Library: Algorithm/Sparse_Obstacle_Grid_Paths.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -106,6 +106,9 @@ template <typename Choose>
 // AtCoder modint用・素数専用。Mintは利用側で用意し、動的な法を変えたら計算器も作り直す。
 // PrimeBinomial(max_n=5'000'000,max_steps=1'000'000): 前計算範囲と表外の積の回数上限を指定して構築。
 // prepare(max_n=5'000'000): min(max_n,mod-1)まで階乗・逆階乗を準備。move元も再準備して利用可。
+// factorial(n): n!を返す。負数とn>=modは0。P(n,k): 順列数nPkを返す。n<0,k<0,k>nは0。
+// has_inverse_factorial(n): 0<=n<modならtrue。O(1)。inverse_factorial(n): n!の逆元。不可ならdomain_error。
+// 準備済みなら各O(1)。表外のPは高々k項、階乗は高々n項の積。表外の逆階乗はさらにinvを1回。
 // COM(n,k): nCkをMintで返す。n<0,k<0,k>nは0。準備済みn<modはO(1)、n>=modはLucas。
 // Lucas(n,k): COMと同じ。COMもLucasを自動選択する。
 // H(n,k): nHkをMintで返す。0H0=1、0Hk=0（k>0）。int64_t超過はoverflow_error。
@@ -462,6 +465,53 @@ public:
         if (static_cast<u64>(n) < fac_.size())
             return fac_[n] * ifac_[k] * ifac_[n - k];
         return compute_uncached(n, k);
+    }
+
+    [[nodiscard]] Mint P(i64 n, i64 k) const
+    {
+        check_modulus();
+        if (n < 0 || k < 0 || k > n)
+            return Mint(0);
+        // 剰余を取った後に区間が0をまたぐと、積に法の倍数がある。
+        const int right = static_cast<int>(n < modulus() ? n : n % modulus());
+        if (k > right)
+            return Mint(0);
+        if (k == 0)
+            return Mint(1);
+        if (k == 1)
+            return Mint::raw(right);
+        const int left = right - static_cast<int>(k);
+        if (static_cast<std::size_t>(right) < fac_.size())
+            return fac_[right] * ifac_[left];
+        if (static_cast<u64>(k) > max_steps_)
+            throw std::length_error("PrimeBinomial: increase max_n or max_steps");
+        Mint result(1);
+        for (int i = right; i > left; --i)
+            result *= Mint::raw(i);
+        return result;
+    }
+
+    [[nodiscard]] Mint factorial(i64 n) const
+    {
+        check_modulus();
+        if (static_cast<u64>(n) < fac_.size())
+            return fac_[n];
+        return P(n, n);
+    }
+
+    [[nodiscard]] bool has_inverse_factorial(i64 n) const
+    {
+        check_modulus();
+        return n >= 0 && n < modulus();
+    }
+
+    [[nodiscard]] Mint inverse_factorial(i64 n) const
+    {
+        if (!has_inverse_factorial(n))
+            throw std::domain_error("PrimeBinomial: factorial has no inverse");
+        if (static_cast<u64>(n) < ifac_.size())
+            return ifac_[n];
+        return factorial(n).inv();
     }
 
     [[nodiscard]] Mint Lucas(i64 n, i64 k) const { return COM(n, k); }

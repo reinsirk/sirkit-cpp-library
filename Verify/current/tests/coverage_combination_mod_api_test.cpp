@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "../../../Math/Combination_Mod.cpp"
 #include <atcoder/modint>
+#include "binomial_factorial_checks.hpp"
 
 #include <algorithm>
 #include <array>
@@ -129,6 +130,8 @@ void checked_failures() {
     Mint::set_mod(101);
     sirkit::ModIntBinomial<Mint> wrapped(0, {0, 0});
     sirkit::BinomialMod integer(101, 0, {0, 0});
+    sirkit::BinomialMod prepared(101, 100, {100, 0});
+    binomial_factorial_checks::check_values(prepared, 101);
 
     rejects<std::length_error>([&] { (void)integer.COM(10, 3); });
     rejects<std::length_error>([&] { (void)wrapped.COM(10, 3); });
@@ -149,6 +152,7 @@ void checked_failures() {
     rejects<std::invalid_argument>([&] { integer.prepare(-1); });
     rejects<std::invalid_argument>([&] { wrapped.prepare(-1); });
     Mint::set_mod(72);
+    binomial_factorial_checks::check_changed_modulus(wrapped);
     rejects<std::logic_error>([&] { (void)wrapped.COM(2, 1); });
     rejects<std::logic_error>([&] { (void)wrapped.H(2, 1); });
     rejects<std::logic_error>([&] { wrapped.prepare(0); });
@@ -165,6 +169,11 @@ void checked_failures() {
 } // namespace
 
 int main() {
+    binomial_factorial_checks::check_arbitrary([](std::uint32_t mod, std::uint32_t limit, Uint steps) {
+        using Mint = atcoder::dynamic_modint<23>;
+        Mint::set_mod(static_cast<int>(mod));
+        return sirkit::ModIntBinomial<Mint>(0, {limit, steps});
+    });
     integer_composite_paths();
     large_tables<998244353>(4097, 8197);
     large_tables<5003>(4097, 5002);

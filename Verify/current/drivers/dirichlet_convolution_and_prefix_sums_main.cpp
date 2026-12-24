@@ -1,34 +1,49 @@
 // SPDX-License-Identifier: CC0-1.0
-#include "Verify/current/common/fast_io.hpp"
-#include "Verify/current/common/dirichlet_residue.hpp"
+#include "Verify/current/common/unsigned_block_input.hpp"
+#include "Verify/current/common/unsigned_decimal_line.hpp"
+#include <cinttypes>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
+#include <span>
 #include <vector>
 
 int main()
 {
-    int cases{};
-    verify_in >> cases;
-    while (cases-- > 0)
+    std::uint32_t cases{};
+    std::uint64_t n{};
+    if (std::scanf("%" SCNu32 "%" SCNu64, &cases, &n) != 2)
     {
-        std::uint64_t n{};
-        verify_in >> n;
-        const sirkit::DirichletPrefixSums<VerifyDirichletResidue> layout(n);
-        const auto size = static_cast<std::size_t>(layout.size());
-        std::vector<VerifyDirichletResidue> left(size), right(size);
-        for (auto *table : {&left, &right})
+        return 0;
+    }
+    static VerifyUnsignedBlockInput input;
+    for (std::uint32_t i = 0; i < cases; ++i)
+    {
+        // T>1ではNは1からTまでの順で、T<=10000。2件目以降のNも32ビットで読める。
+        if (i != 0)
         {
-            for (auto &value : *table)
+            std::uint32_t next{};
+            if (!input.read(std::span(&next, 1)))
             {
-                std::uint32_t residue{};
-                verify_in >> residue;
-                value = residue;
+                return 1;
             }
+            n = next;
+        }
+        const sirkit::DirichletPrefixSumsMod<> layout(n);
+        const auto size = static_cast<std::size_t>(layout.size());
+        std::vector<std::uint32_t> left(size), right(size);
+        if (!input.read(left) || !input.read(right))
+        {
+            return 1;
         }
         const auto result = layout.convolution(left, right);
-        for (std::size_t i = 0; i < size; ++i)
+        if (!verify_unsigned_line(size,
+                                  [&](std::size_t j)
+                                  {
+                                      return result[j];
+                                  }))
         {
-            verify_out << result[i].get() << (i + 1 == size ? '\n' : ' ');
+            return 1;
         }
     }
 }

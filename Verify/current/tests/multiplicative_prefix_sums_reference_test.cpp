@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "../../../Math/Multiplicative_Prefix_Sums.cpp"
+#include <algorithm>
 #include <cassert>
 #include <cstdint>
 #include <limits>
@@ -63,14 +64,11 @@ void Check(unsigned n, unsigned a, unsigned b)
         expected[i] = expected[i - 1] + Direct(i, a, b);
     }
     const sirkit::MultiplicativePrefixSums sieve(n);
-    auto counts = sieve.prime_prefix_sums([](u64)
-                                          {
-                                              return u64{1};
-                                          },
-                                          [](u64 x)
-                                          {
-                                              return x;
-                                          });
+    auto counts = sieve.prime_counts();
+    assert(sieve.n() == n);
+    assert(!sieve.index_of(0));
+    assert(!sieve.index_of(static_cast<u64>(n) + 1));
+    assert(!sieve.index_of(std::numeric_limits<u64>::max()));
     const auto primes = sieve.prime_prefix_sums([](u64 p)
                                                 {
                                                     return p;
@@ -89,10 +87,15 @@ void Check(unsigned n, unsigned a, unsigned b)
         }
     }
     assert(sieve.size() == coordinates.size());
+    for (unsigned x = 1; x <= n; ++x)
+    {
+        assert(sieve.index_of(x).has_value() == std::binary_search(coordinates.begin(), coordinates.end(), x));
+    }
     for (std::size_t i = 0; i < coordinates.size(); ++i)
     {
         const auto coordinate = sieve.quotient(i);
         assert(coordinate == coordinates[i]);
+        assert(sieve.index_of(coordinate) == i);
         assert(counts[i] == count[coordinate]);
         assert(primes[i] == prime_weight[coordinate]);
         counts[i] = counts[i] * a + primes[i] * b;
@@ -101,7 +104,9 @@ void Check(unsigned n, unsigned a, unsigned b)
     {
         return std::uint64_t{a} * exponent + p * b;
     };
+    const auto copy = counts;
     assert(sieve.prefix_sum(counts, at_power) == expected.back());
+    assert(counts == copy);
     const auto answer = sieve.prefix_sums(std::move(counts), at_power);
     for (std::size_t i = 0; i < coordinates.size(); ++i)
     {
@@ -133,7 +138,9 @@ void CheckDividendWidth()
                                                   return prime;
                                               },
                                               Triangular);
+    const auto copy = prime_sums;
     assert(sieve.prefix_sum(prime_sums, at_power) == Triangular(kN));
+    assert(prime_sums == copy);
     const auto all = sieve.prefix_sums(std::move(prime_sums), at_power);
     for (std::size_t i = 0; i < all.size(); ++i)
     {
@@ -146,8 +153,7 @@ void CheckDivisorCounts()
     using u64 = std::uint64_t;
     constexpr u64 n = 16777259;
     const sirkit::MultiplicativePrefixSums sieve(n);
-    auto prime_sums = sieve.prime_prefix_sums([](u64) { return u64{1}; },
-                                             [](u64 value) { return value; });
+    auto prime_sums = sieve.prime_counts();
     for (auto &value : prime_sums)
     {
         value *= 2;
@@ -162,6 +168,62 @@ void CheckDivisorCounts()
         first = last + 1;
     }
     assert(sieve.prefix_sum(prime_sums, [](u64, unsigned exponent) { return u64{exponent} + 1; }) == expected);
+}
+
+void CheckPowers(std::uint64_t n)
+{
+    using u64 = std::uint64_t;
+    const sirkit::MultiplicativePrefixSums sieve(n);
+    const auto at_power = [](u64, unsigned e)
+    {
+        return static_cast<u64>(e % 2 == 0);
+    };
+    std::vector<u64> zeros(sieve.size());
+    const auto one = sieve.prefix_sum(zeros, at_power);
+    const auto all = sieve.prefix_sums(zeros, at_power);
+    assert(all.back() == one);
+    u64 root = 0;
+    for (u64 i = 0; i < sieve.size(); ++i)
+    {
+        const auto x = sieve.quotient(i);
+        while ((root + 1) * (root + 1) <= x)
+        {
+            ++root;
+        }
+        assert(all[i] == root);
+        assert(sieve.index_of(x) == i);
+    }
+}
+
+void CheckNarrowUnsigned()
+{
+    using u64 = std::uint64_t;
+    using Value = std::uint16_t;
+    constexpr u64 n = 123456789;
+    const sirkit::MultiplicativePrefixSums sieve(n);
+    auto primes = sieve.prime_prefix_sums([](u64 p)
+                                          {
+                                              return static_cast<Value>(p);
+                                          },
+                                          [](u64 x)
+                                          {
+                                              return static_cast<Value>(Triangular(x));
+                                          });
+    const auto at_power = [](u64 p, unsigned e)
+    {
+        u64 value = 1;
+        for (unsigned i = 0; i < e; ++i)
+        {
+            value *= p;
+        }
+        return static_cast<Value>(value);
+    };
+    assert(sieve.prefix_sum(primes, at_power) == static_cast<Value>(Triangular(n)));
+    const auto all = sieve.prefix_sums(std::move(primes), at_power);
+    for (u64 i = 0; i < sieve.size(); ++i)
+    {
+        assert(all[i] == static_cast<Value>(Triangular(sieve.quotient(i))));
+    }
 }
 
 struct SubtractableWeight
@@ -188,23 +250,30 @@ struct SubtractableWeight
 void CheckSubtractionOnlyWeight()
 {
     const sirkit::MultiplicativePrefixSums sieve(std::uint64_t{1} << 24);
-    const auto counts = sieve.prime_prefix_sums(
-        [](std::uint64_t) { return std::uint64_t{1}; },
-        [](std::uint64_t value) { return value; });
+    const auto counts = sieve.prime_counts();
     const auto wrapped = sieve.prime_prefix_sums(
         [](std::uint64_t) { return SubtractableWeight{1}; },
         [](std::uint64_t value) { return SubtractableWeight{value}; });
+    const auto one = [](std::uint64_t, unsigned)
+    {
+        return SubtractableWeight{1};
+    };
     assert(counts.size() == wrapped.size());
+    assert(sieve.prefix_sum(wrapped, one).value == sieve.n());
+    const auto all = sieve.prefix_sums(wrapped, one);
     for (std::size_t i = 0; i < counts.size(); ++i)
     {
         assert(counts[i] == wrapped[i].value);
+        assert(all[i].value == sieve.quotient(i));
     }
 }
 }
 
 int main()
 {
-    for (unsigned n : {1u, 2u, 4u, 17u, 29u, 64u, 100u, 1023u, 1024u, 1025u, 15551u})
+    // Include both sides of the direct table boundary at 32^2.
+    for (unsigned n : {1u, 2u, 3u, 4u, 7u, 8u, 9u, 15u, 16u, 17u, 18u, 19u, 29u, 64u, 100u, 255u, 256u, 257u,
+                       624u, 625u, 626u, 1023u, 1024u, 1025u, 2401u, 4095u, 4096u, 15551u})
     {
         Check(n, n % 5, n % 7);
     }
@@ -212,6 +281,19 @@ int main()
     CheckDividendWidth();
     CheckDivisorCounts();
     CheckSubtractionOnlyWeight();
+    CheckNarrowUnsigned();
+    // For m = 17^2 the first lookahead reaches q = 17*m.
+    // D changes from 17*m - 1 to 17*m at this boundary.
+    constexpr std::uint64_t divisor = 17u * 17u * 17u;
+    CheckPowers(divisor * (divisor + 1) - 1);
+    CheckPowers(divisor * (divisor + 1));
+    CheckPowers(divisor * (divisor + 1) + 1);
+    for (const std::uint64_t root : {1025u, 4097u})
+    {
+        CheckPowers(root * root - 1);
+        CheckPowers(root * root);
+        CheckPowers(root * root + 1);
+    }
 #ifndef SKIP_RUNTIME_CHECKS
     using Sieve = sirkit::MultiplicativePrefixSums;
     try
@@ -223,6 +305,18 @@ int main()
     {
     }
     const Sieve sieve(7);
+    try
+    {
+        const std::vector<std::uint64_t> excess(sieve.size() + 1);
+        static_cast<void>(sieve.prefix_sum(excess, [](std::uint64_t, unsigned)
+                                          {
+                                              return std::uint64_t{1};
+                                          }));
+        assert(false);
+    }
+    catch (const std::invalid_argument &)
+    {
+    }
     try
     {
         static_cast<void>(sieve.quotient(sieve.size()));

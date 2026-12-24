@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 #include <atcoder/modint.hpp>
+#include "binomial_factorial_checks.hpp"
 
 #include <algorithm>
 #include <array>
@@ -65,6 +66,11 @@ int main() {
     Mint::set_mod(kPrime);
 
 #ifdef SIRKIT_TEST_PRIME_BINOMIAL_BOUNDARIES
+    binomial_factorial_checks::check_prime([](Modulus mod, Modulus limit, std::uint64_t steps) {
+        Mint::set_mod(static_cast<int>(mod));
+        return sirkit::PrimeBinomial<Mint>(limit, steps);
+    });
+    Mint::set_mod(kPrime);
     const auto capacity = std::numeric_limits<std::size_t>::max();
     assert(sirkit::detail::prime_binomial_table_bound(capacity - 1, capacity) == capacity - 1);
     bool capacity_rejected = false;
@@ -98,10 +104,16 @@ int main() {
     }
 #endif
 #else
+    binomial_factorial_checks::check_arbitrary([](Modulus mod, Modulus limit, std::uint64_t steps) {
+        Mint::set_mod(static_cast<int>(mod));
+        return sirkit::ModIntBinomial<Mint>(0, {limit, steps});
+    });
+    Mint::set_mod(kPrime);
     sirkit::ModIntBinomial<Mint> calculator(2, {kPrime - 1, 100});
     check_growth(calculator, unwrap_mint, kPrime);
     sirkit::BinomialMod integer(kPrime, 2, {kPrime - 1, 100});
     check_growth(integer, [](Modulus value) { return value; }, kPrime);
+    binomial_factorial_checks::check_values(integer, kPrime);
 
     // 大きな素因子を持つ偶数・奇数・小素数で割れない合成法を照合する。
     constexpr Modulus kLargePrime = 167772161;
