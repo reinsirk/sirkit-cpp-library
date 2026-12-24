@@ -190,7 +190,9 @@ const index = prepareSearchIndex([
     {{source: 'Math/NTT.cpp', title: 'NTT', group: '数学', keywords: ['数論変換']}},
     {{source: 'Math/Convolution.cpp', title: '畳み込み', group: '数学', keywords: ['NTT', '多項式']}},
     {{source: 'Math/Berlekamp_Massey.cpp', title: 'Berlekamp-Massey', group: '数学', keywords: ['線形漸化式']}},
-    {{source: 'String/Run_Length_Z.cpp', title: '連長圧縮Z', group: '文字列', keywords: ['RLE']}}
+    {{source: 'String/Run_Length_Z.cpp', title: '連長圧縮Z', group: '文字列', keywords: ['RLE']}},
+    {{source: 'Algorithm/Prefix_Sum_ND.cpp', title: 'Prefix Sum', group: 'アルゴリズム', keywords: ['多次元']}},
+    {{source: 'Algorithm/Prefix_Sum.cpp', title: '累積和', group: 'アルゴリズム', keywords: []}}
 ]);
 const names = query => searchLibraries(index, query).map(entry => entry.title);
 assert.deepEqual(names('ＢＩＴ'), ['Fenwick木']);
@@ -203,6 +205,10 @@ assert.deepEqual(names('セグメントツリー 区間和'), ['セグメント�
 assert.deepEqual(names('2－SAT'), ['2-SAT']);
 assert.deepEqual(names('Fenwick_Tree.cpp'), ['Fenwick木']);
 assert.deepEqual(names('DataStructure/Segment_Tree.cpp'), ['セグメント木']);
+for (const query of ['prefix sum', 'ＰＲＥＦＩＸ－ＳＵＭ', 'PrefixSum', 'prefixsum']) {{
+    assert.deepEqual(names(query), ['累積和', 'Prefix Sum'], query);
+}}
+assert.deepEqual(names('prefix sum 多次元'), ['Prefix Sum']);
 assert.deepEqual(names('NTT'), ['NTT', '畳み込み']);
 assert.deepEqual(names('RLE'), ['連長圧縮Z']);
 assert.deepEqual(names('セグメント木 区間和'), ['セグメント木']);
@@ -250,6 +256,29 @@ assert.equal(searchLibraries(index, 'k shortest walks')[0]?.source, {json.dumps(
                 first_line = markdown.partition("\n")[0]
                 titles[source] = first_line[2:] if first_line.startswith("# ") else Path(source).stem
         cases = {
+            "LIS": "Algorithm/LIS.cpp",
+            "最長増加部分列": "Algorithm/LIS.cpp",
+            "部分和": "Algorithm/Subset_Sum.cpp",
+            "最長増加部分列の個数と共通要素": "Algorithm/LIS_Statistics.cpp",
+            "部分和の復元": "Algorithm/Subset_Sum.cpp",
+            "ＬＩＳ 候補": "Algorithm/LIS.cpp",
+            "lis_positions": "Algorithm/LIS.cpp",
+            "ABC354 F": "Algorithm/LIS.cpp",
+            "LIS_Statistics": "Algorithm/LIS_Statistics.cpp",
+            "区間LIS": "Algorithm/Static_Range_LIS.cpp",
+            "広義 区間LIS": "DataStructure/Range_Nondecreasing_Subsequence.cpp",
+            "区間から選ぶLIS": "Algorithm/Interval_LIS.cpp",
+            "LIS ロールバック": "Algorithm/Rollback_LIS.cpp",
+            "重み付きLIS": "Algorithm/Weighted_Monotone_Matching.cpp",
+            "山型LIS": "Algorithm/Longest_Bitonic_Subsequence.cpp",
+            "ナップサック 価値DP": "Algorithm/Knapsack.cpp",
+            "部分和 半分全列挙": "Algorithm/Subset_Sum.cpp",
+            "累積和 いもす": "Algorithm/Prefix_Sum.cpp",
+            "Mo 長方形": "Algorithm/Mo.cpp",
+            "Mo2D": "Algorithm/Mo_2D.cpp",
+            "床関数の和": "Math/Floor_Sum.cpp",
+            "floor_sum_moments": "Math/Floor_Sum_Moments.cpp",
+            "編集距離 操作列": "String/Edit_Distance.cpp",
             "最短パス ダイクストラ": "Graph/Dijkstra.cpp",
             "最短パス ちょうどＫ本": "Graph/Exact_Length_Walk_Fold.cpp",
             "Monge 辺数固定": "Algorithm/Fixed_Link_Monge_Shortest_Path.cpp",
@@ -629,6 +658,36 @@ for (const [query, source] of Object.entries({json.dumps(cases, ensure_ascii=Fal
             self.assertIn("prime_judge%28Miller-Rabin%29.cpp.html", rendered)
             self.assertIn("```cpp\n[i](x)\n```", rendered)
             self.assertIn("`[i](x)`", rendered)
+
+    def test_rewrite_links_with_inline_code_in_labels(self):
+        path = "Algorithm/Static_Range_LIS.cpp"
+        link = pages.site_link(path + ".html")
+        text = ("`[i](x)` [`StaticRangeLIS` and `v[i]`](static_range_lis.md) "
+                "`` x`[i](y) `` [`f()`](static_range_lis.md)\n"
+                "[`x[i]`](https://example.org/) `a[i](y)`\n")
+        with tempfile.TemporaryDirectory() as directory:
+            rendered = pages.rewrite_links(text, "Document/lis.md", Path(directory), {path}, "main",
+                                           {"Document/static_range_lis.md": path})
+        self.assertEqual(rendered, text.replace("(static_range_lis.md)", "(" + link + ")"))
+
+    def test_related_api_links_stay_on_site_when_target_is_unique(self):
+        docs = {
+            "Algorithm/LIS.cpp": "Document/lis.md",
+            "Algorithm/Static_Range_LIS.cpp": "Document/static_range_lis.md",
+            "A.cpp": "Document/shared.md", "B.cpp": "Document/shared.md",
+            "Other.cpp": None, "Proof.cpp": "Document/algorithms/lis.md",
+        }
+        targets = pages.api_page_targets(docs)
+        self.assertEqual(targets, {"Document/lis.md": "Algorithm/LIS.cpp",
+                                   "Document/static_range_lis.md": "Algorithm/Static_Range_LIS.cpp"})
+        text = ("[区間](./static_range_lis.md) [節](static_range_lis.md#api) "
+                "[共通](shared.md) [解説](algorithms/lis.md) [例](../Examples/lis_example.cpp)")
+        with tempfile.TemporaryDirectory() as directory:
+            rendered = pages.rewrite_links(text, "Document/lis.md", Path(directory), set(docs), "main", targets)
+        self.assertIn("[区間](" + pages.site_link("Algorithm/Static_Range_LIS.cpp.html") + ")", rendered)
+        self.assertIn(pages.github_link("Document/static_range_lis.md", "main") + "#api", rendered)
+        for path in ("Document/shared.md", "Document/algorithms/lis.md", "Examples/lis_example.cpp"):
+            self.assertIn(pages.github_link(path, "main"), rendered)
 
     def test_auto_guides_render_links_into_the_site(self):
         with tempfile.TemporaryDirectory() as directory:
