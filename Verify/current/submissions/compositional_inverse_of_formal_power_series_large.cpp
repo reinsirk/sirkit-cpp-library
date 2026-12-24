@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 0b55fe12f72525b1e3fcdfc645f5de038021ca119cbc46df59e0ba97022be81e
+// Verify-SHA256: 5de2df8e1583f39f8a1cea62227d79c14ac4f13be2f4b3497c81b7eff69b751b
 // Verify: https://judge.yosupo.jp/problem/compositional_inverse_of_formal_power_series_large
 // Submission: https://judge.yosupo.jp/submission/426908
 
@@ -1259,9 +1259,9 @@ class CompositionGrid
         storage = make_storage(count + 4 * half, true);
         workspace = count;
         used = 0;
-        auto twiddles = ::new (storage.get() + count) Twiddle[2 * half];
-        roots = {twiddles, half};
-        inv = {twiddles + half, half};
+        const std::span<Twiddle> twiddles{::new (storage.get() + count) Twiddle[2 * half], 2 * half};
+        roots = twiddles.first(half);
+        inv = twiddles.last(half);
         roots[0] = inv[0] = Twiddle(1);
         for (std::size_t i = 1; i < roots.size(); i *= 2)
         {

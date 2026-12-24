@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: f1ffdb01f6c5a21069732168910e98e9ab101244d81653a6e3a299f1bff23049
+// Verify-SHA256: dbe932e0ee5210c26a555b2b51c20c9244a019000eea6b26edaa4f048b8d5ba2
 // Verify: https://atcoder.jp/contests/agc076/tasks/agc076_d
 // Submission: https://atcoder.jp/contests/agc076/submissions/81647381
 
@@ -1272,9 +1272,9 @@ class CompositionGrid
         storage = make_storage(count + 4 * half, true);
         workspace = count;
         used = 0;
-        auto twiddles = ::new (storage.get() + count) Twiddle[2 * half];
-        roots = {twiddles, half};
-        inv = {twiddles + half, half};
+        const std::span<Twiddle> twiddles{::new (storage.get() + count) Twiddle[2 * half], 2 * half};
+        roots = twiddles.first(half);
+        inv = twiddles.last(half);
         roots[0] = inv[0] = Twiddle(1);
         for (std::size_t i = 1; i < roots.size(); i *= 2)
         {

@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 0ee4c04dd36f580a735497f2ac9fac23e107b2ef55480604d00f82f879d785b5
+// Verify-SHA256: b524f45124e97ef76d3a962294cf8f496dc5955915cb67450dcae5b7f00aeff7
 // Verify: https://yukicoder.me/problems/no/2583
 // Submission: https://yukicoder.me/submissions/1208441
 // Library: Math/Polynomial_Differential_Operator.cpp
@@ -1128,9 +1128,9 @@ static_assert(sizeof(Twiddle)== 2 * sizeof(Word)&& alignof(Twiddle)== alignof(Wo
 storage=make_storage(count + 4 * half,true);
 workspace=count;
 used=0;
-auto twiddles=::new(storage.get()+ count)Twiddle[2 * half];
-roots={twiddles,half};
-inv={twiddles + half,half};
+const std::span<Twiddle> twiddles{::new(storage.get()+ count)Twiddle[2 * half],2 * half};
+roots=twiddles.first(half);
+inv=twiddles.last(half);
 roots[0]=inv[0]=Twiddle(1);
 for(std::size_t i=1;i < roots.size();i *= 2)
 {
