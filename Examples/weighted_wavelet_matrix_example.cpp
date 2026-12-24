@@ -14,6 +14,10 @@ int main()
     assert(count == 2 && total == 17);
     assert(matrix.sum(0, 4) == 21);
 
+    const auto selected = matrix.kth_smallest(0, 4, 2);
+    const auto group = matrix.count_sum_equal(0, 4, selected);
+    assert(selected == 3 && group.first == 2 && group.second == 4);
+
     const auto prefix = matrix.partition_prefix_by_key(0, 4, [](int, const auto &sum)
     {
         return sum.second <= 18;

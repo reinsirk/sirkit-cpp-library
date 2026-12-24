@@ -139,7 +139,8 @@ void Random()
                 }
                 break;
             case 4:
-                Expect(tree.prod(left, right) == std::accumulate(values.begin() + left, values.begin() + right, 0LL));
+                Expect(tree.prod(left, right) ==
+                       std::accumulate(values.begin() + left, values.begin() + right, 0LL));
                 break;
             case 5:
                 tree.clear_history();
@@ -195,18 +196,20 @@ void Limits()
     const std::vector<long long> start{1, 2, 3, 4};
     Tree tree(start);
     const auto mark = tree.snapshot();
-    ExpectThrow<std::runtime_error>([&]
-                                    {
-                                        tree.apply(0, 3, {1, 5, true});
-                                    });
+    ExpectThrow<std::runtime_error>(
+        [&]
+        {
+            tree.apply(0, 3, {1, 5, true});
+        });
     Expect(tree.snapshot() == mark);
     Check(tree, start);
     tree.apply(0, 4, {1, 5, true});
     const auto pending = tree.snapshot();
-    ExpectThrow<std::runtime_error>([&]
-                                    {
-                                        tree.set(0, 0);
-                                    });
+    ExpectThrow<std::runtime_error>(
+        [&]
+        {
+            tree.set(0, 0);
+        });
     Expect(tree.snapshot() == pending && tree.all_prod() == 30);
     tree.rollback(mark);
     Check(tree, start);
@@ -231,33 +234,505 @@ void Limits()
     Check(empty, {});
     Tree zeros(3);
     Check(zeros, {0, 0, 0});
-    ExpectThrow<std::out_of_range>([&]
-                                   {
-                                       tree.rollback(tree.snapshot() + 1);
-                                   });
-    ExpectThrow<std::length_error>([]
-                                   {
-                                       Tree large(std::numeric_limits<std::size_t>::max());
-                                   });
+    ExpectThrow<std::out_of_range>(
+        [&]
+        {
+            tree.rollback(tree.snapshot() + 1);
+        });
+    ExpectThrow<std::length_error>(
+        []
+        {
+            Tree large(std::numeric_limits<std::size_t>::max());
+        });
 #ifndef SKIP_RUNTIME_CHECKS
-    ExpectThrow<std::out_of_range>([&]
-                                   {
-                                       tree.set(4, 0);
-                                   });
-    ExpectThrow<std::out_of_range>([&]
-                                   {
-                                       (void)tree.get(4);
-                                   });
-    ExpectThrow<std::out_of_range>([&]
-                                   {
-                                       tree.apply(3, 2, {1, 5});
-                                   });
-    ExpectThrow<std::out_of_range>([&]
-                                   {
-                                       (void)tree.prod(3, 5);
-                                   });
+    ExpectThrow<std::out_of_range>(
+        [&]
+        {
+            tree.set(4, 0);
+        });
+    ExpectThrow<std::out_of_range>(
+        [&]
+        {
+            (void)tree.get(4);
+        });
+    ExpectThrow<std::out_of_range>(
+        [&]
+        {
+            tree.apply(3, 2, {1, 5});
+        });
+    ExpectThrow<std::out_of_range>(
+        [&]
+        {
+            (void)tree.prod(3, 5);
+        });
 #endif
 }
+
+bool AtMostTwelve(long long a)
+{
+    return a <= 12;
+}
+
+void PrefixSuffixSums()
+{
+    std::mt19937 gen(4547731);
+    for (std::size_t n :
+         {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 23, 31, 32, 33, 63, 64, 65, 127, 128, 129, 255, 256, 257})
+    {
+        std::vector<long long> values(n);
+        for (auto &x : values)
+        {
+            x = gen() % 7;
+        }
+        Tree tree(values);
+        auto verify = [&](const Tree &t)
+        {
+            Expect(t.empty() == values.empty());
+            const auto mark = t.snapshot();
+            Check(t, values);
+            std::vector<long long> prefix(n + 1, 0);
+            for (std::size_t i = 0; i < n; ++i)
+            {
+                prefix[i + 1] = prefix[i] + values[i];
+            }
+            for (std::size_t i = 0; i <= n; ++i)
+            {
+                for (std::size_t j = i; j <= n; ++j)
+                {
+                    Expect(t.prod(i, j) == prefix[j] - prefix[i]);
+                }
+                for (long long limit : {0LL, 12LL, static_cast<long long>(gen() % 254), prefix.back()})
+                {
+                    auto r = i;
+                    auto l = i;
+                    while (r < n && prefix[r + 1] - prefix[i] <= limit)
+                    {
+                        ++r;
+                    }
+                    while (l && prefix[i] - prefix[l - 1] <= limit)
+                    {
+                        --l;
+                    }
+                    auto ok = [limit](long long value)
+                    {
+                        return value <= limit;
+                    };
+                    Expect(t.max_right(i, ok) == r);
+                    Expect(t.min_left(i, ok) == l);
+                    if (limit == 12)
+                    {
+                        Expect(t.max_right<AtMostTwelve>(i) == r);
+                        Expect(t.min_left<AtMostTwelve>(i) == l);
+                    }
+                }
+            }
+            Expect(t.snapshot() == mark);
+        };
+        tree.clear_history();
+        verify(tree);
+        if (!n)
+        {
+            continue;
+        }
+        tree.apply(0, n, {1, 1});
+        for (auto &value : values)
+        {
+            ++value;
+        }
+        verify(tree);
+        const auto mark = tree.snapshot();
+        const auto initial = values;
+        for (std::size_t trial = 0; trial < 3; ++trial)
+        {
+            for (int t = 0; t < 32; ++t)
+            {
+                auto l = gen() % n, r = gen() % n;
+                if (l > r)
+                {
+                    std::swap(l, r);
+                }
+                const auto d = static_cast<long long>(gen() % 9);
+                if (t % 5 == 1)
+                {
+                    tree.apply(l, {1, d});
+                    values[l] += d;
+                }
+                else if (t % 5 == 3)
+                {
+                    tree.set(l, d);
+                    values[l] = d;
+                }
+                else
+                {
+                    const long long scale = (t % 5 == 0);
+                    tree.apply(l, r + 1, {scale, d});
+                    for (auto i = l; i <= r; ++i)
+                    {
+                        values[i] = values[i] * scale + d;
+                    }
+                }
+            }
+            verify(tree);
+            if (trial == 0)
+            {
+                tree.rollback(mark);
+                values = initial;
+            }
+            else
+            {
+                tree.clear_history();
+                Expect(tree.snapshot() == 0);
+            }
+            verify(tree);
+        }
+        tree.apply(0, n, {2, 1});
+        for (auto &v : values)
+        {
+            v = 2 * v + 1;
+        }
+        Tree copy(tree);
+        tree.clear_history();
+        verify(tree);
+        verify(copy);
+        Tree moved(std::move(copy));
+        Expect(copy.empty() && copy.snapshot() == 0);
+        verify(moved);
+    }
+}
+
+void OrderedBoundaries()
+{
+    std::mt19937 gen(493012);
+    using Words = sirkit::RollbackLazySegmentTree<std::string, int, Concat, Empty, Shift, Sum>;
+    for (std::size_t n : {1, 2, 3, 7, 8, 9, 15, 16, 17, 31, 32, 33, 61, 64, 65})
+    {
+        std::string text;
+        std::vector<std::string> pieces;
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            text += 'a' + gen() % 26;
+            pieces.emplace_back(1, text.back());
+        }
+        Words tree(pieces);
+        for (int step = 0; step < 7; ++step)
+        {
+            if (step && step % 3 == 0)
+            {
+                tree.clear_history();
+            }
+            else if (step)
+            {
+                const auto a = gen() % n;
+                const int delta = 1 + gen() % 25;
+                tree.apply(a, n, delta);
+                for (auto j = a; j < n; ++j)
+                {
+                    text[j] = 'a' + (text[j] - 'a' + delta) % 26;
+                }
+                tree.apply(0, n, 1);
+                for (auto &c : text)
+                {
+                    c = 'a' + (c - 'a' + 1) % 26;
+                }
+            }
+            auto mark = tree.snapshot();
+            for (std::size_t i = 0; i <= n; ++i)
+            {
+                for (std::size_t j = i; j <= n; ++j)
+                {
+                    auto wanted = text.substr(i, j - i);
+                    Expect(tree.prod(i, j) == wanted);
+                    Expect(tree.max_right(i,
+                                          [&](const std::string &s)
+                                          {
+                                              return wanted.starts_with(s);
+                                          }) == j);
+                    Expect(tree.min_left(j,
+                                         [&](const std::string &s)
+                                         {
+                                             return wanted.ends_with(s);
+                                         }) == i);
+                }
+            }
+            Expect(tree.all_prod() == text && tree.snapshot() == mark);
+        }
+    }
+}
+
+struct NoDefault
+{
+    long long data;
+    explicit NoDefault(long long x) : data(x)
+    {
+    }
+    NoDefault(const NoDefault &) = default;
+    NoDefault(NoDefault &&) noexcept = default;
+    NoDefault &operator=(const NoDefault &) = delete;
+    NoDefault &operator=(NoDefault &&) noexcept = default;
+};
+NoDefault Plus(const NoDefault &a, const NoDefault &b)
+{
+    return NoDefault(a.data + b.data);
+}
+NoDefault Nothing()
+{
+    return NoDefault(0);
+}
+NoDefault Increment(const NoDefault &f, const NoDefault &s, std::size_t n)
+{
+    return NoDefault(f.data * static_cast<long long>(n) + s.data);
+}
+void NonDefaultTypes()
+{
+    using Sparse = sirkit::RollbackLazySegmentTree<NoDefault, NoDefault, Plus, Nothing, Increment, Plus>;
+    Sparse t(7);
+    t.apply(1, 7, NoDefault(2));
+    t.apply(0, 7, NoDefault(1));
+    t.clear_history();
+    t.set(5, NoDefault(0));
+    Sparse copied;
+    copied = t;
+    const auto match = [](const NoDefault &x)
+    {
+        return x.data < 5;
+    };
+    Expect(copied.max_right(0, match) == 2 && copied.min_left(7, match) == 5);
+    Expect(copied.prod(1, 5).data == 12 && copied.get(5).data == 0);
+    t.rollback(0);
+    Expect(t.get(5).data == 3 && copied.get(5).data == 0);
+}
+
+void InvalidSavedPosition()
+{
+    Tree tree(12);
+    tree.apply(1, {1, 2});
+    ExpectThrow<std::out_of_range>(
+        [&]
+        {
+            tree.rollback(tree.snapshot() - 1);
+        });
+    const auto mark = tree.snapshot();
+    auto broken = [](long long x)
+    {
+        if (x > 0)
+        {
+            throw std::runtime_error("broken");
+        }
+        return true;
+    };
+    ExpectThrow<std::runtime_error>(
+        [&]
+        {
+            (void)tree.max_right(0, broken);
+        });
+    ExpectThrow<std::runtime_error>(
+        [&]
+        {
+            (void)tree.min_left(9, broken);
+        });
+#ifndef SKIP_RUNTIME_CHECKS
+    ExpectThrow<std::out_of_range>(
+        [&]
+        {
+            tree.apply(12, {1, 3});
+        });
+    ExpectThrow<std::out_of_range>(
+        [&]
+        {
+            (void)tree.max_right<AtMostTwelve>(13);
+        });
+    ExpectThrow<std::out_of_range>(
+        [&]
+        {
+            (void)tree.min_left<AtMostTwelve>(13);
+        });
+    ExpectThrow<std::invalid_argument>(
+        [&]
+        {
+            (void)tree.max_right(0,
+                                 [](long long x)
+                                 {
+                                     return x > 0;
+                                 });
+        });
+    ExpectThrow<std::invalid_argument>(
+        [&]
+        {
+            (void)tree.min_left(12,
+                                [](long long x)
+                                {
+                                    return x > 0;
+                                });
+        });
+#endif
+    Expect(mark == tree.snapshot() && tree.all_prod() == 2);
+    tree.clear_history();
+    ExpectThrow<std::out_of_range>(
+        [&]
+        {
+            tree.rollback(mark);
+        });
+    Expect(tree.all_prod() == 2);
+}
+
+bool Same(const Affine &f, long long sum, std::size_t n)
+{
+    if (f.scale == 1 && f.shift == 0)
+    {
+        return true;
+    }
+    return n == 1 && f.scale * sum + f.shift == sum;
+}
+
+void SkipOnChildren()
+{
+    using Skippable = sirkit::RollbackLazySegmentTree<long long, Affine, Add, Zero, Transform, Compose, Same>;
+    Skippable t(5);
+    t.apply(2, {1, 0});
+    t.apply(2, {0, 0});
+    Expect(t.snapshot() == 0);
+    t.apply(0, 5, {1, 7});
+    t.apply(0, 4, {1, -7});
+    Expect(t.all_prod() == 7 && t.prod(0, 4) == 0);
+    t.clear_history();
+    t.apply(4, {0, 7});
+    Expect(t.snapshot() == 0);
+    t.apply(0, 5, {0, 0});
+    t.apply(0, 1, {0, 1});
+    Expect(t.get(0) == 1 && t.all_prod() == 1);
+}
+
+
+
+struct Failure
+{
+};
+int remaining = -1;
+void Tick()
+{
+    if (remaining == 0)
+    {
+        throw Failure{};
+    }
+    if (remaining > 0)
+    {
+        --remaining;
+    }
+}
+struct Number
+{
+    int x;
+    explicit Number(int value) : x(value)
+    {
+    }
+    Number(const Number &other) : x(other.x)
+    {
+        Tick();
+    }
+    Number(Number &&) noexcept = default;
+    Number &operator=(const Number &) = delete;
+    Number &operator=(Number &&) noexcept = default;
+};
+Number AddNumbers(const Number &a, const Number &b)
+{
+    Tick();
+    return Number(a.x + b.x);
+}
+Number NoNumber()
+{
+    Tick();
+    return Number(0);
+}
+Number IncrementNumber(const Number &f, const Number &s, std::size_t n)
+{
+    Tick();
+    return Number(f.x * static_cast<int>(n) + s.x);
+}
+bool SkipIncrement(const Number &f, const Number &, std::size_t)
+{
+    Tick();
+    return !f.x;
+}
+using Guarded = sirkit::RollbackLazySegmentTree<Number, Number, AddNumbers, NoNumber, IncrementNumber,
+                                                AddNumbers, SkipIncrement>;
+
+void ExceptionRollback()
+{
+    Guarded t(15);
+    t.apply(0, 8, Number(1));
+    t.apply(0, 15, Number(5));
+    t.clear_history();
+    t.apply(2, 12, Number(3));
+    const auto middle = t.snapshot();
+    t.apply(0, 15, Number(7));
+    const auto start = t.snapshot();
+    const Guarded donor(9);
+    auto try_at_each_step = [&](auto action)
+    {
+        for (int pos = 0;; ++pos)
+        {
+            Guarded copy = t;
+            remaining = pos;
+            try
+            {
+                action(copy);
+                remaining = -1;
+                Expect(pos > 0);
+                break;
+            }
+            catch (const Failure &)
+            {
+                remaining = -1;
+                Expect(copy.snapshot() == start && copy.size() == t.size());
+                for (std::size_t i = 0; i <= t.size(); ++i)
+                {
+                    for (std::size_t j = i; j <= t.size(); ++j)
+                    {
+                        Expect(copy.prod(i, j).x == t.prod(i, j).x);
+                    }
+                }
+                copy.rollback(middle);
+                Expect(copy.all_prod().x == 113);
+                copy.rollback(0);
+                Expect(copy.all_prod().x == 83);
+                copy.apply(0, Number(4));
+                Expect(copy.all_prod().x == 87);
+            }
+        }
+    };
+    try_at_each_step(
+        [](Guarded &a)
+        {
+            a.apply(1, 14, Number(11));
+        });
+    try_at_each_step(
+        [](Guarded &a)
+        {
+            a.set(13, Number(2));
+        });
+    try_at_each_step(
+        [](Guarded &a)
+        {
+            (void)a.prod(1, 14);
+        });
+    try_at_each_step(
+        [](Guarded &a)
+        {
+            (void)a.max_right(1,
+                              [](const Number &v)
+                              {
+                                  Tick();
+                                  return v.x < 100;
+                              });
+        });
+    try_at_each_step(
+        [&](Guarded &a)
+        {
+            a = donor;
+        });
+    Expect(t.snapshot() == start && t.all_prod().x == 218);
+}
+
 }
 
 int main()
@@ -265,4 +740,10 @@ int main()
     Random();
     Noncommutative();
     Limits();
+    PrefixSuffixSums();
+    OrderedBoundaries();
+    NonDefaultTypes();
+    ExceptionRollback();
+    InvalidSavedPosition();
+    SkipOnChildren();
 }
