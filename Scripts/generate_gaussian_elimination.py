@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CC0-1.0
-"""体上の消去の単独貼付版へ共通Matrixを同期する。"""
+"""消去、随伴行列、剰余行列の累乗に共通の Matrix を同梱する。"""
 from pathlib import Path
 import argparse
 
@@ -9,12 +9,12 @@ try:
 except ModuleNotFoundError:
     from Scripts.public_namespace import wrap_source, unwrap_source
 
-def render(root: Path) -> bytes:
+def render(root: Path, component: str = 'gaussian') -> bytes:
     matrix=unwrap_source((root/'Math/Matrix.cpp').read_text())
     directory=root/'Math/Matrix/components'
-    header=(directory/'gaussian_header.inc').read_text().rstrip()
+    header=(directory/f'{component}_header.inc').read_text().rstrip()
     overview=matrix[:matrix.index('#include ')].split('// API一覧\n',1)[1].strip()
-    body=(directory/'gaussian_body.inc').read_text().rstrip()
+    body=(directory/f'{component}_body.inc').read_text().rstrip()
     return wrap_source(header+'\n//\n// [同梱Matrix]\n'+overview+'\n\n'+matrix[matrix.index('#include '):].rstrip()+'\n\n'+body+'\n').encode()
 
 
@@ -38,6 +38,7 @@ def main() -> None:
     outputs = {
         root / 'Math/Gaussian_Elimination.cpp': gaussian,
         root / 'Math/Adjugate_Matrix.cpp': render_adjugate(root, gaussian),
+        root / 'Math/Matrix_Power.cpp': render(root, 'power'),
     }
     for output, data in outputs.items():
         if args.check:
@@ -45,7 +46,7 @@ def main() -> None:
                 raise ValueError(output.name + 'が共通Matrix・部品と同期していません')
         else:
             output.write_bytes(data)
-    print('体上の消去・随伴行列: ' + ('同期確認済み' if args.check else '生成済み'))
+    print('体上の消去・随伴行列・剰余行列の累乗: ' + ('同期確認済み' if args.check else '生成済み'))
 
 
 if __name__ == '__main__':

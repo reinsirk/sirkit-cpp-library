@@ -1,6 +1,8 @@
 {
   "format": 1,
   "failure_tests": {
+    "Math/Multivariate_FPS_Composition.cpp": "multivariate_fps_composition_reference_test.cpp",
+    "Math/Matrix_Power.cpp": "matrix_power_reference_test.cpp",
     "DataStructure/Subset_Xor_Square_Range.cpp": "subset_xor_square_range_reference_test.cpp",
     "String/Three_Symbol_Frequency_Counts.cpp": "three_symbol_frequency_counts_reference_test.cpp",
     "String/Pattern_Range_Occurrences.cpp": "pattern_range_occurrences_reference_test.cpp",
@@ -503,6 +505,9 @@
     "Math/Walsh_Hadamard.cpp": "bitwise_xor_convolution_reference_test.cpp"
   },
   "tests": {
+    "coverage_multivariate_fps_small_test.cpp": ["Math/Multivariate_FPS_Composition.cpp"],
+    "multivariate_fps_composition_reference_test.cpp": ["Math/Multivariate_FPS_Composition.cpp"],
+    "matrix_power_reference_test.cpp": ["Math/Matrix_Power.cpp"],
     "difference_constraints_reference_test.cpp": ["Graph/Difference_Constraints.cpp"],
     "tree_walk_orientation_reference_test.cpp": ["Graph/Tree_Walk_Orientation.cpp"],
     "subset_xor_square_range_reference_test.cpp": ["DataStructure/Subset_Xor_Square_Range.cpp"],
@@ -1531,6 +1536,8 @@
     "coverage_geometry_segment_binary128_test.cpp"
   ],
   "x86_baseline_tests": [
+    "coverage_multivariate_fps_small_test.cpp",
+    "fps_composition_reference_test.cpp",
     "weighted_slope_trick_reference_test.cpp",
     "binomial_prefix_sum_reference_test.cpp",
     "convolution_f2_64_reference_test.cpp",

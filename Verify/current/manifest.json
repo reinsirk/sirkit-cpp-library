@@ -86526,20 +86526,21 @@
     {
       "id": "matrix_power",
       "libraries": [
-        "Math/Matrix.cpp"
+        "Math/Matrix_Power.cpp"
       ],
       "driver": "Verify/current/drivers/matrix_power_main.cpp",
+      "allow_custom_io": true,
       "title": "Pow of Matrix",
       "problem_url": "https://judge.yosupo.jp/problem/pow_of_matrix",
-      "selection_reason": "Library Checkerの対応問題を公開APIへ素直に変換。外部Mint/ACLの代わりにVerify用の自作素数法型を同梱。",
-      "reference_url": "https://nyaannyaan.github.io/library/matrix/matrix.hpp",
+      "selection_reason": "指定した法で正方行列の非負整数乗を計算し、全成分を出力する。指数を64ビットで読み、係数の入出力は符号なし整数列の共通処理を使う。",
+      "reference_url": "https://cspages.ucalgary.ca/~eberly/Research/Papers/frobenius_report.pdf#page=2",
       "evidence_url": "https://judge.yosupo.jp/problem/pow_of_matrix",
       "coverage": [
-        "matrix_power",
-        "flat matrix ownership",
-        "provided exact field coefficient"
+        "MatrixPowerMod",
+        "Krylov basis and companion blocks",
+        "zero exponent and singular matrices"
       ],
-      "limitations": "オンライン未提出。0次元・矩形・特異・GF2/GF3/GF4・合成数法での積・コピー/例外・内部容量上限は独立参照ローカル試験で補足。",
+      "limitations": "問題の法は998244353。0次元、ほかの法、分解の失敗、ベクトルへの作用、入力検査を独立の参照計算で補う。",
       "samples": [
         {
           "input": "2 7\n0 1\n1 1\n",
@@ -86551,93 +86552,88 @@
       "submission_urls": [
         "https://judge.yosupo.jp/submission/420493",
         "https://judge.yosupo.jp/submission/422038",
-        "https://judge.yosupo.jp/submission/422040"
+        "https://judge.yosupo.jp/submission/422040",
+        "https://judge.yosupo.jp/submission/426856",
+        "https://judge.yosupo.jp/submission/426910"
       ],
+      "stamp_submission": "line",
       "group": "expansion_20261031",
       "judge_record": {
         "id": "matrix_power",
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422040",
-        "submission_sha256": "2f1cdf34d1a1e343c2bd5fcfd40146aa01b477e06e637de779caeaffde46343d",
-        "uploaded_source_sha256": "37e7a4849a25c3ab70e1e03032152f557ea0433a5c9f3dfa11a96aba6afbfb8d",
-        "source_hashes": {
-          "Math/Matrix.cpp": "d45821896645bff3f209ede19ead7f478a19405869c564b734956747dc284afe"
-        },
-        "driver_sha256": "a5b03b503af42448000a0bd924fb0bf119859222ba393b3748180bfbf043b8de",
-        "support_source_hashes": {
-          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab",
-          "Verify/current/common/matrix_field.hpp": "6a9a6aded8665043481f1fff8d6a7d4eae69343e7111828832d1467eeb854f26"
-        },
-        "io_source_hashes": {
-          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-        },
-        "io_mode": "shared_fast_io",
-        "source_match_method": "generated_preamble_metadata_normalized",
-        "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+        "url": "https://judge.yosupo.jp/submission/426856",
+        "url_kind": "submission",
+        "problem_url": "https://judge.yosupo.jp/problem/pow_of_matrix",
+        "checked_at_utc": "2026-12-24T06:18:16.408951+00:00",
         "matched_current_generation": true,
-        "needs_resubmission": false,
-        "needs_performance_resubmission": false,
-        "needs_source_confirmation": false,
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_stamp_sha256": "3748a4e02053b995562f189ece34d531657cde502a5479f9865176697ada039b",
+        "submitted_file_lf_sha256": "963b49df7dc41fef8ea544ed0a1c4063451f6056f2d6a43ccfdc46ed600987a4",
+        "embedded_submission_url_at_upload": null,
+        "source_hashes": {
+          "Math/Matrix_Power.cpp": "fe2e274580061d82647984b82120220af79fef7fe92b2cde1e08c72626204f74"
+        },
+        "driver_sha256": "b4d32b650463da31d945b5ae74df48c0dc161bf90859bce789912c623b7c5c68",
+        "submission_sha256": "bcf1aebf83abfbf61f9c4102beaee71d90d788c120a0bf69da62114f16089fca",
         "language": "cpp",
-        "submission_time": "2026-12-07T00:12:57.557355Z",
-        "checked_at_utc": "2026-12-07T00:16:02.044488+00:00",
-        "evidence_kind": "public_judge_api",
-        "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/422040",
-        "response_sha256": "b37bf329b821124318c9d2f412884ae8013da498d316761d7516da20d046d3ec",
+        "submission_time": "2026-12-24T06:01:53.439573Z",
+        "time_ms": 16,
+        "memory_bytes": 1847296,
+        "case_count": 43,
         "case_results": [
           {
             "case": "example_00",
             "checker_out": "b2sgNCB0b2tlbnMK",
-            "memory": 569344,
+            "memory": 811008,
             "status": "AC",
-            "time": 0.001
+            "time": 0.009
           },
           {
             "case": "example_01",
             "checker_out": "b2sgOSB0b2tlbnMK",
-            "memory": 561152,
+            "memory": 487424,
             "status": "AC",
-            "time": 0.001
+            "time": 0
           },
           {
             "case": "example_02",
             "checker_out": "b2sgOSB0b2tlbnMK",
-            "memory": 536576,
+            "memory": 827392,
             "status": "AC",
             "time": 0.001
           },
           {
             "case": "random_00",
             "checker_out": "b2sgMzI3NjEgdG9rZW5zCg==",
-            "memory": 1486848,
+            "memory": 1847296,
             "status": "AC",
-            "time": 0.815
+            "time": 0.005
           },
           {
             "case": "random_01",
             "checker_out": "b2sgMzkyMDQgdG9rZW5zCg==",
-            "memory": 1609728,
+            "memory": 1654784,
             "status": "AC",
-            "time": 0.976
+            "time": 0.006
           },
           {
             "case": "random_02",
             "checker_out": "b2sgNzc0NCB0b2tlbnMK",
-            "memory": 847872,
+            "memory": 1060864,
             "status": "AC",
-            "time": 0.091
+            "time": 0.002
           },
           {
             "case": "small_00",
             "checker_out": "b2sgIjEiCg==",
-            "memory": 569344,
+            "memory": 573440,
             "status": "AC",
             "time": 0
           },
           {
             "case": "small_01",
             "checker_out": "b2sgNCB0b2tlbnMK",
-            "memory": 847872,
+            "memory": 700416,
             "status": "AC",
             "time": 0.001
           },
@@ -86651,261 +86647,273 @@
           {
             "case": "small_03",
             "checker_out": "b2sgIjYyNzQ3NzY5NiIK",
-            "memory": 573440,
+            "memory": 577536,
             "status": "AC",
-            "time": 0
+            "time": 0.001
           },
           {
             "case": "small_04",
             "checker_out": "b2sgNCB0b2tlbnMK",
-            "memory": 577536,
+            "memory": 835584,
             "status": "AC",
-            "time": 0
+            "time": 0.001
           },
           {
             "case": "small_05",
             "checker_out": "b2sgOSB0b2tlbnMK",
-            "memory": 802816,
+            "memory": 798720,
             "status": "AC",
             "time": 0.001
           },
           {
             "case": "small_06",
             "checker_out": "b2sgIjMxNjQwMDk3MyIK",
-            "memory": 794624,
+            "memory": 798720,
             "status": "AC",
             "time": 0.001
           },
           {
             "case": "small_07",
             "checker_out": "b2sgNCB0b2tlbnMK",
-            "memory": 532480,
+            "memory": 544768,
             "status": "AC",
             "time": 0
           },
           {
             "case": "small_08",
             "checker_out": "b2sgOSB0b2tlbnMK",
-            "memory": 573440,
+            "memory": 577536,
             "status": "AC",
             "time": 0
           },
           {
             "case": "small_09",
             "checker_out": "b2sgIjgzNzAzMDMwNyIK",
-            "memory": 802816,
+            "memory": 827392,
             "status": "AC",
-            "time": 0
+            "time": 0.001
           },
           {
             "case": "small_10",
             "checker_out": "b2sgNCB0b2tlbnMK",
-            "memory": 700416,
+            "memory": 573440,
             "status": "AC",
             "time": 0
           },
           {
             "case": "small_11",
             "checker_out": "b2sgOSB0b2tlbnMK",
-            "memory": 806912,
+            "memory": 815104,
             "status": "AC",
-            "time": 0
+            "time": 0.001
           },
           {
             "case": "max_random_00",
             "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-            "memory": 2109440,
+            "memory": 1622016,
             "status": "AC",
-            "time": 1.029
+            "time": 0.016
           },
           {
             "case": "max_random_01",
             "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-            "memory": 1617920,
+            "memory": 1605632,
             "status": "AC",
-            "time": 1.019
+            "time": 0.007
           },
           {
             "case": "max_random_02",
             "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-            "memory": 1642496,
+            "memory": 1626112,
             "status": "AC",
-            "time": 1.089
+            "time": 0.006
           },
           {
             "case": "max_random_03",
             "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-            "memory": 1875968,
+            "memory": 1806336,
             "status": "AC",
-            "time": 1.019
+            "time": 0.006
           },
           {
             "case": "max_random_worst_00",
             "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-            "memory": 1908736,
+            "memory": 1609728,
             "status": "AC",
-            "time": 1.367
+            "time": 0.006
           },
           {
             "case": "max_random_worst_01",
             "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-            "memory": 1601536,
+            "memory": 1589248,
             "status": "AC",
-            "time": 1.366
+            "time": 0.006
           },
           {
             "case": "max_random_worst_02",
             "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-            "memory": 1613824,
+            "memory": 1581056,
             "status": "AC",
-            "time": 1.367
+            "time": 0.006
           },
           {
             "case": "max_random_worst_03",
             "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-            "memory": 1609728,
+            "memory": 1617920,
             "status": "AC",
-            "time": 1.367
+            "time": 0.007
           },
           {
             "case": "lowrank_max_random_00",
             "checker_out": "b2sgMzc2MzYgdG9rZW5zCg==",
-            "memory": 1605632,
+            "memory": 1613824,
             "status": "AC",
-            "time": 1.025
+            "time": 0.003
           },
           {
             "case": "lowrank_max_random_01",
             "checker_out": "b2sgMzgwMjUgdG9rZW5zCg==",
-            "memory": 1687552,
+            "memory": 1617920,
             "status": "AC",
-            "time": 0.931
+            "time": 0.004
           },
           {
             "case": "perm_max_random_00",
             "checker_out": "b2sgMzc2MzYgdG9rZW5zCg==",
-            "memory": 1548288,
+            "memory": 573440,
             "status": "AC",
-            "time": 0.992
+            "time": 0.001
           },
           {
             "case": "perm_max_random_01",
             "checker_out": "b2sgMzgwMjUgdG9rZW5zCg==",
-            "memory": 1531904,
+            "memory": 1015808,
             "status": "AC",
-            "time": 0.875
+            "time": 0.001
           },
           {
             "case": "signed_overflow_00",
             "checker_out": "b2sgMTQ0NCB0b2tlbnMK",
-            "memory": 839680,
+            "memory": 585728,
             "status": "AC",
-            "time": 0.008
+            "time": 0
           },
           {
             "case": "unsigned_overflow_00",
             "checker_out": "b2sgMzI0IHRva2Vucwo=",
             "memory": 798720,
             "status": "AC",
-            "time": 0.002
+            "time": 0.001
           },
           {
             "case": "nontrivial_frobenius_form_00",
             "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-            "memory": 1548288,
+            "memory": 802816,
             "status": "AC",
-            "time": 0.991
+            "time": 0.001
           },
           {
             "case": "nontrivial_frobenius_form_01",
             "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-            "memory": 1691648,
+            "memory": 1613824,
             "status": "AC",
-            "time": 1.039
+            "time": 0.005
           },
           {
             "case": "nontrivial_frobenius_form_02",
             "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-            "memory": 1908736,
+            "memory": 1593344,
             "status": "AC",
-            "time": 1.076
+            "time": 0.005
           },
           {
             "case": "nontrivial_frobenius_form_03",
             "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-            "memory": 1613824,
+            "memory": 1593344,
             "status": "AC",
-            "time": 1.016
+            "time": 0.005
           },
           {
             "case": "nontrivial_frobenius_form_04",
             "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-            "memory": 1617920,
+            "memory": 1622016,
             "status": "AC",
-            "time": 0.935
+            "time": 0.005
           },
           {
             "case": "nontrivial_frobenius_form_05",
             "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-            "memory": 1626112,
+            "memory": 1839104,
             "status": "AC",
-            "time": 0.994
+            "time": 0.006
           },
           {
             "case": "nontrivial_frobenius_form_06",
             "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-            "memory": 1888256,
+            "memory": 1617920,
             "status": "AC",
-            "time": 1.031
+            "time": 0.005
           },
           {
             "case": "nontrivial_frobenius_form_07",
             "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
             "memory": 1622016,
             "status": "AC",
-            "time": 0.959
+            "time": 0.005
           },
           {
             "case": "nontrivial_frobenius_form_08",
             "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-            "memory": 1720320,
+            "memory": 1613824,
             "status": "AC",
-            "time": 1.088
+            "time": 0.005
           },
           {
             "case": "nontrivial_frobenius_form_09",
             "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-            "memory": 1720320,
+            "memory": 1585152,
             "status": "AC",
-            "time": 1.064
+            "time": 0.005
           },
           {
             "case": "frobenius_hack_00",
             "checker_out": "b2sgOSB0b2tlbnMK",
-            "memory": 802816,
+            "memory": 806912,
             "status": "AC",
-            "time": 0.001
+            "time": 0
           }
         ],
-        "time_ms": 1367.0,
-        "memory_bytes": 2109440,
         "is_latest": true,
+        "needs_resubmission": false,
+        "needs_performance_resubmission": false,
+        "needs_source_confirmation": false,
+        "evidence_kind": "public_judge_api",
+        "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/426856",
+        "response_sha256": "1d7b7a4cfbb731d6e276db93de097c2f01c1daac63491d802e68bbb52539fef5",
+        "support_source_hashes": {
+          "Verify/current/common/unsigned_block_input.hpp": "564fabba8e0a97417d4c5aa2ef266ca4812785b7a89b3952e9f74a44a04afed3",
+          "Verify/current/common/unsigned_decimal_output.hpp": "7486af9848887db87826a512aad92f39b5c5b9ff2c5d879da2f740c12043cac2"
+        },
+        "io_mode": "custom_online_io",
+        "io_source_hashes": {},
+        "uploaded_source_sha256": "3bb3e781dd2a6873a4e5f264af7a832857bf57c0ebdd91810b176a05ac113057",
+        "source_match_method": "verified_stamped_file_lf_and_single_submission_annotation",
         "source_normalization_proofs": [
           {
             "normalization": "generated-preamble-stamp-v1",
-            "uploaded_source_sha256": "37e7a4849a25c3ab70e1e03032152f557ea0433a5c9f3dfa11a96aba6afbfb8d",
-            "normalized_source_sha256": "09db0aee8f421f339fa96b83213279c849255bc1dd71fcf469b8a7a9fca8e942"
+            "uploaded_source_sha256": "3bb3e781dd2a6873a4e5f264af7a832857bf57c0ebdd91810b176a05ac113057",
+            "normalized_source_sha256": "578881694d7f8fe7fcd7b05e61ee85f8e352403fd291215625b6ccf7ec7a98c3"
           }
         ],
         "history": [
           {
             "id": "matrix_power",
             "status": "AC",
-            "url": "https://judge.yosupo.jp/submission/422038",
-            "submission_sha256": "d835d312585a20fb0967623155a53428f2446c3e4f07df2ee3aa19ce587a528a",
-            "uploaded_source_sha256": "c887abebaf5d94de62c48923991a59446458111694962579c59ad78f2c7286cc",
+            "url": "https://judge.yosupo.jp/submission/422040",
+            "submission_sha256": "2f1cdf34d1a1e343c2bd5fcfd40146aa01b477e06e637de779caeaffde46343d",
+            "uploaded_source_sha256": "37e7a4849a25c3ab70e1e03032152f557ea0433a5c9f3dfa11a96aba6afbfb8d",
             "source_hashes": {
-              "Math/Matrix.cpp": "8d499ab4e1ed93de734be25486ea4ae59d63a7202872592f34b036fcacf0f229"
+              "Math/Matrix.cpp": "d45821896645bff3f209ede19ead7f478a19405869c564b734956747dc284afe"
             },
             "driver_sha256": "a5b03b503af42448000a0bd924fb0bf119859222ba393b3748180bfbf043b8de",
             "support_source_hashes": {
@@ -86923,333 +86931,333 @@
             "needs_performance_resubmission": false,
             "needs_source_confirmation": false,
             "language": "cpp",
-            "submission_time": "2026-12-06T23:52:36.210906Z",
-            "checked_at_utc": "2026-12-06T23:56:10.743004+00:00",
+            "submission_time": "2026-12-07T00:12:57.557355Z",
+            "checked_at_utc": "2026-12-07T00:16:02.044488+00:00",
             "evidence_kind": "public_judge_api",
-            "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/422038",
-            "response_sha256": "f256f58d273de9901fae54355e9df8bb2c4a080c782585a758238f21dfc1758e",
+            "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/422040",
+            "response_sha256": "b37bf329b821124318c9d2f412884ae8013da498d316761d7516da20d046d3ec",
             "case_results": [
               {
                 "case": "example_00",
                 "checker_out": "b2sgNCB0b2tlbnMK",
-                "memory": 544768,
+                "memory": 569344,
                 "status": "AC",
-                "time": 0
+                "time": 0.001
               },
               {
                 "case": "example_01",
                 "checker_out": "b2sgOSB0b2tlbnMK",
-                "memory": 532480,
+                "memory": 561152,
                 "status": "AC",
-                "time": 0
+                "time": 0.001
               },
               {
                 "case": "example_02",
                 "checker_out": "b2sgOSB0b2tlbnMK",
-                "memory": 532480,
+                "memory": 536576,
                 "status": "AC",
-                "time": 0
+                "time": 0.001
               },
               {
                 "case": "random_00",
                 "checker_out": "b2sgMzI3NjEgdG9rZW5zCg==",
-                "memory": 1667072,
+                "memory": 1486848,
                 "status": "AC",
-                "time": 0.811
+                "time": 0.815
               },
               {
                 "case": "random_01",
                 "checker_out": "b2sgMzkyMDQgdG9rZW5zCg==",
-                "memory": 1626112,
+                "memory": 1609728,
                 "status": "AC",
-                "time": 0.971
+                "time": 0.976
               },
               {
                 "case": "random_02",
                 "checker_out": "b2sgNzc0NCB0b2tlbnMK",
-                "memory": 1052672,
+                "memory": 847872,
                 "status": "AC",
-                "time": 0.09
+                "time": 0.091
               },
               {
                 "case": "small_00",
                 "checker_out": "b2sgIjEiCg==",
-                "memory": 561152,
+                "memory": 569344,
                 "status": "AC",
                 "time": 0
               },
               {
                 "case": "small_01",
                 "checker_out": "b2sgNCB0b2tlbnMK",
-                "memory": 552960,
+                "memory": 847872,
                 "status": "AC",
                 "time": 0.001
               },
               {
                 "case": "small_02",
                 "checker_out": "b2sgOSB0b2tlbnMK",
-                "memory": 536576,
+                "memory": 544768,
                 "status": "AC",
                 "time": 0
               },
               {
                 "case": "small_03",
                 "checker_out": "b2sgIjYyNzQ3NzY5NiIK",
-                "memory": 557056,
+                "memory": 573440,
                 "status": "AC",
-                "time": 0.001
+                "time": 0
               },
               {
                 "case": "small_04",
                 "checker_out": "b2sgNCB0b2tlbnMK",
-                "memory": 798720,
+                "memory": 577536,
                 "status": "AC",
-                "time": 0.001
+                "time": 0
               },
               {
                 "case": "small_05",
                 "checker_out": "b2sgOSB0b2tlbnMK",
-                "memory": 794624,
+                "memory": 802816,
                 "status": "AC",
-                "time": 0
+                "time": 0.001
               },
               {
                 "case": "small_06",
                 "checker_out": "b2sgIjMxNjQwMDk3MyIK",
-                "memory": 581632,
+                "memory": 794624,
                 "status": "AC",
-                "time": 0
+                "time": 0.001
               },
               {
                 "case": "small_07",
                 "checker_out": "b2sgNCB0b2tlbnMK",
-                "memory": 806912,
+                "memory": 532480,
                 "status": "AC",
-                "time": 0.001
+                "time": 0
               },
               {
                 "case": "small_08",
                 "checker_out": "b2sgOSB0b2tlbnMK",
-                "memory": 831488,
+                "memory": 573440,
                 "status": "AC",
-                "time": 0.001
+                "time": 0
               },
               {
                 "case": "small_09",
                 "checker_out": "b2sgIjgzNzAzMDMwNyIK",
-                "memory": 544768,
+                "memory": 802816,
                 "status": "AC",
                 "time": 0
               },
               {
                 "case": "small_10",
                 "checker_out": "b2sgNCB0b2tlbnMK",
-                "memory": 786432,
+                "memory": 700416,
                 "status": "AC",
-                "time": 0.009
+                "time": 0
               },
               {
                 "case": "small_11",
                 "checker_out": "b2sgOSB0b2tlbnMK",
-                "memory": 557056,
+                "memory": 806912,
                 "status": "AC",
-                "time": 0.001
+                "time": 0
               },
               {
                 "case": "max_random_00",
                 "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                "memory": 1597440,
-                "status": "AC",
-                "time": 1.023
-              },
-              {
-                "case": "max_random_01",
-                "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                "memory": 1622016,
-                "status": "AC",
-                "time": 1.012
-              },
-              {
-                "case": "max_random_02",
-                "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                "memory": 1654784,
-                "status": "AC",
-                "time": 1.083
-              },
-              {
-                "case": "max_random_03",
-                "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                "memory": 1699840,
-                "status": "AC",
-                "time": 1.013
-              },
-              {
-                "case": "max_random_worst_00",
-                "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                "memory": 1613824,
-                "status": "AC",
-                "time": 1.361
-              },
-              {
-                "case": "max_random_worst_01",
-                "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                "memory": 1732608,
-                "status": "AC",
-                "time": 1.36
-              },
-              {
-                "case": "max_random_worst_02",
-                "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                "memory": 1953792,
-                "status": "AC",
-                "time": 1.362
-              },
-              {
-                "case": "max_random_worst_03",
-                "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                "memory": 1650688,
-                "status": "AC",
-                "time": 1.361
-              },
-              {
-                "case": "lowrank_max_random_00",
-                "checker_out": "b2sgMzc2MzYgdG9rZW5zCg==",
-                "memory": 1748992,
+                "memory": 2109440,
                 "status": "AC",
                 "time": 1.029
               },
               {
+                "case": "max_random_01",
+                "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                "memory": 1617920,
+                "status": "AC",
+                "time": 1.019
+              },
+              {
+                "case": "max_random_02",
+                "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                "memory": 1642496,
+                "status": "AC",
+                "time": 1.089
+              },
+              {
+                "case": "max_random_03",
+                "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                "memory": 1875968,
+                "status": "AC",
+                "time": 1.019
+              },
+              {
+                "case": "max_random_worst_00",
+                "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                "memory": 1908736,
+                "status": "AC",
+                "time": 1.367
+              },
+              {
+                "case": "max_random_worst_01",
+                "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                "memory": 1601536,
+                "status": "AC",
+                "time": 1.366
+              },
+              {
+                "case": "max_random_worst_02",
+                "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                "memory": 1613824,
+                "status": "AC",
+                "time": 1.367
+              },
+              {
+                "case": "max_random_worst_03",
+                "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                "memory": 1609728,
+                "status": "AC",
+                "time": 1.367
+              },
+              {
+                "case": "lowrank_max_random_00",
+                "checker_out": "b2sgMzc2MzYgdG9rZW5zCg==",
+                "memory": 1605632,
+                "status": "AC",
+                "time": 1.025
+              },
+              {
                 "case": "lowrank_max_random_01",
                 "checker_out": "b2sgMzgwMjUgdG9rZW5zCg==",
-                "memory": 1691648,
+                "memory": 1687552,
                 "status": "AC",
-                "time": 0.927
+                "time": 0.931
               },
               {
                 "case": "perm_max_random_00",
                 "checker_out": "b2sgMzc2MzYgdG9rZW5zCg==",
-                "memory": 1470464,
+                "memory": 1548288,
                 "status": "AC",
-                "time": 0.985
+                "time": 0.992
               },
               {
                 "case": "perm_max_random_01",
                 "checker_out": "b2sgMzgwMjUgdG9rZW5zCg==",
-                "memory": 1466368,
+                "memory": 1531904,
                 "status": "AC",
-                "time": 0.862
+                "time": 0.875
               },
               {
                 "case": "signed_overflow_00",
                 "checker_out": "b2sgMTQ0NCB0b2tlbnMK",
-                "memory": 802816,
+                "memory": 839680,
                 "status": "AC",
-                "time": 0.009
+                "time": 0.008
               },
               {
                 "case": "unsigned_overflow_00",
                 "checker_out": "b2sgMzI0IHRva2Vucwo=",
-                "memory": 802816,
+                "memory": 798720,
                 "status": "AC",
                 "time": 0.002
               },
               {
                 "case": "nontrivial_frobenius_form_00",
                 "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                "memory": 1613824,
+                "memory": 1548288,
                 "status": "AC",
-                "time": 0.987
+                "time": 0.991
               },
               {
                 "case": "nontrivial_frobenius_form_01",
                 "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                "memory": 1638400,
+                "memory": 1691648,
                 "status": "AC",
-                "time": 1.035
+                "time": 1.039
               },
               {
                 "case": "nontrivial_frobenius_form_02",
                 "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                "memory": 1871872,
+                "memory": 1908736,
                 "status": "AC",
-                "time": 1.07
+                "time": 1.076
               },
               {
                 "case": "nontrivial_frobenius_form_03",
                 "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                "memory": 1789952,
+                "memory": 1613824,
                 "status": "AC",
-                "time": 1.012
+                "time": 1.016
               },
               {
                 "case": "nontrivial_frobenius_form_04",
                 "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                "memory": 1875968,
+                "memory": 1617920,
                 "status": "AC",
-                "time": 0.929
+                "time": 0.935
               },
               {
                 "case": "nontrivial_frobenius_form_05",
                 "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                "memory": 1617920,
+                "memory": 1626112,
                 "status": "AC",
-                "time": 0.987
+                "time": 0.994
               },
               {
                 "case": "nontrivial_frobenius_form_06",
                 "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                "memory": 1912832,
+                "memory": 1888256,
                 "status": "AC",
-                "time": 1.023
+                "time": 1.031
               },
               {
                 "case": "nontrivial_frobenius_form_07",
                 "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                "memory": 1691648,
+                "memory": 1622016,
                 "status": "AC",
-                "time": 0.953
+                "time": 0.959
               },
               {
                 "case": "nontrivial_frobenius_form_08",
                 "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                "memory": 1617920,
+                "memory": 1720320,
                 "status": "AC",
-                "time": 1.082
+                "time": 1.088
               },
               {
                 "case": "nontrivial_frobenius_form_09",
                 "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                "memory": 1622016,
+                "memory": 1720320,
                 "status": "AC",
-                "time": 1.057
+                "time": 1.064
               },
               {
                 "case": "frobenius_hack_00",
                 "checker_out": "b2sgOSB0b2tlbnMK",
-                "memory": 569344,
+                "memory": 802816,
                 "status": "AC",
-                "time": 0
+                "time": 0.001
               }
             ],
-            "time_ms": 1362.0,
-            "memory_bytes": 1953792,
+            "time_ms": 1367.0,
+            "memory_bytes": 2109440,
             "is_latest": true,
             "source_normalization_proofs": [
               {
                 "normalization": "generated-preamble-stamp-v1",
-                "uploaded_source_sha256": "c887abebaf5d94de62c48923991a59446458111694962579c59ad78f2c7286cc",
-                "normalized_source_sha256": "c3d812605b1a17a76ad7f39800e0e8143207aa4f658dcb723536733feed33112"
+                "uploaded_source_sha256": "37e7a4849a25c3ab70e1e03032152f557ea0433a5c9f3dfa11a96aba6afbfb8d",
+                "normalized_source_sha256": "09db0aee8f421f339fa96b83213279c849255bc1dd71fcf469b8a7a9fca8e942"
               }
             ],
             "history": [
               {
                 "id": "matrix_power",
                 "status": "AC",
-                "url": "https://judge.yosupo.jp/submission/420493",
-                "submission_sha256": "6757467d5663ac10015a8cf0fa3fd50261739e8a33f49a82c13298138a323c86",
-                "uploaded_source_sha256": "f91b16d044b4d55f1f1fb6c9ca114376a826b0a92a58887a2959a74ad8790155",
+                "url": "https://judge.yosupo.jp/submission/422038",
+                "submission_sha256": "d835d312585a20fb0967623155a53428f2446c3e4f07df2ee3aa19ce587a528a",
+                "uploaded_source_sha256": "c887abebaf5d94de62c48923991a59446458111694962579c59ad78f2c7286cc",
                 "source_hashes": {
-                  "Math/Matrix.cpp": "30bc196d71f128f19157ae8e7a4af64bdb10da87572c56dae01b4dd2f630f058"
+                  "Math/Matrix.cpp": "8d499ab4e1ed93de734be25486ea4ae59d63a7202872592f34b036fcacf0f229"
                 },
                 "driver_sha256": "a5b03b503af42448000a0bd924fb0bf119859222ba393b3748180bfbf043b8de",
                 "support_source_hashes": {
@@ -87267,67 +87275,67 @@
                 "needs_performance_resubmission": false,
                 "needs_source_confirmation": false,
                 "language": "cpp",
-                "submission_time": "2026-11-29T20:05:47.642253Z",
-                "checked_at_utc": "2026-12-01T19:49:53.721458+00:00",
+                "submission_time": "2026-12-06T23:52:36.210906Z",
+                "checked_at_utc": "2026-12-06T23:56:10.743004+00:00",
                 "evidence_kind": "public_judge_api",
-                "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/420493",
-                "response_sha256": "ac8e87292c64cce83129301cb294c03a1eda01ff9f441e2e0100e32816fef434",
+                "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/422038",
+                "response_sha256": "f256f58d273de9901fae54355e9df8bb2c4a080c782585a758238f21dfc1758e",
                 "case_results": [
                   {
                     "case": "example_00",
                     "checker_out": "b2sgNCB0b2tlbnMK",
-                    "memory": 827392,
+                    "memory": 544768,
                     "status": "AC",
-                    "time": 0.001
+                    "time": 0
                   },
                   {
                     "case": "example_01",
                     "checker_out": "b2sgOSB0b2tlbnMK",
-                    "memory": 647168,
+                    "memory": 532480,
                     "status": "AC",
                     "time": 0
                   },
                   {
                     "case": "example_02",
                     "checker_out": "b2sgOSB0b2tlbnMK",
-                    "memory": 569344,
+                    "memory": 532480,
                     "status": "AC",
-                    "time": 0.009
+                    "time": 0
                   },
                   {
                     "case": "random_00",
                     "checker_out": "b2sgMzI3NjEgdG9rZW5zCg==",
-                    "memory": 1396736,
+                    "memory": 1667072,
                     "status": "AC",
-                    "time": 0.821
+                    "time": 0.811
                   },
                   {
                     "case": "random_01",
                     "checker_out": "b2sgMzkyMDQgdG9rZW5zCg==",
-                    "memory": 1585152,
+                    "memory": 1626112,
                     "status": "AC",
-                    "time": 0.983
+                    "time": 0.971
                   },
                   {
                     "case": "random_02",
                     "checker_out": "b2sgNzc0NCB0b2tlbnMK",
-                    "memory": 1081344,
+                    "memory": 1052672,
                     "status": "AC",
-                    "time": 0.092
+                    "time": 0.09
                   },
                   {
                     "case": "small_00",
                     "checker_out": "b2sgIjEiCg==",
-                    "memory": 806912,
+                    "memory": 561152,
                     "status": "AC",
-                    "time": 0.001
+                    "time": 0
                   },
                   {
                     "case": "small_01",
                     "checker_out": "b2sgNCB0b2tlbnMK",
-                    "memory": 532480,
+                    "memory": 552960,
                     "status": "AC",
-                    "time": 0
+                    "time": 0.001
                   },
                   {
                     "case": "small_02",
@@ -87339,278 +87347,622 @@
                   {
                     "case": "small_03",
                     "checker_out": "b2sgIjYyNzQ3NzY5NiIK",
-                    "memory": 536576,
+                    "memory": 557056,
                     "status": "AC",
-                    "time": 0
+                    "time": 0.001
                   },
                   {
                     "case": "small_04",
                     "checker_out": "b2sgNCB0b2tlbnMK",
-                    "memory": 540672,
-                    "status": "AC",
-                    "time": 0
-                  },
-                  {
-                    "case": "small_05",
-                    "checker_out": "b2sgOSB0b2tlbnMK",
-                    "memory": 847872,
-                    "status": "AC",
-                    "time": 0.001
-                  },
-                  {
-                    "case": "small_06",
-                    "checker_out": "b2sgIjMxNjQwMDk3MyIK",
-                    "memory": 811008,
-                    "status": "AC",
-                    "time": 0.001
-                  },
-                  {
-                    "case": "small_07",
-                    "checker_out": "b2sgNCB0b2tlbnMK",
-                    "memory": 573440,
-                    "status": "AC",
-                    "time": 0.01
-                  },
-                  {
-                    "case": "small_08",
-                    "checker_out": "b2sgOSB0b2tlbnMK",
-                    "memory": 565248,
-                    "status": "AC",
-                    "time": 0
-                  },
-                  {
-                    "case": "small_09",
-                    "checker_out": "b2sgIjgzNzAzMDMwNyIK",
                     "memory": 798720,
                     "status": "AC",
                     "time": 0.001
                   },
                   {
-                    "case": "small_10",
-                    "checker_out": "b2sgNCB0b2tlbnMK",
-                    "memory": 565248,
-                    "status": "AC",
-                    "time": 0.001
-                  },
-                  {
-                    "case": "small_11",
+                    "case": "small_05",
                     "checker_out": "b2sgOSB0b2tlbnMK",
-                    "memory": 790528,
+                    "memory": 794624,
                     "status": "AC",
                     "time": 0
                   },
                   {
-                    "case": "max_random_00",
-                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                    "memory": 1646592,
+                    "case": "small_06",
+                    "checker_out": "b2sgIjMxNjQwMDk3MyIK",
+                    "memory": 581632,
                     "status": "AC",
-                    "time": 1.036
+                    "time": 0
                   },
                   {
-                    "case": "max_random_01",
-                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                    "memory": 1650688,
-                    "status": "AC",
-                    "time": 1.024
-                  },
-                  {
-                    "case": "max_random_02",
-                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                    "memory": 1638400,
-                    "status": "AC",
-                    "time": 1.096
-                  },
-                  {
-                    "case": "max_random_03",
-                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                    "memory": 1626112,
-                    "status": "AC",
-                    "time": 1.032
-                  },
-                  {
-                    "case": "max_random_worst_00",
-                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                    "memory": 1650688,
-                    "status": "AC",
-                    "time": 1.376
-                  },
-                  {
-                    "case": "max_random_worst_01",
-                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                    "memory": 1654784,
-                    "status": "AC",
-                    "time": 1.375
-                  },
-                  {
-                    "case": "max_random_worst_02",
-                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                    "memory": 1617920,
-                    "status": "AC",
-                    "time": 1.376
-                  },
-                  {
-                    "case": "max_random_worst_03",
-                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                    "memory": 1646592,
-                    "status": "AC",
-                    "time": 1.376
-                  },
-                  {
-                    "case": "lowrank_max_random_00",
-                    "checker_out": "b2sgMzc2MzYgdG9rZW5zCg==",
-                    "memory": 1585152,
-                    "status": "AC",
-                    "time": 1.031
-                  },
-                  {
-                    "case": "lowrank_max_random_01",
-                    "checker_out": "b2sgMzgwMjUgdG9rZW5zCg==",
-                    "memory": 1871872,
-                    "status": "AC",
-                    "time": 0.937
-                  },
-                  {
-                    "case": "perm_max_random_00",
-                    "checker_out": "b2sgMzc2MzYgdG9rZW5zCg==",
-                    "memory": 1519616,
-                    "status": "AC",
-                    "time": 0.998
-                  },
-                  {
-                    "case": "perm_max_random_01",
-                    "checker_out": "b2sgMzgwMjUgdG9rZW5zCg==",
-                    "memory": 1536000,
-                    "status": "AC",
-                    "time": 0.871
-                  },
-                  {
-                    "case": "signed_overflow_00",
-                    "checker_out": "b2sgMTQ0NCB0b2tlbnMK",
-                    "memory": 794624,
-                    "status": "AC",
-                    "time": 0.007
-                  },
-                  {
-                    "case": "unsigned_overflow_00",
-                    "checker_out": "b2sgMzI0IHRva2Vucwo=",
-                    "memory": 794624,
+                    "case": "small_07",
+                    "checker_out": "b2sgNCB0b2tlbnMK",
+                    "memory": 806912,
                     "status": "AC",
                     "time": 0.001
                   },
                   {
-                    "case": "nontrivial_frobenius_form_00",
-                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                    "memory": 1548288,
+                    "case": "small_08",
+                    "checker_out": "b2sgOSB0b2tlbnMK",
+                    "memory": 831488,
                     "status": "AC",
-                    "time": 0.998
+                    "time": 0.001
                   },
                   {
-                    "case": "nontrivial_frobenius_form_01",
-                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                    "memory": 1662976,
+                    "case": "small_09",
+                    "checker_out": "b2sgIjgzNzAzMDMwNyIK",
+                    "memory": 544768,
                     "status": "AC",
-                    "time": 1.045
+                    "time": 0
                   },
                   {
-                    "case": "nontrivial_frobenius_form_02",
-                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                    "memory": 1642496,
+                    "case": "small_10",
+                    "checker_out": "b2sgNCB0b2tlbnMK",
+                    "memory": 786432,
                     "status": "AC",
-                    "time": 1.081
+                    "time": 0.009
                   },
                   {
-                    "case": "nontrivial_frobenius_form_03",
+                    "case": "small_11",
+                    "checker_out": "b2sgOSB0b2tlbnMK",
+                    "memory": 557056,
+                    "status": "AC",
+                    "time": 0.001
+                  },
+                  {
+                    "case": "max_random_00",
                     "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                    "memory": 1585152,
+                    "memory": 1597440,
                     "status": "AC",
                     "time": 1.023
                   },
                   {
-                    "case": "nontrivial_frobenius_form_04",
+                    "case": "max_random_01",
                     "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                    "memory": 1626112,
+                    "memory": 1622016,
                     "status": "AC",
-                    "time": 0.94
+                    "time": 1.012
                   },
                   {
-                    "case": "nontrivial_frobenius_form_05",
+                    "case": "max_random_02",
                     "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                    "memory": 1658880,
+                    "memory": 1654784,
                     "status": "AC",
-                    "time": 0.999
+                    "time": 1.083
                   },
                   {
-                    "case": "nontrivial_frobenius_form_06",
+                    "case": "max_random_03",
                     "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                    "memory": 1642496,
+                    "memory": 1699840,
+                    "status": "AC",
+                    "time": 1.013
+                  },
+                  {
+                    "case": "max_random_worst_00",
+                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                    "memory": 1613824,
+                    "status": "AC",
+                    "time": 1.361
+                  },
+                  {
+                    "case": "max_random_worst_01",
+                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                    "memory": 1732608,
+                    "status": "AC",
+                    "time": 1.36
+                  },
+                  {
+                    "case": "max_random_worst_02",
+                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                    "memory": 1953792,
+                    "status": "AC",
+                    "time": 1.362
+                  },
+                  {
+                    "case": "max_random_worst_03",
+                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                    "memory": 1650688,
+                    "status": "AC",
+                    "time": 1.361
+                  },
+                  {
+                    "case": "lowrank_max_random_00",
+                    "checker_out": "b2sgMzc2MzYgdG9rZW5zCg==",
+                    "memory": 1748992,
+                    "status": "AC",
+                    "time": 1.029
+                  },
+                  {
+                    "case": "lowrank_max_random_01",
+                    "checker_out": "b2sgMzgwMjUgdG9rZW5zCg==",
+                    "memory": 1691648,
+                    "status": "AC",
+                    "time": 0.927
+                  },
+                  {
+                    "case": "perm_max_random_00",
+                    "checker_out": "b2sgMzc2MzYgdG9rZW5zCg==",
+                    "memory": 1470464,
+                    "status": "AC",
+                    "time": 0.985
+                  },
+                  {
+                    "case": "perm_max_random_01",
+                    "checker_out": "b2sgMzgwMjUgdG9rZW5zCg==",
+                    "memory": 1466368,
+                    "status": "AC",
+                    "time": 0.862
+                  },
+                  {
+                    "case": "signed_overflow_00",
+                    "checker_out": "b2sgMTQ0NCB0b2tlbnMK",
+                    "memory": 802816,
+                    "status": "AC",
+                    "time": 0.009
+                  },
+                  {
+                    "case": "unsigned_overflow_00",
+                    "checker_out": "b2sgMzI0IHRva2Vucwo=",
+                    "memory": 802816,
+                    "status": "AC",
+                    "time": 0.002
+                  },
+                  {
+                    "case": "nontrivial_frobenius_form_00",
+                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                    "memory": 1613824,
+                    "status": "AC",
+                    "time": 0.987
+                  },
+                  {
+                    "case": "nontrivial_frobenius_form_01",
+                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                    "memory": 1638400,
                     "status": "AC",
                     "time": 1.035
                   },
                   {
+                    "case": "nontrivial_frobenius_form_02",
+                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                    "memory": 1871872,
+                    "status": "AC",
+                    "time": 1.07
+                  },
+                  {
+                    "case": "nontrivial_frobenius_form_03",
+                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                    "memory": 1789952,
+                    "status": "AC",
+                    "time": 1.012
+                  },
+                  {
+                    "case": "nontrivial_frobenius_form_04",
+                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                    "memory": 1875968,
+                    "status": "AC",
+                    "time": 0.929
+                  },
+                  {
+                    "case": "nontrivial_frobenius_form_05",
+                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                    "memory": 1617920,
+                    "status": "AC",
+                    "time": 0.987
+                  },
+                  {
+                    "case": "nontrivial_frobenius_form_06",
+                    "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                    "memory": 1912832,
+                    "status": "AC",
+                    "time": 1.023
+                  },
+                  {
                     "case": "nontrivial_frobenius_form_07",
                     "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                    "memory": 1613824,
+                    "memory": 1691648,
                     "status": "AC",
-                    "time": 0.964
+                    "time": 0.953
                   },
                   {
                     "case": "nontrivial_frobenius_form_08",
                     "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
                     "memory": 1617920,
                     "status": "AC",
-                    "time": 1.093
+                    "time": 1.082
                   },
                   {
                     "case": "nontrivial_frobenius_form_09",
                     "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
-                    "memory": 1814528,
+                    "memory": 1622016,
                     "status": "AC",
-                    "time": 1.073
+                    "time": 1.057
                   },
                   {
                     "case": "frobenius_hack_00",
                     "checker_out": "b2sgOSB0b2tlbnMK",
-                    "memory": 581632,
+                    "memory": 569344,
                     "status": "AC",
                     "time": 0
                   }
                 ],
-                "time_ms": 1376.0,
-                "memory_bytes": 1871872,
+                "time_ms": 1362.0,
+                "memory_bytes": 1953792,
                 "is_latest": true,
                 "source_normalization_proofs": [
                   {
-                    "normalization": "generated-preamble-metadata-v2",
-                    "uploaded_source_sha256": "f91b16d044b4d55f1f1fb6c9ca114376a826b0a92a58887a2959a74ad8790155",
-                    "normalized_source_sha256": "2362e564fc04b94efcc76b6bc70023053d3fb19509a62092d797d43d06dc3628"
+                    "normalization": "generated-preamble-stamp-v1",
+                    "uploaded_source_sha256": "c887abebaf5d94de62c48923991a59446458111694962579c59ad78f2c7286cc",
+                    "normalized_source_sha256": "c3d812605b1a17a76ad7f39800e0e8143207aa4f658dcb723536733feed33112"
                   }
                 ],
-                "url_kind": "submission"
+                "history": [
+                  {
+                    "id": "matrix_power",
+                    "status": "AC",
+                    "url": "https://judge.yosupo.jp/submission/420493",
+                    "submission_sha256": "6757467d5663ac10015a8cf0fa3fd50261739e8a33f49a82c13298138a323c86",
+                    "uploaded_source_sha256": "f91b16d044b4d55f1f1fb6c9ca114376a826b0a92a58887a2959a74ad8790155",
+                    "source_hashes": {
+                      "Math/Matrix.cpp": "30bc196d71f128f19157ae8e7a4af64bdb10da87572c56dae01b4dd2f630f058"
+                    },
+                    "driver_sha256": "a5b03b503af42448000a0bd924fb0bf119859222ba393b3748180bfbf043b8de",
+                    "support_source_hashes": {
+                      "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab",
+                      "Verify/current/common/matrix_field.hpp": "6a9a6aded8665043481f1fff8d6a7d4eae69343e7111828832d1467eeb854f26"
+                    },
+                    "io_source_hashes": {
+                      "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+                    },
+                    "io_mode": "shared_fast_io",
+                    "source_match_method": "generated_preamble_metadata_normalized",
+                    "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+                    "matched_current_generation": true,
+                    "needs_resubmission": false,
+                    "needs_performance_resubmission": false,
+                    "needs_source_confirmation": false,
+                    "language": "cpp",
+                    "submission_time": "2026-11-29T20:05:47.642253Z",
+                    "checked_at_utc": "2026-12-01T19:49:53.721458+00:00",
+                    "evidence_kind": "public_judge_api",
+                    "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/420493",
+                    "response_sha256": "ac8e87292c64cce83129301cb294c03a1eda01ff9f441e2e0100e32816fef434",
+                    "case_results": [
+                      {
+                        "case": "example_00",
+                        "checker_out": "b2sgNCB0b2tlbnMK",
+                        "memory": 827392,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "example_01",
+                        "checker_out": "b2sgOSB0b2tlbnMK",
+                        "memory": 647168,
+                        "status": "AC",
+                        "time": 0
+                      },
+                      {
+                        "case": "example_02",
+                        "checker_out": "b2sgOSB0b2tlbnMK",
+                        "memory": 569344,
+                        "status": "AC",
+                        "time": 0.009
+                      },
+                      {
+                        "case": "random_00",
+                        "checker_out": "b2sgMzI3NjEgdG9rZW5zCg==",
+                        "memory": 1396736,
+                        "status": "AC",
+                        "time": 0.821
+                      },
+                      {
+                        "case": "random_01",
+                        "checker_out": "b2sgMzkyMDQgdG9rZW5zCg==",
+                        "memory": 1585152,
+                        "status": "AC",
+                        "time": 0.983
+                      },
+                      {
+                        "case": "random_02",
+                        "checker_out": "b2sgNzc0NCB0b2tlbnMK",
+                        "memory": 1081344,
+                        "status": "AC",
+                        "time": 0.092
+                      },
+                      {
+                        "case": "small_00",
+                        "checker_out": "b2sgIjEiCg==",
+                        "memory": 806912,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "small_01",
+                        "checker_out": "b2sgNCB0b2tlbnMK",
+                        "memory": 532480,
+                        "status": "AC",
+                        "time": 0
+                      },
+                      {
+                        "case": "small_02",
+                        "checker_out": "b2sgOSB0b2tlbnMK",
+                        "memory": 536576,
+                        "status": "AC",
+                        "time": 0
+                      },
+                      {
+                        "case": "small_03",
+                        "checker_out": "b2sgIjYyNzQ3NzY5NiIK",
+                        "memory": 536576,
+                        "status": "AC",
+                        "time": 0
+                      },
+                      {
+                        "case": "small_04",
+                        "checker_out": "b2sgNCB0b2tlbnMK",
+                        "memory": 540672,
+                        "status": "AC",
+                        "time": 0
+                      },
+                      {
+                        "case": "small_05",
+                        "checker_out": "b2sgOSB0b2tlbnMK",
+                        "memory": 847872,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "small_06",
+                        "checker_out": "b2sgIjMxNjQwMDk3MyIK",
+                        "memory": 811008,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "small_07",
+                        "checker_out": "b2sgNCB0b2tlbnMK",
+                        "memory": 573440,
+                        "status": "AC",
+                        "time": 0.01
+                      },
+                      {
+                        "case": "small_08",
+                        "checker_out": "b2sgOSB0b2tlbnMK",
+                        "memory": 565248,
+                        "status": "AC",
+                        "time": 0
+                      },
+                      {
+                        "case": "small_09",
+                        "checker_out": "b2sgIjgzNzAzMDMwNyIK",
+                        "memory": 798720,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "small_10",
+                        "checker_out": "b2sgNCB0b2tlbnMK",
+                        "memory": 565248,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "small_11",
+                        "checker_out": "b2sgOSB0b2tlbnMK",
+                        "memory": 790528,
+                        "status": "AC",
+                        "time": 0
+                      },
+                      {
+                        "case": "max_random_00",
+                        "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                        "memory": 1646592,
+                        "status": "AC",
+                        "time": 1.036
+                      },
+                      {
+                        "case": "max_random_01",
+                        "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                        "memory": 1650688,
+                        "status": "AC",
+                        "time": 1.024
+                      },
+                      {
+                        "case": "max_random_02",
+                        "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                        "memory": 1638400,
+                        "status": "AC",
+                        "time": 1.096
+                      },
+                      {
+                        "case": "max_random_03",
+                        "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                        "memory": 1626112,
+                        "status": "AC",
+                        "time": 1.032
+                      },
+                      {
+                        "case": "max_random_worst_00",
+                        "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                        "memory": 1650688,
+                        "status": "AC",
+                        "time": 1.376
+                      },
+                      {
+                        "case": "max_random_worst_01",
+                        "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                        "memory": 1654784,
+                        "status": "AC",
+                        "time": 1.375
+                      },
+                      {
+                        "case": "max_random_worst_02",
+                        "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                        "memory": 1617920,
+                        "status": "AC",
+                        "time": 1.376
+                      },
+                      {
+                        "case": "max_random_worst_03",
+                        "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                        "memory": 1646592,
+                        "status": "AC",
+                        "time": 1.376
+                      },
+                      {
+                        "case": "lowrank_max_random_00",
+                        "checker_out": "b2sgMzc2MzYgdG9rZW5zCg==",
+                        "memory": 1585152,
+                        "status": "AC",
+                        "time": 1.031
+                      },
+                      {
+                        "case": "lowrank_max_random_01",
+                        "checker_out": "b2sgMzgwMjUgdG9rZW5zCg==",
+                        "memory": 1871872,
+                        "status": "AC",
+                        "time": 0.937
+                      },
+                      {
+                        "case": "perm_max_random_00",
+                        "checker_out": "b2sgMzc2MzYgdG9rZW5zCg==",
+                        "memory": 1519616,
+                        "status": "AC",
+                        "time": 0.998
+                      },
+                      {
+                        "case": "perm_max_random_01",
+                        "checker_out": "b2sgMzgwMjUgdG9rZW5zCg==",
+                        "memory": 1536000,
+                        "status": "AC",
+                        "time": 0.871
+                      },
+                      {
+                        "case": "signed_overflow_00",
+                        "checker_out": "b2sgMTQ0NCB0b2tlbnMK",
+                        "memory": 794624,
+                        "status": "AC",
+                        "time": 0.007
+                      },
+                      {
+                        "case": "unsigned_overflow_00",
+                        "checker_out": "b2sgMzI0IHRva2Vucwo=",
+                        "memory": 794624,
+                        "status": "AC",
+                        "time": 0.001
+                      },
+                      {
+                        "case": "nontrivial_frobenius_form_00",
+                        "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                        "memory": 1548288,
+                        "status": "AC",
+                        "time": 0.998
+                      },
+                      {
+                        "case": "nontrivial_frobenius_form_01",
+                        "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                        "memory": 1662976,
+                        "status": "AC",
+                        "time": 1.045
+                      },
+                      {
+                        "case": "nontrivial_frobenius_form_02",
+                        "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                        "memory": 1642496,
+                        "status": "AC",
+                        "time": 1.081
+                      },
+                      {
+                        "case": "nontrivial_frobenius_form_03",
+                        "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                        "memory": 1585152,
+                        "status": "AC",
+                        "time": 1.023
+                      },
+                      {
+                        "case": "nontrivial_frobenius_form_04",
+                        "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                        "memory": 1626112,
+                        "status": "AC",
+                        "time": 0.94
+                      },
+                      {
+                        "case": "nontrivial_frobenius_form_05",
+                        "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                        "memory": 1658880,
+                        "status": "AC",
+                        "time": 0.999
+                      },
+                      {
+                        "case": "nontrivial_frobenius_form_06",
+                        "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                        "memory": 1642496,
+                        "status": "AC",
+                        "time": 1.035
+                      },
+                      {
+                        "case": "nontrivial_frobenius_form_07",
+                        "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                        "memory": 1613824,
+                        "status": "AC",
+                        "time": 0.964
+                      },
+                      {
+                        "case": "nontrivial_frobenius_form_08",
+                        "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                        "memory": 1617920,
+                        "status": "AC",
+                        "time": 1.093
+                      },
+                      {
+                        "case": "nontrivial_frobenius_form_09",
+                        "checker_out": "b2sgNDAwMDAgdG9rZW5zCg==",
+                        "memory": 1814528,
+                        "status": "AC",
+                        "time": 1.073
+                      },
+                      {
+                        "case": "frobenius_hack_00",
+                        "checker_out": "b2sgOSB0b2tlbnMK",
+                        "memory": 581632,
+                        "status": "AC",
+                        "time": 0
+                      }
+                    ],
+                    "time_ms": 1376.0,
+                    "memory_bytes": 1871872,
+                    "is_latest": true,
+                    "source_normalization_proofs": [
+                      {
+                        "normalization": "generated-preamble-metadata-v2",
+                        "uploaded_source_sha256": "f91b16d044b4d55f1f1fb6c9ca114376a826b0a92a58887a2959a74ad8790155",
+                        "normalized_source_sha256": "2362e564fc04b94efcc76b6bc70023053d3fb19509a62092d797d43d06dc3628"
+                      }
+                    ],
+                    "url_kind": "submission"
+                  }
+                ],
+                "submitted_stamp_sha256": "03d607983f143bfa105745ca53efc03d4933c2ae24204c6408550f230eb6c516"
               }
             ],
-            "submitted_stamp_sha256": "03d607983f143bfa105745ca53efc03d4933c2ae24204c6408550f230eb6c516"
+            "submitted_stamp_sha256": "6cbe1c8f8960bac7ef2677de155e2a3d3ad67bb2f9bcc2c63995cdcb528f6768"
           }
-        ],
-        "submitted_stamp_sha256": "6cbe1c8f8960bac7ef2677de155e2a3d3ad67bb2f9bcc2c63995cdcb528f6768"
+        ]
       },
       "source_hashes": {
-        "Math/Matrix.cpp": "d45821896645bff3f209ede19ead7f478a19405869c564b734956747dc284afe"
+        "Math/Matrix_Power.cpp": "ab297dcdf59c48ac4184851bc0f1bbe6147975e556f9e88bbea360e491be12b1"
       },
-      "submission_sha256": "2f1cdf34d1a1e343c2bd5fcfd40146aa01b477e06e637de779caeaffde46343d",
+      "submission_sha256": "a9d5e650ee6aa789efc3579a550037410f6689f0e6b228a1d277f84f270f0023",
       "submission": "Verify/current/submissions/matrix_power.cpp",
-      "bytes": 41974,
-      "judge_status": "AC",
+      "bytes": 65976,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "a5b03b503af42448000a0bd924fb0bf119859222ba393b3748180bfbf043b8de",
+      "driver_sha256": "b4d32b650463da31d945b5ae74df48c0dc161bf90859bce789912c623b7c5c68",
       "support_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab",
-        "Verify/current/common/matrix_field.hpp": "6a9a6aded8665043481f1fff8d6a7d4eae69343e7111828832d1467eeb854f26"
+        "Verify/current/common/unsigned_block_input.hpp": "564fabba8e0a97417d4c5aa2ef266ca4812785b7a89b3952e9f74a44a04afed3",
+        "Verify/current/common/unsigned_decimal_output.hpp": "7486af9848887db87826a512aad92f39b5c5b9ff2c5d879da2f740c12043cac2"
       },
-      "io_mode": "shared_fast_io",
-      "io_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-      }
+      "io_mode": "custom_online_io",
+      "io_source_hashes": {}
     },
     {
       "id": "matrix_linear_system",
@@ -187105,9 +187457,11 @@
       "submission_urls": [
         "https://judge.yosupo.jp/submission/420182",
         "https://judge.yosupo.jp/submission/422623",
-        "https://judge.yosupo.jp/submission/424376"
+        "https://judge.yosupo.jp/submission/424376",
+        "https://judge.yosupo.jp/submission/426907"
       ],
       "stamp_submission": "line",
+      "allow_custom_io": true,
       "group": "math_expansion_20261128",
       "judge_record": {
         "id": "composition_of_formal_power_series",
@@ -187811,22 +188165,23 @@
         ]
       },
       "source_hashes": {
-        "Math/FPS_Composition.cpp": "d99dea6631c98d09a7c639848a3c1c3c303114e01f0acb45ec5e5066a1f1d038"
+        "Math/FPS_Composition.cpp": "cc5f2ca131326a65e42b676cd55d86e645c27e7c53865a33b0c30f1c9571b51b"
       },
-      "submission_sha256": "5dbfe0a755253b0f57a4cbc60f51f7689ebda60ed20d1853043dd31de692b9b4",
+      "submission_sha256": "fede247b577a4af622bde24660c1bac73fe24048188ed609cd55653d2f31cba1",
       "submission": "Verify/current/submissions/composition_of_formal_power_series.cpp",
-      "bytes": 89506,
+      "bytes": 189061,
       "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "083241be4f40b06168322d66326cde4a1ffaa3f9faccfe6de75481fb4006e818",
+      "driver_sha256": "a1bf2b8573e25522e880a63a8fede09a0400b19ec7223d00c85f75bfae82d96d",
       "support_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        "Verify/current/common/unsigned_batch_io.hpp": "16834c8442bb4eb89b16966feb4d32a9491ff115466d39b71d2d7e9b00cda233",
+        "Verify/current/common/unsigned_block_input.hpp": "564fabba8e0a97417d4c5aa2ef266ca4812785b7a89b3952e9f74a44a04afed3",
+        "Verify/current/common/unsigned_decimal_line.hpp": "c190d78cf2a3c01352783509388a0da7c29452ee13529a456e69a3895fb37a8e",
+        "Verify/current/common/unsigned_decimal_output.hpp": "7486af9848887db87826a512aad92f39b5c5b9ff2c5d879da2f740c12043cac2"
       },
-      "io_mode": "shared_fast_io",
-      "io_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-      }
+      "io_mode": "custom_online_io",
+      "io_source_hashes": {}
     },
     {
       "id": "composition_of_formal_power_series_large",
@@ -187847,9 +188202,11 @@
       "submission_urls": [
         "https://judge.yosupo.jp/submission/420181",
         "https://judge.yosupo.jp/submission/422622",
-        "https://judge.yosupo.jp/submission/424375"
+        "https://judge.yosupo.jp/submission/424375",
+        "https://judge.yosupo.jp/submission/426906"
       ],
       "stamp_submission": "line",
+      "allow_custom_io": true,
       "group": "math_expansion_20261128",
       "judge_record": {
         "id": "composition_of_formal_power_series_large",
@@ -188658,22 +189015,23 @@
         ]
       },
       "source_hashes": {
-        "Math/FPS_Composition.cpp": "d99dea6631c98d09a7c639848a3c1c3c303114e01f0acb45ec5e5066a1f1d038"
+        "Math/FPS_Composition.cpp": "cc5f2ca131326a65e42b676cd55d86e645c27e7c53865a33b0c30f1c9571b51b"
       },
-      "submission_sha256": "e6faf9083003d98427cd7814e891c14ef311e1eb6fb89c20fbd8b4db98631062",
+      "submission_sha256": "5fe268da13f3d447a7816bc1d91e574ea219e8686ff8bdffb6db27f26831a7d1",
       "submission": "Verify/current/submissions/composition_of_formal_power_series_large.cpp",
-      "bytes": 89512,
+      "bytes": 189067,
       "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "083241be4f40b06168322d66326cde4a1ffaa3f9faccfe6de75481fb4006e818",
+      "driver_sha256": "a1bf2b8573e25522e880a63a8fede09a0400b19ec7223d00c85f75bfae82d96d",
       "support_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        "Verify/current/common/unsigned_batch_io.hpp": "16834c8442bb4eb89b16966feb4d32a9491ff115466d39b71d2d7e9b00cda233",
+        "Verify/current/common/unsigned_block_input.hpp": "564fabba8e0a97417d4c5aa2ef266ca4812785b7a89b3952e9f74a44a04afed3",
+        "Verify/current/common/unsigned_decimal_line.hpp": "c190d78cf2a3c01352783509388a0da7c29452ee13529a456e69a3895fb37a8e",
+        "Verify/current/common/unsigned_decimal_output.hpp": "7486af9848887db87826a512aad92f39b5c5b9ff2c5d879da2f740c12043cac2"
       },
-      "io_mode": "shared_fast_io",
-      "io_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-      }
+      "io_mode": "custom_online_io",
+      "io_source_hashes": {}
     },
     {
       "id": "compositional_inverse_of_formal_power_series",
@@ -188694,9 +189052,11 @@
       "submission_urls": [
         "https://judge.yosupo.jp/submission/420184",
         "https://judge.yosupo.jp/submission/422625",
-        "https://judge.yosupo.jp/submission/424379"
+        "https://judge.yosupo.jp/submission/424379",
+        "https://judge.yosupo.jp/submission/426909"
       ],
       "stamp_submission": "line",
+      "allow_custom_io": true,
       "group": "math_expansion_20261128",
       "judge_record": {
         "id": "compositional_inverse_of_formal_power_series",
@@ -189316,22 +189676,23 @@
         ]
       },
       "source_hashes": {
-        "Math/FPS_Composition.cpp": "d99dea6631c98d09a7c639848a3c1c3c303114e01f0acb45ec5e5066a1f1d038"
+        "Math/FPS_Composition.cpp": "cc5f2ca131326a65e42b676cd55d86e645c27e7c53865a33b0c30f1c9571b51b"
       },
-      "submission_sha256": "e5573711d0e4297adb712aaf58248edbb0d670a3d8312adf07270703fb421c7a",
+      "submission_sha256": "495c2f7e0ece3ae05991ee4e47b6c7b6f92d6321d8d8697fdd2aadeb6e028ade",
       "submission": "Verify/current/submissions/compositional_inverse_of_formal_power_series.cpp",
-      "bytes": 89375,
+      "bytes": 188931,
       "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "5e710dccddde6bca3bc8a7c20e4ef141b2a0ff375f1a20bc5d9431a3f5bcf26b",
+      "driver_sha256": "e615927df735c3d4fbfdc6d39578b656cd5e4f64a703bae3e57127323c51a2ee",
       "support_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        "Verify/current/common/unsigned_batch_io.hpp": "16834c8442bb4eb89b16966feb4d32a9491ff115466d39b71d2d7e9b00cda233",
+        "Verify/current/common/unsigned_block_input.hpp": "564fabba8e0a97417d4c5aa2ef266ca4812785b7a89b3952e9f74a44a04afed3",
+        "Verify/current/common/unsigned_decimal_line.hpp": "c190d78cf2a3c01352783509388a0da7c29452ee13529a456e69a3895fb37a8e",
+        "Verify/current/common/unsigned_decimal_output.hpp": "7486af9848887db87826a512aad92f39b5c5b9ff2c5d879da2f740c12043cac2"
       },
-      "io_mode": "shared_fast_io",
-      "io_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-      }
+      "io_mode": "custom_online_io",
+      "io_source_hashes": {}
     },
     {
       "id": "compositional_inverse_of_formal_power_series_large",
@@ -189352,9 +189713,11 @@
       "submission_urls": [
         "https://judge.yosupo.jp/submission/420183",
         "https://judge.yosupo.jp/submission/422624",
-        "https://judge.yosupo.jp/submission/424378"
+        "https://judge.yosupo.jp/submission/424378",
+        "https://judge.yosupo.jp/submission/426908"
       ],
       "stamp_submission": "line",
+      "allow_custom_io": true,
       "group": "math_expansion_20261128",
       "judge_record": {
         "id": "compositional_inverse_of_formal_power_series_large",
@@ -190319,22 +190682,23 @@
         ]
       },
       "source_hashes": {
-        "Math/FPS_Composition.cpp": "d99dea6631c98d09a7c639848a3c1c3c303114e01f0acb45ec5e5066a1f1d038"
+        "Math/FPS_Composition.cpp": "cc5f2ca131326a65e42b676cd55d86e645c27e7c53865a33b0c30f1c9571b51b"
       },
-      "submission_sha256": "2246ae0489a260c45333e39d1389c752ed4f3410e405eb5b8ab7e0dab0300403",
+      "submission_sha256": "ba7e92ea0a827bcd9976dd84f967e23a0a350a31c4a39f5a1ea726f7f291f455",
       "submission": "Verify/current/submissions/compositional_inverse_of_formal_power_series_large.cpp",
-      "bytes": 89381,
+      "bytes": 188937,
       "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "5e710dccddde6bca3bc8a7c20e4ef141b2a0ff375f1a20bc5d9431a3f5bcf26b",
+      "driver_sha256": "e615927df735c3d4fbfdc6d39578b656cd5e4f64a703bae3e57127323c51a2ee",
       "support_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        "Verify/current/common/unsigned_batch_io.hpp": "16834c8442bb4eb89b16966feb4d32a9491ff115466d39b71d2d7e9b00cda233",
+        "Verify/current/common/unsigned_block_input.hpp": "564fabba8e0a97417d4c5aa2ef266ca4812785b7a89b3952e9f74a44a04afed3",
+        "Verify/current/common/unsigned_decimal_line.hpp": "c190d78cf2a3c01352783509388a0da7c29452ee13529a456e69a3895fb37a8e",
+        "Verify/current/common/unsigned_decimal_output.hpp": "7486af9848887db87826a512aad92f39b5c5b9ff2c5d879da2f740c12043cac2"
       },
-      "io_mode": "shared_fast_io",
-      "io_source_hashes": {
-        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
-      }
+      "io_mode": "custom_online_io",
+      "io_source_hashes": {}
     },
     {
       "id": "polynomial_composite_set_power_series",
@@ -192531,85 +192895,116 @@
       "submission_urls": [
         "https://atcoder.jp/contests/abc439/submissions/81192739",
         "https://atcoder.jp/contests/abc439/submissions/81385750",
-        "https://atcoder.jp/contests/abc439/submissions/81499214"
+        "https://atcoder.jp/contests/abc439/submissions/81499214",
+        "https://atcoder.jp/contests/abc439/submissions/81647393"
       ],
       "stamp_submission": "line",
       "group": "math_expansion_20261128",
       "judge_record": {
         "id": "fps_power_projection_abc439_g",
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc439/submissions/81499214",
+        "url": "https://atcoder.jp/contests/abc439/submissions/81647393",
         "url_kind": "submission",
         "problem_url": "https://atcoder.jp/contests/abc439/tasks/abc439_g",
-        "submission_sha256": "62bb4f095bbc058383e60ecf54e4060f6855e5e5e3e91552062e55a458ea19e2",
+        "checked_at_utc": "2026-12-24T12:57:53.266683+00:00",
+        "matched_current_generation": true,
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_stamp_sha256": "28d0fe57502d5a7561021889745bba466ec16eb3f2bbb04fa8dc0b33cee695ce",
+        "submitted_file_lf_sha256": "1987eb79ad92199536d1b288c3760569f52df10b9c8108aae187b79376b3f67d",
+        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc439/submissions/81499214",
+        "source_hashes": {
+          "Math/FPS_Composition.cpp": "cc5f2ca131326a65e42b676cd55d86e645c27e7c53865a33b0c30f1c9571b51b"
+        },
+        "driver_sha256": "589db87fa0ee38509c3764ea040d7f5c353021e94c98a5854ffa1a38aa1330a2",
+        "submission_sha256": "4acd2ae4e5b3877243be544ce49f668034af3c25ea729f281913d46cd1c05f07",
+        "submission_time": "2026-12-24T21:53:30+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 650,
+        "time_ms": 329,
+        "memory_kib": 23236,
+        "code_bytes": 192109,
+        "evidence_kind": "atcoder_user_confirmed",
+        "code_length_matches_local_crlf": true,
+        "submitted_source_downloaded": false,
+        "evidence_image_sha256": "c665d30ab165355970f45a7761851a7297de553b8739d10f1d3b54b2cd12774c",
         "history": [
           {
             "id": "fps_power_projection_abc439_g",
             "status": "AC",
-            "url": "https://atcoder.jp/contests/abc439/submissions/81385750",
+            "url": "https://atcoder.jp/contests/abc439/submissions/81499214",
             "url_kind": "submission",
             "problem_url": "https://atcoder.jp/contests/abc439/tasks/abc439_g",
-            "submission_time": "2026-12-10T15:00:42+09:00",
-            "language": "C++23 (GCC 15.2.0)",
-            "score": 650,
-            "time_ms": 829,
-            "memory_kib": 31280,
-            "code_bytes": 92634,
-            "evidence_kind": "atcoder_user_confirmed",
-            "evidence_image_sha256": "aa3e0a777375b90dcf7f071377e3136fe4ef970b585e008fdcec1b2af80fc35f",
-            "submission_url_evidence": "user_annotation_in_local_submission_file",
-            "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc439/submissions/81192739",
-            "submitted_stamp_sha256": "a2c8e205d8dfb9d26a22953f0e1520b5642e5bce46d4742501c044e25beacbcf",
-            "code_length_matches_local_crlf": true,
-            "submitted_source_downloaded": false,
-            "submission_sha256": "f7fdfb0cf32339137025a6a86e5d37d74980f393432f197da49c6380b33c17e1",
-            "source_hashes": {
-              "Math/FPS_Composition.cpp": "fa08860756afdc0685980876d15bab7469b5ecc366bcb61588525e27a0141699"
-            },
-            "reconstructed_submission_sha256": "83210a8c46ffb3b4534d332edbffb29f72b853ee760190dea331fe6c768dc6df",
+            "submission_sha256": "62bb4f095bbc058383e60ecf54e4060f6855e5e5e3e91552062e55a458ea19e2",
             "history": [
               {
                 "id": "fps_power_projection_abc439_g",
                 "status": "AC",
-                "url": "https://atcoder.jp/contests/abc439/submissions/81192739",
+                "url": "https://atcoder.jp/contests/abc439/submissions/81385750",
                 "url_kind": "submission",
-                "submission_time": "2026-11-30T01:49:51+09:00",
+                "problem_url": "https://atcoder.jp/contests/abc439/tasks/abc439_g",
+                "submission_time": "2026-12-10T15:00:42+09:00",
                 "language": "C++23 (GCC 15.2.0)",
                 "score": 650,
-                "code_bytes": 92555,
-                "submission_sha256": "e5e24e3dfd68ee166da728e2dd76b6fc1f853162d8b6049762dbef41c71d5213",
-                "submitted_stamp_sha256": "e3577d9e88f510f2ae2bab1d48cabecda86d272f474ae36dccfc6dfb1da1e827",
+                "time_ms": 829,
+                "memory_kib": 31280,
+                "code_bytes": 92634,
                 "evidence_kind": "atcoder_user_confirmed",
-                "evidence_image_sha256": "3bef565ac5956d435845ada1b5d7192b96bff16e29b0aa70faa099ab97aaaac2",
-                "submission_url_evidence": "local_submission_annotation",
+                "evidence_image_sha256": "aa3e0a777375b90dcf7f071377e3136fe4ef970b585e008fdcec1b2af80fc35f",
+                "submission_url_evidence": "user_annotation_in_local_submission_file",
+                "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc439/submissions/81192739",
+                "submitted_stamp_sha256": "a2c8e205d8dfb9d26a22953f0e1520b5642e5bce46d4742501c044e25beacbcf",
                 "code_length_matches_local_crlf": true,
-                "time_ms": 640,
-                "memory_kib": 31308
+                "submitted_source_downloaded": false,
+                "submission_sha256": "f7fdfb0cf32339137025a6a86e5d37d74980f393432f197da49c6380b33c17e1",
+                "source_hashes": {
+                  "Math/FPS_Composition.cpp": "fa08860756afdc0685980876d15bab7469b5ecc366bcb61588525e27a0141699"
+                },
+                "reconstructed_submission_sha256": "83210a8c46ffb3b4534d332edbffb29f72b853ee760190dea331fe6c768dc6df",
+                "history": [
+                  {
+                    "id": "fps_power_projection_abc439_g",
+                    "status": "AC",
+                    "url": "https://atcoder.jp/contests/abc439/submissions/81192739",
+                    "url_kind": "submission",
+                    "submission_time": "2026-11-30T01:49:51+09:00",
+                    "language": "C++23 (GCC 15.2.0)",
+                    "score": 650,
+                    "code_bytes": 92555,
+                    "submission_sha256": "e5e24e3dfd68ee166da728e2dd76b6fc1f853162d8b6049762dbef41c71d5213",
+                    "submitted_stamp_sha256": "e3577d9e88f510f2ae2bab1d48cabecda86d272f474ae36dccfc6dfb1da1e827",
+                    "evidence_kind": "atcoder_user_confirmed",
+                    "evidence_image_sha256": "3bef565ac5956d435845ada1b5d7192b96bff16e29b0aa70faa099ab97aaaac2",
+                    "submission_url_evidence": "local_submission_annotation",
+                    "code_length_matches_local_crlf": true,
+                    "time_ms": 640,
+                    "memory_kib": 31308
+                  }
+                ]
               }
-            ]
+            ],
+            "submission_time": "2026-12-15T14:34:16+09:00",
+            "language": "C++23 (GCC 15.2.0)",
+            "score": 650,
+            "time_ms": 550,
+            "memory_kib": 28796,
+            "code_bytes": 93401,
+            "evidence_kind": "atcoder_user_confirmed",
+            "evidence_image_sha256": "5ffb7fe08a178edd5ecb723e7387a12857ab818dd16ad4681bcfd7f80538489b",
+            "submission_url_evidence": "user_annotation_in_local_submission_file",
+            "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc439/submissions/81385750",
+            "submitted_stamp_sha256": "f54402e3125db178dd3ff6a84aeb51e691796a69a5a84c7df88c3d84ebdba64b",
+            "code_length_matches_local_crlf": true,
+            "submitted_source_downloaded": false,
+            "reconstructed_submission_sha256": "1ed8790516ea843d9ed6f8187f1511d5b8b4cbbf8c2c56bdffe40481bfdfc493"
           }
-        ],
-        "submission_time": "2026-12-15T14:34:16+09:00",
-        "language": "C++23 (GCC 15.2.0)",
-        "score": 650,
-        "time_ms": 550,
-        "memory_kib": 28796,
-        "code_bytes": 93401,
-        "evidence_kind": "atcoder_user_confirmed",
-        "evidence_image_sha256": "5ffb7fe08a178edd5ecb723e7387a12857ab818dd16ad4681bcfd7f80538489b",
-        "submission_url_evidence": "user_annotation_in_local_submission_file",
-        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc439/submissions/81385750",
-        "submitted_stamp_sha256": "f54402e3125db178dd3ff6a84aeb51e691796a69a5a84c7df88c3d84ebdba64b",
-        "code_length_matches_local_crlf": true,
-        "submitted_source_downloaded": false,
-        "reconstructed_submission_sha256": "1ed8790516ea843d9ed6f8187f1511d5b8b4cbbf8c2c56bdffe40481bfdfc493"
+        ]
       },
       "source_hashes": {
-        "Math/FPS_Composition.cpp": "d99dea6631c98d09a7c639848a3c1c3c303114e01f0acb45ec5e5066a1f1d038"
+        "Math/FPS_Composition.cpp": "cc5f2ca131326a65e42b676cd55d86e645c27e7c53865a33b0c30f1c9571b51b"
       },
-      "submission_sha256": "62bb4f095bbc058383e60ecf54e4060f6855e5e5e3e91552062e55a458ea19e2",
+      "submission_sha256": "4acd2ae4e5b3877243be544ce49f668034af3c25ea729f281913d46cd1c05f07",
       "submission": "Verify/current/submissions/fps_power_projection_abc439_g.cpp",
-      "bytes": 91601,
+      "bytes": 187658,
       "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -196930,61 +197325,92 @@
       ],
       "submission_urls": [
         "https://atcoder.jp/contests/abc465/submissions/81193715",
-        "https://atcoder.jp/contests/abc465/submissions/81385876"
+        "https://atcoder.jp/contests/abc465/submissions/81385876",
+        "https://atcoder.jp/contests/abc465/submissions/81641133"
       ],
       "stamp_submission": "line",
       "group": "math_expansion_20261128",
       "judge_record": {
         "id": "modular_shift_mex_abc465_g",
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc465/submissions/81385876",
+        "url": "https://atcoder.jp/contests/abc465/submissions/81641133",
         "url_kind": "submission",
         "problem_url": "https://atcoder.jp/contests/abc465/tasks/abc465_g",
-        "submission_time": "2026-12-10T15:12:15+09:00",
+        "checked_at_utc": "2026-12-24T06:18:16.408951+00:00",
+        "matched_current_generation": true,
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_stamp_sha256": "7a499011b66ee29a795af2d714ce79774f26e8468c5e769bab94f636313d742d",
+        "submitted_file_lf_sha256": "8872759f1bd2fc53d3fdddb1c85431074564732f8d0f8368ac346112b7602712",
+        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc465/submissions/81385876",
+        "source_hashes": {
+          "Math/Modular_Shift_Mex.cpp": "32650be88848cdd3cda1ddc180ce65661edce83afe2dee923fe57fdd56e20000"
+        },
+        "driver_sha256": "5404148520dba7d3af4eb64cc82e58798c49a413811ddc64198175b17c4a9008",
+        "submission_sha256": "a24126150e4f4a3421302aabfae4ecd91ea7aa2183fa99add55da70e4230c992",
+        "submission_time": "2026-12-24T15:02:03+09:00",
         "language": "C++23 (GCC 15.2.0)",
         "score": 625,
-        "time_ms": 721,
-        "memory_kib": 21080,
-        "code_bytes": 24430,
+        "time_ms": 399,
+        "memory_kib": 16484,
+        "code_bytes": 38859,
         "evidence_kind": "atcoder_user_confirmed",
-        "evidence_image_sha256": "c5de3f538dbca1ce5f7719c4f8b8b90ab19773341ee5a9c5bb85ac80360c220d",
-        "submission_url_evidence": "user_annotation_in_local_submission_file",
-        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc465/submissions/81193715",
-        "submitted_stamp_sha256": "bb37245a6ba74bf74bf3579502c2c6d617c1847833aa9a7003dbb61d86d91461",
         "code_length_matches_local_crlf": true,
         "submitted_source_downloaded": false,
-        "submission_sha256": "f2433a56833e018ed1325213970f366a68538de02c0a73ab2c04556834933c50",
-        "source_hashes": {
-          "Math/Modular_Shift_Mex.cpp": "7ffdd986fe080ad9da43d83a5b062bbb65b390a0b77ab16fb0c810f6fc075452"
-        },
-        "reconstructed_submission_sha256": "d370d76d295123793ac2130a3ed699096e9aa962592af50fe0b726dc566e3793",
+        "evidence_image_sha256": "9106b64eada5e4f07d06d6ea4c28aff28af9e123992b1ce9ee32b4ca15092472",
         "history": [
           {
             "id": "modular_shift_mex_abc465_g",
             "status": "AC",
-            "url": "https://atcoder.jp/contests/abc465/submissions/81193715",
+            "url": "https://atcoder.jp/contests/abc465/submissions/81385876",
             "url_kind": "submission",
-            "submission_time": "2026-11-30T05:16:26+09:00",
+            "problem_url": "https://atcoder.jp/contests/abc465/tasks/abc465_g",
+            "submission_time": "2026-12-10T15:12:15+09:00",
             "language": "C++23 (GCC 15.2.0)",
             "score": 625,
-            "code_bytes": 24330,
-            "submission_sha256": "102f0564b68e9d552c5c9a61ac1dd88418ef884446901cf4ebde05e2b6fe3d83",
-            "submitted_stamp_sha256": "0f5940bb6c2fff28e7a60266cac08df8ce603918141fd51caed74766f950a2b6",
+            "time_ms": 721,
+            "memory_kib": 21080,
+            "code_bytes": 24430,
             "evidence_kind": "atcoder_user_confirmed",
-            "evidence_image_sha256": "3a30084f9454812e5f83d79398d4a648639315a67933473c4c058d9beeb32bd2",
-            "submission_url_evidence": "local_submission_annotation",
+            "evidence_image_sha256": "c5de3f538dbca1ce5f7719c4f8b8b90ab19773341ee5a9c5bb85ac80360c220d",
+            "submission_url_evidence": "user_annotation_in_local_submission_file",
+            "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc465/submissions/81193715",
+            "submitted_stamp_sha256": "bb37245a6ba74bf74bf3579502c2c6d617c1847833aa9a7003dbb61d86d91461",
             "code_length_matches_local_crlf": true,
-            "time_ms": 724,
-            "memory_kib": 21336
+            "submitted_source_downloaded": false,
+            "submission_sha256": "f2433a56833e018ed1325213970f366a68538de02c0a73ab2c04556834933c50",
+            "source_hashes": {
+              "Math/Modular_Shift_Mex.cpp": "7ffdd986fe080ad9da43d83a5b062bbb65b390a0b77ab16fb0c810f6fc075452"
+            },
+            "reconstructed_submission_sha256": "d370d76d295123793ac2130a3ed699096e9aa962592af50fe0b726dc566e3793",
+            "history": [
+              {
+                "id": "modular_shift_mex_abc465_g",
+                "status": "AC",
+                "url": "https://atcoder.jp/contests/abc465/submissions/81193715",
+                "url_kind": "submission",
+                "submission_time": "2026-11-30T05:16:26+09:00",
+                "language": "C++23 (GCC 15.2.0)",
+                "score": 625,
+                "code_bytes": 24330,
+                "submission_sha256": "102f0564b68e9d552c5c9a61ac1dd88418ef884446901cf4ebde05e2b6fe3d83",
+                "submitted_stamp_sha256": "0f5940bb6c2fff28e7a60266cac08df8ce603918141fd51caed74766f950a2b6",
+                "evidence_kind": "atcoder_user_confirmed",
+                "evidence_image_sha256": "3a30084f9454812e5f83d79398d4a648639315a67933473c4c058d9beeb32bd2",
+                "submission_url_evidence": "local_submission_annotation",
+                "code_length_matches_local_crlf": true,
+                "time_ms": 724,
+                "memory_kib": 21336
+              }
+            ]
           }
         ]
       },
       "source_hashes": {
-        "Math/Modular_Shift_Mex.cpp": "7ffdd986fe080ad9da43d83a5b062bbb65b390a0b77ab16fb0c810f6fc075452"
+        "Math/Modular_Shift_Mex.cpp": "32650be88848cdd3cda1ddc180ce65661edce83afe2dee923fe57fdd56e20000"
       },
-      "submission_sha256": "f2433a56833e018ed1325213970f366a68538de02c0a73ab2c04556834933c50",
+      "submission_sha256": "a24126150e4f4a3421302aabfae4ecd91ea7aa2183fa99add55da70e4230c992",
       "submission": "Verify/current/submissions/modular_shift_mex_abc465_g.cpp",
-      "bytes": 23730,
+      "bytes": 37728,
       "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -199774,111 +200200,143 @@
         "https://atcoder.jp/contests/agc076/submissions/81192610",
         "https://atcoder.jp/contests/agc076/submissions/81385651",
         "https://atcoder.jp/contests/agc076/submissions/81499207",
-        "https://atcoder.jp/contests/agc076/submissions/81515184"
+        "https://atcoder.jp/contests/agc076/submissions/81515184",
+        "https://atcoder.jp/contests/agc076/submissions/81647381"
       ],
       "stamp_submission": "line",
       "group": "math_expansion_20261128",
       "judge_record": {
         "id": "exponential_coefficient_transform_agc076_d",
         "status": "AC",
-        "url": "https://atcoder.jp/contests/agc076/submissions/81515184",
+        "url": "https://atcoder.jp/contests/agc076/submissions/81647381",
         "url_kind": "submission",
         "problem_url": "https://atcoder.jp/contests/agc076/tasks/agc076_d",
-        "submission_sha256": "5798e9a2148eaada1ac5797ccb7b27d5a8c85e8d284001627b93fd9b2c1965bf",
+        "checked_at_utc": "2026-12-24T12:57:53.266683+00:00",
+        "matched_current_generation": true,
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_stamp_sha256": "f1ffdb01f6c5a21069732168910e98e9ab101244d81653a6e3a299f1bff23049",
+        "submitted_file_lf_sha256": "2fa27d53070afa37a157555d796368596b7e777f8396520d6a07a4e85b23fe11",
+        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/agc076/submissions/81515184",
+        "source_hashes": {
+          "Math/Exponential_Coefficient_Transform.cpp": "e28e430cc5c5991e7d936186ccb382b3a3d4f5222c81d9880291452ee3f82883",
+          "Math/Polynomial_Moments.cpp": "57fa042d523a4dc950ddfbc97bf37b1f8419736c588157280b2183a863baff3c"
+        },
+        "driver_sha256": "2acd032eaa76bff4a559d92a23c5a775898f4f6002f1fe04409ec2a3ac66802e",
+        "submission_sha256": "669ddcc8f46b3d2fb36f7f11c5c4e596a3ed4546a338ad94ed9f87f8808eb2a3",
+        "submission_time": "2026-12-24T21:52:40+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 1400,
+        "time_ms": 359,
+        "memory_kib": 80444,
+        "code_bytes": 286318,
+        "evidence_kind": "atcoder_user_confirmed",
+        "code_length_matches_local_crlf": true,
+        "submitted_source_downloaded": false,
+        "evidence_image_sha256": "bf133b5ebc39cdde8e1067f72b1abd29c99c0357780a6bdb2acbef99a9b25801",
         "history": [
           {
             "id": "exponential_coefficient_transform_agc076_d",
             "status": "AC",
-            "url": "https://atcoder.jp/contests/agc076/submissions/81499207",
+            "url": "https://atcoder.jp/contests/agc076/submissions/81515184",
             "url_kind": "submission",
             "problem_url": "https://atcoder.jp/contests/agc076/tasks/agc076_d",
-            "submission_sha256": "84a179a2accd3e5e66470e4a2e0a2ef0ebb62a678e0b3ea513b2a7bb3a41c5b8",
+            "submission_sha256": "5798e9a2148eaada1ac5797ccb7b27d5a8c85e8d284001627b93fd9b2c1965bf",
             "history": [
               {
                 "id": "exponential_coefficient_transform_agc076_d",
                 "status": "AC",
-                "url": "https://atcoder.jp/contests/agc076/submissions/81385651",
+                "url": "https://atcoder.jp/contests/agc076/submissions/81499207",
                 "url_kind": "submission",
                 "problem_url": "https://atcoder.jp/contests/agc076/tasks/agc076_d",
-                "submission_time": "2026-12-10T14:51:46+09:00",
-                "language": "C++23 (GCC 15.2.0)",
-                "score": 1400,
-                "time_ms": 953,
-                "memory_kib": 73484,
-                "code_bytes": 182169,
-                "evidence_kind": "atcoder_user_confirmed",
-                "evidence_image_sha256": "665c52234b2a07f9149ef7098ce016a46ea48e081d71692e2bb8cf1c36d20ca9",
-                "submission_url_evidence": "user_annotation_in_local_submission_file",
-                "embedded_submission_url_at_upload": "https://atcoder.jp/contests/agc076/submissions/81192610",
-                "submitted_stamp_sha256": "c61e7bf6c0f1a6985b0b90156f54e61c416bf230b9a6e407daa658aa55aabfaa",
-                "code_length_matches_local_crlf": true,
-                "submitted_source_downloaded": false,
-                "submission_sha256": "8e938a16eeec1499bdadba053ea079fce832be48d9460e4917dba3e96c0b90fd",
-                "source_hashes": {
-                  "Math/Exponential_Coefficient_Transform.cpp": "607bb39fe0c5edbafb28a4e98e3fd9d3032d096895b66cfbcad860a792258a3f",
-                  "Math/Polynomial_Moments.cpp": "628ac02cacf3b6b42058fad67f2ac5032751f08f1f88ec40892b5642c2926c51"
-                },
-                "reconstructed_submission_sha256": "023823390ca56f583edcbb4616d082e3714582c120c37d1797447ee9615a848e",
+                "submission_sha256": "84a179a2accd3e5e66470e4a2e0a2ef0ebb62a678e0b3ea513b2a7bb3a41c5b8",
                 "history": [
                   {
                     "id": "exponential_coefficient_transform_agc076_d",
                     "status": "AC",
-                    "url": "https://atcoder.jp/contests/agc076/submissions/81192610",
+                    "url": "https://atcoder.jp/contests/agc076/submissions/81385651",
                     "url_kind": "submission",
-                    "submission_time": "2026-11-30T01:32:57+09:00",
+                    "problem_url": "https://atcoder.jp/contests/agc076/tasks/agc076_d",
+                    "submission_time": "2026-12-10T14:51:46+09:00",
                     "language": "C++23 (GCC 15.2.0)",
                     "score": 1400,
-                    "code_bytes": 182083,
-                    "submission_sha256": "74f18dee613e0fa4a4ca5e7c66a741a82d60572dbdeac4232a0c3de46ada1c60",
-                    "submitted_stamp_sha256": "8d52a5c08071eda1c0c9a6f969bc095b8a1394b474fd03a7119eb8ae9e544dbb",
-                    "evidence_kind": "atcoder_user_confirmed",
-                    "evidence_image_sha256": "926a844263fe82026b88ab012b279353971962530660a41d364288d4c441390e",
-                    "submission_url_evidence": "local_submission_annotation",
-                    "code_length_matches_local_crlf": true,
                     "time_ms": 953,
-                    "memory_kib": 73456
+                    "memory_kib": 73484,
+                    "code_bytes": 182169,
+                    "evidence_kind": "atcoder_user_confirmed",
+                    "evidence_image_sha256": "665c52234b2a07f9149ef7098ce016a46ea48e081d71692e2bb8cf1c36d20ca9",
+                    "submission_url_evidence": "user_annotation_in_local_submission_file",
+                    "embedded_submission_url_at_upload": "https://atcoder.jp/contests/agc076/submissions/81192610",
+                    "submitted_stamp_sha256": "c61e7bf6c0f1a6985b0b90156f54e61c416bf230b9a6e407daa658aa55aabfaa",
+                    "code_length_matches_local_crlf": true,
+                    "submitted_source_downloaded": false,
+                    "submission_sha256": "8e938a16eeec1499bdadba053ea079fce832be48d9460e4917dba3e96c0b90fd",
+                    "source_hashes": {
+                      "Math/Exponential_Coefficient_Transform.cpp": "607bb39fe0c5edbafb28a4e98e3fd9d3032d096895b66cfbcad860a792258a3f",
+                      "Math/Polynomial_Moments.cpp": "628ac02cacf3b6b42058fad67f2ac5032751f08f1f88ec40892b5642c2926c51"
+                    },
+                    "reconstructed_submission_sha256": "023823390ca56f583edcbb4616d082e3714582c120c37d1797447ee9615a848e",
+                    "history": [
+                      {
+                        "id": "exponential_coefficient_transform_agc076_d",
+                        "status": "AC",
+                        "url": "https://atcoder.jp/contests/agc076/submissions/81192610",
+                        "url_kind": "submission",
+                        "submission_time": "2026-11-30T01:32:57+09:00",
+                        "language": "C++23 (GCC 15.2.0)",
+                        "score": 1400,
+                        "code_bytes": 182083,
+                        "submission_sha256": "74f18dee613e0fa4a4ca5e7c66a741a82d60572dbdeac4232a0c3de46ada1c60",
+                        "submitted_stamp_sha256": "8d52a5c08071eda1c0c9a6f969bc095b8a1394b474fd03a7119eb8ae9e544dbb",
+                        "evidence_kind": "atcoder_user_confirmed",
+                        "evidence_image_sha256": "926a844263fe82026b88ab012b279353971962530660a41d364288d4c441390e",
+                        "submission_url_evidence": "local_submission_annotation",
+                        "code_length_matches_local_crlf": true,
+                        "time_ms": 953,
+                        "memory_kib": 73456
+                      }
+                    ]
                   }
-                ]
+                ],
+                "submission_time": "2026-12-15T14:33:43+09:00",
+                "language": "C++23 (GCC 15.2.0)",
+                "score": 1400,
+                "time_ms": 892,
+                "memory_kib": 68648,
+                "code_bytes": 185371,
+                "evidence_kind": "atcoder_user_confirmed",
+                "evidence_image_sha256": "c7554b849ab249d5d94f6a6fd19cc502d577414e41d8c59b4010761647b73f45",
+                "submission_url_evidence": "user_annotation_in_local_submission_file",
+                "embedded_submission_url_at_upload": "https://atcoder.jp/contests/agc076/submissions/81385651",
+                "submitted_stamp_sha256": "ce86b00203ed5f1068cf08165acdabbfd12c3bf3b68099e271e9a57cac233746",
+                "code_length_matches_local_crlf": true,
+                "submitted_source_downloaded": false,
+                "reconstructed_submission_sha256": "1310d9ba17dbc1a2f61a6ecb71386fd29c05cc83bd1f8188f29594440f7c4b28"
               }
             ],
-            "submission_time": "2026-12-15T14:33:43+09:00",
+            "submission_time": "2026-12-16T17:34:00+09:00",
             "language": "C++23 (GCC 15.2.0)",
             "score": 1400,
-            "time_ms": 892,
-            "memory_kib": 68648,
-            "code_bytes": 185371,
+            "time_ms": 835,
+            "memory_kib": 68688,
+            "code_bytes": 187610,
             "evidence_kind": "atcoder_user_confirmed",
-            "evidence_image_sha256": "c7554b849ab249d5d94f6a6fd19cc502d577414e41d8c59b4010761647b73f45",
+            "evidence_image_sha256": "a63456e0a4a614968437b866cf3d4275fb87b767b2cf949bb112a5bb67993158",
             "submission_url_evidence": "user_annotation_in_local_submission_file",
-            "embedded_submission_url_at_upload": "https://atcoder.jp/contests/agc076/submissions/81385651",
-            "submitted_stamp_sha256": "ce86b00203ed5f1068cf08165acdabbfd12c3bf3b68099e271e9a57cac233746",
+            "embedded_submission_url_at_upload": "https://atcoder.jp/contests/agc076/submissions/81499207",
+            "submitted_stamp_sha256": "620c230c3bc48a21041de2c20c8577422e178fe15a6829fe7e27a8f68bb8fef8",
             "code_length_matches_local_crlf": true,
             "submitted_source_downloaded": false,
-            "reconstructed_submission_sha256": "1310d9ba17dbc1a2f61a6ecb71386fd29c05cc83bd1f8188f29594440f7c4b28"
+            "reconstructed_submission_sha256": "9787c011578df1e7861a15bf9323303b819a170bcfe5cca6716911445367ff65"
           }
-        ],
-        "submission_time": "2026-12-16T17:34:00+09:00",
-        "language": "C++23 (GCC 15.2.0)",
-        "score": 1400,
-        "time_ms": 835,
-        "memory_kib": 68688,
-        "code_bytes": 187610,
-        "evidence_kind": "atcoder_user_confirmed",
-        "evidence_image_sha256": "a63456e0a4a614968437b866cf3d4275fb87b767b2cf949bb112a5bb67993158",
-        "submission_url_evidence": "user_annotation_in_local_submission_file",
-        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/agc076/submissions/81499207",
-        "submitted_stamp_sha256": "620c230c3bc48a21041de2c20c8577422e178fe15a6829fe7e27a8f68bb8fef8",
-        "code_length_matches_local_crlf": true,
-        "submitted_source_downloaded": false,
-        "reconstructed_submission_sha256": "9787c011578df1e7861a15bf9323303b819a170bcfe5cca6716911445367ff65"
+        ]
       },
       "source_hashes": {
-        "Math/Exponential_Coefficient_Transform.cpp": "782dee90f5180405ea8f9e1726373b521d719db6895a795ad6755c7077c5e668",
+        "Math/Exponential_Coefficient_Transform.cpp": "e28e430cc5c5991e7d936186ccb382b3a3d4f5222c81d9880291452ee3f82883",
         "Math/Polynomial_Moments.cpp": "57fa042d523a4dc950ddfbc97bf37b1f8419736c588157280b2183a863baff3c"
       },
-      "submission_sha256": "5798e9a2148eaada1ac5797ccb7b27d5a8c85e8d284001627b93fd9b2c1965bf",
+      "submission_sha256": "669ddcc8f46b3d2fb36f7f11c5c4e596a3ed4546a338ad94ed9f87f8808eb2a3",
       "submission": "Verify/current/submissions/exponential_coefficient_transform_agc076_d.cpp",
-      "bytes": 184214,
+      "bytes": 280271,
       "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -200265,108 +200723,154 @@
       "submission_urls": [
         "https://yukicoder.me/submissions/1203225",
         "https://yukicoder.me/submissions/1205250",
-        "https://yukicoder.me/submissions/1206088"
+        "https://yukicoder.me/submissions/1206088",
+        "https://yukicoder.me/submissions/1208441"
       ],
       "stamp_submission": "line",
       "group": "math_expansion_20261128",
       "judge_record": {
         "id": "polynomial_differential_operator_yuki2583",
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1206088",
+        "url": "https://yukicoder.me/submissions/1208441",
         "url_kind": "submission",
-        "problem_url": "https://yukicoder.me/problems/no/2583",
-        "submission_sha256": "f289667c49e32ca34e98758ff035001b8f96c66b5b946c31ee023ff3450fbae4",
-        "history": [
-          {
-            "status": "AC",
-            "evidence_kind": "public_submission_page",
-            "submission_time": "2026-12-10T15:19:27+09:00",
-            "time_ms": 1102,
-            "memory_kib": 66960,
-            "language": "C++23 (gcc 15.3.0 + boost 1.92.0 + ACL)",
-            "response_file": ".sirkit-local/logs/other-judges-resubmissions-2026-12-10-final/yuki-1205250.html",
-            "source_response_file": ".sirkit-local/logs/other-judges-resubmissions-2026-12-10-final/yuki-1205250.cpp",
-            "source_url": "https://yukicoder.me/submissions/1205250/source",
-            "response_sha256": "a8c57f8e3310f501197d8ee44bf90a3e74f84bda91c916c8b97d32defba2d674",
-            "source_match_method": "generated_preamble_metadata_normalized",
-            "id": "polynomial_differential_operator_yuki2583",
-            "url": "https://yukicoder.me/submissions/1205250",
-            "source_hashes": {
-              "Math/Polynomial_Differential_Operator.cpp": "d6a8feba59c62d6d66c529b1aa7bfcf20c1109a445b2988ac68ddd6cb60756e2"
-            },
-            "submission_sha256": "9e82c62f23f398e80a8af50bd512a204dad7e25a18a48621700519ef4a372132",
-            "uploaded_source_sha256": "8fa6a72591fd3d88f937ad20768bad6e140b894cfc89a2d27af06336ad2b4999",
-            "code_bytes": 93219,
-            "checked_at_utc": "2026-12-10T06:52:27.603321+00:00",
-            "matched_current_generation": true,
-            "driver_sha256": "ff9f17525a351e234ee6e3a189180969e46bc10d0469ddbe27b35137c60d599f",
-            "source_normalization_proofs": [
-              {
-                "normalization": "generated-preamble-stamp-v1",
-                "uploaded_source_sha256": "8fa6a72591fd3d88f937ad20768bad6e140b894cfc89a2d27af06336ad2b4999",
-                "normalized_source_sha256": "02413dcce75f5c5d07346065870eee3ae350ff0e7e74d08d0c48eac218280ec9"
-              }
-            ],
-            "submitted_stamp_sha256": "91465f9cd71497209b0bf92032fc5e4087b2110d12acb8e6f857c4bbc6f1f311",
-            "history": [
-              {
-                "id": "polynomial_differential_operator_yuki2583",
-                "status": "AC",
-                "url": "https://yukicoder.me/submissions/1203225",
-                "url_kind": "submission",
-                "checked_at_utc": "2026-12-01T19:49:53.721458+00:00",
-                "source_match_method": "generated_preamble_metadata_normalized",
-                "evidence_kind": "public_submission_page",
-                "uploaded_source_sha256": "6e6e9729a8a9124e1a653b147159b2d768ae303118411efc8515bc4a5fef5bd7",
-                "submission_sha256": "70265d65e88ba276458ef29690ec64b051e1c5a6133407ddc69958842db30531",
-                "matched_current_generation": true,
-                "source_hashes": {
-                  "Math/Polynomial_Differential_Operator.cpp": "ed826d7a44af3fd8ae9db60a71ebcd8e54dabd6ee51be815c5f495904ead0ee3"
-                },
-                "driver_sha256": "ff9f17525a351e234ee6e3a189180969e46bc10d0469ddbe27b35137c60d599f",
-                "source_normalization_proofs": [
-                  {
-                    "normalization": "generated-preamble-metadata-v2",
-                    "uploaded_source_sha256": "6e6e9729a8a9124e1a653b147159b2d768ae303118411efc8515bc4a5fef5bd7",
-                    "normalized_source_sha256": "f23fbacf7e6ed6fcd67fb1725569567d21c51753465289d7d12b44def486b5eb"
-                  }
-                ],
-                "language": "C++23",
-                "submission_time": "2026-11-30T09:36:24+09:00",
-                "code_bytes": 93136,
-                "response_sha256": "54b3576a1bf8ced7bcf918f10d0057f404ec0ec054f3c7aaf11e4c77e3052bac",
-                "time_ms": 1147
-              }
-            ]
-          }
-        ],
+        "checked_at_utc": "2026-12-24T13:04:38.693740+00:00",
+        "source_match_method": "exact",
         "evidence_kind": "public_submission_page",
-        "uploaded_source_sha256": "f289667c49e32ca34e98758ff035001b8f96c66b5b946c31ee023ff3450fbae4",
+        "uploaded_source_sha256": "22b72a946b8e345a3636d6c01ea26310f3cac0e09ecbb62c80baf45f552d8d90",
+        "submission_sha256": "f2a151ffd05243df9188378ef068debbf72819bcad58af58ff22ac5abe371581",
         "matched_current_generation": true,
         "source_hashes": {
-          "Math/Polynomial_Differential_Operator.cpp": "8939db2d2480523013e077b21b8117de36c07dfb0d7d9a646669fb7ab2e94bb8"
+          "Math/Polynomial_Differential_Operator.cpp": "9c670204edf38cf8276f8da37253ba5e4249ac5ceaa570aceeda036b109b7d1e"
         },
         "driver_sha256": "ff9f17525a351e234ee6e3a189180969e46bc10d0469ddbe27b35137c60d599f",
         "source_normalization_proofs": [
           {
             "normalization": "generated-preamble-stamp-v1",
-            "uploaded_source_sha256": "f289667c49e32ca34e98758ff035001b8f96c66b5b946c31ee023ff3450fbae4",
-            "normalized_source_sha256": "e61bbb38f9bc20326308cc145b43fd06c2924191f828529ddaf50311aa104b2c"
+            "uploaded_source_sha256": "22b72a946b8e345a3636d6c01ea26310f3cac0e09ecbb62c80baf45f552d8d90",
+            "normalized_source_sha256": "bac8973d7a7f7a61e7a80950cd2c64ea57c9e3ec6909eeb3a242506fd7ba86dc"
           }
         ],
-        "language": "C++23",
-        "submission_time": "2026-12-15T14:36:58+09:00",
-        "code_bytes": 94020,
-        "response_sha256": "e8015643084b14eadf8b015bdd1c56c6bc79d786440a4c82106ef33dfa6dfd8e",
-        "time_ms": 1054
+        "language": "C++23 (gcc 15.3.0 + boost 1.92.0 + ACL)",
+        "submission_time": "2026-12-24T22:01:16+09:00",
+        "code_bytes": 125163,
+        "response_sha256": "9969006e6070af416e4bdf979c537df3b99ef63029f14f30536527091dca0064",
+        "time_ms": 252,
+        "memory_kb": 85904,
+        "support_source_hashes": {
+          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        },
+        "io_source_hashes": {
+          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        },
+        "io_mode": "shared_fast_io",
+        "needs_resubmission": false,
+        "needs_source_confirmation": false,
+        "needs_performance_resubmission": false,
+        "response_file": ".sirkit-local/logs/last6/1208441.html",
+        "history": [
+          {
+            "id": "polynomial_differential_operator_yuki2583",
+            "status": "AC",
+            "url": "https://yukicoder.me/submissions/1206088",
+            "url_kind": "submission",
+            "problem_url": "https://yukicoder.me/problems/no/2583",
+            "submission_sha256": "f289667c49e32ca34e98758ff035001b8f96c66b5b946c31ee023ff3450fbae4",
+            "history": [
+              {
+                "status": "AC",
+                "evidence_kind": "public_submission_page",
+                "submission_time": "2026-12-10T15:19:27+09:00",
+                "time_ms": 1102,
+                "memory_kib": 66960,
+                "language": "C++23 (gcc 15.3.0 + boost 1.92.0 + ACL)",
+                "response_file": ".sirkit-local/logs/other-judges-resubmissions-2026-12-10-final/yuki-1205250.html",
+                "source_response_file": ".sirkit-local/logs/other-judges-resubmissions-2026-12-10-final/yuki-1205250.cpp",
+                "source_url": "https://yukicoder.me/submissions/1205250/source",
+                "response_sha256": "a8c57f8e3310f501197d8ee44bf90a3e74f84bda91c916c8b97d32defba2d674",
+                "source_match_method": "generated_preamble_metadata_normalized",
+                "id": "polynomial_differential_operator_yuki2583",
+                "url": "https://yukicoder.me/submissions/1205250",
+                "source_hashes": {
+                  "Math/Polynomial_Differential_Operator.cpp": "d6a8feba59c62d6d66c529b1aa7bfcf20c1109a445b2988ac68ddd6cb60756e2"
+                },
+                "submission_sha256": "9e82c62f23f398e80a8af50bd512a204dad7e25a18a48621700519ef4a372132",
+                "uploaded_source_sha256": "8fa6a72591fd3d88f937ad20768bad6e140b894cfc89a2d27af06336ad2b4999",
+                "code_bytes": 93219,
+                "checked_at_utc": "2026-12-10T06:52:27.603321+00:00",
+                "matched_current_generation": true,
+                "driver_sha256": "ff9f17525a351e234ee6e3a189180969e46bc10d0469ddbe27b35137c60d599f",
+                "source_normalization_proofs": [
+                  {
+                    "normalization": "generated-preamble-stamp-v1",
+                    "uploaded_source_sha256": "8fa6a72591fd3d88f937ad20768bad6e140b894cfc89a2d27af06336ad2b4999",
+                    "normalized_source_sha256": "02413dcce75f5c5d07346065870eee3ae350ff0e7e74d08d0c48eac218280ec9"
+                  }
+                ],
+                "submitted_stamp_sha256": "91465f9cd71497209b0bf92032fc5e4087b2110d12acb8e6f857c4bbc6f1f311",
+                "history": [
+                  {
+                    "id": "polynomial_differential_operator_yuki2583",
+                    "status": "AC",
+                    "url": "https://yukicoder.me/submissions/1203225",
+                    "url_kind": "submission",
+                    "checked_at_utc": "2026-12-01T19:49:53.721458+00:00",
+                    "source_match_method": "generated_preamble_metadata_normalized",
+                    "evidence_kind": "public_submission_page",
+                    "uploaded_source_sha256": "6e6e9729a8a9124e1a653b147159b2d768ae303118411efc8515bc4a5fef5bd7",
+                    "submission_sha256": "70265d65e88ba276458ef29690ec64b051e1c5a6133407ddc69958842db30531",
+                    "matched_current_generation": true,
+                    "source_hashes": {
+                      "Math/Polynomial_Differential_Operator.cpp": "ed826d7a44af3fd8ae9db60a71ebcd8e54dabd6ee51be815c5f495904ead0ee3"
+                    },
+                    "driver_sha256": "ff9f17525a351e234ee6e3a189180969e46bc10d0469ddbe27b35137c60d599f",
+                    "source_normalization_proofs": [
+                      {
+                        "normalization": "generated-preamble-metadata-v2",
+                        "uploaded_source_sha256": "6e6e9729a8a9124e1a653b147159b2d768ae303118411efc8515bc4a5fef5bd7",
+                        "normalized_source_sha256": "f23fbacf7e6ed6fcd67fb1725569567d21c51753465289d7d12b44def486b5eb"
+                      }
+                    ],
+                    "language": "C++23",
+                    "submission_time": "2026-11-30T09:36:24+09:00",
+                    "code_bytes": 93136,
+                    "response_sha256": "54b3576a1bf8ced7bcf918f10d0057f404ec0ec054f3c7aaf11e4c77e3052bac",
+                    "time_ms": 1147
+                  }
+                ]
+              }
+            ],
+            "evidence_kind": "public_submission_page",
+            "uploaded_source_sha256": "f289667c49e32ca34e98758ff035001b8f96c66b5b946c31ee023ff3450fbae4",
+            "matched_current_generation": true,
+            "source_hashes": {
+              "Math/Polynomial_Differential_Operator.cpp": "8939db2d2480523013e077b21b8117de36c07dfb0d7d9a646669fb7ab2e94bb8"
+            },
+            "driver_sha256": "ff9f17525a351e234ee6e3a189180969e46bc10d0469ddbe27b35137c60d599f",
+            "source_normalization_proofs": [
+              {
+                "normalization": "generated-preamble-stamp-v1",
+                "uploaded_source_sha256": "f289667c49e32ca34e98758ff035001b8f96c66b5b946c31ee023ff3450fbae4",
+                "normalized_source_sha256": "e61bbb38f9bc20326308cc145b43fd06c2924191f828529ddaf50311aa104b2c"
+              }
+            ],
+            "language": "C++23",
+            "submission_time": "2026-12-15T14:36:58+09:00",
+            "code_bytes": 94020,
+            "response_sha256": "e8015643084b14eadf8b015bdd1c56c6bc79d786440a4c82106ef33dfa6dfd8e",
+            "time_ms": 1054
+          }
+        ],
+        "submitted_stamp_sha256": "0ee4c04dd36f580a735497f2ac9fac23e107b2ef55480604d00f82f879d785b5",
+        "embedded_submission_url_at_upload": "https://yukicoder.me/submissions/1206088",
+        "submitted_file_lf_sha256": "22b72a946b8e345a3636d6c01ea26310f3cac0e09ecbb62c80baf45f552d8d90"
       },
       "source_hashes": {
-        "Math/Polynomial_Differential_Operator.cpp": "8939db2d2480523013e077b21b8117de36c07dfb0d7d9a646669fb7ab2e94bb8"
+        "Math/Polynomial_Differential_Operator.cpp": "9c670204edf38cf8276f8da37253ba5e4249ac5ceaa570aceeda036b109b7d1e"
       },
-      "submission_sha256": "4aab1e6cf9ed446724904c3c823cbefa129af6fc2cc042b0b751b866af78f5bb",
+      "submission_sha256": "f2a151ffd05243df9188378ef068debbf72819bcad58af58ff22ac5abe371581",
       "submission": "Verify/current/submissions/polynomial_differential_operator_yuki2583.cpp",
-      "bytes": 94020,
-      "judge_status": "要再提出（ソース変更）",
+      "bytes": 125163,
+      "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "ff9f17525a351e234ee6e3a189180969e46bc10d0469ddbe27b35137c60d599f",
@@ -227276,6 +227780,63 @@
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "9fd4b9a729f71ccee7ea22ddc0a82fbe635b63260866619f4be4700405fef305",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "multivariate_fps_composition",
+      "libraries": [
+        "Math/Multivariate_FPS_Composition.cpp"
+      ],
+      "driver": "Verify/current/drivers/multivariate_fps_composition_main.cpp",
+      "title": "C - Compose Your Library",
+      "problem_url": "https://atcoder.jp/contests/xmascon24/tasks/xmascon24_c",
+      "selection_reason": "一変数多項式に多変数の級数を代入し、各変数で次数を打ち切った係数を全て照合できる。定数項が非零の入力も含む。",
+      "samples": [
+        {
+          "input": "3\n4 2000 1000000\n2\n2 3\n3 2 6 4 5 1\n",
+          "output": "9006004 12004000 36012000 48008000 66010000 74002000\n",
+          "source": "https://atcoder.jp/contests/xmascon24/tasks/xmascon24_c",
+          "origin": "AtCoderの公式例 1"
+        },
+        {
+          "input": "4\n20 24 12 24\n1\n10\n0 1 1 2 3 5 8 13 21 34\n",
+          "output": "20 24 36 96 204 456 960 1992 4020 7968\n",
+          "source": "https://atcoder.jp/contests/xmascon24/tasks/xmascon24_c",
+          "origin": "AtCoderの公式例 2"
+        },
+        {
+          "input": "15\n2 3 6 11 23 47 106 235 551 1301 3159 7741 19320 48629 123867\n3\n3 3 3\n1 1 2 3 5 7 11 15 22 30 42 56 77 101 135 176 231 297 385 490 627 792 1002 1255 1575 1958 2436\n",
+          "output": "205001 2733669 22444763 8201007 115532895 978118598 182867184 683781124 283511483 82010070 135215245 487076637 271695954 473451928 217234716 349364028 711882268 472200539 360235417 248161311 666997398 886133207 465643853 863287257 136771343 714472215 407369010\n",
+          "source": "https://atcoder.jp/contests/xmascon24/tasks/xmascon24_c",
+          "origin": "AtCoderの公式例 3"
+        }
+      ],
+      "submission_urls": [
+        "https://atcoder.jp/contests/xmascon24/submissions/81647401"
+      ],
+      "stamp_submission": "line",
+      "coverage": [
+        "multivariate_fps_compose"
+      ],
+      "limitations": "変数がない場合、幅1の軸、幅の順序の変更、空の外側多項式、法以上の係数、入力検査と積が2^18までの範囲は独立テストで確認する。",
+      "acl_required": false,
+      "group": "multivariate_fps_composition_20261224",
+      "source_hashes": {
+        "Math/Multivariate_FPS_Composition.cpp": "b455dc9b0bb5073de99a275b20fe69b0910983761ae736864f8352855926f140"
+      },
+      "submission_sha256": "2ebfcc10c12b65e1e02060b82324b60fb61fee204eb592fcc666a4fe395061f5",
+      "submission": "Verify/current/submissions/multivariate_fps_composition.cpp",
+      "bytes": 225142,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "27054a43525c5697ac3dad30894934446ca23327ad47a5e6d94c5d003e199789",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },

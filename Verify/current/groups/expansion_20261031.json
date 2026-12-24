@@ -2140,20 +2140,21 @@
     {
       "id": "matrix_power",
       "libraries": [
-        "Math/Matrix.cpp"
+        "Math/Matrix_Power.cpp"
       ],
       "driver": "Verify/current/drivers/matrix_power_main.cpp",
+      "allow_custom_io": true,
       "title": "Pow of Matrix",
       "problem_url": "https://judge.yosupo.jp/problem/pow_of_matrix",
-      "selection_reason": "Library Checkerの対応問題を公開APIへ素直に変換。外部Mint/ACLの代わりにVerify用の自作素数法型を同梱。",
-      "reference_url": "https://nyaannyaan.github.io/library/matrix/matrix.hpp",
+      "selection_reason": "指定した法で正方行列の非負整数乗を計算し、全成分を出力する。指数を64ビットで読み、係数の入出力は符号なし整数列の共通処理を使う。",
+      "reference_url": "https://cspages.ucalgary.ca/~eberly/Research/Papers/frobenius_report.pdf#page=2",
       "evidence_url": "https://judge.yosupo.jp/problem/pow_of_matrix",
       "coverage": [
-        "matrix_power",
-        "flat matrix ownership",
-        "provided exact field coefficient"
+        "MatrixPowerMod",
+        "Krylov basis and companion blocks",
+        "zero exponent and singular matrices"
       ],
-      "limitations": "オンライン未提出。0次元・矩形・特異・GF2/GF3/GF4・合成数法での積・コピー/例外・内部容量上限は独立参照ローカル試験で補足。",
+      "limitations": "問題の法は998244353。0次元、ほかの法、分解の失敗、ベクトルへの作用、入力検査を独立の参照計算で補う。",
       "samples": [
         {
           "input": "2 7\n0 1\n1 1\n",
@@ -2165,8 +2166,11 @@
       "submission_urls": [
         "https://judge.yosupo.jp/submission/420493",
         "https://judge.yosupo.jp/submission/422038",
-        "https://judge.yosupo.jp/submission/422040"
-      ]
+        "https://judge.yosupo.jp/submission/422040",
+        "https://judge.yosupo.jp/submission/426856",
+        "https://judge.yosupo.jp/submission/426910"
+      ],
+      "stamp_submission": "line"
     },
     {
       "id": "matrix_linear_system",

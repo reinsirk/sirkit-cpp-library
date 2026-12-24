@@ -25,7 +25,7 @@ class PerformanceCaseTests(unittest.TestCase):
     def setUpClass(cls):
         cls.entries = {e["id"]: e for e in prepare_verify.collect()}
 
-    def test_all_non_library_checker_libraries_have_two_meaningful_profiles(self):
+    def test_all_non_library_checker_libraries_have_expected_profiles(self):
         all_libraries = {p for e in self.entries.values() for p in e["libraries"]}
         lc_libraries = {p for e in self.entries.values() if "judge.yosupo.jp/problem/" in (e.get("problem_url") or "") for p in e["libraries"]}
         # A library with an LC fixture can also have deterministic cases for other APIs.
@@ -35,8 +35,13 @@ class PerformanceCaseTests(unittest.TestCase):
         for library, identifier in cases.LIBRARY_VERIFY_IDS.items():
             self.assertEqual(self.entries[identifier]["libraries"][0], library)
             self.assertNotIn("judge.yosupo.jp/problem/", self.entries[identifier].get("problem_url") or "")
-            self.assertEqual(len(cases.plans_for_library(library)), 2)
-            for p in cases.plans_for_library(library):
+            plans = cases.plans_for_library(library)
+            if identifier == "multivariate_fps_composition":
+                self.assertCountEqual([p["scenario"] for p in plans],
+                                      ["one_wide_axis", "balanced_square", "binary_axes"])
+            else:
+                self.assertEqual(len(plans), 2, library)
+            for p in plans:
                 self.assertEqual(p["scale_claim"], "CI_workload_not_problem_max")
                 self.assertTrue(p["oracle"] and p["dimensions"])
                 self.assertEqual(cases.case_plans(identifier), cases.plans_for_library(library))

@@ -1,0 +1,43 @@
+{
+  "entries": [
+    {
+      "id": "multivariate_fps_composition",
+      "libraries": [
+        "Math/Multivariate_FPS_Composition.cpp"
+      ],
+      "driver": "Verify/current/drivers/multivariate_fps_composition_main.cpp",
+      "title": "C - Compose Your Library",
+      "problem_url": "https://atcoder.jp/contests/xmascon24/tasks/xmascon24_c",
+      "selection_reason": "一変数多項式に多変数の級数を代入し、各変数で次数を打ち切った係数を全て照合できる。定数項が非零の入力も含む。",
+      "samples": [
+        {
+          "input": "3\n4 2000 1000000\n2\n2 3\n3 2 6 4 5 1\n",
+          "output": "9006004 12004000 36012000 48008000 66010000 74002000\n",
+          "source": "https://atcoder.jp/contests/xmascon24/tasks/xmascon24_c",
+          "origin": "AtCoderの公式例 1"
+        },
+        {
+          "input": "4\n20 24 12 24\n1\n10\n0 1 1 2 3 5 8 13 21 34\n",
+          "output": "20 24 36 96 204 456 960 1992 4020 7968\n",
+          "source": "https://atcoder.jp/contests/xmascon24/tasks/xmascon24_c",
+          "origin": "AtCoderの公式例 2"
+        },
+        {
+          "input": "15\n2 3 6 11 23 47 106 235 551 1301 3159 7741 19320 48629 123867\n3\n3 3 3\n1 1 2 3 5 7 11 15 22 30 42 56 77 101 135 176 231 297 385 490 627 792 1002 1255 1575 1958 2436\n",
+          "output": "205001 2733669 22444763 8201007 115532895 978118598 182867184 683781124 283511483 82010070 135215245 487076637 271695954 473451928 217234716 349364028 711882268 472200539 360235417 248161311 666997398 886133207 465643853 863287257 136771343 714472215 407369010\n",
+          "source": "https://atcoder.jp/contests/xmascon24/tasks/xmascon24_c",
+          "origin": "AtCoderの公式例 3"
+        }
+      ],
+      "submission_urls": [
+        "https://atcoder.jp/contests/xmascon24/submissions/81647401"
+      ],
+      "stamp_submission": "line",
+      "coverage": [
+        "multivariate_fps_compose"
+      ],
+      "limitations": "変数がない場合、幅1の軸、幅の順序の変更、空の外側多項式、法以上の係数、入力検査と積が2^18までの範囲は独立テストで確認する。",
+      "acl_required": false
+    }
+  ]
+}

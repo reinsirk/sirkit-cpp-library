@@ -34,6 +34,8 @@ def render(root: Path) -> dict[Path,bytes]:
     for output, (header_part, body_part) in sources.items():
         header = header_part.read_text().rstrip() + '\n//\n// [同梱FPS/NTT]\n' + overview
         body = body_part.read_text().rstrip()
+        if body_part.parent == fps_composition:
+            body = (fps_composition / 'grid.inc').read_text().rstrip() + '\n\n' + body
         if body_part.parent == polynomial_roots:
             gcd_overview = (polynomial_gcd / 'header.inc').read_text().split('// API一覧\n', 1)[1].rstrip()
             header += '\n//\n// [同梱の多項式GCDと逆元]\n' + gcd_overview

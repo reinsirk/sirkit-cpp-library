@@ -17,6 +17,8 @@ except ImportError:
 
 
 LIBRARIES = {
+    "matrix_power_example.cpp": "Math/Matrix_Power.cpp",
+    "multivariate_fps_composition_example.cpp": "Math/Multivariate_FPS_Composition.cpp",
     "heap_selection_example.cpp": "Algorithm/Heap_Selection.cpp",
     "wide_prefix_sum_example.cpp": "DataStructure/Wide_Prefix_Sum.cpp",
     "extremum_search_example.cpp": "Algorithm/Extremum_Search.cpp",

@@ -65,6 +65,7 @@ LIBRARY_VERIFY_IDS = {
     "Algorithm/Optimal_Adjacent_Merge.cpp": "optimal_adjacent_merge_dp_n",
     "Math/Floor_Sum_Moments.cpp": "floor_sum_moments_abc402_g",
     "Math/Floor_Path_Product.cpp": "floor_path_product_abc429_g",
+    "Math/Multivariate_FPS_Composition.cpp": "multivariate_fps_composition",
     "Math/Relaxed_Convolution.cpp": "relaxed_convolution_abc315_ex",
     "Math/Mixed_Radix.cpp": "permutation_rank_decimal_yuki696",
 }
@@ -384,6 +385,13 @@ PROFILES = {
         ("weighted_reverse_mixed_modulus", {"q": 100, "n": 999999937, "m": 1000000000, "a": 999999999, "r": 999292928},
          {"q": 33, "n": 29, "m": 43, "a": 42, "r": 243968},
          "Descending exponents form at most two geometric intervals. Modulus has both unit and nilpotent components.")),
+    "multivariate_fps_composition": (
+        ("one_wide_axis", {"axes": 1, "width": 65536, "constant": 2}, {"axes": 1, "width": 71, "constant": 2},
+         "Univariate composition with all coefficients present and nonzero inner constant."),
+        ("balanced_square", {"axes": 2, "width": 256, "constant": 1}, {"axes": 2, "width": 17, "constant": 1},
+         "Both axes require composition and reconstruction in the coefficient ring."),
+        ("binary_axes", {"axes": 16, "width": 2, "constant": 3}, {"axes": 6, "width": 2, "constant": 3},
+         "Maximum axis count with a long outer polynomial and small total degree.")),
     "relaxed_convolution_abc315_ex": (
         ("constant_dense_feedback", {"n": 200000}, {"n": 65},
          "Force F_i=1 using the reciprocal of the triangular count of pairs i+j<n."),
@@ -453,6 +461,7 @@ VALIDITY = {
     "optimal_adjacent_merge_dp_n": "Library workload: n up to 200000, 0<=a_i<=1e9, optimal cost fits uint64_t.",
     "floor_sum_moments_abc402_g": "1<=q<=100000; 1<=n,m<=1000000; 0<=a,b1,b2<m.",
     "floor_path_product_abc429_g": "1<=q<=100; 1<=n,m,r<=1e9; 0<=a,b<m; 1<=x<r.",
+    "multivariate_fps_composition": "1<=K<=16, 2<=n_1<=...<=n_K, 1<=M,N=product(n_i)<=65536, coefficients in [0,998244353).",
     "relaxed_convolution_abc315_ex": "1<=n<=200000; 0<=A_i<998244353.",
     "permutation_rank_decimal_yuki696": "1<=n<=100000; a permutation of 1..n.",
 }
@@ -521,6 +530,37 @@ def _floor_path(plan, inp, out):
             answer %= ring
         inp.line(n, modulus, slope, intercept, base, ring)
         out.line(answer)
+
+
+def _multivariate_fps_composition(plan, inp, out):
+    # F(t)=(1+t)^r and G=d*product(1-a_i*x_i)^(-1)-1.
+    # Each answer factor is a negative binomial series with exponent -r.
+    prime = 998244353
+    dims = plan["dimensions"]
+    k, width, d = dims["axes"], dims["width"], dims["constant"]
+    m = width ** k
+    r = m - 1
+    inverse = [0, 1]
+    outer = [1]
+    for i in range(2, m):
+        inverse.append(-(prime // i) * inverse[prime % i] % prime)
+    for i in range(1, m):
+        outer.append(outer[-1] * (r - i + 1) * inverse[i] % prime)
+    inner, answer = [d], [pow(d, r, prime)]
+    for a in range(2, k + 2):
+        stride = len(inner)
+        for j in range(1, width):
+            ratio = a * (r + j - 1) * inverse[j] % prime
+            for i in range((j - 1) * stride, j * stride):
+                inner.append(inner[i] * a % prime)
+                answer.append(answer[i] * ratio % prime)
+    inner[0] -= 1
+    inp.line(m)
+    inp.line(*outer)
+    inp.line(k)
+    inp.line(*([width] * k))
+    inp.line(*inner)
+    out.line(*answer)
 
 
 def _relaxed(plan, inp, out):
@@ -1709,6 +1749,7 @@ def generate(plan, inp, out):
         "optimal_adjacent_merge_dp_n": _adjacent_merge,
         "floor_sum_moments_abc402_g": _floor_moments,
         "floor_path_product_abc429_g": _floor_path,
+        "multivariate_fps_composition": _multivariate_fps_composition,
         "relaxed_convolution_abc315_ex": _relaxed,
         "permutation_rank_decimal_yuki696": _mixed_radix,
     }
