@@ -125,6 +125,39 @@ def _tokens(text: str) -> list[_Token]:
     return result
 
 
+def compact_submission(text: str) -> str:
+    """文字列・出典・プリプロセッサ行を保護し、説明コメントと余分な空白を省く。"""
+    if re.search(r"\\[ \t]*\r?\n", text) or "__LINE__" in text or "\0" in text:
+        raise ValueError("行継続・行番号・NULを含む提出コードは短縮できません")
+    protected = []
+    parts = []
+    end = 0
+    for token in _tokens(text):
+        if token.kind not in ("literal", "comment"):
+            continue
+        parts.append(text[end:token.start])
+        end = token.end
+        value = token.text
+        if value.startswith("/*SIRKIT_NS_REWRITE") or (
+            value.startswith("//") and not re.search(r"https?://|SPDX|[Cc]opyright|^// Library:", value)
+        ):
+            parts.append(" ")
+        else:
+            protected.append(value)
+            parts.append("\0")
+    parts.append(text[end:])
+    lines = []
+    for line in "".join(parts).split("\n"):
+        line = line.strip()
+        if not line:
+            continue
+        if not line.startswith("#"):
+            line = re.sub(r" *([,;(){}]) *| += +", lambda m: m[0].strip(), line)
+        lines.append(line)
+    values = iter(protected)
+    return re.sub("\0", lambda _: next(values), "\n".join(lines)) + "\n"
+
+
 def _directives(text: str, tokens: list[_Token]) -> list[_Directive]:
     result = []
     covered = last_code_end = 0

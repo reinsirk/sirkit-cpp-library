@@ -51,6 +51,36 @@ class CompileSettingsTests(unittest.TestCase):
         with self.repository():
             return verify.prepare(check=False)[0]
 
+    def test_yukicoder_compacts_only_oversized_submissions_before_stamping(self):
+        self.entry.update(problem_url="https://yukicoder.me/problems/no/2583", stamp_submission="line",
+                          submission_urls=["https://yukicoder.me/submissions/123"])
+        source = ('// SPDX-License-Identifier: CC0-1.0\n#define VALUE (1)\n'
+                  'auto s = R"(// x, y\n    a = b)";\nint/**/x = 42; // explanation\n')
+        name = self.entry["libraries"][0]
+        self.write(name, source)
+        self.assertIn(source.encode(), self.render())
+        self.write(name, source + "// padding\n" * 11000)
+        full = self.render(skip_runtime_checks=False)
+        self.assertLess(len(full), 128 * 1024)
+        self.assertGreater(len(full) + full.count(b"\n"), 128 * 1024)
+        data = self.render()
+        self.assertIn(b'R"(// x, y\n    a = b)"', data)
+        self.assertIn(b"#define VALUE (1)\n", data)
+        self.assertIn(b"// SPDX-License-Identifier: CC0-1.0", data)
+        self.assertNotIn(b"padding", data)
+        self.assertLessEqual(len(data) + data.count(b"\n"), 128 * 1024)
+        body = b"".join(line for line in data.splitlines(True)
+                        if not line.startswith((b"// Verify-SHA256:", b"// Submission:")))
+        self.assertEqual(data.splitlines()[1], b"// Verify-SHA256: " + verify.digest(body).encode())
+        self.entry["problem_url"] = "https://atcoder.jp/contests/example"
+        self.assertIn(b"padding", self.render())
+
+    def test_yukicoder_rejects_oversized_literal(self):
+        self.entry["problem_url"] = "https://yukicoder.me/problems/no/2583"
+        self.write(self.entry["libraries"][0], 'auto s = "' + "a" * 131072 + '";\n')
+        with self.assertRaisesRegex(ValueError, "128 KiB"):
+            self.render()
+
     def test_default_source_and_metadata_preserve_previous_bytes(self):
         expected = ('#define SKIP_RUNTIME_CHECKS\n// Verify: ' + self.entry["problem_url"] + '\n\n'
                     '// Library: DataStructure/example.cpp\n' + self.library + '\n\n'

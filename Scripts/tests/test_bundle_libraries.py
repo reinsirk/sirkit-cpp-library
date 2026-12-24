@@ -83,6 +83,29 @@ class BundleTests(unittest.TestCase):
         result,meta=self.render('// API\n'+A,'// API\n'+A+'int line=__LINE__;\n');self.assertIn('#line '+str(meta['removals'][0]['after_line']),result.decode());self.assertIn('__LINE__',result.decode())
     def test_no_optimization_flag(self):
         result,meta=optimize_modules([self.module(A),self.module(A)],deduplicate=False);self.assertFalse(meta['removals']);self.assertEqual(result.count(b'int a;'),2)
+    def test_compact_crlf_limit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / 'Math/A.cpp'
+            source.parent.mkdir()
+            source.write_text('// ' + 'x' * 2048 + '\n#include <sys/mman.h>\n' + A)
+            manifest = root / 'Variants/manifest.json'
+            manifest.parent.mkdir()
+            entry = dict(source='Math/A.cpp', source_sha256=digest(source.read_bytes()),
+                         path='Variants/GCC/Math/A.cpp', compiler='GCC', fast=False)
+            manifest.write_text(json.dumps(dict(entries=[entry])))
+            out = root / 'out.cpp'
+            cmd = [sys.executable, str(SCRIPTS/'bundle_libraries.py'), '--root', tmp,
+                   '--library', 'Math/A.cpp', '--output', str(out), '--limit-kib', '1']
+            self.assertEqual(subprocess.run(cmd, capture_output=True).returncode, 2)
+            self.assertFalse(out.exists())
+            report = json.loads(subprocess.check_output(cmd + ['--compact']))
+            data = out.read_bytes()
+            self.assertIn(b'#include <sys/mman.h>', data)
+            self.assertEqual(report['crlf_bytes'], len(data) + data.count(b'\n'))
+            self.assertLessEqual(report['crlf_bytes'], 1024)
+            self.assertEqual(subprocess.run(cmd + ['--allow-oversize'], capture_output=True).returncode, 2)
+
     def test_cli_limit_no_overwrite(self):
         with tempfile.TemporaryDirectory()as tmp:
             root=Path(tmp);source=root/'Math/A.cpp';source.parent.mkdir();source.write_text('// '+('x'*(LIMIT+1))+'\n'+A);manifest=root/'Variants/manifest.json';manifest.parent.mkdir();manifest.write_text(json.dumps(dict(entries=[dict(source='Math/A.cpp',source_sha256=digest(source.read_bytes()),path='Variants/GCC/Math/A.cpp',compiler='GCC',fast=False)])));output=root/'out.cpp';output.write_text('sentinel');report=root/'report.json';cmd=[sys.executable,str(SCRIPTS/'bundle_libraries.py'),'--root',str(root),'--library','Math/A.cpp','--output',str(output),'--report',str(report)];r=subprocess.run(cmd,capture_output=True,text=True);self.assertEqual(r.returncode,2,r.stderr);self.assertEqual(output.read_text(),'sentinel');self.assertFalse(json.loads(report.read_text())['accepted']);r=subprocess.run(cmd+['--allow-oversize'],capture_output=True,text=True);self.assertEqual(r.returncode,0,r.stderr);self.assertGreater(output.stat().st_size,LIMIT)
