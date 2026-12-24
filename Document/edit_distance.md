@@ -1,10 +1,15 @@
 # 編集距離
 
-挿入・削除・置換の回数が最小になるように、一方の文字列をもう一方に変えます。
+[Edit_Distance.cpp](../String/Edit_Distance.cpp) で、一方の文字列をもう一方に変えるための挿入・削除・置換の最小回数を求めます。
+
+距離だけなら `edit_distance`、上限以下のときだけ距離を求めるなら `edit_distance_at_most` を使います。どこを編集するかも知りたいときは、同じファイルの [edit_alignment](edit_alignment.md) で操作列を復元できます。
 
 ```cpp
 assert(sirkit::edit_distance("kitten", "sitting") == 3);
 assert(!sirkit::edit_distance_at_most("kitten", "sitting", 2));
+const auto alignment = sirkit::edit_alignment("kitten", "sitting");
+assert(alignment.distance == 3);
+assert(alignment.steps.front() == sirkit::EditAction::kReplace); // k → s
 ```
 
 ## `edit_distance`

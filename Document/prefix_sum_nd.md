@@ -2,8 +2,10 @@
 
 `CumulativeSum2D<T>` は長方形、`CumulativeSum3D<T>` は直方体の和を扱います。点に値を入れるなら `add → build → query`、領域に値を足すなら `imos → build → imos_get` の順で使います。
 
+[1次元の累積和](prefix_sum.md)と一緒に使うときは [Prefix_Sum.cpp](../Algorithm/Prefix_Sum.cpp) だけで足ります。多次元の型だけなら [Prefix_Sum_ND.cpp](../Algorithm/Prefix_Sum_ND.cpp) も使えます。
+
 ```cpp
-sirkit::CumulativeSum2D<long long> grid(3, 4);
+sirkit::CumulativeSum2D<std::int64_t> grid(3, 4);
 grid.add(0, 1, 5);
 grid.add(2, 3, 7);
 grid.build();
@@ -18,7 +20,7 @@ assert(grid.query(0, 1, 3, 4) == 12); // 行 [0, 3)、列 [1, 4)
 
 ```cpp
 std::vector<int> shape{2, 3, 4};
-sirkit::CumulativeSumND<long long, 3> sums(shape);
+sirkit::CumulativeSumND<std::int64_t, 3> sums(shape);
 std::vector<int> point{1, 0, 2};
 sums.add(point, 7);
 sums.build();
@@ -38,16 +40,18 @@ cover.build();
 assert(cover.imos_get(point) == 4);
 ```
 
-- `shape`、`point`、`left`、`right` はそれぞれ長さ `D` の整数型の `std::vector` または `Index`（`std::array<std::size_t, D>`）です。左右で異なる型を使えます。
+- `shape`、`point`、`left`、`right` はそれぞれ長さ `D` の整数型の `std::vector` または `CumulativeSumND<T, D>::Index`（`std::array<std::size_t, D>`）です。左右で異なる型を使えます。
 - 各要素は `std::size_t` に収まる非負整数です。検査有効時は、vector の長さが違うと `std::invalid_argument`、値や座標が範囲外なら `std::out_of_range` を送出します。
-- vector からの変換は1本につき時間・一時領域ともに `O(D)` です。渡した vector への参照は保持しません。`shape()` の戻り値は常に `const Index &` です。
+- vector からの変換は1本につき時間・一時領域ともに `O(D)` です。渡した vector への参照は保持しません。`shape()` の戻り値は常に `const CumulativeSumND<T, D>::Index &` です。
 
 ## 構築
 
 ```text
 explicit CumulativeSum2D<T>(std::size_t h, std::size_t w);
 explicit CumulativeSum3D<T>(std::size_t h, std::size_t w, std::size_t d);
-explicit CumulativeSumND<T, D>(const Index &shape);
+explicit CumulativeSumND<T, D>(const CumulativeSumND<T, D>::Index &shape);
+template <std::integral I>
+explicit CumulativeSumND<T, D>(const std::vector<I> &shape);
 ```
 
 各軸の長さを指定します。時間・領域は `O(M+D)` です。長さ0の軸があれば、時間・領域は `O(D)` です。`T{}` が加法の単位元となり、中間結果が収まる型を選びます。
@@ -95,10 +99,10 @@ T imos_get(std::size_t i, std::size_t j) const;
 ## `shape`
 
 ```text
-const Index &shape() const noexcept;
+const CumulativeSumND<T, D>::Index &shape() const noexcept;
 ```
 
-各軸の長さを `O(1)` で返します。
+各軸の長さへの参照を `O(1)` で返します。本体の破棄後には参照を使えません。
 
 3次元の点は `(i, j, k)`、領域は `(i1, j1, k1, i2, j2, k2)` の順で指定します。`CumulativeSumND<T, D>`（`D >= 1`）では各軸の順番を構築時と同じにします。
 

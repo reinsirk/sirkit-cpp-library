@@ -10,4 +10,8 @@ int main()
     const auto count = sirkit::count_subarrays_by_sum(
         values, {.minimum_sum = 3, .maximum_sum = 5, .maximum_length = 3});
     assert(count == 4);
+
+    // 長さが2以上で和が2になる区間は {3, -1} のみ。
+    assert(sirkit::count_subarrays_by_sum(
+        values, {.minimum_sum = 2, .maximum_sum = 2, .minimum_length = 2}) == 1);
 }

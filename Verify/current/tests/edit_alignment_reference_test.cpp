@@ -4,11 +4,30 @@
 #include <array>
 #include <cassert>
 #include <random>
+#include <span>
 #include <string>
 #include <vector>
 
 namespace
 {
+struct Token
+{
+    int value;
+    bool operator==(const Token &) const = default;
+};
+
+// 要素型と同じ名前空間の関数を、ライブラリ内の呼び出しに混ぜない。
+using Tokens = std::span<const Token>;
+template <class Equal>
+void edit_alignment(Tokens, Tokens, Equal) = delete;
+template <bool, class Equal>
+void edit_alignment_cost_row(Tokens, Tokens, Equal &) = delete;
+template <class Equal>
+void edit_alignment_split(Tokens, Tokens, Tokens, Equal &) = delete;
+template <class Equal>
+void append_edit_alignment(Tokens, Tokens, Equal &, sirkit::EditAlignment &, sirkit::EditAction,
+                           sirkit::EditAction) = delete;
+
 template <class A, class B, class Equal>
 void check(const A &a, const B &b, Equal equal)
 {
@@ -76,6 +95,9 @@ int main()
     const auto from_vectors = sirkit::edit_alignment(source, target, asymmetric);
     const auto from_spans = sirkit::edit_alignment(std::span{source}, std::span{target}, asymmetric);
     assert(from_vectors.distance == 1 && from_vectors.steps == from_spans.steps);
+    const std::vector<Token> tokens{{1}, {2}, {3}}, shorter{{1}, {3}};
+    assert(sirkit::edit_alignment(tokens, shorter).distance == 1);
+    check(shorter, tokens, equal);
     const std::array left{2, 5};
     const std::array right{1, 0, 2, 7, 2, 5};
     check(left, right, [](int x, int y)

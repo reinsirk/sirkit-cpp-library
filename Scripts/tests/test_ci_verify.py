@@ -67,6 +67,10 @@ class SelectionTests(unittest.TestCase):
             result = self.choose("String/Owned/components/body.inc")
         self.assertEqual(result["selected_ids"], ["alpha", "beta", "gamma"])
 
+    def test_matrix_changes_select_modular_power(self):
+        self.entries[0]["libraries"] = ["Math/Matrix_Power.cpp"]
+        self.assertIn("alpha", self.choose("Math/Matrix.cpp")["selected_ids"])
+
     def test_embedded_dependency_selects_consumer(self):
         self.entries[0]["libraries"] = ["DataStructure/Dynamic_Bitset.cpp"]
         self.entries[1]["libraries"] = ["Math/Binary_Matrix.cpp"]

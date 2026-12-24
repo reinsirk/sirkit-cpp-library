@@ -508,6 +508,7 @@
     "Math/Walsh_Hadamard.cpp": "bitwise_xor_convolution_reference_test.cpp"
   },
   "tests": {
+    "coverage_pair_sum_order_portable_test.cpp": ["Algorithm/Pair_Sum_Order.cpp"],
     "small_sort_reference_test.cpp": ["Algorithm/Small_Sort.cpp"],
     "radix_select_reference_test.cpp": ["Algorithm/Radix_Select.cpp"],
     "sorted_matrix_selection_reference_test.cpp": ["Algorithm/Sorted_Matrix_Selection.cpp"],
@@ -1403,6 +1404,9 @@
     "bitwise_xor_convolution_reference_test.cpp": ["Math/Walsh_Hadamard.cpp"]
   },
   "support": {
+    "coverage_pair_sum_order_portable_test.cpp": ["Verify/current/tests/pair_sum_order_reference_test.cpp", "Verify/current/tests/sorted_matrix_selection_reference_test.cpp"],
+    "pair_sum_order_reference_test.cpp": ["Verify/current/tests/sorted_matrix_selection_reference_test.cpp"],
+    "pair_product_order_reference_test.cpp": ["Verify/current/tests/sorted_matrix_selection_reference_test.cpp"],
     "coverage_atcoder_prime_binomial_test.cpp": ["Verify/current/tests/binomial_factorial_checks.hpp"],
     "coverage_binomial_boundaries_api_extra_test.cpp": ["Verify/current/tests/binomial_factorial_checks.hpp"],
     "coverage_binomial_factor_frontier_test.cpp": ["Verify/current/tests/binomial_factorial_checks.hpp"],

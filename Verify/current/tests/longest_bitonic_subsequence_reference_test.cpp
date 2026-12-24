@@ -12,6 +12,16 @@
 
 namespace
 {
+struct Token
+{
+    int value;
+    bool operator<(const Token &other) const { return value < other.value; }
+};
+
+// 順方向・逆方向とも、利用者側の同名関数を呼ばない。
+template <bool>
+void LISEndingLengths(const std::vector<Token> &) = delete;
+
 template <bool Strict, typename T>
 bool rises(const T &left, const T &right)
 {
@@ -105,6 +115,9 @@ int main()
     verify(std::vector<bool>{false, true, true, false}, 3);
     verify<false>(std::vector<bool>{false, true, true, false}, 4);
     verify(std::vector{0.25, 0.5, 0.125}, 3);
+    const std::vector<Token> tokens{{1}, {2}, {2}, {1}};
+    verify(tokens, 3);
+    verify<false>(tokens, 4);
 
     std::mt19937 random(60251);
     for (int trial = 0; trial < 1600; ++trial)

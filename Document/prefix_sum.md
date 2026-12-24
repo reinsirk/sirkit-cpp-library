@@ -1,14 +1,21 @@
 # 累積和
 
-`sirkit::PrefixSum<T>` は固定した1次元配列の区間和を繰り返し求めるときに使います。添字は0始まりで、区間の右端は含みません。
+[Prefix_Sum.cpp](../Algorithm/Prefix_Sum.cpp) には1次元と多次元の累積和が入っています。添字は0始まりで、どの軸も区間の右端を含みません。
 
-`PrefixSum` の構築では、`std::vector` をそのまま渡して要素型を推論できます。
+- 固定した配列の区間和には `PrefixSum<T>` を使います。`std::vector` を渡すと要素型を推論できます。
+- 長方形なら `CumulativeSum2D<T>`、直方体なら `CumulativeSum3D<T>`、一般の $D$ 次元なら `CumulativeSumND<T, D>` です。[多次元累積和](prefix_sum_nd.md)では点に加算して領域の和を求める方法と、領域に加算して点の値を求める方法を選べます。
 
 ```cpp
 const std::array<std::int64_t, 4> a{3, -1, 4, 2};
 const sirkit::PrefixSum<std::int64_t> sums(a);
 assert(sums.prefix(2) == 2); // a[0] + a[1]
 assert(sums.sum(1, 4) == 5); // a[1] + a[2] + a[3]
+
+sirkit::CumulativeSum2D<int> grid(3, 4);
+grid.add(0, 1, 5);
+grid.add(2, 3, 7);
+grid.build();
+assert(grid.query(0, 1, 3, 4) == 12); // 行 [0, 3)、列 [1, 4)
 ```
 
 ## `PrefixSum`
@@ -21,12 +28,12 @@ explicit PrefixSum(std::span<const T> values = {});
 
 ## 値を読みながら構築する
 
-```cpp
+```text
 template <class ValueAt>
 PrefixSum(std::size_t n, ValueAt value_at);
 ```
 
-元の配列を残す必要がない場合は、要素数 `n` と、添字 `i` を受け取ってその位置の値を返す関数 `value_at` を渡します。次の例では、標準入力の整数を順番に読みながら累積和を作ります。合計の型は明示します。
+元の配列を残す必要がない場合は、要素数 `n` と、添字 `i` を受け取ってその位置の値を返す関数 `value_at` を渡します。次の例では合計の型を明示し、標準入力の整数を順番に読みながら累積和を作ります。
 
 ```cpp
 std::size_t n;
@@ -68,7 +75,5 @@ std::size_t size() const noexcept;
 `prefix` と `sum` の範囲外指定は `std::out_of_range` になります。`SKIP_RUNTIME_CHECKS` を定義する場合は有効な範囲を渡します。
 
 [使用例](../Examples/prefix_sum_example.cpp) · [Verifyコード](../Verify/current/submissions/prefix_sum.cpp) · [Static Range Sum](https://judge.yosupo.jp/problem/static_range_sum)
-
-長方形や直方体の和には[多次元累積和](prefix_sum_nd.md)を使えます。
 
 [アルゴリズム解説](algorithms/prefix_sum.md)

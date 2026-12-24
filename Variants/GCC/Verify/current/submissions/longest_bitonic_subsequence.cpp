@@ -76,6 +76,7 @@ void check_lis_value(const T& value) {
 namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_REWRITE_END_V1*/ {
 template <bool Strict, bool Prefix, class T>
 auto LISLengths(const std::vector<T>& v) {
+    const auto less = [](const T &a, const T &b) { return static_cast<bool>(a < b); };
     std::vector<T> tails;
     tails.reserve(std::min(v.size(), std::size_t{64}));
     std::vector<std::size_t> lengths;
@@ -85,11 +86,11 @@ auto LISLengths(const std::vector<T>& v) {
 #ifndef SKIP_RUNTIME_CHECKS
         /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::check_lis_value(value);
 #endif
-        const bool extend = tails.empty() || (Strict ? tails.back() < value : !(value < tails.back()));
+        const bool extend = tails.empty() || (Strict ? less(tails.back(), value) : !less(value, tails.back()));
         if (extend) tails.push_back(value);
         else {
-            if constexpr (Strict) *std::lower_bound(tails.begin(), tails.end(), value) = value;
-            else *std::upper_bound(tails.begin(), tails.end(), value) = value;
+            if constexpr (Strict) *std::lower_bound(tails.begin(), tails.end(), value, less) = value;
+            else *std::upper_bound(tails.begin(), tails.end(), value, less) = value;
         }
         if constexpr (Prefix) lengths[i++] = tails.size();
     }
@@ -113,6 +114,7 @@ namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_R
 template <bool Strict, class Index, class T>
 std::vector<std::size_t> LISIndicesImpl(const std::vector<T>& v) {
     if (v.empty()) return {};
+    const auto less = [](const T &a, const T &b) { return static_cast<bool>(a < b); };
     std::vector<Index> tails;
     auto previous = std::make_unique_for_overwrite<Index[]>(v.size());
     tails.reserve(std::min(v.size(), std::size_t{64}));
@@ -124,12 +126,12 @@ std::vector<std::size_t> LISIndicesImpl(const std::vector<T>& v) {
 #ifndef SKIP_RUNTIME_CHECKS
         /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::check_lis_value(v[i]);
 #endif
-        if (Strict ? v[tails.back()] < v[i] : !(v[i] < v[tails.back()])) {
+        if (Strict ? less(v[tails.back()], v[i]) : !less(v[i], v[tails.back()])) {
             previous[i] = tails.back();
             tails.push_back(static_cast<Index>(i));
             continue;
         }
-        if (Strict ? !(v[tails.front()] < v[i]) : v[i] < v[tails.front()]) {
+        if (Strict ? !less(v[tails.front()], v[i]) : less(v[i], v[tails.front()])) {
             tails.front() = static_cast<Index>(i);
             continue;
         }
@@ -137,7 +139,7 @@ std::vector<std::size_t> LISIndicesImpl(const std::vector<T>& v) {
         while (count != 0) {
             const auto half = count / 2;
             const auto mid = lo + half;
-            const bool before = Strict ? v[tails[mid]] < v[i] : !(v[i] < v[tails[mid]]);
+            const bool before = Strict ? less(v[tails[mid]], v[i]) : !less(v[i], v[tails[mid]]);
             lo = before ? mid + 1 : lo;
             count = before ? count - half - 1 : half;
         }
@@ -546,12 +548,12 @@ std::vector<std::size_t> LISIndicesSelected(const std::vector<T>& v) {
             if (choice != 0) return LISIndicesWithValues<Strict,Index>(v);
         }
     }
-    return LISIndicesImpl<Strict,Index>(v);
+    return detail::LISIndicesImpl<Strict,Index>(v);
 }
 template <bool Strict, std::uint32_t kNarrowSize = std::numeric_limits<std::uint32_t>::max(), class T>
 std::vector<std::size_t> LISIndicesByWidth(const std::vector<T>& v) {
-    if (v.size() <= kNarrowSize) return LISIndicesSelected<Strict, std::uint32_t>(v);
-    return LISIndicesSelected<Strict, std::size_t>(v);
+    if (v.size() <= kNarrowSize) return detail::LISIndicesSelected<Strict, std::uint32_t>(v);
+    return detail::LISIndicesSelected<Strict, std::size_t>(v);
 }
 } // namespace reinsirk::detail
 template <bool Strict = true, class T>
@@ -560,7 +562,8 @@ std::vector<std::size_t> LISIndices(const std::vector<T>& v) {
 }
 template <bool Strict = true, class T>
 std::vector<T> LISSequence(const std::vector<T>& v) {
-    const auto indices = LISIndices<Strict>(v);
+    // 引数依存の名前探索で利用者側の同名関数が選ばれないようにする。
+    const auto indices = (LISIndices<Strict>)(v);
     std::vector<T> result;
     result.reserve(indices.size());
     for (auto i : indices) result.push_back(v[i]);
@@ -572,6 +575,7 @@ std::vector<T> LISSequence(const std::vector<T>& v) {
 #define SIRKIT_LIS_ENDING_LENGTHS_DEFINED
 template <bool Strict = true, class T>
 std::vector<std::size_t> LISEndingLengths(const std::vector<T>& v) {
+    const auto less = [](const T &a, const T &b) { return static_cast<bool>(a < b); };
     std::vector<T> tails;
     tails.reserve(std::min(v.size(), std::size_t{64}));
     std::vector<std::size_t> result;
@@ -580,12 +584,12 @@ std::vector<std::size_t> LISEndingLengths(const std::vector<T>& v) {
 #ifndef SKIP_RUNTIME_CHECKS
         /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::check_lis_value(value);
 #endif
-        if (tails.empty() || (Strict ? tails.back() < value : !(value < tails.back()))) {
+        if (tails.empty() || (Strict ? less(tails.back(), value) : !less(value, tails.back()))) {
             tails.push_back(value);
             result.push_back(tails.size());
         } else {
-            auto it = Strict ? std::lower_bound(tails.begin(), tails.end(), value)
-                             : std::upper_bound(tails.begin(), tails.end(), value);
+            auto it = Strict ? std::lower_bound(tails.begin(), tails.end(), value, less)
+                             : std::upper_bound(tails.begin(), tails.end(), value, less);
             const auto length = static_cast<std::size_t>(it - tails.begin()) + 1;
             *it = value;
             result.push_back(length);
@@ -613,8 +617,9 @@ template <bool Strict = true, typename T>
         return {};
     }
 
-    const auto from_left = LISEndingLengths<Strict>(values);
-    const auto from_right = LISEndingLengths<Strict>(std::vector<T>(values.rbegin(), values.rend()));
+    // 引数依存の名前探索で利用者側の同名関数が選ばれないようにする。
+    const auto from_left = (LISEndingLengths<Strict>)(values);
+    const auto from_right = (LISEndingLengths<Strict>)(std::vector<T>(values.rbegin(), values.rend()));
     std::size_t peak = 0, best = 0;
     for (std::size_t i = 0; i < n; ++i)
     {

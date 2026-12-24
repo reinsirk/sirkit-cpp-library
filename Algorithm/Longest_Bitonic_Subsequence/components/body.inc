@@ -20,8 +20,9 @@ template <bool Strict = true, typename T>
         return {};
     }
 
-    const auto from_left = LISEndingLengths<Strict>(values);
-    const auto from_right = LISEndingLengths<Strict>(std::vector<T>(values.rbegin(), values.rend()));
+    // 引数依存の名前探索で利用者側の同名関数が選ばれないようにする。
+    const auto from_left = (LISEndingLengths<Strict>)(values);
+    const auto from_right = (LISEndingLengths<Strict>)(std::vector<T>(values.rbegin(), values.rend()));
     std::size_t peak = 0, best = 0;
     for (std::size_t i = 0; i < n; ++i)
     {
