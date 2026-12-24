@@ -7,6 +7,11 @@ from itertools import combinations
 from math import fsum, gcd, hypot
 
 LIBRARY_VERIFY_IDS = {
+    "Algorithm/Dynamic_LIS.cpp": "dynamic_lis_edits",
+    "Algorithm/Subset_Sum_Table.cpp": "subset_sum_table_count",
+    "DataStructure/Dynamic_Interval_Scheduling.cpp": "dynamic_interval_scheduling_ndpc2026_e",
+    "DataStructure/Partially_Persistent_Union_Find.cpp": "partially_persistent_union_find_stamp_rally",
+    "Graph/Graph_Isomorphism.cpp": "graph_isomorphism_abc232_c",
     "Geometry/Delaunay_Triangulation.cpp": "delaunay_triangulation_reference",
     "String/DFA_Minimization.cpp": "dfa_minimization_reference",
     "Math/Labeled_Tree_Matching_Counts.cpp": "labeled_tree_matching_counts",
@@ -49,6 +54,30 @@ LIBRARY_VERIFY_IDS = {
 }
 
 PROFILES = {
+    "dynamic_lis_edits": (
+        ("insert_and_erase", {"n": 32768, "q": 2048}, {"n": 16, "q": 36},
+         "Inserting an odd value between consecutive even values keeps the sequence increasing."),
+        ("reverse_pairs", {"n": 32768, "q": 2048}, {"n": 24, "q": 24},
+         "Disjoint ordered value ranges. Replacing the first value in a pair switches its LIS between 1 and 2.")),
+    "subset_sum_table_count": (
+        ("repeated_hundreds", {"n": 100}, {"n": 12},
+         "Either take 99 or omit it. Each choice gives n distinct sums in its own residue class modulo 100."),
+        ("permuted_scores", {"n": 100}, {"n": 10},
+         "The numbers 1 through n cover all sums from zero to n(n+1)/2 regardless of order.")),
+    "dynamic_interval_scheduling_ndpc2026_e": (
+        ("overlapping_dominoes", {"n": 200000, "q": 200000}, {"n": 24, "q": 40},
+         "All two-day events are available, so the maximum is half the window length rounded down."),
+        ("duplicate_days", {"n": 200000, "q": 200000}, {"n": 24, "q": 40},
+         "Each odd day appears twice. At most one event fits per odd day in the inclusive window.")),
+    "partially_persistent_union_find_stamp_rally": (
+        ("balanced_rounds", {"n": 65536, "q": 100000}, {"n": 32, "q": 36},
+         "Two components of size s double in separate halves at known edge indices within a balanced round."),
+        ("redundant_chords", {"n": 50000, "q": 100000}, {"n": 14, "q": 24},
+         "Every chord is redundant. The endpoints cover z vertices when the path first reaches vertex z-1.")),
+    "graph_isomorphism_abc232_c": (
+        ("relabeled_prism", {"n": 8}, {"n": 6}, "A permutation preserves all edges of the prism."),
+        ("cubic_obstruction", {"n": 8}, {"n": 6},
+         "The prism and the cycle with opposite chords have equal degrees, but only one is bipartite.")),
     "zobrist_hash_rearrange_query": (
         ("reversed_distinct_values", {"n": 200000, "q": 200000}, {"n": 32, "q": 24},
          "Mirrored intervals contain the same values; shifting by two replaces distinct endpoints."),
@@ -252,6 +281,11 @@ PROFILES = {
 }
 
 VALIDITY = {
+    "dynamic_lis_edits": "Signed 64-bit values. Zero-based edits stay within capacity and use valid positions.",
+    "subset_sum_table_count": "TDPC A. At most 100 scores from 1 through 100.",
+    "dynamic_interval_scheduling_ndpc2026_e": "NDPC E. N, M and Q up to 200000, nonempty inclusive windows.",
+    "partially_persistent_union_find_stamp_rally": "AGC002 D. Simple connected graph, n,m,q<=100000, x<y and 3<=z<=n.",
+    "graph_isomorphism_abc232_c": "ABC232 C. Two simple undirected graphs, n<=8, equal edge counts, ordered endpoints.",
     "zobrist_hash_rearrange_query": "ABC367 F: N,Q<=200000, values in [1,N], and nonempty one-based intervals.",
     "delaunay_triangulation_reference": "Local points with N<=200000 and an axis span of at most 2e9.",
     "dfa_minimization_reference": "Local total binary automata with even state count 2<=N<=200000 and state numbers in [0,N).",
@@ -293,6 +327,106 @@ VALIDITY = {
         "H*W<=1e6, Q<=10000; Q<=100 when H*W<=250000; valid inclusive coordinates and int32 nonnegative values.",
     "union_find_order_statistics_rank": "N,Q<=200000; vertex IDs in[1,N] and ranks in[1,10].",
 }
+
+
+def dynamic_lis_cases(scenario, dims, inp, out):
+    n, q = dims["n"], dims["q"]
+    inp.line(n, q, n + 1)
+    if scenario == "insert_and_erase":
+        inp.line(*range(0, 2 * n, 2))
+        out.line(n)
+        for i in range(q // 2):
+            p = 8191 * i % (n + 1)
+            inp.line(0, p, 2 * p - 1)
+            out.line(n + 1)
+            inp.line(1, p)
+            out.line(n)
+        return
+    low = -(1 << 63)
+    inp.line(*(low + 4 * (i // 2) + 2 - i % 2 for i in range(n)))
+    out.line(n // 2)
+    for i in range(q):
+        # Open distinct pairs, then restore them in reverse order.
+        opening = i < q // 2
+        pair = 7919 * (i if opening else q - 1 - i) % (n // 2)
+        inp.line(2, 2 * pair, low + 4 * pair + (0 if opening else 2))
+        out.line(n // 2 + min(i + 1, q - 1 - i))
+
+
+def subset_sum_cases(scenario, dims, inp, out):
+    n = dims["n"]
+    inp.line(n)
+    if scenario == "repeated_hundreds":
+        inp.line(99, *([100] * (n - 1)))
+        out.line(2 * n)
+    else:
+        inp.line(*((37 * i) % n + 1 for i in range(n)))
+        out.line(n * (n + 1) // 2 + 1)
+
+
+def schedule_cases(scenario, dims, inp, out):
+    n, q = dims["n"], dims["q"]
+    dominoes = scenario == "overlapping_dominoes"
+    inp.line(n, n - 1 if dominoes else n, q)
+    if dominoes:
+        for day in range(n - 1, 0, -1):
+            inp.line(day, day + 1)
+    else:
+        for i in range(n):
+            day = 1 + 2 * (i % (n // 2))
+            inp.line(day, day)
+    for i in range(q):
+        left, right = sorted((1 + (8191 * i) % n, n - (997 * i) % n))
+        if i % 16 == 1:
+            right = left
+        inp.line(left, right)
+        out.line((right - left + 1) // 2 if dominoes else (right + 1) // 2 - left // 2)
+
+
+def persistent_stamp_cases(scenario, dims, inp, out):
+    n, q = dims["n"], dims["q"]
+    if scenario == "redundant_chords":
+        inp.line(n, 2 * n - 3)
+        inp.line(1, 2)
+        for v in range(3, n + 1):
+            inp.line(v - 1, v)
+            inp.line(1, v)
+        inp.line(q)
+        for i in range(q):
+            z = 3 + 997 * i % (n - 2)
+            inp.line(1, n, z)
+            out.line(max(1, 2 * z - 6))
+        return
+    inp.line(n, n - 1)
+    rounds = n.bit_length() - 1
+    for power in range(rounds):
+        size = 1 << power
+        for start in range(1, n, 2 * size):
+            inp.line(start, start + size)
+    inp.line(q)
+    for i in range(q):
+        size = 1 << ((i // 2) % (rounds - 1))
+        x = 1 + (i * 37) % size
+        y = 1 + n // 2 + (i * 97) % size
+        inp.line(x, y, 4 * size if i % 2 else 2 * size + 1)
+        # At the start of the round n/size components remain.
+        out.line(n - n // size + 1 + (i % 2) * (n // (4 * size)))
+
+
+def isomorphism_cases(scenario, dims, inp, out):
+    n = dims["n"]
+    half = n // 2
+    rungs = [(i, i + half) for i in range(half)]
+    prism = rungs + [(s + i, s + (i + 1) % half) for s in (0, half) for i in range(half)]
+    same = scenario == "relabeled_prism"
+    other = prism if same else rungs + [(i, (i + 1) % n) for i in range(n)]
+    inp.line(n, len(prism))
+    for u, v in prism:
+        inp.line(min(u, v) + 1, max(u, v) + 1)
+    perm = [i // 2 + (i % 2) * half + 1 for i in range(n)]
+    for u, v in reversed(other):
+        inp.line(*sorted((perm[u], perm[v])))
+    out.line("Yes" if same else "No")
 
 
 def interval_cases(scenario, dims, inp, out):
@@ -1185,6 +1319,11 @@ def zobrist_hash_cases(scenario, dims, inp, out):
 
 
 _GENERATORS = {
+    "dynamic_lis_edits": dynamic_lis_cases,
+    "subset_sum_table_count": subset_sum_cases,
+    "dynamic_interval_scheduling_ndpc2026_e": schedule_cases,
+    "partially_persistent_union_find_stamp_rally": persistent_stamp_cases,
+    "graph_isomorphism_abc232_c": isomorphism_cases,
     "zobrist_hash_rearrange_query": zobrist_hash_cases,
     "delaunay_triangulation_reference": delaunay_triangulation_reference_cases,
     "dfa_minimization_reference": dfa_minimization_reference_cases,

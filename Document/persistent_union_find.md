@@ -4,6 +4,8 @@
 永続配列と成分サイズによる結合を使い、経路圧縮は行いません。代表の取得・連結判定はO(log²(n+1))、結合は償却O(log²(n+1))です。
 全操作を先読みできる問題では、版の分岐を木で表し、rollback UFで処理する方が速い場合があります。このライブラリでは先読みせずに保存版を照会・更新できます。
 
+最新版にだけ辺を追加する場合は、[部分永続 Union Find](partially_persistent_union_find.md)で過去の連結性や成分サイズを最悪 $O(\log(n+1))$ 時間で調べられます。
+
 ## Union FindのAPI
 
 `PersistentUnionFind::Version` は版を指す非所有ハンドルです。型は `PersistentUnionFind::Node *` で、`PersistentUnionFind::Node` は `PersistentArray<int>::Node` の別名です。頂点番号は0以上 `n` 未満の整数で指定します。指定版には同じ保存領域の有効なハンドルを渡します。

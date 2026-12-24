@@ -44648,6 +44648,143 @@
       }
     },
     {
+      "id": "dynamic_interval_scheduling_ndpc2026_e",
+      "libraries": [
+        "DataStructure/Dynamic_Interval_Scheduling.cpp"
+      ],
+      "driver": "Verify/current/drivers/dynamic_interval_scheduling_ndpc2026_e_main.cpp",
+      "title": "E - Summer Vacation",
+      "problem_url": "https://atcoder.jp/contests/ndpc/tasks/ndpc2026_e",
+      "selection_reason": "全イベントを登録し、指定された日程に収まるイベントを最大何個選べるかを max_count(left, right) で求める。",
+      "coverage": [
+        "初期区間列からの構築",
+        "両端を含む日程から半開区間への変換",
+        "指定期間に収まる区間の最大個数"
+      ],
+      "limitations": "問題では登録した区間が変わらない。追加・削除後の最大個数と選んだID列はローカルで全探索や静的な貪欲法と照合する。",
+      "samples": [
+        {
+          "input": "5 3 3\n1 3\n4 5\n2 2\n1 5\n1 1\n3 5\n",
+          "output": "2\n0\n1\n",
+          "source": "https://atcoder.jp/contests/ndpc/tasks/ndpc2026_e",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "9 13 8\n4 6\n1 5\n8 9\n5 6\n1 7\n4 9\n4 6\n2 8\n5 6\n5 8\n2 6\n3 7\n1 3\n5 7\n5 7\n5 7\n3 4\n1 8\n2 6\n6 8\n8 9\n",
+          "output": "1\n1\n1\n0\n2\n1\n0\n1\n",
+          "source": "https://atcoder.jp/contests/ndpc/tasks/ndpc2026_e",
+          "origin": "AtCoder公式入力例2。"
+        },
+        {
+          "input": "4 5 6\n1 1\n1 1\n2 3\n4 4\n1 4\n1 4\n2 4\n1 3\n2 2\n4 4\n1 1\n",
+          "output": "3\n2\n2\n0\n1\n1\n",
+          "origin": "重複、1日のイベント、対象期間の端に接するイベントを含む独自例。"
+        }
+      ],
+      "gcc_optimization": "O3",
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/ndpc/submissions/81641103"
+      ],
+      "stamp_submission": "line",
+      "group": "dynamic_interval_scheduling_20261223",
+      "judge_record": {
+        "id": "dynamic_interval_scheduling_ndpc2026_e",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/ndpc/submissions/81641103",
+        "url_kind": "submission",
+        "problem_url": "https://atcoder.jp/contests/ndpc/tasks/ndpc2026_e",
+        "checked_at_utc": "2026-12-24T06:18:16.408951+00:00",
+        "matched_current_generation": true,
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_stamp_sha256": "4391dc37926c07b4428ad00ec1b14e17351b5382991cdf1fd4f8b28e5db82378",
+        "submitted_file_lf_sha256": "a9f8d53c3a61d0569b63673bc4e495021a1610f497d20dcb3cb39fc61246c756",
+        "embedded_submission_url_at_upload": null,
+        "source_hashes": {
+          "DataStructure/Dynamic_Interval_Scheduling.cpp": "89c2fcc1014d2fdf2cb2fb452f6bb58b08484f347b97b84ada28f03bc4219e6c"
+        },
+        "driver_sha256": "503f6146183ead6ea0c0e4fc21aba1d34fb5854cad8e8f59128cb736308d3e16",
+        "submission_sha256": "8323593d8cfdf779292d876b8516d2d2710567466666133c0251294864214621",
+        "submission_time": "2026-12-24T14:58:56+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 3,
+        "time_ms": 115,
+        "memory_kib": 49116,
+        "code_bytes": 52934,
+        "evidence_kind": "atcoder_user_confirmed",
+        "code_length_matches_local_crlf": true,
+        "submitted_source_downloaded": false,
+        "evidence_image_sha256": "8f3b3b15d90c0796f5c4e51fe51d6cec1d85012fa67d395058c42a4c6a5905ef"
+      },
+      "source_hashes": {
+        "DataStructure/Dynamic_Interval_Scheduling.cpp": "89c2fcc1014d2fdf2cb2fb452f6bb58b08484f347b97b84ada28f03bc4219e6c"
+      },
+      "submission_sha256": "8323593d8cfdf779292d876b8516d2d2710567466666133c0251294864214621",
+      "submission": "Verify/current/submissions/dynamic_interval_scheduling_ndpc2026_e.cpp",
+      "bytes": 51437,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "503f6146183ead6ea0c0e4fc21aba1d34fb5854cad8e8f59128cb736308d3e16",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "compile_settings": {
+        "gcc_optimization": "O3"
+      }
+    },
+    {
+      "id": "dynamic_lis_edits",
+      "libraries": [
+        "Algorithm/Dynamic_LIS.cpp"
+      ],
+      "driver": "Verify/current/drivers/dynamic_lis_edits_main.cpp",
+      "title": "挿入・削除・置換の直後に最長増加部分列の長さを求める",
+      "verification_kind": "local_regression",
+      "selection_reason": "同じ列を繰り返し編集し、先頭や末尾への挿入と同値を含む狭義LISを検査する。",
+      "coverage": [
+        "挿入・削除・置換",
+        "同値の扱いと空列",
+        "符号付き64ビット整数の両端"
+      ],
+      "samples": [
+        {
+          "input": "4 3 5\n3 1 4 4\n0 2 2\n2 4 5\n1 1\n",
+          "output": "2\n3\n4\n3\n",
+          "origin": "列に2を挿入し、末尾の4を5に置換してから1を削除する。 二重ループのDPで算出。"
+        },
+        {
+          "input": "0 7 3\n0 0 9223372036854775807\n0 0 -9223372036854775808\n0 2 9223372036854775807\n2 1 0\n1 2\n1 0\n1 0\n",
+          "output": "0\n1\n2\n2\n3\n2\n1\n0\n",
+          "origin": "整数の両端を含む列に同じ値を挿入してから、空になるまで削除する。 二重ループのDPで算出。"
+        },
+        {
+          "input": "5 5 6\n5 4 3 2 1\n2 2 3\n1 1\n0 0 0\n0 5 6\n2 3 4\n",
+          "output": "1\n1\n1\n2\n3\n4\n",
+          "origin": "降順の列の両端を延ばし、途中の値を変更する。 二重ループのDPで算出。"
+        }
+      ],
+      "acl_required": false,
+      "group": "dynamic_lis_20261224",
+      "source_hashes": {
+        "Algorithm/Dynamic_LIS.cpp": "2e3b8eb377576e1bd03addb8faa6d690e3ae32e191742d02ac9b0d997ea369a0"
+      },
+      "submission_sha256": "7e3c254976fc3991058e1d39c69df55f94cda6953b2c01f5a4bbd4c39ce2d37f",
+      "submission": "Verify/current/submissions/dynamic_lis_edits.cpp",
+      "bytes": 57883,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": false,
+      "driver_sha256": "e36044d67bdd1069cfe086ac3ca7d6514c2c59fb0ec282237dd1d5af7d6a36ad",
+      "support_source_hashes": {},
+      "io_mode": "local_driver",
+      "io_source_hashes": {}
+    },
+    {
       "id": "dynamic_palindrome",
       "libraries": [
         "String/Dynamic_Palindrome.cpp"
@@ -151212,6 +151349,162 @@
       }
     },
     {
+      "id": "diameter_two_three_coloring_reference",
+      "libraries": [
+        "Graph/Diameter_Two_Three_Coloring.cpp"
+      ],
+      "driver": "Verify/current/tests/diameter_two_three_coloring_reference_test.cpp",
+      "title": "直径2以下のグラフの3彩色の独立参照テスト",
+      "verification_kind": "local_reference",
+      "selection_reason": "小さい無向グラフの彩色を全探索し、許す色を指定した場合も含めて可否と彩色を照合する。",
+      "samples": [
+        {
+          "input": "",
+          "output": ""
+        }
+      ],
+      "group": "graph_coloring_and_packing_20261222",
+      "source_hashes": {
+        "Graph/Diameter_Two_Three_Coloring.cpp": "9447ad26648e84b43720a12e36c977fe05d9cd3738bf84d0115c89844d0c0cb9"
+      },
+      "submission_sha256": "822474420a96fbc061bee75a3141a258b65325d9052360f49b065d0ec147c881",
+      "submission": "Verify/current/submissions/diameter_two_three_coloring_reference.cpp",
+      "bytes": 30719,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": false,
+      "driver_sha256": "9de1ca2ca3170b5cf98333d106b4a55931ea3784eae201a029d4330c888e58fb",
+      "support_source_hashes": {},
+      "io_mode": "local_driver",
+      "io_source_hashes": {}
+    },
+    {
+      "id": "minimum_cost_spanning_tree_packing_reference",
+      "libraries": [
+        "Graph/Minimum_Cost_Spanning_Tree_Packing.cpp"
+      ],
+      "driver": "Verify/current/tests/minimum_cost_spanning_tree_packing_reference_test.cpp",
+      "title": "辺を共有しない全域木の最小費用パッキングの独立参照テスト",
+      "verification_kind": "local_reference",
+      "selection_reason": "辺を全域木に振り分ける全探索で最小費用を求め、返された各木の連結性と辺の重複も調べる。",
+      "samples": [
+        {
+          "input": "",
+          "output": ""
+        }
+      ],
+      "group": "graph_coloring_and_packing_20261222",
+      "source_hashes": {
+        "Graph/Minimum_Cost_Spanning_Tree_Packing.cpp": "9ab85308a468605e2ec4580660b4457347de7f44c64fd8e6ffde985b4aced1bd"
+      },
+      "submission_sha256": "8aa1b973cd4d3a9e165337b4bacbf2ccc81621e1a6f9d5767108b47f23708c36",
+      "submission": "Verify/current/submissions/minimum_cost_spanning_tree_packing_reference.cpp",
+      "bytes": 18352,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": false,
+      "driver_sha256": "9bbb9ef8db3a2ed2b95f7eb775f7750f6745d313d2be29ca3e0e4728075098c3",
+      "support_source_hashes": {},
+      "io_mode": "local_driver",
+      "io_source_hashes": {}
+    },
+    {
+      "id": "graph_isomorphism_abc232_c",
+      "libraries": [
+        "Graph/Graph_Isomorphism.cpp"
+      ],
+      "driver": "Verify/current/drivers/graph_isomorphism_abc232_c_main.cpp",
+      "title": "C - Graph Isomorphism",
+      "problem_url": "https://atcoder.jp/contests/abc232/tasks/abc232_c",
+      "selection_reason": "2つのおもちゃの球を頂点、ひもを辺とみなし、無向グラフ同士の同型を判定する。",
+      "coverage": [
+        "無向単純グラフの同型判定",
+        "孤立頂点と辺のないグラフ",
+        "番号を付け替えたグラフの照合"
+      ],
+      "limitations": "最大8頂点。頂点の対応、色付き有向グラフ、多重辺、自己ループはローカルで全置換と照合する。",
+      "samples": [
+        {
+          "input": "4 4\n1 2\n1 3\n1 4\n3 4\n1 3\n1 4\n2 3\n3 4\n",
+          "output": "Yes\n",
+          "source": "https://atcoder.jp/contests/abc232/tasks/abc232_c",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "5 6\n1 2\n1 3\n1 4\n3 4\n3 5\n4 5\n1 2\n1 3\n1 4\n1 5\n3 5\n4 5\n",
+          "output": "No\n",
+          "source": "https://atcoder.jp/contests/abc232/tasks/abc232_c",
+          "origin": "AtCoder公式入力例2。"
+        },
+        {
+          "input": "8 0\n",
+          "output": "Yes\n",
+          "source": "https://atcoder.jp/contests/abc232/tasks/abc232_c",
+          "origin": "AtCoder公式入力例3。"
+        },
+        {
+          "input": "6 6\n1 2\n1 3\n2 3\n4 5\n4 6\n5 6\n1 2\n2 3\n3 4\n4 5\n5 6\n1 6\n",
+          "output": "No\n",
+          "origin": "全頂点の次数が2でも三角形2個と長さ6の閉路では連結成分数が異なる独自例。"
+        }
+      ],
+      "gcc_optimization": "O3",
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc232/submissions/81641107"
+      ],
+      "stamp_submission": "line",
+      "group": "graph_isomorphism_20261224",
+      "judge_record": {
+        "id": "graph_isomorphism_abc232_c",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc232/submissions/81641107",
+        "url_kind": "submission",
+        "problem_url": "https://atcoder.jp/contests/abc232/tasks/abc232_c",
+        "checked_at_utc": "2026-12-24T06:18:16.408951+00:00",
+        "matched_current_generation": true,
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_stamp_sha256": "291c9f53ce96eaffce17b8f314fb30f5e46ef0273e10821013458574205de674",
+        "submitted_file_lf_sha256": "560a2b544d991bb95ba568ca17692738bd73257423769fe51875d3948d26a911",
+        "embedded_submission_url_at_upload": null,
+        "source_hashes": {
+          "Graph/Graph_Isomorphism.cpp": "0b1f918eff42e35d5c8b756d89c6fd2ea5e0c1d8f0a504c0f0f4f3a9c56a66f2"
+        },
+        "driver_sha256": "3f37c875055a86490b5dbd54f4352e8af64151ca77a3c6b5bb82de0ade3eb18e",
+        "submission_sha256": "b0bd98aa7a8deb271114f4df63b0f084c18723bd416b91191135b23f7ba7ee88",
+        "submission_time": "2026-12-24T14:59:10+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 300,
+        "time_ms": 1,
+        "memory_kib": 3680,
+        "code_bytes": 46602,
+        "evidence_kind": "atcoder_user_confirmed",
+        "code_length_matches_local_crlf": true,
+        "submitted_source_downloaded": false,
+        "evidence_image_sha256": "e8c1b697b58d4b1b4dd031d314e0693ef5cf0fdd31301e8c99e25c8ecdf6075c"
+      },
+      "source_hashes": {
+        "Graph/Graph_Isomorphism.cpp": "0b1f918eff42e35d5c8b756d89c6fd2ea5e0c1d8f0a504c0f0f4f3a9c56a66f2"
+      },
+      "submission_sha256": "b0bd98aa7a8deb271114f4df63b0f084c18723bd416b91191135b23f7ba7ee88",
+      "submission": "Verify/current/submissions/graph_isomorphism_abc232_c.cpp",
+      "bytes": 45317,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "3f37c875055a86490b5dbd54f4352e8af64151ca77a3c6b5bb82de0ade3eb18e",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "compile_settings": {
+        "gcc_optimization": "O3"
+      }
+    },
+    {
       "id": "graph_metric_realization",
       "libraries": [
         "Graph/Graph_Metric_Realization.cpp"
@@ -151286,6 +151579,112 @@
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "db08a25f877c6c68a86e3a483fcac2da1522552d2b5f721129483b386496f0e6",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "diameter_two_three_coloring_local",
+      "libraries": [
+        "Graph/Diameter_Two_Three_Coloring.cpp"
+      ],
+      "driver": "Verify/current/drivers/diameter_two_three_coloring_local_main.cpp",
+      "title": "直径2以下のグラフで各頂点に許された色を使って3彩色できるか判定する",
+      "verification_kind": "local_regression",
+      "selection_reason": "使える色を制限した場合と全色を許す場合を調べる。彩色できたときは各頂点の色と全辺の両端を確かめる。",
+      "coverage": [
+        "全色を許す奇数長の閉路と車輪グラフ",
+        "頂点ごとに2色を許す三角形の彩色の可否"
+      ],
+      "samples": [
+        {
+          "input": "5 5 0\n0 1\n1 2\n2 3\n3 4\n4 0\n",
+          "output": "Yes\n",
+          "origin": "五角形に沿って順に色0、1、0、1、2を割り当てる。"
+        },
+        {
+          "input": "6 10 0\n0 1\n0 2\n0 3\n0 4\n0 5\n1 2\n2 3\n3 4\n4 5\n5 1\n",
+          "output": "No\n",
+          "origin": "中心と違う2色だけでは周囲の五角形を塗れない。"
+        },
+        {
+          "input": "3 3 1\n3 5 6\n0 1\n1 2\n2 0\n",
+          "output": "Yes\n",
+          "origin": "頂点0、1、2にそれぞれ色0、2、1を使える。"
+        },
+        {
+          "input": "3 3 1\n3 3 3\n0 1\n1 2\n2 0\n",
+          "output": "No\n",
+          "origin": "三角形の各頂点に同じ2色だけを許すと彩色できない。"
+        }
+      ],
+      "acl_required": false,
+      "group": "graph_optimization_local_20261224",
+      "source_hashes": {
+        "Graph/Diameter_Two_Three_Coloring.cpp": "9447ad26648e84b43720a12e36c977fe05d9cd3738bf84d0115c89844d0c0cb9"
+      },
+      "submission_sha256": "a1e45b5aaa375af97c69e47bf4b87d65cb7390c68edbcc1da0aa663bcb0ba3b5",
+      "submission": "Verify/current/submissions/diameter_two_three_coloring_local.cpp",
+      "bytes": 34324,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": false,
+      "driver_sha256": "6ef9c62570002f93c761e4e6050a8b1ad14e1c47e67e2eafb00714a027e6e995",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "minimum_cost_spanning_tree_packing_local",
+      "libraries": [
+        "Graph/Minimum_Cost_Spanning_Tree_Packing.cpp"
+      ],
+      "driver": "Verify/current/drivers/minimum_cost_spanning_tree_packing_local_main.cpp",
+      "title": "辺を共有しない全域木を指定本数作る最小費用を求める",
+      "verification_kind": "local_regression",
+      "selection_reason": "安い辺をまとめて1本の木にすると次の木を作れない例と、必要な本数を作れない例を調べる。",
+      "coverage": [
+        "全域木の間での辺の交換",
+        "平行辺と自己辺、負の費用",
+        "辺数が足りても全域木をそろえられない場合"
+      ],
+      "samples": [
+        {
+          "input": "4 8 2\n0 0 -20\n0 1 9\n0 1 -4\n0 2 -3\n0 3 -2\n1 2 -1\n2 3 0\n1 3 1\n",
+          "output": "-9\n",
+          "origin": "自己辺を外し、安い順に選んだ6辺を 2–0–1–3 と 0–3–2–1 の2本の道に分ける。"
+        },
+        {
+          "input": "3 4 2\n0 1 1\n0 1 2\n0 1 3\n1 2 4\n",
+          "output": "Impossible\n",
+          "origin": "頂点2に接する辺が1本しかない。"
+        },
+        {
+          "input": "2 2 2\n0 1 9223372036854775807\n1 0 -9223372036854775808\n",
+          "output": "-1\n",
+          "origin": "符号付き64ビット整数の両端を重みにした平行辺を1本ずつ使う。"
+        }
+      ],
+      "acl_required": false,
+      "group": "graph_optimization_local_20261224",
+      "source_hashes": {
+        "Graph/Minimum_Cost_Spanning_Tree_Packing.cpp": "9ab85308a468605e2ec4580660b4457347de7f44c64fd8e6ffde985b4aced1bd"
+      },
+      "submission_sha256": "ea0aeaeba6fc52acd06bfab60ab0895c74b1e1283f07605bccbc079c262901d6",
+      "submission": "Verify/current/submissions/minimum_cost_spanning_tree_packing_local.cpp",
+      "bytes": 21320,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": false,
+      "driver_sha256": "873c2bdc0cbb623eb4f0686be9450cc43a398d0b664b99db472a5b7795ffe379",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -230207,6 +230606,51 @@
       }
     },
     {
+      "id": "offline_range_count_sum",
+      "allow_custom_io": true,
+      "libraries": [
+        "DataStructure/Offline_Range_Count_Sum.cpp"
+      ],
+      "driver": "Verify/current/drivers/offline_range_count_sum_main.cpp",
+      "title": "Static Range Sum with Upper Bound",
+      "problem_url": "https://judge.yosupo.jp/problem/static_range_sum_with_upper_bound",
+      "selection_reason": "全ての上限を先に読み、区間ごとの個数と和を照会順にまとめて復元する。オンラインで1問ずつ処理するWeightedWaveletMatrixの検証も残す。",
+      "samples": [
+        {
+          "input": "9 4\n3 2 5 2 1 4 3 2 1\n1 4 2\n2 9 3\n0 8 4\n7 7 5\n",
+          "output": "2 4\n5 9\n7 17\n0 0\n",
+          "source": "https://judge.yosupo.jp/problem/static_range_sum_with_upper_bound",
+          "origin": "Library Checkerの公式例 example_00"
+        }
+      ],
+      "submission_urls": [
+        "https://judge.yosupo.jp/submission/426911"
+      ],
+      "stamp_submission": "line",
+      "coverage": [
+        "offline_range_count_sum_leq"
+      ],
+      "limitations": "符号付きの配列、空の配列、上限と同じ値の重複、入力検査とブロック境界は独立テストでも確認する。",
+      "acl_required": false,
+      "group": "offline_range_count_sum_20261224",
+      "source_hashes": {
+        "DataStructure/Offline_Range_Count_Sum.cpp": "335482e60adadfbcb9d8f86ce875505875c5091deb58a6a763eec98055d76990"
+      },
+      "submission_sha256": "5d671227b35848c2863c6e4f9a1635191a873ada654dc58f54d10598e89dd03d",
+      "submission": "Verify/current/submissions/offline_range_count_sum.cpp",
+      "bytes": 33647,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "fec71c4ff3f4bd16e51baf13de6da572f99a321b5d0b05a086ced70ddb3285d1",
+      "support_source_hashes": {
+        "Verify/current/common/unsigned_batch_io.hpp": "16834c8442bb4eb89b16966feb4d32a9491ff115466d39b71d2d7e9b00cda233",
+        "Verify/current/common/unsigned_block_input.hpp": "564fabba8e0a97417d4c5aa2ef266ca4812785b7a89b3952e9f74a44a04afed3"
+      },
+      "io_mode": "custom_online_io",
+      "io_source_hashes": {}
+    },
+    {
       "id": "ordered_multiset_extrema",
       "libraries": [
         "DataStructure/Ordered_Multiset.cpp"
@@ -231433,6 +231877,192 @@
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "a2f2716548ed83a38d078b38149f8530c5b38a444bc63176b5950d6d7cd6a5f5",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "partially_persistent_union_find_path_query",
+      "libraries": [
+        "DataStructure/Partially_Persistent_Union_Find.cpp"
+      ],
+      "driver": "Verify/current/drivers/partially_persistent_union_find_path_query_main.cpp",
+      "title": "Union Path Query (Medium)（初めて連結した版）",
+      "problem_url": "https://yukicoder.me/problems/no/2295",
+      "selection_reason": "重みが小さい順に辺を追加し、初めて同じ成分になった版から2点間の最小の最大辺重みを求める。照会の答えが次の辺の端点を変える。",
+      "coverage": [
+        "first_connected と成功した結合の番号",
+        "unite のコールバックで併合前のサイズを取得",
+        "root による成分の距離和の参照"
+      ],
+      "limitations": "任意の過去の版から分岐する Library Checker の Persistent Unionfind には対応しない。指定版の照会と成分列挙はローカルの全履歴と照合する。",
+      "samples": [
+        {
+          "input": "5 1 10\n1 0 1\n2 0 1\n1 1 2\n2 0 2\n3 1\n2 4 1\n1 1 4\n4 1\n1 4 4\n3 1\n",
+          "output": "1\n2\n5\n-1\n17\n",
+          "source": "https://yukicoder.me/problems/no/2295",
+          "origin": "公式入力例。独立Floyd minimax参照とも照合。"
+        },
+        {
+          "input": "10 2 12\n1 0 14\n2 0 2\n1 2 22\n1 1 28\n1 7 94\n2 4 6\n3 8\n1 5 126\n1 3 212\n1 6 223\n1 9 245\n3 6\n",
+          "output": "14\n-1\n0\n4135\n",
+          "source": "https://yukicoder.me/problems/no/2295",
+          "origin": "公式入力例。独立Floyd minimax参照とも照合。"
+        },
+        {
+          "input": "4 2 11\n1 3 91\n1 0 111\n2 1 0\n3 2\n2 0 1\n1 1 210\n1 2 230\n3 1\n2 3 3\n2 0 3\n2 1 2\n",
+          "output": "-1\n313\n-1\n943\n0\n111\n210\n",
+          "source": "https://yukicoder.me/problems/no/2295",
+          "origin": "公式入力例。独立Floyd minimax参照とも照合。"
+        },
+        {
+          "input": "6 0 14\n2 0 0\n2 0 5\n1 1 0\n1 1 1\n4 2\n1 3 1\n1 0 1\n2 3 1\n3 1\n1 4 7\n2 4 0\n1 5 1000000000\n3 5\n2 1 5\n",
+          "output": "0\n-1\n1\n5\n7\n8778268\n1000000000\n",
+          "origin": "重み0、結合済みの辺、同じ重みでの合流と最大重みを含む独自例。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://yukicoder.me/submissions/1208414"
+      ],
+      "stamp_submission": "line",
+      "group": "partially_persistent_union_find_20261223",
+      "judge_record": {
+        "id": "partially_persistent_union_find_path_query",
+        "status": "AC",
+        "url": "https://yukicoder.me/submissions/1208414",
+        "url_kind": "submission",
+        "problem_url": "https://yukicoder.me/problems/no/2295",
+        "checked_at_utc": "2026-12-24T06:18:16.408951+00:00",
+        "matched_current_generation": true,
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_stamp_sha256": "c1ffff2865388db1f590684479e94f38e94b6667a2b75df89ebbd40b9a4a95fa",
+        "submitted_file_lf_sha256": "1e99c2b7ac14adfdccb230b48020d14ee1e70fe7c70c187a94c60aa5c9f4c5a6",
+        "embedded_submission_url_at_upload": null,
+        "source_hashes": {
+          "DataStructure/Partially_Persistent_Union_Find.cpp": "9121edcd0bc122f84eeea80ca0c9b4cc8f05db35f17b4655fd11ea8d55b13556"
+        },
+        "driver_sha256": "b9259ac67777ff9ab20d5e0cb2913270b0daec6445a80b6ef1527cd211f3d77f",
+        "submission_sha256": "c306a3e270abe978b40fe2ca4e0827791b5c05a6ffbac4850217d782f7894ab0",
+        "evidence_kind": "public_submission_page",
+        "submission_time": "2026-12-24T15:02:32+09:00",
+        "judged_time": "2026-12-24T15:02:59+09:00",
+        "language": "C++23 (gcc 15.3.0 + boost 1.92.0 + ACL)",
+        "time_ms": 29,
+        "memory_kb": 7424,
+        "memory_unit_display": "KB",
+        "code_bytes": 34030,
+        "case_count": 56,
+        "response_sha256": "1477c0652f1b143f5e798ea274b919b96a2d88f8d7c7dae338d951efcb7c7035",
+        "uploaded_source_sha256": "1e99c2b7ac14adfdccb230b48020d14ee1e70fe7c70c187a94c60aa5c9f4c5a6",
+        "source_match_method": "verified_stamped_file_lf_and_single_submission_annotation",
+        "source_normalization_proofs": [
+          {
+            "normalization": "generated-preamble-stamp-v1",
+            "uploaded_source_sha256": "1e99c2b7ac14adfdccb230b48020d14ee1e70fe7c70c187a94c60aa5c9f4c5a6",
+            "normalized_source_sha256": "d02e3c1f9f86c9fdf296a01cd77cf1ac0f1e501293b2df8d2335f5df81ff0c1a"
+          }
+        ]
+      },
+      "source_hashes": {
+        "DataStructure/Partially_Persistent_Union_Find.cpp": "9121edcd0bc122f84eeea80ca0c9b4cc8f05db35f17b4655fd11ea8d55b13556"
+      },
+      "submission_sha256": "c306a3e270abe978b40fe2ca4e0827791b5c05a6ffbac4850217d782f7894ab0",
+      "submission": "Verify/current/submissions/partially_persistent_union_find_path_query.cpp",
+      "bytes": 34086,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "b9259ac67777ff9ab20d5e0cb2913270b0daec6445a80b6ef1527cd211f3d77f",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "partially_persistent_union_find_stamp_rally",
+      "libraries": [
+        "DataStructure/Partially_Persistent_Union_Find.cpp"
+      ],
+      "driver": "Verify/current/drivers/partially_persistent_union_find_stamp_rally_main.cpp",
+      "title": "Stamp Rally（2成分の和集合）",
+      "problem_url": "https://atcoder.jp/contests/agc002/tasks/agc002_d",
+      "selection_reason": "2点から到達できる頂点数が目標に達する最初の版を、2本のサイズ履歴から直接探す。単一の連結時刻では判定できない。",
+      "coverage": [
+        "first_union_size_at_least による最初の版の特定",
+        "結合が成功した版と元の辺番号の対応",
+        "2点が合流した後の重複の除去"
+      ],
+      "limitations": "グラフは連結で、照会には必ず答えがある。未達や同じ頂点からの照会はローカルで検証する。",
+      "samples": [
+        {
+          "input": "5 6\n2 3\n4 5\n1 2\n1 3\n1 4\n1 5\n6\n2 4 3\n2 4 4\n2 4 5\n1 3 3\n1 3 4\n1 3 5\n",
+          "output": "1\n2\n3\n1\n5\n5\n",
+          "source": "https://atcoder.jp/contests/agc002/tasks/agc002_d",
+          "origin": "AtCoder公式入力例。"
+        },
+        {
+          "input": "4 3\n1 2\n2 3\n3 4\n3\n1 2 3\n1 4 3\n1 2 4\n",
+          "output": "2\n1\n3\n",
+          "origin": "成分の重複や最終時点での成立を確かめるローカル例。"
+        },
+        {
+          "input": "7 7\n1 2\n3 4\n2 3\n1 4\n5 6\n5 7\n4 5\n8\n1 3 4\n1 3 5\n1 7 5\n1 7 6\n1 7 7\n5 6 3\n5 7 3\n2 5 6\n",
+          "output": "2\n7\n3\n6\n6\n6\n5\n5\n",
+          "origin": "冗長な辺の前後、合流する前後、しきい値を飛び越える結合を含む独自例。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/agc002/submissions/81641139"
+      ],
+      "stamp_submission": "line",
+      "group": "partially_persistent_union_find_20261223",
+      "judge_record": {
+        "id": "partially_persistent_union_find_stamp_rally",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/agc002/submissions/81641139",
+        "url_kind": "submission",
+        "problem_url": "https://atcoder.jp/contests/agc002/tasks/agc002_d",
+        "checked_at_utc": "2026-12-24T06:18:16.408951+00:00",
+        "matched_current_generation": true,
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_stamp_sha256": "1c3f622830da1ba4782abca9b97b16a592dff363c5723ce058c86607cd3a08cc",
+        "submitted_file_lf_sha256": "61fc6f830a0c15c01fefa6af65d44447ce89dfff87d8b45bef6c609ca671c237",
+        "embedded_submission_url_at_upload": null,
+        "source_hashes": {
+          "DataStructure/Partially_Persistent_Union_Find.cpp": "9121edcd0bc122f84eeea80ca0c9b4cc8f05db35f17b4655fd11ea8d55b13556"
+        },
+        "driver_sha256": "49895468a933dd9e99158d0ab557ee6607edd29c4324e6ea3a2c96001ec08857",
+        "submission_sha256": "5cc80ae602418caa75339df97bae1588803bf6db88aeed9fa01540a7b79b657e",
+        "submission_time": "2026-12-24T15:02:44+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 1000,
+        "time_ms": 43,
+        "memory_kib": 11588,
+        "code_bytes": 34181,
+        "evidence_kind": "atcoder_user_confirmed",
+        "code_length_matches_local_crlf": true,
+        "submitted_source_downloaded": false,
+        "evidence_image_sha256": "7ae129449e0543926448221bb4337a927cf20b1cabb565d71bfcb1abaaaf6e25"
+      },
+      "source_hashes": {
+        "DataStructure/Partially_Persistent_Union_Find.cpp": "9121edcd0bc122f84eeea80ca0c9b4cc8f05db35f17b4655fd11ea8d55b13556"
+      },
+      "submission_sha256": "5cc80ae602418caa75339df97bae1588803bf6db88aeed9fa01540a7b79b657e",
+      "submission": "Verify/current/submissions/partially_persistent_union_find_stamp_rally.cpp",
+      "bytes": 33230,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "49895468a933dd9e99158d0ab557ee6607edd29c4324e6ea3a2c96001ec08857",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -261701,6 +262331,174 @@
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "15a8ce0136f794e7be0c5e70da80d6c04490b7c6abbd315f24c695d2a0638953",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "subset_sum_table_count",
+      "libraries": [
+        "Algorithm/Subset_Sum_Table.cpp"
+      ],
+      "driver": "Verify/current/drivers/subset_sum_table_count_main.cpp",
+      "title": "A - コンテスト",
+      "problem_url": "https://atcoder.jp/contests/tdpc/tasks/tdpc_contest",
+      "reference_url": "https://codeforces.com/blog/entry/160077",
+      "selection_reason": "1 問も解かないときの 0 点を含めて、取り得る得点の種類数を count() で求める。既存の DynamicBitset の検証では各問題の配点に応じてビット列をシフトする。",
+      "coverage": [
+        "SubsetSumTable",
+        "count"
+      ],
+      "limitations": "同じ得点になる選び方の数は数えない。各和に初めて到達する接頭辞の長さは専用テストで全探索と照合する。",
+      "samples": [
+        {
+          "input": "3\n2 3 5\n",
+          "output": "7\n",
+          "origin": "TDPC A公式例1",
+          "source": "https://atcoder.jp/contests/tdpc/tasks/tdpc_contest"
+        },
+        {
+          "input": "10\n1 1 1 1 1 1 1 1 1 1\n",
+          "output": "11\n",
+          "origin": "TDPC A公式例2",
+          "source": "https://atcoder.jp/contests/tdpc/tasks/tdpc_contest"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/tdpc/submissions/81641159"
+      ],
+      "stamp_submission": "line",
+      "group": "subset_sum_table_20261224",
+      "judge_record": {
+        "id": "subset_sum_table_count",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/tdpc/submissions/81641159",
+        "url_kind": "submission",
+        "problem_url": "https://atcoder.jp/contests/tdpc/tasks/tdpc_contest",
+        "checked_at_utc": "2026-12-24T06:18:16.408951+00:00",
+        "matched_current_generation": true,
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_stamp_sha256": "803b8ae89a9194508a7e0089dd45552806cbb15650836f497eb6f52d25009672",
+        "submitted_file_lf_sha256": "41e7541fdf994d2b03a5b6977ca98946fa3de691fde5844d2bcf0e9922003c40",
+        "embedded_submission_url_at_upload": null,
+        "source_hashes": {
+          "Algorithm/Subset_Sum_Table.cpp": "e82ed490fad335af584db354c4ae0453895e163f3debe7f7e71a650493f3e4c8"
+        },
+        "driver_sha256": "021855a5f27c4953b9b130df55ca15997479f1015c811acf2f1b6e26661fae91",
+        "submission_sha256": "cd3fa58ae3a2e127b0790a45b172ca8c5d4a767bf6eca554e2bc30f152656f72",
+        "submission_time": "2026-12-24T15:05:09+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 2,
+        "time_ms": 1,
+        "memory_kib": 3604,
+        "code_bytes": 27918,
+        "evidence_kind": "atcoder_user_confirmed",
+        "code_length_matches_local_crlf": true,
+        "submitted_source_downloaded": false,
+        "evidence_image_sha256": "8f3b36caaf9efb7c8e642a9231f88de258103daccea3c0f325715e04eafb637a"
+      },
+      "source_hashes": {
+        "Algorithm/Subset_Sum_Table.cpp": "e82ed490fad335af584db354c4ae0453895e163f3debe7f7e71a650493f3e4c8"
+      },
+      "submission_sha256": "cd3fa58ae3a2e127b0790a45b172ca8c5d4a767bf6eca554e2bc30f152656f72",
+      "submission": "Verify/current/submissions/subset_sum_table_count.cpp",
+      "bytes": 27246,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "021855a5f27c4953b9b130df55ca15997479f1015c811acf2f1b6e26661fae91",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "subset_sum_table_restore",
+      "libraries": [
+        "Algorithm/Subset_Sum_Table.cpp"
+      ],
+      "driver": "Verify/current/drivers/subset_sum_table_restore_main.cpp",
+      "title": "B18 - Subset Sum with Restoration",
+      "problem_url": "https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_cq",
+      "reference_url": "https://codeforces.com/blog/entry/160077",
+      "selection_reason": "指定した和を作れない場合の判定と、カードを重複して使わずに元の番号を復元する処理を検証する。",
+      "coverage": [
+        "SubsetSumTable",
+        "restore"
+      ],
+      "limitations": "この問題ではどの解を出力してもよい。復元に使う接頭辞が最短かどうかと、値が 0 の要素の扱いは専用テストで調べる。",
+      "samples": [
+        {
+          "input": "3 7\n2 2 3\n",
+          "output": "3\n1 2 3\n",
+          "origin": "鉄則 B18公式例1",
+          "source": "https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_cq"
+        },
+        {
+          "input": "3 10\n1 2 4\n",
+          "output": "-1\n",
+          "origin": "鉄則 B18公式例2",
+          "source": "https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_cq"
+        },
+        {
+          "input": "10 100\n14 23 18 7 11 23 23 5 8 2\n",
+          "output": "6\n2 3 6 7 8 9\n",
+          "origin": "鉄則 B18公式例3",
+          "source": "https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_cq"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/tessoku-book/submissions/81641173"
+      ],
+      "stamp_submission": "line",
+      "group": "subset_sum_table_20261224",
+      "judge_record": {
+        "id": "subset_sum_table_restore",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/tessoku-book/submissions/81641173",
+        "url_kind": "submission",
+        "problem_url": "https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_cq",
+        "checked_at_utc": "2026-12-24T06:18:16.408951+00:00",
+        "matched_current_generation": true,
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_stamp_sha256": "809a0306afda7ba52aba748f1861b11a85c45f22a2b538fb46f3189cbb59526d",
+        "submitted_file_lf_sha256": "0afd32aac446e40297d092b674296f364ac99a56140484aaf042a65683b4f77f",
+        "embedded_submission_url_at_upload": null,
+        "source_hashes": {
+          "Algorithm/Subset_Sum_Table.cpp": "e82ed490fad335af584db354c4ae0453895e163f3debe7f7e71a650493f3e4c8"
+        },
+        "driver_sha256": "74a95b91112935a0f7a417c8e0563d5759be977bf58c3a68708b9dcb4bef4fec",
+        "submission_sha256": "1e1e43362392c0351c8d553c262303632d657f7ce5fdd04cfe00882f4b4a5b7f",
+        "submission_time": "2026-12-24T15:06:05+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 1000,
+        "time_ms": 2,
+        "memory_kib": 3960,
+        "code_bytes": 28284,
+        "evidence_kind": "atcoder_user_confirmed",
+        "code_length_matches_local_crlf": true,
+        "submitted_source_downloaded": false,
+        "evidence_image_sha256": "10c05640a386e8361f6f92e49001c314cc9c65d2bc2ed51e6e578717363c4951"
+      },
+      "source_hashes": {
+        "Algorithm/Subset_Sum_Table.cpp": "e82ed490fad335af584db354c4ae0453895e163f3debe7f7e71a650493f3e4c8"
+      },
+      "submission_sha256": "1e1e43362392c0351c8d553c262303632d657f7ce5fdd04cfe00882f4b4a5b7f",
+      "submission": "Verify/current/submissions/subset_sum_table_restore.cpp",
+      "bytes": 27605,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "74a95b91112935a0f7a417c8e0563d5759be977bf58c3a68708b9dcb4bef4fec",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },

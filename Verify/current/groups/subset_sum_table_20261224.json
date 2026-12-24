@@ -1,0 +1,80 @@
+{
+  "entries": [
+    {
+      "id": "subset_sum_table_count",
+      "libraries": [
+        "Algorithm/Subset_Sum_Table.cpp"
+      ],
+      "driver": "Verify/current/drivers/subset_sum_table_count_main.cpp",
+      "title": "A - コンテスト",
+      "problem_url": "https://atcoder.jp/contests/tdpc/tasks/tdpc_contest",
+      "reference_url": "https://codeforces.com/blog/entry/160077",
+      "selection_reason": "1 問も解かないときの 0 点を含めて、取り得る得点の種類数を count() で求める。既存の DynamicBitset の検証では各問題の配点に応じてビット列をシフトする。",
+      "coverage": [
+        "SubsetSumTable",
+        "count"
+      ],
+      "limitations": "同じ得点になる選び方の数は数えない。各和に初めて到達する接頭辞の長さは専用テストで全探索と照合する。",
+      "samples": [
+        {
+          "input": "3\n2 3 5\n",
+          "output": "7\n",
+          "origin": "TDPC A公式例1",
+          "source": "https://atcoder.jp/contests/tdpc/tasks/tdpc_contest"
+        },
+        {
+          "input": "10\n1 1 1 1 1 1 1 1 1 1\n",
+          "output": "11\n",
+          "origin": "TDPC A公式例2",
+          "source": "https://atcoder.jp/contests/tdpc/tasks/tdpc_contest"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/tdpc/submissions/81641159"
+      ],
+      "stamp_submission": "line"
+    },
+    {
+      "id": "subset_sum_table_restore",
+      "libraries": [
+        "Algorithm/Subset_Sum_Table.cpp"
+      ],
+      "driver": "Verify/current/drivers/subset_sum_table_restore_main.cpp",
+      "title": "B18 - Subset Sum with Restoration",
+      "problem_url": "https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_cq",
+      "reference_url": "https://codeforces.com/blog/entry/160077",
+      "selection_reason": "指定した和を作れない場合の判定と、カードを重複して使わずに元の番号を復元する処理を検証する。",
+      "coverage": [
+        "SubsetSumTable",
+        "restore"
+      ],
+      "limitations": "この問題ではどの解を出力してもよい。復元に使う接頭辞が最短かどうかと、値が 0 の要素の扱いは専用テストで調べる。",
+      "samples": [
+        {
+          "input": "3 7\n2 2 3\n",
+          "output": "3\n1 2 3\n",
+          "origin": "鉄則 B18公式例1",
+          "source": "https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_cq"
+        },
+        {
+          "input": "3 10\n1 2 4\n",
+          "output": "-1\n",
+          "origin": "鉄則 B18公式例2",
+          "source": "https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_cq"
+        },
+        {
+          "input": "10 100\n14 23 18 7 11 23 23 5 8 2\n",
+          "output": "6\n2 3 6 7 8 9\n",
+          "origin": "鉄則 B18公式例3",
+          "source": "https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_cq"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/tessoku-book/submissions/81641173"
+      ],
+      "stamp_submission": "line"
+    }
+  ]
+}

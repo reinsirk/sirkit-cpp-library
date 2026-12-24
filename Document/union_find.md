@@ -2,6 +2,12 @@
 
 連結成分を結合し、2頂点が同じ成分に属するかを調べます。頂点は`0<=v<n<=INT_MAX`です。
 
+## 過去の状態も必要なとき
+
+- 直前の結合を取り消すときは[巻き戻せる Union Find](rollback_union_find.md)を使います。
+- 最新版に辺を追加し、過去の連結性や初めて連結になった時刻を調べるときは[部分永続 Union Find](partially_persistent_union_find.md)を使います。
+- 任意の時点から別の結合を試すときは[完全永続 Union Find](persistent_union_find.md)を使います。
+
 ## API
 
 ### UnionFind

@@ -2,6 +2,10 @@
 
 各ライブラリは必要な標準ヘッダーを含み、単独で貼り付けられます。
 
+[Floor_Sum.cpp](Floor_Sum.cpp) だけで、一次式を定数で割って切り下げた商の和、添字で重み付けした和、二乗和、余りの最小値を求められます。[床関数の和の使い方](../Document/floor_sum.md)・[使用例](../Examples/floor_sum_example.cpp)
+
+整数の商 `n / i` が一定になる `i` の区間を列挙するなら [Floor_Quotients.cpp](Floor_Quotients.cpp)、床関数が作る階段に沿って積を取るなら [Floor_Path_Product.cpp](Floor_Path_Product.cpp) を使います。
+
 | ファイル | 対応する検証 |
 | --- | --- |
 | [Combination/Binomial_Mod.cpp](Combination/Binomial_Mod.cpp) | [Binomial Coefficient](../Verify/current/submissions/binomial_integer_split.cpp) |

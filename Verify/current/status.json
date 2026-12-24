@@ -4089,6 +4089,42 @@
       }
     },
     {
+      "id": "diameter_two_three_coloring_local",
+      "title": "直径2以下のグラフで各頂点に許された色を使って3彩色できるか判定する",
+      "status": "local_only",
+      "judge": "local",
+      "problem_url": null,
+      "libraries": [
+        "Graph/Diameter_Two_Three_Coloring.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Diameter_Two_Three_Coloring.cpp": "9447ad26648e84b43720a12e36c977fe05d9cd3738bf84d0115c89844d0c0cb9"
+      },
+      "submission": "Verify/current/submissions/diameter_two_three_coloring_local.cpp",
+      "submission_sha256": "a1e45b5aaa375af97c69e47bf4b87d65cb7390c68edbcc1da0aa663bcb0ba3b5",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true
+    },
+    {
+      "id": "diameter_two_three_coloring_reference",
+      "title": "直径2以下のグラフの3彩色の独立参照テスト",
+      "status": "local_only",
+      "judge": "local",
+      "problem_url": null,
+      "libraries": [
+        "Graph/Diameter_Two_Three_Coloring.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Diameter_Two_Three_Coloring.cpp": "9447ad26648e84b43720a12e36c977fe05d9cd3738bf84d0115c89844d0c0cb9"
+      },
+      "submission": "Verify/current/submissions/diameter_two_three_coloring_reference.cpp",
+      "submission_sha256": "822474420a96fbc061bee75a3141a258b65325d9052360f49b065d0ec147c881",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true
+    },
+    {
       "id": "dice_orientation_aoj_itp1_11_c",
       "title": "Dice III",
       "status": "current_ac",
@@ -5144,6 +5180,31 @@
       "submission_in_sync": true
     },
     {
+      "id": "dynamic_interval_scheduling_ndpc2026_e",
+      "title": "E - Summer Vacation",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/ndpc/tasks/ndpc2026_e",
+      "libraries": [
+        "DataStructure/Dynamic_Interval_Scheduling.cpp"
+      ],
+      "source_hashes": {
+        "DataStructure/Dynamic_Interval_Scheduling.cpp": "89c2fcc1014d2fdf2cb2fb452f6bb58b08484f347b97b84ada28f03bc4219e6c"
+      },
+      "submission": "Verify/current/submissions/dynamic_interval_scheduling_ndpc2026_e.cpp",
+      "submission_sha256": "8323593d8cfdf779292d876b8516d2d2710567466666133c0251294864214621",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/ndpc/submissions/81641103",
+        "submission_sha256": "8323593d8cfdf779292d876b8516d2d2710567466666133c0251294864214621",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 115
+      }
+    },
+    {
       "id": "dynamic_lichao_line",
       "title": "Line Add Get Min",
       "status": "current_ac",
@@ -5194,6 +5255,24 @@
         "source_match": "exact",
         "time_ms": 332.0
       }
+    },
+    {
+      "id": "dynamic_lis_edits",
+      "title": "挿入・削除・置換の直後に最長増加部分列の長さを求める",
+      "status": "local_only",
+      "judge": "local",
+      "problem_url": null,
+      "libraries": [
+        "Algorithm/Dynamic_LIS.cpp"
+      ],
+      "source_hashes": {
+        "Algorithm/Dynamic_LIS.cpp": "2e3b8eb377576e1bd03addb8faa6d690e3ae32e191742d02ac9b0d997ea369a0"
+      },
+      "submission": "Verify/current/submissions/dynamic_lis_edits.cpp",
+      "submission_sha256": "7e3c254976fc3991058e1d39c69df55f94cda6953b2c01f5a4bbd4c39ce2d37f",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true
     },
     {
       "id": "dynamic_palindrome",
@@ -7864,6 +7943,31 @@
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
+    },
+    {
+      "id": "graph_isomorphism_abc232_c",
+      "title": "C - Graph Isomorphism",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc232/tasks/abc232_c",
+      "libraries": [
+        "Graph/Graph_Isomorphism.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Graph_Isomorphism.cpp": "0b1f918eff42e35d5c8b756d89c6fd2ea5e0c1d8f0a504c0f0f4f3a9c56a66f2"
+      },
+      "submission": "Verify/current/submissions/graph_isomorphism_abc232_c.cpp",
+      "submission_sha256": "b0bd98aa7a8deb271114f4df63b0f084c18723bd416b91191135b23f7ba7ee88",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc232/submissions/81641107",
+        "submission_sha256": "b0bd98aa7a8deb271114f4df63b0f084c18723bd416b91191135b23f7ba7ee88",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 1
+      }
     },
     {
       "id": "graph_local",
@@ -11337,6 +11441,42 @@
       }
     },
     {
+      "id": "minimum_cost_spanning_tree_packing_local",
+      "title": "辺を共有しない全域木を指定本数作る最小費用を求める",
+      "status": "local_only",
+      "judge": "local",
+      "problem_url": null,
+      "libraries": [
+        "Graph/Minimum_Cost_Spanning_Tree_Packing.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Minimum_Cost_Spanning_Tree_Packing.cpp": "9ab85308a468605e2ec4580660b4457347de7f44c64fd8e6ffde985b4aced1bd"
+      },
+      "submission": "Verify/current/submissions/minimum_cost_spanning_tree_packing_local.cpp",
+      "submission_sha256": "ea0aeaeba6fc52acd06bfab60ab0895c74b1e1283f07605bccbc079c262901d6",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true
+    },
+    {
+      "id": "minimum_cost_spanning_tree_packing_reference",
+      "title": "辺を共有しない全域木の最小費用パッキングの独立参照テスト",
+      "status": "local_only",
+      "judge": "local",
+      "problem_url": null,
+      "libraries": [
+        "Graph/Minimum_Cost_Spanning_Tree_Packing.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Minimum_Cost_Spanning_Tree_Packing.cpp": "9ab85308a468605e2ec4580660b4457347de7f44c64fd8e6ffde985b4aced1bd"
+      },
+      "submission": "Verify/current/submissions/minimum_cost_spanning_tree_packing_reference.cpp",
+      "submission_sha256": "8aa1b973cd4d3a9e165337b4bacbf2ccc81621e1a6f9d5767108b47f23708c36",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true
+    },
+    {
       "id": "minimum_diameter_spanning_tree",
       "title": "Minimum Diameter Spanning Tree",
       "status": "current_ac",
@@ -12675,6 +12815,24 @@
       }
     },
     {
+      "id": "offline_range_count_sum",
+      "title": "Static Range Sum with Upper Bound",
+      "status": "unsubmitted",
+      "judge": "judge.yosupo.jp",
+      "problem_url": "https://judge.yosupo.jp/problem/static_range_sum_with_upper_bound",
+      "libraries": [
+        "DataStructure/Offline_Range_Count_Sum.cpp"
+      ],
+      "source_hashes": {
+        "DataStructure/Offline_Range_Count_Sum.cpp": "335482e60adadfbcb9d8f86ce875505875c5091deb58a6a763eec98055d76990"
+      },
+      "submission": "Verify/current/submissions/offline_range_count_sum.cpp",
+      "submission_sha256": "5d671227b35848c2863c6e4f9a1635191a873ada654dc58f54d10598e89dd03d",
+      "submission_required": true,
+      "submission_exists": true,
+      "submission_in_sync": true
+    },
+    {
       "id": "optimal_adjacent_merge_dp_n",
       "title": "N - Slimes",
       "status": "current_ac",
@@ -13115,6 +13273,57 @@
         "submission_sha256": "a0d474e20fe51a3eaa96eab8bf5576cacb27174ac614579eaef2c8af25f1e2da",
         "source_match": "atcoder_user_confirmed",
         "time_ms": 21
+      }
+    },
+    {
+      "id": "partially_persistent_union_find_path_query",
+      "title": "Union Path Query (Medium)（初めて連結した版）",
+      "status": "current_ac",
+      "judge": "yukicoder.me",
+      "problem_url": "https://yukicoder.me/problems/no/2295",
+      "libraries": [
+        "DataStructure/Partially_Persistent_Union_Find.cpp"
+      ],
+      "source_hashes": {
+        "DataStructure/Partially_Persistent_Union_Find.cpp": "9121edcd0bc122f84eeea80ca0c9b4cc8f05db35f17b4655fd11ea8d55b13556"
+      },
+      "submission": "Verify/current/submissions/partially_persistent_union_find_path_query.cpp",
+      "submission_sha256": "c306a3e270abe978b40fe2ca4e0827791b5c05a6ffbac4850217d782f7894ab0",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://yukicoder.me/submissions/1208414",
+        "submission_sha256": "c306a3e270abe978b40fe2ca4e0827791b5c05a6ffbac4850217d782f7894ab0",
+        "uploaded_source_sha256": "1e99c2b7ac14adfdccb230b48020d14ee1e70fe7c70c187a94c60aa5c9f4c5a6",
+        "source_match": "exact",
+        "time_ms": 29
+      }
+    },
+    {
+      "id": "partially_persistent_union_find_stamp_rally",
+      "title": "Stamp Rally（2成分の和集合）",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/agc002/tasks/agc002_d",
+      "libraries": [
+        "DataStructure/Partially_Persistent_Union_Find.cpp"
+      ],
+      "source_hashes": {
+        "DataStructure/Partially_Persistent_Union_Find.cpp": "9121edcd0bc122f84eeea80ca0c9b4cc8f05db35f17b4655fd11ea8d55b13556"
+      },
+      "submission": "Verify/current/submissions/partially_persistent_union_find_stamp_rally.cpp",
+      "submission_sha256": "5cc80ae602418caa75339df97bae1588803bf6db88aeed9fa01540a7b79b657e",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/agc002/submissions/81641139",
+        "submission_sha256": "5cc80ae602418caa75339df97bae1588803bf6db88aeed9fa01540a7b79b657e",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 43
       }
     },
     {
@@ -18122,6 +18331,56 @@
       }
     },
     {
+      "id": "subset_sum_table_count",
+      "title": "A - コンテスト",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/tdpc/tasks/tdpc_contest",
+      "libraries": [
+        "Algorithm/Subset_Sum_Table.cpp"
+      ],
+      "source_hashes": {
+        "Algorithm/Subset_Sum_Table.cpp": "e82ed490fad335af584db354c4ae0453895e163f3debe7f7e71a650493f3e4c8"
+      },
+      "submission": "Verify/current/submissions/subset_sum_table_count.cpp",
+      "submission_sha256": "cd3fa58ae3a2e127b0790a45b172ca8c5d4a767bf6eca554e2bc30f152656f72",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/tdpc/submissions/81641159",
+        "submission_sha256": "cd3fa58ae3a2e127b0790a45b172ca8c5d4a767bf6eca554e2bc30f152656f72",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 1
+      }
+    },
+    {
+      "id": "subset_sum_table_restore",
+      "title": "B18 - Subset Sum with Restoration",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_cq",
+      "libraries": [
+        "Algorithm/Subset_Sum_Table.cpp"
+      ],
+      "source_hashes": {
+        "Algorithm/Subset_Sum_Table.cpp": "e82ed490fad335af584db354c4ae0453895e163f3debe7f7e71a650493f3e4c8"
+      },
+      "submission": "Verify/current/submissions/subset_sum_table_restore.cpp",
+      "submission_sha256": "1e1e43362392c0351c8d553c262303632d657f7ce5fdd04cfe00882f4b4a5b7f",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/tessoku-book/submissions/81641173",
+        "submission_sha256": "1e1e43362392c0351c8d553c262303632d657f7ce5fdd04cfe00882f4b4a5b7f",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 2
+      }
+    },
+    {
       "id": "subset_xor_square_range_yuki3792",
       "title": "XOR^2 Sum Query",
       "status": "current_ac",
@@ -21548,12 +21807,12 @@
     }
   ],
   "counts": {
-    "current_ac": 766,
+    "current_ac": 772,
     "source_changed": 22,
     "tests_changed": 0,
-    "unsubmitted": 1,
+    "unsubmitted": 2,
     "non_ac": 0,
-    "local_only": 67
+    "local_only": 72
   },
   "orphan_judgement_ids": []
 }

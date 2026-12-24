@@ -1,0 +1,51 @@
+{
+  "entries": [
+    {
+      "id": "graph_isomorphism_abc232_c",
+      "libraries": [
+        "Graph/Graph_Isomorphism.cpp"
+      ],
+      "driver": "Verify/current/drivers/graph_isomorphism_abc232_c_main.cpp",
+      "title": "C - Graph Isomorphism",
+      "problem_url": "https://atcoder.jp/contests/abc232/tasks/abc232_c",
+      "selection_reason": "2つのおもちゃの球を頂点、ひもを辺とみなし、無向グラフ同士の同型を判定する。",
+      "coverage": [
+        "無向単純グラフの同型判定",
+        "孤立頂点と辺のないグラフ",
+        "番号を付け替えたグラフの照合"
+      ],
+      "limitations": "最大8頂点。頂点の対応、色付き有向グラフ、多重辺、自己ループはローカルで全置換と照合する。",
+      "samples": [
+        {
+          "input": "4 4\n1 2\n1 3\n1 4\n3 4\n1 3\n1 4\n2 3\n3 4\n",
+          "output": "Yes\n",
+          "source": "https://atcoder.jp/contests/abc232/tasks/abc232_c",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "5 6\n1 2\n1 3\n1 4\n3 4\n3 5\n4 5\n1 2\n1 3\n1 4\n1 5\n3 5\n4 5\n",
+          "output": "No\n",
+          "source": "https://atcoder.jp/contests/abc232/tasks/abc232_c",
+          "origin": "AtCoder公式入力例2。"
+        },
+        {
+          "input": "8 0\n",
+          "output": "Yes\n",
+          "source": "https://atcoder.jp/contests/abc232/tasks/abc232_c",
+          "origin": "AtCoder公式入力例3。"
+        },
+        {
+          "input": "6 6\n1 2\n1 3\n2 3\n4 5\n4 6\n5 6\n1 2\n2 3\n3 4\n4 5\n5 6\n1 6\n",
+          "output": "No\n",
+          "origin": "全頂点の次数が2でも三角形2個と長さ6の閉路では連結成分数が異なる独自例。"
+        }
+      ],
+      "gcc_optimization": "O3",
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc232/submissions/81641107"
+      ],
+      "stamp_submission": "line"
+    }
+  ]
+}

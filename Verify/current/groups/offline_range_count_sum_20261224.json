@@ -1,0 +1,32 @@
+{
+  "entries": [
+    {
+      "id": "offline_range_count_sum",
+      "allow_custom_io": true,
+      "libraries": [
+        "DataStructure/Offline_Range_Count_Sum.cpp"
+      ],
+      "driver": "Verify/current/drivers/offline_range_count_sum_main.cpp",
+      "title": "Static Range Sum with Upper Bound",
+      "problem_url": "https://judge.yosupo.jp/problem/static_range_sum_with_upper_bound",
+      "selection_reason": "全ての上限を先に読み、区間ごとの個数と和を照会順にまとめて復元する。オンラインで1問ずつ処理するWeightedWaveletMatrixの検証も残す。",
+      "samples": [
+        {
+          "input": "9 4\n3 2 5 2 1 4 3 2 1\n1 4 2\n2 9 3\n0 8 4\n7 7 5\n",
+          "output": "2 4\n5 9\n7 17\n0 0\n",
+          "source": "https://judge.yosupo.jp/problem/static_range_sum_with_upper_bound",
+          "origin": "Library Checkerの公式例 example_00"
+        }
+      ],
+      "submission_urls": [
+        "https://judge.yosupo.jp/submission/426911"
+      ],
+      "stamp_submission": "line",
+      "coverage": [
+        "offline_range_count_sum_leq"
+      ],
+      "limitations": "符号付きの配列、空の配列、上限と同じ値の重複、入力検査とブロック境界は独立テストでも確認する。",
+      "acl_required": false
+    }
+  ]
+}

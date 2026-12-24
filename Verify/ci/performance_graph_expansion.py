@@ -26,6 +26,7 @@ LIBRARY_VERIFY_IDS = {
     "Graph/DAG_Critical_Path_Schedule.cpp": "dag_critical_path_schedule",
     "Graph/DAG_Grundy.cpp": "dag_grundy",
     "Graph/DSU_On_Tree.cpp": "dsu_on_tree_mode",
+    "Graph/Diameter_Two_Three_Coloring.cpp": "diameter_two_three_coloring_local",
     "Graph/Difference_Constraints.cpp": "difference_constraints",
     "Graph/Directed_Game.cpp": "directed_game",
     "Graph/Directed_Return_Distances.cpp": "directed_return_distances",
@@ -55,6 +56,7 @@ LIBRARY_VERIFY_IDS = {
     "Graph/Lexicographic_Shortest_Path.cpp": "lexicographic_shortest_path",
     "Graph/Lower_Bound_Flow.cpp": "lower_bound_flow",
     "Graph/MST_Sensitivity.cpp": "mst_sensitivity_delete",
+    "Graph/Minimum_Cost_Spanning_Tree_Packing.cpp": "minimum_cost_spanning_tree_packing_local",
     "Graph/Near_Tree_Distances.cpp": "near_tree_distances",
     "Graph/Neighborhood_Assignment.cpp": "neighborhood_assignment",
     "Graph/Offline_DAG_Reachability.cpp": "offline_dag_reachability",
@@ -342,6 +344,11 @@ PROFILES = {
          "Alternating labels 0 and 1 around an even cycle satisfy every constraint."),
         ("long_odd_cycle", {"n": 200000, "m": 200000}, {"n": 42, "m": 42},
          "A cycle on N-1 vertices is odd; an isolated vertex and a repeated edge do not change that.")),
+    "diameter_two_three_coloring_local": (
+        ("dense_tripartite_lists", {"n": 1500}, {"n": 6},
+         "The three independent parts admit colors 0, 2, 1 respectively under masks 3, 5, 6."),
+        ("odd_rim_wheel", {"n": 200000}, {"n": 6},
+         "Whatever color the hub takes, only two colors remain for the odd cycle on the rim.")),
     "bipartite_matching_allowed_edges": (
         ("unique_triangular_perfect_matching", {"n": 100000}, {"n": 24},
          "Only the diagonal can form a perfect matching in a strictly upper-triangular extension."),
@@ -478,6 +485,11 @@ PROFILES = {
          "Removing any one edge leaves a spanning path of unit-cost edges."),
         ("weighted_spokes", {"n": 100000}, {"n": 32},
          "The spokes form the unique cheapest tree; any missing spoke is replaced at cost 10^9.")),
+    "minimum_cost_spanning_tree_packing_local": (
+        ("linked_cliques_with_exchanges", {"n": 90001, "k": 2}, {"n": 7, "k": 2},
+         "In each K4 the six cheapest non-loop edges split into two paths. Joining corresponding paths at cut vertices attains the global lower bound."),
+        ("parallel_cut_one_short", {"n": 80000, "k": 3}, {"n": 4, "k": 3},
+         "Each tree needs a distinct edge incident to the final vertex, which has only K-1 edges.")),
     "near_tree_distances": (
         ("large_cycle", {"n": 100000, "m": 100000, "q": 10000}, {"n": 42, "m": 42, "q": 45},
          "A cycle has two arcs between each pair; the shorter one determines the distance."),
@@ -660,6 +672,7 @@ VALIDITY = {
     "subtree_edge_add_distances": "2<=N<=100000 and 1<=Q<=100000; rooted tree directed away from 0, weights and increments in [0,100000].",
     "automaton_shortest_path_hopscotch": "2<=N<=100000 and 0<=M<=100000; directed simple edges and distinct terminals.",
     "bipartite_coloring": "1<=N,M<=200000; both endpoint sequences have length M and use values in [1,N].",
+    "diameter_two_three_coloring_local": "Local driver: zero-based undirected graph of diameter two. A flag of 1 introduces N masks in [1,7], and 0 allows all colors.",
     "bipartite_matching_allowed_edges": "1<=N,M<=100000 per side and L<=200000; ordered cross-side pairs are distinct.",
     "block_cut_forest": "3<=N<=200000; exactly N simple edges make a connected graph, a,b,c distinct.",
     "bottleneck_pair_histogram": "2<=N<=100000; connected simple tree and all edge weights within [1,10^7].",
@@ -686,6 +699,7 @@ VALIDITY = {
     "lexicographic_shortest_path": "2<=N<=200; connected simple undirected graph, 1<=weights<=10000.",
     "lower_bound_flow": "1<=H,W<=300; every row contains only 1, 2 or ? and has length W.",
     "mst_sensitivity_delete": "3<=N<=100000; 2N distinct positive-weight edges, graph remains connected after any deletion.",
+    "minimum_cost_spanning_tree_packing_local": "Local driver: zero-based undirected multigraph. K is 2 or 3. Edge weights and every possible packing cost fit signed 64-bit integers.",
     "near_tree_distances": "2<=N<=100000, N-1<=M<=N+10, 1<=Q<=10000; a simple connected graph and ordered distinct query pairs.",
     "neighborhood_assignment": "1<=N,Q<=200000, 0<=M<=200000; every undirected edge is distinct and operations use valid vertices.",
     "offline_dag_reachability": "2<=N<=100000, M,Q<=100000; every edge and query is a strictly increasing pair.",
@@ -867,6 +881,48 @@ def _bipartite_coloring(inp, out, n: int, odd: bool) -> None:
         inp.line(*range(1, n + 1))
         inp.line(*range(2, n + 1), 1)
     out.line("No" if odd else "Yes")
+
+
+def _diameter_two_three_coloring(inp, out, n: int, wheel: bool) -> None:
+    if wheel:
+        assert n >= 6 and n % 2 == 0
+        inp.line(n, 2 * (n - 1), 0)
+        for v in range(1, n):
+            inp.line(0, v)
+            inp.line(v, v + 1 if v + 1 < n else 1)
+        out.line("No")
+    else:
+        assert n >= 6 and n % 3 == 0
+        size = n // 3
+        inp.line(n, 3 * size * size, 1)
+        inp.line(*(mask for mask in (3, 5, 6) for _ in range(size)))
+        for a, b in ((0, 1), (0, 2), (1, 2)):
+            for u in range(a * size, (a + 1) * size):
+                for v in range(b * size, (b + 1) * size):
+                    inp.line(u, v)
+        out.line("Yes")
+
+
+def _minimum_cost_spanning_tree_packing(inp, out, n: int, k: int, short_cut: bool) -> None:
+    if short_cut:
+        inp.line(n, (n - 2) * (k + 1) + k - 1, k)
+        for v in range(1, n):
+            for i in range(k - 1 if v == n - 1 else k + 1):
+                inp.line(v - 1, v, (v - 1) * (k + 1) + i)
+        out.line("Impossible")
+    else:
+        assert k == 2 and n % 3 == 1
+        blocks = (n - 1) // 3
+        inp.line(n, 8 * blocks, k)
+        for i in range(blocks):
+            a, b, c, d = range(3 * i, 3 * i + 4)
+            inp.line(d, d, -2000000000)
+            inp.line(a, b, 1000000000)
+            # The cheapest three edges form a star. Its complement isolates a.
+            for j, (u, v) in enumerate(((a, b), (a, c), (a, d), (b, c), (c, d), (b, d))):
+                inp.line(u, v, -1000000000 + 17 * i + j)
+        # Paths c-a-b-d and a-d-c-b use all six, with total cost 6*(-10^9 + 17*i) + 15.
+        out.line(blocks * (-6000000000 + 15 + 51 * (blocks - 1)))
 
 
 def _block_cut_forest(inp, out, n: int, cycle: bool) -> None:
@@ -2603,6 +2659,8 @@ def generate(plan: dict, inp, out) -> None:
                 out.line(v)
     elif identifier == "bipartite_coloring":
         _bipartite_coloring(inp, out, n, scenario == "long_odd_cycle")
+    elif identifier == "diameter_two_three_coloring_local":
+        _diameter_two_three_coloring(inp, out, n, scenario == "odd_rim_wheel")
     elif identifier == "bipartite_matching_allowed_edges":
         _bipartite_matching_allowed_edges(inp, out, n, scenario == "long_alternating_cycle")
     elif identifier == "block_cut_forest":
@@ -2690,6 +2748,8 @@ def generate(plan: dict, inp, out) -> None:
         _lower_bound_flow(inp, out, n, dimensions["w"], scenario == "odd_number_of_required_cells")
     elif identifier == "mst_sensitivity_delete":
         _mst_sensitivity(inp, out, n, scenario == "weighted_spokes")
+    elif identifier == "minimum_cost_spanning_tree_packing_local":
+        _minimum_cost_spanning_tree_packing(inp, out, n, dimensions["k"], scenario == "parallel_cut_one_short")
     elif identifier == "near_tree_distances":
         _near_tree_distances(inp, out, n, dimensions["m"], dimensions["q"], plan["seed"])
     elif identifier == "neighborhood_assignment":

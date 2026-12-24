@@ -1,0 +1,89 @@
+{
+  "entries": [
+    {
+      "id": "partially_persistent_union_find_path_query",
+      "libraries": [
+        "DataStructure/Partially_Persistent_Union_Find.cpp"
+      ],
+      "driver": "Verify/current/drivers/partially_persistent_union_find_path_query_main.cpp",
+      "title": "Union Path Query (Medium)（初めて連結した版）",
+      "problem_url": "https://yukicoder.me/problems/no/2295",
+      "selection_reason": "重みが小さい順に辺を追加し、初めて同じ成分になった版から2点間の最小の最大辺重みを求める。照会の答えが次の辺の端点を変える。",
+      "coverage": [
+        "first_connected と成功した結合の番号",
+        "unite のコールバックで併合前のサイズを取得",
+        "root による成分の距離和の参照"
+      ],
+      "limitations": "任意の過去の版から分岐する Library Checker の Persistent Unionfind には対応しない。指定版の照会と成分列挙はローカルの全履歴と照合する。",
+      "samples": [
+        {
+          "input": "5 1 10\n1 0 1\n2 0 1\n1 1 2\n2 0 2\n3 1\n2 4 1\n1 1 4\n4 1\n1 4 4\n3 1\n",
+          "output": "1\n2\n5\n-1\n17\n",
+          "source": "https://yukicoder.me/problems/no/2295",
+          "origin": "公式入力例。独立Floyd minimax参照とも照合。"
+        },
+        {
+          "input": "10 2 12\n1 0 14\n2 0 2\n1 2 22\n1 1 28\n1 7 94\n2 4 6\n3 8\n1 5 126\n1 3 212\n1 6 223\n1 9 245\n3 6\n",
+          "output": "14\n-1\n0\n4135\n",
+          "source": "https://yukicoder.me/problems/no/2295",
+          "origin": "公式入力例。独立Floyd minimax参照とも照合。"
+        },
+        {
+          "input": "4 2 11\n1 3 91\n1 0 111\n2 1 0\n3 2\n2 0 1\n1 1 210\n1 2 230\n3 1\n2 3 3\n2 0 3\n2 1 2\n",
+          "output": "-1\n313\n-1\n943\n0\n111\n210\n",
+          "source": "https://yukicoder.me/problems/no/2295",
+          "origin": "公式入力例。独立Floyd minimax参照とも照合。"
+        },
+        {
+          "input": "6 0 14\n2 0 0\n2 0 5\n1 1 0\n1 1 1\n4 2\n1 3 1\n1 0 1\n2 3 1\n3 1\n1 4 7\n2 4 0\n1 5 1000000000\n3 5\n2 1 5\n",
+          "output": "0\n-1\n1\n5\n7\n8778268\n1000000000\n",
+          "origin": "重み0、結合済みの辺、同じ重みでの合流と最大重みを含む独自例。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://yukicoder.me/submissions/1208414"
+      ],
+      "stamp_submission": "line"
+    },
+    {
+      "id": "partially_persistent_union_find_stamp_rally",
+      "libraries": [
+        "DataStructure/Partially_Persistent_Union_Find.cpp"
+      ],
+      "driver": "Verify/current/drivers/partially_persistent_union_find_stamp_rally_main.cpp",
+      "title": "Stamp Rally（2成分の和集合）",
+      "problem_url": "https://atcoder.jp/contests/agc002/tasks/agc002_d",
+      "selection_reason": "2点から到達できる頂点数が目標に達する最初の版を、2本のサイズ履歴から直接探す。単一の連結時刻では判定できない。",
+      "coverage": [
+        "first_union_size_at_least による最初の版の特定",
+        "結合が成功した版と元の辺番号の対応",
+        "2点が合流した後の重複の除去"
+      ],
+      "limitations": "グラフは連結で、照会には必ず答えがある。未達や同じ頂点からの照会はローカルで検証する。",
+      "samples": [
+        {
+          "input": "5 6\n2 3\n4 5\n1 2\n1 3\n1 4\n1 5\n6\n2 4 3\n2 4 4\n2 4 5\n1 3 3\n1 3 4\n1 3 5\n",
+          "output": "1\n2\n3\n1\n5\n5\n",
+          "source": "https://atcoder.jp/contests/agc002/tasks/agc002_d",
+          "origin": "AtCoder公式入力例。"
+        },
+        {
+          "input": "4 3\n1 2\n2 3\n3 4\n3\n1 2 3\n1 4 3\n1 2 4\n",
+          "output": "2\n1\n3\n",
+          "origin": "成分の重複や最終時点での成立を確かめるローカル例。"
+        },
+        {
+          "input": "7 7\n1 2\n3 4\n2 3\n1 4\n5 6\n5 7\n4 5\n8\n1 3 4\n1 3 5\n1 7 5\n1 7 6\n1 7 7\n5 6 3\n5 7 3\n2 5 6\n",
+          "output": "2\n7\n3\n6\n6\n6\n5\n5\n",
+          "origin": "冗長な辺の前後、合流する前後、しきい値を飛び越える結合を含む独自例。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/agc002/submissions/81641139"
+      ],
+      "stamp_submission": "line"
+    }
+  ]
+}
