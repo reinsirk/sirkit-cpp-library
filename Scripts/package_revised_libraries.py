@@ -17,6 +17,9 @@ except ImportError:
 
 
 LIBRARIES = {
+    "sorted_matrix_selection_example.cpp": "Algorithm/Sorted_Matrix_Selection.cpp",
+    "radix_select_example.cpp": "Algorithm/Radix_Select.cpp",
+    "small_sort_example.cpp": "Algorithm/Small_Sort.cpp",
     "matrix_power_example.cpp": "Math/Matrix_Power.cpp",
     "multivariate_fps_composition_example.cpp": "Math/Multivariate_FPS_Composition.cpp",
     "heap_selection_example.cpp": "Algorithm/Heap_Selection.cpp",

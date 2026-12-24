@@ -1,6 +1,9 @@
 {
   "format": 1,
   "failure_tests": {
+    "Algorithm/Small_Sort.cpp": "small_sort_reference_test.cpp",
+    "Algorithm/Radix_Select.cpp": "radix_select_reference_test.cpp",
+    "Algorithm/Sorted_Matrix_Selection.cpp": "sorted_matrix_selection_reference_test.cpp",
     "Math/Multivariate_FPS_Composition.cpp": "multivariate_fps_composition_reference_test.cpp",
     "Math/Matrix_Power.cpp": "matrix_power_reference_test.cpp",
     "DataStructure/Subset_Xor_Square_Range.cpp": "subset_xor_square_range_reference_test.cpp",
@@ -505,6 +508,9 @@
     "Math/Walsh_Hadamard.cpp": "bitwise_xor_convolution_reference_test.cpp"
   },
   "tests": {
+    "small_sort_reference_test.cpp": ["Algorithm/Small_Sort.cpp"],
+    "radix_select_reference_test.cpp": ["Algorithm/Radix_Select.cpp"],
+    "sorted_matrix_selection_reference_test.cpp": ["Algorithm/Sorted_Matrix_Selection.cpp"],
     "coverage_multivariate_fps_small_test.cpp": ["Math/Multivariate_FPS_Composition.cpp"],
     "multivariate_fps_composition_reference_test.cpp": ["Math/Multivariate_FPS_Composition.cpp"],
     "matrix_power_reference_test.cpp": ["Math/Matrix_Power.cpp"],
@@ -1536,6 +1542,7 @@
     "coverage_geometry_segment_binary128_test.cpp"
   ],
   "x86_baseline_tests": [
+    "small_sort_reference_test.cpp",
     "coverage_multivariate_fps_small_test.cpp",
     "fps_composition_reference_test.cpp",
     "weighted_slope_trick_reference_test.cpp",

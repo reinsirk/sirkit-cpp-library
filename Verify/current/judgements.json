@@ -170187,6 +170187,37 @@
       ]
     },
     {
+      "id": "radix_select",
+      "status": "AC",
+      "url": "https://yukicoder.me/submissions/1207891",
+      "url_kind": "submission",
+      "problem_url": "https://yukicoder.me/problems/no/275",
+      "checked_at_utc": "2026-12-22T06:50:29.110126+00:00",
+      "submission_time": "2026-12-22T15:39:59+09:00",
+      "time_ms": 1,
+      "memory_kib": 6528,
+      "language": "C++23 (gcc 15.3.0 + boost 1.92.0 + ACL)",
+      "evidence_kind": "public_submission_page",
+      "response_sha256": "d18a8439016c4e64c1acc56f6355987d3884927e21f5b3c189a321ab9452bbc2",
+      "uploaded_source_sha256": "6b3f190b1f9141341e7c5bf493d337ec5d4ff1526c5eaf5d26f45ceecf79ee66",
+      "code_bytes": 19247,
+      "source_match_method": "generated_preamble_metadata_normalized",
+      "source_normalization_proofs": [
+        {
+          "normalization": "generated-preamble-stamp-v1",
+          "uploaded_source_sha256": "6b3f190b1f9141341e7c5bf493d337ec5d4ff1526c5eaf5d26f45ceecf79ee66",
+          "normalized_source_sha256": "9a1ca9b2091918d6a1eb32cc7c72ef7442d34e7e1c639aa79abd7bb61fd759dc"
+        }
+      ],
+      "matched_current_generation": true,
+      "submitted_stamp_sha256": "deb2d1a7048185374d80620f66ba7ecb96714959df9f88e6b2f5041b62110b05",
+      "source_hashes": {
+        "Algorithm/Radix_Select.cpp": "d76bb3b3c2715d8a1412e31da3acdcbb1197360d40e899979b4ec23065031ebc"
+      },
+      "driver_sha256": "ae3c7a1daffec551647ee039b490a066ff05d21793a834f95eb9f97b24c7accf",
+      "submission_sha256": "20a015a5cb7c19a259f95b7c276e93de2642602c134980fce6bc6f40dd45265a"
+    },
+    {
       "id": "radix_sort",
       "status": "AC",
       "url": "https://atcoder.jp/contests/abc331/submissions/80353324",
@@ -184523,6 +184554,62 @@
       "checked_at_utc": "2026-12-04T16:43:05.747660+00:00",
       "submitted_stamp_sha256": "1664045bffe9c537558bea1c9a38a356ee24e98bad1059867dd736a299a0bf0c",
       "evidence_kind": "atcoder_user_confirmed"
+    },
+    {
+      "id": "small_sort",
+      "status": "AC",
+      "url": "https://yukicoder.me/submissions/1207670",
+      "url_kind": "submission",
+      "checked_at_utc": "2026-12-21T08:06:42.934468+00:00",
+      "submission_time": "2026-12-21T15:49:42+09:00",
+      "time_ms": 1,
+      "memory_kib": 6400,
+      "language": "C++23 (gcc 15.3.0 + boost 1.92.0 + ACL)",
+      "evidence_kind": "public_submission_page",
+      "response_sha256": "0157b0828f9f155b8a7819b9710134cf0b97d95a86a8e2f7699e7eaa884f8072",
+      "uploaded_source_sha256": "c636ceb520f4525dfe6fc79172e7b0e08327542a69d87bdac2873f1e2ea93bbe",
+      "code_bytes": 24515,
+      "source_match_method": "generated_preamble_metadata_normalized",
+      "source_normalization_proofs": [
+        {
+          "normalization": "generated-preamble-stamp-v1",
+          "uploaded_source_sha256": "c636ceb520f4525dfe6fc79172e7b0e08327542a69d87bdac2873f1e2ea93bbe",
+          "normalized_source_sha256": "d5cdbacb59767ff4a23643c398753adf9dd7f73f289186d8813079b2defa8da1"
+        }
+      ],
+      "matched_current_generation": true,
+      "submitted_stamp_sha256": "70b31f5b7dde8cafa1370bc48f206b3644595a5731c619856df7654c24b2ac88",
+      "source_hashes": {
+        "Algorithm/Small_Sort.cpp": "289f96e60a63b22ac3057b7ce899f220ef33f951e97f596aee5d82cd7638c438"
+      },
+      "driver_sha256": "4f980b0ab39a0d03b9c945223a2c45d3ae61cc6506d2df04fbda38b885f34700",
+      "submission_sha256": "c636ceb520f4525dfe6fc79172e7b0e08327542a69d87bdac2873f1e2ea93bbe"
+    },
+    {
+      "id": "sorted_matrix_selection",
+      "status": "AC",
+      "url": "https://atcoder.jp/contests/arc037/submissions/81617436",
+      "url_kind": "submission",
+      "problem_url": "https://atcoder.jp/contests/arc037/tasks/arc037_c",
+      "submission_time": "2026-12-22T16:26:33+09:00",
+      "language": "C++23 (GCC 15.2.0)",
+      "score": 100,
+      "time_ms": 4,
+      "memory_kib": 4420,
+      "code_bytes": 35375,
+      "evidence_kind": "atcoder_user_confirmed",
+      "submission_url_evidence": "user_annotation_in_local_submission_file",
+      "embedded_submission_url_at_upload": null,
+      "code_length_matches_local_crlf": true,
+      "submitted_source_downloaded": false,
+      "submitted_stamp_sha256": "2be385697f9dc07dbca8a9f2d638752e21904b852032b4359909731b3b461334",
+      "checked_at_utc": "2026-12-22T07:29:51.982103+00:00",
+      "source_hashes": {
+        "Algorithm/Sorted_Matrix_Selection.cpp": "7d29ad916264c480b0680c9ce93b939970ab8bd69ad138e9ede3fc72df1b6526",
+        "Algorithm/Small_Sort.cpp": "289f96e60a63b22ac3057b7ce899f220ef33f951e97f596aee5d82cd7638c438"
+      },
+      "driver_sha256": "50ccf3bda47216dd8a9ed230af0ff7328d17bae5b80b5933b6bcf8b0f9c35ada",
+      "submission_sha256": "746e591b3590cd784deb4338a718f3738da03eadf26c9021bc18b3559a3b6783"
     },
     {
       "id": "sorted_substring_index",

@@ -15216,6 +15216,32 @@
       }
     },
     {
+      "id": "radix_select",
+      "title": "中央値を求めよ",
+      "status": "current_ac",
+      "judge": "yukicoder.me",
+      "problem_url": "https://yukicoder.me/problems/no/275",
+      "libraries": [
+        "Algorithm/Radix_Select.cpp"
+      ],
+      "source_hashes": {
+        "Algorithm/Radix_Select.cpp": "d76bb3b3c2715d8a1412e31da3acdcbb1197360d40e899979b4ec23065031ebc"
+      },
+      "submission": "Verify/current/submissions/radix_select.cpp",
+      "submission_sha256": "20a015a5cb7c19a259f95b7c276e93de2642602c134980fce6bc6f40dd45265a",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://yukicoder.me/submissions/1207891",
+        "submission_sha256": "20a015a5cb7c19a259f95b7c276e93de2642602c134980fce6bc6f40dd45265a",
+        "uploaded_source_sha256": "6b3f190b1f9141341e7c5bf493d337ec5d4ff1526c5eaf5d26f45ceecf79ee66",
+        "source_match": "exact",
+        "time_ms": 1
+      }
+    },
+    {
       "id": "radix_sort",
       "title": "C - Sum of Numbers Greater Than Me",
       "status": "source_changed",
@@ -16917,6 +16943,59 @@
         "submission_sha256": "ced5ae14c4084f331372090d0cab801e59951171c59241c9ff15fc0e3cc490ed",
         "source_match": "atcoder_user_confirmed",
         "time_ms": 21
+      }
+    },
+    {
+      "id": "small_sort",
+      "title": "中央値を求めよ",
+      "status": "current_ac",
+      "judge": "yukicoder.me",
+      "problem_url": "https://yukicoder.me/problems/no/275",
+      "libraries": [
+        "Algorithm/Small_Sort.cpp"
+      ],
+      "source_hashes": {
+        "Algorithm/Small_Sort.cpp": "289f96e60a63b22ac3057b7ce899f220ef33f951e97f596aee5d82cd7638c438"
+      },
+      "submission": "Verify/current/submissions/small_sort.cpp",
+      "submission_sha256": "6b7ea90ab091f749eca6b7e88c2f8599a77cf2b1208077123742305a2cb8ec08",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://yukicoder.me/submissions/1207670",
+        "submission_sha256": "c636ceb520f4525dfe6fc79172e7b0e08327542a69d87bdac2873f1e2ea93bbe",
+        "uploaded_source_sha256": "c636ceb520f4525dfe6fc79172e7b0e08327542a69d87bdac2873f1e2ea93bbe",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 1
+      }
+    },
+    {
+      "id": "sorted_matrix_selection",
+      "title": "億マス計算",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/arc037/tasks/arc037_c",
+      "libraries": [
+        "Algorithm/Sorted_Matrix_Selection.cpp",
+        "Algorithm/Small_Sort.cpp"
+      ],
+      "source_hashes": {
+        "Algorithm/Sorted_Matrix_Selection.cpp": "7d29ad916264c480b0680c9ce93b939970ab8bd69ad138e9ede3fc72df1b6526",
+        "Algorithm/Small_Sort.cpp": "289f96e60a63b22ac3057b7ce899f220ef33f951e97f596aee5d82cd7638c438"
+      },
+      "submission": "Verify/current/submissions/sorted_matrix_selection.cpp",
+      "submission_sha256": "746e591b3590cd784deb4338a718f3738da03eadf26c9021bc18b3559a3b6783",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/arc037/submissions/81617436",
+        "submission_sha256": "746e591b3590cd784deb4338a718f3738da03eadf26c9021bc18b3559a3b6783",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 4
       }
     },
     {
@@ -21447,7 +21526,7 @@
     }
   ],
   "counts": {
-    "current_ac": 762,
+    "current_ac": 765,
     "source_changed": 22,
     "tests_changed": 0,
     "unsubmitted": 1,

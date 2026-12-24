@@ -2,6 +2,7 @@
 """Independent checks restricted to the small sequence workload fixtures."""
 from collections import deque
 from itertools import combinations, permutations, product
+from statistics import median
 
 
 def _bytes_as_ints(row):
@@ -311,6 +312,23 @@ def _modular_pair_sum(rows):
 def _pair_product(rows):
     _, rank = _bytes_as_ints(rows[0])
     products = sorted(a * b for a, b in combinations(_bytes_as_ints(rows[1]), 2))
+    return str(products[rank - 1])
+
+
+def _median(rows):
+    size, row = rows
+    values = _bytes_as_ints(row)
+    assert 1 <= int(size) == len(values) <= 1000
+    assert all(-1000 <= x <= 1000 for x in values)
+    return f"{median(values):.1f}"
+
+
+def _sorted_matrix_selection(rows):
+    n, rank = _bytes_as_ints(rows[0])
+    left, right = map(_bytes_as_ints, rows[1:])
+    assert 1 <= n == len(left) == len(right) <= 30000 and 1 <= rank <= n * n
+    assert all(1 <= x <= 10**9 for x in left + right)
+    products = sorted(x * y for x in left for y in right)
     return str(products[rank - 1])
 
 
@@ -1199,6 +1217,9 @@ def _edit_alignment(lines):
 
 
 _CHECKS = {
+    "radix_select": _median,
+    "small_sort": _median,
+    "sorted_matrix_selection": _sorted_matrix_selection,
     "coordinate_compression": _coordinate_compression,
     "point_set_mex": _point_set_mex,
     "sliding_window_extrema": _sliding_window_extrema,

@@ -241710,6 +241710,110 @@
       }
     },
     {
+      "id": "radix_select",
+      "libraries": [
+        "Algorithm/Radix_Select.cpp"
+      ],
+      "driver": "Verify/current/drivers/radix_select_main.cpp",
+      "title": "中央値を求めよ",
+      "problem_url": "https://yukicoder.me/problems/no/275",
+      "selection_reason": "中央値を求めるため、昇順で中央にある値を奇数長なら1個、偶数長なら2個選ぶ。",
+      "coverage": [
+        "整数の順位選択",
+        "負数と重複",
+        "奇数長と偶数長",
+        "上位ビットの分割"
+      ],
+      "samples": [
+        {
+          "input": "3\n5 3 4\n",
+          "output": "4\n",
+          "source": "https://yukicoder.me/problems/no/275",
+          "origin": "yukicoder公式入力例1。"
+        },
+        {
+          "input": "4\n1 9 8 4\n",
+          "output": "6\n",
+          "source": "https://yukicoder.me/problems/no/275",
+          "origin": "yukicoder公式入力例2。"
+        },
+        {
+          "input": "6\n1 2 3 4 5 6\n",
+          "output": "3.5\n",
+          "source": "https://yukicoder.me/problems/no/275",
+          "origin": "yukicoder公式入力例3。"
+        },
+        {
+          "input": "9\n7 -2 -4 5 -1 5 1 -2 -5\n",
+          "output": "-1\n",
+          "source": "https://yukicoder.me/problems/no/275",
+          "origin": "自作。負数と重複を含む9要素。"
+        },
+        {
+          "input": "257\n-1000 -801 -602 -403 -204 -5 194 393 592 791 990 -812 -613 -414 -215 -16 183 382 581 780 979 -823 -624 -425 -226 -27 172 371 570 769 968 -834 -635 -436 -237 -38 161 360 559 758 957 -845 -646 -447 -248 -49 150 349 548 747 946 -856 -657 -458 -259 -60 139 338 537 736 935 -867 -668 -469 -270 -71 128 327 526 725 924 -878 -679 -480 -281 -82 117 316 515 714 913 -889 -690 -491 -292 -93 106 305 504 703 902 -900 -701 -502 -303 -104 95 294 493 692 891 -911 -712 -513 -314 -115 84 283 482 681 880 -922 -723 -524 -325 -126 73 272 471 670 869 -933 -734 -535 -336 -137 62 261 460 659 858 -944 -745 -546 -347 -148 51 250 449 648 847 -955 -756 -557 -358 -159 40 239 438 637 836 -966 -767 -568 -369 -170 29 228 427 626 825 -977 -778 -579 -380 -181 18 217 416 615 814 -988 -789 -590 -391 -192 7 206 405 604 803 -999 -800 -601 -402 -203 -4 195 394 593 792 991 -811 -612 -413 -214 -15 184 383 582 781 980 -822 -623 -424 -225 -26 173 372 571 770 969 -833 -634 -435 -236 -37 162 361 560 759 958 -844 -645 -446 -247 -48 151 350 549 748 947 -855 -656 -457 -258 -59 140 339 538 737 936 -866 -667 -468 -269 -70 129 328 527 726 925 -877 -678 -479 -280 -81\n",
+          "output": "-16\n",
+          "origin": "自作。257要素から中央値を選ぶ。"
+        }
+      ],
+      "acl_required": false,
+      "sample_checker": "float",
+      "absolute_tolerance": 1e-06,
+      "relative_tolerance": 1e-06,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://yukicoder.me/submissions/1207891"
+      ],
+      "group": "radix_select_20261221",
+      "judge_record": {
+        "id": "radix_select",
+        "status": "AC",
+        "url": "https://yukicoder.me/submissions/1207891",
+        "url_kind": "submission",
+        "problem_url": "https://yukicoder.me/problems/no/275",
+        "checked_at_utc": "2026-12-22T06:50:29.110126+00:00",
+        "submission_time": "2026-12-22T15:39:59+09:00",
+        "time_ms": 1,
+        "memory_kib": 6528,
+        "language": "C++23 (gcc 15.3.0 + boost 1.92.0 + ACL)",
+        "evidence_kind": "public_submission_page",
+        "response_sha256": "d18a8439016c4e64c1acc56f6355987d3884927e21f5b3c189a321ab9452bbc2",
+        "uploaded_source_sha256": "6b3f190b1f9141341e7c5bf493d337ec5d4ff1526c5eaf5d26f45ceecf79ee66",
+        "code_bytes": 19247,
+        "source_match_method": "generated_preamble_metadata_normalized",
+        "source_normalization_proofs": [
+          {
+            "normalization": "generated-preamble-stamp-v1",
+            "uploaded_source_sha256": "6b3f190b1f9141341e7c5bf493d337ec5d4ff1526c5eaf5d26f45ceecf79ee66",
+            "normalized_source_sha256": "9a1ca9b2091918d6a1eb32cc7c72ef7442d34e7e1c639aa79abd7bb61fd759dc"
+          }
+        ],
+        "matched_current_generation": true,
+        "submitted_stamp_sha256": "deb2d1a7048185374d80620f66ba7ecb96714959df9f88e6b2f5041b62110b05",
+        "source_hashes": {
+          "Algorithm/Radix_Select.cpp": "d76bb3b3c2715d8a1412e31da3acdcbb1197360d40e899979b4ec23065031ebc"
+        },
+        "driver_sha256": "ae3c7a1daffec551647ee039b490a066ff05d21793a834f95eb9f97b24c7accf",
+        "submission_sha256": "20a015a5cb7c19a259f95b7c276e93de2642602c134980fce6bc6f40dd45265a"
+      },
+      "source_hashes": {
+        "Algorithm/Radix_Select.cpp": "d76bb3b3c2715d8a1412e31da3acdcbb1197360d40e899979b4ec23065031ebc"
+      },
+      "submission_sha256": "20a015a5cb7c19a259f95b7c276e93de2642602c134980fce6bc6f40dd45265a",
+      "submission": "Verify/current/submissions/radix_select.cpp",
+      "bytes": 19303,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "ae3c7a1daffec551647ee039b490a066ff05d21793a834f95eb9f97b24c7accf",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "range_add_range_gcd",
       "libraries": [
         "DataStructure/Range_Add_Range_Gcd.cpp"
@@ -246055,6 +246159,207 @@
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "399ce816899bd2274710b483462362a73169dacf050b3dcaa49520cf5a2bcdbd",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "small_sort",
+      "libraries": [
+        "Algorithm/Small_Sort.cpp"
+      ],
+      "driver": "Verify/current/drivers/small_sort_main.cpp",
+      "title": "中央値を求めよ",
+      "problem_url": "https://yukicoder.me/problems/no/275",
+      "selection_reason": "負数や重複を含む整数列を整列し、中央の1個または2個の値を検証する。",
+      "coverage": [
+        "整数の昇順整列",
+        "奇数長と偶数長",
+        "負数",
+        "上位桁での分割"
+      ],
+      "samples": [
+        {
+          "input": "3\n5 3 4\n",
+          "output": "4\n",
+          "source": "https://yukicoder.me/problems/no/275",
+          "origin": "yukicoder公式入力例1。"
+        },
+        {
+          "input": "4\n1 9 8 4\n",
+          "output": "6\n",
+          "source": "https://yukicoder.me/problems/no/275",
+          "origin": "yukicoder公式入力例2。"
+        },
+        {
+          "input": "6\n1 2 3 4 5 6\n",
+          "output": "3.5\n",
+          "source": "https://yukicoder.me/problems/no/275",
+          "origin": "yukicoder公式入力例3。"
+        },
+        {
+          "input": "9\n7 -2 -4 5 -1 5 1 -2 -5\n",
+          "output": "-1\n",
+          "source": "https://yukicoder.me/problems/no/275",
+          "origin": "自作。負数と重複を含む9要素。"
+        },
+        {
+          "input": "257\n-1000 -801 -602 -403 -204 -5 194 393 592 791 990 -812 -613 -414 -215 -16 183 382 581 780 979 -823 -624 -425 -226 -27 172 371 570 769 968 -834 -635 -436 -237 -38 161 360 559 758 957 -845 -646 -447 -248 -49 150 349 548 747 946 -856 -657 -458 -259 -60 139 338 537 736 935 -867 -668 -469 -270 -71 128 327 526 725 924 -878 -679 -480 -281 -82 117 316 515 714 913 -889 -690 -491 -292 -93 106 305 504 703 902 -900 -701 -502 -303 -104 95 294 493 692 891 -911 -712 -513 -314 -115 84 283 482 681 880 -922 -723 -524 -325 -126 73 272 471 670 869 -933 -734 -535 -336 -137 62 261 460 659 858 -944 -745 -546 -347 -148 51 250 449 648 847 -955 -756 -557 -358 -159 40 239 438 637 836 -966 -767 -568 -369 -170 29 228 427 626 825 -977 -778 -579 -380 -181 18 217 416 615 814 -988 -789 -590 -391 -192 7 206 405 604 803 -999 -800 -601 -402 -203 -4 195 394 593 792 991 -811 -612 -413 -214 -15 184 383 582 781 980 -822 -623 -424 -225 -26 173 372 571 770 969 -833 -634 -435 -236 -37 162 361 560 759 958 -844 -645 -446 -247 -48 151 350 549 748 947 -855 -656 -457 -258 -59 140 339 538 737 936 -866 -667 -468 -269 -70 129 328 527 726 925 -877 -678 -479 -280 -81\n",
+          "output": "-16\n",
+          "origin": "自作。257要素で上位桁の分割を通る。"
+        }
+      ],
+      "acl_required": false,
+      "sample_checker": "float",
+      "absolute_tolerance": 1e-06,
+      "relative_tolerance": 1e-06,
+      "submission_urls": [
+        "https://yukicoder.me/submissions/1207670"
+      ],
+      "stamp_submission": "line",
+      "group": "small_sort_20261221",
+      "judge_record": {
+        "id": "small_sort",
+        "status": "AC",
+        "url": "https://yukicoder.me/submissions/1207670",
+        "url_kind": "submission",
+        "checked_at_utc": "2026-12-21T08:06:42.934468+00:00",
+        "submission_time": "2026-12-21T15:49:42+09:00",
+        "time_ms": 1,
+        "memory_kib": 6400,
+        "language": "C++23 (gcc 15.3.0 + boost 1.92.0 + ACL)",
+        "evidence_kind": "public_submission_page",
+        "response_sha256": "0157b0828f9f155b8a7819b9710134cf0b97d95a86a8e2f7699e7eaa884f8072",
+        "uploaded_source_sha256": "c636ceb520f4525dfe6fc79172e7b0e08327542a69d87bdac2873f1e2ea93bbe",
+        "code_bytes": 24515,
+        "source_match_method": "generated_preamble_metadata_normalized",
+        "source_normalization_proofs": [
+          {
+            "normalization": "generated-preamble-stamp-v1",
+            "uploaded_source_sha256": "c636ceb520f4525dfe6fc79172e7b0e08327542a69d87bdac2873f1e2ea93bbe",
+            "normalized_source_sha256": "d5cdbacb59767ff4a23643c398753adf9dd7f73f289186d8813079b2defa8da1"
+          }
+        ],
+        "matched_current_generation": true,
+        "submitted_stamp_sha256": "70b31f5b7dde8cafa1370bc48f206b3644595a5731c619856df7654c24b2ac88",
+        "source_hashes": {
+          "Algorithm/Small_Sort.cpp": "289f96e60a63b22ac3057b7ce899f220ef33f951e97f596aee5d82cd7638c438"
+        },
+        "driver_sha256": "4f980b0ab39a0d03b9c945223a2c45d3ae61cc6506d2df04fbda38b885f34700",
+        "submission_sha256": "c636ceb520f4525dfe6fc79172e7b0e08327542a69d87bdac2873f1e2ea93bbe"
+      },
+      "source_hashes": {
+        "Algorithm/Small_Sort.cpp": "289f96e60a63b22ac3057b7ce899f220ef33f951e97f596aee5d82cd7638c438"
+      },
+      "submission_sha256": "6b7ea90ab091f749eca6b7e88c2f8599a77cf2b1208077123742305a2cb8ec08",
+      "submission": "Verify/current/submissions/small_sort.cpp",
+      "bytes": 24571,
+      "judge_status": "要再提出（ソース変更）",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "4f980b0ab39a0d03b9c945223a2c45d3ae61cc6506d2df04fbda38b885f34700",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "sorted_matrix_selection",
+      "libraries": [
+        "Algorithm/Sorted_Matrix_Selection.cpp",
+        "Algorithm/Small_Sort.cpp"
+      ],
+      "driver": "Verify/current/drivers/sorted_matrix_selection_main.cpp",
+      "title": "億マス計算",
+      "problem_url": "https://atcoder.jp/contests/arc037/tasks/arc037_c",
+      "selection_reason": "正の2列をそれぞれ昇順にすると、積の表が行と列の両方向で単調になる。表を展開せずに第K小要素を選ぶ。",
+      "coverage": [
+        "行列の間引き",
+        "重複する積",
+        "64ビットの積",
+        "端の順位",
+        "32ビットの2列を整列"
+      ],
+      "samples": [
+        {
+          "input": "2 3\n2 3\n3 5\n",
+          "output": "10\n",
+          "source": "https://atcoder.jp/contests/arc037/tasks/arc037_c",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "3 7\n1 2 1\n2 1 2\n",
+          "output": "2\n",
+          "source": "https://atcoder.jp/contests/arc037/tasks/arc037_c",
+          "origin": "AtCoder公式入力例2。"
+        },
+        {
+          "input": "4 8\n701687787 500872619 516391519 599949380\n458299111 633119409 377269575 717229869\n",
+          "output": "317112176525562171\n",
+          "source": "https://atcoder.jp/contests/arc037/tasks/arc037_c",
+          "origin": "AtCoder公式入力例3。"
+        },
+        {
+          "input": "1 1\n1000000000\n1000000000\n",
+          "output": "1000000000000000000\n",
+          "origin": "自作。1マスで、積が制約の上限に達する。"
+        },
+        {
+          "input": "5 14\n10 5 3 1 5\n1 1 3 20 8\n",
+          "output": "15\n",
+          "origin": "自作。奇数辺の表で重複を含み、中央付近を選ぶ。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/arc037/submissions/81617436"
+      ],
+      "group": "sorted_matrix_selection_20261222",
+      "judge_record": {
+        "id": "sorted_matrix_selection",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/arc037/submissions/81617436",
+        "url_kind": "submission",
+        "problem_url": "https://atcoder.jp/contests/arc037/tasks/arc037_c",
+        "submission_time": "2026-12-22T16:26:33+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 100,
+        "time_ms": 4,
+        "memory_kib": 4420,
+        "code_bytes": 35375,
+        "evidence_kind": "atcoder_user_confirmed",
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "embedded_submission_url_at_upload": null,
+        "code_length_matches_local_crlf": true,
+        "submitted_source_downloaded": false,
+        "submitted_stamp_sha256": "2be385697f9dc07dbca8a9f2d638752e21904b852032b4359909731b3b461334",
+        "checked_at_utc": "2026-12-22T07:29:51.982103+00:00",
+        "source_hashes": {
+          "Algorithm/Sorted_Matrix_Selection.cpp": "7d29ad916264c480b0680c9ce93b939970ab8bd69ad138e9ede3fc72df1b6526",
+          "Algorithm/Small_Sort.cpp": "289f96e60a63b22ac3057b7ce899f220ef33f951e97f596aee5d82cd7638c438"
+        },
+        "driver_sha256": "50ccf3bda47216dd8a9ed230af0ff7328d17bae5b80b5933b6bcf8b0f9c35ada",
+        "submission_sha256": "746e591b3590cd784deb4338a718f3738da03eadf26c9021bc18b3559a3b6783"
+      },
+      "source_hashes": {
+        "Algorithm/Sorted_Matrix_Selection.cpp": "7d29ad916264c480b0680c9ce93b939970ab8bd69ad138e9ede3fc72df1b6526",
+        "Algorithm/Small_Sort.cpp": "289f96e60a63b22ac3057b7ce899f220ef33f951e97f596aee5d82cd7638c438"
+      },
+      "submission_sha256": "746e591b3590cd784deb4338a718f3738da03eadf26c9021bc18b3559a3b6783",
+      "submission": "Verify/current/submissions/sorted_matrix_selection.cpp",
+      "bytes": 34572,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "50ccf3bda47216dd8a9ed230af0ff7328d17bae5b80b5933b6bcf8b0f9c35ada",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
