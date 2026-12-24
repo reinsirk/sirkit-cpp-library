@@ -4,13 +4,18 @@
 //
 // API一覧
 // VirtualTree(n, edges, root=0): 頂点[0,n)の無向木を前処理する。O(n)時間・領域。n=0も可。
-// build(terminals): 指定した頂点とそれらのLCAだけの木を、親が先の順に返す。入力の順序・重複は自由。
-// Node{vertex, parent, distance, terminal}: 元の頂点番号・返り値中の親番号・親への辺数距離・指定頂点か。
-// 根ではparent=-1、distance=0。指定が空なら空。指定数kに対しO(k log(k+1)+k log(n+1))時間・O(k)領域。
+// build(terminals): 指定頂点とそれらのLCAだけの木を、親が先の順に返す。指定が空なら空を返す。
+// 指定の順序は自由。重複を含む指定数kに対し、固定長整数でO(k+1)時間・追加領域。
+// Node{vertex, parent, distance, terminal}: 元の頂点番号、返り値中の親の添字、親までの辺数、指定頂点かどうか。
+// 根ではparent=-1、distance=0。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <array>
+#include <bit>
 #include <cstddef>
+#include <limits>
+#include <memory>
 #include <span>
 #include <stdexcept>
 #include <utility>
@@ -56,89 +61,22 @@ public:
             return;
         }
 
-        const auto size = static_cast<std::size_t>(n);
-        std::vector<std::size_t> begin(size + 1);
-        for (const auto &[u, v] : edges)
+        traverse(n, edges, root);
+        // 完全なブロックだけで最小値の表を作る。段数は kBits 以下。
+        const auto blocks = visits_.size() / kBits;
+        minima_.resize(blocks * std::bit_width(blocks));
+        for (std::size_t i = 0; i < blocks; ++i)
         {
-#ifndef SKIP_RUNTIME_CHECKS
-            if (u < 0 || u >= n || v < 0 || v >= n || u == v)
+            minima_[i] = block_minimum(i * kBits, (i + 1) * kBits - 1);
+        }
+        std::size_t offset = 0;
+        for (std::size_t span = 2; span <= blocks; span *= 2)
+        {
+            for (std::size_t i = 0; i + span <= blocks; ++i)
             {
-                throw std::invalid_argument("VirtualTree: invalid edge");
+                minima_[offset + blocks + i] = std::min(minima_[offset + i], minima_[offset + i + span / 2]);
             }
-#endif
-            ++begin[static_cast<std::size_t>(u) + 1];
-            ++begin[static_cast<std::size_t>(v) + 1];
-        }
-        // edges.size() == n-1 なので2(n-1)は32ビットsize_tにも収まる。
-        for (std::size_t i = 0; i < size; ++i)
-        {
-            begin[i + 1] += begin[i];
-        }
-        std::vector<int> adjacent(begin.back());
-        auto next = begin;
-        for (const auto &[u, v] : edges)
-        {
-            adjacent[next[u]++] = v;
-            adjacent[next[v]++] = u;
-        }
-
-        parent_.resize(size);
-        depth_.resize(size);
-        order_.resize(size);
-        subtree_size_.assign(size, 1);
-        head_.resize(size);
-#ifndef SKIP_RUNTIME_CHECKS
-        std::fill(parent_.begin(), parent_.end(), -1);
-#endif
-        parent_[root] = root;
-        std::vector<int> stack{root}, preorder;
-        preorder.reserve(size);
-        while (!stack.empty())
-        {
-            const int v = stack.back();
-            stack.pop_back();
-            order_[v] = static_cast<int>(preorder.size());
-            preorder.push_back(v);
-            for (std::size_t i = begin[v]; i != begin[static_cast<std::size_t>(v) + 1]; ++i)
-            {
-                const int to = adjacent[i];
-                if (to == parent_[v])
-                {
-                    continue;
-                }
-#ifndef SKIP_RUNTIME_CHECKS
-                if (parent_[to] != -1)
-                {
-                    throw std::invalid_argument("VirtualTree: cycle");
-                }
-#endif
-                parent_[to] = v;
-                depth_[to] = depth_[v] + 1;
-                stack.push_back(to);
-            }
-        }
-#ifndef SKIP_RUNTIME_CHECKS
-        if (preorder.size() != size)
-        {
-            throw std::invalid_argument("VirtualTree: disconnected tree");
-        }
-#endif
-
-        std::vector<int> heavy_child(size, -1);
-        for (std::size_t i = size; i > 1; --i)
-        {
-            const int v = preorder[i - 1], p = parent_[v];
-            subtree_size_[p] += subtree_size_[v];
-            if (heavy_child[p] == -1 || subtree_size_[heavy_child[p]] < subtree_size_[v])
-            {
-                heavy_child[p] = v;
-            }
-        }
-        head_[root] = root;
-        for (std::size_t i = 1; i < size; ++i)
-        {
-            const int v = preorder[i], p = parent_[v];
-            head_[v] = v == heavy_child[p] ? head_[p] : v;
+            offset += blocks;
         }
     }
 
@@ -148,6 +86,104 @@ public:
         {
             return {};
         }
+        return build_nonempty(terminals);
+    }
+
+private:
+    static constexpr std::size_t kSmall = 32;
+    static constexpr int kBits = std::numeric_limits<unsigned>::digits;
+    static constexpr unsigned kOutside = 1U << (kBits - 1);
+    static constexpr int kDigitBits = 6;
+    static constexpr unsigned kRadix = 1U << kDigitBits;
+    static constexpr unsigned kMask = kRadix - 1;
+
+    struct Visit
+    {
+        int vertex, depth;
+        // 同じブロックの祖先を示すビット集合。祖先は自分より前なので最上位ビットは空く。
+        // 親がブロックの外なら、最上位ビットを立てて残りに親の行きがけ番号を持つ。
+        unsigned ancestors;
+    };
+    std::vector<Visit> visits_;
+    std::vector<int> order_, minima_;
+
+    void traverse(int n, std::span<const std::pair<int, int>> edges, int root)
+    {
+        const auto size = static_cast<std::size_t>(n);
+        // 隣接頂点を書き込むと begin[v + 1] が頂点 v の区間の終端になる。
+        std::vector<unsigned> begin(size + 2);
+        for (const auto &[u, v] : edges)
+        {
+#ifndef SKIP_RUNTIME_CHECKS
+            if (u < 0 || u >= n || v < 0 || v >= n || u == v)
+            {
+                throw std::invalid_argument("VirtualTree: invalid edge");
+            }
+#endif
+            ++begin[static_cast<std::size_t>(u) + 2];
+            ++begin[static_cast<std::size_t>(v) + 2];
+        }
+        for (std::size_t i = 2; i < begin.size(); ++i)
+        {
+            begin[i] += begin[i - 1];
+        }
+        auto adjacent = std::make_unique_for_overwrite<int[]>(begin.back());
+        for (const auto &[u, v] : edges)
+        {
+            adjacent[begin[u + 1]++] = v;
+            adjacent[begin[v + 1]++] = u;
+        }
+
+        // 配列の先頭に訪問済みの頂点を並べ、末尾を DFS のスタックに使う。
+        // スタックにある間は order_ に親の番号を入れ、訪問時に自分の番号に置き換える。
+        visits_.resize(size);
+        order_.assign(size, -1);
+        order_[root] = 0;
+        std::size_t top = size;
+        visits_[--top].vertex = root;
+        int count = 0;
+        while (top < size)
+        {
+            const int v = visits_[top++].vertex;
+            const int p = order_[v];
+            const int depth = count == 0 ? 0 : visits_[p].depth + 1;
+            unsigned ancestors = kOutside | static_cast<unsigned>(p);
+            if (count != 0 && p / kBits == count / kBits)
+            {
+                const auto previous = visits_[p].ancestors;
+                ancestors = (previous & kOutside ? 0U : previous) | (1U << (p % kBits));
+            }
+            visits_[count] = {v, depth, ancestors};
+            order_[v] = count;
+            const int parent = visits_[p].vertex;
+            for (unsigned i = begin[v]; i != begin[v + 1]; ++i)
+            {
+                const int to = adjacent[i];
+                if (to == parent)
+                {
+                    continue;
+                }
+#ifndef SKIP_RUNTIME_CHECKS
+                if (order_[to] != -1)
+                {
+                    throw std::invalid_argument("VirtualTree: cycle");
+                }
+#endif
+                order_[to] = count;
+                visits_[--top].vertex = to;
+            }
+            ++count;
+        }
+#ifndef SKIP_RUNTIME_CHECKS
+        if (count != n)
+        {
+            throw std::invalid_argument("VirtualTree: disconnected tree");
+        }
+#endif
+    }
+
+    std::vector<Node> build_nonempty(std::span<const int> terminals) const
+    {
 #ifndef SKIP_RUNTIME_CHECKS
         for (const int v : terminals)
         {
@@ -157,61 +193,305 @@ public:
             }
         }
 #endif
-        std::vector<int> selected(terminals.begin(), terminals.end());
-        const auto before = [this](int a, int b) { return order_[a] < order_[b]; };
-        const auto sort_unique = [&before](std::vector<int> &vertices) {
-            std::sort(vertices.begin(), vertices.end(), before);
-            vertices.erase(std::unique(vertices.begin(), vertices.end()), vertices.end());
-        };
-        sort_unique(selected);
-        std::vector<int> vertices = selected;
-        for (std::size_t i = 1; i < selected.size(); ++i)
+        if (terminals.size() == 1)
         {
-            vertices.push_back(lca(selected[i - 1], selected[i]));
+            return {{terminals.front(), -1, 0, true}};
         }
-        sort_unique(vertices);
-
-        std::vector<Node> result;
-        result.reserve(vertices.size());
-        std::size_t terminal_index = 0;
-        for (const int v : vertices)
+        if (terminals.size() == 2)
         {
-            // 追加したLCAは対応する指定頂点より前にある。最後まで比較先が残る。
-            const bool terminal = selected[terminal_index] == v;
-            terminal_index += terminal;
-            if (result.empty())
+            int a = order_[terminals[0]], b = order_[terminals[1]];
+            if (b < a)
             {
-                result.push_back({v, -1, 0, terminal});
+                std::swap(a, b);
+            }
+            if (a == b)
+            {
+                return {{terminals[0], -1, 0, true}};
+            }
+            const int p = lca(a, b);
+            const auto &first = visits_[a], &second = visits_[b], &ancestor = visits_[p];
+            const Node last{second.vertex, 0, second.depth - ancestor.depth, true};
+            if (p == a)
+            {
+                return {{first.vertex, -1, 0, true}, last};
+            }
+            return {{ancestor.vertex, -1, 0, false}, {first.vertex, 0, first.depth - ancestor.depth, true}, last};
+        }
+        if (terminals.size() <= kSmall)
+        {
+            std::array<int, kSmall> storage;
+            int *keys = storage.data(), *last = keys + terminals.size();
+            std::transform(terminals.begin(), terminals.end(), keys, [&](int v) { return order_[v]; });
+            last = std::unique(keys, last);
+            std::sort(keys, last);
+            return compress({keys, std::unique(keys, last)});
+        }
+        // 全頂点を表すビット集合を指定数に比例する語数で走査できる。
+        if (terminals.size() >= visits_.size() / kBits)
+        {
+            return build_dense(terminals);
+        }
+        return build_sparse(terminals);
+    }
+
+    std::vector<Node> build_sparse(std::span<const int> terminals) const
+    {
+        std::vector<int> keys;
+        keys.reserve(terminals.size());
+        unsigned variation = 0;
+        const int initial = order_[terminals.front()];
+        // 同じ番号の繰り返しを減らすため、表を最大 3 か所だけ調べる。
+        // 番号全体が一致したときだけ省く。残った重複は整列後に除く。
+        std::array<int, kRadix> recent;
+        recent.fill(-1);
+        for (const int v : terminals)
+        {
+            const int key = order_[v];
+            const unsigned hash = static_cast<unsigned>(key) * static_cast<unsigned>(0x9e3779b9U);
+            unsigned slot = hash >> (kBits - kDigitBits);
+            const unsigned step = (hash >> (kBits - 2 * kDigitBits)) | 1U;
+            for (int trial = 0; trial < 2 && recent[slot] != -1 && recent[slot] != key; ++trial)
+            {
+                slot = (slot + step) & kMask;
+            }
+            if (recent[slot] == key)
+            {
                 continue;
             }
-            // DFS順で直前の頂点から戻る。各頂点を親方向に通過するのは高々1回。
-            int parent_index = static_cast<int>(result.size()) - 1;
-            int p = result[parent_index].vertex;
-            while (order_[v] >= order_[p] + subtree_size_[p])
+            recent[slot] = key;
+            keys.push_back(key);
+            variation |= static_cast<unsigned>(initial ^ key);
+        }
+        if (keys.size() <= kSmall)
+        {
+            std::sort(keys.begin(), keys.end());
+        }
+        else if (!std::is_sorted(keys.begin(), keys.end()))
+        {
+            if (std::is_sorted(keys.rbegin(), keys.rend()))
             {
-                parent_index = result[parent_index].parent;
-                p = result[parent_index].vertex;
+                std::reverse(keys.begin(), keys.end());
             }
-            result.push_back({v, parent_index, depth_[v] - depth_[p], terminal});
+            else
+            {
+                radix_sort(keys, variation);
+            }
+        }
+        return compress({keys.begin(), std::unique(keys.begin(), keys.end())});
+    }
+
+    std::vector<Node> build_all() const
+    {
+        std::vector<Node> result;
+        result.reserve(visits_.size());
+        result.push_back({visits_.front().vertex, -1, 0, true});
+        for (std::size_t i = 1; i < visits_.size(); ++i)
+        {
+            const auto mask = visits_[i].ancestors;
+            const int parent = mask & kOutside ? static_cast<int>(mask ^ kOutside)
+                                              : static_cast<int>(i - i % kBits + std::bit_width(mask) - 1);
+            result.push_back({visits_[i].vertex, parent, 1, true});
         }
         return result;
     }
 
-private:
-    [[nodiscard]] int lca(int a, int b) const
+    int block_minimum(std::size_t left, std::size_t right) const noexcept
     {
-        while (head_[a] != head_[b])
+        // [left, right] 内の親の最小番号は、left より前にある right の最も深い祖先の番号。
+        // left が 0 なら、根の親を根自身とみなして 0 を返す。
+        const auto mask = visits_[right].ancestors;
+        if (mask & kOutside)
         {
-            if (depth_[head_[a]] < depth_[head_[b]])
-            {
-                std::swap(a, b);
-            }
-            a = parent_[head_[a]];
+            return static_cast<int>(mask ^ kOutside);
         }
-        return depth_[a] < depth_[b] ? a : b;
+        const auto earlier = mask & ((1U << (left % kBits)) - 1);
+        const auto base = right - right % kBits;
+        if (earlier)
+        {
+            return static_cast<int>(base + std::bit_width(earlier) - 1);
+        }
+        // ブロック内で最も浅い祖先に、その親の番号を記録してある。
+        return static_cast<int>(visits_[base + std::countr_zero(mask)].ancestors ^ kOutside);
     }
 
-    std::vector<int> parent_, depth_, order_, subtree_size_, head_;
+    int lca(int a, int b) const noexcept
+    {
+        // a < b。行きがけ順で a の直後から b までに LCA の子が必ず現れる。
+        const std::size_t left = a + 1, right = b;
+        const auto lo = left / kBits, hi = right / kBits;
+        if (lo == hi)
+        {
+            return block_minimum(left, right);
+        }
+        int p = std::min(block_minimum(left, (lo + 1) * kBits - 1), block_minimum(hi * kBits, right));
+        if (hi - lo > 1)
+        {
+            const auto level = std::bit_width(hi - lo - 1) - 1;
+            const auto offset = level * (visits_.size() / kBits);
+            const auto span = std::size_t{1} << level;
+            p = std::min(p, std::min(minima_[offset + lo + 1], minima_[offset + hi - span]));
+        }
+        return p;
+    }
+
+    static void radix_sort(std::vector<int> &keys, unsigned variation)
+    {
+        // 番号が異なる最下位ビットから順に、安定な数え上げソートを行う。
+        std::vector<int> temp;
+        while (variation != 0)
+        {
+            const int shift = std::countr_zero(variation);
+            variation &= ~(kMask << shift);
+            std::array<unsigned, kRadix> bucket{};
+            const auto digit = [shift](int v) { return (static_cast<unsigned>(v) >> shift) & kMask; };
+            std::array<int, kRadix> last;
+            last.fill(-1);
+            std::size_t kept = 0;
+            for (const int v : keys)
+            {
+                const auto idx = digit(v);
+                if (last[idx] == v)
+                {
+                    continue;
+                }
+                last[idx] = v;
+                keys[kept++] = v;
+                ++bucket[idx];
+            }
+            keys.resize(kept);
+            if (keys.size() <= kSmall)
+            {
+                std::sort(keys.begin(), keys.end());
+                return;
+            }
+            temp.resize(keys.size());
+            unsigned pos = 0;
+            for (auto &count : bucket)
+            {
+                const auto old = count;
+                count = pos;
+                pos += old;
+            }
+            for (const int v : keys)
+            {
+                temp[bucket[digit(v)]++] = v;
+            }
+            keys.swap(temp);
+        }
+    }
+
+    std::vector<Node> build_dense(std::span<const int> terminals) const
+    {
+        const auto words = (visits_.size() + kBits - 1) / kBits;
+        auto seen = std::make_unique<unsigned[]>(words);
+        for (const int v : terminals)
+        {
+            const int i = order_[v];
+            seen[i / kBits] |= 1U << (i % kBits);
+        }
+        std::size_t size = 0;
+        for (const unsigned bits : std::span(seen.get(), words))
+        {
+            size += std::popcount(bits);
+        }
+        if (size == visits_.size())
+        {
+            seen.reset();
+            return build_all();
+        }
+        auto scratch = std::make_unique_for_overwrite<int[]>(size);
+        int *keys = scratch.get(), *end = keys;
+        for (std::size_t i = 0; i < words; ++i)
+        {
+            for (unsigned bits = seen[i]; bits != 0; bits &= bits - 1)
+            {
+                *end++ = static_cast<int>(i * kBits + std::countr_zero(bits));
+            }
+        }
+        seen.reset();
+        return compress({keys, end});
+    }
+
+    std::vector<Node> compress(std::span<const int> selected) const
+    {
+        const auto size = selected.size();
+        // 行きがけ順で深さは一度に高々 1 増える。番号の差だけ増えた区間はすべて親子の列。
+        if (selected.back() - selected.front() == visits_[selected.back()].depth - visits_[selected.front()].depth)
+        {
+            std::vector<Node> result;
+            result.reserve(size);
+            int previous = selected.front();
+            for (const int v : selected)
+            {
+                result.push_back({visits_[v].vertex, static_cast<int>(result.size()) - 1, v - previous, true});
+                previous = v;
+            }
+            return result;
+        }
+        std::array<int, 2 * kSmall> local;
+        std::unique_ptr<int[]> allocated;
+        int *parents = local.data();
+        if (size > kSmall)
+        {
+            allocated = std::make_unique_for_overwrite<int[]>(2 * size);
+            parents = allocated.get();
+        }
+        // parents[i] は隣り合う指定頂点の LCA。joins の前方に保留中の祖先を積み、
+        // 位置が決まったものから後方に書く。両方合わせても size - 1 個以下。
+        int *joins = parents + size;
+        std::size_t pending = 0, begin = size;
+        for (std::size_t i = size - 1; i != 0; --i)
+        {
+            const int p = lca(selected[i - 1], selected[i]);
+            parents[i] = p;
+            while (pending != 0 && joins[pending - 1] > p)
+            {
+                joins[--begin] = joins[--pending];
+            }
+            if (pending != 0 && joins[pending - 1] == p)
+            {
+                --pending;
+            }
+            if (p != selected[i - 1])
+            {
+                joins[pending++] = p;
+            }
+        }
+        while (pending != 0)
+        {
+            joins[--begin] = joins[--pending];
+        }
+        // 追加する祖先と指定頂点を番号順に合わせる。親へ戻るときは各辺を高々 1 回通る。
+        std::vector<Node> result;
+        result.reserve(size + (size - begin));
+        int parent = -1;
+        for (std::size_t i = 0; i < size; ++i)
+        {
+            int depth = 0;
+            if (i != 0)
+            {
+                const auto &ancestor = visits_[parents[i]];
+                while (result[parent].vertex != ancestor.vertex)
+                {
+                    parent = result[parent].parent;
+                }
+                depth = ancestor.depth;
+            }
+            const auto put = [&](int v, bool terminal)
+            {
+                const auto &cur = visits_[v];
+                result.push_back({cur.vertex, parent, parent < 0 ? 0 : cur.depth - depth, terminal});
+                parent = static_cast<int>(result.size()) - 1;
+                depth = cur.depth;
+            };
+            while (begin < size && joins[begin] < selected[i])
+            {
+                put(joins[begin++], false);
+            }
+            put(selected[i], true);
+        }
+        return result;
+    }
 };
 
 #endif

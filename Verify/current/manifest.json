@@ -228883,43 +228883,77 @@
       ],
       "acl_required": false,
       "submission_urls": [
-        "https://yukicoder.me/submissions/1203218"
+        "https://yukicoder.me/submissions/1203218",
+        "https://yukicoder.me/submissions/1207890"
       ],
       "group": "pair_xor_order_20261128",
       "judge_record": {
         "id": "pair_xor_order",
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1203218",
+        "url": "https://yukicoder.me/submissions/1207890",
         "url_kind": "submission",
-        "checked_at_utc": "2026-12-01T19:49:53.721458+00:00",
-        "source_match_method": "generated_preamble_metadata_normalized",
+        "problem_url": "https://yukicoder.me/problems/no/2977",
+        "checked_at_utc": "2026-12-22T06:50:29.110126+00:00",
+        "submission_time": "2026-12-22T15:39:16+09:00",
+        "time_ms": 13,
+        "memory_kib": 7928,
+        "language": "C++23 (gcc 15.3.0 + boost 1.92.0 + ACL)",
         "evidence_kind": "public_submission_page",
-        "uploaded_source_sha256": "142695a93366b95e2e464236a3948b9f1e009708715430d7bd6ec9d5dc5f0878",
-        "submission_sha256": "a32fe52849c177ee18fcdeb8588dbc7e8557b4fe740e78510ec490f9cca0f63d",
-        "matched_current_generation": true,
-        "source_hashes": {
-          "Algorithm/Pair_Xor_Order.cpp": "49c4956bb9825c0b612f92f32cde544ec10cf7fb971a7512920e1f9a82b80f12"
-        },
-        "driver_sha256": "2e3c237f36f4777bfe136db54cfa5c61bfef24869d35a72116379acaeb69fa8b",
+        "response_sha256": "5d3b8b0f7a6b066920e12f0c03e72c3b7c5b4bff35104e1af6e6ec5f33b17a21",
+        "uploaded_source_sha256": "809c2d41e969cc4f110be187be77dfaf4bfe6b01671b9e5cd4b0ad03c8263283",
+        "code_bytes": 23422,
+        "source_match_method": "generated_preamble_metadata_normalized",
         "source_normalization_proofs": [
           {
-            "normalization": "generated-preamble-metadata-v2",
-            "uploaded_source_sha256": "142695a93366b95e2e464236a3948b9f1e009708715430d7bd6ec9d5dc5f0878",
-            "normalized_source_sha256": "89d5eef62e62380467f4931b02697f7b4787f158f5cd978082d7781e9d035e08"
+            "normalization": "generated-preamble-stamp-v1",
+            "uploaded_source_sha256": "809c2d41e969cc4f110be187be77dfaf4bfe6b01671b9e5cd4b0ad03c8263283",
+            "normalized_source_sha256": "5ae3294cd02788e81579727d351c999801e77e6f11d469a4bbb1e597affee877"
           }
         ],
-        "language": "C++23",
-        "submission_time": "2026-11-30T05:58:54+09:00",
-        "code_bytes": 16986,
-        "response_sha256": "4700fd4355eb542c59c0bed4cb6eee5047691c838d5003b3b7a38dcfd70ab9bb",
-        "time_ms": 25
+        "matched_current_generation": true,
+        "submitted_stamp_sha256": "9caac3d95707721e94b8b73d0e0cfa1fcb2acec9cf6fc6bbbd40010f8ef5e856",
+        "source_hashes": {
+          "Algorithm/Pair_Xor_Order.cpp": "c1ef37c7adf90a81ed0c09481685e6234b359583c86caf7a87f23e6baa0835cb"
+        },
+        "driver_sha256": "2e3c237f36f4777bfe136db54cfa5c61bfef24869d35a72116379acaeb69fa8b",
+        "submission_sha256": "bb4b321e2cd329d5cbd20d23824b11dc50fbdf7dccb11fe70a9c5ee561870b34",
+        "history": [
+          {
+            "id": "pair_xor_order",
+            "status": "AC",
+            "url": "https://yukicoder.me/submissions/1203218",
+            "url_kind": "submission",
+            "checked_at_utc": "2026-12-01T19:49:53.721458+00:00",
+            "source_match_method": "generated_preamble_metadata_normalized",
+            "evidence_kind": "public_submission_page",
+            "uploaded_source_sha256": "142695a93366b95e2e464236a3948b9f1e009708715430d7bd6ec9d5dc5f0878",
+            "submission_sha256": "a32fe52849c177ee18fcdeb8588dbc7e8557b4fe740e78510ec490f9cca0f63d",
+            "matched_current_generation": true,
+            "source_hashes": {
+              "Algorithm/Pair_Xor_Order.cpp": "49c4956bb9825c0b612f92f32cde544ec10cf7fb971a7512920e1f9a82b80f12"
+            },
+            "driver_sha256": "2e3c237f36f4777bfe136db54cfa5c61bfef24869d35a72116379acaeb69fa8b",
+            "source_normalization_proofs": [
+              {
+                "normalization": "generated-preamble-metadata-v2",
+                "uploaded_source_sha256": "142695a93366b95e2e464236a3948b9f1e009708715430d7bd6ec9d5dc5f0878",
+                "normalized_source_sha256": "89d5eef62e62380467f4931b02697f7b4787f158f5cd978082d7781e9d035e08"
+              }
+            ],
+            "language": "C++23",
+            "submission_time": "2026-11-30T05:58:54+09:00",
+            "code_bytes": 16986,
+            "response_sha256": "4700fd4355eb542c59c0bed4cb6eee5047691c838d5003b3b7a38dcfd70ab9bb",
+            "time_ms": 25
+          }
+        ]
       },
       "source_hashes": {
-        "Algorithm/Pair_Xor_Order.cpp": "49c4956bb9825c0b612f92f32cde544ec10cf7fb971a7512920e1f9a82b80f12"
+        "Algorithm/Pair_Xor_Order.cpp": "c1ef37c7adf90a81ed0c09481685e6234b359583c86caf7a87f23e6baa0835cb"
       },
-      "submission_sha256": "a32fe52849c177ee18fcdeb8588dbc7e8557b4fe740e78510ec490f9cca0f63d",
+      "submission_sha256": "bb4b321e2cd329d5cbd20d23824b11dc50fbdf7dccb11fe70a9c5ee561870b34",
       "submission": "Verify/current/submissions/pair_xor_order.cpp",
-      "bytes": 17042,
+      "bytes": 23395,
       "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -242102,35 +242136,66 @@
       ],
       "acl_required": false,
       "submission_urls": [
-        "https://atcoder.jp/contests/abc414/submissions/81199001"
+        "https://atcoder.jp/contests/abc414/submissions/81199001",
+        "https://atcoder.jp/contests/abc414/submissions/81641152"
       ],
       "stamp_submission": "line",
       "group": "range_edge_graph_20261128",
       "judge_record": {
         "id": "range_edge_graph_express",
         "status": "AC",
-        "submission_time": "2026-11-30T16:47:34+09:00",
+        "url": "https://atcoder.jp/contests/abc414/submissions/81641152",
+        "url_kind": "submission",
+        "problem_url": "https://atcoder.jp/contests/abc414/tasks/abc414_g",
+        "checked_at_utc": "2026-12-24T06:18:16.408951+00:00",
+        "matched_current_generation": true,
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_stamp_sha256": "fe589eff9ecaa759186b7d7e456e81acc8b1a5b32d691fc246415caf9f421af3",
+        "submitted_file_lf_sha256": "612759512a15d33289ff0b65c080fe00fd0f3d368ca856d75ad4d3a81329c67d",
+        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc414/submissions/81199001",
+        "source_hashes": {
+          "Graph/Range_Edge_Graph.cpp": "edaf268e35e57338630d801737241b47157be1bec7934a0fa8844bf87c4cd518"
+        },
+        "driver_sha256": "aedf2123872340ae2896f1c7c6496b7d7107353e605b6e3995964ea39cc78bae",
+        "submission_sha256": "de7c2d759a87238f36ce888a820768a0e64219ebb2ff049ef715d70b330dfccb",
+        "submission_time": "2026-12-24T15:04:12+09:00",
         "language": "C++23 (GCC 15.2.0)",
         "score": 625,
-        "code_bytes": 23394,
-        "time_ms": 560,
-        "memory_kib": 176628,
-        "url": "https://atcoder.jp/contests/abc414/submissions/81199001",
-        "url_kind": "submission",
-        "submission_sha256": "bc38af74c889797425b2e2f65714cfb43b715f39304fb93abc7012665621b179",
-        "evidence_image_sha256": "beabb64602939e07fb03e093017cfa138edf9082395ba2950cd413a8c137b4b0",
-        "submission_url_evidence": "registered_verify_and_public_index",
+        "time_ms": 518,
+        "memory_kib": 166392,
+        "code_bytes": 29096,
+        "evidence_kind": "atcoder_user_confirmed",
         "code_length_matches_local_crlf": true,
-        "checked_at_utc": "2026-12-04T16:40:47.143057+00:00",
-        "submitted_stamp_sha256": "8d76656e5cbb620afcaeaac3b9512fd9956f3c5ca4acef5dcdc51e476ff43bf1",
-        "evidence_kind": "atcoder_user_confirmed"
+        "submitted_source_downloaded": false,
+        "evidence_image_sha256": "4e0213c946372e919e1346968ff52c7bc9f52db4fcf0aadb4cd695e373159fad",
+        "history": [
+          {
+            "id": "range_edge_graph_express",
+            "status": "AC",
+            "submission_time": "2026-11-30T16:47:34+09:00",
+            "language": "C++23 (GCC 15.2.0)",
+            "score": 625,
+            "code_bytes": 23394,
+            "time_ms": 560,
+            "memory_kib": 176628,
+            "url": "https://atcoder.jp/contests/abc414/submissions/81199001",
+            "url_kind": "submission",
+            "submission_sha256": "bc38af74c889797425b2e2f65714cfb43b715f39304fb93abc7012665621b179",
+            "evidence_image_sha256": "beabb64602939e07fb03e093017cfa138edf9082395ba2950cd413a8c137b4b0",
+            "submission_url_evidence": "registered_verify_and_public_index",
+            "code_length_matches_local_crlf": true,
+            "checked_at_utc": "2026-12-04T16:40:47.143057+00:00",
+            "submitted_stamp_sha256": "8d76656e5cbb620afcaeaac3b9512fd9956f3c5ca4acef5dcdc51e476ff43bf1",
+            "evidence_kind": "atcoder_user_confirmed"
+          }
+        ]
       },
       "source_hashes": {
-        "Graph/Range_Edge_Graph.cpp": "33b205592f80ba1010b7f8276c449541496f4fe7891a17a6ddaee2d6ba1b61bd"
+        "Graph/Range_Edge_Graph.cpp": "edaf268e35e57338630d801737241b47157be1bec7934a0fa8844bf87c4cd518"
       },
-      "submission_sha256": "bc38af74c889797425b2e2f65714cfb43b715f39304fb93abc7012665621b179",
+      "submission_sha256": "de7c2d759a87238f36ce888a820768a0e64219ebb2ff049ef715d70b330dfccb",
       "submission": "Verify/current/submissions/range_edge_graph_express.cpp",
-      "bytes": 22817,
+      "bytes": 28300,
       "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -242687,105 +242752,134 @@
         "https://atcoder.jp/contests/ttpc2022/submissions/81200455",
         "https://atcoder.jp/contests/ttpc2022/submissions/81341251",
         "https://atcoder.jp/contests/ttpc2022/submissions/81341347",
-        "https://atcoder.jp/contests/ttpc2022/submissions/81386051"
+        "https://atcoder.jp/contests/ttpc2022/submissions/81386051",
+        "https://atcoder.jp/contests/ttpc2022/submissions/81632800"
       ],
       "stamp_submission": "line",
       "group": "reachability_chain_cover_20261128",
       "judge_record": {
         "id": "reachability_chain_cover",
         "status": "AC",
-        "url": "https://atcoder.jp/contests/ttpc2022/submissions/81386051",
+        "url": "https://atcoder.jp/contests/ttpc2022/submissions/81632800",
         "url_kind": "submission",
         "problem_url": "https://atcoder.jp/contests/ttpc2022/tasks/ttpc2022_h",
-        "submission_time": "2026-12-10T15:29:32+09:00",
+        "submission_time": "2026-12-23T18:56:38+09:00",
         "language": "C++23 (GCC 15.2.0)",
         "score": 300,
-        "time_ms": 2086,
-        "memory_kib": 6464,
-        "code_bytes": 46927,
+        "time_ms": 3,
+        "memory_kib": 4292,
+        "code_bytes": 41717,
         "evidence_kind": "atcoder_user_confirmed",
-        "evidence_image_sha256": "18afd7d3982d354ce3f0dd20a7759419674d68236d5b9dbfb3e23974264758c3",
         "submission_url_evidence": "user_annotation_in_local_submission_file",
-        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/ttpc2022/submissions/81341347",
-        "submitted_stamp_sha256": "aeffaf054e280dc978cccffa67982cd6e0d97b584ee817b6b5f4e0d2955cb2bc",
+        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/ttpc2022/submissions/81386051",
         "code_length_matches_local_crlf": true,
         "submitted_source_downloaded": false,
-        "submission_sha256": "1b7a140963a53952705799cc16713bb31c454e0a0277a92493b3eaa484740434",
+        "submitted_stamp_sha256": "07e0db4745addb381025e2039d934d0561e83648888c7b057ba198955be11c0d",
+        "evidence_image_sha256": "afd81f38ce7229141aab5869b3f1d0dded0c1cf0288488873b539316b778a77f",
+        "checked_at_utc": "2026-12-23T09:59:28.235640+00:00",
         "source_hashes": {
-          "Graph/Reachability_Chain_Cover.cpp": "b8819c71aea15be5431a45a326fe9c97ff852ea425cd18db9f11e1ed2c00a5aa"
+          "Graph/Reachability_Chain_Cover.cpp": "962be81dc858ca28fb0f8db0f1a871cb90e725004874f3e570efba6045362c85"
         },
-        "reconstructed_submission_sha256": "01e0e8111dfb5df983e8486c70c95de652b606d4f9cd37a0957a9b7b8239921c",
+        "driver_sha256": "79f00445809e90d99580cab5a85dfed2b6f38aa53ed2b96799123c7696554640",
+        "submission_sha256": "9154fd3ac2fa5164ec7a3cbd86093ffe2860705539bcc8ac5d5721e109ffe404",
         "history": [
           {
             "id": "reachability_chain_cover",
             "status": "AC",
-            "url": "https://atcoder.jp/contests/ttpc2022/submissions/81341251",
+            "url": "https://atcoder.jp/contests/ttpc2022/submissions/81386051",
             "url_kind": "submission",
-            "submission_time": "2026-12-07T06:53:18+09:00",
+            "problem_url": "https://atcoder.jp/contests/ttpc2022/tasks/ttpc2022_h",
+            "submission_time": "2026-12-10T15:29:32+09:00",
             "language": "C++23 (GCC 15.2.0)",
             "score": 300,
-            "code_bytes": 45257,
-            "submission_sha256": "330e52d4d796fa79f2f5ae3d45625489bdf911293630730dba40adee497856eb",
-            "submitted_stamp_sha256": "5986aac71e4126b20840da0c77521ae4e4e12dcdff1c0753c12f8999c77ca119",
+            "time_ms": 2086,
+            "memory_kib": 6464,
+            "code_bytes": 46927,
+            "evidence_kind": "atcoder_user_confirmed",
+            "evidence_image_sha256": "18afd7d3982d354ce3f0dd20a7759419674d68236d5b9dbfb3e23974264758c3",
+            "submission_url_evidence": "user_annotation_in_local_submission_file",
+            "embedded_submission_url_at_upload": "https://atcoder.jp/contests/ttpc2022/submissions/81341347",
+            "submitted_stamp_sha256": "aeffaf054e280dc978cccffa67982cd6e0d97b584ee817b6b5f4e0d2955cb2bc",
+            "code_length_matches_local_crlf": true,
+            "submitted_source_downloaded": false,
+            "submission_sha256": "1b7a140963a53952705799cc16713bb31c454e0a0277a92493b3eaa484740434",
             "source_hashes": {
-              "Graph/Reachability_Chain_Cover.cpp": "57b5d14e854b548ba20d297e4b166a8269fa2926eee0221a62609b0596b53d5f"
+              "Graph/Reachability_Chain_Cover.cpp": "b8819c71aea15be5431a45a326fe9c97ff852ea425cd18db9f11e1ed2c00a5aa"
             },
-            "evidence_kind": "atcoder_user_confirmed",
-            "evidence_image_sha256": "40ba4e8d5fe00c152d02f9033b2526c8ad806452dfa1a66791897c21555e0e13",
-            "submission_url_evidence": "local_submission_annotation",
-            "code_length_matches_local_crlf": true,
-            "time_ms": 2182,
-            "memory_kib": 6524,
-            "checked_at_utc": "2026-12-06T21:59:19.283843+00:00"
-          },
-          {
-            "id": "reachability_chain_cover",
-            "status": "AC",
-            "url": "https://atcoder.jp/contests/ttpc2022/submissions/81200455",
-            "url_kind": "submission",
-            "submission_time": "2026-11-30T18:24:09+09:00",
-            "language": "C++23 (GCC 15.2.0)",
-            "score": 300,
-            "code_bytes": 41965,
-            "submission_sha256": "80d8e2f948b65ce39b35d061627c136ebc2ccb640f93462b32a618e1872fb5fd",
-            "submitted_stamp_sha256": "0977ecd68377dbc1d48119c322c1292db05044a712b66f6482b0682c959f3495",
-            "evidence_kind": "atcoder_user_confirmed",
-            "evidence_image_sha256": "c5eb4ea9c020509da9577e08ef7cc6c556bf67aca660a2c39bd2c01211b1b65a",
-            "submission_url_evidence": "local_submission_annotation",
-            "code_length_matches_local_crlf": true,
-            "time_ms": 2420,
-            "memory_kib": 6504
-          },
-          {
-            "id": "reachability_chain_cover",
-            "status": "AC",
-            "url": "https://atcoder.jp/contests/ttpc2022/submissions/81341347",
-            "url_kind": "submission",
-            "submission_time": "2026-12-07T07:36:53+09:00",
-            "language": "C++23 (GCC 15.2.0)",
-            "score": 300,
-            "code_bytes": 46860,
-            "submission_sha256": "a85c4c1ea65c76ba89840a1684095b89a37ad0fa47cfafc817705c6cabb71a9e",
-            "submitted_stamp_sha256": "c5094220da8c962667fdb6df9250a9863e50b6fd6e8ce470effa11a329ac803c",
-            "source_hashes": {
-              "Graph/Reachability_Chain_Cover.cpp": "2514b88edbb0fbf549110dcc42884ba458501648d7af1923f5659fe7cb48e8dc"
-            },
-            "evidence_kind": "atcoder_user_confirmed",
-            "evidence_image_sha256": "cddd46ad9dfa5d3bb1817ac3e29d79f35bd2f016b7a5adc322166e5df2e88ef0",
-            "submission_url_evidence": "local_submission_annotation",
-            "code_length_matches_local_crlf": true,
-            "time_ms": 2148,
-            "memory_kib": 6548,
-            "checked_at_utc": "2026-12-06T22:39:31.773767+00:00"
+            "reconstructed_submission_sha256": "01e0e8111dfb5df983e8486c70c95de652b606d4f9cd37a0957a9b7b8239921c",
+            "history": [
+              {
+                "id": "reachability_chain_cover",
+                "status": "AC",
+                "url": "https://atcoder.jp/contests/ttpc2022/submissions/81341251",
+                "url_kind": "submission",
+                "submission_time": "2026-12-07T06:53:18+09:00",
+                "language": "C++23 (GCC 15.2.0)",
+                "score": 300,
+                "code_bytes": 45257,
+                "submission_sha256": "330e52d4d796fa79f2f5ae3d45625489bdf911293630730dba40adee497856eb",
+                "submitted_stamp_sha256": "5986aac71e4126b20840da0c77521ae4e4e12dcdff1c0753c12f8999c77ca119",
+                "source_hashes": {
+                  "Graph/Reachability_Chain_Cover.cpp": "57b5d14e854b548ba20d297e4b166a8269fa2926eee0221a62609b0596b53d5f"
+                },
+                "evidence_kind": "atcoder_user_confirmed",
+                "evidence_image_sha256": "40ba4e8d5fe00c152d02f9033b2526c8ad806452dfa1a66791897c21555e0e13",
+                "submission_url_evidence": "local_submission_annotation",
+                "code_length_matches_local_crlf": true,
+                "time_ms": 2182,
+                "memory_kib": 6524,
+                "checked_at_utc": "2026-12-06T21:59:19.283843+00:00"
+              },
+              {
+                "id": "reachability_chain_cover",
+                "status": "AC",
+                "url": "https://atcoder.jp/contests/ttpc2022/submissions/81200455",
+                "url_kind": "submission",
+                "submission_time": "2026-11-30T18:24:09+09:00",
+                "language": "C++23 (GCC 15.2.0)",
+                "score": 300,
+                "code_bytes": 41965,
+                "submission_sha256": "80d8e2f948b65ce39b35d061627c136ebc2ccb640f93462b32a618e1872fb5fd",
+                "submitted_stamp_sha256": "0977ecd68377dbc1d48119c322c1292db05044a712b66f6482b0682c959f3495",
+                "evidence_kind": "atcoder_user_confirmed",
+                "evidence_image_sha256": "c5eb4ea9c020509da9577e08ef7cc6c556bf67aca660a2c39bd2c01211b1b65a",
+                "submission_url_evidence": "local_submission_annotation",
+                "code_length_matches_local_crlf": true,
+                "time_ms": 2420,
+                "memory_kib": 6504
+              },
+              {
+                "id": "reachability_chain_cover",
+                "status": "AC",
+                "url": "https://atcoder.jp/contests/ttpc2022/submissions/81341347",
+                "url_kind": "submission",
+                "submission_time": "2026-12-07T07:36:53+09:00",
+                "language": "C++23 (GCC 15.2.0)",
+                "score": 300,
+                "code_bytes": 46860,
+                "submission_sha256": "a85c4c1ea65c76ba89840a1684095b89a37ad0fa47cfafc817705c6cabb71a9e",
+                "submitted_stamp_sha256": "c5094220da8c962667fdb6df9250a9863e50b6fd6e8ce470effa11a329ac803c",
+                "source_hashes": {
+                  "Graph/Reachability_Chain_Cover.cpp": "2514b88edbb0fbf549110dcc42884ba458501648d7af1923f5659fe7cb48e8dc"
+                },
+                "evidence_kind": "atcoder_user_confirmed",
+                "evidence_image_sha256": "cddd46ad9dfa5d3bb1817ac3e29d79f35bd2f016b7a5adc322166e5df2e88ef0",
+                "submission_url_evidence": "local_submission_annotation",
+                "code_length_matches_local_crlf": true,
+                "time_ms": 2148,
+                "memory_kib": 6548,
+                "checked_at_utc": "2026-12-06T22:39:31.773767+00:00"
+              }
+            ]
           }
         ]
       },
       "source_hashes": {
-        "Graph/Reachability_Chain_Cover.cpp": "b8819c71aea15be5431a45a326fe9c97ff852ea425cd18db9f11e1ed2c00a5aa"
+        "Graph/Reachability_Chain_Cover.cpp": "962be81dc858ca28fb0f8db0f1a871cb90e725004874f3e570efba6045362c85"
       },
-      "submission_sha256": "1b7a140963a53952705799cc16713bb31c454e0a0277a92493b3eaa484740434",
+      "submission_sha256": "9154fd3ac2fa5164ec7a3cbd86093ffe2860705539bcc8ac5d5721e109ffe404",
       "submission": "Verify/current/submissions/reachability_chain_cover.cpp",
-      "bytes": 45800,
+      "bytes": 40517,
       "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -242837,109 +242931,138 @@
         "https://atcoder.jp/contests/abc374/submissions/81197525",
         "https://atcoder.jp/contests/abc374/submissions/81341249",
         "https://atcoder.jp/contests/abc374/submissions/81341345",
-        "https://atcoder.jp/contests/abc374/submissions/81386025"
+        "https://atcoder.jp/contests/abc374/submissions/81386025",
+        "https://atcoder.jp/contests/abc374/submissions/81632798"
       ],
       "stamp_submission": "line",
       "group": "reachability_chain_cover_20261128",
       "judge_record": {
         "id": "product_name_chain_cover",
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc374/submissions/81386025",
+        "url": "https://atcoder.jp/contests/abc374/submissions/81632798",
         "url_kind": "submission",
         "problem_url": "https://atcoder.jp/contests/abc374/tasks/abc374_g",
-        "submission_time": "2026-12-10T15:27:22+09:00",
+        "submission_time": "2026-12-23T18:56:28+09:00",
         "language": "C++23 (GCC 15.2.0)",
         "score": 600,
         "time_ms": 1,
-        "memory_kib": 3960,
-        "code_bytes": 46925,
+        "memory_kib": 3880,
+        "code_bytes": 41708,
         "evidence_kind": "atcoder_user_confirmed",
-        "evidence_image_sha256": "245c40b9e1b555ff1c5d55884b673e1f813cfb05a86fca05a2c413293016d303",
         "submission_url_evidence": "user_annotation_in_local_submission_file",
-        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc374/submissions/81341345",
-        "submitted_stamp_sha256": "d78462e3939184d4e424447e1f8bc7639443e1d0eb8e4459e58bf0dcd9a6d6a2",
+        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc374/submissions/81386025",
         "code_length_matches_local_crlf": true,
         "submitted_source_downloaded": false,
-        "submission_sha256": "e619900e52382c8f62c92c0dde43306775d0725148ef7de7e58a7f1b47521238",
+        "submitted_stamp_sha256": "15c7d82168249cb9b6375b981b06e529715ac4eb5e5f0eadcc53b4fb0cd04824",
+        "evidence_image_sha256": "0e5d642e191f5e5d3540709dfc9cce2afd7f505c380177b11533c249a4746727",
+        "checked_at_utc": "2026-12-23T09:59:28.235640+00:00",
         "source_hashes": {
-          "Graph/Reachability_Chain_Cover.cpp": "b8819c71aea15be5431a45a326fe9c97ff852ea425cd18db9f11e1ed2c00a5aa"
+          "Graph/Reachability_Chain_Cover.cpp": "962be81dc858ca28fb0f8db0f1a871cb90e725004874f3e570efba6045362c85"
         },
-        "reconstructed_submission_sha256": "11a3af787cfb2cfbc9a3b8b2caf51f63ea8ce6eaeb1f94c82c24a5f46fe41ab1",
+        "driver_sha256": "9e52556028a8d6091fc0956638180bb524eb9778955b058a50d58ee0ab5da0d9",
+        "submission_sha256": "5e19dd9923233d460fd925a0f9275b62d24aa4193ab6afef43290027dded46c5",
         "history": [
           {
             "id": "product_name_chain_cover",
             "status": "AC",
-            "url": "https://atcoder.jp/contests/abc374/submissions/81341249",
+            "url": "https://atcoder.jp/contests/abc374/submissions/81386025",
             "url_kind": "submission",
-            "submission_time": "2026-12-07T06:53:08+09:00",
+            "problem_url": "https://atcoder.jp/contests/abc374/tasks/abc374_g",
+            "submission_time": "2026-12-10T15:27:22+09:00",
             "language": "C++23 (GCC 15.2.0)",
             "score": 600,
-            "code_bytes": 45255,
-            "submission_sha256": "a012f3ad7838d5fdb42ccf071dfca1d02d08629d71f6c3c0b49fd49583a461fd",
-            "submitted_stamp_sha256": "22afe2a077573b3314ae2a1bdc07e2693a7279dc8e9f2c795e3ecca8854170a3",
-            "source_hashes": {
-              "Graph/Reachability_Chain_Cover.cpp": "57b5d14e854b548ba20d297e4b166a8269fa2926eee0221a62609b0596b53d5f"
-            },
-            "evidence_kind": "atcoder_user_confirmed",
-            "evidence_image_sha256": "4fd0cd261bcd74fd9dfd7ec0cc2794d196b4ef32cc5dbe82a3977b3cb0899336",
-            "submission_url_evidence": "local_submission_annotation",
-            "code_length_matches_local_crlf": true,
-            "time_ms": 2,
-            "memory_kib": 3956,
-            "checked_at_utc": "2026-12-06T21:59:19.283843+00:00"
-          },
-          {
-            "id": "product_name_chain_cover",
-            "status": "AC",
-            "url": "https://atcoder.jp/contests/abc374/submissions/81197525",
-            "url_kind": "submission",
-            "submission_time": "2026-11-30T15:08:28+09:00",
-            "language": "C++23 (GCC 15.2.0)",
-            "score": 600,
-            "code_bytes": 41965,
-            "submission_sha256": "f7319bf30bba3c4491086c5a923723fa92a2774123a264bdb4f20b50dba26fc9",
-            "submitted_stamp_sha256": "b1d0c34d13736eca64a6ec37624c40502b1f93c435d0d5d7ee70626480abe66c",
-            "evidence_kind": "atcoder_user_confirmed",
-            "evidence_image_sha256": "0fd96ff4a08511d52b567b652057a5843a00909f47aff6f5d1ffe9ee19ca4134",
-            "submission_url_evidence": "local_submission_annotation",
-            "code_length_matches_local_crlf": true,
-            "time_ms": 2,
-            "memory_kib": 3956
-          },
-          {
-            "id": "product_name_chain_cover",
-            "status": "AC",
-            "url": "https://atcoder.jp/contests/abc374/submissions/81341345",
-            "url_kind": "submission",
-            "submission_time": "2026-12-07T07:36:40+09:00",
-            "language": "C++23 (GCC 15.2.0)",
-            "score": 600,
-            "code_bytes": 46858,
-            "submission_sha256": "ea68d5e1593d40b8212810659e544c1a1ef57401868eb988554259033704bf8e",
-            "submitted_stamp_sha256": "6c700e79d0124b944d3a4f7d28f41d591384cdad9d661f9acf6853b6d874b9f4",
-            "source_hashes": {
-              "Graph/Reachability_Chain_Cover.cpp": "2514b88edbb0fbf549110dcc42884ba458501648d7af1923f5659fe7cb48e8dc"
-            },
-            "evidence_kind": "atcoder_user_confirmed",
-            "evidence_image_sha256": "0130027ed0802368310f0a02522118f159d6177b4cf03f99cffa85632bfc5c87",
-            "submission_url_evidence": "local_submission_annotation",
-            "code_length_matches_local_crlf": true,
             "time_ms": 1,
-            "memory_kib": 3932,
-            "checked_at_utc": "2026-12-06T22:39:31.773767+00:00"
+            "memory_kib": 3960,
+            "code_bytes": 46925,
+            "evidence_kind": "atcoder_user_confirmed",
+            "evidence_image_sha256": "245c40b9e1b555ff1c5d55884b673e1f813cfb05a86fca05a2c413293016d303",
+            "submission_url_evidence": "user_annotation_in_local_submission_file",
+            "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc374/submissions/81341345",
+            "submitted_stamp_sha256": "d78462e3939184d4e424447e1f8bc7639443e1d0eb8e4459e58bf0dcd9a6d6a2",
+            "code_length_matches_local_crlf": true,
+            "submitted_source_downloaded": false,
+            "submission_sha256": "e619900e52382c8f62c92c0dde43306775d0725148ef7de7e58a7f1b47521238",
+            "source_hashes": {
+              "Graph/Reachability_Chain_Cover.cpp": "b8819c71aea15be5431a45a326fe9c97ff852ea425cd18db9f11e1ed2c00a5aa"
+            },
+            "reconstructed_submission_sha256": "11a3af787cfb2cfbc9a3b8b2caf51f63ea8ce6eaeb1f94c82c24a5f46fe41ab1",
+            "history": [
+              {
+                "id": "product_name_chain_cover",
+                "status": "AC",
+                "url": "https://atcoder.jp/contests/abc374/submissions/81341249",
+                "url_kind": "submission",
+                "submission_time": "2026-12-07T06:53:08+09:00",
+                "language": "C++23 (GCC 15.2.0)",
+                "score": 600,
+                "code_bytes": 45255,
+                "submission_sha256": "a012f3ad7838d5fdb42ccf071dfca1d02d08629d71f6c3c0b49fd49583a461fd",
+                "submitted_stamp_sha256": "22afe2a077573b3314ae2a1bdc07e2693a7279dc8e9f2c795e3ecca8854170a3",
+                "source_hashes": {
+                  "Graph/Reachability_Chain_Cover.cpp": "57b5d14e854b548ba20d297e4b166a8269fa2926eee0221a62609b0596b53d5f"
+                },
+                "evidence_kind": "atcoder_user_confirmed",
+                "evidence_image_sha256": "4fd0cd261bcd74fd9dfd7ec0cc2794d196b4ef32cc5dbe82a3977b3cb0899336",
+                "submission_url_evidence": "local_submission_annotation",
+                "code_length_matches_local_crlf": true,
+                "time_ms": 2,
+                "memory_kib": 3956,
+                "checked_at_utc": "2026-12-06T21:59:19.283843+00:00"
+              },
+              {
+                "id": "product_name_chain_cover",
+                "status": "AC",
+                "url": "https://atcoder.jp/contests/abc374/submissions/81197525",
+                "url_kind": "submission",
+                "submission_time": "2026-11-30T15:08:28+09:00",
+                "language": "C++23 (GCC 15.2.0)",
+                "score": 600,
+                "code_bytes": 41965,
+                "submission_sha256": "f7319bf30bba3c4491086c5a923723fa92a2774123a264bdb4f20b50dba26fc9",
+                "submitted_stamp_sha256": "b1d0c34d13736eca64a6ec37624c40502b1f93c435d0d5d7ee70626480abe66c",
+                "evidence_kind": "atcoder_user_confirmed",
+                "evidence_image_sha256": "0fd96ff4a08511d52b567b652057a5843a00909f47aff6f5d1ffe9ee19ca4134",
+                "submission_url_evidence": "local_submission_annotation",
+                "code_length_matches_local_crlf": true,
+                "time_ms": 2,
+                "memory_kib": 3956
+              },
+              {
+                "id": "product_name_chain_cover",
+                "status": "AC",
+                "url": "https://atcoder.jp/contests/abc374/submissions/81341345",
+                "url_kind": "submission",
+                "submission_time": "2026-12-07T07:36:40+09:00",
+                "language": "C++23 (GCC 15.2.0)",
+                "score": 600,
+                "code_bytes": 46858,
+                "submission_sha256": "ea68d5e1593d40b8212810659e544c1a1ef57401868eb988554259033704bf8e",
+                "submitted_stamp_sha256": "6c700e79d0124b944d3a4f7d28f41d591384cdad9d661f9acf6853b6d874b9f4",
+                "source_hashes": {
+                  "Graph/Reachability_Chain_Cover.cpp": "2514b88edbb0fbf549110dcc42884ba458501648d7af1923f5659fe7cb48e8dc"
+                },
+                "evidence_kind": "atcoder_user_confirmed",
+                "evidence_image_sha256": "0130027ed0802368310f0a02522118f159d6177b4cf03f99cffa85632bfc5c87",
+                "submission_url_evidence": "local_submission_annotation",
+                "code_length_matches_local_crlf": true,
+                "time_ms": 1,
+                "memory_kib": 3932,
+                "checked_at_utc": "2026-12-06T22:39:31.773767+00:00"
+              }
+            ]
           }
         ]
       },
       "source_hashes": {
-        "Graph/Reachability_Chain_Cover.cpp": "b8819c71aea15be5431a45a326fe9c97ff852ea425cd18db9f11e1ed2c00a5aa"
+        "Graph/Reachability_Chain_Cover.cpp": "962be81dc858ca28fb0f8db0f1a871cb90e725004874f3e570efba6045362c85"
       },
-      "submission_sha256": "e619900e52382c8f62c92c0dde43306775d0725148ef7de7e58a7f1b47521238",
+      "submission_sha256": "5e19dd9923233d460fd925a0f9275b62d24aa4193ab6afef43290027dded46c5",
       "submission": "Verify/current/submissions/product_name_chain_cover.cpp",
-      "bytes": 45798,
+      "bytes": 40508,
       "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "79c85c2ba88d3202e984b938825bfe0bb898e3a4ad370ca40e0958813af2548e",
+      "driver_sha256": "9e52556028a8d6091fc0956638180bb524eb9778955b058a50d58ee0ab5da0d9",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -264594,34 +264717,63 @@
       ],
       "acl_required": false,
       "submission_urls": [
-        "https://atcoder.jp/contests/abc451/submissions/81219963"
+        "https://atcoder.jp/contests/abc451/submissions/81219963",
+        "https://atcoder.jp/contests/abc451/submissions/81632802"
       ],
       "stamp_submission": "line",
       "group": "undirected_xor_walks_20261128",
       "judge_record": {
         "id": "undirected_xor_walks",
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc451/submissions/81219963",
+        "url": "https://atcoder.jp/contests/abc451/submissions/81632802",
         "url_kind": "submission",
-        "submission_time": "2026-12-02T02:59:17+09:00",
+        "problem_url": "https://atcoder.jp/contests/abc451/tasks/abc451_g",
+        "submission_time": "2026-12-23T18:56:47+09:00",
         "language": "C++23 (GCC 15.2.0)",
         "score": 600,
-        "code_bytes": 26764,
-        "submission_sha256": "63ec79837d6f099f593c9dc044d2309d36787c7bc0df3068abb71e6f46ab10a3",
-        "submitted_stamp_sha256": "a4dcbb05cce4e278d0c59c4a1aee97bb9fc9b6eb8c0f79c60b4f70091fbe46bb",
+        "time_ms": 20,
+        "memory_kib": 12068,
+        "code_bytes": 49968,
         "evidence_kind": "atcoder_user_confirmed",
-        "evidence_image_sha256": "b821c9ad726de71c987a185029c4311f66125bb0a030ef4b23696281316bcf0f",
-        "submission_url_evidence": "local_submission_annotation",
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc451/submissions/81219963",
         "code_length_matches_local_crlf": true,
-        "time_ms": 95,
-        "memory_kib": 21768
+        "submitted_source_downloaded": false,
+        "submitted_stamp_sha256": "149339dd0d2897216d11e92857c33df17ee9d0f7a3f6c10508e02bbce5e1d720",
+        "evidence_image_sha256": "b7f500321b25f18304da3534f2cbfc11ce42ed6c3821bf365e298e88819ac310",
+        "checked_at_utc": "2026-12-23T09:59:28.235640+00:00",
+        "source_hashes": {
+          "Graph/Undirected_Xor_Walks.cpp": "88922e096fedfaca14cd52d4a8fa5bc6f5576f844bafa29ffb8138ad1cb52b9c"
+        },
+        "driver_sha256": "6e3cf2ed641fc470f68e4f3bd3a6e6df18886d091502eb32b058b95e51e553ce",
+        "submission_sha256": "e162f8a9a9cbb1d3f40e457b47f3711e993a3bbf2b2fa4bbd8b063fffa9fa631",
+        "history": [
+          {
+            "id": "undirected_xor_walks",
+            "status": "AC",
+            "url": "https://atcoder.jp/contests/abc451/submissions/81219963",
+            "url_kind": "submission",
+            "submission_time": "2026-12-02T02:59:17+09:00",
+            "language": "C++23 (GCC 15.2.0)",
+            "score": 600,
+            "code_bytes": 26764,
+            "submission_sha256": "63ec79837d6f099f593c9dc044d2309d36787c7bc0df3068abb71e6f46ab10a3",
+            "submitted_stamp_sha256": "a4dcbb05cce4e278d0c59c4a1aee97bb9fc9b6eb8c0f79c60b4f70091fbe46bb",
+            "evidence_kind": "atcoder_user_confirmed",
+            "evidence_image_sha256": "b821c9ad726de71c987a185029c4311f66125bb0a030ef4b23696281316bcf0f",
+            "submission_url_evidence": "local_submission_annotation",
+            "code_length_matches_local_crlf": true,
+            "time_ms": 95,
+            "memory_kib": 21768
+          }
+        ]
       },
       "source_hashes": {
-        "Graph/Undirected_Xor_Walks.cpp": "3a8857435e72f7fae2aa52ced19554226fd368cc67e1ee3ce603a40ddd2b9193"
+        "Graph/Undirected_Xor_Walks.cpp": "88922e096fedfaca14cd52d4a8fa5bc6f5576f844bafa29ffb8138ad1cb52b9c"
       },
-      "submission_sha256": "63ec79837d6f099f593c9dc044d2309d36787c7bc0df3068abb71e6f46ab10a3",
+      "submission_sha256": "e162f8a9a9cbb1d3f40e457b47f3711e993a3bbf2b2fa4bbd8b063fffa9fa631",
       "submission": "Verify/current/submissions/undirected_xor_walks.cpp",
-      "bytes": 26053,
+      "bytes": 48457,
       "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -265093,45 +265245,87 @@
       ],
       "acl_required": false,
       "submission_urls": [
-        "https://yukicoder.me/submissions/1203595"
+        "https://yukicoder.me/submissions/1203595",
+        "https://yukicoder.me/submissions/1208416"
       ],
+      "stamp_submission": "line",
       "group": "virtual_tree_20261128",
       "judge_record": {
         "id": "virtual_tree_distance_product",
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1203595",
+        "url": "https://yukicoder.me/submissions/1208416",
         "url_kind": "submission",
-        "checked_at_utc": "2026-12-01T19:49:53.721458+00:00",
-        "source_match_method": "generated_preamble_metadata_normalized",
-        "evidence_kind": "public_submission_page",
-        "uploaded_source_sha256": "8055087b4a3db1d29ec71be0c626743cdbb55b1c0e29301ef0e9faa6b42e4ca7",
-        "submission_sha256": "d9f88f5d1360924cccea0cbe59fceceddd2c86922f49e5de76d0ce0e71b2fe5b",
+        "problem_url": "https://yukicoder.me/problems/no/3193",
+        "checked_at_utc": "2026-12-24T06:18:16.408951+00:00",
         "matched_current_generation": true,
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_stamp_sha256": "3762cef9ff6a9f7824c6767e8de12f7c0462e7cd7f5114bf18bef7fbe9928340",
+        "submitted_file_lf_sha256": "c5dcca1e2fcf72f1c859f376aa181a80387b886324c1a0acb05c9936502cd270",
+        "embedded_submission_url_at_upload": null,
         "source_hashes": {
-          "Graph/Virtual_Tree.cpp": "a37e9e78f970f637262078efe7f2f209a21f6ae5ee0946cac70d886b17f0aff6",
+          "Graph/Virtual_Tree.cpp": "e93f793c9e1047deb2b3b4a1d9813d10ab186e00310a3539bb24969aec1f10f5",
           "Graph/Centroid_Decomposition.cpp": "d15b46f4cf18ae808b371ddd55f6682a4b60931f84f524c188c7e2eb45c34af7"
         },
         "driver_sha256": "055260abba93ca508d98ccc61e48b26e8716a013f092315197468e506f283ea2",
+        "submission_sha256": "3c3e67ae701e2b46d421c9df69b5ee337b014928fa69c672e9f9ed747d1a26e3",
+        "evidence_kind": "public_submission_page",
+        "submission_time": "2026-12-24T15:08:00+09:00",
+        "judged_time": "2026-12-24T15:08:37+09:00",
+        "language": "C++23 (gcc 15.3.0 + boost 1.92.0 + ACL)",
+        "time_ms": 1576,
+        "memory_kb": 164600,
+        "memory_unit_display": "KB",
+        "code_bytes": 42827,
+        "case_count": 19,
+        "response_sha256": "9466f08c1afb5e933cbd62692bc4c40d00d722858b72011c2ac555e3f116bf2b",
+        "uploaded_source_sha256": "c5dcca1e2fcf72f1c859f376aa181a80387b886324c1a0acb05c9936502cd270",
+        "source_match_method": "verified_stamped_file_lf_and_single_submission_annotation",
         "source_normalization_proofs": [
           {
-            "normalization": "generated-preamble-metadata-v2",
-            "uploaded_source_sha256": "8055087b4a3db1d29ec71be0c626743cdbb55b1c0e29301ef0e9faa6b42e4ca7",
-            "normalized_source_sha256": "ba51cee0c1bf02b787f2f7e1deb9b4ad872dfa99ee885b3f275fe3216ed4ea24"
+            "normalization": "generated-preamble-stamp-v1",
+            "uploaded_source_sha256": "c5dcca1e2fcf72f1c859f376aa181a80387b886324c1a0acb05c9936502cd270",
+            "normalized_source_sha256": "831a157115cedfa2053f40d3683080aa70217123149a58bf597029605d37bc32"
           }
         ],
-        "language": "C++23",
-        "submission_time": "2026-12-02T03:55:42+09:00",
-        "code_bytes": 32061,
-        "response_sha256": "a7b2c257f9fd6ee0dd5c65ec8180d8b777e9fed97d4f8fef50bd60f12d451771",
-        "time_ms": 2784
+        "history": [
+          {
+            "id": "virtual_tree_distance_product",
+            "status": "AC",
+            "url": "https://yukicoder.me/submissions/1203595",
+            "url_kind": "submission",
+            "checked_at_utc": "2026-12-01T19:49:53.721458+00:00",
+            "source_match_method": "generated_preamble_metadata_normalized",
+            "evidence_kind": "public_submission_page",
+            "uploaded_source_sha256": "8055087b4a3db1d29ec71be0c626743cdbb55b1c0e29301ef0e9faa6b42e4ca7",
+            "submission_sha256": "d9f88f5d1360924cccea0cbe59fceceddd2c86922f49e5de76d0ce0e71b2fe5b",
+            "matched_current_generation": true,
+            "source_hashes": {
+              "Graph/Virtual_Tree.cpp": "a37e9e78f970f637262078efe7f2f209a21f6ae5ee0946cac70d886b17f0aff6",
+              "Graph/Centroid_Decomposition.cpp": "d15b46f4cf18ae808b371ddd55f6682a4b60931f84f524c188c7e2eb45c34af7"
+            },
+            "driver_sha256": "055260abba93ca508d98ccc61e48b26e8716a013f092315197468e506f283ea2",
+            "source_normalization_proofs": [
+              {
+                "normalization": "generated-preamble-metadata-v2",
+                "uploaded_source_sha256": "8055087b4a3db1d29ec71be0c626743cdbb55b1c0e29301ef0e9faa6b42e4ca7",
+                "normalized_source_sha256": "ba51cee0c1bf02b787f2f7e1deb9b4ad872dfa99ee885b3f275fe3216ed4ea24"
+              }
+            ],
+            "language": "C++23",
+            "submission_time": "2026-12-02T03:55:42+09:00",
+            "code_bytes": 32061,
+            "response_sha256": "a7b2c257f9fd6ee0dd5c65ec8180d8b777e9fed97d4f8fef50bd60f12d451771",
+            "time_ms": 2784
+          }
+        ]
       },
       "source_hashes": {
-        "Graph/Virtual_Tree.cpp": "a37e9e78f970f637262078efe7f2f209a21f6ae5ee0946cac70d886b17f0aff6",
+        "Graph/Virtual_Tree.cpp": "e93f793c9e1047deb2b3b4a1d9813d10ab186e00310a3539bb24969aec1f10f5",
         "Graph/Centroid_Decomposition.cpp": "d15b46f4cf18ae808b371ddd55f6682a4b60931f84f524c188c7e2eb45c34af7"
       },
-      "submission_sha256": "d9f88f5d1360924cccea0cbe59fceceddd2c86922f49e5de76d0ce0e71b2fe5b",
+      "submission_sha256": "3c3e67ae701e2b46d421c9df69b5ee337b014928fa69c672e9f9ed747d1a26e3",
       "submission": "Verify/current/submissions/virtual_tree_distance_product.cpp",
-      "bytes": 32117,
+      "bytes": 42883,
       "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -265174,34 +265368,65 @@
       ],
       "acl_required": false,
       "submission_urls": [
-        "https://atcoder.jp/contests/abc359/submissions/81220189"
+        "https://atcoder.jp/contests/abc359/submissions/81220189",
+        "https://atcoder.jp/contests/abc359/submissions/81641183"
       ],
       "stamp_submission": "line",
       "group": "virtual_tree_20261128",
       "judge_record": {
         "id": "virtual_tree_color_distance",
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc359/submissions/81220189",
+        "url": "https://atcoder.jp/contests/abc359/submissions/81641183",
         "url_kind": "submission",
-        "submission_time": "2026-12-02T03:55:13+09:00",
+        "problem_url": "https://atcoder.jp/contests/abc359/tasks/abc359_g",
+        "checked_at_utc": "2026-12-24T06:18:16.408951+00:00",
+        "matched_current_generation": true,
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_stamp_sha256": "6b2c62fcac58788e336e8e8e7171b0b0fe720a3ee01ed74c52ca9adab986590f",
+        "submitted_file_lf_sha256": "899e7f89585583e07577d9c9218c873c41f9f725d4b856c746f18ed78eeee4bf",
+        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc359/submissions/81220189",
+        "source_hashes": {
+          "Graph/Virtual_Tree.cpp": "e93f793c9e1047deb2b3b4a1d9813d10ab186e00310a3539bb24969aec1f10f5"
+        },
+        "driver_sha256": "376f4d2d3c9b1e607b1be87f742b1b023dcce5533947f8df3ba5cf9a51d67eb9",
+        "submission_sha256": "989f45889da021e5f061fd15e880e6d349b280e70bea242b045e80044d3211c5",
+        "submission_time": "2026-12-24T15:07:26+09:00",
         "language": "C++23 (GCC 15.2.0)",
         "score": 600,
-        "code_bytes": 19612,
-        "submission_sha256": "1745f602e5d32bbea75fac040e84e410467b4ff6cff46d1c432fbda53f2f5be6",
-        "submitted_stamp_sha256": "952674e6c164caf4490b2ac71492fbcc4fd5aade57ddb98e620d808561a9fcd8",
+        "time_ms": 47,
+        "memory_kib": 19272,
+        "code_bytes": 30647,
         "evidence_kind": "atcoder_user_confirmed",
-        "evidence_image_sha256": "b4f9b1c2e5d4074e2913330ee5b56c6866a3da6e66bf7ded1690d80d5df4233b",
-        "submission_url_evidence": "local_submission_annotation",
         "code_length_matches_local_crlf": true,
-        "time_ms": 86,
-        "memory_kib": 20860
+        "submitted_source_downloaded": false,
+        "evidence_image_sha256": "cf23a82d3f79329aab27b91a466c30878ddb65a07bb087d2cf9ae82261123397",
+        "history": [
+          {
+            "id": "virtual_tree_color_distance",
+            "status": "AC",
+            "url": "https://atcoder.jp/contests/abc359/submissions/81220189",
+            "url_kind": "submission",
+            "submission_time": "2026-12-02T03:55:13+09:00",
+            "language": "C++23 (GCC 15.2.0)",
+            "score": 600,
+            "code_bytes": 19612,
+            "submission_sha256": "1745f602e5d32bbea75fac040e84e410467b4ff6cff46d1c432fbda53f2f5be6",
+            "submitted_stamp_sha256": "952674e6c164caf4490b2ac71492fbcc4fd5aade57ddb98e620d808561a9fcd8",
+            "evidence_kind": "atcoder_user_confirmed",
+            "evidence_image_sha256": "b4f9b1c2e5d4074e2913330ee5b56c6866a3da6e66bf7ded1690d80d5df4233b",
+            "submission_url_evidence": "local_submission_annotation",
+            "code_length_matches_local_crlf": true,
+            "time_ms": 86,
+            "memory_kib": 20860
+          }
+        ]
       },
       "source_hashes": {
-        "Graph/Virtual_Tree.cpp": "a37e9e78f970f637262078efe7f2f209a21f6ae5ee0946cac70d886b17f0aff6"
+        "Graph/Virtual_Tree.cpp": "e93f793c9e1047deb2b3b4a1d9813d10ab186e00310a3539bb24969aec1f10f5"
       },
-      "submission_sha256": "1745f602e5d32bbea75fac040e84e410467b4ff6cff46d1c432fbda53f2f5be6",
+      "submission_sha256": "989f45889da021e5f061fd15e880e6d349b280e70bea242b045e80044d3211c5",
       "submission": "Verify/current/submissions/virtual_tree_color_distance.cpp",
-      "bytes": 19130,
+      "bytes": 29813,
       "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,

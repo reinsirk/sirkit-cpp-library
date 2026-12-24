@@ -27,5 +27,5 @@ int main()
             edges.emplace_back(i, next);
         }
     }
-    verify_out << sirkit::minimum_reachability_chain_cover(n, edges).size() << '\n';
+    verify_out << sirkit::minimum_reachability_chain_count(n, edges) << '\n';
 }

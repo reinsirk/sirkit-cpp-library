@@ -102,13 +102,7 @@ BUNDLES = {
     ),
     "Near_Tree_Distances": (Component("Graph/Undirected_Pseudoforest.cpp", "UNDIRECTED_PSEUDOFOREST"),),
     "Range_Edge_Graph": (Component("Graph/Dijkstra.cpp", "GRAPH_TYPES"),),
-    "Reachability_Chain_Cover": (
-        Component("Graph/SCC.cpp", "UNWEIGHTED_GRAPH"),
-        Component("Graph/SCC.cpp", "SCC_DETAIL"),
-        Component("Graph/SCC.cpp", "SCC_GRAPH"),
-        Component("Graph/Max_Flow.cpp", "MAX_FLOW_CAPACITY", 0),
-        Component("Graph/Max_Flow.cpp", "MAX_FLOW"),
-    ),
+    "Reachability_Chain_Cover": (Component("Graph/SCC.cpp", "SCC_DETAIL"),),
     "Shortest_Walk_Counts": (Component("Graph/Shortest_Path_Edge_Usage.cpp", "SHORTEST_PATH_DISTANCE"),),
     "Shortest_Weighted_Cycle": (Component("Graph/Cycle_Detection.cpp", "CYCLE_DETECTION"),),
     "Subtree_Edge_Add_Distances": (
@@ -145,6 +139,7 @@ BUNDLES = {
     "Two_Nearest_Source_Groups": (Component("Graph/Shortest_Path_Edge_Usage.cpp", "SHORTEST_PATH_DISTANCE"),),
     "Undirected_Xor_Walks": (
         Component("Math/Xor_Basis.cpp", "XOR_BASIS"),
+        Component("Algorithm/Pair_Xor_Order.cpp", "PAIR_ORDER_SORT"),
         Component("Algorithm/Pair_Xor_Order.cpp", "PAIR_XOR_ORDER"),
     ),
     "Unrooted_Tree_Isomorphism": (Component("Graph/Rooted_Tree_Isomorphism.cpp", "ROOTED_TREE_ISOMORPHISM"),),

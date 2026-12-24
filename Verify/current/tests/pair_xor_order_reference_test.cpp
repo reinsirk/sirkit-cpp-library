@@ -37,10 +37,56 @@ void Check(std::vector<T> values, std::mt19937_64 &random)
     }
 }
 
+template <class T>
+void CheckLarge(const std::vector<T> &values)
+{
+    const sirkit::PairXorOrder order(values);
+    std::vector<T> reference;
+    for (std::size_t i = 0; i < values.size(); ++i)
+        for (std::size_t j = 0; j < i; ++j)
+            reference.push_back(values[i] ^ values[j]);
+    std::sort(reference.begin(), reference.end());
+    for (auto k : {std::size_t(0), std::size_t(1), reference.size() / 3,
+                   reference.size() / 2, reference.size() - 1})
+    {
+        T value = reference[k];
+        assert(order.kth(k) == value);
+        assert(order.count_less(value) == static_cast<std::uint64_t>(
+            std::lower_bound(reference.begin(), reference.end(), value) - reference.begin()));
+    }
+}
+
 int main()
 {
     using Bits = std::uint64_t;
     std::mt19937_64 random(394674);
+    std::vector<Bits> mixed(1025);
+    for (auto &v : mixed) v = random();
+    CheckLarge(mixed);
+    for (auto &v : mixed) v = random() % (1u << 24);
+    CheckLarge(mixed);
+    for (auto &v : mixed) v = random() % 128;
+    CheckLarge(mixed);
+    for (std::size_t i = 0; i < mixed.size(); ++i) mixed[i] = (i % 13) << 4;
+    CheckLarge(mixed);
+    std::vector<Bits> colliding;
+    for (Bits v = 0; colliding.size() < 12; ++v)
+        if ((v * 0x9e3779b97f4a7c15ULL >> 54) == 0) colliding.push_back(v);
+    for (auto &v : mixed) v = colliding[random() % colliding.size()];
+    CheckLarge(mixed);
+    for (std::size_t i = 0; i < mixed.size(); ++i) mixed[i] = mixed.size() - i;
+    CheckLarge(mixed);
+    // The recurring key is in the middle of the sorted result. More than
+    // 256 other keys exhaust the bounded frequency table on the original input.
+    for (std::size_t i = 0; i < mixed.size(); ++i) mixed[i] = i % 3 ? 512 : i;
+    CheckLarge(mixed);
+    mixed[mixed.size() - 2] = 512;
+    mixed[mixed.size() / 2 + 1] = 512;
+    CheckLarge(mixed);
+    mixed[mixed.size() - 2] = 1;
+    CheckLarge(mixed);
+    std::fill(mixed.begin(), mixed.end(), 42);
+    CheckLarge(mixed);
     const sirkit::PairXorOrder<Bits> empty({});
     assert(empty.count_less(2) == 0 && empty.pair_count() == 0);
     Check(std::vector<Bits>{1}, random);

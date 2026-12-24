@@ -3,95 +3,714 @@
 
 namespace detail
 {
-inline void check_chain_cover_network_size(std::size_t components)
+struct ChainDag
 {
-    constexpr auto kMaximum = static_cast<std::size_t>((std::numeric_limits<int>::max() - 2) / 2);
-    if (components > kMaximum)
+    std::vector<std::size_t> begin;
+    std::vector<int> to;
+    // 入次数が0なら -1、2以上なら -2、1なら唯一の前の成分を持つ。
+    std::vector<int> sole_predecessor;
+
+    ChainDag(int c, std::span<const std::pair<int, int>> edges, const std::vector<int> &id)
+        : begin(static_cast<std::size_t>(c) + 1)
     {
-        throw std::length_error("reachability chain cover: too many components");
+        for (const auto &[u, v] : edges)
+        {
+            if (id[u] != id[v])
+            {
+                ++begin[id[u] + 1];
+            }
+        }
+        for (int i = 0; i < c; ++i)
+        {
+            begin[i + 1] += begin[i];
+        }
+        to.resize(begin.back());
+        auto fill = begin;
+        for (const auto &[u, v] : edges)
+        {
+            if (id[u] != id[v])
+            {
+                to[fill[id[u]]++] = id[v];
+            }
+        }
+        // 強連結成分の番号はトポロジカル順。行ごとに重複する辺を詰める。
+        std::vector<int> last(c, -1);
+        sole_predecessor.assign(c, -1);
+        std::size_t written = 0;
+        for (int i = 0; i < c; ++i)
+        {
+            auto j = begin[i];
+            begin[i] = written;
+            for (; j < begin[i + 1]; ++j)
+            {
+                const int v = to[j];
+                if (last[v] != i)
+                {
+                    last[v] = i;
+                    sole_predecessor[v] = sole_predecessor[v] == -1 ? i : -2;
+                    to[written++] = v;
+                }
+            }
+        }
+        begin[c] = written;
     }
-}
+};
+
+// 同じ層の中継点は何度通ってもよい。各点は、先に進める間は同じ行き先を使う。
+// 複数の探索が共有する区間を Link-Cut Tree でまとめてたどる。
+class ChainTargets
+{
+    struct Node
+    {
+        int child[2] = {-1, -1};
+        int parent = -1;
+        bool available = true;
+        bool dead = false;
+        std::size_t cursor = 0;
+    };
+    std::vector<Node> node_;
+    std::vector<int> representative_;
+    const ChainDag &dag_;
+    const std::vector<int> &layer_;
+
+    bool auxiliary_root(int x) const
+    {
+        int p = node_[x].parent;
+        return p == -1 || (node_[p].child[0] != x && node_[p].child[1] != x);
+    }
+
+    bool exposed_root(int x) const
+    {
+        return node_[x].parent == -1 && node_[x].child[0] == -1;
+    }
+
+    void rotate(int x)
+    {
+        int p = node_[x].parent, g = node_[p].parent;
+        int dir = node_[p].child[1] == x;
+        int z = node_[x].child[dir ^ 1];
+        if (!auxiliary_root(p))
+        {
+            node_[g].child[node_[g].child[1] == p] = x;
+        }
+        node_[x].parent = g;
+        node_[p].parent = x;
+        node_[x].child[dir ^ 1] = p;
+        node_[p].child[dir] = z;
+        if (z != -1)
+        {
+            node_[z].parent = p;
+        }
+    }
+
+    void splay(int x)
+    {
+        while (!auxiliary_root(x))
+        {
+            int p = node_[x].parent;
+            if (!auxiliary_root(p))
+            {
+                int g = node_[p].parent;
+                rotate((node_[g].child[1] == p) == (node_[p].child[1] == x) ? p : x);
+            }
+            rotate(x);
+        }
+    }
+
+    // 根は固定し、経路に値は持たない。右の子を外しても親へのリンクは残す。
+    void expose(int x)
+    {
+        int tail = -1;
+        for (int u = x; u != -1; u = node_[u].parent)
+        {
+            splay(u);
+            node_[u].child[1] = tail;
+            tail = u;
+        }
+        splay(x);
+    }
+
+    int destination(int x)
+    {
+        expose(x);
+        while (node_[x].child[0] != -1)
+        {
+            x = node_[x].child[0];
+        }
+        splay(x);
+        return x;
+    }
+
+public:
+    ChainTargets(const ChainDag &adj, const std::vector<int> &dist, int last,
+                 const std::vector<int> &previous)
+        : node_(dist.size()), representative_(dist.size()), dag_(adj), layer_(dist)
+    {
+        for (int i = static_cast<int>(node_.size()); i-- > 0;)
+        {
+            representative_[i] = i;
+            node_[i].cursor = dag_.begin[i];
+            if (layer_[i] != last || previous[i] < 0)
+            {
+                continue;
+            }
+            // 最終層で対応済みの右頂点は中継にしか使えない。
+            // どの枝をたどっても同じ先に出るなら、そこまで飛ばす。
+            node_[i].available = false;
+            int unique = -1;
+            for (auto j = dag_.begin[i]; j < dag_.begin[i + 1]; ++j)
+            {
+                int v = dag_.to[j];
+                if (layer_[v] != last || representative_[v] == -1)
+                {
+                    continue;
+                }
+                if (unique != -1 && unique != representative_[v])
+                {
+                    unique = i;
+                    break;
+                }
+                unique = representative_[v];
+            }
+            representative_[i] = unique;
+        }
+    }
+
+    int take(int x)
+    {
+        x = representative_[x];
+        if (x == -1)
+        {
+            return -1;
+        }
+        if (node_[x].available)
+        {
+            node_[x].available = false;
+            return x;
+        }
+        if (node_[x].dead || dag_.begin[x] == dag_.begin[x + 1])
+        {
+            return -1;
+        }
+        for (;;)
+        {
+            int v = exposed_root(x) ? x : destination(x);
+            auto &t = node_[v];
+            if (t.available)
+            {
+                t.available = false;
+                return v;
+            }
+            // 使った終点も、その先へ進むときは中継点として使える。
+            auto stop = dag_.begin[v + 1];
+            while (t.cursor < stop)
+            {
+                int u = representative_[dag_.to[t.cursor++]];
+                if (u < 0 || layer_[u] != layer_[v] || node_[u].dead)
+                {
+                    continue;
+                }
+                if (!exposed_root(u))
+                {
+                    expose(u);
+                }
+                t.parent = u;
+                break;
+            }
+            if (t.parent != -1)
+            {
+                continue;
+            }
+            t.dead = true;
+            if (v == x)
+            {
+                return -1;
+            }
+            // 根 v へ来た経路の残りは右部分木にある。
+            // この経路の最後の1辺だけを切り、ほかの入口からの辺は残す。
+            node_[t.child[1]].parent = -1;
+            t.child[1] = -1;
+        }
+    }
+};
+
+struct ChainCoverMatching
+{
+    int width;
+    std::vector<int> id, next, previous, layer;
+
+    // 1組の対応で、長さ1以上の経路をたどれる。左の同じ層から出発し、
+    // 直接の隣から到達できる右頂点をすべて集めてから次の層へ進む。
+    int levels(const ChainDag &dag)
+    {
+        int c = static_cast<int>(next.size());
+        layer.assign(c, -1);
+        std::vector<int> queue;
+        queue.reserve(next.size());
+        auto spread = [&](int u, int d)
+        {
+            for (auto j = dag.begin[u]; j < dag.begin[u + 1]; ++j)
+            {
+                int v = dag.to[j];
+                if (layer[v] == -1)
+                {
+                    layer[v] = d;
+                    queue.push_back(v);
+                }
+            }
+        };
+        for (int i = 0; i < c; ++i)
+        {
+            if (next[i] == -1)
+            {
+                spread(i, 0);
+            }
+        }
+        std::size_t head = 0;
+        for (int d = 0; head < queue.size(); ++d)
+        {
+            bool found = false;
+            for (auto i = head; i < queue.size(); ++i)
+            {
+                int v = queue[i];
+                found |= previous[v] == -1;
+                spread(v, d);
+            }
+            if (found)
+            {
+                return d;
+            }
+            const auto end = queue.size();
+            while (head < end)
+            {
+                spread(previous[queue[head++]], d + 1);
+            }
+        }
+        return -1;
+    }
+
+    // 各周で右の終点は1度だけ試す。失敗ならその先は行き止まり、
+    // 成功なら同じ終点はその周の別の増加路に使えない。
+    template <class Take>
+    void augment(const ChainDag &dag, int last, Take take)
+    {
+        struct Step
+        {
+            int from;
+            std::size_t cursor;
+        };
+        std::vector<Step> path;
+        path.reserve(static_cast<std::size_t>(last) + 1);
+        for (int start = 0; start < static_cast<int>(next.size()); ++start)
+        {
+            if (next[start] != -1 || dag.begin[start] == dag.begin[start + 1])
+            {
+                continue;
+            }
+            path.push_back({start, dag.begin[start]});
+            while (!path.empty())
+            {
+                auto &[u, pos] = path.back();
+                int v = -1;
+                while (pos < dag.begin[u + 1])
+                {
+                    int x = dag.to[pos];
+                    v = take(x, static_cast<int>(path.size()) - 1);
+                    if (v != -1)
+                    {
+                        break;
+                    }
+                    ++pos;
+                }
+                if (v == -1)
+                {
+                    path.pop_back();
+                }
+                else if (previous[v] != -1)
+                {
+                    int t = previous[v];
+                    path.push_back({t, dag.begin[t]});
+                }
+                else
+                {
+                    while (!path.empty())
+                    {
+                        int t = path.back().from;
+                        previous[v] = t;
+                        v = std::exchange(next[t], v);
+                        path.pop_back();
+                    }
+                    --width;
+                }
+            }
+        }
+    }
+
+    // 右頂点から中継辺を進むか、今の相手に戻って別の辺を進む。
+    // ここではどちらも1手と数え、短い増加路を先に探す。
+    void refine_matching(const ChainDag &dag)
+    {
+        constexpr int kHorizon = 64;
+        constexpr int kRounds = 12;
+        const int c = static_cast<int>(next.size());
+        std::vector<std::size_t> begin(next.size() + 1);
+        for (std::size_t i = 0; i < dag.begin.back(); ++i)
+        {
+            ++begin[dag.to[i]];
+        }
+        for (int i = 0; i < c; ++i)
+        {
+            begin[i + 1] += begin[i];
+        }
+        std::vector<int> pred(begin.back());
+        for (int i = 0; i < c; ++i)
+        {
+            for (auto j = dag.begin[i]; j < dag.begin[i + 1]; ++j)
+            {
+                pred[--begin[dag.to[j]]] = i;
+            }
+        }
+
+        std::vector<int> queue;
+        queue.reserve(next.size());
+        std::vector<unsigned char> distance;
+        struct Step
+        {
+            int right;
+            bool reassign;
+        };
+        std::vector<Step> path;
+        for (int round = 0; round < kRounds; ++round)
+        {
+            // 未対応の右頂点から、逆向きに手数を振り直す。
+            distance.assign(next.size(), kHorizon);
+            queue.clear();
+            for (int i = 0; i < c; ++i)
+            {
+                if (previous[i] == -1)
+                {
+                    distance[i] = 0;
+                    queue.push_back(i);
+                }
+            }
+            for (std::size_t j = 0; j < queue.size(); ++j)
+            {
+                int v = queue[j], d = distance[v] + 1;
+                if (d == kHorizon)
+                {
+                    break;
+                }
+                for (auto p = begin[v]; p < begin[v + 1]; ++p)
+                {
+                    int u = pred[p], w = next[u];
+                    if (distance[u] == kHorizon)
+                    {
+                        distance[u] = static_cast<unsigned char>(d);
+                        queue.push_back(u);
+                    }
+                    if (w != -1 && distance[w] == kHorizon)
+                    {
+                        distance[w] = static_cast<unsigned char>(d);
+                        queue.push_back(w);
+                    }
+                }
+            }
+
+            // 増加路が完成したときだけ対応を変える。
+            // 次数の大きい点を何度も走査しないように、調べる辺の延べ数を制限する。
+            std::size_t budget = 2 * (dag.begin.back() + next.size());
+            auto best = [&](int u, int &cost, int &x)
+            {
+                auto len = dag.begin[u + 1] - dag.begin[u];
+                budget -= std::min(budget, len);
+                for (auto j = dag.begin[u]; j < dag.begin[u + 1]; ++j)
+                {
+                    int v = dag.to[j];
+                    if (distance[v] < cost)
+                    {
+                        cost = distance[v];
+                        x = v;
+                    }
+                }
+            };
+            path.clear();
+            for (int start = 0; start < c && budget != 0; ++start)
+            {
+                if (next[start] != -1)
+                {
+                    continue;
+                }
+                int x = -1, cost = kHorizon;
+                best(start, cost, x);
+                while (x != -1 && budget != 0)
+                {
+                    if (previous[x] == -1)
+                    {
+                        for (auto it = path.rbegin(); it != path.rend(); ++it)
+                        {
+                            if (it->reassign)
+                            {
+                                int u = previous[it->right];
+                                next[u] = x;
+                                previous[x] = u;
+                                x = it->right;
+                            }
+                        }
+                        next[start] = x;
+                        previous[x] = start;
+                        path.clear();
+                        --width;
+                        break;
+                    }
+                    int y = -1, d = kHorizon;
+                    best(previous[x], d, y);
+                    const int via_mate = y;
+                    best(x, d, y);
+                    if (d < distance[x])
+                    {
+                        // 手数が必ず減る方向だけに進む。中継の場合は左の相手を変更しない。
+                        path.push_back({x, via_mate == y});
+                        x = y;
+                    }
+                    else
+                    {
+                        distance[x] = static_cast<unsigned char>(std::min(kHorizon, d + 1));
+                        if (!path.empty())
+                        {
+                            x = path.back().right;
+                            path.pop_back();
+                        }
+                        else
+                        {
+                            x = -1;
+                            cost = kHorizon;
+                            best(start, cost, x);
+                        }
+                    }
+                }
+            }
+            if (budget != 0)
+            {
+                break;
+            }
+        }
+    }
+
+    void seed(const ChainDag &dag)
+    {
+        const int c = static_cast<int>(next.size());
+        // まず直接の候補が1個の端点を優先する。この対応も後から変更できる。
+        const auto match = [&](int i, int v)
+        {
+            if (previous[v] == -1 && next[i] == -1)
+            {
+                next[i] = v;
+                previous[v] = i;
+                --width;
+            }
+        };
+        for (int i = 0; i < c; ++i)
+        {
+            if (dag.begin[i] + 1 == dag.begin[i + 1])
+            {
+                match(i, dag.to[dag.begin[i]]);
+            }
+        }
+        for (int i = 0; i < c; ++i)
+        {
+            if (dag.sole_predecessor[i] >= 0)
+            {
+                match(dag.sole_predecessor[i], i);
+            }
+        }
+        for (int i = c; i-- > 0;)
+        {
+            if (next[i] != -1)
+            {
+                continue;
+            }
+            for (auto j = dag.begin[i]; j < dag.begin[i + 1]; ++j)
+            {
+                int v = dag.to[j];
+                if (previous[v] == -1)
+                {
+                    next[i] = v;
+                    previous[v] = i;
+                    --width;
+                    break;
+                }
+            }
+        }
+        {
+            // 直接の辺を1巡し、長さの異なる増加路も一緒に処理する。
+            std::vector<unsigned char> used(c);
+            augment(dag, 0,
+                    [&](int x, int)
+                    {
+                        return std::exchange(used[x], 1) ? -1 : x;
+                    });
+        }
+    }
+
+    ChainCoverMatching(int n, std::span<const std::pair<int, int>> edges)
+    {
+        if (n < 0)
+        {
+            throw std::length_error("chain cover: negative size");
+        }
+        bool forward = true, back = true;
+        for (const auto &[u, v] : edges)
+        {
+#ifndef SKIP_RUNTIME_CHECKS
+            if (u < 0 || u >= n || v < 0 || v >= n)
+            {
+                throw std::out_of_range("chain cover: vertex");
+            }
+#endif
+            forward &= u <= v;
+            back &= u >= v;
+        }
+        int c = n;
+        if (forward || back)
+        {
+            id.resize(n);
+            for (int i = 0; i < n; ++i)
+            {
+                id[i] = forward ? i : n - 1 - i;
+            }
+        }
+        else
+        {
+            auto parts = directed_component_ids(n, {edges.begin(), edges.end()});
+            c = parts.first;
+            id = std::move(parts.second);
+        }
+        next.assign(c, -1);
+        previous.assign(c, -1);
+        width = c;
+        if (c <= 1)
+        {
+            layer.assign(c, -1);
+            return;
+        }
+        ChainDag dag(c, edges, id);
+        seed(dag);
+        bool refined = false;
+        for (;;)
+        {
+            int last = levels(dag);
+            if (last < 0)
+            {
+                break;
+            }
+            // 未対応の端点どうしが到達可能なら、先にまとめてつなぐ。
+            // その後、回数を限って短い組み替えを試し、層を計算し直す。
+            if (!refined && last > 0)
+            {
+                refined = true;
+                refine_matching(dag);
+                continue;
+            }
+            ChainTargets targets(dag, layer, last, previous);
+            augment(dag, last,
+                    [&](int x, int depth)
+                    {
+                        return layer[x] == depth ? targets.take(x) : -1;
+                    });
+        }
+    }
+
+    std::vector<std::vector<int>> chains() const
+    {
+        int c = static_cast<int>(next.size());
+        if (c == 1)
+        {
+            std::vector<std::vector<int>> only(1);
+            only.front().resize(id.size());
+            for (int v = 0; v < static_cast<int>(id.size()); ++v)
+            {
+                only.front()[v] = v;
+            }
+            return only;
+        }
+        std::vector<int> head(c, -1), sibling(id.size());
+        for (int v = static_cast<int>(id.size()); v-- > 0;)
+        {
+            sibling[v] = std::exchange(head[id[v]], v);
+        }
+        std::vector<std::vector<int>> result;
+        result.reserve(width);
+        for (int i = 0; i < c; ++i)
+        {
+            if (previous[i] != -1)
+            {
+                continue;
+            }
+            auto &chain = result.emplace_back();
+            if (width == 1)
+            {
+                chain.reserve(id.size());
+            }
+            for (int j = i; j != -1; j = next[j])
+            {
+                for (int v = head[j]; v != -1; v = sibling[v])
+                {
+                    chain.push_back(v);
+                }
+            }
+        }
+        return result;
+    }
+
+    // 最後の探索で左側だけに到達した成分を選ぶ。
+    std::vector<int> antichain() const
+    {
+        std::vector<int> rep(next.size());
+        for (int v = 0; v < static_cast<int>(id.size()); ++v)
+        {
+            rep[id[v]] = v;
+        }
+        std::vector<int> out;
+        out.reserve(width);
+        for (int i = 0; i < static_cast<int>(next.size()); ++i)
+        {
+            if (layer[i] == -1 && (next[i] == -1 || layer[next[i]] != -1))
+            {
+                out.push_back(rep[i]);
+            }
+        }
+        return out;
+    }
+};
 } // namespace detail
 
 inline std::vector<std::vector<int>> minimum_reachability_chain_cover(
     int n, std::span<const std::pair<int, int>> edges)
 {
-    SccGraph graph(n);
-    graph.reserve_edges(edges.size());
-    for (const auto &[u, v] : edges)
-    {
-        graph.add_edge(u, v);
-    }
-    const auto groups = graph.scc();
-    detail::check_chain_cover_network_size(groups.size());
-    const int count = static_cast<int>(groups.size());
-    const auto dag = graph.condensation();
+    return detail::ChainCoverMatching(n, edges).chains();
+}
 
-    // 各成分だけを通る流量1の歩道から始め、残余グラフで歩道同士をつなぐ。
-    const int cancel_from = 2 * count, cancel_to = cancel_from + 1;
-    MaxFlowGraph<int> residual(cancel_to + 1);
-    std::vector<int> cancel_starts(count), cancel_ends(count);
-    struct Transit
-    {
-        int to, id, remaining = 0;
-    };
-    std::vector<std::vector<Transit>> outgoing(count);
-    for (int v = 0; v < count; ++v)
-    {
-        cancel_starts[v] = residual.add_edge(2 * v, cancel_to, 1);
-        cancel_ends[v] = residual.add_edge(cancel_from, 2 * v + 1, 1);
-        residual.add_edge(2 * v, 2 * v + 1, count);
-        outgoing[v].reserve(dag[v].size());
-        for (const int u : dag[v])
-        {
-            const int flow_edge = residual.add_edge(2 * v + 1, 2 * u, count);
-            outgoing[v].push_back({u, flow_edge});
-        }
-    }
-    const int saved = residual.flow(cancel_from, cancel_to);
-    std::vector<bool> can_end(count), assigned(count);
-    for (int v = 0; v < count; ++v)
-    {
-        can_end[v] = residual.get_edge(cancel_ends[v]).flow == 0;
-        for (auto &transit : outgoing[v])
-        {
-            transit.remaining = residual.get_edge(transit.id).flow;
-        }
-    }
+inline int minimum_reachability_chain_count(int n, std::span<const std::pair<int, int>> edges)
+{
+    return detail::ChainCoverMatching(n, edges).width;
+}
 
+inline std::vector<int> maximum_reachability_antichain(int n, std::span<const std::pair<int, int>> edges)
+{
+    return detail::ChainCoverMatching(n, edges).antichain();
+}
+
+struct ReachabilityChainCertificate
+{
     std::vector<std::vector<int>> chains;
-    chains.reserve(count - saved);
-    std::vector<std::size_t> cursor(count);
-    for (int start = 0; start < count; ++start)
-    {
-        if (residual.get_edge(cancel_starts[start]).flow != 0)
-        {
-            continue;
-        }
-        auto &chain = chains.emplace_back();
-        int v = start;
-        for (;;)
-        {
-            if (!assigned[v])
-            {
-                chain.insert(chain.end(), groups[v].begin(), groups[v].end());
-                assigned[v] = true;
-            }
-            if (can_end[v])
-            {
-                can_end[v] = false;
-                break;
-            }
-            while (outgoing[v][cursor[v]].remaining == 0)
-            {
-                ++cursor[v];
-            }
-            auto &next = outgoing[v][cursor[v]];
-            --next.remaining;
-            v = next.to;
-        }
-    }
-    return chains;
+    std::vector<int> antichain;
+};
+
+inline ReachabilityChainCertificate reachability_chain_certificate(int n,
+                                                                   std::span<const std::pair<int, int>> edges)
+{
+    const detail::ChainCoverMatching matching(n, edges);
+    return {matching.chains(), matching.antichain()};
 }
 #endif
 

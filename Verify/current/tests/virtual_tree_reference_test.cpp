@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "../../../Graph/Virtual_Tree.cpp"
 
+#include <algorithm>
 #include <array>
 #include <cassert>
+#include <numeric>
 #include <random>
-#include <set>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -75,28 +76,53 @@ void check_nodes(const sirkit::VirtualTree &tree, const std::vector<Edge> &edges
         }
         return a;
     };
-    const std::set<int> selected(terminals.begin(), terminals.end());
-    auto expected = selected;
-    for (const int a : selected)
+    std::vector<unsigned char> selected(n);
+    std::vector<int> unique;
+    for (int v : terminals)
     {
-        for (const int b : selected)
+        if (!selected[v])
         {
-            expected.insert(lca(a, b));
+            selected[v] = 1;
+            unique.push_back(v);
         }
     }
-    assert(actual.size() == expected.size());
-    std::set<int> visited;
-    for (std::size_t i = 0; i < actual.size(); ++i)
+    auto expected = selected;
+    for (int a : unique)
     {
+        for (int b : unique)
+        {
+            expected[lca(a, b)] = 1;
+        }
+    }
+    const auto marked = std::count(expected.begin(), expected.end(), 1);
+    assert(actual.size() == static_cast<std::size_t>(marked));
+    // 元の木を DFS でたどり、残る頂点の順序と、親までの辺数を確かめる。
+    std::vector<int> stack{root};
+    std::size_t i = 0;
+    while (!stack.empty())
+    {
+        const int current = stack.back();
+        stack.pop_back();
+        for (const int to : adjacency[current])
+        {
+            if (to != parent[current])
+            {
+                stack.push_back(to);
+            }
+        }
+        if (!expected[current])
+        {
+            continue;
+        }
         const auto &[v, p, length, terminal] = actual[i];
-        assert(expected.contains(v) && visited.insert(v).second);
-        assert(terminal == selected.contains(v));
+        assert(v == current);
+        assert(terminal == (selected[v] != 0));
         int toward_root = parent[v];
-        while (toward_root != v && toward_root != parent[toward_root] && !expected.contains(toward_root))
+        while (toward_root != v && toward_root != parent[toward_root] && !expected[toward_root])
         {
             toward_root = parent[toward_root];
         }
-        if (toward_root == v || !expected.contains(toward_root))
+        if (toward_root == v || !expected[toward_root])
         {
             assert(i == 0 && p == -1 && length == 0);
         }
@@ -105,6 +131,22 @@ void check_nodes(const sirkit::VirtualTree &tree, const std::vector<Edge> &edges
             assert(p >= 0 && static_cast<std::size_t>(p) < i);
             assert(actual[p].vertex == toward_root && length == depth[v] - depth[toward_root]);
         }
+        ++i;
+    }
+    assert(i == actual.size());
+}
+
+void check_path(const sirkit::VirtualTree &tree, std::vector<int> terminals)
+{
+    const auto nodes = tree.build(terminals);
+    std::sort(terminals.begin(), terminals.end());
+    terminals.erase(std::unique(terminals.begin(), terminals.end()), terminals.end());
+    assert(nodes.size() == terminals.size());
+    for (std::size_t i = 0; i < nodes.size(); ++i)
+    {
+        const auto &[v, p, length, terminal] = nodes[i];
+        assert(v == terminals[i] && terminal && p == static_cast<int>(i) - 1);
+        assert(length == (i == 0 ? 0 : terminals[i] - terminals[i - 1]));
     }
 }
 }
@@ -157,6 +199,41 @@ int main()
             check_nodes(tree, edges, root, terminals);
         }
     }
+
+    for (const int n : {255, 4097})
+    {
+        std::vector<Edge> edges;
+        for (int v = 1; v < n; ++v)
+        {
+            edges.emplace_back(v, (v - 1) / 2);
+        }
+        std::shuffle(edges.begin(), edges.end(), random);
+        const int root = n - 1;
+        const sirkit::VirtualTree tree(n, edges, root);
+        for (int k : {1, 2, 16, 17, 31, 32, 33, 63, 64, 65, 127, 128, 129})
+        {
+            std::vector<int> terminals(k);
+            for (int &v : terminals)
+            {
+                v = static_cast<int>(random() % n);
+            }
+            check_nodes(tree, edges, root, terminals);
+        }
+        // A dense request with few distinct leaves. The same LCA can occur in many pairs.
+        std::vector<int> repeated_leaves;
+        for (int i = 0; i < 2 * n; ++i)
+        {
+            repeated_leaves.push_back(n / 2 + (i % 16) * (n / 32));
+        }
+        check_nodes(tree, edges, root, repeated_leaves);
+        if (n == 255)
+        {
+            std::vector<int> all(n);
+            std::iota(all.begin(), all.end(), 0);
+            check_nodes(tree, edges, root, all);
+        }
+    }
+
     constexpr int kLarge = 200000;
     std::vector<Edge> path;
     path.reserve(kLarge - 1);
@@ -165,7 +242,56 @@ int main()
         path.emplace_back(v - 1, v);
     }
     const sirkit::VirtualTree chain(kLarge, path);
-    const std::array opposite{kLarge - 1, 0, kLarge - 1};
-    const auto compressed = chain.build(opposite);
-    assert(compressed.size() == 2 && compressed[1].distance == kLarge - 1);
+    check_path(chain, {kLarge - 1, 0, kLarge - 1});
+    check_path(chain, {kLarge - 1, 0});
+    check_path(chain, {32, 32});
+    check_path(chain, {31, 32});
+
+    // 道では、頂点番号の昇順で直前の指定頂点が親になる。
+    for (int k : {33, 129, 6249, 6250, 6251, kLarge})
+    {
+        std::vector<int> terminals(k);
+        for (int i = 0; i < k; ++i)
+        {
+            terminals[i] = i * (kLarge / k);
+        }
+        check_path(chain, terminals);
+        std::reverse(terminals.begin(), terminals.end());
+        check_path(chain, terminals);
+        std::shuffle(terminals.begin(), terminals.end(), random);
+        check_path(chain, terminals);
+    }
+    std::vector<int> repeated;
+    for (int i = 0; i < 1023; ++i)
+    {
+        repeated.push_back((i % 48) * 256);
+    }
+    check_path(chain, repeated);
+    std::fill(repeated.begin() + 48, repeated.end(), 0);
+    check_path(chain, repeated);
+    for (std::size_t i = 0; i < repeated.size(); ++i)
+    {
+        repeated[i] = i % 2 == 0 ? 65537 : 31;
+    }
+    check_path(chain, repeated);
+    for (int i = 0; i < static_cast<int>(repeated.size()); ++i)
+    {
+        repeated[i] = (i / 4 % 4) * 4096 + (i % 4) * 64 + i % 16;
+    }
+    check_path(chain, repeated);
+    // 32 ビットの積の上位 11 ビットが一致し、重複を調べる表で同じ位置を使う番号。
+    constexpr std::array collision{0, 1597, 4181, 5778, 8362, 10946, 12543, 15127};
+    for (std::size_t i = 0; i < repeated.size(); ++i)
+    {
+        repeated[i] = collision[i % collision.size()];
+    }
+    check_path(chain, repeated);
+#ifndef SKIP_RUNTIME_CHECKS
+    repeated.back() = kLarge;
+    must_throw<std::out_of_range>([&] { static_cast<void>(chain.build(repeated)); });
+    repeated.assign(kLarge, 12);
+    repeated.back() = -1;
+    must_throw<std::out_of_range>([&] { static_cast<void>(chain.build(repeated)); });
+#endif
+    check_path(chain, std::vector<int>(kLarge, 12));
 }
