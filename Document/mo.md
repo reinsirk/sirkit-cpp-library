@@ -1,11 +1,16 @@
-# Mo / MoWithUpdates
+# Mo 法による区間と長方形の集計
 
-[本体](../Algorithm/Mo.cpp)は区間の問い合わせを並べ替えて、要素の追加・削除が少なくなる順に処理します。Moは変更のない配列、MoWithUpdatesは点変更を含む配列を扱います。Moの`run_rollback`は削除を使わず、追加と状態の保存・復元だけで区間を作ります。値と集計状態は利用側で持ちます。[使用例](../Examples/mo_example.cpp)を参照してください。
+[Mo.cpp](../Algorithm/Mo.cpp) は問い合わせを並べ替え、要素の追加・削除が少なくなる順に処理します。値と集計状態は利用側で持ちます。
 
+- 固定した配列の区間には `Mo::run` を使います。最大値など、要素の削除が難しい集計には `Mo::run_rollback` が使えます。要素の追加と状態の保存・復元だけで区間を作ります。
+- 配列の点変更が途中に入るなら `MoWithUpdates` です。変更前後の値を保存し、変更を適用する処理と元に戻す処理を渡します。
+- 固定した二次元配列の長方形には [Mo2D](mo_2d.md) を使います。マスを追加・削除する処理には行と列を渡します。
+
+各操作の呼び出し方は `Mo.cpp` だけで動く[区間と長方形の使用例](../Examples/mo_example.cpp)を参照してください。木のパス上の頂点や辺を集計するときは、別ファイルの [TreeMo](tree_mo.md) を使います。
+
+## 1次元配列の API
 
 以下、Nは配列長、Qは照会数、Uは変更数、Bは使用ブロック幅、K=1+floor(N/B)です。
-
-## API
 
 ### Mo
 
@@ -61,10 +66,10 @@ std::size_t add_update(std::int32_t pos); // MoWithUpdatesのみ
 
 ```text
 template<class Add, class Erase, class Answer>
-Window run(Add&& add, Erase&& erase, Answer&& answer, std::int32_t b = 0) const;
+Mo::Window run(Add&& add, Erase&& erase, Answer&& answer, std::int32_t b = 0) const;
 template<class AddLeft, class AddRight, class EraseLeft, class EraseRight, class Answer>
-Window run(AddLeft&& add_left, AddRight&& add_right, EraseLeft&& erase_left,
-           EraseRight&& erase_right, Answer&& answer, std::int32_t b = 0) const;
+Mo::Window run(AddLeft&& add_left, AddRight&& add_right, EraseLeft&& erase_left,
+               EraseRight&& erase_right, Answer&& answer, std::int32_t b = 0) const;
 ```
 
 区間を伸縮してanswer(要求ID)を呼び、最後のWindow{left,right}を返します。左右共通／別々のcallbackを選べます。
@@ -80,6 +85,7 @@ template<class Add, class Snapshot, class Rollback, class Reset, class Answer>
 void run_rollback(Add&& add, Snapshot&& snapshot, Rollback&& rollback,
                   Reset&& reset, Answer&& answer, std::int32_t b = 0) const;
 template<class AddLeft, class AddRight, class Snapshot, class Rollback, class Reset, class Answer>
+    requires std::is_invocable_v<Answer&, std::size_t>
 void run_rollback(AddLeft&& add_left, AddRight&& add_right, Snapshot&& snapshot,
                   Rollback&& rollback, Reset&& reset, Answer&& answer,
                   std::int32_t b = 0) const;
@@ -95,13 +101,13 @@ Moだけの巻き戻し版です。最大値や最頻値のように削除しに
 
 ```text
 template<class Add, class Erase, class Apply, class Undo, class Answer>
-State run(Add&& add, Erase&& erase, Apply&& apply, Undo&& undo,
-          Answer&& answer, std::int32_t b = 0) const;
+MoWithUpdates::State run(Add&& add, Erase&& erase, Apply&& apply, Undo&& undo,
+                         Answer&& answer, std::int32_t b = 0) const;
 template<class AddLeft, class AddRight, class EraseLeft, class EraseRight,
          class Apply, class Undo, class Answer>
-State run(AddLeft&& add_left, AddRight&& add_right, EraseLeft&& erase_left,
-          EraseRight&& erase_right, Apply&& apply, Undo&& undo, Answer&& answer,
-          std::int32_t b = 0) const;
+MoWithUpdates::State run(AddLeft&& add_left, AddRight&& add_right, EraseLeft&& erase_left,
+                         EraseRight&& erase_right, Apply&& apply, Undo&& undo, Answer&& answer,
+                         std::int32_t b = 0) const;
 ```
 
 区間と時刻を動かし、最後のState{left,right,time}を返します。
@@ -185,10 +191,11 @@ bool empty() const noexcept;
 ### query
 
 ```text
-Query query(std::size_t id) const;
+Mo::Query Mo::query(std::size_t id) const;
+MoWithUpdates::Query MoWithUpdates::query(std::size_t id) const;
 ```
 
-Query{left,right[,time]}を値で返します。
+区間の両端を持つ `Mo::Query{left, right}` を値で返します。更新版の戻り値は時刻も含む `MoWithUpdates::Query{left, right, time}` です。
 
 **制約:** id<query_count()。
 
@@ -197,7 +204,8 @@ Query{left,right[,time]}を値で返します。
 ### queries
 
 ```text
-std::span<const Query> queries() const noexcept;
+std::span<const Mo::Query> Mo::queries() const noexcept;
+std::span<const MoWithUpdates::Query> MoWithUpdates::queries() const noexcept;
 ```
 
 問い合わせ記録の読み取り専用viewを返します。
@@ -303,22 +311,25 @@ void MoWithUpdates::swap(MoWithUpdates& other) noexcept;
 
 **計算量:** O(1)。
 
+## 区間和と最大値の使用例
+
+同じ区間の和を `run` で、最大値を `run_rollback` で調べます。処理順が変わっても答えを登録順に取り出せるように、`add_query` が返す ID を添字にします。
 
 ```cpp
-std::vector<std::int64_t> a{2,7,1,8};
-Mo mo(4);
-auto q = mo.add_query(1,4);
+const std::vector<std::int64_t> a{2, 7, 1, 8};
+sirkit::Mo mo(4);
+const auto q = mo.add_query(1, 4);
 std::int64_t sum = 0;
 std::vector<std::int64_t> answers(mo.query_count());
 mo.run([&](std::int32_t i) { sum += a[i]; },
        [&](std::int32_t i) { sum -= a[i]; },
        [&](std::size_t id) { answers[id] = sum; });
-// answers[q] == 16。処理順が変わっても、回答は追加順のIDへ保存する。
+assert(answers[q] == 16);
 std::int64_t best = 0, saved = 0;
 mo.run_rollback([&](std::int32_t i) { best = std::max(best, a[i]); },
                 [&] { saved = best; }, [&] { best = saved; }, [&] { best = 0; },
                 [&](std::size_t id) { answers[id] = best; });
-// answers[q] == 8。最大値は削除できないので巻き戻し版を使う。
+assert(answers[q] == 8);
 ```
 
 ## 更新版・巻き戻し版とcallback

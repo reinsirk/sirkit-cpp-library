@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "../../../Math/Combination/Binomial_Mod.cpp"
+#include "binomial_factorial_checks.hpp"
 
 #include <array>
 #include <cassert>
@@ -25,6 +26,13 @@ void check_rows(sirkit::BinomialMod& calculator, int size) {
 } // namespace
 
 int main() {
+    binomial_factorial_checks::check_arbitrary([](std::uint32_t mod, std::uint32_t limit, std::uint64_t steps) {
+        return sirkit::BinomialMod(mod, 0, {limit, steps});
+    });
+    for (auto mod : {2'147'483'648u, 4'294'967'291u, 4'294'967'295u}) {
+        sirkit::BinomialMod calculator(mod, 0, {64, 512});
+        binomial_factorial_checks::check_values(calculator, mod);
+    }
     constexpr std::int64_t known_primes[] = {167772161, 469762049, 754974721, 1000000009, 1004535809,
                                              1224736769, 2013265921};
     for (auto prime : known_primes) {

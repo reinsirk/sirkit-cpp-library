@@ -20,8 +20,10 @@ import tempfile
 from urllib.parse import urlsplit
 
 try:
+    from .public_namespace import compact_submission
     from .ci_compile_profiles import compile_flags
 except ImportError:
+    from public_namespace import compact_submission
     from ci_compile_profiles import compile_flags
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -223,6 +225,18 @@ def collect(judged_ids: Collection[str] | None = None) -> list[dict]:
     return entries
 
 
+def exceeds_yukicoder_limit(entry: dict, data: bytes) -> bool:
+    return (urlsplit(entry.get("problem_url") or "").hostname == "yukicoder.me"
+            and len(data) + data.count(b"\n") > 128 * 1024)
+
+
+def check_submission_size(entry: dict, data: bytes, *, online: bool = True) -> None:
+    if online and exceeds_yukicoder_limit(entry, data):
+        raise ValueError("yukicoder提出コードがCRLF換算で128 KiBを超えています: " + entry["id"])
+    if len(data) > 512 * 1024:
+        raise ValueError("提出コードが512 KiBを超えています: " + entry["id"])
+
+
 def render(entry: dict, *, skip_runtime_checks: bool | None = None,
            source_overrides: dict[str, bytes] | None = None,
            driver_override: str | None = None) -> tuple[bytes, dict[str, str]]:
@@ -266,11 +280,17 @@ def render(entry: dict, *, skip_runtime_checks: bool | None = None,
                       "#pragma GCC optimize(" + options + ")\n#endif\n")
     if additions:
         text = prefix + additions + text[len(prefix):]
-    data = text.encode()
-    if skip_runtime_checks and (layout := entry.get("stamp_submission")):
-        data = add_submission_stamp(data, annotation.encode(), layout)
-    if len(data) > 512 * 1024:
-        raise ValueError("提出コードが512 KiBを超えています: " + entry["id"])
+
+    def encode(body: str) -> bytes:
+        data = body.encode()
+        if skip_runtime_checks and (layout := entry.get("stamp_submission")):
+            return add_submission_stamp(data, annotation.encode(), layout)
+        return data
+
+    data = encode(text)
+    if skip_runtime_checks and exceeds_yukicoder_limit(entry, data):
+        data = encode(compact_submission(text))
+    check_submission_size(entry, data, online=skip_runtime_checks)
     return data, hashes
 
 
@@ -299,8 +319,7 @@ def stamped_profile_source(entry: dict, profile: str) -> bytes:
         raise ValueError("先にコンパイラ別・速度優先Verifyを同期してください: " + target)
     annotation = "".join("// Submission: " + url + "\n" for url in record["submission_urls"][-1:]).encode()
     stamped = add_submission_stamp(data, annotation)
-    if len(stamped) > 512 * 1024:
-        raise ValueError("提出コードが512 KiBを超えています: " + target)
+    check_submission_size(entry, stamped)
     return stamped
 
 

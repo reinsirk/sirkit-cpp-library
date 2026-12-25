@@ -55,8 +55,7 @@ def prepare(check: bool = False, *, fast_only: bool = False) -> dict:
                 lines = data.decode().splitlines(keepends=True)
                 lines.insert(1 if lines[0].startswith("#define SKIP_RUNTIME_CHECKS") else 0, profile_label + "\n")
                 data = "".join(lines).encode()
-                if len(data) > 512 * 1024:
-                    raise ValueError("提出コードが512 KiBを超えています: " + target)
+                prepare_verify.check_submission_size(entry, data)
                 if check or (fast_only and not fast):
                     if not output.is_file() or output.read_bytes() != data:
                         raise ValueError("提出用の生成版が同期していません: " + target)

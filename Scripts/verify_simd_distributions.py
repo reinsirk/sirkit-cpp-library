@@ -12,11 +12,13 @@ from generate_variants import ARCHITECTURE_LABELS, ROOT, architecture_source
 
 
 LIBRARIES = (
+    "Algorithm/Small_Sort.cpp",
     "DataStructure/Dynamic_Bitset.cpp",
     "Math/Binary_Matrix.cpp",
     "Math/Set_Power_Series.cpp",
 )
 FIXTURES = (
+    "small_sort_reference_test.cpp",
     "dynamic_bitset_reference_test.cpp",
     "binary_matrix_reference_test.cpp",
     "coverage_binary_matrix_bitset_shared_test.cpp",

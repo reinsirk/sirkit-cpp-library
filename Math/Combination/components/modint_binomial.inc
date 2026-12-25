@@ -4,6 +4,9 @@
 // ModIntBinomial(max_n=5'000'000,options={}): Mint::mod()を法として構築・前計算。合成数にも対応。
 // ModIntBinomial(options): 指定した上限で500万まで前計算する。
 // prepare(max_n=5'000'000): 上限内で表を準備。制限・例外はBinomialModと同じ。
+// factorial(n): n!を返す。負数は0。P(n,k): 順列数nPkを返す。n<0,k<0,k>nは0。
+// has_inverse_factorial(n): n>=0でn!が可逆ならtrue。O(1)。inverse_factorial(n): その逆元。不可ならdomain_error。
+// 法1では階乗も逆階乗も0。準備済みの素数法なら各O(1)。表外や合成数の法ではBinomialModと同じ。
 // COM(n,k): nCkをMintで返す。n<0,k<0,k>nと法1は0。素数でn<modかつ準備済みならO(1)。
 // m=法、B=全表の総要素数、r=異なる素因子数。構築O(sqrt(m)+B+r log m)、prepareはO(B+r log m)、領域O(B+r)。
 // 素数pのLucasはd桁・表外の積の総項数sとしてO(d+s)回のMint演算と高々d回のinv、表内はO(d)。
@@ -318,6 +321,42 @@ class ModIntBinomial {
            * ifac_[static_cast<std::size_t>(n - k)];
     }
     return compute_uncached(n, k);
+  }
+
+  [[nodiscard]] Mint P(std::int64_t n, std::int64_t k) {
+    check_modulus();
+    if (prime_ && n >= 0 && k >= 2) {
+      const auto right = static_cast<u32>(n < modulus() ? n : n % modulus());
+      if (k > right) return Mint(0);
+      if (right <= options_.table_limit) {
+        ensure_factorials(right);
+        return fac_[right] * ifac_[right - static_cast<u32>(k)];
+      }
+    }
+    return Mint::raw(static_cast<int>(engine_.P(n, k)));
+  }
+
+  [[nodiscard]] Mint factorial(std::int64_t n) {
+    check_modulus();
+    if (prime_ && n >= 0 && n < modulus() && n <= options_.table_limit) {
+      ensure_factorials(static_cast<u32>(n));
+      return fac_[static_cast<std::size_t>(n)];
+    }
+    return Mint::raw(static_cast<int>(engine_.factorial(n)));
+  }
+
+  [[nodiscard]] bool has_inverse_factorial(std::int64_t n) const {
+    check_modulus();
+    return engine_.has_inverse_factorial(n);
+  }
+
+  [[nodiscard]] Mint inverse_factorial(std::int64_t n) {
+    check_modulus();
+    if (prime_ && n >= 0 && n < modulus() && n <= options_.table_limit) {
+      ensure_factorials(static_cast<u32>(n));
+      return ifac_[static_cast<std::size_t>(n)];
+    }
+    return Mint::raw(static_cast<int>(engine_.inverse_factorial(n)));
   }
 
   [[nodiscard]] Mint Lucas(std::int64_t n, std::int64_t k) {

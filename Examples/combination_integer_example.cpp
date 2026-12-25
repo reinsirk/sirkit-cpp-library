@@ -14,6 +14,12 @@ int main()
     assert(small.Lucas(100, 20) == 0);
     BinomialMod composite(12, 11);
     assert(composite.COM(6, 2) == 3);
+    assert(composite.factorial(3) == 6);
+    assert(!composite.has_inverse_factorial(3)); // 6と12は互いに素でない。
+    assert(composite.P(5, 2) == 8);               // 5×4を12で割った余り。
+    BinomialMod odd(35, 4);
+    assert(odd.has_inverse_factorial(4));
+    assert(odd.inverse_factorial(4) == 19); // 24×19 ≡ 1 (mod 35)。
     BinomialOptions options;
     options.table_limit = 0; // テーブルの代わりに積で計算。
     BinomialMod uncached(998244353, 0, options);

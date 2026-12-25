@@ -20,6 +20,10 @@
 // BinomialMod(modulus,options): 同じ設定で500万まで前計算する。
 // mod(): 使用中の法を返す。is_prime_modulus(): 素数の法ならtrue（法1はfalse）。
 // prepare(max_n=5'000'000): 上限内で表を準備。照会時の自動拡張も可。上限超過はlength_error、負数はinvalid_argument。
+// factorial(n): n!の剰余。負数は0。P(n,k): 順列数nPkの剰余。n<0,k<0,k>nは0。
+// has_inverse_factorial(n): n>=0でn!が可逆ならtrue。O(1)。inverse_factorial(n): その逆元。不可ならdomain_error。
+// 法1では階乗も逆階乗も0。準備済みの素数法なら各O(1)。表外の直接積は素数冪ごとに高々k項（階乗はn項）。
+// 逆階乗は準備済みならO(1+r)、表外は階乗にO(log m)を加える。階乗と順列は一般照会の上界に直接積の費用を加える。
 // COM(n,k): nCkの剰余。n<0,k<0,k>nと法1は0。素数でn<modかつ準備済みならO(1)。
 // Lucas(n,k): 素数の法でCOMと同じ結果。合成数・法1ではdomain_error（COMを使う）。
 // H(n,k): (n+k-1)Ckの剰余。0H0=1（法1は0）、0Hk=0（k>0）。int64_t超過はoverflow_error。
@@ -940,6 +944,64 @@ private:
         return multiply(result, valuation_power(factor.prime, valuation), factor);
     }
 
+    // q=p^e ごとの答えを合成する。法1では因子がないので和は0。
+    template<class Residue>
+    value_type combine_residues(Residue residue)
+    {
+        if (factors_.size() == 1)
+            return residue(factors_.front());
+        u64 result = 0;
+        for (auto &factor : factors_)
+            result += static_cast<u64>(residue(factor)) * factor.crt_weight;
+        return static_cast<value_type>(result % modulus_);
+    }
+
+    // p の倍数を除いた累積積。素数法では q 未満の普通の階乗表になる。
+    const std::vector<value_type> &unit_table(PrimePower &factor, value_type n)
+    {
+        if (factor.exponent == 1)
+        {
+            ensure_factorials(factor, n);
+            return factor.fac;
+        }
+        ensure_prefix(factor, n);
+        return factor.prefix;
+    }
+
+    // (n-k,n] を q 未満に移す。q の倍数をまたぐと積は0。
+    // p^i の倍数の個数を足して p の指数を求め、残りを商の区間ごとに集計する。
+    value_type permutation_residue(PrimePower &factor, u64 n, u64 k, u64 &budget)
+    {
+        const auto right = reduce(n, factor);
+        if (k > right)
+            return 0;
+        const auto left = right - static_cast<value_type>(k);
+        u64 valuation = 0;
+        for (u64 a = right, b = left; a >= factor.prime && a != b; )
+        {
+            a = divide_prime(a, factor);
+            b = divide_prime(b, factor);
+            valuation += a - b;
+            if (valuation >= factor.exponent)
+                return 0;
+        }
+        if (right > options_.table_limit)
+        {
+            consume_steps(k, budget);
+            value_type result = 1;
+            for (auto i = right; i > left; --i)
+                result = multiply(result, i, factor);
+            return result;
+        }
+        const auto &table = unit_table(factor, right);
+        if (valuation == 0)
+            return left == 0 ? table[right] : multiply(table[right], factor.ifac[left], factor);
+        auto result = valuation_power(factor.prime, valuation);
+        for (u64 a = right, b = left; a != b; a = divide_prime(a, factor), b = divide_prime(b, factor))
+            result = multiply(result, multiply(table[a], factor.ifac[b], factor), factor);
+        return result;
+    }
+
 public:
     explicit BinomialMod(index_type modulus = 998244353,
                          index_type max_n = 5'000'000, BinomialOptions options = {})
@@ -1046,6 +1108,48 @@ public:
 #endif
     }
 
+
+    [[nodiscard]] value_type P(index_type n, index_type k)
+    {
+        if (n < 0 || k < 0 || k > n || k >= modulus_)
+            return 0;
+        if (k == 0)
+            return 1 % modulus_;
+        if (k == 1)
+            return static_cast<value_type>(n % modulus_);
+        u64 budget = options_.max_multiplicative_steps;
+        return combine_residues([&](PrimePower &factor) {
+            return permutation_residue(factor, static_cast<u64>(n), static_cast<u64>(k), budget);
+        });
+    }
+
+    [[nodiscard]] value_type factorial(index_type n)
+    {
+        if (is_prime_modulus() && static_cast<u64>(n) < factors_[0].fac.size())
+            return factors_[0].fac[static_cast<std::size_t>(n)];
+        return P(n, n);
+    }
+
+    // 因子を素数の昇順に格納しているので、先頭だけで判定できる。
+    [[nodiscard]] bool has_inverse_factorial(index_type n) const noexcept
+    {
+        return n >= 0 && (factors_.empty() || n < factors_.front().prime);
+    }
+
+    [[nodiscard]] value_type inverse_factorial(index_type n)
+    {
+        if (is_prime_modulus() && static_cast<u64>(n) < factors_[0].ifac.size())
+            return factors_[0].ifac[static_cast<std::size_t>(n)];
+        if (!has_inverse_factorial(n))
+            throw std::domain_error("BinomialMod: factorial has no inverse");
+        if (n > options_.table_limit)
+            return inverse(factorial(n), modulus_);
+        return combine_residues([&](PrimePower &factor) {
+            const auto index = static_cast<value_type>(n);
+            unit_table(factor, index);
+            return factor.ifac[index];
+        });
+    }
 
     [[nodiscard]] value_type Lucas(index_type n, index_type k)
     {

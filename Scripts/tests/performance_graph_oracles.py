@@ -179,6 +179,38 @@ def _mst_sensitivity(rows):
     return [worst]
 
 
+def _minimum_cost_spanning_tree_packing(rows):
+    n, m, k = rows[0]
+    edges = rows[1:]
+    assert n >= 1 and len(edges) == m and k >= 0
+    assert all(0 <= u < n and 0 <= v < n and -2**63 <= w < 2**63 for u, v, w in edges)
+    if n == 1 or k == 0:
+        return [0]
+    trees = []
+    for ids in combinations(range(m), n - 1):
+        labels = list(range(n))
+        for i in ids:
+            u, v, _ = edges[i]
+            a, b = labels[u], labels[v]
+            if a == b:
+                break
+            labels = [a if x == b else x for x in labels]
+        else:
+            # An acyclic set of N-1 distinct input edges is a spanning tree.
+            trees.append((sum(1 << i for i in ids), sum(edges[i][2] for i in ids)))
+    best = None
+    for packing in combinations(trees, k):
+        used = cost = 0
+        for bits, weight in packing:
+            if bits & used:
+                break
+            used |= bits
+            cost += weight
+        else:
+            best = cost if best is None else min(best, cost)
+    return ["Impossible" if best is None else best]
+
+
 def _range_edge(rows):
     n, m = rows[0]
     coordinates = rows[1]
@@ -439,6 +471,7 @@ def independent(plan, data):
         "dynamic_edge_products": _dynamic_edge_products,
         "unrooted_tree_leaf_deletion": _unrooted_tree_leaf_deletion,
         "bipartite_coloring": _bipartite_coloring,
+        "diameter_two_three_coloring_local": _diameter_two_three_coloring,
         "bipartite_matching_allowed_edges": _bipartite_matching_allowed_edges,
         "block_cut_forest": _block_cut_forest,
         "bottleneck_pair_histogram": _bottleneck_pair_histogram,
@@ -467,6 +500,7 @@ def independent(plan, data):
         "lexicographic_shortest_path": _lexicographic_shortest_path,
         "lower_bound_flow": _lower_bound_flow,
         "mst_sensitivity_delete": _mst_sensitivity,
+        "minimum_cost_spanning_tree_packing_local": _minimum_cost_spanning_tree_packing,
         "near_tree_distances": _near_tree_distances,
         "neighborhood_assignment": _neighborhood_assignment,
         "parity_orientation": _parity_orientation,
@@ -651,6 +685,24 @@ def _bipartite_coloring(rows):
             root[a] = b
             parity[a] = 1 ^ pa ^ pb
     return ["Yes"]
+
+
+def _diameter_two_three_coloring(rows):
+    n, m, listed = rows[0]
+    assert listed in (0, 1) and len(rows) == 1 + listed + m
+    masks = rows[1] if listed else [7] * n
+    assert len(masks) == n and all(0 <= mask <= 7 for mask in masks)
+    edges = rows[1 + listed:]
+    adjacency = [[] for _ in range(n)]
+    for u, v in edges:
+        assert 0 <= u < n and 0 <= v < n
+        adjacency[u].append(v)
+        adjacency[v].append(u)
+    for source in range(n):
+        assert max(_distances(adjacency, source)) <= 2
+    choices = [[c for c in range(3) if mask & (1 << c)] for mask in masks]
+    feasible = any(all(colors[u] != colors[v] for u, v in edges) for colors in product(*choices))
+    return ["Yes" if feasible else "No"]
 
 
 def _neighborhood_assignment(rows):

@@ -2,6 +2,8 @@
 
 [Matrix](../Math/Matrix.cpp)は行列の加減・積・累乗、[Gaussian Elimination](../Math/Gaussian_Elimination.cpp)は階数・行列式・逆行列・連立一次方程式を扱います。後者はMatrixも同梱し、どちらも単独で貼り付けられます。[行列の使用例](../Examples/matrix_example.cpp)、[消去の使用例](../Examples/gaussian_elimination_example.cpp)を参照してください。
 
+法を指定して行列を累乗する場合や、累乗を列ベクトルに掛ける場合は[剰余行列の累乗](matrix_power.md)を使えます。
+
 ## 行列のAPI
 
 | API | 動作 |

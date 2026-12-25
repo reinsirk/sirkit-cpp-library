@@ -6,5 +6,6 @@
 // SubarraySumBounds: minimum_sum,maximum_sumは和の閉区間の端。nulloptで片側を無制限にする。
 // minimum_length,maximum_lengthは長さの閉区間。既定では空でないすべての連続部分列を対象にする。
 // count_subarrays_by_sum(values,bounds): 和・長さが両条件を満たす連続部分列を数える。
-// 全要素が非負ならO(n+1)時間。負の要素を含む場合はO((n+1)log(n+2))時間。領域はO(n+1)。
+// 全要素が非負、和が指定値と等しい、和の制約なし、長さ固定のいずれかならO(n+1)時間。
+// その他はO((n+1)log(n+2))時間。非負列・和の制約なし・長さ固定は追加O(1)領域、それ以外は追加O(n+1)領域。
 // 0<minimum_length<=maximum_length。列長はINT_MAX未満、累積和はint64_tに収まること。

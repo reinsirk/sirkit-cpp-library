@@ -10,9 +10,11 @@ from pathlib import Path
 import re
 import tempfile
 try:
+    from .public_namespace import compact_submission
     from .generate_variants import COMPILERS
     from .verify_distribution import code_mask, lexical_regions
 except ImportError:
+    from public_namespace import compact_submission
     from generate_variants import COMPILERS
     from verify_distribution import code_mask, lexical_regions
 
@@ -23,7 +25,7 @@ PROFILES = {'normal': None, **{
 GUARD = re.compile(r'SIRKIT_[A-Z0-9_]+_DEFINED\Z')
 LIMIT = 512 * 1024
 STANDARD_HEADERS = set('algorithm any array atomic barrier bit bitset cassert cctype cerrno cfenv cfloat charconv chrono cinttypes climits clocale cmath codecvt compare complex concepts condition_variable coroutine csetjmp csignal cstdarg cstddef cstdint cstdio cstdlib cstring ctime cuchar cwchar cwctype deque exception execution expected filesystem format forward_list fstream functional future generator initializer_list iomanip ios iosfwd iostream istream iterator latch limits list locale map mdspan memory memory_resource mutex new numbers numeric optional ostream print queue random ranges ratio regex scoped_allocator semaphore set shared_mutex source_location span spanstream sstream stack stacktrace stdexcept stop_token streambuf string string_view strstream syncstream system_error thread tuple type_traits typeindex typeinfo unordered_map unordered_set utility valarray variant vector version'.split())
-COMPILER_HEADERS = {'immintrin.h', 'emmintrin.h', 'wmmintrin.h', 'intrin.h', 'bits/stdc++.h'}
+COMPILER_HEADERS = {'immintrin.h', 'emmintrin.h', 'wmmintrin.h', 'intrin.h', 'sys/mman.h', 'bits/stdc++.h'}
 
 
 def digest(data):
@@ -251,9 +253,13 @@ def main():
     parser.add_argument('--library',action='append',required=True)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--report',type=Path)
+    parser.add_argument('--compact', action='store_true', help='omit explanatory comments and shorten spacing')
+    parser.add_argument('--limit-kib', type=int, help='enforce a custom KiB limit including CRLF expansion')
     parser.add_argument('--allow-oversize',action='store_true')
     parser.add_argument('--no-deduplicate',action='store_true')
-    args = parser.parse_args()
+    args=parser.parse_args()
+    if args.limit_kib is not None and (args.limit_kib <= 0 or args.allow_oversize):
+        parser.error('--limit-kib requires a positive size and cannot be combined with --allow-oversize')
     try:
         modules,protected,manifest_sha = load_modules(args.root,args.profile,args.library)
         if args.output.resolve() in protected or (args.report and args.report.resolve() in protected):
@@ -262,10 +268,14 @@ def main():
             raise ValueError('output and report paths must differ')
         before,_ = optimize_modules(modules,deduplicate=False)
         after,details = optimize_modules(modules,deduplicate=not args.no_deduplicate)
-        accepted = len(after) <= LIMIT or args.allow_oversize
+        if args.compact:
+            after = compact_submission(after.decode()).encode()
+        crlf_bytes = len(after) + after.count(b'\n') - after.count(b'\r\n')
+        limit = LIMIT if args.limit_kib is None else args.limit_kib * 1024
+        accepted = args.allow_oversize or (len(after) if args.limit_kib is None else crlf_bytes) <= limit
         report = dict(profile=args.profile, manifest_sha256=manifest_sha, selected_source_bytes=sum(len(m["data"]) for m in modules), code_bytes_before=len(before),
                       code_bytes_after=len(after), bytes_saved=len(before)-len(after), sha256_before=digest(before),
-                      sha256_after=digest(after), limit=LIMIT, oversize_allowed=args.allow_oversize, accepted=accepted, **details)
+                      sha256_after=digest(after), limit=limit, compact=args.compact, crlf_bytes=crlf_bytes, oversize_allowed=args.allow_oversize, accepted=accepted, **details)
         if args.report: atomic_write(args.report,(json.dumps(report,ensure_ascii=False,indent=2)+'\n').encode())
         print(json.dumps(report,ensure_ascii=False))
         if not accepted: return 2

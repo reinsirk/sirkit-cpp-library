@@ -1,27 +1,31 @@
 // SPDX-License-Identifier: CC0-1.0
-#include "Verify/current/common/fast_io.hpp"
+#include "Verify/current/common/unsigned_batch_io.hpp"
+#include "Verify/current/common/unsigned_decimal_line.hpp"
+
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include <utility>
 #include <vector>
 
 int main()
 {
-    std::size_t size{};
-    verify_in >> size;
-    std::vector<std::uint32_t> outer(size), inner(size);
-    for (auto &value : outer)
+    static verify_unsigned_batch::Reader input;
+    std::uint32_t size{};
+    if (!input.read({&size, 1}))
     {
-        verify_in >> value;
+        return 0;
     }
-    for (auto &value : inner)
+    std::vector<std::uint32_t> outer(size), inner(size);
+    if (!input.read(std::span{outer}))
     {
-        verify_in >> value;
+        return 1;
+    }
+    if (!input.read<true>(std::span{inner}))
+    {
+        return 1;
     }
     const auto composed = sirkit::fps_compose(sirkit::FormalPowerSeries(std::move(outer)),
                                               sirkit::FormalPowerSeries(std::move(inner)), size);
-    for (std::size_t i = 0; i < size; ++i)
-    {
-        verify_out << composed[i] << (i + 1 == size ? '\n' : ' ');
-    }
+    return !verify_unsigned_line(size, [&](std::size_t i) { return composed.coefficients()[i]; });
 }

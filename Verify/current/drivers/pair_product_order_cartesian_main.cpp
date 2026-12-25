@@ -19,5 +19,5 @@ int main()
         verify_in >> value;
     }
     const sirkit::PairProductOrder products(left, right);
-    verify_out << *products.kth_smallest(rank) << '\n';
+    verify_out << *products.kth_smallest_fast(rank) << '\n';
 }

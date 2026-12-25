@@ -10,6 +10,36 @@ from itertools import combinations, permutations, product
 from math import comb, factorial, gcd, lcm
 
 
+def _multivariate_fps_composition(plan, data):
+    prime = 998244353
+    m, outer, k, widths, inner = data.splitlines()
+    m, k = int(m), int(k)
+    outer, widths, inner = [list(map(int, row.split())) for row in (outer, widths, inner)]
+    dims = plan["dimensions"]
+    assert 1 <= k == dims["axes"] <= 16 and widths == [dims["width"]] * k
+    assert 2 <= widths[0] and 1 <= m == len(outer) == len(inner) == widths[0] ** k <= 65536
+    assert all(0 <= c < prime for c in outer + inner)
+    assert inner[0] == dims["constant"] - 1
+
+    # Direct Horner evaluation. For each monomial, enumerate every split
+    # of its exponents between the two factors without mixed-radix carries.
+    splits = []
+    for index in range(len(inner)):
+        offsets = [0]
+        stride = 1
+        for width in widths:
+            degree = index // stride % width
+            offsets = [offset + d * stride for offset in offsets for d in range(degree + 1)]
+            stride *= width
+        splits.append(offsets)
+    result = [0] * len(inner)
+    for c in reversed(outer):
+        result = [sum(result[i - j] * inner[j] for j in offsets) % prime
+                  for i, offsets in enumerate(splits)]
+        result[0] = (result[0] + c) % prime
+    return " ".join(map(str, result))
+
+
 def _floor_moments(plan, data):
     rows = data.splitlines()
     queries = int(rows[0])
@@ -1194,6 +1224,7 @@ def independent(plan, data):
         "optimal_adjacent_merge_dp_n": _adjacent_merge,
         "floor_sum_moments_abc402_g": _floor_moments,
         "floor_path_product_abc429_g": _floor_path,
+        "multivariate_fps_composition": _multivariate_fps_composition,
         "relaxed_convolution_abc315_ex": _relaxed,
         "permutation_rank_decimal_yuki696": _mixed_radix,
     }

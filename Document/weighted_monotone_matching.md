@@ -1,6 +1,6 @@
 # 左右の順序を保つ重み付きマッチング
 
-左の列と右の列の間から候補の組を選びます。左の位置で並べたときに右の位置も狭義に増加する、重みの合計が最大の組み合わせを求めます。
+左右の列から一つずつ位置を取った組を候補とします。左右の位置がともに狭義に増加するように候補を並べたとき、重みの合計が最大になる選び方を求めます。
 
 ## `maximum_weight_monotone_matching`
 
@@ -8,11 +8,13 @@
 WeightedMonotoneMatching maximum_weight_monotone_matching(std::span<const WeightedMatchEdge> edges)
 ```
 
-候補 `WeightedMatchEdge` に左の位置 `left`、右の位置 `right`、重み `weight` を指定します。どちらの位置も同じ値を二度選べません。候補を一つも選ばない場合の重みは0です。
+`WeightedMatchEdge` に左右の位置 `left`、`right`（ともに `std::size_t`）と重み `weight`（`std::int64_t`）を指定します。候補はどの順で渡しても構いません。同じ `left` の候補を二つ選ぶことはできません。`right` も同様です。
 
-戻り値の `weight` は最大の合計、`indices` は選んだ候補の0始まりの入力添字です。添字は左と右の位置が増加する順で返ります。最適解が複数あればそのうち一つです。右の位置の種類数は `INT_MAX` 以下で、最大和が `int64_t` に収まらなければ `std::overflow_error` が発生します。
+戻り値の `weight` は重みの合計の最大値です。`indices` には選んだ候補の0始まりの入力添字が、左右の位置が増加する順に入ります。最適解が複数あればそのうち一つを返します。空の選択の重みは0です。入力が空のときも、すべての重みが0以下のときも最大値は0です。
 
-候補数を $n$ とすると、$O((n+1)\log(n+2))$ 時間・$O(n+1)$ 領域です。
+異なる `right` の個数が `INT_MAX` を超えると `std::length_error`、最大値が `std::int64_t` に収まらないと `std::overflow_error` を送出します。`SKIP_RUNTIME_CHECKS` を定義した場合も同じです。
+
+候補数を $n$ とすると、時間は $O((n+1)\log(n+2))$、領域は $O(n+1)$ です。
 
 ## 使用例
 

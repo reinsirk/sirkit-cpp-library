@@ -1,0 +1,36 @@
+{
+  "entries": [
+    {
+      "id": "diameter_two_three_coloring_reference",
+      "libraries": [
+        "Graph/Diameter_Two_Three_Coloring.cpp"
+      ],
+      "driver": "Verify/current/tests/diameter_two_three_coloring_reference_test.cpp",
+      "title": "直径2以下のグラフの3彩色の独立参照テスト",
+      "verification_kind": "local_reference",
+      "selection_reason": "小さい無向グラフの彩色を全探索し、許す色を指定した場合も含めて可否と彩色を照合する。",
+      "samples": [
+        {
+          "input": "",
+          "output": ""
+        }
+      ]
+    },
+    {
+      "id": "minimum_cost_spanning_tree_packing_reference",
+      "libraries": [
+        "Graph/Minimum_Cost_Spanning_Tree_Packing.cpp"
+      ],
+      "driver": "Verify/current/tests/minimum_cost_spanning_tree_packing_reference_test.cpp",
+      "title": "辺を共有しない全域木の最小費用パッキングの独立参照テスト",
+      "verification_kind": "local_reference",
+      "selection_reason": "辺を全域木に振り分ける全探索で最小費用を求め、返された各木の連結性と辺の重複も調べる。",
+      "samples": [
+        {
+          "input": "",
+          "output": ""
+        }
+      ]
+    }
+  ]
+}

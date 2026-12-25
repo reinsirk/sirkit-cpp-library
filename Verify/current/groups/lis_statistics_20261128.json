@@ -36,8 +36,10 @@
       ],
       "acl_required": false,
       "submission_urls": [
-        "https://yukicoder.me/submissions/1203209"
-      ]
+        "https://yukicoder.me/submissions/1203209",
+        "https://yukicoder.me/submissions/1208336"
+      ],
+      "stamp_submission": "line"
     },
     {
       "id": "lis_intersection",
@@ -75,8 +77,44 @@
       ],
       "acl_required": false,
       "submission_urls": [
-        "https://yukicoder.me/submissions/1203210"
-      ]
+        "https://yukicoder.me/submissions/1203210",
+        "https://yukicoder.me/submissions/1208338"
+      ],
+      "stamp_submission": "line"
+    },
+    {
+      "id": "lis_candidates",
+      "libraries": [
+        "Algorithm/LIS.cpp"
+      ],
+      "driver": "Verify/current/drivers/lis_candidates_main.cpp",
+      "title": "Useless for LIS",
+      "problem_url": "https://atcoder.jp/contests/abc354/tasks/abc354_f",
+      "selection_reason": "最長狭義増加部分列に一度でも現れる元の添字を列挙する。",
+      "coverage": [
+        "位置別の候補の総数",
+        "いずれかのLISに現れる添字",
+        "候補が複数ある位置と使えない要素"
+      ],
+      "samples": [
+        {
+          "input": "1\n5\n2 1 4 5 3\n",
+          "output": "4\n1 2 3 4\n",
+          "source": "https://atcoder.jp/contests/abc354/tasks/abc354_f",
+          "origin": "AtCoder公式サンプル1。"
+        },
+        {
+          "input": "2\n6\n2 5 3 4 3 4\n5\n10000 1000 100 1 10\n",
+          "output": "5\n1 3 4 5 6\n2\n4 5\n",
+          "source": "https://atcoder.jp/contests/abc354/tasks/abc354_f",
+          "origin": "AtCoder公式サンプル2。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc354/submissions/81636860"
+      ],
+      "stamp_submission": "line"
     }
   ]
 }

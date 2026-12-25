@@ -2,6 +2,7 @@
 #include "../../../Algorithm/Subset_Sum.cpp"
 #include <algorithm>
 #include <cassert>
+#include <cstdint>
 #include <limits>
 #include <numeric>
 #include <random>
@@ -9,6 +10,25 @@
 
 int main()
 {
+    // 前半は2+3と5、後半は7+11と18で、それぞれ合計の半分を作れる。
+    const std::vector<std::size_t> parts{2, 3, 5, 7, 11, 18};
+    const std::vector<std::int64_t> weights(parts.begin(), parts.end());
+    const sirkit::MeetInMiddleSubsetSum halves(weights);
+    assert(halves.count_exact(23) == 4);
+    const auto total = std::accumulate(weights.begin(), weights.end(), std::int64_t{0});
+    std::int64_t best = 0;
+    for (std::int64_t target = 0; target <= total; ++target)
+    {
+        const auto exact = sirkit::subset_sum(parts, static_cast<std::size_t>(target));
+        assert(exact.has_value() == (halves.count_exact(target) != 0));
+        if (exact)
+        {
+            best = target;
+        }
+        const auto selected = halves.select_max_at_most(target);
+        assert(selected && selected->sum == best);
+    }
+
     std::mt19937 random(6176);
     for (std::size_t n = 0; n <= 12; ++n)
     {

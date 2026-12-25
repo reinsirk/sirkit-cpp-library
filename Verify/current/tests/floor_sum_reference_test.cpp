@@ -11,6 +11,20 @@
 
 int main()
 {
+    // 先頭k項の和S(k)をk=1,...,nで足すと、項q[i]はn-i回現れる。
+    {
+        constexpr std::uint32_t kLength = 37;
+        const auto prefix = [](std::uint32_t k) { return sirkit::sum_floor_linear(k, 23, -31, 47); };
+        const auto moments = sirkit::floor_sum_moments(kLength, 23, -31, 47);
+        const auto sum = prefix(kLength);
+        auto weighted = kLength * sum;
+        for (std::uint32_t k = 1; k <= kLength; ++k)
+        {
+            weighted -= prefix(k);
+        }
+        assert(moments.sum == static_cast<std::uint64_t>(sum));
+        assert(moments.index_weighted == static_cast<std::uint64_t>(weighted));
+    }
     for (std::int64_t n = 0; n <= 15; ++n)
     {
         for (std::int64_t m = 1; m <= 15; ++m)

@@ -3,10 +3,10 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/range_edge_graph.md
 //
 // API一覧
-// RangeEdgeGraph(n): 頂点0..n-1の有向グラフ。定数の辺費用を使う層0を用意する。O(n)時間・領域。
-// add_layer(departure,arrival): 頂点ごとの出発・到着費用を持つ層を追加し、層番号を返す。O(n)。
+// RangeEdgeGraph(n): 頂点0..n-1の有向グラフを作る。層0の出発・到着費用はすべて0。時間・領域はO(n+1)。
+// add_layer(departure,arrival): 頂点ごとの出発・到着費用を持つ層を追加し、層番号を返す。償却O(n+1)。
 // add_range_edge(l,r,L,R,w,layer=0): [l,r)のuから[L,R)のvへ w+departure[u]+arrival[v] の辺を追加。
-// 空区間があれば何もしない。補助頂点は高々2個、辺の追加O(log(n+1))、辺列拡張を含め償却。
+// どちらかが空なら辺を追加しない。補助頂点の追加は高々2個。償却O(1+log(n+1))。
 // add_edge(u,v,w): 元の頂点間の有向辺を1本追加。償却O(1)。重みの型はstd::int64_t。
 // size()/vertex_count(): 元の頂点数/補助頂点込みの頂点数。edges(): (始点,終点,重み)の辺列へのconst参照。各O(1)。
 // graph(): WGraph形式に変換して返す。拡張後の頂点数Vと辺数Eに対しO(V+E)時間・領域。

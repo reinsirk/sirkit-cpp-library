@@ -21,6 +21,7 @@ def render(root: Path) -> dict[Path,bytes]:
         (root / "String/Wildcard_Pattern_Matching.cpp", "wildcard_pattern_matching"),
         (root / "String/Hamming_Distance_Matching.cpp", "hamming_distance_matching"),
         (root / "Math/Multivariate_Convolution.cpp", "multivariate_convolution"),
+        (root / "Math/Multivariate_FPS_Composition.cpp", "multivariate_fps_composition"),
         (root / "Math/Multiplicative_Convolution.cpp", "multiplicative_convolution"),
         (root / "Math/Consecutive_Polynomial_Evaluation.cpp", "consecutive_polynomial_evaluation"),
         (root / "Math/Polynomial_Sequence_Product.cpp", "polynomial_sequence_product"),
@@ -38,9 +39,13 @@ def render(root: Path) -> dict[Path,bytes]:
         header = (components / (stem + "_header.inc")).read_text().rstrip()
         body = (components / (stem + "_body.inc")).read_text().rstrip()
         bundled = {
+            "multivariate_fps_composition": ("Multivariate_Convolution", "multivariate_convolution", "多変数畳み込み"),
             "fast_factorial": ("Consecutive_Polynomial_Evaluation", "consecutive_polynomial_evaluation", "連続多項式評価"),
             "mixed_radix": ("Big_Integer", "big_integer", "多倍長整数"),
         }
+        if stem == "multivariate_fps_composition":
+            grid = root / "Math/FPS_Composition/components/grid.inc"
+            body = grid.read_text().rstrip() + "\n\n" + body
         if stem in bundled:
             name, dependency, title = bundled[stem]
             parts = root / "Math" / name / "components"

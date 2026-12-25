@@ -119,7 +119,35 @@ void large_cases(){
   }
  }
 }
+void check_column_sums()
+{
+    constexpr int grid[2][6]{{4, -2, 7, 1, 5, -8}, {3, 6, -1, -4, 2, 9}};
+    Mo columns(6);
+    Mo2D rectangles(2, 6);
+    for (const auto [left, right] : {Mo::Query{4, 6}, {0, 3}, {2, 6}, {1, 2}, {3, 4}})
+    {
+        require(columns.add_query(left, right) == rectangles.add_query(0, left, 2, right));
+    }
+    const auto column = [&](int j) { return grid[0][j] + grid[1][j]; };
+    std::vector<int> sums(columns.query_count());
+    int total = 0;
+    columns.run([&](int j) { total += column(j); },
+                [&](int j) { total -= column(j); },
+                [&](std::size_t id) { sums[id] = total; });
+    total = 0;
+    const auto order = rectangles.order();
+    std::size_t next = 0;
+    rectangles.run([&](int i, int j) { total += grid[i][j]; },
+                   [&](int i, int j) { total -= grid[i][j]; },
+                   [&](std::size_t id)
+                   {
+                       require(order.at(next++) == id && total == sums.at(id));
+                   });
+    require(next == columns.query_count());
+}
+
 void checks_all(){
+ check_column_sums();
  large_cases();
  for(std::int32_t n=0;n<=8;++n){Mo mo(n);mo.reserve_queries(100);std::vector<int>a(static_cast<std::size_t>(n));std::iota(a.begin(),a.end(),-4);for(std::int32_t l=0;l<=n;++l)for(std::int32_t r=l;r<=n;++r){const auto id=mo.add_query(l,r);require(mo.query(id)==Mo::Query{l,r});mo.add_query(l,r);}for(std::int32_t b=0;b<=n+2;++b){static_case(mo,a,b);rollback_case(mo,a,b);}auto copy=mo;copy.add_query(0,n);require(mo.query_count()+1==copy.query_count());auto* alias=&copy;copy=*alias;copy=std::move(*alias);auto moved=std::move(copy);require(copy.empty()&&copy.length()==0);copy=std::move(moved);require(moved.empty()&&moved.length()==0);copy.clear_requests();require(copy.length()==n&&copy.empty());copy.reset(4);copy.clear();require(copy.length()==0);}
  for(int trial=0;trial<400;++trial){const auto n=static_cast<std::int32_t>(rng(26));MoWithUpdates mo(n);mo.reserve_queries(8);mo.reserve_updates(8);std::vector<int>initial(static_cast<std::size_t>(n));for(auto&v:initial)v=static_cast<int>(rng(201))-100;std::vector<std::vector<int>>versions{initial};std::vector<Change>changes;

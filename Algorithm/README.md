@@ -1,23 +1,54 @@
 # その他のアルゴリズム
 
 各ライブラリは必要な標準ヘッダーを含み、単独で貼り付けられます。
-最長増加部分列の長さの取得、部分列の復元、各要素を末尾とする場合の長さの取得は、[LISの説明](../Document/lis.md)と[使用例](../Examples/lis_example.cpp)を参照してください。
+
+## 最長増加部分列（LIS）
+
+[LIS.cpp](LIS.cpp) で、列全体や各接頭辞のLIS長、各要素を末尾とするLIS長を求め、解を1つ復元できます。`count_lis` は個数を指定した法で数え、`lis_membership` は各添字を「どのLISにも含まれない」「一部に含まれる」「すべてに含まれる」に分類します。[LISの説明](../Document/lis.md)・[使用例](../Examples/lis_example.cpp)
+
+`lis_candidates` の `idx[i]` は元の添字 `i` がLISの何番目に来るかを0始まりで表し、使えなければ `-1` です。`cand[j]` は位置 `j` に使える添字の一覧です。`idx` だけなら `lis_positions` を使えます。個数・所属・位置別の候補だけを扱う [LIS_Statistics.cpp](LIS_Statistics.cpp) もあります。
+
+- 固定した整数列の区間ごとに狭義のLIS長を求めるなら [Static_Range_LIS.cpp](Static_Range_LIS.cpp) を使います。
+- 列の途中で挿入・削除・置換を繰り返すなら、[Dynamic_LIS.cpp](Dynamic_LIS.cpp) が各時点の列全体の狭義LIS長を保ちます。[編集と照会の例](../Document/dynamic_lis.md)
+- 各位置の値を整数の閉区間から選ぶなら [Interval_LIS.cpp](Interval_LIS.cpp) です。
+- 取りうる値が少なく、1点を更新しながら区間ごとの広義のLIS長を求めるなら [Range_Nondecreasing_Subsequence.cpp](../DataStructure/Range_Nondecreasing_Subsequence.cpp) を使います。
+- 末尾への追加・削除や指定した長さへの巻き戻しには [Rollback_LIS.cpp](Rollback_LIS.cpp) を使います。
+- 重みの合計を最大にするには [Weighted_Monotone_Matching.cpp](Weighted_Monotone_Matching.cpp) に添字・値・重みの組を渡します。
+- 増加してから減少する最長の山型部分列を復元するなら [Longest_Bitonic_Subsequence.cpp](Longest_Bitonic_Subsequence.cpp) です。
+
+## ナップサック・部分和・区間の集計
+
+- [Knapsack.cpp](Knapsack.cpp) は個数制限付きナップサックを解きます。0/1ナップサックには価値を添字にする方法と、重さと価値の候補を絞る方法も使えます。[重さと価値に応じた選び方](../Document/knapsack.md)
+- [Subset_Sum.cpp](Subset_Sum.cpp) は非負整数列から指定した和を作る添字を復元します。44個以下なら負数を含む列でも、半分全列挙で上限以下の最大の和や選び方の数を求められます。[部分和の使い方](../Document/subset_sum.md)
+- 非負整数の総和が小さく、作れる和をまとめて調べたいなら [Subset_Sum_Table.cpp](Subset_Sum_Table.cpp) を使います。[部分和表の使い方](../Document/subset_sum_table.md)
+- [Prefix_Sum.cpp](Prefix_Sum.cpp) で1次元の区間和、多次元の領域和、いもす法による範囲加算を扱えます。[累積和の使い方](../Document/prefix_sum.md)
+- [Mo.cpp](Mo.cpp) は配列の区間や盤面上の長方形の問い合わせを処理します。配列では点変更を扱う方法と、削除の代わりに巻き戻す方法も選べます。木のパスには別ファイルの [Tree_Mo.cpp](../Graph/Tree_Mo.cpp) を使います。[Mo法の使い方](../Document/mo.md)
+
+## ファイルと検証
 
 | ファイル | 対応する検証 |
 | --- | --- |
+| [Sorted_Matrix_Selection.cpp](Sorted_Matrix_Selection.cpp) | [億マス計算](../Verify/current/submissions/sorted_matrix_selection.cpp) |
+| [Radix_Select.cpp](Radix_Select.cpp) | [中央値を求めよ](../Verify/current/submissions/radix_select.cpp) |
+| [Small_Sort.cpp](Small_Sort.cpp) | [中央値を求めよ](../Verify/current/submissions/small_sort.cpp) |
 | [Heap_Selection.cpp](Heap_Selection.cpp) | [D - Cake 123](../Verify/current/submissions/heap_selection.cpp) |
 | [Extremum_Search.cpp](Extremum_Search.cpp) | [Freefall](../Verify/current/submissions/extremum_search.cpp) |
-| [LIS.cpp](LIS.cpp) | [Longest Increasing Subsequence](../Verify/current/submissions/lis.cpp) |
+| [LIS.cpp](LIS.cpp) | [Longest Increasing Subsequence](../Verify/current/submissions/lis.cpp)<br>[ABC354 F - Useless for LIS](../Verify/current/submissions/lis_candidates.cpp) |
 | [Radix_sort.cpp](Radix_sort.cpp) | [Counting Sort](../Verify/current/submissions/radix_sort.cpp) |
 | [next_combination.cpp](next_combination.cpp) | [E - Modulo MST](../Verify/current/submissions/next_combination.cpp) |
 | [rotate.cpp](rotate.cpp) | [B - Coloring Matrix](../Verify/current/submissions/matrix_rotate.cpp) |
 | [Mo.cpp](Mo.cpp) | [Static Range Count Distinct](../Verify/current/submissions/mo.cpp)・[Point Set Range Frequency](../Verify/current/submissions/mo_updates.cpp) |
+| [Mo_2D.cpp](Mo_2D.cpp) | [ABC278 E - Grid Filling](../Verify/current/submissions/mo_2d_grid_filling.cpp) |
+| [Prefix_Sum.cpp](Prefix_Sum.cpp) | [Static Range Sum](../Verify/current/submissions/prefix_sum.cpp) |
+| [Prefix_Sum_ND.cpp](Prefix_Sum_ND.cpp) | [ABC106 D - AtCoder Express 2](../Verify/current/submissions/prefix_sum_2d.cpp)<br>[ABC366 D - Cuboid Sum Query](../Verify/current/submissions/prefix_sum_3d.cpp) |
 | [Monge_Optimization.cpp](Monge_Optimization.cpp) | [凸・任意のmin-plus畳み込み](../Verify/current/submissions/min_plus_convex_arbitrary.cpp)・[凸・凸のmin-plus畳み込み](../Verify/current/submissions/min_plus_convex_convex.cpp) |
 | [Offline_Distinct_Count.cpp](Offline_Distinct_Count.cpp) | [Static Range Count Distinct](../Verify/current/submissions/offline_distinct_count.cpp) |
 | [Range_Inversions.cpp](Range_Inversions.cpp) | [Static Range Inversions Query](../Verify/current/submissions/static_range_inversions_query.cpp) |
 | [Subset_Sum.cpp](Subset_Sum.cpp) | [D - Flip and Adjust](../Verify/current/submissions/subset_sum_cards.cpp) |
+| [Subset_Sum_Table.cpp](Subset_Sum_Table.cpp) | [A - コンテスト](../Verify/current/submissions/subset_sum_table_count.cpp)<br>[B18 - Subset Sum with Restoration](../Verify/current/submissions/subset_sum_table_restore.cpp) |
 | [Knapsack.cpp](Knapsack.cpp) | [D - Knapsack 1](../Verify/current/submissions/knapsack_01.cpp)・[D - Choosing Souvenirs](../Verify/current/submissions/knapsack_bounded_exact.cpp) |
 | [Static_Range_LIS.cpp](Static_Range_LIS.cpp) | [Static Range LIS Query](../Verify/current/submissions/static_range_lis_query.cpp) |
+| [Dynamic_LIS.cpp](Dynamic_LIS.cpp) | [挿入・削除・置換後のLIS長（ローカル検証）](../Verify/current/submissions/dynamic_lis_edits.cpp) |
 | [Concave_Min_Plus_Convolution.cpp](Concave_Min_Plus_Convolution.cpp) | [Min Plus Convolution (Concave and Arbitrary)](../Verify/current/submissions/min_plus_convolution_concave_arbitrary.cpp) |
 | [Common_Interval_Decomposition.cpp](Common_Interval_Decomposition.cpp) | [Common Interval Decomposition Tree](../Verify/current/submissions/common_interval_decomposition_tree.cpp) |
 | [Interval_Scheduling.cpp](Interval_Scheduling.cpp) | [Meeting Room Reservation](../Verify/current/submissions/interval_schedule_max_weight.cpp)<br>[Interval Scheduling Problem](../Verify/current/submissions/interval_schedule_max_count.cpp) |

@@ -4,6 +4,8 @@
 
 | ファイル | 対応する検証 |
 | --- | --- |
+| [Diameter_Two_Three_Coloring.cpp](Diameter_Two_Three_Coloring.cpp) | [独立参照テスト](../Verify/current/submissions/diameter_two_three_coloring_reference.cpp) |
+| [Minimum_Cost_Spanning_Tree_Packing.cpp](Minimum_Cost_Spanning_Tree_Packing.cpp) | [独立参照テスト](../Verify/current/submissions/minimum_cost_spanning_tree_packing_reference.cpp) |
 | [Tree_Diameter_Partition.cpp](Tree_Diameter_Partition.cpp) | [Spread of Information](../Verify/current/submissions/tree_diameter_partition.cpp) |
 | [Bellman-Ford.cpp](Bellman-Ford.cpp) | [E - Coins Respawn](../Verify/current/submissions/bellman_ford.cpp) |
 | [Bellman-Ford_SFPA.cpp](Bellman-Ford_SFPA.cpp) | [E - Coins Respawn](../Verify/current/submissions/spfa.cpp) |
@@ -151,6 +153,7 @@
 | [Shortest_Nonzero_Paths.cpp](Shortest_Nonzero_Paths.cpp) | [With Animals into Institute 2](../Verify/current/submissions/shortest_nonzero_paths.cpp) |
 | [Hypergraph_Shortest_Paths.cpp](Hypergraph_Shortest_Paths.cpp) | [F - Merge Set](../Verify/current/submissions/hypergraph_shortest_paths_merge.cpp)<br>[E - Third Avenue](../Verify/current/submissions/hypergraph_shortest_paths_grid.cpp) |
 | [Unrooted_Tree_Isomorphism.cpp](Unrooted_Tree_Isomorphism.cpp) | [D - 木、](../Verify/current/submissions/unrooted_tree_leaf_deletion.cpp) |
+| [Graph_Isomorphism.cpp](Graph_Isomorphism.cpp) | [C - Graph Isomorphism](../Verify/current/submissions/graph_isomorphism_abc232_c.cpp)・[頂点の対応と検査](../Document/graph_isomorphism.md) |
 | [Resource_Constrained_Paths.cpp](Resource_Constrained_Paths.cpp) | [E - Two Currencies](../Verify/current/submissions/resource_constrained_paths.cpp) |
 | [Subcubic_Tree_Biconnectivity.cpp](Subcubic_Tree_Biconnectivity.cpp) | [E - Make Biconnected](../Verify/current/submissions/subcubic_tree_biconnectivity.cpp) |
 | [Tournament_Path.cpp](Tournament_Path.cpp) | [No.2085 Directed Complete Graph](../Verify/current/submissions/tournament_path_yuki2085.cpp)<br>[トーナメントの全頂点を通る有向パス](../Verify/current/submissions/tournament_path_reference.cpp) |

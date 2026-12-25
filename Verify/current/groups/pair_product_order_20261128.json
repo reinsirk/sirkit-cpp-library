@@ -10,6 +10,7 @@
       "problem_url": "https://atcoder.jp/contests/abc155/tasks/abc155_d",
       "selection_reason": "一列の異なる添字から選んだ組について、符号付き整数の積のK番目を直接求める。",
       "coverage": [
+        "単調行列から異なる2添字の積を選択",
         "負の積",
         "0を含む入力",
         "同じ値の重複"
@@ -36,7 +37,9 @@
       ],
       "acl_required": false,
       "submission_urls": [
-        "https://atcoder.jp/contests/abc155/submissions/81193856"
+        "https://atcoder.jp/contests/abc155/submissions/81193856",
+        "https://atcoder.jp/contests/abc155/submissions/81616502",
+        "https://atcoder.jp/contests/abc155/submissions/81618134"
       ],
       "stamp_submission": "line"
     },
@@ -50,7 +53,7 @@
       "problem_url": "https://atcoder.jp/contests/arc037/tasks/arc037_c",
       "selection_reason": "二列からそれぞれ一つ選んだ積を対象に、直積のK番目の値を求める。",
       "coverage": [
-        "直積を順位付け",
+        "単調行列から直積の順位を選択",
         "重複する積",
         "32ビットで表せない積"
       ],
@@ -76,7 +79,9 @@
       ],
       "acl_required": false,
       "submission_urls": [
-        "https://atcoder.jp/contests/arc037/submissions/81193853"
+        "https://atcoder.jp/contests/arc037/submissions/81193853",
+        "https://atcoder.jp/contests/arc037/submissions/81616497",
+        "https://atcoder.jp/contests/arc037/submissions/81618128"
       ],
       "stamp_submission": "line"
     }

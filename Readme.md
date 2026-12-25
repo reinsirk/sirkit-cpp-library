@@ -17,14 +17,14 @@ CIバッジはVerify、ASan/UBSan、カバレッジ、通常版の作法検査�
 
 | 提出先 | 対象 | 現行AC | 現行未照合 | 旧テストAC | 未提出 | 非AC |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Library Checker | 336 | 336 | 0 | 0 | 0 | 0 |
+| Library Checker | 337 | 331 | 5 | 0 | 1 | 0 |
 | AOJ | 14 | 14 | 0 | 0 | 0 | 0 |
-| Yukicoder | 107 | 107 | 0 | 0 | 0 | 0 |
-| AtCoder | 327 | 310 | 17 | 0 | 0 | 0 |
+| Yukicoder | 110 | 109 | 1 | 0 | 0 | 0 |
+| AtCoder | 335 | 315 | 19 | 0 | 1 | 0 |
 
 説明変更のみの再提出免除: 0件、移行前の参考検証: 17件。いずれも再提出対象から除き、現行ACへの新規照合とは区別します。
 
-ローカル補足: 67件。過去のAC・ローカル結果は現行ACと区別します。
+ローカル補足: 72件。過去のAC・ローカル結果は現行ACと区別します。
 <!-- VERIFY_STATUS:END -->
 
 各ソースの冒頭に、公開APIの引数・戻り値・計算量・前提をまとめています。詳しい説明は、API一覧の直上にあるDocumentへのリンクから参照できます。
@@ -44,6 +44,9 @@ CIバッジはVerify、ASan/UBSan、カバレッジ、通常版の作法検査�
 | [Auto](Auto/README.md) | 愚直解からのアルゴリズム推定・合成 |
 | [Internal](Internal/README.md) | 内部用の軽量ハッシュ表 |
 | [ライブラリの使い方](Document/README.md) | API・計算量・利用前提 |
+
+[最長増加部分列](Document/lis.md) は `Algorithm/LIS.cpp` に長さ・復元・個数・各位置の候補をまとめています。区間版や巻き戻し版も同じページから選べます。
+[ナップサック](Document/knapsack.md)、[部分和](Document/subset_sum.md)、[累積和](Document/prefix_sum.md)、[Moのアルゴリズム](Document/mo.md)、[編集距離](Document/edit_distance.md)、[床関数の和](Document/floor_sum.md) も、各ページから基本操作と派生版を探せます。
 
 現在版の再Verifyは[Verify/current](Verify/current/README.md)で管理します。提出先・選定理由・ライブラリ込みのコード・ローカル検査結果をまとめています。
 速度確認のため、外部提出用コードは先頭で`SKIP_RUNTIME_CHECKS`を定義しています。

@@ -22,6 +22,7 @@ class Residue
     static constexpr auto kRadix = (std::uint64_t{1} << 32) % kModulus;
     static constexpr auto kRadixSquared = kRadix * kRadix % kModulus;
     std::uint32_t value_;
+    friend struct PrimeSums;
 
     static std::uint32_t reduce(std::uint64_t product) noexcept
     {
@@ -49,6 +50,11 @@ public:
         return *this;
     }
 
+    [[nodiscard]] bool is_one() const noexcept
+    {
+        return value_ == kRadix || value_ == kRadix + kModulus;
+    }
+
     friend Residue operator+(Residue left, Residue right)
     {
         return left += right;
@@ -65,6 +71,11 @@ public:
         return left;
     }
 
+    [[nodiscard]] static Residue triangular(Residue x)
+    {
+        return x * (x + Residue{1}) * Residue{(kModulus + 1) / 2};
+    }
+
     [[nodiscard]] std::uint32_t value() const
     {
         const auto canonical = reduce(value_);
@@ -77,12 +88,53 @@ struct PrimeSums
     Residue count;
     Residue sum;
 
-    explicit PrimeSums(std::uint64_t value = 0) : count(value), sum(value)
+    PrimeSums() = default;
+
+    explicit PrimeSums(std::uint64_t value) : count(value), sum(value)
     {
     }
 
     PrimeSums(Residue count_value, Residue sum_value) : count(count_value), sum(sum_value)
     {
+    }
+
+#if !defined(SIRKIT_DISABLE_SIMD) && defined(__SSE2__) && (defined(__GNUC__) || defined(__clang__))
+    // Keep the two Montgomery residues independent even when a lane
+    // underflows. Unsigned minimum corrects both at once.
+    using Lanes = std::uint32_t __attribute__((vector_size(8)));
+
+    [[nodiscard]] Lanes lanes() const
+    {
+        return Lanes{count.value_, sum.value_};
+    }
+
+    void assign(Lanes values)
+    {
+        count.value_ = values[0];
+        sum.value_ = values[1];
+    }
+
+    PrimeSums &operator+=(PrimeSums other)
+    {
+        const auto x = lanes() + other.lanes();
+        const auto y = x - 2 * Residue::kModulus;
+        assign(x < y ? x : y);
+        return *this;
+    }
+
+    PrimeSums &operator-=(PrimeSums other)
+    {
+        const auto x = lanes() - other.lanes();
+        const auto y = x + 2 * Residue::kModulus;
+        assign(x < y ? x : y);
+        return *this;
+    }
+#else
+    PrimeSums &operator+=(PrimeSums other)
+    {
+        count += other.count;
+        sum += other.sum;
+        return *this;
     }
 
     PrimeSums &operator-=(PrimeSums other)
@@ -91,14 +143,20 @@ struct PrimeSums
         sum -= other.sum;
         return *this;
     }
+#endif
 
     friend PrimeSums operator-(PrimeSums left, PrimeSums right)
     {
         return left -= right;
     }
 
-    friend PrimeSums operator*(PrimeSums left, PrimeSums right)
+    friend PrimeSums operator*(const PrimeSums &left, const PrimeSums &right)
     {
+        // The factor on the left usually represents one integer.
+        if (left.count.is_one()) [[likely]]
+        {
+            return {right.count, left.sum * right.sum};
+        }
         return {left.count * right.count, left.sum * right.sum};
     }
 };
@@ -113,9 +171,39 @@ int main()
         std::uint64_t n{};
         std::uint32_t a_raw{}, b_raw{};
         verify_in >> n >> a_raw >> b_raw;
+        if (a_raw == 0 && b_raw == 0)
+        {
+            verify_out << 1 << '\n';
+            continue;
+        }
         const Residue a = a_raw, b = b_raw;
         const sirkit::MultiplicativePrefixSums sieve(n);
         std::vector<Residue> values;
+        if (b_raw == 0)
+        {
+            const auto counts = sieve.prime_counts();
+            values.reserve(counts.size());
+            for (const auto x : counts)
+            {
+                values.emplace_back(a * Residue{x});
+            }
+        }
+        else if (a_raw == 0)
+        {
+            values = sieve.prime_prefix_sums([](std::uint64_t p)
+                                             {
+                                                 return Residue{p};
+                                             },
+                                             [](std::uint64_t x)
+                                             {
+                                                 return Residue::triangular(Residue{x});
+                                             });
+            for (auto &x : values)
+            {
+                x = b * x;
+            }
+        }
+        else
         {
             const auto prime_sums = sieve.prime_prefix_sums([](std::uint64_t p)
                                                             {
@@ -123,8 +211,8 @@ int main()
                                                             },
                                                             [](std::uint64_t x)
                                                             {
-                                                                const auto sum = x % 2 != 0 ? Residue{x} * Residue{x / 2 + 1} : Residue{x / 2} * Residue{x + 1};
-                                                                return PrimeSums{Residue{x}, sum};
+                                                                const Residue value{x};
+                                                                return PrimeSums{value, Residue::triangular(value)};
                                                             });
             values.reserve(prime_sums.size());
             for (const auto &entry : prime_sums)

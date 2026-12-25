@@ -30,6 +30,31 @@ std::vector<std::int64_t> exhaustive(std::size_t capacity, const std::vector<sir
     return answer;
 }
 
+void check_expanded_items()
+{
+    const std::vector<sirkit::KnapsackItem> items{{3, 8, 2}, {4, 7}, {6, 17}, {2, 5}};
+    std::vector<sirkit::KnapsackByValue::Item> value_items;
+    std::vector<sirkit::SparseKnapsack::Item> sparse_items;
+    for (const auto &[weight, value, count] : items)
+    {
+        value_items.insert(value_items.end(), count, {weight, static_cast<std::size_t>(value)});
+        sparse_items.insert(sparse_items.end(), count, {weight, static_cast<std::uint64_t>(value)});
+    }
+    constexpr std::size_t kCapacity = 14;
+    const sirkit::KnapsackByValue by_value(value_items);
+    const sirkit::SparseKnapsack sparse(kCapacity, sparse_items);
+    const auto exact = exhaustive(kCapacity, items);
+    std::int64_t best = 0;
+    for (std::size_t budget = 0; budget <= kCapacity; ++budget)
+    {
+        best = std::max(best, exact[budget]);
+        assert(sirkit::maximize_knapsack(budget, items) == best);
+        assert(by_value.max_value(budget) == static_cast<std::size_t>(best));
+        assert(sparse.max_value(budget) == static_cast<std::uint64_t>(best));
+    }
+    assert(by_value.minimum_weight(7) == 4 && by_value.max_value(4) == 8);
+}
+
 template <class Exception, class Operation>
 void expect_error(Operation run)
 {
@@ -49,6 +74,7 @@ int main()
     using sirkit::KnapsackItem;
     using sirkit::maximize_exact_knapsack;
     using sirkit::maximize_knapsack;
+    check_expanded_items();
     std::mt19937 random(1157);
     assert(maximize_knapsack(0, {}) == 0);
     assert(maximize_exact_knapsack(1, {}) == std::nullopt);

@@ -12,10 +12,13 @@ except ModuleNotFoundError:
 
 
 BUNDLES = {
+    "Algorithm/Pair_Product_Order.cpp": ("Algorithm/Sorted_Matrix_Selection.cpp", "単調行列の順位選択"),
+    "Algorithm/Pair_Sum_Order.cpp": ("Algorithm/Sorted_Matrix_Selection.cpp", "単調行列の順位選択"),
     "Algorithm/Josephus.cpp": ("DataStructure/Fenwick_Tree.cpp", "Fenwick木"),
     "Geometry/Circle_Tangents.cpp": ("Geometry/Circle.cpp", "円と平面ベクトル"),
     "Math/Labeled_Tree_Matching_Counts.cpp": ("Math/Formal_Power_Series.cpp", "形式的冪級数"),
     "Graph/Tournament_Strong_Counts.cpp": ("Math/Formal_Power_Series.cpp", "形式的冪級数"),
+    "Graph/Diameter_Two_Three_Coloring.cpp": ("Graph/Two_SAT.cpp", "2-SAT"),
     "Graph/Hub_Sparse_Distances.cpp": ("DataStructure/union_find.cpp", "UnionFind"),
     "DataStructure/Binary_Range_Statistics.cpp": ("DataStructure/Lazy_Segment_Tree.cpp", "遅延セグメント木"),
     "Algorithm/Weighted_Interval_Stabbing.cpp": ("DataStructure/Lazy_Segment_Tree.cpp", "遅延セグメント木"),
@@ -31,6 +34,7 @@ BUNDLES = {
     "Algorithm/Bounded_Zigzag_Subsequence.cpp": ("DataStructure/Segment_Tree.cpp", "Segment Tree"),
     "Algorithm/Cyclic_Inversion_Statistics.cpp": ("DataStructure/Fenwick_Tree.cpp", "Fenwick木"),
     "Algorithm/Interval_Cover_Subsets.cpp": ("DataStructure/Lazy_Segment_Tree.cpp", "遅延セグメント木"),
+    "Algorithm/Dynamic_LIS.cpp": ("Algorithm/Static_Range_LIS.cpp", "静的区間の最長増加部分列"),
     "Algorithm/Interval_LIS.cpp": ("DataStructure/implicit_treap.cpp", "遅延伝播付き暗黙Treap"),
     "Algorithm/Optimal_Adjacent_Merge.cpp": ("DataStructure/implicit_treap.cpp", "遅延伝播付き暗黙Treap"),
     "Algorithm/Longest_Bitonic_Subsequence.cpp": ("Algorithm/LIS.cpp", "最長増加部分列"),
@@ -75,6 +79,30 @@ BUNDLES = {
     "Math/Modular_Shift_Minimum.cpp": ("Math/Floor_Sum.cpp", "Floor Sum"),
     "Math/Modular_Shift_Mex.cpp": ("Math/Floor_Sum.cpp", "Floor Sum"),
     "Math/Permutation_Comparison_Count.cpp": ("Math/Convolution.cpp", "CRT畳み込み"),
+}
+
+# 関連する機能を一つの公開ファイルに集める。個別版も単独で使える。
+FAMILY_BUNDLES = {
+    "Algorithm/LIS.cpp": (("Algorithm/LIS_Statistics.cpp", "LISの個数・所属・位置別の候補"),),
+    "Algorithm/Knapsack.cpp": (
+        ("Algorithm/Knapsack_By_Value.cpp", "価値を添字にしたナップサック"),
+        ("Algorithm/Sparse_Knapsack.cpp", "疎なナップサック"),
+    ),
+    "Algorithm/Prefix_Sum.cpp": (("Algorithm/Prefix_Sum_ND.cpp", "多次元累積和・いもす法"),),
+    "Algorithm/Subset_Sum.cpp": (("Algorithm/Subset_Sum_Meet_In_Middle.cpp", "半分全列挙による部分和"),),
+    "Algorithm/Mo.cpp": (("Algorithm/Mo_2D.cpp", "二次元Mo"),),
+    "String/Edit_Distance.cpp": (("String/Edit_Alignment.cpp", "編集操作の復元"),),
+    "Math/Floor_Sum.cpp": (("Math/Floor_Sum_Moments.cpp", "床関数の重み付き和"),),
+}
+
+# Dependencies with a single block of includes can share a namespace.
+MERGED_BUNDLES = {
+    **FAMILY_BUNDLES,
+    **{target: (entry,) for target, entry in BUNDLES.items()},
+    "Algorithm/Top_K_Cartesian_Sums.cpp": (
+        ("Algorithm/Radix_Select.cpp", "基数選択"),
+        ("DataStructure/Radix_Heap.cpp", "基数ヒープ"),
+    ),
 }
 
 COMPOSITE_BUNDLES = {
@@ -180,30 +208,46 @@ def merge_includes(lines: list[str]) -> str:
     return "\n".join(result)
 
 
+def basic_source(root: Path, path: Path) -> str:
+    """他のライブラリが使う基本部分だけを読み、派生機能の連鎖的な同梱を防ぐ。"""
+    if path.relative_to(root).as_posix() in FAMILY_BUNDLES:
+        parts = path.with_suffix("") / "components"
+        return (parts / "header.inc").read_text() + "\n" + (parts / "body.inc").read_text()
+    return unwrap_source(path.read_text())
+
+
 def render(root: Path) -> dict[Path, bytes]:
     output = {}
-    for target, (dependency, title) in BUNDLES.items():
+    for target, dependencies in MERGED_BUNDLES.items():
         parts = (root / target).with_suffix("") / "components"
         header = (parts / "header.inc").read_text().rstrip()
         includes, bodies = [], []
-        for path in (root / dependency, parts / "body.inc"):
-            source = unwrap_source(path.read_text())
+        sources = [(root / dep, title) for dep, title in dependencies]
+        sources.append((parts / "body.inc", None))
+        for path, title in sources:
+            source = basic_source(root, path)
             include_start = source.index("#include ")
             guard_start = source.index("#ifndef SIRKIT_", include_start)
+            # LISの検査用ガードは重複防止用ガードの外側。検査を省いても他の本体は残す。
+            check_start = source.find("#ifndef SKIP_RUNTIME_CHECKS", include_start, guard_start)
+            if check_start != -1:
+                guard_start = check_start
             includes.extend(source[include_start:guard_start].strip().splitlines())
             bodies.append(source[guard_start:].rstrip())
-            if path == root / dependency:
+            if title is not None:
                 overview = source[:include_start].split("// API一覧\n", 1)[1].strip()
                 header += f"\n//\n// [同梱の{title}]\n{overview}"
         include_block = merge_includes(includes)
         code = "\n\n".join(bodies)
-        output[root / target] = wrap_source(f"{header}\n\n{include_block}\n\n{code}\n").encode()
+        # 検査を切り替える指令が先頭にある同梱版では既存の改行位置を保つ。
+        gap = "\n" if code.startswith("#ifndef SKIP_RUNTIME_CHECKS") else "\n\n"
+        output[root / target] = wrap_source(f"{header}\n\n{include_block}{gap}{code}\n").encode()
     for target, dependencies in COMPOSITE_BUNDLES.items():
         parts = (root / target).with_suffix("") / "components"
         header = (parts / "header.inc").read_text().rstrip()
         bodies = []
         for dependency, title in dependencies:
-            source = unwrap_source((root / dependency).read_text())
+            source = basic_source(root, root / dependency)
             include_start = source.index("#include ")
             overview = source[:include_start].split("// API一覧\n", 1)[1].strip()
             header += f"\n//\n// [同梱の{title}]\n{overview}"

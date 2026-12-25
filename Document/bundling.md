@@ -8,6 +8,19 @@ python3 Scripts/bundle_libraries.py --profile normal \
   --output submission_libraries.cpp --report bundle_report.json
 ```
 
+## 提出サイズを抑える
+
+次の例では、多項式微分作用素のコードから説明コメントと余分な空白を取り除きます。改行をCRLFで数えて128 KiBに収まる場合だけ書き出します。
+
+```sh
+python3 Scripts/bundle_libraries.py --compact --limit-kib 128 \
+  --library Math/Polynomial_Differential_Operator.cpp --output compact.cpp
+```
+
+出力するJSONの `crlf_bytes` はライブラリ部分のバイト数です。自分の解答と入出力を追記する分も上限から引いてください。例えば8 KiBを確保する場合は `--limit-kib 120` と指定します。
+
+`--compact` は文字列や出典URL、SPDX表記を残します。行継続や `__LINE__` を含むコードには使えません。マクロで引数を文字列化すると空白の違いが結果に出ることがあるため、短縮後のコードでも動作を確認してください。
+
 ## オプション
 
 | 指定 | 動作 |
@@ -16,6 +29,8 @@ python3 Scripts/bundle_libraries.py --profile normal \
 | `--library` | 通常版ライブラリの正規パスを繰り返し指定する。`template.cpp` は対象外。 |
 | `--output` / `--report` | 結合先 / 変更前後のバイト数・SHA-256・省略部品を記録するJSON。 |
 | `--no-deduplicate` | 重複省略を行わず結合する。 |
+| `--compact` | 説明コメントと余分な空白を省く。 |
+| `--limit-kib` | CRLF換算の上限を正の整数で指定する。`--allow-oversize` との併用は不可。 |
 | `--allow-oversize` | 既定の512 KiB上限を解除する。 |
 
 ## 出力と制約
@@ -26,4 +41,4 @@ python3 Scripts/bundle_libraries.py --profile normal \
 
 独自ファイルやmacroによるinclude、既存の#line、digraphディレクティブ、raw stringと物理行継続を併用するソースは扱いません。標準・明示されたコンパイラ用ヘッダー以外の依存は拒否し、ACLヘッダーを展開する機能もありません。C++23の空白を挟む行継続は考慮します。
 
-512 KiBを超える場合は終了コード2で、既存の出力を保持します。manifestのソースやテンプレートへの上書きも拒否します。結合後は使うコンパイラ設定でコンパイルしてください。
+上限（既定では512 KiB）を超える場合は終了コード2で、既存の出力を保持します。manifestのソースやテンプレートへの上書きも拒否します。結合後は使うコンパイラ設定でコンパイルしてください。

@@ -1,14 +1,22 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 2bea9bacf1e5ed6fd417e4000d49ba0943133747453a4a6c75d03ad336b8fd6d
 // Verify: https://judge.yosupo.jp/problem/pow_of_matrix
-// Submission: https://judge.yosupo.jp/submission/422040
+// Submission: https://judge.yosupo.jp/submission/426910
 
-// Library: Math/Matrix.cpp
+// Library: Math/Matrix_Power.cpp
 // SPDX-License-Identifier: CC0-1.0
-// 参考（用途・Verify問題）: https://nyaannyaan.github.io/library/matrix/matrix.hpp
-// 参考（大きい正方行列積）: V. Strassen, Gaussian elimination is not optimal, https://doi.org/10.1007/BF02165411
-// ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/matrix.md
+// 参考（同伴行列と有理標準形）: https://cspages.ucalgary.ca/~eberly/Research/Papers/frobenius_report.pdf#page=2
+// 参考（同梱の行列積）: https://doi.org/10.1007/BF02165411
+// ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/matrix_power.md
 //
 // API一覧
+// MatrixPowerMod<Mod>(a,k): 正方行列 a の k 乗を返す。0 乗は単位行列。
+// MatrixPowerApplyMod<Mod>(a,k,v): 長さ n の列ベクトル v に a の k 乗を掛ける。
+// a は n 次の Matrix<uint32_t>、v は span<const uint32_t>。全成分は Mod 未満。k は uint64_t。
+// Mod は正の uint32_t（既定 998244353）。合成数も可。時間は最悪 O(1+n^3 log(k+2))、領域は O(1+n^2)。
+// 2^30 以下の素数では、分解できた行列の累乗と全ベクトル照会が O(1+n^3+n^2 log(k+2)) 時間。
+//
+// [同梱Matrix]
 // Matrix<T>: 行優先の連続vectorで所有する行列。Tはコピー可能で0/1構築・必要な環演算を提供する。
 // 計算量はTの演算・コピーをO(1)として数える。
 // Matrix()/Matrix(r,c,value=T{0}): 0x0/指定形状の一様行列。O(1)/O(r*c)時間・領域。
@@ -589,6 +597,919 @@ template<class T>std::vector<T> MatrixApply(const Matrix<T>& matrix,const std::v
 }
 #endif
 
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+#include <optional>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+#if !defined(SIRKIT_DISABLE_SIMD) && defined(__AVX2__)
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+#include <immintrin.h>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+#endif
+#ifndef SIRKIT_MATRIX_POWER_MOD_DEFINED
+#define SIRKIT_MATRIX_POWER_MOD_DEFINED
+
+namespace detail
+{
+#if defined(__GNUC__) && !defined(__clang__) && defined(__OPTIMIZE__) && !defined(__OPTIMIZE_SIZE__)
+// 固定長の内積ループの展開は、この分解に限定する。
+#pragma GCC push_options
+#pragma GCC optimize("O3")
+#endif
+template <std::uint32_t Mod>
+class ModularKrylovBasis
+{
+    using Value = std::uint32_t;
+    using Wide = std::uint64_t;
+    using Index = std::size_t;
+    using Mat = Matrix<Value>;
+    using Row = std::vector<Value>;
+    static_assert(Mod >= 2 && Mod <= (1U << 30));
+    const Mat &matrix_;
+    const Index size_;
+    // ベクトルに作用させるとき、一次従属となるまでに現れた行だけを初期化する。
+    struct Workspace
+    {
+        Index width;
+        Row values;
+        explicit Workspace(Index n) : width(n)
+        {
+            // n × n の入力行列が存在するので、要素数は Row の最大長以内。
+            values.reserve(n * n);
+        }
+        std::span<Value> row(Index i)
+        {
+            return {values.data() + i * width, width};
+        }
+        Value operator()(Index i, Index j) const
+        {
+            return values[i * width + j];
+        }
+        std::span<Value> Append()
+        {
+            const auto start = values.size();
+            values.resize(start + width);
+            return {values.data() + start, width};
+        }
+    };
+    Workspace basis_, lower_, echelon_;
+    Row inverse_;
+    std::vector<Index> pivots_;
+    struct Block
+    {
+        Index offset = 0;
+        Row relation;
+    };
+    std::vector<Block> blocks_;
+    Wide seed_;
+    static Value Multiply(Value x, Value y)
+    {
+        return static_cast<Value>(static_cast<Wide>(x) * y % Mod);
+    }
+    static Value ScalarPower(Value x, Wide k)
+    {
+        Value y = 1;
+        for (; k; k >>= 1, x = Multiply(x, x))
+        {
+            if (k & 1)
+            {
+                y = Multiply(x, y);
+            }
+        }
+        return y;
+    }
+    // 16 回の加算ごとに各成分の上位 32 ビットを畳む。
+    struct Accumulator
+    {
+        static constexpr Wide kRadix = (Wide{1} << 32) % Mod;
+        static constexpr Wide kBound = std::numeric_limits<Value>::max() * (kRadix + 1);
+        static constexpr Wide kProduct = Wide{Mod - 1} * (Mod - 1);
+        static constexpr int kBatch = 16;
+        static_assert(kProduct <= (std::numeric_limits<Wide>::max() - kBound) / kBatch);
+
+        std::vector<Wide> d;
+        int count = 0;
+        explicit Accumulator(Index n) : d(n)
+        {
+        }
+        void Clear()
+        {
+            std::fill(d.begin(), d.end(), 0);
+            count = 0;
+        }
+        void Fold()
+        {
+            if (++count == kBatch)
+            {
+                Index j = 0;
+#if !defined(SIRKIT_DISABLE_SIMD) && defined(__AVX2__)
+                const auto low = _mm256_set1_epi64x(0xffffffff);
+                const auto scale = _mm256_set1_epi32(static_cast<int>(kRadix));
+                for (; j + 4 <= d.size(); j += 4)
+                {
+                    auto *ptr = reinterpret_cast<__m256i *>(d.data() + j);
+                    const auto x = _mm256_loadu_si256(ptr);
+                    const auto high = _mm256_mul_epu32(_mm256_srli_epi64(x, 32), scale);
+                    _mm256_storeu_si256(ptr, _mm256_add_epi64(_mm256_and_si256(x, low), high));
+                }
+#else
+                for (; j + 8 <= d.size(); j += 8)
+                {
+                    for (Index k = 0; k < 8; ++k)
+                    {
+                        auto &x = d[j + k];
+                        x = (x >> 32) * kRadix + static_cast<Value>(x);
+                    }
+                }
+#endif
+                for (; j < d.size(); ++j)
+                {
+                    auto &x = d[j];
+                    x = (x >> 32) * kRadix + static_cast<Value>(x);
+                }
+                count = 0;
+            }
+        }
+        void Add(Value t, const Value *data, Index l, Index r)
+        {
+            AddAt(l, t, data + l, r - l);
+        }
+        void Add(Value t, const Value *data)
+        {
+            if (t)
+            {
+                AddAt(0, t, data, d.size());
+            }
+        }
+        void AddAt(Index pos, Value t, const Value *a, Index n)
+        {
+            auto *dst = d.data() + pos;
+            Index j = 0;
+#if !defined(SIRKIT_DISABLE_SIMD) && defined(__AVX2__)
+            const auto factor = _mm256_set1_epi32(static_cast<int>(t));
+            for (; j + 4 <= n; j += 4)
+            {
+                const auto part = _mm_loadu_si128(reinterpret_cast<const __m128i *>(a + j));
+                const auto product = _mm256_mul_epu32(_mm256_cvtepu32_epi64(part), factor);
+                auto *ptr = reinterpret_cast<__m256i *>(dst + j);
+                _mm256_storeu_si256(ptr, _mm256_add_epi64(_mm256_loadu_si256(ptr), product));
+            }
+#else
+            for (; j + 8 <= n; j += 8)
+            {
+                for (Index k = 0; k < 8; ++k)
+                {
+                    dst[j + k] += static_cast<Wide>(t) * a[j + k];
+                }
+            }
+#endif
+            for (; j < n; ++j)
+            {
+                dst[j] += static_cast<Wide>(t) * a[j];
+            }
+            Fold();
+        }
+#if !defined(SIRKIT_DISABLE_SIMD) && defined(__AVX2__)
+        // 行全体を足すときだけ、8 列ずつ偶数列と奇数列に分ける。
+        // 端数は元の並びのまま扱い、最後に Unpack で元に戻す。
+        template <Index Terms>
+        void AddRows(const Value *terms, const Value *const *rows)
+        {
+            __m256i scales[Terms];
+            for (Index k = 0; k < Terms; ++k)
+            {
+                scales[k] = _mm256_set1_epi32(static_cast<int>(terms[k]));
+            }
+            Index j = 0;
+            for (; j + 8 <= d.size(); j += 8)
+            {
+                auto *ptr = reinterpret_cast<__m256i *>(d.data() + j);
+                auto left = _mm256_loadu_si256(ptr);
+                auto right = _mm256_loadu_si256(ptr + 1);
+                for (Index k = 0; k < Terms; ++k)
+                {
+                    const auto x = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(rows[k] + j));
+                    left = _mm256_add_epi64(left, _mm256_mul_epu32(x, scales[k]));
+                    right = _mm256_add_epi64(right, _mm256_mul_epu32(_mm256_srli_epi64(x, 32), scales[k]));
+                }
+                _mm256_storeu_si256(ptr, left);
+                _mm256_storeu_si256(ptr + 1, right);
+            }
+            for (; j < d.size(); ++j)
+            {
+                for (Index k = 0; k < Terms; ++k)
+                {
+                    d[j] += Wide{terms[k]} * rows[k][j];
+                }
+            }
+            count += static_cast<int>(Terms) - 1;
+            Fold();
+        }
+
+        template <class Weight, class Fetch>
+        void Linear(Index start, Index end, Weight scale, Fetch fetch)
+        {
+            // 前の呼び出しで端数が残っていれば、先に 4 項の境界まで進める。
+            constexpr Index width = 4;
+            static_assert(kBatch % width == 0);
+            const auto one = [&](Index i)
+            {
+                if (const auto t = scale(i))
+                {
+                    const auto *row = fetch(i);
+                    AddRows<1>(&t, &row);
+                }
+            };
+            auto i = start;
+            for (; i < end && count % width; ++i)
+            {
+                one(i);
+            }
+            for (; i + width <= end; i += width)
+            {
+                Value terms[width];
+                Value present = 0;
+                for (Index k = 0; k < width; ++k)
+                {
+                    terms[k] = scale(i + k);
+                    present |= terms[k];
+                }
+                if (present)
+                {
+                    const Value *rows[width];
+                    for (Index k = 0; k < width; ++k)
+                    {
+                        rows[k] = fetch(i + k);
+                    }
+                    AddRows<width>(terms, rows);
+                }
+            }
+            for (; i < end; ++i)
+            {
+                one(i);
+            }
+        }
+#endif
+        void Unpack()
+        {
+#if !defined(SIRKIT_DISABLE_SIMD) && defined(__AVX2__)
+            for (Index i = 0; i + 8 <= d.size(); i += 8)
+            {
+                auto *ptr = reinterpret_cast<__m256i *>(d.data() + i);
+                const auto x = _mm256_loadu_si256(ptr);
+                const auto y = _mm256_loadu_si256(ptr + 1);
+                const auto first = _mm256_unpacklo_epi64(x, y);
+                const auto last = _mm256_unpackhi_epi64(x, y);
+                _mm256_storeu_si256(ptr, _mm256_permute2x128_si256(first, last, 0x20));
+                _mm256_storeu_si256(ptr + 1, _mm256_permute2x128_si256(first, last, 0x31));
+            }
+#endif
+        }
+
+        // Clear 直後に使う。通常版は 2 行ずつ足し、最後に端数を足す。
+        void Combine(const Value *v, const Value *a, Index len)
+        {
+#if !defined(SIRKIT_DISABLE_SIMD) && defined(__AVX2__)
+            Linear(0, len, [&](Index i) { return v[i]; }, [&](Index i) { return a + i * d.size(); });
+#else
+            const auto n = d.size();
+            Index i = 0;
+            for (; i + 2 <= len; i += 2)
+            {
+                if ((v[i] | v[i + 1]) == 0)
+                {
+                    continue;
+                }
+                const auto *b = a + n * i;
+                const Wide x = v[i], y = v[i + 1];
+                Index j = 0;
+                for (; j + 8 <= n; j += 8)
+                {
+                    for (Index k = 0; k < 8; ++k)
+                    {
+                        d[j + k] += x * b[j + k];
+                    }
+                    for (Index k = 0; k < 8; ++k)
+                    {
+                        d[j + k] += y * b[n + j + k];
+                    }
+                }
+                for (; j < n; ++j)
+                {
+                    d[j] += x * b[j] + y * b[n + j];
+                }
+                count += 1;
+                Fold();
+            }
+            for (; i < len; ++i)
+            {
+                Add(v[i], a + n * i);
+            }
+#endif
+        }
+
+        template <class Weight, class Fetch>
+        void Subtract(Index start, Index end, Weight scale, Fetch fetch)
+        {
+#if !defined(SIRKIT_DISABLE_SIMD) && defined(__AVX2__)
+            Linear(start, end, [&](Index i)
+                   {
+                       const auto t = scale(i);
+                       return t ? Mod - t : 0;
+                   }, fetch);
+#else
+            for (auto i = start; i < end; ++i)
+            {
+                if (const auto t = scale(i))
+                {
+                    Add(Mod - t, fetch(i));
+                }
+            }
+#endif
+        }
+        void Store(Value *dst, Value t = 1) const
+        {
+            for (Index i = 0; i < d.size(); ++i)
+            {
+                dst[i] = (d[i] % Mod) * t % Mod;
+            }
+        }
+    };
+    void Advance(Value *v, Accumulator &tmp) const
+    {
+        tmp.Clear();
+        tmp.Combine(v, matrix_.values().data(), size_);
+        tmp.Unpack();
+        tmp.Store(v);
+    }
+    // すでに選んだピボット列を 0 にする。残りに非零成分があれば既存の行から独立。
+    void Start(Value *v)
+    {
+        for (Index j = 0; j < size_; ++j)
+        {
+            seed_ ^= seed_ << 13;
+            seed_ ^= seed_ >> 7;
+            seed_ ^= seed_ << 17;
+            v[j] = static_cast<Value>(seed_ % Mod);
+        }
+        for (auto i : pivots_)
+        {
+            v[i] = 0;
+        }
+        for (Index j = 0; j < size_; ++j)
+        {
+            if (v[j])
+            {
+                return;
+            }
+        }
+        std::fill_n(v, size_, 1);
+        for (auto i : pivots_)
+        {
+            v[i] = 0;
+        }
+    }
+    // 基底 K を下三角行列 L と階段行列 E の積で持つ。従属なら v = coords E として返す。
+    bool Append(Index size, const Value *v, Value *coords, Accumulator &tmp)
+    {
+        tmp.Clear();
+        for (Index j = 0; j < size_; ++j)
+        {
+            tmp.d[j] = v[j];
+        }
+        for (Index i = 0; i < size; ++i)
+        {
+            auto pivot = pivots_[i];
+            Value x = tmp.d[pivot] % Mod;
+            coords[i] = x;
+            if (x)
+            {
+                tmp.Add(Mod - x, echelon_.row(i).data(), pivot + 1, size_);
+            }
+            tmp.d[pivot] = 0;
+        }
+        if (size == size_)
+        {
+            return false;
+        }
+        for (Index j = 0; j < size_; ++j)
+        {
+            Value c = tmp.d[j] % Mod;
+            if (!c)
+            {
+                continue;
+            }
+            auto row = echelon_.Append();
+            coords[size] = c;
+            inverse_[size] = ScalarPower(c, Mod - 2);
+            pivots_.push_back(j);
+            for (; j < size_; ++j)
+            {
+                row[j] = (tmp.d[j] % Mod) * inverse_[size] % Mod;
+            }
+            std::copy_n(coords, size + 1, lower_.Append().begin());
+            basis_.values.insert(basis_.values.end(), v, v + size_);
+            return true;
+        }
+        return false;
+    }
+    // coords E を coeff K に変換し、今回の系列だけで閉じるように最初の行を補正する。
+    bool Split(Index start, Index end, Row &coeff)
+    {
+        Accumulator tmp(size_);
+        for (Index i = 0; i < end; ++i)
+        {
+            tmp.d[i] = coeff[i];
+        }
+        for (Index i = end; i-- != 0;)
+        {
+            Value t = coeff[i] = Multiply(tmp.d[i] % Mod, inverse_[i]);
+            if (t)
+            {
+                tmp.Add(Mod - t, lower_.row(i).data(), 0, i);
+            }
+        }
+        Row c(coeff.begin() + start, coeff.begin() + end);
+        Index len = end - start;
+        std::vector<std::pair<Index, Value>> offsets;
+        // 以前の系列の成分を p(x) = x^len - Σ c[i]x^i で割る。余りがあればこの分解は使わない。
+        for (const auto &block : blocks_)
+        {
+            const auto l = block.offset, r = l + block.relation.size();
+            for (Index j = r; j > l + len;)
+            {
+                --j;
+                Value f = coeff[j];
+                if (!f)
+                {
+                    continue;
+                }
+                for (Index i = 0; i < len; ++i)
+                {
+                    coeff[j - len + i] = (coeff[j - len + i] + static_cast<Wide>(f) * c[i]) % Mod;
+                }
+            }
+            for (Index j = l; j < std::min(r, l + len); ++j)
+            {
+                if (coeff[j])
+                {
+                    return false;
+                }
+            }
+            for (Index j = l + len; j < r; ++j)
+            {
+                if (coeff[j])
+                {
+                    offsets.emplace_back(j - len, Mod - coeff[j]);
+                }
+            }
+        }
+        // 商の次数は以前の系列の長さから len を引いた数より小さい。基底の範囲を出ずに引ける。
+        if (!offsets.empty())
+        {
+            for (Index i = 0; i < len; ++i)
+            {
+                for (auto m : {&basis_, &lower_})
+                {
+                    auto dest = m->row(start + i);
+                    tmp.Clear();
+                    for (Index j = 0; j < size_; ++j)
+                    {
+                        tmp.d[j] = dest[j];
+                    }
+                    for (auto [l, weight] : offsets)
+                    {
+                        tmp.Add(weight, m->row(l + i).data(), 0, m == &basis_ ? size_ : l + i + 1);
+                    }
+                    tmp.Store(dest.data());
+                }
+            }
+        }
+        blocks_.push_back(Block{start, std::move(c)});
+        return true;
+    }
+    // p で割った余りを保ちながら x を掛ける。
+    static void Shift(const Row &c, Row &x)
+    {
+        Index d = c.size();
+        Value last = x[d - 1];
+        for (Index i = d - 1; i; --i)
+        {
+            x[i] = (x[i - 1] + static_cast<Wide>(last) * c[i]) % Mod;
+        }
+        x[0] = Multiply(c[0], last);
+    }
+    // 指数の上位から x^k mod p を作る。二乗では対角以外の積をまとめて 2 倍する。
+    static Row Power(const Row &c, Wide k)
+    {
+        Index d = c.size();
+        if (d == 1)
+        {
+            return Row{ScalarPower(c[0], k)};
+        }
+        Row x(d);
+        Index prefix = 0;
+        auto i = std::bit_width(k);
+        while (i > 0 && 2 * prefix + ((k >> (i - 1)) & 1) < d)
+        {
+            --i;
+            prefix = 2 * prefix + ((k >> i) & 1);
+        }
+        x[prefix] = 1;
+        Accumulator poly(d + d);
+        while (i-- > 0)
+        {
+            poly.Clear();
+            for (Index j = 0; j < d; ++j)
+            {
+                if (!x[j])
+                {
+                    continue;
+                }
+                Value f = x[j] + x[j];
+                if (f >= Mod)
+                {
+                    f -= Mod;
+                }
+                poly.d[2 * j] += static_cast<Wide>(x[j]) * x[j];
+                poly.AddAt(j, f, x.data(), j);
+            }
+            for (Index j = 2 * d - 1; j-- > d;)
+            {
+                Value f = poly.d[j] % Mod;
+                if (!f)
+                {
+                    continue;
+                }
+                poly.AddAt(j - d, f, c.data(), d);
+            }
+            for (Index j = 0; j < d; ++j)
+            {
+                x[j] = poly.d[j] % Mod;
+            }
+            if ((k >> i) & 1)
+            {
+                Shift(c, x);
+            }
+        }
+        return x;
+    }
+    // K A = C K より L E A^k = C^k K。右辺を 1 行ずつ作り、前進代入と後退代入で解く。
+    Mat Solve(Wide k)
+    {
+        Mat res(size_, size_);
+        const auto fetch = [&](Index j) { return res.row(pivots_[j]).data(); };
+        Accumulator tmp(size_);
+        for (const auto &block : blocks_)
+        {
+            auto s = block.offset;
+            const auto &c = block.relation;
+            Row z = Power(c, k);
+            for (Index i = s; i < s + c.size(); ++i)
+            {
+                tmp.Clear();
+                tmp.Combine(z.data(), basis_.row(s).data(), c.size());
+                tmp.Subtract(0, i, [&](Index j) { return lower_(i, j); }, fetch);
+                tmp.Unpack();
+                tmp.Store(res.row(pivots_[i]).data(), inverse_[i]);
+                if (i + 1 < s + c.size())
+                {
+                    Shift(c, z);
+                }
+            }
+        }
+        for (Index i = size_; i-- > 0;)
+        {
+            tmp.Clear();
+            auto row = res.row(pivots_[i]);
+            tmp.Subtract(i + 1, size_, [&](Index j) { return echelon_(i, pivots_[j]); }, fetch);
+            tmp.Unpack();
+            for (Index j = 0; j < size_; ++j)
+            {
+                row[j] = static_cast<Value>((tmp.d[j] + row[j]) % Mod);
+            }
+        }
+        return res;
+    }
+
+public:
+    ModularKrylovBasis(const Mat &m, Wide sd)
+        : matrix_(m), size_(m.rows()), basis_(size_), lower_(size_), echelon_(size_),
+          inverse_(size_), seed_(sd)
+    {
+    }
+    std::optional<Mat> Decompose(Wide k)
+    {
+        Row v(size_), coords(size_);
+        Accumulator tmp(size_);
+        for (Index cur = 0; cur < size_;)
+        {
+            Index start = cur;
+            Start(v.data());
+            while (Append(cur, v.data(), coords.data(), tmp))
+            {
+                ++cur;
+                Advance(v.data(), tmp);
+            }
+            if (!Split(start, cur, coords))
+            {
+                return std::nullopt;
+            }
+        }
+        return Solve(k);
+    }
+
+    // 転置行列で v, v A^T, ... の 1 系列だけを作る。以前の系列がないので分解は必ず成功する。
+    Row Apply(Wide k, Row v)
+    {
+        Accumulator tmp(size_);
+        Row coords(size_);
+        Index d = 0;
+        while (Append(d, v.data(), coords.data(), tmp))
+        {
+            ++d;
+            Advance(v.data(), tmp);
+            if (d == k)
+            {
+                return v;
+            }
+        }
+        if (!d)
+        {
+            return v;
+        }
+        Split(0, d, coords);
+        const Row z = Power(blocks_.front().relation, k);
+        tmp.Clear();
+        tmp.Combine(z.data(), basis_.values.data(), d);
+        tmp.Unpack();
+        tmp.Store(v.data());
+        return v;
+    }
+};
+#if defined(__GNUC__) && !defined(__clang__) && defined(__OPTIMIZE__) && !defined(__OPTIMIZE_SIZE__)
+#pragma GCC pop_options
+#endif
+template <std::uint32_t Mod>
+struct ModularMatrixPower
+{
+    using Value = std::uint32_t;
+    using Wide = std::uint64_t;
+    using Index = std::size_t;
+    using Mat = Matrix<Value>;
+    using Row = std::vector<Value>;
+    static_assert(Mod > 0);
+    static consteval bool SmallPrime()
+    {
+        if (Mod < 2 || Mod > (1U << 30))
+        {
+            return false;
+        }
+        if (Mod % 2 == 0)
+        {
+            return Mod == 2;
+        }
+        for (Value i = 3; i <= Mod / i; i += 2)
+        {
+            if (Mod % i == 0)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    static void Validate([[maybe_unused]] const Mat &a)
+    {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (a.cols() != a.rows())
+        {
+            throw std::invalid_argument("MatrixPowerMod: not square");
+        }
+        if (std::any_of(a.values().begin(), a.values().end(),
+                        [](Value x)
+                        {
+                            return x >= Mod;
+                        }))
+        {
+            throw std::invalid_argument("MatrixPowerMod: noncanonical coefficient");
+        }
+#endif
+    }
+    static Mat Binary(const Mat &a, Wide k)
+    {
+        auto result = a;
+        for (auto i = std::bit_width(k) - 1; i-- > 0;)
+        {
+            result = MatrixProductMod<Mod>(result, result);
+            if ((k >> i) & 1)
+            {
+                result = MatrixProductMod<Mod>(result, a);
+            }
+        }
+        return result;
+    }
+    struct Arc
+    {
+        Index to = 0;
+        Value weight = 0;
+        void Follow(Arc step)
+        {
+            to = step.to;
+            weight = static_cast<Wide>(weight) * step.weight % Mod;
+        }
+    };
+    // 各行に高々 1 個の非零成分しかない場合、積は行き先の合成と重みの積になる。
+    static std::vector<Arc> Paths(const Mat &a, Wide k)
+    {
+        const auto n = a.rows();
+        std::vector<Arc> step(n);
+        for (Index i = 0; i < n; ++i)
+        {
+            auto row = a.row(i);
+            for (Index j = 0; j < n; ++j)
+            {
+                if (!row[j])
+                {
+                    continue;
+                }
+                if (step[i].weight)
+                {
+                    return {};
+                }
+                step[i] = {j, row[j]};
+            }
+        }
+        auto result = step;
+        std::vector<Arc> squared(n);
+        for (auto i = std::bit_width(k) - 1; i-- > 0;)
+        {
+            for (Index j = 0; j < n; ++j)
+            {
+                auto &edge = squared[j];
+                edge = result[j];
+                edge.Follow(result[edge.to]);
+                if ((k >> i) & 1)
+                {
+                    edge.Follow(step[edge.to]);
+                }
+            }
+            result.swap(squared);
+        }
+        return result;
+    }
+    static Mat Power(const Mat &a, Wide k)
+    {
+        Validate(a);
+        const auto n = a.rows();
+        if (k == 1 || !n || Mod == 1)
+        {
+            return a;
+        }
+        if (k == 0)
+        {
+            return MatrixIdentity<Value>(n);
+        }
+        if (auto moves = Paths(a, k); !moves.empty())
+        {
+            Mat ans(n, n);
+            for (Index i = 0; i < n; ++i)
+            {
+                ans(i, moves[i].to) = moves[i].weight;
+            }
+            return ans;
+        }
+        if constexpr (SmallPrime())
+        {
+            // 少ない積で済む指数なら二分累乗を使う。分解に失敗した場合も必ず二分累乗に戻れる。
+            if (std::bit_width(k) + std::popcount(k) > 7)
+            {
+                if (auto result = ModularKrylovBasis<Mod>(a, 0xb163d935ecULL).Decompose(k))
+                {
+                    return std::move(*result);
+                }
+                const auto transpose = a.transposed();
+                if (auto result = ModularKrylovBasis<Mod>(transpose, 0x510e527fade682d1ULL).Decompose(k))
+                {
+                    return result->transposed();
+                }
+                // 両方向の出発点が別々の不変部分空間に捕まる場合もある。係数で初期値を変え、最後の一度だけ試す。
+                Wide retry = 0xfa196a3c7dULL;
+                for (auto x : a.values())
+                {
+                    retry = std::rotl(retry + x, 17) * 0x9e3779b97f4a7c15ULL;
+                }
+                if (auto result = ModularKrylovBasis<Mod>(a, retry).Decompose(k))
+                {
+                    return std::move(*result);
+                }
+            }
+        }
+        return Binary(a, k);
+    }
+    static Row Apply(const Mat &a, Wide k, std::span<const Value> v)
+    {
+        Validate(a);
+        const auto n = a.rows();
+#ifndef SKIP_RUNTIME_CHECKS
+        if (n != v.size())
+        {
+            throw std::invalid_argument("MatrixPowerApplyMod: size mismatch");
+        }
+        if (std::any_of(v.begin(), v.end(),
+                        [](Value x)
+                        {
+                            return x >= Mod;
+                        }))
+        {
+            throw std::invalid_argument("MatrixPowerApplyMod: noncanonical coefficient");
+        }
+#endif
+        Row result(v.begin(), v.end());
+        if (k == 0 || !n || Mod == 1)
+        {
+            return result;
+        }
+        if (auto moves = Paths(a, k); !moves.empty())
+        {
+            for (Index i = 0; i < n; ++i)
+            {
+                result[i] = static_cast<Wide>(v[moves[i].to]) * moves[i].weight % Mod;
+            }
+            return result;
+        }
+        if constexpr (SmallPrime())
+        {
+            const auto transpose = a.transposed();
+            return ModularKrylovBasis<Mod>(transpose, 0).Apply(k, std::move(result));
+        }
+        else
+        {
+            // A^(2^i) を二乗で更新し、i ビット目が 1 のときだけ列ベクトルに作用させる。
+            // 前の剰余と次の terms 項を足しても 64 ビットに収まる。
+            constexpr Index terms = Mod <= (1U << 30) ? 16 : Mod <= (1U << 31) ? 4 : 1;
+            constexpr Wide bound = Mod - 1;
+            static_assert(bound * bound <= (std::numeric_limits<Wide>::max() - bound) / terms);
+            Row scratch(n);
+            auto square = a;
+            while (true)
+            {
+                if (k & 1)
+                {
+                    for (Index i = 0; i < n; ++i)
+                    {
+                        Wide sum = 0;
+                        const auto row = square.row(i);
+                        Index j = 0;
+                        for (; j + terms <= n; j += terms)
+                        {
+                            for (Index l = 0; l < terms; ++l)
+                            {
+                                sum += static_cast<Wide>(row[j + l]) * result[j + l];
+                            }
+                            sum %= Mod;
+                        }
+                        for (; j < n; ++j)
+                        {
+                            sum += static_cast<Wide>(row[j]) * result[j];
+                        }
+                        scratch[i] = static_cast<Value>(sum % Mod);
+                    }
+                    result.swap(scratch);
+                }
+                k >>= 1;
+                if (!k)
+                {
+                    return result;
+                }
+                square = MatrixProductMod<Mod>(square, square);
+            }
+        }
+    }
+};
+} // namespace detail
+
+template <std::uint32_t Mod = 998244353>
+Matrix<std::uint32_t> MatrixPowerMod(const Matrix<std::uint32_t> &a, std::uint64_t k)
+{
+    return detail::ModularMatrixPower<Mod>::Power(a, k);
+}
+
+template <std::uint32_t Mod = 998244353>
+std::vector<std::uint32_t> MatrixPowerApplyMod(const Matrix<std::uint32_t> &a, std::uint64_t k,
+                                               std::span<const std::uint32_t> v)
+{
+    return detail::ModularMatrixPower<Mod>::Apply(a, k, v);
+}
+
+#endif
+
 } // namespace sirkit
 // SIRKIT_NAMESPACE_CLOSE_V1
 // SIRKIT_NAMESPACE_END_V1
@@ -598,315 +1519,212 @@ namespace sirkit {}
 using namespace sirkit;
 
 // SPDX-License-Identifier: CC0-1.0
-// Verify I/O: Verify/current/common/fast_io.hpp
+// Verify support: Verify/current/common/unsigned_block_input.hpp
 // SPDX-License-Identifier: CC0-1.0
 #include <algorithm>
 #include <array>
-#include <charconv>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
-#include <limits>
-#include <stdexcept>
-#include <string>
-#include <string_view>
-#include <type_traits>
-#include <vector>
+#include <span>
 
-#ifndef SIRKIT_VERIFY_FAST_IO_DEFINED
-#define SIRKIT_VERIFY_FAST_IO_DEFINED
+#ifndef SIRKIT_VERIFY_UNSIGNED_BLOCK_INPUT_DEFINED
+#define SIRKIT_VERIFY_UNSIGNED_BLOCK_INPUT_DEFINED
 
-// VerifyInput(file=stdin): 非所有のFILEから読む。別の入力方式と混用しない。
-// >> 整数: 64bit以下の十進整数を読む。検査省略時は値域内の正しい入力を前提とする。
-// >> char/string: 空白を飛ばし、1文字／空白までの文字列を読む。
-// >> 浮動小数点: 十進文字列を変換する。通常のCロケールで使う。
-// bool / !: 直前までの読み取りが成功しているか／失敗したかを返す。
-class VerifyInput {
-    static constexpr std::size_t buffer_size = 1 << 17;
-    std::FILE* file_;
-    std::array<unsigned char, buffer_size + 1> buffer_;
-    std::size_t position_ = 0, size_ = 0;
-    bool good_ = true;
+// Reads whitespace-delimited unsigned 32-bit decimal fields, up to ten digits each.
+class VerifyUnsignedBlockInput
+{
+    static constexpr std::size_t block = 128 * 1024;
+    static constexpr std::size_t lookahead = 10;
+    std::FILE *file_;
+    std::array<unsigned char, block + lookahead> buffer_;
+    std::size_t position_ = 0;
+    std::size_t end_ = 0;
+    bool eof_ = false;
 
-    int peek() {
-        if (position_ == size_) {
-            size_ = std::fread(buffer_.data(), 1, buffer_size, file_);
-            buffer_[size_] = 0; // 補充後の末尾は常に数字でない番兵。
-            position_ = 0;
-            if (size_ == 0) return EOF;
-        }
-        return buffer_[position_];
+    void refill()
+    {
+        const auto remaining = end_ - position_;
+        std::memmove(buffer_.data(), buffer_.data() + position_, remaining);
+        const auto read = std::fread(buffer_.data() + remaining, 1, block - remaining, file_);
+        position_ = 0;
+        end_ = remaining + read;
+        eof_ = read < block - remaining;
+        std::fill_n(buffer_.data() + end_, lookahead, 0);
     }
 
-    int skip_space() {
-        int c;
-        while ((c = peek()) != EOF && c <= ' ') ++position_;
-        if (c == EOF) good_ = false;
-        return c;
-    }
-
-public:
-    explicit VerifyInput(std::FILE* file = stdin) : file_(file) {}
-    VerifyInput(const VerifyInput&) = delete;
-    VerifyInput& operator=(const VerifyInput&) = delete;
-
-    explicit operator bool() const noexcept { return good_; }
-    bool operator!() const noexcept { return !good_; }
-
-    template<class T>
-        requires (std::is_integral_v<T> && sizeof(T) <= sizeof(std::uint64_t)
-                  && !std::is_same_v<T, char>)
-    VerifyInput& operator>>(T& result) {
-        if (!good_) return *this;
-        int c = skip_space();
-        if (c == EOF) return *this;
-        bool negative = false;
-        if (c == '-' || c == '+') {
-            negative = c == '-';
-            ++position_;
-            c = peek();
-        }
-        if (c == EOF) {
-            good_ = false;
-            return *this;
-        }
-#ifndef SKIP_RUNTIME_CHECKS
-        if (c < '0' || c > '9') {
-            good_ = false;
-            return *this;
-        }
-        // 先頭の0を除けば、20桁以下の末尾直前の値はuint64_tに収まる。
-        while (c == '0') {
-            ++position_;
-            c = peek();
-        }
-        std::uint64_t previous = 0;
-        unsigned last_digit = 0;
-        std::size_t digits = 0;
-#endif
-        std::uint64_t value = 0;
-#ifdef SKIP_RUNTIME_CHECKS
-        // バッファ末尾の番兵で内側の範囲判定を省き、数字が境界をまたぐときだけ補充する。
-        for (;;) {
-            const unsigned char* first = buffer_.data() + position_;
-            const unsigned char* cursor = first;
-            while (static_cast<unsigned>(*cursor - '0') < 10) {
-                value = value * 10 + static_cast<unsigned>(*cursor - '0');
-                ++cursor;
+    static std::uint32_t parse(const unsigned char *&cursor)
+    {
+        std::uint32_t value = 0;
+        if constexpr (std::endian::native == std::endian::little)
+        {
+            std::uint64_t word;
+            std::memcpy(&word, cursor, sizeof(word));
+            constexpr std::uint64_t zero = 0x3030303030303030ULL;
+            constexpr std::uint64_t bias = 0x4646464646464646ULL;
+            constexpr std::uint64_t high = 0x8080808080808080ULL;
+            // 連続する8桁を、2桁・4桁のまとまりに順に変換する。
+            if ((((word - zero) | (word + bias)) & high) == 0)
+            {
+                const auto digits = word & 0x0f0f0f0f0f0f0f0fULL;
+                const auto pairs = (digits * 10 + (digits >> 8)) & 0x00ff00ff00ff00ffULL;
+                const auto quads = (pairs * 100 + (pairs >> 16)) & 0x0000ffff0000ffffULL;
+                value = static_cast<std::uint32_t>(quads) * 10000 + static_cast<std::uint32_t>(quads >> 32);
+                cursor += 8;
             }
-            position_ += static_cast<std::size_t>(cursor - first);
-            if (position_ != size_) break;
-            c = peek();
-            if (c == EOF) break;
         }
-#else
-        while (c >= '0' && c <= '9') {
-            previous = value;
-            last_digit = static_cast<unsigned>(c - '0');
-            if (digits <= 20) ++digits;
-            value = value * 10 + static_cast<unsigned>(c - '0');
-            ++position_;
-            c = peek();
+        while (static_cast<unsigned>(*cursor - '0') < 10)
+        {
+            value = value * 10 + (*cursor - '0');
+            ++cursor;
         }
-#endif
-#ifndef SKIP_RUNTIME_CHECKS
-        constexpr auto maximum = std::numeric_limits<std::uint64_t>::max();
-        if ((c != EOF && c > ' ') || digits > 20
-            || (digits == 20 && (previous > maximum / 10
-                || (previous == maximum / 10 && last_digit > maximum % 10)))) {
-            good_ = false;
-            return *this;
-        }
-        std::uint64_t limit = static_cast<std::uint64_t>(std::numeric_limits<T>::max());
-        if constexpr (std::is_signed_v<T>) limit += negative;
-        else if (negative && value != 0) good_ = false;
-        if (value > limit) good_ = false;
-        if (!good_) return *this;
-#endif
-        if constexpr (std::is_signed_v<T>) {
-            constexpr std::uint64_t minimum_magnitude =
-                static_cast<std::uint64_t>(std::numeric_limits<T>::max()) + 1;
-            // -(最小値)は評価せず、絶対値が最大値+1のときだけ最小値を使う。
-            result = negative
-                ? (value == minimum_magnitude ? std::numeric_limits<T>::min()
-                                  : static_cast<T>(-static_cast<T>(value)))
-                : static_cast<T>(value);
-        } else result = static_cast<T>(value);
-        return *this;
-    }
-
-    VerifyInput& operator>>(char& result) {
-        if (!good_) return *this;
-        const int c = skip_space();
-        if (c != EOF) {
-            result = static_cast<char>(c);
-            ++position_;
-        }
-        return *this;
-    }
-
-    VerifyInput& operator>>(std::string& result) {
-        if (!good_) return *this;
-        int c = skip_space();
-        if (c == EOF) return *this;
-        result.clear();
-        for (;;) {
-            const std::size_t first = position_;
-            while (position_ < size_ && buffer_[position_] > ' ') ++position_;
-            result.append(reinterpret_cast<const char*>(buffer_.data() + first), position_ - first);
-            if (position_ != size_ || peek() == EOF) break;
-        }
-        return *this;
-    }
-
-    template<class T> requires std::is_floating_point_v<T>
-    VerifyInput& operator>>(T& result) {
-        std::string token;
-        *this >> token;
-        if (!good_) return *this;
-#ifndef SKIP_RUNTIME_CHECKS
-        char* end = nullptr;
-        const long double value = std::strtold(token.c_str(), &end);
-        if (end != token.c_str() + token.size()) good_ = false;
-        else result = static_cast<T>(value);
-#else
-        result = static_cast<T>(std::strtold(token.c_str(), nullptr));
-#endif
-        return *this;
-    }
-};
-
-// VerifyOutput(file=stdout): 非所有のFILEへ書く。破棄時にflushし、FILEは閉じない。
-// << 整数/char/文字列/浮動小数点: 値を出力する。整数は64bit以下に対応する。
-// fixed(digits): 浮動小数点を小数点以下digits桁で出力する（digits>=0）。
-// flush(): バッファの内容をFILEへ渡す。bool / !で書き込み失敗を確認できる。
-class VerifyOutput {
-    static constexpr std::size_t buffer_size = 1 << 17;
-    std::FILE* file_;
-    std::array<char, buffer_size> buffer_;
-    std::size_t size_ = 0;
-    int precision_ = 6;
-    bool fixed_ = false, good_ = true;
-
-    void write(std::string_view text) {
-        while (!text.empty() && good_) {
-            if (size_ == buffer_.size()) flush();
-            const auto count = std::min(text.size(), buffer_.size() - size_);
-            std::memcpy(buffer_.data() + size_, text.data(), count);
-            size_ += count;
-            text.remove_prefix(count);
-        }
+        return value;
     }
 
 public:
-    explicit VerifyOutput(std::FILE* file = stdout) : file_(file) {}
-    VerifyOutput(const VerifyOutput&) = delete;
-    VerifyOutput& operator=(const VerifyOutput&) = delete;
-    ~VerifyOutput() { flush(); }
+    explicit VerifyUnsignedBlockInput(std::FILE *file = stdin) : file_(file) {}
 
-    explicit operator bool() const noexcept { return good_; }
-    bool operator!() const noexcept { return !good_; }
-
-    VerifyOutput& fixed(int digits) {
-        if (digits < 0) throw std::invalid_argument("negative output precision");
-        fixed_ = true;
-        precision_ = digits;
-        return *this;
-    }
-
-    void flush() noexcept {
+    bool read(std::span<std::uint32_t> values)
+    {
+        auto *out = values.data();
         std::size_t written = 0;
-        while (written < size_ && good_) {
-            const auto count = std::fwrite(buffer_.data() + written, 1, size_ - written, file_);
-            if (count == 0) good_ = false;
-            written += count;
+        while (written < values.size())
+        {
+            if (!eof_ && end_ - position_ < lookahead)
+            {
+                refill();
+            }
+            const auto *cursor = buffer_.data() + position_;
+            const auto *end = buffer_.data() + (eof_ ? end_ : end_ - lookahead + 1);
+            while (cursor < end && written < values.size())
+            {
+                if (*cursor <= ' ')
+                {
+                    ++cursor;
+                    continue;
+                }
+                const auto *start = cursor;
+                out[written] = parse(cursor);
+                if (cursor == start)
+                {
+                    return false;
+                }
+                ++written;
+                if (cursor < buffer_.data() + end_)
+                {
+                    ++cursor;
+                }
+            }
+            position_ = static_cast<std::size_t>(cursor - buffer_.data());
+            if (eof_ && position_ == end_)
+            {
+                break;
+            }
         }
-        size_ = 0;
-    }
-
-    template<class T>
-        requires (std::is_integral_v<T> && sizeof(T) <= sizeof(std::uint64_t)
-                  && !std::is_same_v<T, char>)
-    VerifyOutput& operator<<(T value) {
-        if constexpr (std::is_same_v<T, bool>) return *this << static_cast<char>('0' + value);
-        else {
-            constexpr std::size_t capacity = std::numeric_limits<std::uint64_t>::digits10 + 3;
-            if (buffer_.size() - size_ < capacity) flush();
-            if (!good_) return *this;
-            const auto end = std::to_chars(buffer_.data() + size_, buffer_.data() + size_ + capacity, value).ptr;
-            size_ = static_cast<std::size_t>(end - buffer_.data());
-            return *this;
-        }
-    }
-
-    VerifyOutput& operator<<(char value) {
-        if (size_ == buffer_.size()) flush();
-        if (good_) buffer_[size_++] = value;
-        return *this;
-    }
-
-    VerifyOutput& operator<<(std::string_view value) { write(value); return *this; }
-    VerifyOutput& operator<<(const std::string& value) { write(value); return *this; }
-    VerifyOutput& operator<<(const char* value) { write(value); return *this; }
-
-    template<class T> requires std::is_floating_point_v<T>
-    VerifyOutput& operator<<(T value) {
-        char local[128];
-        const char* format = fixed_ ? "%.*Lf" : "%.*Lg";
-        const int count = std::snprintf(local, sizeof(local), format, precision_,
-                                        static_cast<long double>(value));
-        if (count < 0) good_ = false;
-        else if (static_cast<std::size_t>(count) < sizeof(local))
-            write(std::string_view(local, static_cast<std::size_t>(count)));
-        else {
-            std::vector<char> text(static_cast<std::size_t>(count) + 1);
-            std::snprintf(text.data(), text.size(), format, precision_, static_cast<long double>(value));
-            write(std::string_view(text.data(), static_cast<std::size_t>(count)));
-        }
-        return *this;
+        return written == values.size();
     }
 };
-
-inline VerifyInput verify_in;
-inline VerifyOutput verify_out;
 #endif
 
-// Verify support: Verify/current/common/matrix_field.hpp
+// Verify support: Verify/current/common/unsigned_decimal_output.hpp
 // SPDX-License-Identifier: CC0-1.0
+#ifndef SIRKIT_VERIFY_UNSIGNED_DECIMAL_OUTPUT_DEFINED
+#define SIRKIT_VERIFY_UNSIGNED_DECIMAL_OUTPUT_DEFINED
+
+#include <charconv>
 #include <cstdint>
-#include <stdexcept>
-#ifndef SIRKIT_VERIFY_MATRIX_FIELD_DEFINED
-#define SIRKIT_VERIFY_MATRIX_FIELD_DEFINED
-struct VerifyMatrixField {
-    static constexpr std::uint32_t modulus=998244353;
-    std::uint32_t value=0;
-    VerifyMatrixField()=default;
-    VerifyMatrixField(std::uint64_t input):value(static_cast<std::uint32_t>(input%modulus)){}
-    std::uint32_t get()const noexcept{return value;}
-    VerifyMatrixField& operator+=(VerifyMatrixField b)noexcept{value+=b.value;if(value>=modulus)value-=modulus;return *this;}
-    VerifyMatrixField& operator-=(VerifyMatrixField b)noexcept{value=value>=b.value?value-b.value:value+modulus-b.value;return *this;}
-    VerifyMatrixField& operator*=(VerifyMatrixField b)noexcept{value=static_cast<std::uint32_t>(std::uint64_t{value}*b.value%modulus);return *this;}
-    friend VerifyMatrixField operator+(VerifyMatrixField a,VerifyMatrixField b)noexcept{return a+=b;}
-    friend VerifyMatrixField operator-(VerifyMatrixField a,VerifyMatrixField b)noexcept{return a-=b;}
-    friend VerifyMatrixField operator*(VerifyMatrixField a,VerifyMatrixField b)noexcept{return a*=b;}
-    friend bool operator==(VerifyMatrixField,VerifyMatrixField)=default;
-    friend VerifyMatrixField operator/(VerifyMatrixField a,VerifyMatrixField b){
-        if(b.value==0)throw std::domain_error("verification field: zero divisor");
-        VerifyMatrixField inverse{1};std::uint32_t exponent=modulus-2;
-        while(exponent){if(exponent&1)inverse*=b;b*=b;exponent>>=1;}return a*inverse;
+#include <cstring>
+
+// out から20バイト以上書けること。末尾の次の位置を返す。
+inline char *verify_write_unsigned(char *out, std::uint64_t value)
+{
+    struct Digits
+    {
+        char table[10000][4];
+        constexpr Digits()
+        {
+            for (unsigned i = 0; i < 10000; ++i)
+            {
+                unsigned x = i;
+                for (int j = 3; j >= 0; --j)
+                {
+                    table[i][j] = static_cast<char>('0' + x % 10);
+                    x /= 10;
+                }
+            }
+        }
+    };
+    static constexpr Digits digits;
+    // 9〜16桁では下8桁を一度に分離し、4桁ずつ転記する。
+    if (value >= 100'000'000 && value < 10'000'000'000'000'000ULL)
+    {
+        const unsigned high = value / 100'000'000;
+        const unsigned low = value % 100'000'000;
+        if (high >= 10000)
+        {
+            out = std::to_chars(out, out + 4, high / 10000).ptr;
+            std::memcpy(out, digits.table[high % 10000], 4);
+            out += 4;
+        }
+        else out = std::to_chars(out, out + 4, high).ptr;
+        std::memcpy(out, digits.table[low / 10000], 4);
+        std::memcpy(out + 4, digits.table[low % 10000], 4);
+        return out + 8;
     }
-};
+    return std::to_chars(out, out + 20, value).ptr;
+
+}
 #endif
 
+
+#include <algorithm>
+#include <cinttypes>
 #include <cstddef>
 #include <cstdint>
-#include <vector>
-int main(){
-    std::size_t n{};std::uint64_t k{};if(!(verify_in>>n>>k))return 0;
-    Matrix<VerifyMatrixField>a(n,n);
-    for(auto& value:a.values()){std::uint32_t raw{};verify_in>>raw;value=VerifyMatrixField{raw};}
-    const auto result=MatrixPower(a,k);
-    for(std::size_t i=0;i<result.rows();++i)for(std::size_t j=0;j<result.cols();++j)verify_out<<result(i,j).get()<<(j+1==result.cols()?'\n':' ');
+#include <cstdio>
+#include <memory>
+
+int main()
+{
+    std::size_t n{};
+    std::uint64_t k{};
+    if (std::scanf("%zu%" SCNu64, &n, &k) != 2)
+    {
+        return 0;
+    }
+    sirkit::Matrix<std::uint32_t> a(n, n);
+    static VerifyUnsignedBlockInput input;
+    if (!input.read(a.values()))
+    {
+        return 1;
+    }
+    const auto result = sirkit::MatrixPowerMod(a, k);
+    // Each uint32_t and its delimiter need at most 11 bytes. The writer requires 20 bytes available.
+    const auto row_space = 11 * n + 20;
+    const auto capacity = std::max<std::size_t>(65536, row_space);
+    auto data = std::make_unique_for_overwrite<char[]>(capacity);
+    auto *const buffer = data.get();
+    auto *out = buffer;
+    auto flush = [&]()
+    {
+        const auto length = static_cast<std::size_t>(out - buffer);
+        out = buffer;
+        return std::fwrite(buffer, 1, length, stdout) == length;
+    };
+    for (std::size_t i = 0; i < n; ++i)
+    {
+        if (out > buffer + (capacity - row_space) && !flush())
+        {
+            return 1;
+        }
+        for (auto x : result.row(i))
+        {
+            out = verify_write_unsigned(out, x);
+            *out++ = ' ';
+        }
+        out[-1] = '\n';
+    }
+    return !flush();
 }

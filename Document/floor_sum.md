@@ -1,9 +1,16 @@
 # 床関数の和
 
-`sum_floor_linear(n, m, a, b)` は、`i = 0, …, n-1` について `floor((a*i+b)/m)` を足した値を返します。例えば、各行の長さが一次式で変わる格子点の個数を数えられます。
+[Floor_Sum.cpp](../Math/Floor_Sum.cpp) では `i = 0, …, n-1` について、一次式 `a*i+b` を `m` で割った商と余りを扱います。
+
+- 切り下げた商 `floor((a*i+b)/m)` の和には `sum_floor_linear` を使います。例えば、各行の長さが一次式で変わる格子点の個数を数えられます。
+- 添字で重み付けした和や二乗和も求めるなら [floor_sum_moments](floor_sum_moments.md) です。和はどちらの関数も $2^{64}$ を法とし、`sum_floor_linear` は符号付き、`floor_sum_moments` は符号なしの64ビット整数で返します。
+- 余りの最小値は `min_of_mod_of_linear` で求めます。
 
 ```cpp
 assert(sirkit::sum_floor_linear(4, 3, 2, 1) == 4); // 0 + 1 + 1 + 2
+const auto result = sirkit::floor_sum_moments(4, 3, 2, 1);
+assert(result.index_weighted == 9); // 0*0 + 1*1 + 2*1 + 3*2
+assert(result.sum_of_squares() == 6); // 0 + 1 + 1 + 4
 assert(sirkit::sum_floor_linear(2, 3, -1, 0) == -1); // 0 + (-1)
 assert(sirkit::min_of_mod_of_linear(4, 7, 2, 3) == 0); // 3, 5, 0, 2
 ```

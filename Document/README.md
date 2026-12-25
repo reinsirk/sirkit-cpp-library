@@ -33,6 +33,7 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 - [クリーク列挙](enumerate_cliques.md)
 - [グラフの三角形列挙](enumerate_triangles.md)
 - [根付き部分木の同型判定](rooted_tree_isomorphism.md)
+- [グラフの同型判定と対応の復元](graph_isomorphism.md)
 - [最小シュタイナー木](steiner_tree.md)
 - [0-1 BFS](zero_one_bfs.md)
 - [有向最小全域木](minimum_directed_spanning_tree.md)
@@ -58,7 +59,9 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 
 ## データ構造
 
+- [区間加算後の数列の識別と復元](range_add_state_ids.md)
 - [動的Fenwick Tree](dynamic_fenwick.md)
+- [動的区間スケジューリング](dynamic_interval_scheduling.md)
 - [動的2次元Fenwick Tree](dynamic_fenwick_2d.md)
 - [動的Li Chao Tree](dynamic_li_chao.md)
 - [動的Union Find](dynamic_union_find.md)
@@ -113,6 +116,7 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 
 ## 数学
 
+- [一次式を割った商の総和とモーメント](floor_sum.md)
 - [二項係数](binomial_coefficient.md)
 - [分数](fraction.md)
 - [ゼータ／メビウス変換と整数篩](zeta_mobius.md)
@@ -169,7 +173,7 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 - [Aho–Corasick法](aho_corasick.md)
 - [Suffix Automaton](suffix_automaton.md)
 - [回文木](palindromic_tree.md)
-- [編集距離](edit_distance.md)
+- [編集距離と編集操作の復元](edit_distance.md)
 - [最長共通部分列](longest_common_subsequence.md)
 - [接頭辞関数とKMP文字列検索](prefix_function.md)
 - [Run Enumerate](run_enumerate.md)
@@ -202,15 +206,19 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 
 ## その他のアルゴリズム
 
-- [最長増加部分列](lis.md)
+- [最長増加部分列（LIS）の長さ・復元・個数・位置別の候補](lis.md)
+- [挿入・削除・置換ができる最長増加部分列](dynamic_lis.md)
+  - [固定した列の区間LIS](static_range_lis.md)・[一点更新と区間の広義LIS](range_nondecreasing_subsequence.md)
+  - [各位置の値を区間から選ぶLIS](interval_lis.md)・[巻き戻せるLIS](rollback_lis.md)・[山型部分列](longest_bitonic_subsequence.md)
+- [一次元・多次元の累積和](prefix_sum.md)
 - [行列変換](matrix_transform.md)
 - [組合せマスク](combination_masks.md)
 - [Radix Sort](radix_sort.md)
-- [Mo / MoWithUpdates](mo.md)
+- [Moのアルゴリズムと更新・二次元への拡張](mo.md)
 - [転倒数と区間転倒数](range_inversions.md)
-- [部分和の復元](subset_sum.md)
-- [個数制限付きナップサック](knapsack.md)
-- [区間の最長増加部分列](static_range_lis.md)
+- [部分和の復元と半分全列挙による数え上げ](subset_sum.md)
+- [作れる部分和と最短の接頭辞](subset_sum_table.md)
+- [ナップサック（個数制限・価値別・疎な状態）](knapsack.md)
 - [凹数列のmin-plus畳み込み](concave_min_plus_convolution.md)
 - [順列の強区間分解木](common_interval_decomposition.md)
 

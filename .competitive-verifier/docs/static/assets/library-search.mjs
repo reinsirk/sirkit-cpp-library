@@ -67,15 +67,17 @@ export function prepareSearchIndex(entries) {
     return entries.map(entry => {
         const basename = entry.source.split("/").at(-1);
         const stem = basename.replace(/\.cpp$/, "");
-        const fields = [[entry.source, 54], [basename, 48], [entry.title, 40], [stem, 36],
+        const names = [[entry.source, 54], [basename, 48], [stem, 36]]
+            .map(([text, weight]) => makeField(normalize(text), weight));
+        const fields = [[entry.title, 40],
                         ...entry.keywords.map(term => [term, 28]),
                         [entry.group, 8], [entry.source.split("/")[0], 8]];
-        const direct = fields.map(([text, weight]) => makeField(normalize(text), weight));
+        const direct = names.concat(fields.map(([text, weight]) => makeField(normalize(text), weight)));
         const related = direct.map(field => {
             const value = canonicalizeAliases(field.value);
             return value === field.value ? field : makeField(value, field.weight);
         });
-        return {entry, direct, related};
+        return {entry, names, direct, related};
     });
 }
 
@@ -107,8 +109,15 @@ export function searchLibraries(index, text) {
     const terms = query.split(" ");
     const canonical = canonicalizeAliases(query);
     const canonicalTerms = canonical.split(" ");
+    const compact = query.replaceAll(" ", "");
+    const exact = [];
     const ranked = [];
-    for (const {entry, direct, related} of index) {
+    for (const {entry, names, direct, related} of index) {
+        // 検索語全体がパスかファイル名に一致するときだけ、用途や別名の一致より優先する。
+        if (names.some(field => field.compact === compact)) {
+            exact.push(entry);
+            continue;
+        }
         const directScore = queryScore(query, terms, direct);
         if (directScore) {
             ranked.push({entry, direct: true, score: directScore});
@@ -119,7 +128,7 @@ export function searchLibraries(index, text) {
     }
     ranked.sort((a, b) => Number(b.direct) - Number(a.direct) || b.score - a.score
                        || a.entry.title.localeCompare(b.entry.title, "ja"));
-    return ranked.map(result => result.entry);
+    return exact.concat(ranked.map(result => result.entry));
 }
 
 function mountSearch(section) {

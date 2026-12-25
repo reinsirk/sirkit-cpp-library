@@ -1,0 +1,37 @@
+{
+  "entries": [
+    {
+      "id": "dynamic_lis_edits",
+      "libraries": [
+        "Algorithm/Dynamic_LIS.cpp"
+      ],
+      "driver": "Verify/current/drivers/dynamic_lis_edits_main.cpp",
+      "title": "挿入・削除・置換の直後に最長増加部分列の長さを求める",
+      "verification_kind": "local_regression",
+      "selection_reason": "同じ列を繰り返し編集し、先頭や末尾への挿入と同値を含む狭義LISを検査する。",
+      "coverage": [
+        "挿入・削除・置換",
+        "同値の扱いと空列",
+        "符号付き64ビット整数の両端"
+      ],
+      "samples": [
+        {
+          "input": "4 3 5\n3 1 4 4\n0 2 2\n2 4 5\n1 1\n",
+          "output": "2\n3\n4\n3\n",
+          "origin": "列に2を挿入し、末尾の4を5に置換してから1を削除する。 二重ループのDPで算出。"
+        },
+        {
+          "input": "0 7 3\n0 0 9223372036854775807\n0 0 -9223372036854775808\n0 2 9223372036854775807\n2 1 0\n1 2\n1 0\n1 0\n",
+          "output": "0\n1\n2\n2\n3\n2\n1\n0\n",
+          "origin": "整数の両端を含む列に同じ値を挿入してから、空になるまで削除する。 二重ループのDPで算出。"
+        },
+        {
+          "input": "5 5 6\n5 4 3 2 1\n2 2 3\n1 1\n0 0 0\n0 5 6\n2 3 4\n",
+          "output": "1\n1\n1\n2\n3\n4\n",
+          "origin": "降順の列の両端を延ばし、途中の値を変更する。 二重ループのDPで算出。"
+        }
+      ],
+      "acl_required": false
+    }
+  ]
+}

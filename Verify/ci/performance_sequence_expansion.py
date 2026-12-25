@@ -16,8 +16,11 @@ LIBRARY_VERIFY_IDS = {
     "Algorithm/Pair_Product_Order.cpp": "pair_product_order",
     "Algorithm/Pair_Sum_Order.cpp": "pair_sum_order_handshake",
     "Algorithm/Parallel_Binary_Search.cpp": "parallel_binary_search_stamp_rally",
+    "Algorithm/Radix_Select.cpp": "radix_select",
     "Algorithm/Range_Mex.cpp": "subarray_mex_histogram",
     "Algorithm/Rollback_LIS.cpp": "rollback_lis_tree",
+    "Algorithm/Small_Sort.cpp": "small_sort",
+    "Algorithm/Sorted_Matrix_Selection.cpp": "sorted_matrix_selection",
     "Algorithm/State_Cycle.cpp": "state_cycle_sequence_sum",
     "Algorithm/Subarray_Median_Order.cpp": "subarray_median_order",
     "Algorithm/Subset_Sum_Meet_In_Middle.cpp": "subset_sum_meet_in_middle_max",
@@ -85,7 +88,22 @@ LIBRARY_VERIFY_IDS = {
     "String/Suffix_Tree.cpp": "suffix_tree_nonoverlapping_repeat",
 }
 
+# Both median drivers solve yukicoder No.275 and print one fractional digit.
+_MEDIAN_PROFILES = (
+    ("even_signed_gap", {"n": 1000}, {"n": 66},
+     "Equal numbers of distinct negative and positive values leave -2 and 1 as the central pair."),
+    ("odd_dense_bucket", {"n": 999}, {"n": 257},
+     "Two outliers straddle a dense band of repeated values paired symmetrically around -253."))
+_MEDIAN_BOUNDS = "1<=N<=1000, all values are integers in [-1000,1000]."
+
 PROFILES = {
+    "radix_select": _MEDIAN_PROFILES,
+    "small_sort": _MEDIAN_PROFILES,
+    "sorted_matrix_selection": (
+        ("scrambled_product_diagonal", {"n": 30000}, {"n": 41},
+         "Products of 10^9-i and 10^9-j decrease by diagonal i+j, then increase from both ends toward the center."),
+        ("repeated_product_boundary", {"n": 29999}, {"n": 37},
+         "Only low-low pairs precede the first mixed product. Both low-high and high-low pairs share its rank block.")),
     "coordinate_compression": (
         ("same_column_decreasing_rows", {"n": 100000}, {"n": 40},
          "Every point has column rank one, while decreasing input rows reverse their ranks."),
@@ -499,6 +517,9 @@ PROFILES = {
 }
 
 VALIDITY = {
+    "radix_select": _MEDIAN_BOUNDS,
+    "small_sort": _MEDIAN_BOUNDS,
+    "sorted_matrix_selection": "1<=N<=30000, 1<=K<=N*N, both length-N arrays contain integers in [1,10^9].",
     "coordinate_compression": "1<=N<=100000, coordinates in [1,10^9], and all pairs distinct.",
     "point_set_mex": "1<=N,Q<=200000; 0<=A_i,x_i<=10^9; every update position is in 1..N.",
     "sliding_window_extrema": "1<=L<=N<=1000000, 1<=A_i<=10^9.",
@@ -698,6 +719,46 @@ def _pair_product(inp, out, n: int, value: int, scenario: str) -> None:
         inp.line(n, half * positive)
         inp.line(*([-value] * half), 0, *([value] * positive))
         out.line(-value * value)
+
+
+def _median(inp, out, n: int, scenario: str) -> None:
+    if scenario == "even_signed_gap":
+        values = []
+        for i in range(n // 2):
+            offset = 998 * i // (n // 2 - 1)
+            values.extend((-2 - offset, 1 + offset))
+        answer = "-0.5"
+    else:
+        # With minimum -1000, all keys in [-256, -250] share one high digit.
+        center = -253
+        values = [-1000, 1000, center]
+        for i in range((n - 3) // 2):
+            values.extend((center - i % 4, center + i % 4))
+        answer = f"{center}.0"
+    inp.line(n)
+    # The stride is coprime to all four lengths and breaks up the paired order.
+    inp.line(*(values[139 * i % n] for i in range(n)))
+    out.line(answer)
+
+
+def _sorted_matrix_selection(inp, out, n: int, scenario: str) -> None:
+    high = 10**9
+    if scenario == "scrambled_product_diagonal":
+        inp.line(n, n * n // 2 + 1)
+        for stride in (139, 251):
+            inp.line(*(high - stride * i % n for i in range(n)))
+        # (high-i)(high-j) = high^2 - high*(i+j) + i*j, with 0 <= i*j < high.
+        # Exactly n*(n-1)/2 entries precede diagonal n-1. Its zero-based
+        # rank n//2 is at distance n//4 from an end, counting each pair twice.
+        d = n // 4
+        out.line((high - d) * (high - (n - 1 - d)))
+    else:
+        low = high // 2
+        pairs = (n // 2) * (n - n // 2)
+        inp.line(n, pairs + 1)
+        inp.line(*(low if i % 2 else high for i in range(n)))
+        inp.line(*(high if i % 2 else low for i in range(n)))
+        out.line(low * high)
 
 
 def _state_cycle(inp, out, n: int, modulus: int, scenario: str) -> None:
@@ -1845,6 +1906,9 @@ def _edit_alignment(inp, out, n, scenario):
 
 
 _GENERATORS = {
+    "radix_select": _median,
+    "small_sort": _median,
+    "sorted_matrix_selection": _sorted_matrix_selection,
     "coordinate_compression": _coordinate_compression,
     "point_set_mex": _point_set_mex,
     "sliding_window_extrema": _sliding_window_extrema,

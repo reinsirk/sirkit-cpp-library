@@ -27,7 +27,12 @@ static void require_impl(bool ok,int line){++checks;if(!ok){std::fprintf(stderr,
 template<class T> static auto key(const T& value){if constexpr(requires{value.value;})return value.value;else return value;}
 struct NoDefault {
  int value;NoDefault()=delete;explicit NoDefault(int v):value(v){}
- friend bool operator<(const NoDefault&a,const NoDefault&b){return a.value<b.value;}
+ struct Comparison { bool value; explicit operator bool() const {return value;} };
+ friend Comparison operator<(const NoDefault&a,const NoDefault&b){return {a.value<b.value};}
+ // 引数依存の名前探索で利用者側の同名関数に転送してはならない。
+ template<bool> friend void LISIndices(const std::vector<NoDefault>&) = delete;
+ template<bool,class> friend void LISIndicesSelected(const std::vector<NoDefault>&) = delete;
+ template<bool,class> friend void LISIndicesImpl(const std::vector<NoDefault>&) = delete;
 };
 struct MoveOnly {
  int value;MoveOnly()=delete;explicit MoveOnly(int v):value(v){}
@@ -58,7 +63,7 @@ template<bool Strict,class T>static void check_extra(const std::vector<T>& value
 template<bool Strict,class T>static void inspect(const std::vector<T>& values,const std::vector<std::size_t>& expected){
  ++cases;const std::size_t length=expected.empty()?0:expected.back();
  const auto prefix=LIS<Strict>(values);require(prefix==expected);require(LISLength<Strict>(values)==length);
- const auto indices=LISIndices<Strict>(values);check_indices<Strict>(values,indices,length);
+ const auto indices=sirkit::LISIndices<Strict>(values);check_indices<Strict>(values,indices,length);
  const auto sequence=LISSequence<Strict>(values);require(sequence.size()==length);std::size_t position=0;
  for(std::size_t i=0;i<sequence.size();++i){if(i){const auto a=key(sequence[i-1]),b=key(sequence[i]);require(Strict?a<b:!(b<a));}while(position<values.size()&&key(values[position])!=key(sequence[i]))++position;require(position<values.size());++position;}
  check_extra<Strict>(values,expected);

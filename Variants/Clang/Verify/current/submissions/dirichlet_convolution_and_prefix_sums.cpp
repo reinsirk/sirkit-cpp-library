@@ -7,81 +7,612 @@
 // 生成版: Clang用。
 // 生成元: Math/Dirichlet_Prefix_Sums.cpp
 // 参考（積xyz<=Nの分割）: https://codeforces.com/blog/entry/117635?#comment-1041002
+// 参考（3つの添字を並べて商を共有する考え方。実装は独自）: https://judge.yosupo.jp/submission/425077
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/dirichlet_prefix_sums.md
 //
 // API一覧
-// [DirichletPrefixSums<T>]
-// DirichletPrefixSums(n): 正整数nについて、相異なるfloor(n/i)を昇順に並べた座標を準備する。O(log log(n+2))時間・O(1)領域。
-// size(): 座標数。quotient(index): 0始まりの指定座標。どちらもO(1)時間。
-// convolution(left,right): 座標順の2つの累積和から、Dirichlet積の累積和を返す。
-// divide(product,divisor,inverse_at_one): divisorとのDirichlet積がproductとなる数列の累積和を返す。
-// inverse(divisor,inverse_at_one): Dirichlet積の逆元の累積和。inverse_at_oneはdivisorの第1項の乗法逆元。
-// 累積和の入出力はsize()要素。T{}は0、T{1}は1。Tに可換環の加減乗算と等値比較が必要。
-// 積・商・逆元はO(n^(2/3))回のT演算・O(sqrt(n))追加領域。
+// DirichletPrefixSums<T>(n): 可換環TでDirichlet積の累積和を扱う。T{}は0、T{1}は1。
+// DirichletPrefixSumsMod<Mod=998244353>(n): 2<=Mod<=2^30、0以上Mod未満のuint32_t用。
+// 正整数nに対してfloor(n/i)の異なる値を昇順の座標とする。構築はO(log log(n+2))時間、O(1)領域。
+// n()/size(): 元のnと座標数。quotient(index): 0始まりの指定座標。index_of(x): 逆引き。なければnullopt。各O(1)。
+// convolution(left,right): 2列のDirichlet積の累積和。divide(product,divisor,inverse_at_one): 商の累積和。
+// inverse(divisor,inverse_at_one): Dirichlet積の逆元の累積和。inverse_at_oneはdivisor[0]の乗法逆元。
+// Mod版ではinverse_at_oneを省略できる。省略して逆元がなければdomain_error。
+// 入出力は座標順の累積和。積・商・逆元はO(n^(2/3))回の環演算、O(sqrt(n))追加領域。
+// Mod版は対応するGCCとCPUでAVX2を使う。SIRKIT_DISABLE_SIMDで標準版を選べる。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
 #include <bit>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <limits>
+#include <optional>
 #include <span>
 #include <stdexcept>
 #include <type_traits>
 #include <vector>
 
+
 // SIRKIT_NAMESPACE_OPEN_V1
 namespace sirkit {
 #ifndef SIRKIT_DIRICHLET_PREFIX_SUMS_DEFINED
 #define SIRKIT_DIRICHLET_PREFIX_SUMS_DEFINED
+namespace detail
+{
+enum class DirichletOperation
+{
+    convolution,
+    divide,
+    inverse
+};
+
 template <class T>
-class DirichletPrefixSums
+struct DirichletPair
+{
+    T first{}, second{};
+};
+
+inline std::uint64_t dirichlet_square_root(std::uint64_t value) noexcept
 {
     using u64 = std::uint64_t;
-
-    static constexpr bool kSignedWord = std::is_integral_v<T> && std::is_signed_v<T>;
-
-    template <class Integer>
-    using UnsignedWord = std::conditional_t<(sizeof(Integer) < sizeof(std::uint32_t)), std::uint32_t,
-                                            std::make_unsigned_t<Integer>>;
-
-    template <class Word>
-    static std::vector<T> signed_values(const std::vector<Word> &source)
+#if !defined(__FAST_MATH__)
+    if constexpr (std::numeric_limits<double>::is_iec559 && std::numeric_limits<double>::digits >= 53)
     {
-        std::vector<T> values;
-        values.reserve(source.size());
-        for (const auto value : source)
+        // 平方数の直前でも真の平方根と次の整数は2^-25より離れている。
+        if (value <= (u64(1) << 48))
         {
-            values.push_back(std::bit_cast<T>(static_cast<std::make_unsigned_t<T>>(value)));
+            return static_cast<u64>(std::sqrt(static_cast<double>(value)));
         }
-        return values;
+    }
+#endif
+    u64 upper = u64{1} << ((std::bit_width(value) + 1) / 2);
+    for (u64 next = (upper + value / upper) / 2; next < upper; next = (upper + value / upper) / 2)
+    {
+        upper = next;
+    }
+    return upper;
+}
+
+// どの加算の直前も上位ビットは0。2項ずつの積は2^61未満。
+// 引く数は2^62以上2^63以下のModの倍数で、下位32ビットは0。
+template <std::uint32_t Mod>
+inline constexpr std::uint64_t kDirichletCut = (((std::uint64_t{1} << 31) / Mod) * Mod) << 32;
+
+#if defined(SIRKIT_DIRICHLET_AVX2)
+template <std::uint32_t Mod>
+struct DirichletAvx2
+{
+    using u32 = std::uint32_t;
+    using u64 = std::uint64_t;
+    using Pair = DirichletPair<u32>;
+    static_assert(sizeof(Pair) == sizeof(u64));
+    static_assert(std::numeric_limits<double>::is_iec559 && std::numeric_limits<double>::digits == 53);
+
+    static __attribute__((target("avx2"), always_inline)) inline __m256i reduce(__m256i x)
+    {
+        const auto correction = _mm256_set1_epi64x(static_cast<std::int64_t>(kDirichletCut<Mod>));
+        return _mm256_sub_epi64(x, _mm256_and_si256(_mm256_srai_epi32(x, 31), correction));
+    }
+    static __attribute__((target("avx2"), always_inline)) inline __m256i dot(__m256i x, __m256i y)
+    {
+        return _mm256_add_epi64(_mm256_mul_epu32(x, y),
+                                _mm256_mul_epu32(_mm256_srli_epi64(x, 32), _mm256_srli_epi64(y, 32)));
+    }
+    // b<=floor(sqrt(d))なので、連続するbでfloor(d/b)は必ず異なる。
+    // 表を使える範囲ではd<2^49。丸め誤差の上限はrowを参照。
+    template <bool Fold>
+    static __attribute__((target("avx2"), always_inline)) inline __m256i step(
+        __m256i sum, __m256d d, const double *inverse, __m256i a, __m256i swapped, const Pair *terms,
+        const Pair *prefix, u64 *partial, u64 *expire)
+    {
+        const auto indices = _mm256_cvttpd_epi32(_mm256_mul_pd(d, _mm256_loadu_pd(inverse)));
+        const u32 i = _mm_extract_epi32(indices, 0);
+        const u32 j = _mm_extract_epi32(indices, 1);
+        const u32 k = _mm_extract_epi32(indices, 2);
+        const u32 l = _mm_extract_epi32(indices, 3);
+        const auto p = _mm256_setr_epi64x(std::bit_cast<u64>(prefix[i]), std::bit_cast<u64>(prefix[j]),
+                                          std::bit_cast<u64>(prefix[k]), std::bit_cast<u64>(prefix[l]));
+        const auto x = _mm256_setr_epi64x(expire[i], expire[j], expire[k], expire[l]);
+        __m256i b, r;
+        std::memcpy(&b, terms, sizeof(b));
+        std::memcpy(&r, partial, sizeof(r));
+        r = reduce(_mm256_add_epi64(r, dot(a, p)));
+        std::memcpy(partial, &r, sizeof(r));
+        const auto y = reduce(_mm256_add_epi64(x, dot(swapped, b)));
+        expire[i] = _mm256_extract_epi64(y, 0);
+        expire[j] = _mm256_extract_epi64(y, 1);
+        expire[k] = _mm256_extract_epi64(y, 2);
+        expire[l] = _mm256_extract_epi64(y, 3);
+        sum = _mm256_add_epi64(sum, dot(b, p));
+        if constexpr (Fold)
+        {
+            return reduce(sum);
+        }
+        return sum;
+    }
+    static __attribute__((target("avx2"))) u64 run(std::size_t first, std::size_t last, double numerator,
+                                                   const double *inverse, Pair term, const Pair *terms,
+                                                   const Pair *prefix, u64 *partial, u64 *expire)
+    {
+        auto sum = _mm256_setzero_si256();
+        const auto x = _mm256_set1_pd(numerator + 0.5);
+        const auto a = _mm256_set1_epi64x(std::bit_cast<u64>(term));
+        const auto swapped = _mm256_set1_epi64x(std::rotl(std::bit_cast<u64>(term), 32));
+        // 1レーンに4積を足しても増分は2^62未満。
+        for (auto b = first; b < last; b += 8)
+        {
+            sum = step<false>(sum, x, inverse + b, a, swapped, terms + b, prefix, partial + b, expire);
+            sum = step<true>(sum, x, inverse + b + 4, a, swapped, terms + b + 4, prefix, partial + b + 4,
+                             expire);
+        }
+        u64 lanes[4];
+        std::memcpy(lanes, &sum, sizeof(sum));
+        return lanes[0] % Mod + lanes[1] % Mod + lanes[2] % Mod + lanes[3] % Mod;
+    }
+};
+#endif
+
+// Mod=0ではTの演算をそのまま使う。それ以外では積の和を64ビットでためる。
+template <class T, std::uint32_t Mod>
+class DirichletWorkspace
+{
+    using u64 = std::uint64_t;
+    using Pair = DirichletPair<T>;
+    using Acc = std::conditional_t<Mod == 0, T, u64>;
+
+    // 積和を遅延できる環では、各座標の全項を足した後でfinishを呼ぶ。
+    // コピーできない積和型では、従来通りTで途中の値を保持する。
+    template <class X, class = void>
+    struct Accumulator
+    {
+        using Type = Acc;
+    };
+    template <class X>
+    struct Accumulator<X, std::void_t<typename X::DirichletProductSum>>
+    {
+        using Candidate = typename X::DirichletProductSum;
+        using Type = std::conditional_t<
+            std::is_copy_constructible_v<Candidate> && std::is_copy_assignable_v<Candidate>, Candidate, Acc>;
+    };
+    using Sum = typename Accumulator<T>::Type;
+    static constexpr bool kSeparate = !std::is_same_v<Sum, Acc>;
+    static Acc read_sum(Sum &sum)
+    {
+        if constexpr (kSeparate)
+        {
+            return sum.finish();
+        }
+        else
+        {
+            return sum;
+        }
+    }
+    static void add_term(Sum &sum, const Pair &a, const Pair &b)
+    {
+        if constexpr (kSeparate)
+        {
+            sum.add(a.first, b.first, a.second, b.second);
+        }
+        else
+        {
+            sum = reduce(sum + dot(a, b));
+        }
+    }
+    static void add_single(Sum &sum, const Acc &term)
+    {
+        if constexpr (kSeparate)
+        {
+            sum.add(term, T{1}, T{}, T{});
+        }
+        else
+        {
+            sum = reduce(sum + term);
+        }
     }
 
-    static void check_signed_unit([[maybe_unused]] T value, [[maybe_unused]] T inverse)
+    using Operation = DirichletOperation;
+    using Table = std::span<const T>;
+
+    u64 n_;
+    std::size_t small_, large_;
+    // 項は(f,g)、累積和は(G,F)の順。内積で対称な2項をまとめる。
+    std::vector<Pair> terms_, prefix_;
+    std::vector<Sum> partial_, expire_;
+    std::vector<double> reciprocals_;
+    static T value(const Acc &x)
+    {
+        if constexpr (Mod != 0)
+        {
+            return static_cast<T>(x % Mod);
+        }
+        else
+        {
+            return x;
+        }
+    }
+    static T add(const T &x, const T &y)
+    {
+        if constexpr (Mod != 0)
+        {
+            return std::min(x + y, x + y - Mod);
+        }
+        else
+        {
+            return x + y;
+        }
+    }
+    static T subtract(const T &x, const T &y)
+    {
+        if constexpr (Mod != 0)
+        {
+            return std::min(x - y, x + Mod - y);
+        }
+        else
+        {
+            return x - y;
+        }
+    }
+    static Acc reduce(Acc x)
+    {
+        if constexpr (Mod != 0)
+        {
+            return x >> 63 ? x - kDirichletCut<Mod> : x;
+        }
+        else
+        {
+            return x;
+        }
+    }
+    static Acc diagonal(const Pair &x)
+    {
+        return Acc(x.first) * x.second;
+    }
+    static Acc dot(const Pair &a, const Pair &b)
+    {
+        if constexpr (Mod == 0 && requires { typename T::DirichletProductSum; })
+        {
+            typename T::DirichletProductSum result{};
+            result.add(a.first, b.first, a.second, b.second);
+            return result.finish();
+        }
+        else
+        {
+            return Acc(a.first) * b.first + Acc(a.second) * b.second;
+        }
+    }
+    static Acc cross(const Pair &a, const Pair &b)
+    {
+        return dot(a, Pair{b.second, b.first});
+    }
+
+    template <Operation Op>
+    void dense(Table f, Table g, const T &inv, T *out)
+    {
+        if constexpr (Op == Operation::convolution)
+        {
+            terms_[1] = {f[0], g[0]};
+            prefix_[1] = {g[0], f[0]};
+            out[0] = value(diagonal(terms_[1]));
+        }
+        else
+        {
+            if constexpr (Op == Operation::inverse)
+            {
+                out[0] = inv;
+            }
+            else
+            {
+                out[0] = value(Acc(inv) * g[0]);
+            }
+            terms_[1] = {f[0], out[0]};
+            prefix_[1] = {out[0], f[0]};
+        }
+        // ブロックの切れ目で小さい因子を走査し直す。幅の上限をsqrt(small_)以上にして、
+        // この走査を全ブロックでO(small_)に抑える。
+        const auto block_size =
+            std::max<std::size_t>(32768, std::size_t{1} << ((std::bit_width(small_) + 1) / 2));
+        // [lo,hi)の積のうち、両因子が2以上ならどちらもlo未満。商も同じ順に解ける。
+        for (std::size_t lo = 2; lo <= small_;)
+        {
+            const auto count = std::min<std::size_t>({lo, small_ + 1 - lo, block_size});
+            const auto hi = lo + count;
+            std::fill_n(expire_.begin(), count, Sum{});
+            for (std::size_t a = 2; a * a < hi; ++a)
+            {
+                const auto u = terms_[a];
+                if (a * a >= lo)
+                {
+                    auto &slot = expire_[a * a - lo];
+                    add_single(slot, diagonal(u));
+                }
+                std::size_t b = std::max(a + 1, (lo + a - 1) / a);
+                for (auto p = a * b; p < hi; p += a, ++b)
+                {
+                    auto &slot = expire_[p - lo];
+                    add_term(slot, Pair{u.second, u.first}, terms_[b]);
+                }
+            }
+            for (auto i = lo; i < hi; ++i)
+            {
+                auto &u = terms_[i];
+                u.first = subtract(f[i - 1], f[i - 2]);
+                const auto rest = read_sum(expire_[i - lo]);
+                T inc{};
+                if constexpr (Op == Operation::convolution)
+                {
+                    u.second = subtract(g[i - 1], g[i - 2]);
+                    inc = value(rest + cross(terms_[1], u));
+                    prefix_[i] = {g[i - 1], f[i - 1]};
+                }
+                else
+                {
+                    T product{};
+                    if constexpr (Op == Operation::divide)
+                    {
+                        product = subtract(g[i - 1], g[i - 2]);
+                    }
+                    const auto known = value(rest + Acc(terms_[1].second) * u.first);
+                    inc = value(Acc(subtract(product, known)) * inv);
+                    u.second = inc;
+                }
+                out[i - 1] = add(out[i - 2], inc);
+                if constexpr (Op != Operation::convolution)
+                {
+                    prefix_[i] = {out[i - 1], f[i - 1]};
+                }
+            }
+            lo = hi;
+        }
+        std::fill_n(expire_.begin(), std::min<std::size_t>(small_, block_size), Sum{});
+    }
+
+    // a<b<=floor(sqrt(d)), d=floor(n/a)。商tを添字a、b、tの3か所で共有する。
+    void row(std::size_t a, std::size_t first, std::size_t last, u64 d)
+    {
+        const auto u = terms_[a];
+        Sum result = partial_[a];
+#if defined(SIRKIT_DIRICHLET_AVX2)
+        if constexpr (Mod != 0)
+        {
+            const auto hi = std::min(last, reciprocals_.size());
+            if (first + 8 <= hi && small_ <= std::numeric_limits<std::int32_t>::max() &&
+                __builtin_cpu_supports("avx2"))
+            {
+                const auto limit = first + (hi - first) / 8 * 8;
+                result = reduce(result + DirichletAvx2<Mod>::run(
+                                             first, limit, static_cast<double>(d), reciprocals_.data(), u,
+                                             terms_.data(), prefix_.data(), partial_.data(), expire_.data()));
+                first = limit;
+            }
+        }
+#endif
+        // t<=small_なのでd<b*(small_+1)。表を使うならd<2^49でd+1/2は正確。
+        // 逆数と積の丸め誤差の合計は3*2^-52*(d+1/2)/b<1/(2b)。
+        for (auto b = first; b < last; ++b)
+        {
+            const auto t = b < reciprocals_.size()
+                               ? static_cast<std::size_t>((static_cast<double>(d) + 0.5) * reciprocals_[b])
+                               : static_cast<std::size_t>(d / b);
+            const auto &v = terms_[b];
+            const auto &p = prefix_[t];
+            add_term(result, v, p);
+            add_term(partial_[b], u, p);
+            add_term(expire_[t], Pair{u.second, u.first}, v);
+        }
+        partial_[a] = result;
+    }
+
+    void triples()
+    {
+#if !defined(__FAST_MATH__)
+        if constexpr (std::numeric_limits<double>::is_iec559 && std::numeric_limits<double>::digits >= 53)
+        {
+            // 逆数の表は2 MiBまで。b*(small_+1)<=2^49となる添字だけを登録する。
+            const auto limit = std::min<u64>({small_ + 1, 262144, (u64{1} << 49) / (small_ + 1)});
+            reciprocals_.resize(static_cast<std::size_t>(limit));
+            for (std::size_t i = 1; i < reciprocals_.size(); ++i)
+            {
+                reciprocals_[i] = 1.0 / static_cast<double>(i);
+            }
+        }
+#endif
+        // c=floor(cbrt(n))。小さな表では各行をその場で最後まで処理する。
+        std::size_t c = 0;
+        const auto single = small_ <= 32768;
+        std::vector<std::size_t> root;
+        if (!single)
+        {
+            root.reserve((std::size_t{1} << ((std::bit_width(n_) + 2) / 3)) + 1);
+            root.push_back(0);
+        }
+        for (std::size_t a = 1; u64{a} * a <= n_ / a; ++a)
+        {
+            const auto d = n_ / a;
+            const auto bound = static_cast<std::size_t>(dirichlet_square_root(d));
+            ++c;
+            if (u64{a} * a > large_)
+            {
+                const auto t = static_cast<std::size_t>(d / a);
+                add_term(partial_[a], terms_[a], prefix_[t]);
+                add_single(expire_[t], diagonal(terms_[a]));
+            }
+            if (single)
+            {
+                const auto first = std::max<std::size_t>(a, large_ / a) + 1;
+                if (first <= bound)
+                {
+                    row(a, first, bound + 1, d);
+                }
+            }
+            else
+            {
+                root.push_back(bound);
+            }
+            // z=a<=cの行は2方向から数えるので、重複する正方形を引く。
+            if constexpr (Mod != 0)
+            {
+                partial_[a] = reduce(partial_[a] + u64{Mod} * Mod - diagonal(prefix_[bound]));
+            }
+            else
+            {
+                add_single(partial_[a], T{} - diagonal(prefix_[bound]));
+            }
+        }
+        if (!single)
+        {
+            // 各帯で使うtを近づける。幅をc以上にして行の区切りを合計O(sqrt(n))に抑える。
+            const auto width = std::max<std::size_t>(32768, c);
+            for (auto lo = c; lo <= small_;)
+            {
+                const auto hi = std::min(small_ + 1, lo + width);
+                for (std::size_t a = 1; a <= c; ++a)
+                {
+                    const auto d = n_ / a;
+                    const auto first = std::max<u64>(a, d / hi) + 1;
+                    const auto last = std::min<u64>(root[a], d / lo) + 1;
+                    if (first < last)
+                    {
+                        row(a, static_cast<std::size_t>(first), static_cast<std::size_t>(last), d);
+                    }
+                }
+                lo = hi;
+            }
+        }
+        // z>cは両因子がz以下の部分を維持する。積が上限を越した項を先に除く。
+        Acc inside = diagonal(prefix_[c]);
+        for (std::size_t z = c + 1; z <= large_; ++z)
+        {
+            const auto v = static_cast<std::size_t>(n_ / (u64{z} * z));
+            if constexpr (Mod != 0)
+            {
+                inside = reduce(inside + Mod - value(expire_[z - 1]) + dot(terms_[z], prefix_[v]));
+                partial_[z] =
+                    reduce(partial_[z] + value(inside) + 2 * u64{Mod} * Mod - cross(prefix_[z], prefix_[v]));
+            }
+            else
+            {
+                inside += dot(terms_[z], prefix_[v]) - read_sum(expire_[z - 1]);
+                add_single(partial_[z], inside - cross(prefix_[z], prefix_[v]));
+            }
+        }
+    }
+
+    template <Operation Op>
+    void finish(Table f, Table g, const T &inv, T *out)
+    {
+        // az<=large_なら大きい側の累積和を使う。a>=2なら添字azの値は既に決まっている。
+        for (auto z = large_; z > 0; --z)
+        {
+            const auto idx = small_ + large_ - z;
+            Sum buffer = partial_[z];
+            if constexpr (Op == Operation::convolution)
+            {
+                add_term(buffer, terms_[1], Pair{g[idx], f[idx]});
+            }
+            else
+            {
+                add_single(buffer, Acc(terms_[1].second) * f[idx]);
+            }
+            const auto last = large_ / z;
+            for (std::size_t a = 2; a <= last; ++a)
+            {
+                add_term(buffer, terms_[a], prefix_[z * a]);
+            }
+            const auto sum = read_sum(buffer);
+            if constexpr (Op == Operation::convolution)
+            {
+                out[idx] = value(sum);
+                prefix_[z] = {g[idx], f[idx]};
+            }
+            else
+            {
+                const auto product = Op == Operation::inverse ? T{1} : g[idx];
+                out[idx] = value(Acc(subtract(product, value(sum))) * inv);
+                prefix_[z] = {out[idx], f[idx]};
+            }
+        }
+    }
+
+public:
+    DirichletWorkspace(u64 n, std::size_t small, std::size_t large)
+        : n_(n), small_(small), large_(large), terms_(small + 1), prefix_(small + 1), partial_(small + 1),
+          expire_(small + 1)
+    {
+    }
+
+    template <Operation Op>
+    std::vector<T> compute(Table f, Table g, const T &inv)
+    {
+        std::vector<T> out(small_ + large_);
+        dense<Op>(f, g, inv, out.data());
+        triples();
+        finish<Op>(f, g, inv, out.data());
+        return out;
+    }
+};
+
+template <class T, std::uint32_t Mod>
+class DirichletLayout
+{
+    using u64 = std::uint64_t;
+    using Operation = DirichletOperation;
+    using Table = std::span<const T>;
+
+    u64 n_;
+    u64 small_;
+    u64 large_;
+
+    void check_shape([[maybe_unused]] Table table) const
     {
 #ifndef SKIP_RUNTIME_CHECKS
-        if ((value != T{1} && value != T{-1}) || value != inverse)
+        if (table.size() != size())
+        {
+            throw std::invalid_argument("DirichletPrefixSums: prefix table size");
+        }
+        if constexpr (Mod != 0)
+        {
+            for (auto x : table)
+            {
+                if (x >= Mod)
+                {
+                    throw std::invalid_argument("DirichletPrefixSumsMod: residue");
+                }
+            }
+        }
+#endif
+    }
+    static void check_unit([[maybe_unused]] T value, [[maybe_unused]] T inverse)
+    {
+#ifndef SKIP_RUNTIME_CHECKS
+        bool ok;
+        if constexpr (Mod != 0)
+        {
+            ok = inverse < Mod && u64{value} * inverse % Mod == 1;
+        }
+        else if constexpr (std::is_integral_v<T> && std::is_signed_v<T>)
+        {
+            ok = (value == T{1} || value == T{-1}) && value == inverse;
+        }
+        else if constexpr (std::is_integral_v<T> && sizeof(T) < sizeof(std::uint32_t))
+        {
+            ok = static_cast<T>(std::uint32_t{value} * inverse) == T{1};
+        }
+        else
+        {
+            ok = value * inverse == T{1};
+        }
+        if (!ok)
         {
             throw std::invalid_argument("DirichletPrefixSums: invalid inverse_at_one");
         }
 #endif
     }
 
-    u64 n_;
-    u64 small_;
-    u64 large_;
-
-    static u64 square_root(u64 value) noexcept
-    {
-        u64 upper = u64{1} << ((std::bit_width(value) + 1) / 2);
-        for (u64 next = (upper + value / upper) / 2; next < upper; next = (upper + value / upper) / 2)
-        {
-            upper = next;
-        }
-        return upper;
-    }
-
-    std::size_t table_size() const
+    template <Operation Op>
+    std::vector<T> compute(Table f, Table g, const T &inverse) const
     {
         if constexpr (sizeof(std::size_t) < sizeof(u64))
         {
@@ -90,229 +621,113 @@ class DirichletPrefixSums
                 throw std::length_error("DirichletPrefixSums: table size");
             }
         }
-        return static_cast<std::size_t>(size());
-    }
-
-    void check_shape([[maybe_unused]] std::span<const T> values) const
-    {
-#ifndef SKIP_RUNTIME_CHECKS
-        if (values.size() != size())
+        check_shape(f);
+        if constexpr (Op != Operation::inverse)
         {
-            throw std::invalid_argument("DirichletPrefixSums: prefix table size");
+            check_shape(g);
         }
-#endif
-    }
-
-    static const T &prefix(std::span<const T> values, u64 one_based)
-    {
-        return values[static_cast<std::size_t>(one_based - 1)];
-    }
-
-    std::vector<T> coefficients(std::span<const T> values) const
-    {
-        std::vector<T> result(static_cast<std::size_t>(small_) + 1);
-        result[1] = values[0];
-        for (u64 i = 2; i <= small_; ++i)
+        if constexpr (Op != Operation::convolution)
         {
-            result[i] = prefix(values, i) - prefix(values, i - 1);
+            check_unit(f[0], inverse);
         }
-        return result;
-    }
 
-    class ReciprocalQuotients
-    {
-#if defined(__SIZEOF_INT128__) && !defined(SIRKIT_FORCE_STANDARD_ARITHMETIC)
-        std::vector<u64> inverse_;
-#endif
-
-    public:
-        explicit ReciprocalQuotients([[maybe_unused]] u64 size)
-#if defined(__SIZEOF_INT128__) && !defined(SIRKIT_FORCE_STANDARD_ARITHMETIC)
-            : inverse_(size + 1)
-#endif
+        if constexpr (Mod != 0)
         {
-#if defined(__SIZEOF_INT128__) && !defined(SIRKIT_FORCE_STANDARD_ARITHMETIC)
-            for (u64 divisor = 1; divisor <= size; ++divisor)
+            // 累積和が定数なら、第1項だけを持つ列と全座標で区別できない。
+            // その列との積は定数倍だけで求まる。
+            const auto constant = [](Table table)
             {
-                inverse_[divisor] = std::numeric_limits<u64>::max() / divisor;
+                return table.front() == table.back() && std::all_of(table.begin(), table.end(),
+                                                                    [first = table.front()](T x)
+                                                                    {
+                                                                        return x == first;
+                                                                    });
+            };
+            const auto scale = [](Table table, T k)
+            {
+                std::vector<T> result(table.size());
+                for (std::size_t i = 0; i < table.size(); ++i)
+                {
+                    result[i] = static_cast<T>(u64{k} * table[i] % Mod);
+                }
+                return result;
+            };
+            if (constant(f))
+            {
+                if constexpr (Op == Operation::inverse)
+                {
+                    return std::vector<T>(f.size(), inverse);
+                }
+                else
+                {
+                    return scale(g, Op == Operation::convolution ? f[0] : inverse);
+                }
             }
-#endif
+            if constexpr (Op == Operation::convolution)
+            {
+                if (constant(g))
+                {
+                    return scale(f, g[0]);
+                }
+            }
         }
-
-        [[nodiscard]] u64 divide(u64 dividend, u64 divisor) const noexcept
+        const auto small = static_cast<std::size_t>(small_);
+        const auto large = static_cast<std::size_t>(large_);
+        if constexpr (std::is_integral_v<T> && (std::is_signed_v<T> || sizeof(T) < sizeof(std::uint32_t)))
         {
-#if defined(__SIZEOF_INT128__) && !defined(SIRKIT_FORCE_STANDARD_ARITHMETIC)
-            // The high half rounds down at most one quotient below exact.
-            const auto estimate = static_cast<u64>((static_cast<__uint128_t>(dividend) * inverse_[divisor]) >> 64);
-            return estimate + (dividend - estimate * divisor >= divisor);
-#else
-            return dividend / divisor;
-#endif
-        }
-    };
-
-    struct ScalarProductSum
-    {
-        T sum{};
-
-        void add(const T &a, const T &b, const T &c, const T &d)
-        {
-            sum += a * b + c * d;
-        }
-
-        [[nodiscard]] T finish() const
-        {
-            return sum;
-        }
-    };
-
-    [[nodiscard]] static auto product_sum()
-    {
-        if constexpr (requires { typename T::DirichletProductSum; })
-        {
-            return typename T::DirichletProductSum{};
+            // 符号付きのオーバーフローと小整数型のintへの昇格を避ける。
+            using Bits = std::make_unsigned_t<T>;
+            using Word = std::conditional_t<(sizeof(T) < sizeof(std::uint32_t)), std::uint32_t, Bits>;
+            std::vector<Word> a(f.begin(), f.end()), b;
+            if constexpr (Op != Operation::inverse)
+            {
+                b.assign(g.begin(), g.end());
+            }
+            DirichletWorkspace<Word, 0> work(n_, small, large);
+            const auto raw = work.template compute<Op>(a, b, static_cast<Word>(inverse));
+            std::vector<T> answer;
+            answer.reserve(raw.size());
+            for (auto x : raw)
+            {
+                answer.push_back(std::bit_cast<T>(static_cast<Bits>(x)));
+            }
+            return answer;
         }
         else
         {
-            return ScalarProductSum{};
+            DirichletWorkspace<T, Mod> work(n_, small, large);
+            return work.template compute<Op>(f, g, inverse);
         }
     }
 
-    [[nodiscard]] static T product_pair(const T &a, const T &b, const T &c, const T &d)
+protected:
+    T inverse_first(Table divisor) const
     {
-        auto sum = product_sum();
-        sum.add(a, b, c, d);
-        return sum.finish();
-    }
-
-    static T block_row(u64 b, u64 limit, std::span<const T> left, std::span<const T> right,
-                       const std::vector<T> &f, const std::vector<T> &g)
-    {
-        return product_pair(f[b], prefix(right, limit), g[b], prefix(left, limit)) -
-               (b == limit ? f[b] * g[b] : T{});
-    }
-
-    std::vector<T> small_pairs(std::span<const T> left, std::span<const T> right,
-                               const std::vector<T> &f, const std::vector<T> &g,
-                               const ReciprocalQuotients &quotients) const
-    {
-        std::vector<T> differences(static_cast<std::size_t>(large_) + 1);
-        // Contributions with ab <= floor(sqrt(n)) are already present
-        // at the first large coordinate. Each row ends when z crosses b.
-        T initial{};
-        for (u64 b = 1; b <= large_; ++b)
-        {
-            const auto limit = std::min(b, n_ / b / b);
-            const auto dense_limit = std::min(limit, small_ / b);
-            initial += block_row(b, dense_limit, left, right, f, g);
-            differences[large_ - b + 1] -= block_row(b, limit, left, right, f, g);
-        }
-        differences[0] = initial;
-        // Scatter the remaining products in increasing order of the
-        // larger factor. Each starts at z = floor(n / (ab)).
-        for (u64 a = 1; a <= large_; ++a)
-        {
-            const auto numerator = n_ / a;
-            const auto end = std::min(large_, square_root(numerator));
-            if (a > end)
-            {
-                break;
-            }
-            const auto begin = small_ / a + 1;
-            const auto f_a = f[a];
-            const auto g_a = g[a];
-            if (a >= begin)
-            {
-                differences[large_ - quotients.divide(numerator, a)] += f_a * g_a;
-            }
-            for (u64 b = std::max(begin, a + 1); b <= end; ++b)
-            {
-                const auto d = quotients.divide(numerator, b);
-                differences[large_ - d] += product_pair(f_a, g[b], g_a, f[b]);
-            }
-        }
-        return differences;
-    }
-
-    T large_pairs(u64 z, u64 x, u64 root, u64 first, std::span<const T> left, std::span<const T> right,
-                  const std::vector<T> &f, const std::vector<T> &g,
-                  const ReciprocalQuotients &quotients) const
-    {
-        const u64 limit = std::min(root, x / (z + 1));
-        const u64 direct = std::min(limit, large_ / z);
-        // Subtract the shared lower endpoints in bulk. If z<root, the
-        // two prefix rectangles overlap, leaving two square corrections.
-        const auto excluded = root > z
-                                  ? product_pair(prefix(left, root), prefix(right, root), prefix(left, z), prefix(right, z))
-                                  : product_pair(prefix(left, limit), prefix(right, z), prefix(right, limit), prefix(left, z));
-        auto positive = product_sum();
-        const auto accumulate = [&](u64 a, u64 high)
-        {
-            positive.add(f[a], prefix(right, high), g[a], prefix(left, high));
-        };
-        const auto top = size() + 1;
-        for (u64 a = first, high = top - first * z; a <= direct; ++a, high -= z)
-        {
-            accumulate(a, high);
-        }
-        for (u64 a = std::max(first, direct + 1); a <= limit; ++a)
-        {
-            accumulate(a, quotients.divide(x, a));
-        }
-        return positive.finish() - excluded;
-    }
-
-    template <class Product>
-    std::vector<T> solve(std::span<const T> divisor, T inverse_at_one, const Product &product) const
-    {
-        const auto count = table_size();
-        check_shape(divisor);
 #ifndef SKIP_RUNTIME_CHECKS
-        if (!(divisor[0] * inverse_at_one == T{1}))
+        if (divisor.size() != size() || divisor.front() >= Mod)
         {
-            throw std::invalid_argument("DirichletPrefixSums: invalid inverse_at_one");
+            throw std::invalid_argument("DirichletPrefixSumsMod: divisor");
         }
 #endif
-        const auto divisor_coefficients = coefficients(divisor);
-        const auto dense_size = static_cast<std::size_t>(small_) + 1;
-        std::vector<T> answer(count), solved(dense_size), pending(dense_size);
-        T previous_product{}, total{};
-        for (u64 i = 1; i <= small_; ++i)
+        std::int64_t a = Mod, b = divisor[0], x = 0, y = 1;
+        while (b != 0)
         {
-            const T next_product = product(i);
-            solved[i] = (next_product - previous_product - pending[i]) * inverse_at_one;
-            previous_product = next_product;
-            total += solved[i];
-            answer[i - 1] = total;
-            for (u64 j = 2; j <= small_ / i; ++j)
-            {
-                pending[i * j] += solved[i] * divisor_coefficients[j];
-            }
+            const auto quotient = a / b;
+            const auto next = a - quotient * b, coeff = x - quotient * y;
+            a = b;
+            b = next;
+            x = y;
+            y = coeff;
         }
-        const ReciprocalQuotients quotients(small_);
-        const auto differences = small_pairs(divisor, answer, divisor_coefficients, solved, quotients);
-        T fixed{};
-        u64 root = 0;
-        for (u64 offset = 0; offset < large_; ++offset)
+        if (a != 1)
         {
-            const auto z = large_ - offset;
-            const auto rank = small_ + offset + 1;
-            fixed += differences[offset];
-            const auto x = n_ / z;
-            while (root < small_ && (root + 1) * (root + 1) <= x)
-            {
-                ++root;
-            }
-            const auto tail = large_pairs(z, x, root, 2, divisor, answer, divisor_coefficients, solved, quotients);
-            // 大きい累積和で未知なのは、divisor(1)と掛かるanswer(rank)だけ。
-            const auto cross = solved[1] * prefix(divisor, rank);
-            answer[rank - 1] = (product(rank) - fixed - tail - cross) * inverse_at_one;
+            throw std::domain_error("DirichletPrefixSumsMod: first term has no inverse");
         }
-        return answer;
+        return static_cast<T>(x < 0 ? x + Mod : x);
     }
 
 public:
-    explicit DirichletPrefixSums(u64 n) : n_(n)
+    explicit DirichletLayout(u64 n) : n_(n)
     {
 #ifndef SKIP_RUNTIME_CHECKS
         if (n == 0)
@@ -320,10 +735,14 @@ public:
             throw std::invalid_argument("DirichletPrefixSums: positive n required");
         }
 #endif
-        small_ = square_root(n);
+        small_ = dirichlet_square_root(n);
         large_ = n / (small_ + 1);
     }
 
+    [[nodiscard]] u64 n() const noexcept
+    {
+        return n_;
+    }
     [[nodiscard]] u64 size() const noexcept
     {
         return small_ + large_;
@@ -339,91 +758,74 @@ public:
 #endif
         return index < small_ ? index + 1 : n_ / (size() - index);
     }
-
-    [[nodiscard]] std::vector<T> convolution(std::span<const T> left, std::span<const T> right) const
+    [[nodiscard]] std::optional<u64> index_of(u64 x) const noexcept
     {
-        check_shape(left);
-        check_shape(right);
-        if constexpr (kSignedWord)
+        if (x == 0 || x > n_)
         {
-            using Word = UnsignedWord<T>;
-            const DirichletPrefixSums<Word> arithmetic(n_);
-            const std::vector<Word> a(left.begin(), left.end()), b(right.begin(), right.end());
-            return signed_values(arithmetic.convolution(a, b));
+            return std::nullopt;
         }
-        const auto count = table_size();
-        const auto left_coefficients = coefficients(left);
-        const auto right_coefficients = coefficients(right);
-        std::vector<T> answer(count);
-        for (u64 a = 1; a <= small_; ++a)
+        if (x <= small_)
         {
-            for (u64 b = 1; b <= small_ / a; ++b)
-            {
-                answer[a * b - 1] += left_coefficients[a] * right_coefficients[b];
-            }
+            return x - 1;
         }
-        for (u64 i = 1; i < small_; ++i)
+        const auto d = n_ / x;
+        if (n_ / d != x)
         {
-            answer[i] += answer[i - 1];
+            return std::nullopt;
         }
-        const ReciprocalQuotients quotients(small_);
-        const auto differences = small_pairs(left, right, left_coefficients, right_coefficients, quotients);
-        T fixed{};
-        u64 root = 0;
-        for (u64 offset = 0; offset < large_; ++offset)
-        {
-            const auto z = large_ - offset;
-            fixed += differences[offset];
-            const auto x = n_ / z;
-            while (root < small_ && (root + 1) * (root + 1) <= x)
-            {
-                ++root;
-            }
-            answer[small_ + offset] = fixed + large_pairs(z, x, root, 1, left, right, left_coefficients,
-                                                          right_coefficients, quotients);
-        }
-        return answer;
+        return size() - d;
     }
 
-    [[nodiscard]] std::vector<T> divide(std::span<const T> product, std::span<const T> divisor, T inverse_at_one) const
+    [[nodiscard]] std::vector<T> convolution(Table left, Table right) const
     {
-        check_shape(product);
-        if constexpr (kSignedWord)
-        {
-            check_shape(divisor);
-            check_signed_unit(divisor.front(), inverse_at_one);
-            using Word = UnsignedWord<T>;
-            const DirichletPrefixSums<Word> arithmetic(n_);
-            const std::vector<Word> a(product.begin(), product.end()), b(divisor.begin(), divisor.end());
-            return signed_values(arithmetic.divide(a, b, static_cast<Word>(inverse_at_one)));
-        }
-        else
-        {
-            const auto get_product_prefix = [product](u64 rank)
-            {
-                return prefix(product, rank);
-            };
-            return solve(divisor, inverse_at_one, get_product_prefix);
-        }
+        return compute<Operation::convolution>(left, right, T{});
     }
-
-    [[nodiscard]] std::vector<T> inverse(std::span<const T> divisor, T inverse_at_one) const
+    [[nodiscard]] std::vector<T> divide(Table product, Table divisor, T inverse_at_one) const
     {
-        if constexpr (kSignedWord)
-        {
-            check_shape(divisor);
-            check_signed_unit(divisor.front(), inverse_at_one);
-            using Word = UnsignedWord<T>;
-            const DirichletPrefixSums<Word> arithmetic(n_);
-            const std::vector<Word> values(divisor.begin(), divisor.end());
-            return signed_values(arithmetic.inverse(values, static_cast<Word>(inverse_at_one)));
-        }
-        return solve(divisor, inverse_at_one, [](u64)
-                     {
-                         return T{1};
-                     });
+        return compute<Operation::divide>(divisor, product, inverse_at_one);
+    }
+    [[nodiscard]] std::vector<T> inverse(Table divisor, T inverse_at_one) const
+    {
+        return compute<Operation::inverse>(divisor, {}, inverse_at_one);
     }
 };
+} // namespace detail
+
+template <class T>
+class DirichletPrefixSums : public detail::DirichletLayout<T, 0>
+{
+public:
+    explicit DirichletPrefixSums(std::uint64_t n) : detail::DirichletLayout<T, 0>(n)
+    {
+    }
+};
+
+template <std::uint32_t Mod = 998244353>
+class DirichletPrefixSumsMod : public detail::DirichletLayout<std::uint32_t, Mod>
+{
+    static_assert(2 <= Mod && Mod <= (std::uint32_t{1} << 30));
+    using Base = detail::DirichletLayout<std::uint32_t, Mod>;
+    using Table = std::span<const std::uint32_t>;
+
+public:
+    explicit DirichletPrefixSumsMod(std::uint64_t n) : Base(n)
+    {
+    }
+    using Base::divide;
+    using Base::inverse;
+
+    [[nodiscard]] std::vector<std::uint32_t> divide(Table product, Table divisor) const
+    {
+        return Base::divide(product, divisor, this->inverse_first(divisor));
+    }
+    [[nodiscard]] std::vector<std::uint32_t> inverse(Table divisor) const
+    {
+        return Base::inverse(divisor, this->inverse_first(divisor));
+    }
+};
+#endif
+#ifdef SIRKIT_DIRICHLET_AVX2
+#undef SIRKIT_DIRICHLET_AVX2
 #endif
 
 } // namespace sirkit
@@ -435,426 +837,240 @@ namespace sirkit {}
 using namespace sirkit;
 
 // SPDX-License-Identifier: CC0-1.0
-// Verify I/O: Verify/current/common/fast_io.hpp
+// Verify support: Verify/current/common/unsigned_block_input.hpp
 // SPDX-License-Identifier: CC0-1.0
 #include <algorithm>
 #include <array>
-#include <charconv>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
-#include <limits>
-#include <stdexcept>
-#include <string>
-#include <string_view>
-#include <type_traits>
-#include <vector>
+#include <span>
 
-#ifndef SIRKIT_VERIFY_FAST_IO_DEFINED
-#define SIRKIT_VERIFY_FAST_IO_DEFINED
+#ifndef SIRKIT_VERIFY_UNSIGNED_BLOCK_INPUT_DEFINED
+#define SIRKIT_VERIFY_UNSIGNED_BLOCK_INPUT_DEFINED
 
-// VerifyInput(file=stdin): 非所有のFILEから読む。別の入力方式と混用しない。
-// >> 整数: 64bit以下の十進整数を読む。検査省略時は値域内の正しい入力を前提とする。
-// >> char/string: 空白を飛ばし、1文字／空白までの文字列を読む。
-// >> 浮動小数点: 十進文字列を変換する。通常のCロケールで使う。
-// bool / !: 直前までの読み取りが成功しているか／失敗したかを返す。
-class VerifyInput {
-    static constexpr std::size_t buffer_size = 1 << 17;
-    std::FILE* file_;
-    std::array<unsigned char, buffer_size + 1> buffer_;
-    std::size_t position_ = 0, size_ = 0;
-    bool good_ = true;
-
-    int peek() {
-        if (position_ == size_) {
-            size_ = std::fread(buffer_.data(), 1, buffer_size, file_);
-            buffer_[size_] = 0; // 補充後の末尾は常に数字でない番兵。
-            position_ = 0;
-            if (size_ == 0) return EOF;
-        }
-        return buffer_[position_];
-    }
-
-    int skip_space() {
-        int c;
-        while ((c = peek()) != EOF && c <= ' ') ++position_;
-        if (c == EOF) good_ = false;
-        return c;
-    }
-
-public:
-    explicit VerifyInput(std::FILE* file = stdin) : file_(file) {}
-    VerifyInput(const VerifyInput&) = delete;
-    VerifyInput& operator=(const VerifyInput&) = delete;
-
-    explicit operator bool() const noexcept { return good_; }
-    bool operator!() const noexcept { return !good_; }
-
-    template<class T>
-        requires (std::is_integral_v<T> && sizeof(T) <= sizeof(std::uint64_t)
-                  && !std::is_same_v<T, char>)
-    VerifyInput& operator>>(T& result) {
-        if (!good_) return *this;
-        int c = skip_space();
-        if (c == EOF) return *this;
-        bool negative = false;
-        if (c == '-' || c == '+') {
-            negative = c == '-';
-            ++position_;
-            c = peek();
-        }
-        if (c == EOF) {
-            good_ = false;
-            return *this;
-        }
-#ifndef SKIP_RUNTIME_CHECKS
-        if (c < '0' || c > '9') {
-            good_ = false;
-            return *this;
-        }
-        // 先頭の0を除けば、20桁以下の末尾直前の値はuint64_tに収まる。
-        while (c == '0') {
-            ++position_;
-            c = peek();
-        }
-        std::uint64_t previous = 0;
-        unsigned last_digit = 0;
-        std::size_t digits = 0;
-#endif
-        std::uint64_t value = 0;
-#ifdef SKIP_RUNTIME_CHECKS
-        // バッファ末尾の番兵で内側の範囲判定を省き、数字が境界をまたぐときだけ補充する。
-        for (;;) {
-            const unsigned char* first = buffer_.data() + position_;
-            const unsigned char* cursor = first;
-            while (static_cast<unsigned>(*cursor - '0') < 10) {
-                value = value * 10 + static_cast<unsigned>(*cursor - '0');
-                ++cursor;
-            }
-            position_ += static_cast<std::size_t>(cursor - first);
-            if (position_ != size_) break;
-            c = peek();
-            if (c == EOF) break;
-        }
-#else
-        while (c >= '0' && c <= '9') {
-            previous = value;
-            last_digit = static_cast<unsigned>(c - '0');
-            if (digits <= 20) ++digits;
-            value = value * 10 + static_cast<unsigned>(c - '0');
-            ++position_;
-            c = peek();
-        }
-#endif
-#ifndef SKIP_RUNTIME_CHECKS
-        constexpr auto maximum = std::numeric_limits<std::uint64_t>::max();
-        if ((c != EOF && c > ' ') || digits > 20
-            || (digits == 20 && (previous > maximum / 10
-                || (previous == maximum / 10 && last_digit > maximum % 10)))) {
-            good_ = false;
-            return *this;
-        }
-        std::uint64_t limit = static_cast<std::uint64_t>(std::numeric_limits<T>::max());
-        if constexpr (std::is_signed_v<T>) limit += negative;
-        else if (negative && value != 0) good_ = false;
-        if (value > limit) good_ = false;
-        if (!good_) return *this;
-#endif
-        if constexpr (std::is_signed_v<T>) {
-            constexpr std::uint64_t minimum_magnitude =
-                static_cast<std::uint64_t>(std::numeric_limits<T>::max()) + 1;
-            // -(最小値)は評価せず、絶対値が最大値+1のときだけ最小値を使う。
-            result = negative
-                ? (value == minimum_magnitude ? std::numeric_limits<T>::min()
-                                  : static_cast<T>(-static_cast<T>(value)))
-                : static_cast<T>(value);
-        } else result = static_cast<T>(value);
-        return *this;
-    }
-
-    VerifyInput& operator>>(char& result) {
-        if (!good_) return *this;
-        const int c = skip_space();
-        if (c != EOF) {
-            result = static_cast<char>(c);
-            ++position_;
-        }
-        return *this;
-    }
-
-    VerifyInput& operator>>(std::string& result) {
-        if (!good_) return *this;
-        int c = skip_space();
-        if (c == EOF) return *this;
-        result.clear();
-        for (;;) {
-            const std::size_t first = position_;
-            while (position_ < size_ && buffer_[position_] > ' ') ++position_;
-            result.append(reinterpret_cast<const char*>(buffer_.data() + first), position_ - first);
-            if (position_ != size_ || peek() == EOF) break;
-        }
-        return *this;
-    }
-
-    template<class T> requires std::is_floating_point_v<T>
-    VerifyInput& operator>>(T& result) {
-        std::string token;
-        *this >> token;
-        if (!good_) return *this;
-#ifndef SKIP_RUNTIME_CHECKS
-        char* end = nullptr;
-        const long double value = std::strtold(token.c_str(), &end);
-        if (end != token.c_str() + token.size()) good_ = false;
-        else result = static_cast<T>(value);
-#else
-        result = static_cast<T>(std::strtold(token.c_str(), nullptr));
-#endif
-        return *this;
-    }
-};
-
-// VerifyOutput(file=stdout): 非所有のFILEへ書く。破棄時にflushし、FILEは閉じない。
-// << 整数/char/文字列/浮動小数点: 値を出力する。整数は64bit以下に対応する。
-// fixed(digits): 浮動小数点を小数点以下digits桁で出力する（digits>=0）。
-// flush(): バッファの内容をFILEへ渡す。bool / !で書き込み失敗を確認できる。
-class VerifyOutput {
-    static constexpr std::size_t buffer_size = 1 << 17;
-    std::FILE* file_;
-    std::array<char, buffer_size> buffer_;
-    std::size_t size_ = 0;
-    int precision_ = 6;
-    bool fixed_ = false, good_ = true;
-
-    void write(std::string_view text) {
-        while (!text.empty() && good_) {
-            if (size_ == buffer_.size()) flush();
-            const auto count = std::min(text.size(), buffer_.size() - size_);
-            std::memcpy(buffer_.data() + size_, text.data(), count);
-            size_ += count;
-            text.remove_prefix(count);
-        }
-    }
-
-public:
-    explicit VerifyOutput(std::FILE* file = stdout) : file_(file) {}
-    VerifyOutput(const VerifyOutput&) = delete;
-    VerifyOutput& operator=(const VerifyOutput&) = delete;
-    ~VerifyOutput() { flush(); }
-
-    explicit operator bool() const noexcept { return good_; }
-    bool operator!() const noexcept { return !good_; }
-
-    VerifyOutput& fixed(int digits) {
-        if (digits < 0) throw std::invalid_argument("negative output precision");
-        fixed_ = true;
-        precision_ = digits;
-        return *this;
-    }
-
-    void flush() noexcept {
-        std::size_t written = 0;
-        while (written < size_ && good_) {
-            const auto count = std::fwrite(buffer_.data() + written, 1, size_ - written, file_);
-            if (count == 0) good_ = false;
-            written += count;
-        }
-        size_ = 0;
-    }
-
-    template<class T>
-        requires (std::is_integral_v<T> && sizeof(T) <= sizeof(std::uint64_t)
-                  && !std::is_same_v<T, char>)
-    VerifyOutput& operator<<(T value) {
-        if constexpr (std::is_same_v<T, bool>) return *this << static_cast<char>('0' + value);
-        else {
-            constexpr std::size_t capacity = std::numeric_limits<std::uint64_t>::digits10 + 3;
-            if (buffer_.size() - size_ < capacity) flush();
-            if (!good_) return *this;
-            const auto end = std::to_chars(buffer_.data() + size_, buffer_.data() + size_ + capacity, value).ptr;
-            size_ = static_cast<std::size_t>(end - buffer_.data());
-            return *this;
-        }
-    }
-
-    VerifyOutput& operator<<(char value) {
-        if (size_ == buffer_.size()) flush();
-        if (good_) buffer_[size_++] = value;
-        return *this;
-    }
-
-    VerifyOutput& operator<<(std::string_view value) { write(value); return *this; }
-    VerifyOutput& operator<<(const std::string& value) { write(value); return *this; }
-    VerifyOutput& operator<<(const char* value) { write(value); return *this; }
-
-    template<class T> requires std::is_floating_point_v<T>
-    VerifyOutput& operator<<(T value) {
-        char local[128];
-        const char* format = fixed_ ? "%.*Lf" : "%.*Lg";
-        const int count = std::snprintf(local, sizeof(local), format, precision_,
-                                        static_cast<long double>(value));
-        if (count < 0) good_ = false;
-        else if (static_cast<std::size_t>(count) < sizeof(local))
-            write(std::string_view(local, static_cast<std::size_t>(count)));
-        else {
-            std::vector<char> text(static_cast<std::size_t>(count) + 1);
-            std::snprintf(text.data(), text.size(), format, precision_, static_cast<long double>(value));
-            write(std::string_view(text.data(), static_cast<std::size_t>(count)));
-        }
-        return *this;
-    }
-};
-
-inline VerifyInput verify_in;
-inline VerifyOutput verify_out;
-#endif
-
-// Verify support: Verify/current/common/dirichlet_residue.hpp
-// SPDX-License-Identifier: CC0-1.0
-#include <algorithm>
-#include <cstdint>
-#include <stdexcept>
-
-#ifndef SIRKIT_VERIFY_DIRICHLET_RESIDUE_DEFINED
-#define SIRKIT_VERIFY_DIRICHLET_RESIDUE_DEFINED
-
-class VerifyDirichletResidue
+// Reads whitespace-delimited unsigned 32-bit decimal fields, up to ten digits each.
+class VerifyUnsignedBlockInput
 {
-    static constexpr std::uint32_t kModulus = 998244353;
-    static constexpr std::uint32_t kNegativeInverse = []
+    static constexpr std::size_t block = 128 * 1024;
+    static constexpr std::size_t lookahead = 10;
+    std::FILE *file_;
+    std::array<unsigned char, block + lookahead> buffer_;
+    std::size_t position_ = 0;
+    std::size_t end_ = 0;
+    bool eof_ = false;
+
+    void refill()
     {
-        auto inverse = kModulus;
-        for (int i = 0; i < 5; ++i)
+        const auto remaining = end_ - position_;
+        std::memmove(buffer_.data(), buffer_.data() + position_, remaining);
+        const auto read = std::fread(buffer_.data() + remaining, 1, block - remaining, file_);
+        position_ = 0;
+        end_ = remaining + read;
+        eof_ = read < block - remaining;
+        std::fill_n(buffer_.data() + end_, lookahead, 0);
+    }
+
+    static std::uint32_t parse(const unsigned char *&cursor)
+    {
+        std::uint32_t value = 0;
+        if constexpr (std::endian::native == std::endian::little)
         {
-            inverse *= 2 - kModulus * inverse;
-        }
-        return 0u - inverse;
-    }();
-    static constexpr auto kRadix = (std::uint64_t{1} << 32) % kModulus;
-    static constexpr auto kRadixSquared = kRadix * kRadix % kModulus;
-    std::uint32_t value_;
-
-    static std::uint32_t reduce(std::uint64_t product) noexcept
-    {
-        const auto correction = static_cast<std::uint32_t>(product) * kNegativeInverse;
-        return static_cast<std::uint32_t>((product + std::uint64_t{correction} * kModulus) >> 32);
-    }
-
-public:
-    // Keep normalized Montgomery residues so two raw products fit below P*2^32.
-    VerifyDirichletResidue(std::uint64_t value = 0)
-    {
-        const auto product = reduce(value % kModulus * kRadixSquared);
-        value_ = std::min(product, product - kModulus);
-    }
-
-    VerifyDirichletResidue &operator+=(VerifyDirichletResidue other)
-    {
-        const auto sum = value_ + other.value_;
-        value_ = std::min(sum, sum - kModulus);
-        return *this;
-    }
-
-    VerifyDirichletResidue &operator-=(VerifyDirichletResidue other)
-    {
-        const auto difference = value_ - other.value_;
-        value_ = std::min(difference, difference + kModulus);
-        return *this;
-    }
-
-    friend VerifyDirichletResidue operator+(VerifyDirichletResidue left, VerifyDirichletResidue right)
-    {
-        return left += right;
-    }
-
-    friend VerifyDirichletResidue operator-(VerifyDirichletResidue left, VerifyDirichletResidue right)
-    {
-        return left -= right;
-    }
-
-    friend VerifyDirichletResidue operator*(VerifyDirichletResidue left, VerifyDirichletResidue right)
-    {
-        const auto product = reduce(std::uint64_t{left.value_} * right.value_);
-        left.value_ = std::min(product, product - kModulus);
-        return left;
-    }
-
-    class DirichletProductSum
-    {
-        static constexpr auto cut = std::uint64_t{kModulus} << 32;
-        std::uint64_t value_ = 0;
-    public:
-        // Reducing by P*2^32 preserves the accumulated product modulo P.
-        void add(VerifyDirichletResidue a, VerifyDirichletResidue b, VerifyDirichletResidue c, VerifyDirichletResidue d)
-        {
-            const auto combined = value_ + std::uint64_t{a.value_} * b.value_ + std::uint64_t{c.value_} * d.value_;
-            value_ = combined < cut ? combined : combined - cut;
-        }
-        VerifyDirichletResidue finish() const
-        {
-            VerifyDirichletResidue result;
-            const auto product = reduce(value_);
-            result.value_ = std::min(product, product - kModulus);
-            return result;
-        }
-    };
-
-    friend bool operator==(VerifyDirichletResidue, VerifyDirichletResidue) = default;
-
-    friend VerifyDirichletResidue operator/(VerifyDirichletResidue value, VerifyDirichletResidue denominator)
-    {
-        if (denominator.value_ == 0)
-        {
-            throw std::domain_error("verification field: zero divisor");
-        }
-        for (auto exponent = kModulus - 2; exponent != 0; exponent >>= 1)
-        {
-            if (exponent & 1)
+            std::uint64_t word;
+            std::memcpy(&word, cursor, sizeof(word));
+            constexpr std::uint64_t zero = 0x3030303030303030ULL;
+            constexpr std::uint64_t bias = 0x4646464646464646ULL;
+            constexpr std::uint64_t high = 0x8080808080808080ULL;
+            // 連続する8桁を、2桁・4桁のまとまりに順に変換する。
+            if ((((word - zero) | (word + bias)) & high) == 0)
             {
-                value = value * denominator;
+                const auto digits = word & 0x0f0f0f0f0f0f0f0fULL;
+                const auto pairs = (digits * 10 + (digits >> 8)) & 0x00ff00ff00ff00ffULL;
+                const auto quads = (pairs * 100 + (pairs >> 16)) & 0x0000ffff0000ffffULL;
+                value = static_cast<std::uint32_t>(quads) * 10000 + static_cast<std::uint32_t>(quads >> 32);
+                cursor += 8;
             }
-            denominator = denominator * denominator;
+        }
+        while (static_cast<unsigned>(*cursor - '0') < 10)
+        {
+            value = value * 10 + (*cursor - '0');
+            ++cursor;
         }
         return value;
     }
 
-    [[nodiscard]] std::uint32_t get() const
+public:
+    explicit VerifyUnsignedBlockInput(std::FILE *file = stdin) : file_(file) {}
+
+    bool read(std::span<std::uint32_t> values)
     {
-        const auto canonical = reduce(value_);
-        return std::min(canonical, canonical - kModulus);
+        auto *out = values.data();
+        std::size_t written = 0;
+        while (written < values.size())
+        {
+            if (!eof_ && end_ - position_ < lookahead)
+            {
+                refill();
+            }
+            const auto *cursor = buffer_.data() + position_;
+            const auto *end = buffer_.data() + (eof_ ? end_ : end_ - lookahead + 1);
+            while (cursor < end && written < values.size())
+            {
+                if (*cursor <= ' ')
+                {
+                    ++cursor;
+                    continue;
+                }
+                const auto *start = cursor;
+                out[written] = parse(cursor);
+                if (cursor == start)
+                {
+                    return false;
+                }
+                ++written;
+                if (cursor < buffer_.data() + end_)
+                {
+                    ++cursor;
+                }
+            }
+            position_ = static_cast<std::size_t>(cursor - buffer_.data());
+            if (eof_ && position_ == end_)
+            {
+                break;
+            }
+        }
+        return written == values.size();
     }
 };
 #endif
 
+// Verify support: Verify/current/common/unsigned_decimal_line.hpp
+// SPDX-License-Identifier: CC0-1.0
+#ifndef SIRKIT_VERIFY_UNSIGNED_DECIMAL_LINE_DEFINED
+#define SIRKIT_VERIFY_UNSIGNED_DECIMAL_LINE_DEFINED
+
+// Verify support: Verify/current/common/unsigned_decimal_output.hpp
+// SPDX-License-Identifier: CC0-1.0
+#ifndef SIRKIT_VERIFY_UNSIGNED_DECIMAL_OUTPUT_DEFINED
+#define SIRKIT_VERIFY_UNSIGNED_DECIMAL_OUTPUT_DEFINED
+
+#include <charconv>
+#include <cstdint>
+#include <cstring>
+
+// out から20バイト以上書けること。末尾の次の位置を返す。
+inline char *verify_write_unsigned(char *out, std::uint64_t value)
+{
+    struct Digits
+    {
+        char table[10000][4];
+        constexpr Digits()
+        {
+            for (unsigned i = 0; i < 10000; ++i)
+            {
+                unsigned x = i;
+                for (int j = 3; j >= 0; --j)
+                {
+                    table[i][j] = static_cast<char>('0' + x % 10);
+                    x /= 10;
+                }
+            }
+        }
+    };
+    static constexpr Digits digits;
+    // 9〜16桁では下8桁を一度に分離し、4桁ずつ転記する。
+    if (value >= 100'000'000 && value < 10'000'000'000'000'000ULL)
+    {
+        const unsigned high = value / 100'000'000;
+        const unsigned low = value % 100'000'000;
+        if (high >= 10000)
+        {
+            out = std::to_chars(out, out + 4, high / 10000).ptr;
+            std::memcpy(out, digits.table[high % 10000], 4);
+            out += 4;
+        }
+        else out = std::to_chars(out, out + 4, high).ptr;
+        std::memcpy(out, digits.table[low / 10000], 4);
+        std::memcpy(out + 4, digits.table[low % 10000], 4);
+        return out + 8;
+    }
+    return std::to_chars(out, out + 20, value).ptr;
+
+}
+#endif
+
+#include <array>
+#include <cstddef>
+#include <cstdio>
+
+// 空列も含め、空白区切りの非負整数列を1行出力する。
+template <class ValueAt>
+bool verify_unsigned_line(std::size_t count, ValueAt value_at)
+{
+    std::array<char, 64 * 1024> buffer;
+    char *out = buffer.data();
+    for (std::size_t i = 0; i < count; ++i)
+    {
+        if (out > buffer.data() + buffer.size() - 22)
+        {
+            const auto bytes = static_cast<std::size_t>(out - buffer.data());
+            if (std::fwrite(buffer.data(), 1, bytes, stdout) != bytes) return false;
+            out = buffer.data();
+        }
+        if (i) *out++ = ' ';
+        out = verify_write_unsigned(out, value_at(i));
+    }
+    *out++ = '\n';
+    const auto bytes = static_cast<std::size_t>(out - buffer.data());
+    return std::fwrite(buffer.data(), 1, bytes, stdout) == bytes;
+}
+#endif
+
+#include <cinttypes>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
+#include <span>
 #include <vector>
 
 int main()
 {
-    int cases{};
-    verify_in >> cases;
-    while (cases-- > 0)
+    std::uint32_t cases{};
+    std::uint64_t n{};
+    if (std::scanf("%" SCNu32 "%" SCNu64, &cases, &n) != 2)
     {
-        std::uint64_t n{};
-        verify_in >> n;
-        const sirkit::DirichletPrefixSums<VerifyDirichletResidue> layout(n);
-        const auto size = static_cast<std::size_t>(layout.size());
-        std::vector<VerifyDirichletResidue> left(size), right(size);
-        for (auto *table : {&left, &right})
+        return 0;
+    }
+    static VerifyUnsignedBlockInput input;
+    for (std::uint32_t i = 0; i < cases; ++i)
+    {
+        // T>1ではNは1からTまでの順で、T<=10000。2件目以降のNも32ビットで読める。
+        if (i != 0)
         {
-            for (auto &value : *table)
+            std::uint32_t next{};
+            if (!input.read(std::span(&next, 1)))
             {
-                std::uint32_t residue{};
-                verify_in >> residue;
-                value = residue;
+                return 1;
             }
+            n = next;
+        }
+        const sirkit::DirichletPrefixSumsMod<> layout(n);
+        const auto size = static_cast<std::size_t>(layout.size());
+        std::vector<std::uint32_t> left(size), right(size);
+        if (!input.read(left) || !input.read(right))
+        {
+            return 1;
         }
         const auto result = layout.convolution(left, right);
-        for (std::size_t i = 0; i < size; ++i)
+        if (!verify_unsigned_line(size,
+                                  [&](std::size_t j)
+                                  {
+                                      return result[j];
+                                  }))
         {
-            verify_out << result[i].get() << (i + 1 == size ? '\n' : ' ');
+            return 1;
         }
     }
 }

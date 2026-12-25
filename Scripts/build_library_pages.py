@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from contextlib import contextmanager
 import hashlib
 import html
@@ -574,12 +575,21 @@ def api_reference(text: str) -> str:
             '<pre class="api-reference-text">' + escaped + '</pre>\n</details>\n')
 
 
-def rewrite_links(text: str, document: str, root: Path, sources: set[str], revision: str) -> str:
-    def replace(match):
-        label, destination = match.groups()
+def api_page_targets(documents: dict[str, str | None]) -> dict[str, str]:
+    """複数のソースで共有する文書は、特定の実装のページへ誘導しない。"""
+    counts = Counter(documents.values())
+    return {path: source for source, path in documents.items()
+            if path and counts[path] == 1 and not path.startswith("Document/algorithms/")}
+
+
+def rewrite_links(text: str, document: str, root: Path, sources: set[str], revision: str,
+                  api_targets: dict[str, str] | None = None) -> str:
+    def replace(line, match):
+        label = line[match.start(1):match.end(1)]
+        destination = line[match.start(2):match.end(2)]
         destination = destination.removeprefix("<").removesuffix(">")
         if destination.startswith(("#", "https://", "http://", "mailto:", "{{")):
-            return match[0]
+            return line[match.start():match.end()]
         parts = urlsplit(destination)
         target = (root / document).parent / unquote(parts.path)
         resolved = target.resolve()
@@ -590,6 +600,9 @@ def rewrite_links(text: str, document: str, root: Path, sources: set[str], revis
             url = site_link(AUTO_GUIDES[relative])
         elif relative in sources:
             url = site_link(relative + ".html")
+        elif api_targets and relative in api_targets and not parts.fragment and not parts.query:
+            # 見出しのIDはGitHubと生成先で異なるため、節を指定したリンクは元の文書に残す。
+            url = site_link(api_targets[relative] + ".html")
         else:
             url = github_link(relative, revision, directory=resolved.is_dir())
         if parts.fragment:
@@ -608,12 +621,13 @@ def rewrite_links(text: str, document: str, root: Path, sources: set[str], revis
         elif fence is not None:
             lines.append(line)
         else:
-            # 例のC++文字列やinline codeをリンクとして書き換えない。
+            # リンクの位置だけを求める。ラベル内の `a[i]` も、コード内の [i](x) もそのまま残す。
+            masked = re.sub(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", lambda m: " " * len(m[0]), line)
             cursor, parts = 0, []
-            for code in re.finditer(r"(`+)(.*?)\1", line):
-                parts += [LINK.sub(replace, line[cursor:code.start()]), code[0]]
-                cursor = code.end()
-            parts.append(LINK.sub(replace, line[cursor:]))
+            for match in LINK.finditer(masked):
+                parts += [line[cursor:match.start()], replace(line, match)]
+                cursor = match.end()
+            parts.append(line[cursor:])
             lines.append("".join(parts))
     return "".join(lines)
 
@@ -892,11 +906,13 @@ def build(root: Path, output: Path, reports: list[Path], *, production: bool = F
         wrappers = Path(folder)
         files, results, paths, page_content, page_apis = {}, {}, [], {}, {}
         verification: dict[str, str] = {}
+        documents = {source: scoped_document_path(root, source, document_overrides) for source in sources}
+        api_targets = api_page_targets(documents)
         for source in sources:
             source_text = (root / source).read_text(encoding="utf-8")
             api = source_api_text(source_text)
             page_apis[source] = api
-            document = scoped_document_path(root, source, document_overrides)
+            document = documents[source]
             content = (root / document).read_text(encoding="utf-8") if document else ""
             title = content.splitlines()[0].removeprefix("# ") if content.startswith("# ") else Path(source).stem
             title = title_overrides.get(source, title)
@@ -905,7 +921,7 @@ def build(root: Path, output: Path, reports: list[Path], *, production: bool = F
             if document:
                 content = protect_reference_literals(content)
                 content = literal_liquid(content)
-                content = rewrite_links(content, document, root, source_set, revision)
+                content = rewrite_links(content, document, root, source_set, revision, api_targets)
             related = [entry for entry in status["entries"] if source in entry["libraries"]]
             body = version_context() + (content or "ソース先頭のAPI一覧を参照してください。\n")
             body += api_reference(api)

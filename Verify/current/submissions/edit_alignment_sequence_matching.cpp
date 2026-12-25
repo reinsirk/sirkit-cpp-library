@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: d54eccf3e3c1b07e65d7777d8d3871de131a35af8e9ffadf9b90708982642596
+// Verify-SHA256: 5bc77446b1a3b4835a8b51624cbc833ea5237e1e70683d2b7d586c6f586322aa
 // Verify: https://atcoder.jp/contests/abc185/tasks/abc185_e
-// Submission: https://atcoder.jp/contests/abc185/submissions/81228151
+// Submission: https://atcoder.jp/contests/abc185/submissions/81636833
 
 // Library: String/Edit_Alignment.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -84,8 +84,8 @@ template <class A, class B, class Equal>
 std::size_t edit_alignment_split(std::span<const A> left, std::span<const A> right, std::span<const B> target,
                                  Equal &equal)
 {
-    const auto start = edit_alignment_cost_row<false>(left, target, equal);
-    const auto end = edit_alignment_cost_row<true>(right, target, equal);
+    const auto start = detail::edit_alignment_cost_row<false>(left, target, equal);
+    const auto end = detail::edit_alignment_cost_row<true>(right, target, equal);
     std::size_t split = 0;
     auto best = start[0] + end[target.size()];
     for (std::size_t j = 1; j <= target.size(); ++j)
@@ -139,9 +139,9 @@ void append_edit_alignment(std::span<const A> a, std::span<const B> b, Equal &eq
     }
     const auto middle = a.size() / 2;
     const auto left = a.first(middle), right = a.subspan(middle);
-    const auto split = edit_alignment_split(left, right, b, equal);
-    append_edit_alignment(left, b.first(split), equal, result, erase, insert);
-    append_edit_alignment(right, b.subspan(split), equal, result, erase, insert);
+    const auto split = detail::edit_alignment_split(left, right, b, equal);
+    detail::append_edit_alignment(left, b.first(split), equal, result, erase, insert);
+    detail::append_edit_alignment(right, b.subspan(split), equal, result, erase, insert);
 }
 }
 
@@ -178,7 +178,8 @@ template <class A, class SourceAllocator, class B, class TargetAllocator, class 
 [[nodiscard]] EditAlignment edit_alignment(const std::vector<A, SourceAllocator> &source,
                                            const std::vector<B, TargetAllocator> &target, Equal equal = {})
 {
-    return edit_alignment(std::span<const A>(source), std::span<const B>(target), std::ref(equal));
+    // 引数依存の名前探索で利用者側の同名関数が選ばれないようにする。
+    return (edit_alignment)(std::span<const A>(source), std::span<const B>(target), std::ref(equal));
 }
 
 #endif

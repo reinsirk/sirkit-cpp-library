@@ -9,6 +9,91 @@ from math import fsum, gcd, hypot
 import re
 
 
+def dynamic_lis(lines):
+    n, q, capacity = map(int, lines[0].split())
+    a = list(map(int, lines[1].split()))
+    assert len(a) == n and len(lines) == q + 2
+
+    def length():
+        ending = []
+        for i, x in enumerate(a):
+            ending.append(1 + max((ending[j] for j in range(i) if a[j] < x), default=0))
+        return max(ending, default=0)
+
+    result = [length()]
+    for line in lines[2:]:
+        op, pos, *values = map(int, line.split())
+        assert 0 <= pos <= len(a) and (op == 0 or pos < len(a))
+        assert all(-(1 << 63) <= x < (1 << 63) for x in values)
+        if op == 1:
+            assert not values
+            a.pop(pos)
+        else:
+            assert len(values) == 1 and op in (0, 2)
+            if op == 0:
+                a.insert(pos, values[0])
+            else:
+                a[pos] = values[0]
+        assert len(a) <= capacity
+        result.append(length())
+    return result
+
+
+def distinct_scores(lines):
+    n = int(lines[0])
+    scores = list(map(int, lines[1].split()))
+    assert 1 <= n == len(scores) <= 100 and all(1 <= x <= 100 for x in scores)
+    sums = {0}
+    for x in scores:
+        sums |= {s + x for s in sums}
+    return [len(sums)]
+
+
+def vacation_schedule(lines):
+    (n, m, q), *rows = [list(map(int, line.split())) for line in lines]
+    assert len(rows) == m + q and all(1 <= start <= end <= n for start, end in rows)
+    result = []
+    for left, right in rows[m:]:
+        best = [0] * (n + 1)
+        for day in range(left, right + 1):
+            best[day] = best[day - 1]
+            for a, b in rows[:m]:
+                if b == day and a >= left:
+                    best[day] = max(best[day], 1 + best[a - 1])
+        result.append(best[right])
+    return result
+
+
+def stamp_rally(lines):
+    n, m = map(int, lines[0].split())
+    edges = [tuple(map(int, row.split())) for row in lines[1:m + 1]]
+    assert len(set(edges)) == m and all(1 <= a < b <= n for a, b in edges)
+    assert int(lines[m + 1]) == len(lines) - m - 2
+    result = []
+    for query in lines[m + 2:]:
+        x, y, target = map(int, query.split())
+        assert 1 <= x < y <= n and 3 <= target <= n
+        group = list(range(n + 1))
+        for time, (a, b) in enumerate(edges, 1):
+            group = [group[a] if g == group[b] else g for g in group]
+            if sum(g in (group[x], group[y]) for g in group[1:]) >= target:
+                result.append(time)
+                break
+    return result
+
+
+def graph_isomorphism(lines):
+    n, m = map(int, lines[0].split())
+    edges = [tuple(map(int, row.split())) for row in lines[1:]]
+    assert 1 <= n <= 8 and len(edges) == 2 * m and all(1 <= u < v <= n for u, v in edges)
+    first, second = set(edges[:m]), set(edges[m:])
+    assert len(first) == len(second) == m
+    for order in permutations(range(1, n + 1)):
+        if all(tuple(sorted((order[u - 1], order[v - 1]))) in second for u, v in first):
+            return ["Yes"]
+    return ["No"]
+
+
 def rearrange_query(lines):
     n, q = map(int, lines[0].split())
     a, b = (list(map(int, row.split())) for row in lines[1:3])
@@ -663,6 +748,11 @@ def delaunay_triangulation_reference_brute(lines):
 
 
 _MODELS = {
+    "dynamic_lis_edits": dynamic_lis,
+    "subset_sum_table_count": distinct_scores,
+    "dynamic_interval_scheduling_ndpc2026_e": vacation_schedule,
+    "partially_persistent_union_find_stamp_rally": stamp_rally,
+    "graph_isomorphism_abc232_c": graph_isomorphism,
     "zobrist_hash_rearrange_query": rearrange_query,
     "delaunay_triangulation_reference": delaunay_triangulation_reference_brute,
     "dfa_minimization_reference": dfa_minimization_reference_brute,

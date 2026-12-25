@@ -2,6 +2,10 @@
 
 各ライブラリは必要な標準ヘッダーを含み、単独で貼り付けられます。
 
+[Edit_Distance.cpp](Edit_Distance.cpp) だけで、文字列の編集距離を求めたり、上限以下かを判定したり、最小回数の操作列を復元したりできます。操作列の復元には整数列も渡せます。[編集距離の使い方](../Document/edit_distance.md)・[使用例](../Examples/edit_distance_example.cpp)
+
+[Regex_Language_Edit_Distance.cpp](Regex_Language_Edit_Distance.cpp) は2つの正規表現にそれぞれ一致する文字列どうしの最小編集距離を求めます。[使えるパターン](../Document/regex_language_edit_distance.md)は英小文字と `?`・`*` の組み合わせです。
+
 | ファイル | 対応する検証 |
 | --- | --- |
 | [RollingHash.cpp](RollingHash.cpp) | [Z Algorithm](../Verify/current/submissions/rolling_hash.cpp) |

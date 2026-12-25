@@ -24,7 +24,7 @@
 // fps_compose(outer,inner,precision): outer(inner(x))をx^precision未満で切る。innerの定数項は0。
 // fps_compositional_inverse(value,precision): value(g(x))=x mod x^precisionを満たすg。
 // 逆合成ではvalueの定数項0・一次係数非零。精度0なら空。精度Nは2^18以下、法998244353。
-// 合成と逆合成は各O(N log²(N+1))時間、O(N log(N+1))領域。
+// 合成と逆合成は各O(N log²(N+1))時間。領域は合成がO(N log(N+1))、逆合成がO(N)。
 // fps_power_projection(value,weight,degree,count): k=0..count-1の[x^degree]weight(x)*value(x)^k。
 // degree<2^18、count<=2^18。D=degree+1、C=countとしてO(D log²(D+1)+C log(C+1))時間、O(D+C)領域。
 //
@@ -1119,6 +1119,2440 @@ namespace sirkit {
 
 } // namespace sirkit
 // SIRKIT_NAMESPACE_CLOSE_V1
+#include <memory>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+#include <new>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+#if defined(__linux__)
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+#include <sys/mman.h>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+#endif
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+#include <span>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+#include <stdexcept>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+#include <utility>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+#include <vector>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+#ifndef SIRKIT_FPS_COMPOSITION_GRID_DEFINED
+#define SIRKIT_FPS_COMPOSITION_GRID_DEFINED
+namespace detail
+{
+class CompositionGrid
+{
+    friend class MultivariateComposer;
+    using Word = std::uint32_t;
+    using Row = std::vector<Word>;
+    using Buffer = std::span<Word>;
+    using Coefs = std::span<const Word>;
+    static constexpr Word p = 998244353;
+    const std::size_t n;
+
+    struct Twiddle
+    {
+        Word w, hi;
+        Twiddle() = default;
+        explicit Twiddle(Word x) : w(x), hi(static_cast<Word>((std::uint64_t{x} << 32) / p))
+        {
+        }
+    };
+    std::span<Twiddle> roots, inv;
+    struct Layer
+    {
+        Word *values;
+        std::size_t length;
+        bool direct = false;
+    };
+    std::vector<Layer> saved;
+    struct Free
+    {
+        std::align_val_t alignment{64};
+        void operator()(Word *address) const noexcept
+        {
+            ::operator delete(address, alignment);
+        }
+    };
+    std::unique_ptr<Word[], Free> storage{nullptr, Free{}};
+    std::size_t used = 0, workspace = 0;
+    void allocate(std::size_t columns, bool trim)
+    {
+        std::size_t count = 0, capacity = 0;
+        for (std::size_t d = n; d >= 2; d /= 2)
+        {
+            const auto q = std::min(n / d, columns);
+            const auto len = q * d * ((q < columns || trim) ? 2 : 1);
+            if (d == 2 && columns == n)
+            {
+                count += n;
+            }
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+            else if (d < n && direct_width(d, len))
+            {
+                count += len;
+            }
+#endif
+            else
+            {
+                count += d == n ? 2 * n : d <= 8 ? len : 2 * len;
+            }
+            if (d >= 16)
+            {
+                capacity = std::max(capacity, count + ((d < n && q < columns && wide(d, q)) ? 4 * n : 2 * d));
+            }
+        }
+        allocate_words(2 * n + std::max(count, capacity));
+        used = 2 * n;
+    }
+    static std::unique_ptr<Word[], Free> make_storage(std::size_t count, [[maybe_unused]] bool round_tail)
+    {
+        auto bytes = count * sizeof(Word);
+        auto align = std::align_val_t{64};
+#if defined(__linux__) && defined(MADV_HUGEPAGE)
+        constexpr auto kPage = std::size_t{1} << 21;
+        if (bytes >= (round_tail ? kPage / 2 : kPage))
+        {
+            align = std::align_val_t{kPage};
+            if (round_tail)
+            {
+                bytes = (bytes + kPage - 1) & ~(kPage - 1);
+            }
+        }
+#endif
+        auto ptr = static_cast<Word *>(::operator new(bytes, align));
+#if defined(__linux__) && defined(MADV_HUGEPAGE)
+        if (align == std::align_val_t{kPage})
+        {
+            static_cast<void>(::madvise(ptr, bytes, MADV_HUGEPAGE));
+        }
+#endif
+        return std::unique_ptr<Word[], Free>(ptr, Free{align});
+    }
+    void allocate_words(std::size_t count = 0)
+    {
+        // 変換の作業領域と根表を連続で確保する。根表は最後の n 要素。
+        const auto half = std::max(n / 2, std::size_t{1});
+        static_assert(sizeof(Twiddle) == 2 * sizeof(Word) && alignof(Twiddle) == alignof(Word));
+        storage = make_storage(count + 4 * half, true);
+        workspace = count;
+        used = 0;
+        const std::span<Twiddle> twiddles{::new (storage.get() + count) Twiddle[2 * half], 2 * half};
+        roots = twiddles.first(half);
+        inv = twiddles.last(half);
+        roots[0] = inv[0] = Twiddle(1);
+        for (std::size_t i = 1; i < roots.size(); i *= 2)
+        {
+            const auto w = power(3, (p - 1) / (4 * i));
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+            if (i >= 8 && vectorized())
+            {
+                build_roots(i, w);
+                continue;
+            }
+#endif
+            for (std::size_t j = 0; j < i; j++)
+            {
+                roots[i + j] = Twiddle(mul(roots[j].w, w));
+            }
+            // 同じ段を逆順にたどるとビット反転後の指数が補数になる。
+            // 逆根はその符号を変えたもの。w*2^32/p は整数でない。
+            for (std::size_t j = 0; j < i; j++)
+            {
+                auto &t = inv[2 * i - 1 - j];
+                t.w = p - roots[i + j].w;
+                t.hi = ~roots[i + j].hi;
+            }
+        }
+    }
+    void save(std::size_t count)
+    {
+        saved.push_back({storage.get() + used, count});
+        used += count;
+    }
+    static Word red(Word x)
+    {
+        return std::min(x, x - p * 2);
+    }
+    static Word add(Word a, Word b)
+    {
+        return red(a + b);
+    }
+    static Word sub(Word a, Word b)
+    {
+        return red(a + 2 * p - b);
+    }
+    static Word normalize(Word a)
+    {
+        return std::min(a, a - p);
+    }
+    static Word mul(Word a, Word b)
+    {
+        return static_cast<Word>(std::uint64_t{a} * b % p);
+    }
+    static Word power(Word a, Word b)
+    {
+        Word r = 1;
+        for (; b; b >>= 1)
+        {
+            if (b & 1)
+            {
+                r = mul(a, r);
+            }
+            a = mul(a, a);
+        }
+        return r;
+    }
+    static Word times(Word a, Twiddle w)
+    {
+        return a * w.w - Word((std::uint64_t{a} * w.hi) >> 32) * p;
+    }
+    static Word invlength(std::size_t m)
+    {
+        return p - ((p - 1) >> std::countr_zero(m));
+    }
+
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+    static bool vectorized()
+    {
+        return ntt_avx2_available();
+    }
+    static bool direct_width(std::size_t d, std::size_t len)
+    {
+        return d >= 8 && d <= 64 && len >= 8 * d && vectorized();
+    }
+    using V = __m256i;
+    struct Ratio
+    {
+        V w, hi;
+    };
+    [[gnu::target("avx2")]]
+    static V load(const void *a)
+    {
+        return _mm256_loadu_si256(static_cast<const V *>(a));
+    }
+    [[gnu::target("avx2")]]
+    static void put(void *a, V x)
+    {
+        _mm256_storeu_si256(static_cast<V *>(a), x);
+    }
+    [[gnu::target("avx2")]]
+    static V fill(Word a)
+    {
+        return _mm256_set1_epi32(static_cast<int>(a));
+    }
+    [[gnu::target("avx2")]]
+    static V plus(V x, V y)
+    {
+        return _mm256_add_epi32(x, y);
+    }
+    [[gnu::target("avx2")]]
+    static V minus(V x, V y)
+    {
+        return _mm256_sub_epi32(x, y);
+    }
+    [[gnu::target("avx2")]]
+    static V red(V x)
+    {
+        return _mm256_min_epu32(x, minus(x, fill(p * 2)));
+    }
+    [[gnu::target("avx2")]]
+    static V add(V x, V y)
+    {
+        return red(plus(x, y));
+    }
+    [[gnu::target("avx2")]]
+    static V sub(V x, V y)
+    {
+        const V r = minus(x, y);
+        return _mm256_min_epu32(r, plus(r, fill(2 * p)));
+    }
+    [[gnu::target("avx2")]]
+    static Ratio pack(Twiddle w)
+    {
+        return {fill(w.w), fill(w.hi)};
+    }
+    template <bool Replicate = true>
+    [[gnu::target("avx2")]]
+    static V times(V x, const Ratio &m)
+    {
+        const auto a0 = _mm256_mul_epu32(x, m.hi);
+        const auto a1 =
+            _mm256_mul_epu32(_mm256_srli_epi64(x, 32), Replicate ? m.hi : _mm256_srli_epi64(m.hi, 32));
+        const V q = _mm256_blend_epi32(_mm256_srli_epi64(a0, 32), a1, 0xaa);
+        return minus(_mm256_mullo_epi32(x, m.w), _mm256_mullo_epi32(q, fill(p)));
+    }
+    // x*2^32=p*hi+z なので hi は -z/p (mod 2^32) で求められる。
+    // w と w*2^32 を交互に並べ、新しい根と z を一緒に計算する。
+    [[gnu::target("avx2")]]
+    void build_roots(std::size_t i, Word w)
+    {
+        const auto t = Twiddle(w), u = Twiddle(mul(w, kRadix));
+        const Ratio v{_mm256_blend_epi32(fill(w), fill(u.w), 0xaa),
+                      _mm256_blend_epi32(fill(t.hi), fill(u.hi), 0xaa)};
+        const auto factor = _mm256_blend_epi32(fill(1), fill(0 - kInverse), 0xaa);
+        const auto negative = _mm256_blend_epi32(fill(p), fill(~Word{0}), 0xaa);
+        for (std::size_t j = 0; j < i; j += 4)
+        {
+            const auto a = times<false>(_mm256_shuffle_epi32(load(roots.data() + j), 0xa0), v);
+            const auto r = _mm256_mullo_epi32(tighten(a), factor);
+            put(roots.data() + i + j, r);
+            put(inv.data() + 2 * i - j - 4, minus(negative, _mm256_permute4x64_epi64(r, 0x1b)));
+        }
+    }
+    template <bool Inverse, bool Lazy = false, bool Replicate = true>
+    [[gnu::target("avx2")]]
+    static void butterfly(V &x, V &y, const Ratio &w)
+    {
+        if constexpr (Inverse)
+        {
+            const V t = add(x, y);
+            y = times<Replicate>(plus(minus(x, y), fill(p * 2)), w);
+            x = t;
+        }
+        else
+        {
+            const V b = times<Replicate>(y, w);
+            x = red(x);
+            if constexpr (Lazy)
+            {
+                y = plus(minus(x, b), fill(2 * p));
+                x = plus(x, b);
+            }
+            else
+            {
+                y = sub(x, b);
+                x = add(x, b);
+            }
+        }
+    }
+    template <int J>
+    [[gnu::target("avx2")]]
+    static V cross(V a, V b)
+    {
+        return _mm256_castps_si256(_mm256_shuffle_ps(_mm256_castsi256_ps(a), _mm256_castsi256_ps(b), J));
+    }
+    template <bool Inverse, int H>
+    [[gnu::target("avx2")]]
+    static void narrow(Word *a, std::size_t k, const Twiddle *tw)
+    {
+        for (std::size_t i = 0; i < k; i += 8 / H, a += 16)
+        {
+            const V v = load(a), z = load(a + 8);
+            V x, y;
+            Ratio w;
+            if constexpr (H == 4)
+            {
+                x = _mm256_permute2x128_si256(v, z, 0x20);
+                y = _mm256_permute2x128_si256(v, z, 0x31);
+                const V t =
+                    _mm256_broadcastsi128_si256(_mm_loadu_si128(reinterpret_cast<const __m128i *>(tw + i)));
+                w = {_mm256_permutevar8x32_epi32(t, _mm256_setr_epi32(0, 0, 0, 0, 2, 2, 2, 2)),
+                     _mm256_permutevar8x32_epi32(t, _mm256_setr_epi32(1, 1, 1, 1, 3, 3, 3, 3))};
+            }
+            if constexpr (H == 2)
+            {
+                x = _mm256_unpacklo_epi64(v, z);
+                y = _mm256_unpackhi_epi64(v, z);
+                V t = load(tw + i);
+                w = {_mm256_permutevar8x32_epi32(t, _mm256_setr_epi32(0, 0, 4, 4, 2, 2, 6, 6)),
+                     _mm256_permutevar8x32_epi32(t, _mm256_setr_epi32(1, 1, 5, 5, 3, 3, 7, 7))};
+            }
+            if constexpr (H == 1)
+            {
+                x = cross<0x88>(v, z);
+                y = cross<0xdd>(v, z);
+                V a1 = load(tw + i), b = load(tw + i + 4);
+                w = {cross<0x88>(a1, b), cross<0xdd>(a1, b)};
+            }
+            butterfly<Inverse, false, (H != 1)>(x, y, w);
+            if constexpr (H == 4)
+            {
+                put(a, _mm256_permute2x128_si256(x, y, 0x20));
+                put(a + 8, _mm256_permute2x128_si256(x, y, 0x31));
+            }
+            if constexpr (H == 2)
+            {
+                put(a, _mm256_unpacklo_epi64(x, y));
+                put(a + 8, _mm256_unpackhi_epi64(x, y));
+            }
+            if constexpr (H == 1)
+            {
+                put(a, _mm256_unpacklo_epi32(x, y));
+                put(a + 8, _mm256_unpackhi_epi32(x, y));
+            }
+        }
+    }
+    template <bool Inverse, bool Lazy>
+    [[gnu::target("avx2")]]
+    static void full(Word *a, std::size_t k, std::size_t h, const Twiddle *tw)
+    {
+        if (tw->w == 1 && h >= 64)
+        {
+            for (std::size_t j = 0; j < h; j += 8)
+            {
+                V x = load(a + j), y = load(a + j + h);
+                if constexpr (!Inverse)
+                {
+                    x = red(x);
+                    y = red(y);
+                }
+                put(a + j, Lazy ? plus(x, y) : add(x, y));
+                put(a + j + h, Lazy ? plus(minus(x, y), fill(2 * p)) : sub(x, y));
+            }
+            --k;
+            a += 2 * h;
+            ++tw;
+        }
+        for (std::size_t i = 0; i < k; ++i, a += 2 * h)
+        {
+            const Ratio w = pack(tw[i]);
+            for (std::size_t j = 0; j < h; j += 8)
+            {
+                V x = load(a + j), y = load(a + h + j);
+                butterfly<Inverse, Lazy>(x, y, w);
+                put(a + j, x);
+                put(a + h + j, y);
+            }
+        }
+    }
+#endif
+
+    static void scale(Word *data, std::size_t len, Word by)
+    {
+        const Twiddle s(by);
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+        if (len >= 8 && vectorized())
+        {
+            return scale8(data, len, s);
+        }
+#endif
+        for (std::size_t i = 0; i < len; ++i)
+        {
+            data[i] = times(data[i], s);
+        }
+    }
+    template <bool Inverse>
+    static void step(Word *values, std::size_t k, std::size_t h, const Twiddle *factors,
+                     [[maybe_unused]] bool last = true)
+    {
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+        if (k * h >= 8 && vectorized())
+        {
+            return step8<Inverse>(values, k, h, factors, last);
+        }
+#endif
+        for (std::size_t i = 0; i < k; ++i)
+        {
+            auto a = values + 2 * i * h;
+            const auto w = factors[i];
+            for (std::size_t j = 0; j < h; ++j)
+            {
+                const Word x = a[j], y = a[h + j];
+                if constexpr (Inverse)
+                {
+                    a[j] = add(x, y);
+                    a[h + j] = times(x + 2 * p - y, w);
+                }
+                else
+                {
+                    const Word t = times(y, w);
+                    a[j] = add(x, t);
+                    a[h + j] = sub(x, t);
+                }
+            }
+        }
+    }
+    void forward(Word *a, std::size_t m, std::size_t d, bool odd = false) const
+    {
+        for (std::size_t k = 1, h = m * d / 2; k < m; k *= 2, h /= 2)
+        {
+            step<false>(a, k, h, roots.data() + (odd ? k : 0), 2 * k == m);
+        }
+    }
+    void backward(Word *a, std::size_t m, std::size_t d) const
+    {
+        for (std::size_t k = m / 2, h = d; k; k /= 2, h *= 2)
+        {
+            step<true>(a, k, h, inv.data());
+        }
+        scale(a, m * d, invlength(m));
+    }
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+    [[gnu::target("avx2")]]
+    static void shift8(Word *a, std::size_t h, Twiddle s, Twiddle t)
+    {
+        const Ratio r = pack(s), u = pack(t);
+        for (std::size_t i = 0; i < h; i += 8)
+        {
+            const V x = load(a + i), y = load(a + h + i);
+            const V p0 = times(plus(x, y), r), p1 = times(plus(minus(x, y), fill(2 * p)), u);
+            put(a + i, add(p0, p1));
+            put(a + h + i, sub(p0, p1));
+        }
+    }
+#endif
+    // 偶根から奇根 (または逆) への補間。往復の隣り合う最終段と初段を併合。
+    // 2点の和に 1/q、差に ±sqrt(-1)/q を掛けてから和差を取る。
+    void shift_axis(Word *a, std::size_t q, std::size_t d, bool backwards = false) const
+    {
+        if (q == 1)
+        {
+            return;
+        }
+        for (std::size_t k = q / 2, h = d; k > 1; k /= 2, h *= 2)
+        {
+            step<true>(a, k, h, inv.data() + (backwards ? k : 0));
+        }
+        const auto h = q * d / 2;
+        const Twiddle s(invlength(q)), t(mul(s.w, backwards ? inv[1].w : roots[1].w));
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+        if (h >= 8 && vectorized())
+        {
+            shift8(a, h, s, t);
+        }
+        else
+#endif
+            for (std::size_t i = 0; i < h; ++i)
+            {
+                const Word x = a[i], y = a[h + i];
+                const auto p0 = times(x + y, s), p1 = times(x + 2 * p - y, t);
+                a[i] = add(p0, p1);
+                a[h + i] = sub(p0, p1);
+            }
+        for (std::size_t k = 2, w = q * d / 4; k < q; k *= 2, w /= 2)
+        {
+            step<false>(a, k, w, roots.data() + (backwards ? 0 : k), 2 * k == q);
+        }
+    }
+    void extend(Buffer a, std::size_t q, std::size_t d, bool monic)
+    {
+        const auto len = q * d;
+        Word *t = a.data() + len;
+        std::copy_n(a.data(), len, t);
+        shift_axis(t, q, d);
+        if (monic)
+        {
+            for (std::size_t i = 0; i < len; i += d)
+            {
+                t[i] = p - 1;
+            }
+        }
+    }
+    void upper(std::span<Word> c, std::size_t q, std::size_t d, bool monic)
+    {
+        const auto len = q * d;
+        shift_axis(c.data() + len, q, d, true);
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+        // 最終段は n/2>=8。延長を止める前は len>=n、列の打ち切り時も
+        // 射影は5項以上、合成は外側が長い場合だけなので列数は8以上。
+        if (vectorized())
+        {
+            upper8(c.data(), len);
+        }
+        else
+#endif
+            for (std::size_t i = 0; i < len; ++i)
+            {
+                c[i] = mul(sub(c[i], c[len + i]), (p + 1) / 2);
+            }
+        if (monic)
+        {
+            for (std::size_t i = 0; i < len; i += d)
+            {
+                c[i] = 1;
+            }
+        }
+    }
+    void x_forward(const Word *src, Word *a, std::size_t d, std::size_t stride) const
+    {
+        const auto h = (d / 4) * stride;
+        const Twiddle w = roots[1];
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+        if (h >= 8 && vectorized())
+        {
+            forward_head8(src, a, h, w);
+        }
+        else
+#endif
+            for (std::size_t i = 0; i < h; ++i)
+            {
+                Word x = src[i], y = src[i + h], t = times(y, w);
+                a[i] = add(x, y);
+                a[i + h] = sub(x, y);
+                a[i + h * 2] = add(x, t);
+                a[i + h * 3] = sub(x, t);
+            }
+        for (std::size_t k = 4; k < d; k *= 2)
+        {
+            step<false>(a, k, h * 2 / k, roots.data(), 2 * k == d);
+        }
+    }
+    void x_backward(Word *a, Word *dst, std::size_t d, std::size_t stride) const
+    {
+        const std::size_t h = d * stride;
+        for (std::size_t k = d / 2; k > 1; k /= 2)
+        {
+            step<true>(a, k, h / (2 * k), inv.data());
+        }
+        Twiddle w(mul(kRadix, invlength(d)));
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+        if (vectorized())
+        {
+            return backward_tail8(a, dst, h, w);
+        }
+#endif
+        for (std::size_t j = 0; j < h / 2; ++j)
+        {
+            dst[j] = times(a[j] + a[j + h / 2], w);
+        }
+    }
+    static constexpr Word kRadix = (std::uint64_t{1} << 32) % p;
+    static constexpr Word kInverse = 2 - p;
+    static_assert(kInverse * p == 1);
+    static Word product(Word a, Word b)
+    {
+        const auto t = std::uint64_t(a) * b;
+        return Word((t >> 32) + p - ((std::uint64_t(Word(t) * kInverse) * p) >> 32));
+    }
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+    [[gnu::target("avx2")]]
+    static V product(V x, V y)
+    {
+        const auto x0 = _mm256_mul_epu32(x, y);
+        const auto x1 = _mm256_mul_epu32(_mm256_srli_epi64(x, 32), _mm256_srli_epi64(y, 32));
+        const auto q0 = _mm256_mul_epu32(x0, fill(kInverse));
+        const auto q1 = _mm256_mul_epu32(x1, fill(kInverse));
+        const auto a = minus(x0, _mm256_mul_epu32(q0, fill(p)));
+        const auto b = minus(x1, _mm256_mul_epu32(q1, fill(p)));
+        return plus(fill(p), _mm256_blend_epi32(_mm256_srli_epi64(a, 32), b, 0xaa));
+    }
+    [[gnu::target("avx2")]]
+    static V reorder(V a)
+    {
+        return _mm256_permute4x64_epi64(a, 0xd8);
+    }
+    template <bool Project>
+    [[gnu::target("avx2")]]
+    void square8(Word *v, Word *w, const Word *t, std::size_t d) const
+    {
+        for (std::size_t j = 0; j < d; j += 8)
+        {
+            const auto a = load(t + 2 * j), b = load(t + 2 * j + 8);
+            const auto x = cross<0x88>(a, b), y = cross<0xdd>(a, b);
+            if constexpr (Project)
+            {
+                const V u = load(w + 2 * j), z = load(w + 2 * j + 8);
+                put(w + j, reorder(sub(product(cross<0xdd>(u, z), x), product(cross<0x88>(u, z), y))));
+            }
+            const auto s = load(roots.data() + j / 2);
+            const Ratio m = {_mm256_permutevar8x32_epi32(s, _mm256_setr_epi32(0, 0, 4, 4, 2, 2, 6, 6)),
+                             _mm256_permutevar8x32_epi32(s, _mm256_setr_epi32(1, 1, 5, 5, 3, 3, 7, 7))};
+            const auto e = product(x, x), o = times(product(y, y), m);
+            const auto pos = _mm256_blend_epi32(minus(fill(2 * p), o), o, 0xaa);
+            put(v + j, reorder(add(e, pos)));
+        }
+    }
+    [[gnu::target("avx2")]]
+    static void add_scaled(Word *dst, const Word *src, std::size_t count, Twiddle w)
+    {
+        const auto a = pack(w);
+        std::size_t j = 0;
+        for (; j + 8 <= count; j += 8)
+        {
+            put(dst + j, add(load(dst + j), times(load(src + j), a)));
+        }
+        for (; j < count; ++j)
+        {
+            dst[j] = add(dst[j], times(src[j], w));
+        }
+    }
+    [[gnu::target("avx2")]]
+    static void scale8(Word *data, std::size_t len, Twiddle s)
+    {
+        const Ratio v = pack(s);
+        for (std::size_t i = 0; i < len; i += 8)
+        {
+            put(data + i, times(load(data + i), v));
+        }
+    }
+    template <bool Inverse>
+    [[gnu::target("avx2")]]
+    static void step8(Word *values, std::size_t k, std::size_t h, const Twiddle *factors, bool last)
+    {
+        if (h >= 8)
+        {
+            if (!Inverse && !last)
+            {
+                return full<false, true>(values, k, h, factors);
+            }
+            return full<Inverse, false>(values, k, h, factors);
+        }
+        if (h == 4)
+        {
+            return narrow<Inverse, 4>(values, k, factors);
+        }
+        if (h == 2)
+        {
+            return narrow<Inverse, 2>(values, k, factors);
+        }
+        return narrow<Inverse, 1>(values, k, factors);
+    }
+    [[gnu::target("avx2")]]
+    static void upper8(Word *c, std::size_t len)
+    {
+        for (std::size_t i = 0; i < len; i += 8)
+        {
+            auto a = sub(load(c + i), load(c + i + len));
+            auto t = _mm256_srli_epi32(
+                plus(a, _mm256_and_si256(_mm256_srai_epi32(_mm256_slli_epi32(a, 31), 31), fill(p))), 1);
+            put(c + i, _mm256_min_epu32(t, minus(t, fill(p))));
+        }
+    }
+    [[gnu::target("avx2")]]
+    static void forward_head8(const Word *src, Word *a, std::size_t h, Twiddle w)
+    {
+        const auto tw = pack(w);
+        for (std::size_t i = 0; i < h; i += 8)
+        {
+            V x = load(src + i), y = load(src + i + h), t = times(y, tw);
+            put(a + i, plus(x, y));
+            put(a + i + h, plus(minus(x, y), fill(2 * p)));
+            put(a + i + h * 2, plus(x, t));
+            put(a + i + h * 3, plus(minus(x, t), fill(2 * p)));
+        }
+    }
+    [[gnu::target("avx2")]]
+    static void backward_tail8(const Word *a, Word *dst, std::size_t h, Twiddle w)
+    {
+        auto s = pack(w);
+        for (std::size_t j = 0; j < h / 2; j += 8)
+        {
+            put(dst + j, times(plus(load(a + j), load(a + j + h / 2)), s));
+        }
+    }
+    [[gnu::target("avx2")]]
+    static void multiply8(Word *a, const Word *b, const Word *c, std::size_t m)
+    {
+        for (std::size_t i = 0; i < m; i += 8)
+        {
+            put(a + i, product(load(b + i), load(c + i)));
+        }
+    }
+    [[gnu::target("avx2")]]
+    void restore8(Word *v, const Word *t, std::size_t d)
+    {
+        for (std::size_t j = d; j > 0;)
+        {
+            j -= 8;
+            V y = reorder(load(v + j));
+            const auto a = _mm256_unpacklo_epi32(y, y), b = _mm256_unpackhi_epi32(y, y);
+            const auto u = product(a, load(t + 2 * j)), z = product(b, load(t + 2 * j + 8));
+            put(v + 2 * j, _mm256_blend_epi32(u, minus(fill(2 * p), u), 0xaa));
+            put(v + 2 * j + 8, _mm256_blend_epi32(z, minus(fill(2 * p), z), 0xaa));
+        }
+    }
+#endif
+    template <bool Project>
+    void squares(Word *v, Word *w, const Word *t, std::size_t d)
+    {
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+        if (vectorized())
+        {
+            return square8<Project>(v, w, t, d);
+        }
+#endif
+        for (std::size_t j = 0; j < d; ++j)
+        {
+            const auto x = t[2 * j], y = t[2 * j + 1];
+            if constexpr (Project)
+            {
+                w[j] = sub(product(w[2 * j + 1], x), product(w[2 * j], y));
+            }
+            v[j] = sub(product(x, x),
+                       times(product(y, y), Twiddle((j & 1) ? p - roots[j / 2].w : roots[j / 2].w)));
+        }
+    }
+
+    template <std::size_t D, bool Project>
+    void bottom(Buffer a, Buffer numer, std::size_t len)
+    {
+        if constexpr (!Project)
+        {
+            save(len);
+            std::copy_n(a.data(), len, saved.back().values);
+        }
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+        if constexpr (D == 4 || (Project && D == 2))
+        {
+            if (len >= 64 && vectorized())
+            {
+                return bottom8<D, Project>(a.data(), numer.data(), len);
+            }
+        }
+#endif
+        if constexpr (Project)
+        {
+            const Twiddle unit(kRadix);
+            for (std::size_t i = 0; i < len; i += D)
+            {
+                Word row[D / 2];
+                for (std::size_t k = 0; k < D / 2; ++k)
+                {
+                    const std::size_t m = 2 * k + 1;
+                    Word v = 0;
+                    for (std::size_t j = 0; j <= m; j += 2)
+                    {
+                        v = add(v, sub(product(numer[i + m - j], a[i + j]),
+                                       product(numer[i + m - j - 1], a[i + j + 1])));
+                    }
+                    row[k] = times(v, unit);
+                }
+                std::copy_n(row, D / 2, numer.data() + i / 2);
+            }
+        }
+        if constexpr (D > 2)
+        {
+            const Twiddle unit(kRadix);
+            for (std::size_t i = 0; i < len; i += D)
+            {
+                Word row[D / 2];
+
+                for (std::size_t k = 1; k < D / 2; ++k)
+                {
+                    Word t = 0;
+                    for (std::size_t j = 0; j < k; ++j)
+                    {
+                        Word q = product(a[i + j], a[i + 2 * k - j]);
+                        t = (j & 1) ? sub(t, q) : add(t, q);
+                    }
+                    Word q = product(a[i + k], a[i + k]);
+                    row[k] = times((k & 1) ? sub(add(t, t), q) : add(add(t, t), q), unit);
+                }
+                row[0] = 1;
+                std::copy_n(row, D / 2, a.data() + i / 2);
+            }
+        }
+    }
+
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+    template <int D, int Segment>
+    [[gnu::target("avx2")]]
+    static V bottom_block(const Word *a, V inputs)
+    {
+        V s = fill(0);
+#pragma GCC unroll 4
+        for (int j = 0; j < D / 2; ++j)
+        {
+            auto lane = [=](int i)
+            {
+                return Segment * 4 + (i / D) * (D / 2) + j;
+            };
+            V k = _mm256_setr_epi32(lane(0), lane(1), lane(2), lane(3), lane(4), lane(5), lane(6), lane(7));
+            V q = load(a);
+            const auto pick = [=](int i)
+            {
+                return i % D >= 2 * j ? i - 2 * j : -1;
+            };
+            if (j)
+            {
+                const V index =
+                    _mm256_setr_epi32(pick(0), pick(1), pick(2), pick(3), pick(4), pick(5), pick(6), pick(7));
+                q = _mm256_andnot_si256(_mm256_srai_epi32(index, 31), _mm256_permutevar8x32_epi32(q, index));
+            }
+            V p0 = product(_mm256_permutevar8x32_epi32(inputs, k), q);
+            s = j ? add(s, p0) : p0;
+        }
+        return _mm256_blend_epi32(s, sub(fill(0), s), 0xaa);
+    }
+    template <int D>
+    [[gnu::target("avx2")]]
+    static void bottom_up(Word *a, Word *c, std::size_t len)
+    {
+        const auto by = pack(Twiddle(kRadix));
+        for (std::size_t i = len; i > 0;)
+        {
+            i -= 16;
+            const auto z = times(load(c + i / 2), by);
+            put(c + i, bottom_block<D, 0>(a + i, z));
+            put(c + i + 8, bottom_block<D, 1>(a + i + 8, z));
+        }
+    }
+#endif
+    template <std::size_t D>
+    void bottom_reverse(Buffer c) const
+    {
+        const auto &a = saved.back().values;
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+        if (saved.back().length >= 16 && vectorized())
+        {
+            return bottom_up<D>(a, c.data(), saved.back().length);
+        }
+#endif
+        const Twiddle unit(kRadix);
+        for (std::size_t i = saved.back().length; i > 0;)
+        {
+            i -= D;
+            for (std::size_t k = D; k > 0;)
+            {
+                --k;
+                Word x = 0;
+                for (std::size_t j = 0; j <= k / 2; ++j)
+                {
+                    x = add(x, product(a[i + k - j * 2], c[i / 2 + j]));
+                }
+                c[i + k] = times((k & 1) ? sub(0, x) : x, unit);
+            }
+        }
+    }
+
+    void restore(Word *v, const Word *t, std::size_t d)
+    {
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+        if (vectorized())
+        {
+            return restore8(v, t, d);
+        }
+#endif
+        for (std::size_t j = d; j > 0;)
+        {
+            --j;
+            const auto x = v[j];
+            v[2 * j] = product(x, t[2 * j]);
+            v[2 * j + 1] = sub(0, product(x, t[2 * j + 1]));
+        }
+    }
+    template <bool Project>
+    void first_level(Buffer a, Buffer numer, Coefs g, Buffer v, Buffer w)
+    {
+        // q=1: Q(1)=1-G と Q(-1)=-1-G の差は定数。
+        // 二乗側の差は 4*G_even、分子側の差は -2*P_odd。
+        if constexpr (!Project)
+        {
+            save(2 * n);
+        }
+        auto t = Project ? v.data() : saved.back().values;
+        x_forward(a.data(), t, n, 2);
+        if constexpr (Project)
+        {
+            x_forward(numer.data(), w.data(), n, 2);
+        }
+        squares<Project>(a.data(), w.data(), t, n);
+        x_backward(a.data(), a.data(), n, 1);
+        a[n / 2] = a[0];
+        for (std::size_t j = 1; j < n / 2; ++j)
+        {
+            Word x = 2 * j < g.size() ? g[j * 2] : 0;
+            x = add(x, x);
+            a[n / 2 + j] = add(a[j], add(x, x));
+        }
+        if constexpr (Project)
+        {
+            x_backward(w.data(), w.data(), n, 1);
+            for (std::size_t j = 0; j < n / 2; ++j)
+            {
+                numer[j] = numer[2 * j + 1];
+            }
+            for (std::size_t j = 0; j < n / 2; ++j)
+            {
+                numer[n / 2 + j] = sub(w[j], add(numer[j], numer[j]));
+                numer[j] = w[j];
+            }
+        }
+    }
+
+    void final_level(Buffer c, Word *v)
+    {
+        // y^1 の係数は H(-1) + (H(1)-H(-1))*Q(1,-x)/2。
+        const auto t = saved.back().values;
+        upper(c, 1, n / 2, false);
+        x_forward(c.data(), v, n, 1);
+        restore(v, t, n);
+        x_backward(v, v, n, 2);
+        for (std::size_t i = 0; i < n / 2; ++i)
+        {
+            c[i * 2] = normalize(add(v[i * 2], c[n / 2 + i]));
+            c[i * 2 + 1] = normalize(v[i * 2 + 1]);
+        }
+    }
+
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+    // 8×8 を転置する。終端で行幅が半分になったときは 4×8 を 8×4 に戻す。
+    template <std::size_t rows = 8>
+    [[gnu::target("avx2")]]
+    static void tile(const Word *a, std::size_t h, Word *b, std::size_t w)
+    {
+        static_assert(rows == 4 || rows == 8);
+        V z[rows], y[rows];
+        for (std::size_t i = 0; i < rows; i += 2)
+        {
+            auto x = load(a + i * h), t = load(a + (i + 1) * h);
+            y[i] = _mm256_unpacklo_epi32(x, t);
+            y[i + 1] = _mm256_unpackhi_epi32(x, t);
+        }
+        for (std::size_t i = 0; i < rows; i += 4)
+        {
+            z[i] = _mm256_unpacklo_epi64(y[i], y[i + 2]);
+            z[i + 1] = _mm256_unpackhi_epi64(y[i], y[i + 2]);
+            z[i + 2] = _mm256_unpacklo_epi64(y[i + 1], y[i + 3]);
+            z[i + 3] = _mm256_unpackhi_epi64(y[i + 1], y[i + 3]);
+        }
+        if constexpr (rows == 4)
+        {
+            for (std::size_t i = 0; i < 4; i += 2)
+            {
+                put(b + w * i, _mm256_permute2x128_si256(z[i], z[i + 1], 0x20));
+                put(b + w * (i + 4), _mm256_permute2x128_si256(z[i], z[i + 1], 0x31));
+            }
+        }
+        else
+        {
+            for (std::size_t i = 0; i < 4; ++i)
+            {
+                put(b + w * i, _mm256_permute2x128_si256(z[i], z[i + 4], 0x20));
+                put(b + w * (i + 4), _mm256_permute2x128_si256(z[i], z[i + 4], 0x31));
+            }
+        }
+    }
+    // D=2,4。幅8以上の長い列は direct_tile が扱う。
+    template <std::size_t D, bool Project>
+    [[gnu::target("avx2")]]
+    static void bottom8(Word *a, Word *b, std::size_t len)
+    {
+        const auto unit = pack(Twiddle(kRadix));
+        for (std::size_t i = 0; i < len; i += 64)
+        {
+            alignas(64) Word x[64], y[64], q[32], r[32];
+            tile(a + i, 8, x, 8);
+            if constexpr (Project)
+            {
+                tile(b + i, 8, y, 8);
+            }
+            for (std::size_t h = 0; h < 8; h += D)
+            {
+                const auto *u = x + 8 * h, *v = y + 8 * h;
+                for (std::size_t k = 0; k < D / 2; ++k)
+                {
+                    V t = fill(0);
+                    if constexpr (Project)
+                    {
+                        for (std::size_t j = 0; j <= 2 * k; j += 2)
+                        {
+                            t = add(t, sub(product(load(v + 8 * (2 * k + 1 - j)), load(u + 8 * j)),
+                                           product(load(v + 8 * (2 * k - j)), load(u + 8 * (j + 1)))));
+                        }
+                        put(r + 4 * h + 8 * k, times(t, unit));
+                    }
+                }
+                if constexpr (D == 4)
+                {
+                    const auto a1 = load(u + 8);
+                    const auto t = product(load(u), load(u + 16));
+                    put(q + 4 * h, fill(1));
+                    put(q + 4 * h + 8, times(sub(add(t, t), product(a1, a1)), unit));
+                }
+            }
+            if constexpr (Project)
+            {
+                tile<4>(r, 8, b + i / 2, 4);
+            }
+            if constexpr (D == 4)
+            {
+                tile<4>(q, 8, a + i / 2, 4);
+            }
+        }
+    }
+    static constexpr std::size_t kTileD = 512;
+    [[gnu::target("avx2")]]
+    static V tighten(V x)
+    {
+        return _mm256_min_epu32(x, minus(x, fill(p)));
+    }
+    [[gnu::target("avx2")]]
+    static V center(V x)
+    {
+        return minus(tighten(plus(x, fill(p / 2))), fill(p / 2));
+    }
+    // 0 に最も近い代表元を取り |x|,|y| <= p/2 とする。32(p/2)^2 < 2^63。
+    // 上位 32 ビットも符号付きで絶対値は 2p 未満。2p だけずらしてから引く。
+    [[gnu::target("avx2")]]
+    static V finish_dot(V even, V odd)
+    {
+        const V q0 = _mm256_mul_epu32(even, fill(kInverse)), q1 = _mm256_mul_epu32(odd, fill(kInverse));
+        const V q = _mm256_blend_epi32(_mm256_srli_epi64(_mm256_mul_epu32(q0, fill(p)), 32),
+                                       _mm256_mul_epu32(q1, fill(p)), 0xaa);
+        const V top = _mm256_blend_epi32(_mm256_srli_epi64(even, 32), odd, 0xaa);
+        return sub(red(plus(top, fill(2 * p))), q);
+    }
+    [[gnu::target("avx2")]]
+    static void from_four(const Word *a, Word *b)
+    {
+        const auto s = load(a), t = load(a + 8), u = load(a + 16), v = load(a + 24);
+        const auto x = _mm256_permute2x128_si256(s, u, 0x20), y = _mm256_permute2x128_si256(s, u, 0x31);
+        const auto p1 = _mm256_permute2x128_si256(t, v, 0x20), q = _mm256_permute2x128_si256(t, v, 0x31);
+        const auto lo = _mm256_unpacklo_epi32(x, y), hi = _mm256_unpackhi_epi32(x, y);
+        const auto low = _mm256_unpacklo_epi32(p1, q), high = _mm256_unpackhi_epi32(p1, q);
+        put(b, _mm256_unpacklo_epi64(lo, low));
+        put(b + 8, _mm256_unpackhi_epi64(lo, low));
+        put(b + 16, _mm256_unpacklo_epi64(hi, high));
+        put(b + 24, _mm256_unpackhi_epi64(hi, high));
+    }
+    // Q(-X) の各係数に 2^32 を掛けて保存。積和ごとに finish_dot の補正を一度だけ行う。
+    // 縮約では [X^(2k)] Q(X)Q(-X) の対称な項を合わせ、復元では C(X^2)Q(-X) を求める。
+    // 逆合成では T(X)T(-X) の偶数次に ±2 [X^(2k+1)] T(X) を足す。
+    template <std::size_t D, bool Up, bool Diagonal = false>
+    [[gnu::target("avx2")]]
+    static void direct_tile(Word *a, std::size_t len, Word *t)
+    {
+        static_assert(D == 8 || D == 16 || D == 32 || D == 64);
+        alignas(64) Word x[8 * D], r[8 * D];
+        const auto by = pack(Twiddle(kRadix));
+        for (std::size_t it = 0; it < len; it += 8 * D)
+        {
+            const auto i = Up ? len - 8 * D - it : it;
+            // 復元では読み出す幅が半分、縮約では書き込む幅が半分。
+            constexpr auto stride = D >> static_cast<unsigned>(Up);
+            auto s = Diagonal ? r + 4 * D : t + i;
+            if constexpr (stride == 4)
+            {
+                from_four(a + i / 2, x);
+            }
+            else
+            {
+                for (std::size_t j = 0; j < stride; j += 8)
+                {
+                    tile(a + (Up ? i / 2 : i) + j, stride, x + 8 * j, 8);
+                }
+            }
+            for (std::size_t j = 0; j < stride; ++j)
+            {
+                const auto u = tighten(load(x + 8 * j));
+                if constexpr (Up)
+                {
+                    put(x + 8 * j, center(u));
+                }
+                else
+                {
+                    if (!Diagonal || j < D / 2)
+                    {
+                        auto z = center(tighten(times(u, by)));
+                        put(s + 8 * j, (j & 1) ? minus(fill(0), z) : z);
+                    }
+                    put(x + 8 * j, center(tighten(plus(u, u))));
+                    if (j < D / 2)
+                    {
+                        put(r + 8 * j, center(u));
+                    }
+                }
+            }
+            std::size_t start = 0;
+            if constexpr (!Up && !Diagonal)
+            {
+                put(r, fill(1));
+                start = 1;
+            }
+            for (std::size_t k = start; k < (Up ? D : D / 2); ++k)
+            {
+                const auto stop = Up ? k / 2 : k;
+                const auto a0 = Up ? load(x + 8 * stop) : load(r + 8 * k);
+                const auto a1 = load(s + 8 * (Up ? k % 2 : k));
+                V even = _mm256_mul_epi32(a0, a1),
+                  odd = _mm256_mul_epi32(_mm256_srli_epi64(a0, 32), _mm256_srli_epi64(a1, 32));
+                for (std::size_t j = 0; j < stop; ++j)
+                {
+                    const auto u = load(x + 8 * (Up ? j : 2 * k - j));
+                    const auto v = load(s + 8 * (Up ? k - 2 * j : j));
+                    even = _mm256_add_epi64(even, _mm256_mul_epi32(u, v));
+                    odd = _mm256_add_epi64(
+                        odd, _mm256_mul_epi32(_mm256_srli_epi64(u, 32), _mm256_srli_epi64(v, 32)));
+                }
+                auto value = finish_dot(even, odd);
+                if constexpr (Diagonal)
+                {
+                    const auto y = red(plus(load(x + 8 * (2 * k + 1)), fill(2 * p)));
+                    value = i < len / 2 ? add(value, y) : sub(value, y);
+                }
+                put(r + 8 * k, value);
+            }
+            constexpr auto dst = D >> static_cast<unsigned>(!Up);
+            if constexpr (dst == 4)
+            {
+                tile<4>(r, 8, a + i / 2, 4);
+            }
+            else
+            {
+                for (std::size_t j = 0; j < dst; j += 8)
+                {
+                    tile(r + j * 8, 8, a + (Up ? i : i / 2) + j, dst);
+                }
+            }
+        }
+    }
+    // 分子には [X^(2k+1)] P(X)Q(-X) が必要。分母の縮約で準備した Q(-X) を使う。
+    template <std::size_t D>
+    [[gnu::target("avx2")]]
+    static void direct_project(Word *a, Word *numer, std::size_t len, Word *t)
+    {
+        direct_tile<D, false>(a, len, t);
+        alignas(64) Word x[D * 8], r[D * 4];
+        for (std::size_t i = 0; i < len; i += 8 * D)
+        {
+            for (std::size_t j = 0; j < D; j += 8)
+            {
+                tile(numer + i + j, D, x + 8 * j, 8);
+            }
+            for (std::size_t j = 0; j < D; ++j)
+            {
+                put(x + 8 * j, center(tighten(load(x + 8 * j))));
+            }
+            for (std::size_t k = 0; k < D / 2; ++k)
+            {
+                V sum = fill(0);
+                for (std::size_t b = 0; b <= 2 * k + 1; b += 32)
+                {
+                    V even = fill(0), odd = fill(0);
+                    for (std::size_t j = b; j < std::min<std::size_t>(b + 32, 2 * k + 2); ++j)
+                    {
+                        const auto u = load(x + 8 * (2 * k + 1 - j));
+                        const auto v = load(t + i + 8 * j);
+                        even = _mm256_add_epi64(even, _mm256_mul_epi32(u, v));
+                        odd = _mm256_add_epi64(
+                            odd, _mm256_mul_epi32(_mm256_srli_epi64(u, 32), _mm256_srli_epi64(v, 32)));
+                    }
+                    sum = add(sum, finish_dot(even, odd));
+                }
+                put(r + 8 * k, sum);
+            }
+            if constexpr (D == 8)
+            {
+                tile<4>(r, 8, numer + i / 2, 4);
+            }
+            else
+            {
+                for (std::size_t j = 0; j < D / 2; j += 8)
+                {
+                    tile(r + 8 * j, 8, numer + i / 2 + j, D / 2);
+                }
+            }
+        }
+    }
+    template <bool Up, bool Diagonal = false>
+    void direct_layer(std::size_t d, Word *a)
+    {
+        auto *t = Diagonal ? nullptr : saved.back().values;
+        const auto len = Diagonal ? 2 * n : saved.back().length;
+        if (d == 8)
+        {
+            return direct_tile<8, Up, Diagonal>(a, len, t);
+        }
+        if (d == 16)
+        {
+            return direct_tile<16, Up, Diagonal>(a, len, t);
+        }
+        if (d == 32)
+        {
+            return direct_tile<32, Up, Diagonal>(a, len, t);
+        }
+        direct_tile<64, Up, Diagonal>(a, len, t);
+    }
+    // 0 <= x,y,u,v < 2p の 2 項を加える。8p^2 < 2^63、補正後は 3p 未満。
+    [[gnu::target("avx2")]]
+    static V product_sum(V x, V y, V u, V v)
+    {
+        const auto x0 = _mm256_add_epi64(_mm256_mul_epu32(x, y), _mm256_mul_epu32(u, v));
+        const auto x1 =
+            _mm256_add_epi64(_mm256_mul_epu32(_mm256_srli_epi64(x, 32), _mm256_srli_epi64(y, 32)),
+                             _mm256_mul_epu32(_mm256_srli_epi64(u, 32), _mm256_srli_epi64(v, 32)));
+        const auto q0 = _mm256_mul_epu32(x0, fill(kInverse));
+        const auto q1 = _mm256_mul_epu32(x1, fill(kInverse));
+        const auto a = minus(x0, _mm256_mul_epu32(q0, fill(p)));
+        const auto b = minus(x1, _mm256_mul_epu32(q1, fill(p)));
+        return red(plus(fill(p), _mm256_blend_epi32(_mm256_srli_epi64(a, 32), b, 0xaa)));
+    }
+    // 8 本ずつ前後半をまとめて処理。A の逆変換の上半分に B の下半分を足す。
+    [[gnu::target("avx2")]]
+    void tile_merge(Word *a, std::size_t m, Word *dst) const
+    {
+        for (std::size_t k = m / 2, h = 16; k > 1; k /= 2, h *= 2)
+        {
+            full<true, false>(a, k, h, inv.data());
+        }
+        const auto scale = pack(Twiddle(mul(kRadix, invlength(m))));
+        for (std::size_t j = 0; j < 4 * m; j += 8)
+        {
+            const auto x = load(a + 2 * j), y = load(a + 2 * j + 8 * m),
+                       z = add(load(a + 2 * j + 8), load(a + 2 * j + 8 * m + 8));
+            put(dst + j, times(add(x, y), scale));
+            put(dst + j + 4 * m, times(add(sub(x, y), z), scale));
+        }
+    }
+    // d>=64。X の前後半を隣り合うベクトルにして一緒に変換する。
+    template <bool Up>
+    [[gnu::target("avx2")]]
+    void pair_tile(Word *a, std::size_t d)
+    {
+        alignas(64) Word work[8 * kTileD]{}, temp[16 * kTileD];
+        const auto src = Up ? d / 2 : d, dst = Up ? d : d / 2, len = saved.back().length / 2;
+        for (std::size_t it = 0; it < len; it += 8 * d)
+        {
+            const auto i = Up ? len - 8 * d - it : it;
+            auto t = saved.back().values + 2 * i;
+            const auto v = a + (Up ? i / 2 : i);
+            for (std::size_t j = 0; j < src / 2; j += 8)
+            {
+                tile(v + j, src, work + j * 16, 16);
+                tile(v + src / 2 + j, src, work + j * 16 + 8, 16);
+            }
+            x_forward(work, Up ? temp : t, src, 16);
+            if constexpr (!Up)
+            {
+                for (std::size_t j = 0; j < 8 * d; j += 16)
+                {
+                    const auto x = load(t + 2 * j), y = load(t + 2 * j + 16);
+                    const auto u = load(t + 2 * j + 8), v1 = load(t + 2 * j + 24);
+                    put(temp + j, product(x, y));
+                    put(temp + j + 8, product_sum(x, v1, y, u));
+                }
+            }
+            else
+            {
+                for (std::size_t j = 8 * d; j > 0;)
+                {
+                    j -= 16;
+                    const auto x = load(temp + j), y = load(temp + j + 8);
+                    for (std::size_t r = 0; r < 32; r += 16)
+                    {
+                        const auto h = 2 * j + r;
+                        const auto u = load(t + (h ^ 16)), v1 = load(t + (h ^ 16) + 8);
+                        put(temp + h, product(x, u));
+                        put(temp + h + 8, product_sum(x, v1, y, u));
+                    }
+                }
+            }
+            tile_merge(temp, dst, work);
+            for (std::size_t j = 0; j < dst; j += 8)
+            {
+                tile(work + j * 8, 8, a + (Up ? i : i / 2) + j, dst);
+            }
+        }
+    }
+    [[gnu::target("avx2")]]
+    void tile_project(Word *a, std::size_t len, std::size_t d, Word *aux)
+    {
+        alignas(64) Word work[8 * kTileD]{}, temp[16 * kTileD], z[8 * kTileD], u[16 * kTileD];
+        for (std::size_t i = 0; i < len; i += 8 * d)
+        {
+            for (std::size_t j = 0; j < d; j += 8)
+            {
+                tile(a + i + j, d, work + j * 8, 8);
+            }
+            Word *t = temp;
+            x_forward(work, t, d, 16);
+            for (std::size_t j = 0; j < d; j += 8)
+            {
+                tile(aux + i + j, d, work + j * 8, 8);
+            }
+            x_forward(work, u, d, 16);
+            for (std::size_t j = 0; j < d; j += 2)
+            {
+                const auto m = pack(roots[j / 2]);
+                const auto x = load(t + 16 * j), y = load(t + 16 * j + 8);
+                const auto r = load(t + 16 * j + 16), s = load(t + 16 * j + 24);
+                put(z + 8 * j, sub(product(x, x), times(product(y, y), m)));
+                put(z + 8 * j + 8, add(product(r, r), times(product(s, s), m)));
+                put(u + 8 * j, sub(product(load(u + 16 * j + 8), x), product(load(u + 16 * j), y)));
+                put(u + 8 * j + 8, sub(product(load(u + 16 * j + 24), r), product(load(u + 16 * j + 16), s)));
+            }
+            x_backward(z, z, d, 8);
+            for (std::size_t j = 0; j < d / 2; j += 8)
+            {
+                tile(z + j * 8, 8, a + i / 2 + j, d / 2);
+            }
+            x_backward(u, u, d, 8);
+            for (std::size_t j = 0; j < d / 2; j += 8)
+            {
+                tile(u + j * 8, 8, aux + i / 2 + j, d / 2);
+            }
+        }
+    }
+#endif
+
+    // X 方向が長いときは先に変換してから Y 方向に補間する。
+
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+    [[gnu::target("avx2")]]
+    static void half_restore8(Word *a, const Word *t, std::size_t d)
+    {
+        for (std::size_t j = d / 2; j;)
+        {
+            j -= 8;
+            const auto x = reorder(load(a + j)), y = reorder(load(a + d + j));
+            for (std::size_t k = 0; k < 2; ++k)
+            {
+                const auto h = 2 * j + k * 8;
+                const auto f = k ? _mm256_unpackhi_epi32(x, x) : _mm256_unpacklo_epi32(x, x);
+                const auto g = k ? _mm256_unpackhi_epi32(y, y) : _mm256_unpacklo_epi32(y, y);
+                const auto u = _mm256_shuffle_epi32(load(t + h), 0xb1);
+                const auto v = _mm256_shuffle_epi32(load(t + d + h), 0xb1);
+                put(a + h, product(f, u));
+                put(a + d + h, add(product(f, v), product(g, u)));
+            }
+        }
+    }
+#endif
+    void half_restore(Word *a, const Word *src, const Word *t, std::size_t d) const
+    {
+        x_forward(src, a, d / 2, 1);
+        x_forward(src + d / 4, a + d, d / 2, 1);
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+        if (vectorized())
+        {
+            return half_restore8(a, t, d);
+        }
+#endif
+        for (std::size_t j = d / 2; j;)
+        {
+            --j;
+            auto x = a[j], y = a[d + j];
+            for (std::size_t k = 0; k < 2; ++k)
+            {
+                const auto h = 2 * j + k, r = h ^ std::size_t(1);
+                a[h] = product(x, t[r]);
+                a[d + h] = add(product(x, t[d + r]), product(y, t[r]));
+            }
+        }
+    }
+    void split_forward(const Word *src, Word *t, std::size_t d) const
+    {
+        x_forward(src, t, d, 1);
+        x_forward(src + d / 2, t + d, d, 1);
+    }
+    // Y^q=1 側の x 変換を再利用し、Y^q=-1 側は Y 方向だけを変換する。
+    void wide_forward(const Word *a, Word *v, Word *odd, std::size_t d, std::size_t q) const
+    {
+        for (std::size_t i = 0; i < n; i += d)
+        {
+            split_forward(a + i, v + 2 * i, d);
+        }
+        std::copy_n(v, 2 * n, odd);
+        shift_axis(odd, q, 2 * d);
+    }
+    template <bool Project>
+    void wide_layer(Buffer &a, Buffer &numer, Buffer &v, Buffer &w, std::size_t d, std::size_t q)
+    {
+        if constexpr (!Project)
+        {
+            save(4 * n);
+        }
+        auto *t = Project ? v.data() : saved.back().values;
+        auto *odd = Project ? a.data() : t + 2 * n;
+        wide_forward(a.data(), t, odd, d, q);
+        if constexpr (Project)
+        {
+            wide_forward(numer.data(), w.data(), numer.data(), d, q);
+        }
+        for (std::size_t i = 0; i < 2 * n; i += 2 * d)
+        {
+            for (std::size_t j = 0; j < d; ++j)
+            {
+                odd[i + j] = sub(odd[i + j], 2);
+            }
+        }
+        for (std::size_t i = 0; i < 2 * n; i += d)
+        {
+            auto *den = i < n ? t + 2 * i : odd + 2 * (i - n);
+            if constexpr (Project)
+            {
+                auto *num = i < n ? w.data() + 2 * i : numer.data() + 2 * (i - n);
+                split_square<false, true>(den, den + d, d / 2, false, den, den + d, den, num);
+                // 次の行を読む前に、変換済みの領域の先頭から出力を詰める。
+                if (i)
+                {
+                    std::copy_n(den, d / 2, t + i / 2);
+                    std::copy_n(num, d / 2, w.data() + i / 2);
+                }
+            }
+            else
+            {
+                split_square<false>(den, den + d, d / 2, false, a.data() + i, a.data() + i + d / 2,
+                                    a.data() + i / 2);
+            }
+        }
+        if constexpr (Project)
+        {
+            std::swap(a, v);
+            std::swap(numer, w);
+        }
+    }
+
+    void wide_reverse(Buffer c, Word *temp, std::size_t d, std::size_t q)
+    {
+        const auto t = saved.back().values;
+
+        for (std::size_t i = 0; i < 2 * n; i += d)
+        {
+            half_restore(temp + 2 * i, c.data() + i / 2, t + 2 * i, d);
+        }
+        upper({temp, 4 * n}, q, 2 * d, false);
+        for (std::size_t i = 0; i < n; i += d)
+        {
+            split_end(temp + 2 * i, temp + 2 * i + d, d, c.data() + i);
+        }
+    }
+    static bool wide(std::size_t d, std::size_t q)
+    {
+        return d >= 256 && d > 2 * q;
+    }
+    // d=2 の Q は Y^q + X A(Y)。F Q(-X,Y) の Y の上半分は、
+    // 定数列が F の下位 q 項、X の列が -A F の [q,2q) 項に等しい。
+    void finish_last(Buffer c) const
+    {
+        const std::size_t q = n / 2;
+        std::copy_n(c.data(), q, c.data() + n);
+        forward(c.data() + n, q, 1);
+        forward(c.data(), n, 1);
+        const Word *z = saved.back().values;
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+        if (vectorized())
+        {
+            multiply8(c.data(), c.data(), z, n);
+        }
+        else
+#endif
+            for (std::size_t i = 0; i < n; ++i)
+            {
+                c[i] = product(c[i], z[i]);
+            }
+        shift_axis(c.data() + q, q, 1, true);
+        // product の 2^(-32) と上半分を取り出す 1/2 を合わせて調整。
+        const Twiddle half(mul(kRadix, (p + 1) / 2));
+        for (std::size_t i = 0; i < q; ++i)
+        {
+            c[i] = times(sub(c[i + q], c[i]), half);
+        }
+        for (std::size_t j = q; j > 0;)
+        {
+            --j;
+            c[2 * j + 1] = c[j];
+            c[2 * j] = c[n + j];
+        }
+    }
+    template <bool Project>
+    void reduce(Coefs g, Buffer &numer, std::size_t columns, bool trim)
+    {
+        // 先頭 2n 語を縮約に使う。合成では復元時に再利用し、射影では
+        // 分子と分母の二つの作業領域を用意して入出力を交互に切り替える。
+        Buffer a{storage.get(), 2 * n}, v, w;
+        if constexpr (Project)
+        {
+            v = {storage.get() + 4 * n, 2 * n};
+            w = {storage.get() + 6 * n, 2 * n};
+        }
+        std::fill(a.data() + std::min(n, g.size()), a.data() + n, 0);
+        a[0] = 1;
+        for (std::size_t i = 1; i < std::min(n, g.size()); ++i)
+        {
+            a[i] = sub(0, g[i]);
+        }
+        for (std::size_t d = n; d >= 2; d /= 2)
+        {
+            // Q_q(y) は y^q が最高次、係数 y^(q-k) は x^ceil(ord(g)*k/q) の倍数。
+            // q を columns で打ち切れば、以降は y^q=1 で周回しても低い x 次数に影響しない。
+            const auto q = std::min(n / d, columns);
+            const bool grow = n / d < columns;
+            const auto len = q * d * ((grow || trim) ? 2 : 1);
+            if (d == n && d >= 16)
+            {
+                first_level<Project>(a, numer, g, v, w);
+                continue;
+            }
+            if (grow && wide(d, q))
+            {
+                wide_layer<Project>(a, numer, v, w, d, q);
+                continue;
+            }
+            if constexpr (!Project)
+            {
+                // grow なら q=n/2, columns=n。Y^q を除いた一次係数だけを延長。
+                if (d == 2 && grow)
+                {
+                    save(n);
+                    Word *z = saved.back().values;
+                    for (std::size_t j = 0; j < q; ++j)
+                    {
+                        z[q + j] = z[j] = a[2 * j + 1];
+                    }
+                    shift_axis(z + q, q, 1);
+                    continue;
+                }
+            }
+            if (grow || trim)
+            {
+                extend(a, q, d, true);
+                if constexpr (Project)
+                {
+                    extend(numer, q, d, false);
+                }
+            }
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+            if (direct_width(d, len))
+            {
+                if constexpr (Project)
+                {
+                    if (d == 8)
+                    {
+                        direct_project<8>(a.data(), numer.data(), len, v.data());
+                    }
+                    else if (d == 16)
+                    {
+                        direct_project<16>(a.data(), numer.data(), len, v.data());
+                    }
+                    else if (d == 32)
+                    {
+                        direct_project<32>(a.data(), numer.data(), len, v.data());
+                    }
+                    else
+                    {
+                        direct_project<64>(a.data(), numer.data(), len, v.data());
+                    }
+                }
+                else
+                {
+                    save(len);
+                    saved.back().direct = true;
+                    direct_layer<false>(d, a.data());
+                }
+            }
+            else
+#endif
+                if (d == 2)
+                bottom<2, Project>(a, numer, len);
+            else if (d == 4)
+            {
+                bottom<4, Project>(a, numer, len);
+            }
+            else if (d == 8)
+            {
+                bottom<8, Project>(a, numer, len);
+            }
+            else
+            {
+                if constexpr (!Project)
+                {
+                    save(2 * len);
+                }
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+                if (d <= kTileD && len >= 8 * d && vectorized())
+                {
+                    if constexpr (Project)
+                    {
+                        tile_project(a.data(), len, d, numer.data());
+                    }
+                    else
+                    {
+                        pair_tile<false>(a.data(), d);
+                    }
+                }
+                else
+#endif
+                    for (std::size_t i = 0; i < len; i += d)
+                    {
+                        auto *t = Project ? v.data() : saved.back().values + 2 * i;
+                        split_forward(a.data() + i, t, d);
+                        if constexpr (Project)
+                        {
+                            split_forward(numer.data() + i, w.data(), d);
+                        }
+                        split_square<false, Project>(t, t + d, d / 2, false, a.data() + i,
+                                                     a.data() + i + d / 2, a.data() + i / 2, w.data());
+                        if constexpr (Project)
+                        {
+                            std::copy_n(w.data(), d / 2, numer.data() + i / 2);
+                        }
+                    }
+            }
+            if (trim && !grow)
+            {
+                if (d > 2)
+                {
+                    upper(a, q, d / 2, true);
+                }
+                if constexpr (Project)
+                {
+                    upper(numer, q, d / 2, false);
+                }
+            }
+        }
+    }
+
+    // m/2 個の係数を上位0で m 点に拡張する。src は a の前半・後半に重なってよい。
+    void half_forward(Word *a, const Word *src, std::size_t m) const
+    {
+        if (m >= 16)
+        {
+            return x_forward(src, a, m, 1);
+        }
+        for (std::size_t j = 0; j < m / 2; ++j)
+        {
+            a[j] = src[j];
+        }
+        std::fill_n(a + m / 2, m / 2, 0);
+        forward(a, m, 1);
+    }
+    void inverse_product(Row &a, const Row &b, const Row &c, Word *low = nullptr) const
+    {
+        const auto m = b.size();
+        a.resize(m);
+        inverse_product(a.data(), b.data(), c.data(), m, low);
+    }
+    void inverse_product(Word *a, const Word *b, const Word *c, std::size_t m, Word *low) const
+    {
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+        if (m >= 8 && vectorized())
+        {
+            multiply8(a, b, c, m);
+        }
+        else
+#endif
+            for (std::size_t i = 0; i < m; ++i)
+            {
+                a[i] = product(b[i], c[i]);
+            }
+        if (low && m >= 16)
+        {
+            return x_backward(a, low, m, 1);
+        }
+        for (std::size_t k = m / 2, h = 1; k; k /= 2, h *= 2)
+        {
+            step<true>(a, k, h, inv.data());
+        }
+        scale(a, m, mul(kRadix, invlength(m)));
+        if (low)
+        {
+            for (std::size_t j = 0; j < m / 2; ++j)
+            {
+                low[j] = a[j];
+            }
+        }
+    }
+    // D = x d/dx。H = H(0) (S/S(0))^t と B = 1/(SH) を同時に精度倍増する。
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+    [[gnu::target("avx2")]]
+    static void derivative8(Word *dst, const Word *src, std::size_t m)
+    {
+        auto idx = times(_mm256_setr_epi32(0, 1, 2, 3, 4, 5, 6, 7), pack(Twiddle(kRadix)));
+        const auto step = fill(mul(8, kRadix));
+        for (std::size_t j = 0; j < m; j += 8)
+        {
+            put(dst + j, product(load(src + j), idx));
+            idx = add(idx, step);
+        }
+    }
+    [[gnu::target("avx2")]]
+    static void residual8(Word *r, const Word *s, const Word *ds, const Word *u, Word t, std::size_t m)
+    {
+        const auto by = pack(Twiddle(t));
+        for (std::size_t j = 0; j < m; j += 8)
+        {
+            const auto v = times(load(ds + j), by);
+            put(r + j, product_sum(v, load(u + j), minus(fill(2 * p), load(s + j)), load(r + j)));
+        }
+    }
+    [[gnu::target("avx2")]]
+    static void integrate8(Word *dst, const Word *recip, std::size_t m)
+    {
+        const auto by = pack(Twiddle(kRadix));
+        for (std::size_t j = 0; j < m; j += 8)
+        {
+            put(dst + j, times(product(load(dst + j), load(recip + j)), by));
+        }
+    }
+#endif
+    static void derivative(Word *dst, const Word *src, std::size_t m)
+    {
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+        if (m >= 8 && vectorized())
+        {
+            return derivative8(dst, src, m);
+        }
+#endif
+        for (std::size_t j = 0; j < m; ++j)
+        {
+            dst[j] = mul(src[j], j);
+        }
+    }
+    // S(0)H(0) recip0 = 1。S は最後の段で作業領域に使う。
+    void extend_powers(Word *s, Word *h, Word t, Coefs recip, Word recip0)
+    {
+        if (n == 1)
+        {
+            return;
+        }
+        auto *u = storage.get(), *v = u + n, *r = v + n, *g = r + n;
+        // B は最終段に達するまでは v の後半を利用できる。
+        // 最終段での半幅の変換は入力と出力後半が重なってもよい。
+        auto *b = v + n / 2;
+        b[0] = recip0;
+        for (std::size_t m = 1; m < n; m *= 2)
+        {
+            auto *f = 2 * m == n ? s : g + 2 * m;
+            if (2 * m < n)
+            {
+                std::copy_n(s, 2 * m, f);
+            }
+            derivative(g, f, 2 * m);
+            forward(f, 2 * m, 1);
+            forward(g, 2 * m, 1);
+            half_forward(u, h, 2 * m);
+            half_forward(v, b, 2 * m);
+            // 既知の P について R = e P DS - S DP は x^m の倍数、次数は 3m 未満。
+            // P' = P(1+x^m Δ) で D(x^m Δ) = R/(SP)。1/(SP) は相方の低 m 項。
+            auto extend_power = [&](Word *a, const Word *p0, const Word *q0, Word e)
+            {
+                derivative(r, a, m);
+                half_forward(r, r, 2 * m);
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+                if (m >= 4 && vectorized())
+                    residual8(r, f, g, p0, e, 2 * m);
+                else
+#endif
+                    for (std::size_t j = 0; j < 2 * m; ++j)
+                        r[j] = sub(mul(product(g[j], p0[j]), e), product(f[j], r[j]));
+                for (std::size_t k = m, stride = 1; k; k /= 2, stride *= 2)
+                    step<true>(r, k, stride, inv.data());
+                scale(r + m, m, mul(kRadix, invlength(2 * m)));
+                half_forward(r, r + m, 2 * m);
+                inverse_product(r, r, q0, 2 * m, r);
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+                if (m >= 8 && vectorized())
+                    integrate8(r, recip.data() + m, m);
+                else
+#endif
+                    for (std::size_t j = 0; j < m; ++j)
+                        r[j] = mul(r[j], recip[m + j]);
+                half_forward(r, r, 2 * m);
+                inverse_product(r, r, p0, 2 * m, a + m);
+            };
+            extend_power(h, u, v, t);
+            if (2 * m < n)
+            {
+                extend_power(b, v, u, p - 1 - t);
+            }
+        }
+    }
+
+public:
+    Row power_unit(Row s, Word t, Coefs recip, Word recip0 = 1)
+    {
+        if (workspace < 4 * n)
+        {
+            allocate_words(4 * n);
+        }
+        s.resize(n);
+        Row h(n);
+        h[0] = 1;
+        extend_powers(s.data(), h.data(), t, recip, recip0);
+        return h;
+    }
+
+    explicit CompositionGrid(std::size_t size) : n(std::bit_ceil(size))
+    {
+    }
+    // 外側の先頭 k 項を Horner 法で戻す。m=n/2、変換は 2m 点。
+    // G/X^r と tail の m 項ずつを畳み込む。m 次以上の項を一方から選ぶ積は
+    // 次数 m..width-1 だけ直接加え、両方から選ぶ積は 2m 次以上で不要。
+    Row finish_prefix(Row tail, Coefs f, Coefs g, std::size_t precision, std::size_t r, std::size_t k)
+    {
+        allocate_words();
+        const auto m = n / 2;
+        Row a(std::max(m, precision - r)), t(n), v(n);
+        std::copy_n(g.data() + r, std::min(precision, g.size()) - r, a.data());
+        half_forward(t.data(), a.data(), n);
+        const bool pairs = k >= (tail.empty() ? 5u : 4u);
+        const auto space = std::max(precision, m + (pairs ? 2 * r : r));
+        if (tail.empty())
+        {
+            // 外側が短ければ、最高次項から直接開始する。
+            tail.resize(space);
+            std::copy_n(a.data(), m, tail.data() + r);
+            scale(tail.data() + r, m, f[k]);
+            tail[0] = f[--k];
+        }
+        else
+        {
+            tail.resize(precision - k * r);
+            tail.resize(space);
+        }
+        // 一度の畳み込みで二項ずつ戻す。A=G/X^r として
+        // R' = X^(2r) A²R + X^r f[k-1] A + f[k-2]。
+        auto high = [&](const Row &x, const Row &y, std::size_t width)
+        {
+            for (std::size_t i = m; i < width; ++i)
+            {
+                for (std::size_t j = 0; j <= i - m; ++j)
+                {
+                    v[i] = add(v[i], add(mul(x[i - j], y[j]), mul(y[i - j], x[j])));
+                }
+            }
+        };
+        Row aa, tt;
+        if (pairs)
+        {
+            inverse_product(v, t, t);
+            // A² の先頭 m 項はこの場で再変換できる。補正が必要なときだけ係数も残す。
+            if (precision - 2 * r > m)
+            {
+                high(a, a, precision - 2 * r);
+                aa.assign(v.begin(), v.begin() + (precision - 2 * r));
+            }
+            tt.resize(n);
+            half_forward(tt.data(), v.data(), n);
+        }
+        while (k)
+        {
+            const auto width = precision - k * r;
+            const bool paired = pairs && k % 2 == 0;
+            const auto shift = paired ? 2 * r : r;
+            half_forward(v.data(), tail.data(), n);
+            if (width <= m)
+            {
+                inverse_product(v, v, paired ? tt : t, tail.data() + shift);
+            }
+            else
+            {
+                inverse_product(v, v, paired ? tt : t);
+                high(tail, paired ? aa : a, width);
+                std::copy_n(v.data(), width, tail.data() + shift);
+            }
+            if (paired)
+            {
+                const Twiddle w(f[--k]);
+                const auto length = width + r;
+                for (std::size_t j = 0; j < r; ++j)
+                {
+                    tail[r + j] = times(a[j], w);
+                }
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+                if (vectorized())
+                {
+                    add_scaled(tail.data() + 2 * r, a.data() + r, width, w);
+                }
+                else
+#endif
+                    for (std::size_t j = r; j < length; ++j)
+                    {
+                        tail[r + j] = add(tail[r + j], times(a[j], w));
+                    }
+            }
+            tail[0] = f[--k];
+            std::fill(tail.begin() + 1, tail.begin() + r, 0);
+        }
+        tail.resize(precision);
+        for (auto &x : tail)
+        {
+            x = normalize(x);
+        }
+        return tail;
+    }
+    // 呼び側で定数・一次式と狭い格子を処理済み。n>=16 かつ 2<=count<=n/bit_floor(leading)。
+    Row compose(Coefs f, Coefs g, std::size_t count, std::size_t leading, std::size_t offset = 0)
+    {
+        Buffer c;
+        const auto full = n / std::bit_floor(leading);
+        const auto requested = std::bit_ceil(count);
+        const auto columns = requested <= full / 8 ? requested : full;
+        const bool trim = columns < full;
+        allocate(columns, trim);
+        reduce<false>(g, c, columns, trim);
+        c = {storage.get(), 2 * n};
+        std::fill(c.data() + count, c.data() + columns, 0);
+        std::copy_n(f.data() + offset, count, c.data());
+        const bool last = columns == n;
+        if (last)
+        {
+            finish_last(c);
+            saved.pop_back();
+        }
+        else
+        {
+            forward(c.data(), columns, 1);
+        }
+        for (std::size_t d = last ? 4 : 2; d < n; d *= 2)
+        {
+            const auto q = n / d;
+            auto v = saved.back().values + saved.back().length;
+            if (q < columns && wide(d, q))
+            {
+                wide_reverse(c, v, d, q);
+                saved.pop_back();
+                continue;
+            }
+            if (trim && q >= columns)
+            {
+                extend(c, columns, d / 2, false);
+            }
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+            if (saved.back().direct)
+            {
+                direct_layer<true>(d, c.data());
+            }
+            else
+#endif
+                if (d == 2)
+                bottom_reverse<2>(c);
+            else if (d == 4)
+            {
+                bottom_reverse<4>(c);
+            }
+            else if (d == 8)
+            {
+                bottom_reverse<8>(c);
+            }
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+            else if (d <= kTileD && saved.back().length >= 16 * d && vectorized())
+            {
+                pair_tile<true>(c.data(), d);
+            }
+#endif
+            else
+            {
+                for (std::size_t i = saved.back().length / 2; i > 0;)
+                {
+                    i -= d;
+                    auto t = saved.back().values + 2 * i;
+                    half_restore(v, c.data() + i / 2, t, d);
+                    split_end(v, v + d, d, c.data() + i);
+                }
+            }
+            saved.pop_back();
+            if (!trim && q >= columns)
+            {
+                continue;
+            }
+            upper(c, std::min(q, columns), d, false);
+        }
+        final_level(c, saved.back().values + saved.back().length);
+        saved.pop_back();
+        return {c.begin(), c.begin() + n};
+    }
+    // y^q - x T_q(x,y) = ∏_{w^q=1} (y - V(w x^(1/q)))。
+    // T_q = A(x²) + x B(x²) なら T_{2q} = A² - x B² + 2 y^q B。
+    // q=n まで T_q の先頭 n/q 項を保持する。
+    template <std::size_t D>
+    static void small_diagonal(Word *a, std::size_t n)
+    {
+        constexpr auto offset = std::uint64_t{16} * p * p;
+        for (std::size_t i = 0; i < 2 * n; i += D)
+        {
+            const auto *src = a + i;
+            Word row[D / 2];
+            for (std::size_t k = 0; k < D / 2; ++k)
+            {
+                std::uint64_t parts[2]{};
+                for (std::size_t j = 0; j < k; ++j)
+                {
+                    parts[j % 2] += std::uint64_t{src[j]} * src[2 * k - j];
+                }
+                parts[0] *= 2;
+                parts[1] *= 2;
+                parts[k % 2] += std::uint64_t{src[k]} * src[k];
+                parts[i >= n] += 2 * src[2 * k + 1];
+                const auto sum = parts[0] - parts[1] + (parts[0] < parts[1] ? offset : 0);
+                row[k] = static_cast<Word>(sum % p);
+            }
+            std::copy_n(row, D / 2, a + i / 2);
+        }
+    }
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+    [[gnu::target("avx2")]]
+    void diagonal_tile(Word *a, std::size_t d) const
+    {
+        alignas(64) Word work[8 * kTileD]{}, temp[16 * kTileD];
+        auto *b = temp + 8 * d;
+        const auto m = d / 2;
+        const auto by = pack(Twiddle(mul(kRadix, invlength(m))));
+        for (std::size_t i = 0; i < 2 * n; i += 8 * d)
+        {
+            for (std::size_t j = 0; j < d; j += 8)
+            {
+                tile(a + i + j, d, work + 8 * j, 8);
+            }
+            x_forward(work, temp, d, 8);
+            x_forward(work + 8 * m, b, d, 8);
+            for (std::size_t j = 0; j < m; ++j)
+            {
+                const auto x = load(temp + 16 * j), y = load(temp + 16 * j + 8);
+                const auto r = load(b + 16 * j), s = load(b + 16 * j + 8);
+                put(temp + 8 * j, product(x, y));
+                put(b + 8 * j, add(product(x, s), product(y, r)));
+            }
+            for (std::size_t k = m / 2, h = 8; k > 1; k /= 2, h *= 2)
+            {
+                step<true>(temp, k, h, inv.data());
+                step<true>(b, k, h, inv.data());
+            }
+            for (std::size_t j = 0; j < m / 2; ++j)
+            {
+                const auto x = load(temp + 8 * j), y = load(temp + 8 * j + 4 * m);
+                const auto z = add(load(b + 8 * j), load(b + 8 * j + 4 * m));
+                const auto lo = times(plus(x, y), by);
+                const auto hi = times(add(sub(x, y), z), by);
+                const auto t = load(work + 16 * j + 8), r = load(work + 16 * j + 8 + 8 * m);
+                put(temp + 8 * j, i < n ? add(lo, add(t, t)) : sub(lo, add(t, t)));
+                put(temp + 8 * j + 4 * m, i < n ? add(hi, add(r, r)) : sub(hi, add(r, r)));
+            }
+            for (std::size_t j = 0; j < m; j += 8)
+            {
+                tile(temp + 8 * j, 8, a + i / 2 + j, m);
+            }
+        }
+    }
+    template <bool Wide, bool Project>
+    [[gnu::target("avx2")]]
+    void half_squares8(const Word *a, const Word *b, std::size_t m, bool neg, Word *lo, Word *hi,
+                       Word *num) const
+    {
+        for (std::size_t j = 0; j < m; j += 8)
+        {
+            const auto v = load(a + 2 * j), w = load(a + 2 * j + 8);
+            auto x = cross<0x88>(v, w), y = cross<0xdd>(v, w);
+            if constexpr (Wide)
+            {
+                auto z = cross<0x88>(load(inv.data() + j), load(inv.data() + j + 4));
+                if (neg)
+                {
+                    z = minus(fill(p), z);
+                }
+                x = sub(x, z);
+                y = add(y, z);
+            }
+            const auto t = load(b + 2 * j), u = load(b + 2 * j + 8);
+            if constexpr (Project)
+            {
+                auto z = load(num + 2 * j), r = load(num + 2 * j + 8);
+                const auto c = cross<0x88>(z, r), e = cross<0xdd>(z, r);
+                z = load(num + 2 * m + 2 * j);
+                r = load(num + 2 * m + 2 * j + 8);
+                const auto f = load(inv.data() + j), g = load(inv.data() + j + 4);
+                const Ratio by = {cross<0x88>(f, g), cross<0xdd>(f, g)};
+                const auto low = sub(product(c, y), product(e, x));
+                const auto high = add(sub(product(c, cross<0xdd>(t, u)), product(e, cross<0x88>(t, u))),
+                                      sub(product(cross<0x88>(z, r), y), product(cross<0xdd>(z, r), x)));
+                put(num + j, reorder(times<false>(low, by)));
+                put(num + 2 * m + j, reorder(times<false>(high, by)));
+            }
+            put(lo + j, reorder(product(x, y)));
+            put(hi + j, reorder(add(product(x, cross<0xdd>(t, u)), product(y, cross<0x88>(t, u)))));
+        }
+    }
+    [[gnu::target("avx2")]]
+    static void half_merge8(Word *a, const Word *b, std::size_t h, Word ratio, Word *dst)
+    {
+        const auto by = pack(Twiddle(ratio));
+        for (std::size_t j = 0; j < h; j += 8)
+        {
+            const auto x = load(a + j), y = load(a + j + h);
+            const auto z = add(load(b + j), load(b + j + h));
+            put(dst + j, times(plus(x, y), by));
+            put(dst + j + h, times(add(sub(x, y), z), by));
+        }
+    }
+#endif
+    // 長さ d=2m の T(Z)=A(Z)+Z^m B(Z)。T(Z)T(-Z) の Z^d 未満は
+    // A(Z)A(-Z)+Z^m(A(Z)B(-Z)+A(-Z)B(Z)) だけで決まる。
+    // どちらも偶数次だけなので、±の評価点を対にして m 点で戻せる。
+    template <bool Wide = false>
+    void diagonal_product(const Word *src, Word *a, std::size_t d, bool neg = false) const
+    {
+        const auto m = d / 2;
+        auto b = a + d;
+        if constexpr (!Wide)
+        {
+            split_forward(src, a, d);
+        }
+        split_square<Wide>(a, b, m, neg, a, b, a);
+    }
+    template <bool Wide, bool Project = false>
+    void split_square(const Word *a, const Word *b, std::size_t m, bool neg, Word *lo, Word *hi, Word *dst,
+                      Word *num = nullptr) const
+    {
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+        if (vectorized())
+        {
+            half_squares8<Wide, Project>(a, b, m, neg, lo, hi, num);
+        }
+        else
+#endif
+            for (std::size_t j = 0; j < m; ++j)
+            {
+                auto x = a[2 * j], y = a[2 * j + 1];
+                if constexpr (Wide)
+                {
+                    const auto z = neg ? p - inv[j].w : inv[j].w;
+                    x = sub(x, z);
+                    y = add(y, z);
+                }
+                if constexpr (Project)
+                {
+                    // 分子は P(Z)Q(-Z) の奇数次。±Z の差を Z で割り、1/2 は逆変換にまとめる。
+                    const auto c = num[2 * j], e = num[2 * j + 1];
+                    const auto low = sub(product(c, y), product(e, x));
+                    const auto high =
+                        add(sub(product(c, b[2 * j + 1]), product(e, b[2 * j])),
+                            sub(product(num[2 * m + 2 * j], y), product(num[2 * m + 2 * j + 1], x)));
+                    num[j] = times(low, inv[j]);
+                    num[2 * m + j] = times(high, inv[j]);
+                }
+                hi[j] = add(product(x, b[2 * j + 1]), product(y, b[2 * j]));
+                lo[j] = product(x, y);
+            }
+        split_end(lo, hi, m, dst);
+        if constexpr (Project)
+        {
+            split_end(num, num + 2 * m, m, num, true);
+        }
+    }
+    void split_end(Word *a, Word *b, std::size_t m, Word *dst, bool half = false) const
+    {
+        for (std::size_t k = m / 2, h = 1; k > 1; k /= 2, h *= 2)
+        {
+            step<true>(a, k, h, inv.data());
+            step<true>(b, k, h, inv.data());
+        }
+        // 逆変換の最終段。交差項の低い半分を A(Z)A(-Z) の高い半分へ足す。
+        const auto ratio = mul(kRadix, invlength(half ? 2 * m : m));
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+        if (m >= 16 && vectorized())
+        {
+            return half_merge8(a, b, m / 2, ratio, dst);
+        }
+#endif
+        for (std::size_t j = 0; j < m / 2; ++j)
+        {
+            const auto x = a[j], y = a[j + m / 2], z = add(b[j], b[j + m / 2]);
+            dst[j] = mul(add(x, y), ratio);
+            dst[j + m / 2] = mul(add(sub(x, y), z), ratio);
+        }
+    }
+    // 縦長の段では x 変換を先にする。Y^q=s=±1、Z^d=1 として
+    // (A(Z)-s/Z)(A(-Z)+s/Z)=A(Z)A(-Z)+s(A(Z)-A(-Z))/Z-1/Z²。
+    // 交差項にも B の奇数次の補正が入り、Z^(d-2) に 1 を戻せばよい。
+    void wide_diagonal(Buffer &a, Buffer &v, std::size_t d, std::size_t q) const
+    {
+        wide_forward(a.data(), v.data(), a.data(), d, q);
+        for (std::size_t i = 0; i < 2 * n; i += d)
+        {
+            auto *src = i < n ? v.data() + 2 * i : a.data() + 2 * (i - n);
+            diagonal_product<true>(nullptr, src, d, i >= n);
+            src[d / 2 - 1] = add(src[d / 2 - 1], 1);
+            if (i)
+            {
+                std::copy_n(src, d / 2, v.data() + i / 2);
+            }
+        }
+        std::swap(a, v);
+    }
+    Row inverse_diagonal(Coefs g, Word inv_a, Coefs recip)
+    {
+        allocate_words(5 * n);
+        Buffer a{storage.get(), 2 * n}, v{storage.get() + 2 * n, 2 * n};
+        const auto used_terms = std::min(n, g.size() - 1);
+        std::copy_n(g.data() + 1, used_terms, a.data());
+        std::fill(a.begin() + used_terms, a.begin() + n, 0);
+        for (std::size_t d = n; d >= 2; d /= 2)
+        {
+            if (d == n && n >= 16)
+            {
+                diagonal_product(a.data(), v.data(), n);
+                for (std::size_t j = 0; j < n / 2; ++j)
+                {
+                    const auto y = add(a[2 * j + 1], a[2 * j + 1]);
+                    a[j] = add(v[j], y);
+                    v[j] = sub(v[j], y);
+                }
+                std::copy_n(v.data(), n / 2, a.data() + n / 2);
+                continue;
+            }
+            if (d == 2 && n >= 16)
+            {
+                const auto m = n / 2;
+                std::copy_n(a.data(), n, v.data());
+                backward(v.data(), m, 2);
+                for (std::size_t j = 0; j < m; ++j)
+                {
+                    a[j] = a[2 * j];
+                }
+                for (std::size_t j = 0; j < m; ++j)
+                {
+                    a[j + m] = v[2 * j];
+                }
+                forward(a.data() + m, m, 1, true);
+                inverse_product(a.data(), a.data(), a.data(), n, nullptr);
+                for (std::size_t j = 0; j < m; ++j)
+                {
+                    a[j + m] = add(a[j + m], add(v[2 * j + 1], v[2 * j + 1]));
+                }
+                break;
+            }
+            const auto q = n / d;
+            if (wide(d, q))
+            {
+                wide_diagonal(a, v, d, q);
+                continue;
+            }
+            extend(a, q, d, false);
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+            if (direct_width(d, n))
+            {
+                direct_layer<false, true>(d, a.data());
+                continue;
+            }
+#endif
+            if (d == 2)
+            {
+                small_diagonal<2>(a.data(), n);
+            }
+            else if (d == 4)
+            {
+                small_diagonal<4>(a.data(), n);
+            }
+            else if (d == 8)
+            {
+                small_diagonal<8>(a.data(), n);
+            }
+#if defined(SIRKIT_NTT_SIMD_DETAIL_DEFINED) && !defined(SIRKIT_DISABLE_SIMD)
+            // d>=1024 では n<=2^18 より q<=256 で、wide の側で処理済み。
+            else if (n >= 8 * d && vectorized())
+            {
+                diagonal_tile(a.data(), d);
+            }
+#endif
+            else
+            {
+                for (std::size_t i = 0; i < 2 * n; i += d)
+                {
+                    const auto *src = a.data() + i;
+                    diagonal_product(src, v.data(), d);
+                    for (std::size_t j = 0; j < d / 2; ++j)
+                    {
+                        const Word y = add(src[2 * j + 1], src[2 * j + 1]);
+                        a[i / 2 + j] = i < n ? add(v[j], y) : sub(v[j], y);
+                    }
+                }
+            }
+        }
+        if (n < 16)
+        {
+            backward(a.data(), n, 1);
+        }
+        Row h(n + 1);
+        h[1] = inv_a;
+        // S(0)=a^n。H は 1/a から始め、先頭に 0 を残して復元する。
+        auto *s = storage.get() + 4 * n;
+        std::copy_n(a.data(), n, s);
+        extend_powers(s, h.data() + 1, p - recip[n], recip, power(inv_a, n - 1));
+        return h;
+    }
+    Row project(Coefs g, Coefs w, std::size_t degree, std::size_t count, std::size_t leading)
+    {
+        allocate_words(8 * n);
+        Buffer c{storage.get() + 2 * n, 2 * n};
+        std::fill_n(c.data(), n, 0);
+        std::copy_n(w.data(), std::min(w.size(), degree + 1), c.data() + n - 1 - degree);
+        const auto full = n / std::bit_floor(leading);
+        const auto requested = std::bit_ceil(count);
+        const auto columns = requested <= full / 8 ? requested : full;
+        reduce<true>(g, c, columns, columns < full);
+        backward(c.data(), columns, 1);
+        Row result(columns);
+        for (std::size_t i = 0; i < columns; ++i)
+        {
+            result[i] = normalize(c[columns - 1 - i]);
+        }
+        return result;
+    }
+};
+} // namespace detail
+#endif
+
+// SPDX-License-Identifier: CC0-1.0
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+#include <algorithm>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+#include <bit>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+#include <cstddef>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+#include <cstdint>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+#include <numeric>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
+#include <span>
+
+// SIRKIT_NAMESPACE_OPEN_V1
+namespace sirkit {
+
+} // namespace sirkit
+// SIRKIT_NAMESPACE_CLOSE_V1
 #include <stdexcept>
 
 // SIRKIT_NAMESPACE_OPEN_V1
@@ -1140,7 +3574,7 @@ namespace sirkit {
 
 #ifndef SIRKIT_FPS_COMPOSITION_DEFINED
 #define SIRKIT_FPS_COMPOSITION_DEFINED
-namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_REWRITE_END_V1*/
+namespace detail
 {
 inline constexpr auto kCompositionCapacity = std::size_t{1} << 18;
 
@@ -1152,161 +3586,31 @@ inline void CheckCompositionPrecision(std::size_t precision)
     }
 }
 
-struct CompositionRectangle
+// 非零項の次数が offset (mod s) にそろう最大の s を求める。
+inline std::size_t ExponentStep(std::span<const std::uint32_t> source, std::size_t start, std::size_t offset)
 {
-    std::size_t x_width;
-    std::size_t y_width;
-    std::vector<std::uint32_t> values;
-
-    CompositionRectangle(std::size_t x_size, std::size_t y_size)
-        : x_width(x_size), y_width(y_size), values(x_size * y_size)
+    auto step = start - offset;
+    for (auto i = start + 1; i < source.size() && step > 1; ++i)
     {
+        if (source[i] != 0)
+        {
+            step = std::gcd(step, i - offset);
+        }
     }
-
-    std::uint32_t &at(std::size_t x, std::size_t y)
-    {
-        return values[y * x_width + x];
-    }
-
-    std::uint32_t at(std::size_t x, std::size_t y) const
-    {
-        return values[y * x_width + x];
-    }
-};
-
-inline CompositionRectangle CompositionGraeffe(const CompositionRectangle &denominator, std::size_t y_limit)
+    return step;
+}
+inline FormalPowerSeries PickExponents(std::span<const std::uint32_t> source, std::size_t step,
+                                       std::size_t offset)
 {
-    const auto half_width = (denominator.x_width + 1) / 2;
-    const auto odd_width = denominator.x_width / 2;
-    const auto stride = 2 * half_width - 1;
-    const auto y_last = denominator.y_width - 1;
-    // 定数行を省いて二乗の変換長が短くなる場合だけ、1と交差項を別に足す。
-    const auto length = [&](std::size_t last) { return std::bit_ceil((2 * last + 1) * stride); };
-    const std::size_t skip = length(y_last - 1) < length(y_last);
-    std::vector<std::uint32_t> even((y_last - skip) * stride + half_width);
-    std::vector<std::uint32_t> odd((y_last - skip) * stride + odd_width);
-    for (std::size_t y = skip; y <= y_last; ++y)
+    std::vector<std::uint32_t> packed;
+    packed.reserve((source.size() + step - 1) / step);
+    for (auto i = offset; i < source.size(); i += step)
     {
-        const auto offset = (y - skip) * stride;
-        for (std::size_t x = 0; x < half_width; ++x)
-        {
-            even[offset + x] = denominator.at(2 * x, y);
-        }
-        for (std::size_t x = 0; x < odd_width; ++x)
-        {
-            odd[offset + x] = denominator.at(2 * x + 1, y);
-        }
+        packed.push_back(source[i]);
     }
-    const auto even_squared = fps_engine().square(even);
-    const auto odd_squared = fps_engine().square(odd);
-    CompositionRectangle result(half_width, std::min(y_limit, 2 * y_last + 1));
-    for (std::size_t y = 2 * skip; y < result.y_width; ++y)
-    {
-        const auto offset = (y - 2 * skip) * stride;
-        result.at(0, y) = even_squared[offset];
-        for (std::size_t x = 1; x < half_width; ++x)
-        {
-            result.at(x, y) = fps_subtract(even_squared[offset + x], odd_squared[offset + x - 1]);
-        }
-    }
-    if (skip)
-    {
-        result.at(0, 0) = 1;
-        for (std::size_t y = 1; y <= y_last; ++y)
-        {
-            for (std::size_t x = 0; x < half_width; ++x)
-            {
-                const auto value = even[(y - 1) * stride + x];
-                result.at(x, y) = fps_add(result.at(x, y), fps_add(value, value));
-            }
-        }
-    }
-    return result;
+    return FormalPowerSeries(std::move(packed));
 }
 
-inline std::vector<std::uint32_t> CompositionProduct(const CompositionRectangle &numerator,
-                                                     const CompositionRectangle &denominator,
-                                                     std::size_t stride, std::size_t stretch)
-{
-    std::vector<std::uint32_t> left((numerator.y_width - 1) * stride + stretch * (numerator.x_width - 1) + 1);
-    std::vector<std::uint32_t> right((denominator.y_width - 1) * stride + denominator.x_width);
-    for (std::size_t y = 0; y < numerator.y_width; ++y)
-    {
-        for (std::size_t x = 0; x < numerator.x_width; ++x)
-        {
-            left[y * stride + stretch * x] = numerator.at(x, y);
-        }
-    }
-    for (std::size_t y = 0; y < denominator.y_width; ++y)
-    {
-        for (std::size_t x = 0; x < denominator.x_width; ++x)
-        {
-            const auto coefficient = denominator.at(x, y);
-            right[y * stride + x] = (x % 2 == 0) ? coefficient : fps_subtract(0, coefficient);
-        }
-    }
-    return fps_engine().convolution_normalized(std::move(left), std::move(right));
-}
-
-inline CompositionRectangle CompositionDenominator(const FormalPowerSeries &series, std::size_t precision)
-{
-    CompositionRectangle denominator(precision, 2);
-    denominator.at(0, 0) = 1;
-    for (std::size_t x = 0; x < precision; ++x)
-    {
-        denominator.at(x, 1) = fps_subtract(0, series.get(x));
-    }
-    return denominator;
-}
-
-class FpsComposer
-{
-    const FormalPowerSeries &outer_;
-    const std::size_t outer_size_;
-
-    [[nodiscard]] CompositionRectangle restore(const CompositionRectangle &denominator,
-                                               const CompositionRectangle &reduced,
-                                               std::size_t y_skip, std::size_t y_count) const
-    {
-        const auto stride = 2 * denominator.x_width - 1;
-        const auto product = CompositionProduct(reduced, denominator, stride, 2);
-        CompositionRectangle result(denominator.x_width, y_count);
-        for (std::size_t y = 0; y < y_count; ++y)
-        {
-            std::copy_n(product.data() + (y_skip + y) * stride, result.x_width,
-                        result.values.data() + y * result.x_width);
-        }
-        return result;
-    }
-
-    [[nodiscard]] CompositionRectangle extract(const CompositionRectangle &denominator, std::size_t start) const
-    {
-        const auto y_count = outer_size_ - start;
-        if (denominator.x_width == 1)
-        {
-            CompositionRectangle answer(1, y_count); // g(0)=0なら各段階でQ(0,y)=1。
-            for (std::size_t y = 0; y < y_count; ++y)
-            {
-                answer.at(0, y) = outer_.get(outer_size_ - 1 - start - y);
-            }
-            return answer;
-        }
-        const auto maximum_degree = denominator.y_width - 1; // y^start以上に寄与し得る係数だけを残す。
-        const auto reduced_start = start - std::min(start, maximum_degree);
-        const auto window = extract(CompositionGraeffe(denominator, outer_size_), reduced_start);
-        return restore(denominator, window, start - reduced_start, y_count);
-    }
-
-public:
-    FpsComposer(const FormalPowerSeries &outer, std::size_t outer_size) : outer_(outer), outer_size_(outer_size)
-    {
-    }
-
-    [[nodiscard]] FormalPowerSeries run(const FormalPowerSeries &inner, std::size_t precision) const
-    {
-        return FormalPowerSeries(extract(CompositionDenominator(inner, precision), outer_size_ - 1).values); // [y^(m-1)] (y^(m-1)f(1/y))/(1-yg(x))。
-    }
-};
 inline FormalPowerSeries ProjectFpsPowers(const FormalPowerSeries &value, const FormalPowerSeries &weight,
                                           std::size_t degree, std::size_t count)
 {
@@ -1322,40 +3626,188 @@ inline FormalPowerSeries ProjectFpsPowers(const FormalPowerSeries &value, const 
     {
         return FormalPowerSeries{weight.get(degree)};
     }
-    auto denominator = CompositionDenominator(value, degree + 1); // [x^degree]weight(x)/(1-y*value(x))を取り出す。
-    CompositionRectangle numerator(degree + 1, 1);
-    for (std::size_t x = 0; x <= degree; ++x)
+    if (weight.size() == 0 ||
+        std::none_of(weight.coefficients().begin(),
+                     weight.coefficients().begin() + std::min(degree + 1, weight.size()),
+                     [](auto x)
+                     {
+                         return x != 0;
+                     }))
     {
-        numerator.at(x, 0) = weight.get(x);
+        return FormalPowerSeries(count);
     }
-    for (; degree > 0; degree /= 2)
+    if (count == 2)
     {
-        const auto stride = 2 * denominator.x_width - 1;
-        const auto width = std::min(count, numerator.y_width + denominator.y_width - 1);
-        const auto product = CompositionProduct(numerator, denominator, stride, 1);
-        CompositionRectangle selected(degree / 2 + 1, width);
-        for (std::size_t y = 0; y < width; ++y)
+        std::uint32_t ans = 0;
+        const std::size_t start = weight.size() > degree ? 0 : degree - weight.size() + 1;
+        for (std::size_t j = start; j < std::min(value.size(), degree + 1); ++j)
         {
-            for (std::size_t x = 0; x < selected.x_width; ++x)
+            ans = (ans + fps_multiply(value[j], weight[degree - j])) % fps_modulus;
+        }
+        return FormalPowerSeries{weight.get(degree), ans};
+    }
+    const auto m = std::min(degree + 1, value.size());
+    std::size_t leading = 1;
+    while (leading < m && value.coefficients()[leading] == 0)
+    {
+        ++leading;
+    }
+    if (leading >= m)
+    {
+        const auto c = value.get(0);
+        if (c == 0)
+        {
+            FormalPowerSeries z(count);
+            z.set(0, weight.get(degree));
+            return z;
+        }
+        std::vector<std::uint32_t> z(count);
+        z[0] = weight.get(degree);
+        for (std::size_t i = 1; i < count; ++i)
+        {
+            z[i] = fps_multiply(z[i - 1], c);
+        }
+        return FormalPowerSeries(std::move(z));
+    }
+    const auto used = std::min(count, 1 + degree / leading);
+    std::vector<std::uint32_t> r;
+    if (std::none_of(value.coefficients().begin() + leading + 1, value.coefficients().begin() + m,
+                     [](auto x)
+                     {
+                         return x != 0;
+                     }))
+    {
+        r.resize(used);
+        std::uint32_t power = 1;
+        for (std::size_t j = 0; j < used; ++j)
+        {
+            r[j] = fps_multiply(weight.get(degree - leading * j), power);
+            power = fps_multiply(power, value[leading]);
+        }
+    }
+    else if (used <= 5)
+    {
+        // r_j=[x^(D-jl)] W H^j, H=(V-c)/x^l。最後の積は1係数だけ必要。
+        r.resize(used);
+        r[0] = weight.get(degree);
+        const auto &w = weight.coefficients();
+        const auto h = value.coefficients().begin() + leading;
+        std::vector<std::uint32_t> wh(w.begin(), w.begin() + std::min(w.size(), degree + 1 - leading));
+        for (std::size_t j = 1; j < used; ++j)
+        {
+            const auto width = degree + 1 - j * leading;
+            const auto n = std::min(m - leading, width);
+            if (j + 1 < used)
             {
-                selected.at(x, y) = product[y * stride + 2 * x + degree % 2];
+                wh = fps_engine().convolution_normalized(std::move(wh), {h, h + n});
+                if (wh.size() >= width)
+                {
+                    r[j] = wh[width - 1];
+                }
+                wh.resize(std::min(wh.size(), width - leading));
+            }
+            else
+            {
+                for (auto i = width - wh.size(); i < n; ++i)
+                {
+                    r[j] = fps_add(r[j], fps_multiply(wh[width - 1 - i], h[i]));
+                }
             }
         }
-        numerator = std::move(selected);
-        denominator = CompositionGraeffe(denominator, count);
     }
-    const FormalPowerSeries upper(std::move(numerator.values));
-    FormalPowerSeries lower(std::move(denominator.values));
-    lower.trim();
-    if (lower.size() == 1)
+    else if (const auto step = ExponentStep(std::span(value.coefficients()).first(m), leading, 0); step > 1)
     {
-        return upper.prefix(count);
+        // [X^D] W(X)H(X^s)^k では W の D mod s 次の項だけが寄与する。
+        return ProjectFpsPowers(
+            PickExponents(std::span(value.coefficients()).first(m), step, 0),
+            PickExponents(std::span(weight.coefficients()).first(std::min(weight.size(), degree + 1)), step,
+                          degree % step),
+            degree / step, count);
     }
-    return (upper * lower.inverse(count)).prefix(count);
+    else if (degree + 1 - std::bit_floor(degree) <= leading)
+    {
+        // V=V(0)+x^r H 。定数シフト前の k>=1 は [x^(D-r)](W H)(V-V(0))^(k-1)。
+        // 最初の一項を分けると、必要な格子幅が 2 の冪を一つまたいで小さくなる。
+        const auto width = degree + 1 - leading;
+        auto wh = fps_engine().convolution_normalized(
+            {value.coefficients().begin() + leading, value.coefficients().begin() + m},
+            {weight.coefficients().begin(), weight.coefficients().begin() + std::min(weight.size(), width)});
+        const auto tail =
+            CompositionGrid(width).project(value.coefficients(), wh, width - 1, used - 1, leading);
+        r.resize(used);
+        r[0] = weight.get(degree);
+        std::copy_n(tail.data(), std::min(tail.size(), used - 1), r.data() + 1);
+    }
+    else
+    {
+        r = CompositionGrid(degree + 1)
+                .project(value.coefficients(), weight.coefficients(), degree, used, leading);
+        r.resize(used);
+    }
+
+    if (const auto c = value.get(0); c != 0)
+    {
+        if (count >= 64 && used <= 32)
+        {
+            // r_j=[x^D] W (V/c)^k (V/c-1)^j。c^k r_0 を出力し、k を1進める。
+            std::vector<std::uint32_t> z(count);
+            auto inv = fps_power(c, fps_modulus - 2), pw = inv;
+            for (std::size_t j = 1; j < used; ++j)
+            {
+                r[j] = fps_multiply(r[j], pw);
+                pw = fps_multiply(pw, inv);
+            }
+            pw = 1;
+            for (auto &x : z)
+            {
+                x = fps_multiply(r[0], pw);
+                pw = fps_multiply(pw, c);
+                for (std::size_t j = 0; j + 1 < used; ++j)
+                {
+                    r[j] = fps_add(r[j], r[j + 1]);
+                }
+            }
+            return FormalPowerSeries(std::move(z));
+        }
+        fps_prepare_inverses(count - 1);
+        const auto &inv = fps_integer_inverses();
+        std::vector<std::uint32_t> f(count, 1);
+        std::uint32_t s = 1;
+        for (std::size_t k = 1; k < count; ++k)
+        {
+            s = fps_multiply(s, inv[k]);
+            f[k] = fps_multiply(f[k - 1], fps_multiply(c, inv[k]));
+            if (k < r.size())
+            {
+                r[k] = fps_multiply(r[k], s);
+            }
+        }
+        r = fps_engine().convolution_normalized(std::move(r), std::move(f));
+        s = 1;
+        for (std::size_t k = 1; k < count; ++k)
+        {
+            s = fps_multiply(s, static_cast<std::uint32_t>(k));
+            r[k] = fps_multiply(r[k], s);
+        }
+        r.resize(count);
+    }
+    FormalPowerSeries result(std::move(r));
+    result.resize(count);
+    return result;
+}
+
+inline FormalPowerSeries InvertComposition(const FormalPowerSeries &value, std::size_t precision)
+{
+    const auto d = std::bit_ceil(static_cast<std::uint32_t>(precision - 1));
+    CompositionGrid grid(d);
+    const auto inv_a = fps_power(value[1], fps_modulus - 2);
+    fps_prepare_inverses(d);
+    auto result = grid.inverse_diagonal(value.coefficients(), inv_a, fps_integer_inverses());
+    result.resize(precision);
+    return FormalPowerSeries(std::move(result));
 }
 
 }
-
 inline FormalPowerSeries fps_compose(const FormalPowerSeries &outer, const FormalPowerSeries &inner,
                                      std::size_t precision)
 {
@@ -1363,25 +3815,168 @@ inline FormalPowerSeries fps_compose(const FormalPowerSeries &outer, const Forma
     {
         return {};
     }
-    /*SIRKIT_NS_REWRITE_V1:R:OjpyZWluc2lyazo6ZGV0YWls*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::CheckCompositionPrecision(precision);
+    detail::CheckCompositionPrecision(precision);
     if (inner.get(0) != 0)
     {
         throw std::invalid_argument("fps_compose: inner constant must be zero");
     }
-    const auto inner_size = std::min(inner.size(), precision);
-    std::size_t leading = 1;
-    while (leading < inner_size && inner[leading] == 0)
-    {
-        ++leading;
-    }
-    const auto outer_size = std::min(outer.size(), 1 + (precision - 1) / leading);
-    if (leading >= inner_size || outer_size <= 1)
+    auto inner_size = std::min(inner.size(), precision);
+    const auto first = inner.coefficients().begin();
+    const auto leading = static_cast<std::size_t>(std::find_if(first, first + inner_size,
+                                                               [](auto x)
+                                                               {
+                                                                   return x != 0;
+                                                               }) -
+                                                  first);
+    if (leading >= inner_size || outer.size() <= 1)
     {
         FormalPowerSeries answer(precision);
         answer.set(0, outer.get(0));
         return answer;
     }
-    return /*SIRKIT_NS_REWRITE_V1:R:OjpyZWluc2lyazo6ZGV0YWls*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::FpsComposer(outer, outer_size).run(inner, precision);
+    auto outer_size = std::min(outer.size(), 1 + (precision - 1) / leading);
+    while (outer_size > 1 && outer.coefficients()[outer_size - 1] == 0)
+    {
+        --outer_size;
+    }
+    while (inner_size > leading && inner.coefficients()[inner_size - 1] == 0)
+    {
+        --inner_size;
+    }
+    if (outer_size <= 2 || inner_size == leading + 1)
+    {
+        std::vector<std::uint32_t> answer(precision);
+        answer[0] = outer[0];
+        if (outer_size == 2)
+        {
+            for (std::size_t j = leading; j < inner_size; ++j)
+            {
+                answer[j] = detail::fps_multiply(outer[1], inner[j]);
+            }
+        }
+        else
+        {
+            std::uint32_t power = 1;
+            for (std::size_t j = 1; j < outer_size; ++j)
+            {
+                power = detail::fps_multiply(power, inner[leading]);
+                answer[j * leading] = detail::fps_multiply(power, outer[j]);
+            }
+        }
+        return FormalPowerSeries(std::move(answer));
+    }
+    const auto prefix = std::span(inner.coefficients()).first(inner_size);
+    if (const auto step = detail::ExponentStep(prefix, leading, 0); step > 1)
+    {
+        // G(X)=H(X^s) なら F(H) に X^s を代入する。圧縮後の非零次数の最大公約数は 1。
+        const auto len = (precision - 1) / step + 1;
+        const auto h = fps_compose(outer, detail::PickExponents(prefix, step, 0), len);
+        std::vector<std::uint32_t> answer(precision);
+        for (std::size_t j = 0; j < len; ++j)
+        {
+            answer[j * step] = h[j];
+        }
+        return FormalPowerSeries(std::move(answer));
+    }
+    const auto degree = outer_size - 1;
+    const auto half = std::bit_ceil(precision - leading) / 2;
+    // 内側も、最高次項のために残る幅も、変換幅を下げられないときだけ共有する。
+    const bool cache = precision >= 256 && degree >= 3 && degree <= 16 && inner_size - leading > half &&
+                       precision - leading * degree > half;
+    if (degree <= 8 && !cache)
+    {
+        // G=x^l A. Horner の各段では残りの x^l で消える高次項を計算しない。
+        std::vector<std::uint32_t> a(inner.coefficients().begin() + leading,
+                                     inner.coefficients().begin() + inner_size);
+        std::vector<std::uint32_t> v{outer[degree]};
+        for (std::size_t j = degree; j > 0; --j)
+        {
+            const auto len = precision - j * leading;
+            auto r = detail::fps_engine().convolution_normalized(
+                std::move(v), {a.begin(), a.begin() + std::min(a.size(), len)});
+            v.assign(len + leading, 0);
+            v[0] = outer[j - 1];
+            std::copy_n(r.data(), std::min(r.size(), len), v.data() + leading);
+        }
+        return FormalPowerSeries(std::move(v));
+    }
+    if (degree > 8 && std::none_of(outer.coefficients().begin() + 1, outer.coefficients().begin() + degree,
+                                   [](auto x)
+                                   {
+                                       return x != 0;
+                                   }))
+    {
+        // F=c+b x^k なら必要なのは G^k の上位部分一つ。
+        std::vector<std::uint32_t> answer(precision);
+        answer[0] = outer[0];
+        const auto off = degree * leading;
+        const auto len = precision - off;
+        const auto z = detail::fps_power(inner[leading], detail::fps_modulus - 2);
+        const auto s = detail::fps_multiply(outer[degree], detail::fps_power(inner[leading], degree));
+        std::vector<std::uint32_t> v(len);
+        for (std::size_t i = 0; i < len; ++i)
+        {
+            v[i] = detail::fps_multiply(inner.get(i + leading), z);
+        }
+        detail::fps_prepare_inverses(std::bit_ceil(len) - 1);
+        const auto p =
+            detail::CompositionGrid(len).power_unit(std::move(v), degree, detail::fps_integer_inverses());
+        for (std::size_t i = 0; i < len; ++i)
+        {
+            answer[i + off] = detail::fps_multiply(p[i], s);
+        }
+        return FormalPowerSeries(std::move(answer));
+    }
+    const auto m = std::bit_floor(precision - 1);
+    const auto excess = precision - m;
+    if (excess > leading)
+    {
+        const auto side = excess - leading;
+        const auto k = 1 + (excess - 1) / leading;
+        // k <= log2(m), side^2 <= m。先頭項を外しても合成全体の計算量を保つ。
+        if (m >= 16 && degree > 8 && k <= degree && k <= static_cast<std::size_t>(std::countr_zero(m)) &&
+            side <= m / side)
+        {
+            // 残りが短ければ高次側も同じ変換を使う。初回の幅 precision-degree*leading は m 以下。
+            std::vector<std::uint32_t> tail;
+            const bool direct = degree - k <= 20;
+            if (!direct)
+            {
+                tail = detail::CompositionGrid(precision - k * leading)
+                           .compose(outer.coefficients(), inner.coefficients(), outer_size - k, leading, k);
+            }
+            auto answer = detail::CompositionGrid(precision).finish_prefix(
+                std::move(tail), outer.coefficients(), inner.coefficients(), precision, leading,
+                direct ? degree : k);
+            return FormalPowerSeries(std::move(answer));
+        }
+    }
+    else if (degree > 8)
+    {
+        // F(G)=F(0)+x^r (G/x^r) ((F-F(0))/x)(G)。一段だけ外し格子幅を半分にする。
+        const auto width = precision - leading;
+        auto tail = detail::CompositionGrid(width).compose(outer.coefficients(), inner.coefficients(),
+                                                           outer_size - 1, leading, 1);
+        tail.resize(width);
+        auto product = detail::fps_engine().convolution_normalized(
+            std::move(tail),
+            {inner.coefficients().begin() + leading, inner.coefficients().begin() + inner_size});
+        std::vector<std::uint32_t> answer(precision);
+        answer[0] = outer[0];
+        std::copy_n(product.data(), width, answer.data() + leading);
+        return FormalPowerSeries(std::move(answer));
+    }
+    if (cache)
+    {
+        auto result =
+            detail::CompositionGrid(2 * (precision - leading))
+                .finish_prefix({}, outer.coefficients(), inner.coefficients(), precision, leading, degree);
+        return FormalPowerSeries(std::move(result));
+    }
+    auto res = detail::CompositionGrid(precision).compose(outer.coefficients(), inner.coefficients(),
+                                                          outer_size, leading);
+    res.resize(precision);
+    return FormalPowerSeries(std::move(res));
 }
 
 inline FormalPowerSeries fps_compositional_inverse(const FormalPowerSeries &value, std::size_t precision)
@@ -1390,40 +3985,96 @@ inline FormalPowerSeries fps_compositional_inverse(const FormalPowerSeries &valu
     {
         return {};
     }
-    /*SIRKIT_NS_REWRITE_V1:R:OjpyZWluc2lyazo6ZGV0YWls*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::CheckCompositionPrecision(precision);
+    detail::CheckCompositionPrecision(precision);
     if (value.get(0) != 0 || value.get(1) == 0)
     {
-        throw std::invalid_argument("fps_compositional_inverse: expected zero constant and nonzero linear term");
+        throw std::invalid_argument(
+            "fps_compositional_inverse: expected zero constant and nonzero linear term");
     }
     if (precision == 1)
     {
         return FormalPowerSeries(precision);
     }
-    constexpr auto kMod = FormalPowerSeries::modulus();
-    FormalPowerSeries result{0, /*SIRKIT_NS_REWRITE_V1:R:OjpyZWluc2lyazo6ZGV0YWls*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::fps_power(value.get(1), kMod - 2)};
-    for (std::size_t width = 2; width < precision;)
+    const auto size = std::min(precision, value.size());
+    std::size_t r = 2;
+    while (r < size && value.coefficients()[r] == 0)
     {
-        const auto target = std::min(2 * width, precision);
-        const auto tail = target - width;
-        const auto composed = fps_compose(value, result, target);
-        std::vector<std::uint32_t> error(tail);
-        std::copy_n(composed.coefficients().data() + width, tail, error.begin());
-        const auto reciprocal = composed.derivative().inverse(tail); // f'(g)=(f(g))'/g'から上側のNewton補正を計算。
-        const auto correction = (FormalPowerSeries(std::move(error)) * result.derivative().prefix(tail)).prefix(tail) * reciprocal;
-        result.resize(target);
-        for (std::size_t i = 0; i < tail; ++i)
-        {
-            result.set(width + i, -static_cast<std::int64_t>(correction[i]));
-        }
-        width = target;
+        ++r;
     }
-    return result;
+    if (r == size || std::none_of(value.coefficients().begin() + r + 1, value.coefficients().begin() + size,
+                                  [](auto x)
+                                  {
+                                      return x != 0;
+                                  }))
+    {
+        // f=ax+b x^r の逆級数で非零になり得る次数は k=1+(r-1)j に限られる。
+        // [x^k] h = (1/a)*(-b/a^r)^j C(rj,j)/k。
+        std::vector<std::uint32_t> answer(precision);
+        const auto ia = detail::fps_power(value[1], detail::fps_modulus - 2);
+        answer[1] = ia;
+        if (r < size)
+        {
+            const auto step = detail::fps_multiply(detail::fps_modulus - value[r], detail::fps_power(ia, r));
+            detail::fps_prepare_inverses(precision - 1);
+            const auto &inv = detail::fps_integer_inverses();
+            std::uint32_t factor = ia;
+            for (std::size_t j = 1, k = r; k < precision; ++j, k += r - 1)
+            {
+                factor = detail::fps_multiply(detail::fps_multiply(factor, step), inv[j]);
+                for (std::size_t i = 0; i < r; ++i)
+                {
+                    factor = detail::fps_multiply(factor, r * j - i);
+                }
+                for (std::size_t i = 1; i < r; ++i)
+                {
+                    factor = detail::fps_multiply(factor, inv[k - i]);
+                }
+                answer[k] = detail::fps_multiply(factor, inv[k]);
+            }
+        }
+        return FormalPowerSeries(std::move(answer));
+    }
+    const auto source = std::span(value.coefficients()).first(size);
+    if (const auto step = detail::ExponentStep(source, r, 1); step > 1)
+    {
+        // V(X)=a X H(X^s), H(0)=1。B(T)=T H(T)^s の逆合成を T L(T) と置く。
+        // V の逆合成は X/a * L((X/a)^s)^(1/s)。定数項 1 の s 乗根を取る。
+        const auto length = (precision - 2) / step + 1;
+        const auto scale = detail::fps_power(value[1], detail::fps_modulus - 2);
+        const auto unit = detail::fps_power(scale, static_cast<std::uint32_t>(step));
+        std::vector<std::uint32_t> h(length);
+        for (std::size_t i = 0; i < length; ++i)
+        {
+            h[i] = detail::fps_multiply(value.get(1 + i * step), scale);
+        }
+        detail::fps_prepare_inverses(std::bit_ceil(length));
+        detail::CompositionGrid grid(length);
+        auto z =
+            grid.power_unit(std::move(h), static_cast<std::uint32_t>(step), detail::fps_integer_inverses());
+        z.resize(length);
+        z.insert(z.begin(), 0);
+        const auto y = detail::InvertComposition(FormalPowerSeries(std::move(z)), length + 1);
+        const auto exponent = detail::fps_power(static_cast<std::uint32_t>(step), detail::fps_modulus - 2);
+        const auto v = grid.power_unit({y.coefficients().begin() + 1, y.coefficients().end()}, exponent,
+                                       detail::fps_integer_inverses());
+        std::vector<std::uint32_t> answer(precision);
+        auto factor = scale;
+        for (std::size_t i = 0; i < length; ++i)
+        {
+            answer[1 + step * i] = detail::fps_multiply(v[i], factor);
+            factor = detail::fps_multiply(factor, unit);
+        }
+        return FormalPowerSeries(std::move(answer));
+    }
+    return detail::InvertComposition(value, precision);
 }
+
 inline FormalPowerSeries fps_power_projection(const FormalPowerSeries &value, const FormalPowerSeries &weight,
                                               std::size_t degree, std::size_t count)
 {
-    return /*SIRKIT_NS_REWRITE_V1:R:OjpyZWluc2lyazo6ZGV0YWls*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::ProjectFpsPowers(value, weight, degree, count);
+    return detail::ProjectFpsPowers(value, weight, degree, count);
 }
+
 #endif
 
 #ifndef SIRKIT_POLYNOMIAL_DIFFERENTIAL_OPERATOR_DEFINED

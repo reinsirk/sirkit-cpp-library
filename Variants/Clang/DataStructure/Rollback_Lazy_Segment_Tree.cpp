@@ -4,26 +4,30 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/rollback_lazy_segment_tree.md
 //
 // API一覧
-// RollbackLazySegmentTree<S,F,op,e,mapping,composition,can_skip>(n/values): n個のe()または初期配列。O(n)時間・領域。
-// snapshot(): 現在の変更履歴の長さを返す。O(1)。rollback(s): 現在の履歴上のsまで取り消す。O(取り消すノード数)。
-// apply(l,r,f): [l,r)に作用をかける。set(k,x): 1点を代入。O(log(n+1))時間・追加履歴。
-// prod(l,r): [l,r)の集約。get(k): 1点取得。O(log(n+1))時間。all_prod()/size(): 全体集約/要素数、O(1)。
-// 照会はconstで変更履歴を増やさない。clear_history(): 現在の値を保って履歴を破棄する。
-// mapping(f,s,length): 区間の集約sを作用fで変換。composition(f,g): gの後にfを適用。
-// can_skip(f,s,length)は省略可。trueなら区間内の各要素への作用が恒等。添字は0始まりの半開区間。
-// S,Fはコピー構築可能でムーブ構築・ムーブ代入が非送出。破棄した履歴からのsnapshotは使用不可。
-
+// RollbackLazySegmentTree<S,F,op,identity,mapping,composition,can_skip>(n/values): n 個の単位元または初期列を指定。O(n+1) 時間・領域。
+// snapshot(): 現在の履歴の位置。O(1)。rollback(s): 同じ履歴上の s まで戻す。取り消す記録数を k として O(k+1) 以内。
+// clear_history(): 値を保って履歴をすべて破棄。以前の位置は無効。履歴の長さを h として O(h+1) 以内。
+// apply(l,r,f)/apply(i,f): 半開区間 [l,r) または 1 点に作用を適用。set(i,x): 1 点を代入。償却 O(log(n+1)) 時間。
+// prod(l,r)/get(i): 区間の集約または 1 点の値。O(log(n+1))。all_prod()/size()/empty(): 全体の集約・長さ・空判定。O(1)。
+// max_right(l,pred)/min_left(r,pred): pred(prod(l,r)) が真になる最大の r または最小の l。O(log(n+1))。
+// pred は単位元で真とし、区間を広げて偽になったら真に戻らないものを渡す。max_right<pred>(l)/min_left<pred>(r) も可。
+// mapping(f,s,length): 長さ length の区間の集約 s に f を適用。composition(f,g): g の後に f を適用。
+// can_skip(f,s,length) は省略可。区間内の各値が変わらない場合に限り true を返せる。添字は 0 始まり。
+// S,F はコピー構築可能でムーブ構築・ムーブ代入が非送出。照会は const で履歴を増やさない。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
+#include <algorithm>
+#include <bit>
 #include <cstddef>
 #include <functional>
+#include <limits>
+#include <memory>
 #include <optional>
 #include <span>
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
 #include <vector>
-
 
 // SIRKIT_NAMESPACE_OPEN_V1
 namespace sirkit {
@@ -36,31 +40,76 @@ class RollbackLazySegmentTree
     struct Node
     {
         S value;
-        std::optional<F> lazy;
     };
     static_assert(std::is_nothrow_move_constructible_v<Node>);
     static_assert(std::is_nothrow_move_assignable_v<Node>);
+    static_assert(std::is_nothrow_move_constructible_v<F>);
+    static_assert(std::is_nothrow_move_assignable_v<F>);
 
+    using Index = std::size_t;
+    struct Branch
+    {
+        Index left = 0, right = 0;
+    };
+    // 履歴中の子は 1 始まりの添字、0 は初期配列側の同じ節点。
+    // Change には添字 2 個以上の幅があり、有効な添字の最上位ビットは必ず 0。
+    // 左の印は操作の終端を表す。小さな作用なら右の印で作用の有無も表す。
+    static constexpr Index kFlag = Index{1} << (std::numeric_limits<Index>::digits - 1);
     struct Change
     {
-        std::size_t index;
-        Node previous;
+        Branch child;
+        static constexpr bool kCompact = std::is_trivially_default_constructible_v<F> &&
+                                         std::is_trivially_copyable_v<F> && sizeof(F) <= 2 * sizeof(Index);
+        using Storage = std::conditional_t<kCompact, F, std::optional<F>>;
+        S value;
+        Storage tag;
+        static Storage Store(std::optional<F> &&action) noexcept
+        {
+            if constexpr (kCompact)
+            {
+                return action ? std::move(*action) : F();
+            }
+            else
+            {
+                return std::move(action);
+            }
+        }
+        template <class Record>
+        static auto Action(Record &record) noexcept
+        {
+            if constexpr (kCompact)
+            {
+                return record.child.right & kFlag ? std::addressof(record.tag) : nullptr;
+            }
+            else
+            {
+                return record.tag ? std::addressof(*record.tag) : nullptr;
+            }
+        }
+        template <typename Make>
+        Change(Branch ch, Make make, std::optional<F> action = {})
+            : child{ch.left, ch.right | (kCompact && action ? kFlag : 0)}, value(make()),
+              tag(Store(std::move(action)))
+        {
+        }
     };
 
 public:
     using Snapshot = std::size_t;
 
     explicit RollbackLazySegmentTree(std::size_t n = 0)
-        : n_(n), nodes_(Allocate(n))
+        : n_(n), nodes_(Allocate(n)), tags_(n == 0 ? 0 : n - 1), span_(std::bit_ceil(n))
     {
     }
 
-    explicit RollbackLazySegmentTree(std::span<const S> values)
-        : RollbackLazySegmentTree(values.size())
+    explicit RollbackLazySegmentTree(std::span<const S> values) : n_(values.size()), span_(0)
     {
-        if (!values.empty())
+        CheckSize(n_);
+        span_ = std::bit_ceil(n_);
+        if (n_ != 0)
         {
-            Build(0, 0, n_, values);
+            Build(values);
+            tags_.resize(n_ - 1);
         }
     }
 
@@ -73,7 +122,8 @@ public:
     }
 
     RollbackLazySegmentTree(RollbackLazySegmentTree &&other) noexcept
-        : n_(std::exchange(other.n_, 0)), nodes_(std::move(other.nodes_)), history_(std::move(other.history_))
+        : n_(std::exchange(other.n_, 0)), nodes_(std::move(other.nodes_)), tags_(std::move(other.tags_)),
+          history_(std::move(other.history_)), committed_(other.committed_), span_(other.span_)
     {
         other.history_.clear();
     }
@@ -90,6 +140,11 @@ public:
         return n_;
     }
 
+    [[nodiscard]] bool empty() const noexcept
+    {
+        return n_ == 0;
+    }
+
     [[nodiscard]] Snapshot snapshot() const noexcept
     {
         return history_.size();
@@ -97,7 +152,7 @@ public:
 
     void rollback(Snapshot mark)
     {
-        if (mark > history_.size())
+        if (mark > history_.size() || (mark != 0 && !(history_[mark - 1].child.left & kFlag)))
         {
             throw std::out_of_range("RollbackLazySegmentTree: snapshot");
         }
@@ -106,7 +161,18 @@ public:
 
     void clear_history() noexcept
     {
-        history_.clear();
+        if (!history_.empty())
+        {
+            Commit(0, history_.size());
+            committed_ = true;
+            history_.clear();
+        }
+    }
+
+    void apply(std::size_t index, const F &action)
+    {
+        CheckIndex(index);
+        apply(index, index + 1, action);
     }
 
     void apply(std::size_t left, std::size_t right, const F &action)
@@ -116,10 +182,14 @@ public:
         {
             return;
         }
+        Reserve();
         const auto mark = snapshot();
         try
         {
-            Apply(0, 0, n_, left, right, action, std::nullopt);
+            if (Apply(0, 0, n_, mark, left, right, action, nullptr) != mark)
+            {
+                history_.back().child.left |= kFlag;
+            }
         }
         catch (...)
         {
@@ -131,10 +201,12 @@ public:
     void set(std::size_t index, const S &value)
     {
         CheckIndex(index);
+        Reserve();
         const auto mark = snapshot();
         try
         {
-            Set(0, 0, n_, index, value, std::nullopt);
+            Set(0, 0, n_, mark, index, value, nullptr);
+            history_.back().child.left |= kFlag;
         }
         catch (...)
         {
@@ -145,41 +217,80 @@ public:
 
     [[nodiscard]] S all_prod() const
     {
-        return n_ == 0 ? std::invoke(identity) : nodes_[0].value;
+        return n_ == 0 ? std::invoke(identity) : Read(0, history_.size());
     }
 
     [[nodiscard]] S prod(std::size_t left, std::size_t right) const
     {
         CheckRange(left, right);
-        return left == right ? std::invoke(identity) : Product(0, 0, n_, left, right, std::nullopt);
+        if (left == right)
+        {
+            return std::invoke(identity);
+        }
+        if (right - left == 1)
+        {
+            return Point(left);
+        }
+        return Product(0, 0, n_, history_.size(), left, right, nullptr);
     }
 
     [[nodiscard]] S get(std::size_t index) const
     {
         CheckIndex(index);
-        return Product(0, 0, n_, index, index + 1, std::nullopt);
+        return Point(index);
+    }
+
+    template <class Pred>
+    [[nodiscard]] std::size_t max_right(std::size_t left, Pred &&pred) const
+    {
+        return Boundary<false>(left, pred);
+    }
+    template <auto Pred>
+    [[nodiscard]] std::size_t max_right(std::size_t left) const
+    {
+        return max_right(left, Pred);
+    }
+    template <class Pred>
+    [[nodiscard]] std::size_t min_left(std::size_t right, Pred &&pred) const
+    {
+        return Boundary<true>(right, pred);
+    }
+    template <auto Pred>
+    [[nodiscard]] std::size_t min_left(std::size_t right) const
+    {
+        return min_left(right, Pred);
     }
 
 private:
     std::size_t n_;
     std::vector<Node> nodes_;
+    // 保留する作用は内部節点だけが持つ。初期列の値は葉も含めて隙間なく並べる。
+    std::vector<std::optional<F>> tags_;
     std::vector<Change> history_;
+    bool committed_ = false;
+    Index span_;
 
-    static std::vector<Node> Allocate(std::size_t n)
+    static void CheckSize(Index n)
     {
-        std::vector<Node> nodes;
-        if (n > nodes.max_size() / 2)
+        if (n > std::min(std::vector<Node>().max_size() / 2, std::numeric_limits<Index>::max() / 4))
         {
             throw std::length_error("RollbackLazySegmentTree: too many elements");
         }
-        return n == 0 ? std::vector<Node>{} : std::vector<Node>(2 * n - 1, Node{std::invoke(identity), std::nullopt});
+    }
+    static std::vector<Node> Allocate(std::size_t n)
+    {
+        CheckSize(n);
+        return n == 0 ? std::vector<Node>{} : std::vector<Node>(2 * n - 1, Node{std::invoke(identity)});
     }
 
     void Swap(RollbackLazySegmentTree &other) noexcept
     {
         std::swap(n_, other.n_);
         nodes_.swap(other.nodes_);
+        tags_.swap(other.tags_);
         history_.swap(other.history_);
+        std::swap(committed_, other.committed_);
+        std::swap(span_, other.span_);
     }
 
     void CheckIndex([[maybe_unused]] std::size_t index) const
@@ -202,36 +313,125 @@ private:
 #endif
     }
 
-    void Build(std::size_t node, std::size_t begin, std::size_t end, std::span<const S> values)
+    // 最下段は左詰め。左部分木の葉はその段が埋まるまで 1 個ずつ増える。
+    static Index Mid(Index l, Index r)
     {
-        if (end - begin == 1)
+        auto k = std::bit_floor(r - l);
+        return l + std::min(k, r - l - k / 2);
+    }
+    // 浅い葉は 2 枠と数え、全境界を最下段の 1 始まりの位置で表す。
+    Index Anchor(Index pos) const
+    {
+        auto p = span_ + pos;
+        return p < 2 * n_ ? p : 2 * (p - n_);
+    }
+    Index Leaf(Index i) const
+    {
+        auto p = span_ + i;
+        return p < 2 * n_ ? p - 1 : p - 1 - n_;
+    }
+    static Branch BaseChild(Index node)
+    {
+        return {2 * node + 1, 2 * node + 2};
+    }
+
+    // 完全二分木を末尾の節点から順に格納し、葉と内部節点を各 1 回だけ構築する。
+    const Node &Base(Index i) const
+    {
+        return nodes_[2 * n_ - 2 - i];
+    }
+    void Build(std::span<const S> src)
+    {
+        nodes_.reserve(2 * n_ - 1);
+        auto cut = 2 * n_ - span_;
+        for (Index j = cut; j-- > 0;)
         {
-            nodes_[node].value = S(values[begin]);
+            nodes_.emplace_back(src[j]);
+        }
+        for (Index j = n_; j-- > cut;)
+        {
+            nodes_.emplace_back(src[j]);
+        }
+        for (Index i = n_ - 1; i-- > 0;)
+        {
+            nodes_.emplace_back(std::invoke(op, Base(2 * i + 1).value, Base(2 * i + 2).value));
+        }
+    }
+
+    [[nodiscard]] const S &Read(Index node, Index id) const noexcept
+    {
+        return id == 0 ? Base(node).value : history_[id - 1].value;
+    }
+    const F *Tag(Index node, Index id) const noexcept
+    {
+        if (id)
+        {
+            return Change::Action(history_[id - 1]);
+        }
+        if (!committed_)
+        {
+            return nullptr;
+        }
+        const auto &x = tags_[node];
+        return x ? std::addressof(*x) : nullptr;
+    }
+    [[nodiscard]] Branch Children(Index id) const noexcept
+    {
+        if (id == 0)
+        {
+            return {};
+        }
+        auto c = history_[id - 1].child;
+        c.left &= ~kFlag;
+        if constexpr (Change::kCompact)
+        {
+            c.right &= ~kFlag;
+        }
+        return c;
+    }
+
+    void Reserve()
+    {
+        // 各段で端を含む高々 2 節点の子だけを訪れる。途中で履歴が移動しないようにする。
+        const Index k = 4 * std::bit_width(n_) + 1;
+        if (history_.capacity() - history_.size() < k)
+        {
+            const auto increment = std::max<Index>(k, snapshot() * 3 / 4);
+            history_.reserve(history_.size() + increment);
+        }
+    }
+    // 最新の根から見える節点だけを移す。同じ節点の古い版には触れない。
+    void Commit(Index node, Index id) noexcept
+    {
+        auto &src = history_[id - 1];
+        auto &base = nodes_[2 * n_ - 2 - node];
+        base.value = std::move(src.value);
+        if (node >= tags_.size())
+        {
             return;
         }
-        const auto mid = begin + (end - begin) / 2;
-        const auto b = node + 2 * (mid - begin);
-        Build(node + 1, begin, mid, values);
-        Build(b, mid, end, values);
-        nodes_[node].value = std::invoke(op, nodes_[node + 1].value, nodes_[b].value);
-    }
-
-    void Save(std::size_t index, Node after)
-    {
-        history_.push_back({index, nodes_[index]});
-        nodes_[index] = std::move(after);
-    }
-
-    void Undo(Snapshot mark) noexcept
-    {
-        while (history_.size() > mark)
+        if (auto tag = Change::Action(src))
         {
-            auto &last = history_.back();
-            nodes_[last.index] = std::move(last.previous);
-            history_.pop_back();
+            tags_[node].emplace(std::move(*tag));
+        }
+        else
+        {
+            tags_[node].reset();
+        }
+        auto [a, b] = Children(id);
+        if (a)
+        {
+            Commit(2 * node + 1, a);
+        }
+        if (b)
+        {
+            Commit(2 * node + 2, b);
         }
     }
-
+    void Undo(Snapshot mark) noexcept
+    {
+        history_.erase(history_.begin() + static_cast<std::ptrdiff_t>(mark), history_.end());
+    }
     static bool CanSkip(const F &action, const S &value, std::size_t length)
     {
         if constexpr (std::is_same_v<decltype(can_skip), std::nullptr_t>)
@@ -244,126 +444,393 @@ private:
         }
     }
 
-    void ApplyWhole(std::size_t node, std::size_t length, const F &f)
+    Index Whole(Index node, Index id, Index length, const F &f)
     {
-        const auto &previous = nodes_[node];
-        auto result = std::invoke(mapping, f, previous.value, length);
+        const auto &prev = Read(node, id);
+        if (CanSkip(f, prev, length))
+        {
+            return id;
+        }
+
         std::optional<F> tag;
         if (length > 1)
         {
-            tag.emplace(previous.lazy ? std::invoke(composition, f, *previous.lazy) : f);
+            auto old = Tag(node, id);
+            tag.emplace(old ? std::invoke(composition, f, *old) : f);
         }
-        Save(node, Node{std::move(result), std::move(tag)});
+        history_.emplace_back(
+            Children(id),
+            [&]
+            {
+                return std::invoke(mapping, f, prev, length);
+            },
+            std::move(tag));
+        return history_.size();
     }
-
-    static std::optional<F> Pending(const std::optional<F> &newer, const std::optional<F> &older)
+    static const F *Pending(const F *newer, const F *older, std::optional<F> &temp)
     {
-        if (newer && older)
+        if (!older)
         {
-            return std::invoke(composition, *newer, *older);
+            return newer;
         }
-        return newer ? newer : older;
-    }
-
-    void KeepChild(std::size_t node, std::size_t length, const std::optional<F> &tag)
-    {
-        if (tag && !CanSkip(*tag, nodes_[node].value, length))
+        if (!newer)
         {
-            ApplyWhole(node, length, *tag);
+            return older;
         }
+        return std::addressof(temp.emplace(F(std::invoke(composition, *newer, *older))));
     }
-
-    void Pull(std::size_t node, std::size_t right_child)
+    void Prefetch(Index node, Branch child) const
     {
-        auto value = std::invoke(op, nodes_[node + 1].value, nodes_[right_child].value);
-        Save(node, Node{std::move(value), std::nullopt});
+        __builtin_prefetch(std::addressof(Read(2 * node + 1, child.left)));
+        __builtin_prefetch(std::addressof(Read(2 * node + 2, child.right)));
     }
 
-    // 遅延作用を引き継いだ子に対し、途中の状態を履歴へ追加せず一度だけ書く。
-    void Apply(std::size_t node, std::size_t begin, std::size_t end,
-               std::size_t left, std::size_t right, const F &f, const std::optional<F> &pending)
+    Index Pull(Index node, Index right, Branch child)
+    {
+        history_.emplace_back(child,
+                              [&]
+                              {
+                                  return std::invoke(op, Read(node, child.left), Read(right, child.right));
+                              });
+        return history_.size();
+    }
+
+    // 変更した子を先に保存する。根を最後に追加するので、履歴を切るだけで元の版に戻る。
+    Index Apply(Index node, Index begin, Index end, Index id, Index left, Index right, const F &f,
+                const F *pending)
     {
         const auto length = end - begin;
         if (left <= begin && end <= right)
         {
-            const auto action = pending ? std::invoke(composition, f, *pending) : f;
-            if (!CanSkip(action, nodes_[node].value, length))
+            if (pending)
             {
-                ApplyWhole(node, length, action);
+                return Whole(node, id, length, std::invoke(composition, f, *pending));
             }
-            return;
+            return Whole(node, id, length, f);
         }
-        if (!pending && CanSkip(f, nodes_[node].value, length))
+        const auto &cur = Read(node, id);
+        if (!pending && CanSkip(f, cur, length))
         {
-            return;
+            return id;
         }
-        const auto mid = begin + length / 2;
-        const auto b = node + 2 * (mid - begin);
-        const auto child_tag = Pending(pending, nodes_[node].lazy);
+        const auto mid = Mid(begin, end);
+        const auto [a, b] = BaseChild(node);
+        std::optional<F> tmp;
+        const auto tag = Pending(pending, Tag(node, id), tmp);
+        const auto old = Children(id);
+        auto child = old;
+        Prefetch(node, child);
         if (left < mid)
         {
-            Apply(node + 1, begin, mid, left, right, f, child_tag);
+            child.left = Apply(a, begin, mid, child.left, left, right, f, tag);
         }
-        else
+        else if (tag)
         {
-            KeepChild(node + 1, mid - begin, child_tag);
+            child.left = Whole(a, child.left, mid - begin, *tag);
         }
         if (right > mid)
         {
-            Apply(b, mid, end, left, right, f, child_tag);
+            child.right = Apply(b, mid, end, child.right, left, right, f, tag);
         }
-        else
+        else if (tag)
         {
-            KeepChild(b, end - mid, child_tag);
+            child.right = Whole(b, child.right, end - mid, *tag);
         }
-        Pull(node, b);
+        if (!tag && child.left == old.left && child.right == old.right)
+        {
+            return id;
+        }
+        return Pull(a, b, child);
     }
 
-    void Set(std::size_t node, std::size_t begin, std::size_t end, std::size_t index,
-             const S &value, const std::optional<F> &pending)
+    Index Set(Index node, Index begin, Index end, Index id, Index index, const S &value, const F *pending)
     {
         if (end - begin == 1)
         {
-            Save(node, Node{value, std::nullopt});
-            return;
+            history_.emplace_back(Branch{},
+                                  [&]
+                                  {
+                                      return value;
+                                  });
+            return history_.size();
         }
-        const auto mid = begin + (end - begin) / 2;
-        const auto b = node + 2 * (mid - begin);
-        const auto child_tag = Pending(pending, nodes_[node].lazy);
+        const auto mid = Mid(begin, end);
+        const auto [a, b] = BaseChild(node);
+        std::optional<F> tmp;
+        const auto tag = Pending(pending, Tag(node, id), tmp);
+        auto child = Children(id);
+        Prefetch(node, child);
         if (index < mid)
         {
-            Set(node + 1, begin, mid, index, value, child_tag);
-            KeepChild(b, end - mid, child_tag);
+            child.left = Set(a, begin, mid, child.left, index, value, tag);
+            if (tag)
+            {
+                child.right = Whole(b, child.right, end - mid, *tag);
+            }
         }
         else
         {
-            KeepChild(node + 1, mid - begin, child_tag);
-            Set(b, mid, end, index, value, child_tag);
+            if (tag)
+            {
+                child.left = Whole(a, child.left, mid - begin, *tag);
+            }
+            child.right = Set(b, mid, end, child.right, index, value, tag);
         }
-        Pull(node, b);
+        return Pull(a, b, child);
     }
 
-    [[nodiscard]] S Product(std::size_t node, std::size_t begin, std::size_t end,
-                            std::size_t left, std::size_t right, const std::optional<F> &pending) const
+    S Point(Index i) const
     {
-        const auto &current = nodes_[node];
+        Index id = history_.size(), v = Leaf(i) + 1;
+        std::optional<F> acc;
+        for (auto h = std::bit_width(v) - 1; h && (id || committed_); --h)
+        {
+            auto cur = Tag((v >> h) - 1, id);
+            if (cur)
+            {
+                if (acc)
+                {
+                    acc = std::invoke(composition, *acc, *cur);
+                }
+                else
+                {
+                    acc.emplace(*cur);
+                }
+            }
+            auto c = Children(id);
+            id = ((v >> (h - 1)) & 1) ? c.right : c.left;
+        }
+        const auto &value = Read(v - 1, id);
+        return acc ? std::invoke(mapping, *acc, value, 1) : value;
+    }
+
+    // 初期配列には未反映の作用がない。境界の最下位の 1 から隣の完全な区間を拾う。
+    template <bool Prefix>
+    S Plain(Index node, Index l, Index r, Index p) const
+    {
+        if (p == (Prefix ? r : l))
+        {
+            return Base(node).value;
+        }
+        auto x = Anchor(p), y = Anchor(Prefix ? l : r);
+        auto next = [&]() -> const S &
+        {
+            const auto i = x >> std::countr_zero(x);
+            if constexpr (Prefix)
+            {
+                x &= x - 1;
+                return Base(i - 2).value;
+            }
+            else
+            {
+                x += x & -x;
+                return Base(i - 1).value;
+            }
+        };
+        S value(next());
+        while (x != y)
+        {
+            if constexpr (Prefix)
+            {
+                value = std::invoke(op, next(), std::move(value));
+            }
+            else
+            {
+                value = std::invoke(op, std::move(value), next());
+            }
+        }
+        return value;
+    }
+    // 履歴を消した後は親の作用も調べる。兄弟と結合してから親の作用を適用する。
+    template <bool Prefix>
+    S Materialized(Index node, Index p) const
+    {
+        const auto x = Anchor(p);
+        auto height = std::countr_zero(x);
+        auto i = (x >> height) - static_cast<Index>(Prefix);
+        S value(Base(i - 1).value);
+        while (i != node + 1)
+        {
+            if ((i & 1) == static_cast<Index>(Prefix))
+            {
+                if constexpr (Prefix)
+                {
+                    value = std::invoke(op, Base(i - 2).value, std::move(value));
+                }
+                else
+                {
+                    value = std::invoke(op, std::move(value), Base(i).value);
+                }
+            }
+            i >>= 1;
+            ++height;
+            const auto &f = tags_[i - 1];
+            if (f)
+            {
+                const auto side = (i + static_cast<Index>(!Prefix)) << height;
+                const auto pos = std::min(side, n_ + side / 2) - span_;
+                value = std::invoke(mapping, *f, std::move(value), Prefix ? p - pos : pos - p);
+            }
+        }
+        return value;
+    }
+    S Full(Index node, Index id, Index length, const F *pending) const
+    {
+        const auto &v = Read(node, id);
+        return pending ? std::invoke(mapping, *pending, v, length) : v;
+    }
+    // 履歴がある間は上から、初期配列側に戻ったら下から境界をたどる。
+    template <bool Prefix>
+    S Side(Index node, Index l, Index r, Index id, Index p, const F *pending) const
+    {
+        if (!id)
+        {
+            auto v = committed_ && p != (Prefix ? r : l) ? Materialized<Prefix>(node, p)
+                                                         : Plain<Prefix>(node, l, r, p);
+            if (pending)
+            {
+                return std::invoke(mapping, *pending, std::move(v), Prefix ? p - l : r - p);
+            }
+            return v;
+        }
+        S result = std::invoke(identity);
+        auto fold = [&](S val)
+        {
+            if constexpr (Prefix)
+            {
+                result = std::invoke(op, std::move(result), std::move(val));
+            }
+            else
+            {
+                result = std::invoke(op, std::move(val), std::move(result));
+            }
+        };
+        std::optional<F> temp;
+        while (id && p != (Prefix ? r : l))
+        {
+            auto m = Mid(l, r);
+            auto c = Children(id);
+            pending = Pending(pending, Tag(node, id), temp);
+            node = 2 * node + 1;
+            if (Prefix ? p <= m : p < m)
+            {
+                if constexpr (!Prefix)
+                {
+                    fold(Full(node + 1, c.right, r - m, pending));
+                }
+                r = m;
+                id = c.left;
+            }
+            else
+            {
+                if constexpr (Prefix)
+                {
+                    fold(Full(node, c.left, m - l, pending));
+                }
+                l = m;
+                ++node;
+                id = c.right;
+            }
+        }
+        if (p == (Prefix ? r : l))
+        {
+            fold(Full(node, id, r - l, pending));
+        }
+        else
+        {
+            auto v = committed_ ? Materialized<Prefix>(node, p) : Plain<Prefix>(node, l, r, p);
+            if (pending)
+            {
+                v = std::invoke(mapping, *pending, std::move(v), Prefix ? p - l : r - p);
+            }
+            fold(std::move(v));
+        }
+        return result;
+    }
+    S Product(Index node, Index begin, Index end, Index id, Index left, Index right, const F *pending) const
+    {
         if (left == begin && right == end)
         {
-            return pending ? std::invoke(mapping, *pending, current.value, end - begin) : current.value;
+            return Full(node, id, end - begin, pending);
         }
-        const auto mid = begin + (end - begin) / 2;
-        const auto b = node + 2 * (mid - begin);
-        const auto child_tag = Pending(pending, current.lazy);
+        auto mid = Mid(begin, end);
+        auto child = Children(id);
+        auto [a, b] = BaseChild(node);
+        std::optional<F> tmp;
+        auto tag = Pending(pending, Tag(node, id), tmp);
         if (right <= mid)
         {
-            return Product(node + 1, begin, mid, left, right, child_tag);
+            return Product(a, begin, mid, child.left, left, right, tag);
         }
         if (left >= mid)
         {
-            return Product(b, mid, end, left, right, child_tag);
+            return Product(b, mid, end, child.right, left, right, tag);
         }
-        return std::invoke(op, Product(node + 1, begin, mid, left, mid, child_tag),
-                           Product(b, mid, end, mid, right, child_tag));
+        return std::invoke(op, Side<false>(a, begin, mid, child.left, left, tag),
+                           Side<true>(b, mid, end, child.right, right, tag));
+    }
+
+    template <bool Reverse, class Pred>
+    Index Boundary(Index pos, Pred &pred) const
+    {
+        CheckRange(pos, pos);
+        S sum = std::invoke(identity);
+#ifndef SKIP_RUNTIME_CHECKS
+        if (!std::invoke(pred, std::as_const(sum)))
+        {
+            throw std::invalid_argument("RollbackLazySegmentTree: predicate rejects identity");
+        }
+#endif
+        if (pos == (Reverse ? 0 : n_))
+        {
+            return pos;
+        }
+        return Search<Reverse>(0, 0, n_, snapshot(), pos, pred, sum, nullptr);
+    }
+
+    // 完全に含まれる節点を順に加える。初めて条件を破る節点だけを葉まで下りる。
+    template <bool Reverse, class Pred>
+    Index Search(Index node, Index begin, Index end, Index id, Index pos, Pred &pred, S &sum,
+                 const F *pending) const
+    {
+        const auto limit = Reverse ? Index{0} : n_;
+        if (Reverse ? end <= pos : pos <= begin)
+        {
+            auto block = Full(node, id, end - begin, pending);
+            S joined = Reverse ? std::invoke(op, std::move(block), std::as_const(sum))
+                               : std::invoke(op, std::as_const(sum), std::move(block));
+            if (std::invoke(pred, std::as_const(joined)))
+            {
+                sum = std::move(joined);
+                return limit;
+            }
+            if (end - begin == 1)
+            {
+                return Reverse ? end : begin;
+            }
+        }
+        auto mid = Mid(begin, end);
+        auto [a, b] = BaseChild(node);
+        auto child = Children(id);
+        std::optional<F> temp;
+        auto tag = Pending(pending, Tag(node, id), temp);
+        auto left = [&]
+        {
+            return Search<Reverse>(a, begin, mid, child.left, pos, pred, sum, tag);
+        };
+        auto right = [&]
+        {
+            return Search<Reverse>(b, mid, end, child.right, pos, pred, sum, tag);
+        };
+        if (Reverse ? pos > mid : pos < mid)
+        {
+            auto bound = Reverse ? right() : left();
+            if (bound != limit)
+            {
+                return bound;
+            }
+        }
+        return Reverse ? left() : right();
     }
 };
 #endif

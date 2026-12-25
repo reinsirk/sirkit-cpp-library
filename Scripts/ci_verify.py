@@ -12,10 +12,12 @@ import tempfile
 
 try:
     from . import package_revised_libraries, prepare_verify
+    from .generate_shared_sources import COMPOSITE_BUNDLES, MERGED_BUNDLES
     from .ci_compile_profiles import VERIFY_COMPILE_PROFILES
 except ImportError:
     import package_revised_libraries
     import prepare_verify
+    from generate_shared_sources import COMPOSITE_BUNDLES, MERGED_BUNDLES
     from ci_compile_profiles import VERIFY_COMPILE_PROFILES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,7 +52,7 @@ EMBEDDED_DEPENDENTS = {
     "DataStructure/Dynamic_Bitset.cpp": {"Math/Binary_Matrix.cpp"},
     "DataStructure/Hash_map.cpp": {"String/Three_Symbol_Frequency_Counts.cpp", "Algorithm/Subarray_Frequency_Windows.cpp", "Algorithm/Forbidden_Sum_Partitions.cpp", "Algorithm/Target_Sum_Subrectangles.cpp", "DataStructure/Point_Set_Range_Frequency.cpp"},
     "DataStructure/Segment_Tree.cpp": {"DataStructure/Monotone_Value_Shift.cpp", "String/Sorted_Substring_Index.cpp", "Algorithm/Bounded_Zigzag_Subsequence.cpp", "DataStructure/Range_Nondecreasing_Subsequence.cpp", "DataStructure/Range_Equal_Runs.cpp", "String/Bracket_Sequence.cpp", "Algorithm/Weighted_Monotone_Matching.cpp", "DataStructure/Range_Add_Range_Gcd.cpp"},
-    "Math/Matrix.cpp": {"Math/Gaussian_Elimination.cpp", "Math/Adjugate_Matrix.cpp"},
+    "Math/Matrix.cpp": {"Math/Gaussian_Elimination.cpp", "Math/Adjugate_Matrix.cpp", "Math/Matrix_Power.cpp"},
     "Math/Gaussian_Elimination.cpp": {"Math/Adjugate_Matrix.cpp", "Math/Linear_Matroid_Parity.cpp"},
     "Math/NTT.cpp": {"Math/Convolution.cpp", "Math/Large_Convolution.cpp", "Math/Formal_Power_Series.cpp",
                      "Math/Bivariate_Formal_Power_Series.cpp", "Math/Big_Integer.cpp", "Math/Fast_Factorial.cpp",
@@ -60,9 +62,11 @@ EMBEDDED_DEPENDENTS = {
                      "String/Wildcard_Pattern_Matching.cpp", "String/Hamming_Distance_Matching.cpp",
                      "Math/Polynomial_Prefix_Sum.cpp",
                      "Graph/Tree_Distance_Frequency.cpp", "Math/Multivariate_Convolution.cpp",
+                     "Math/Multivariate_FPS_Composition.cpp",
                      "Math/Multiplicative_Convolution.cpp", "Math/Consecutive_Polynomial_Evaluation.cpp",
                      "Math/Polynomial_Sequence_Product.cpp", "Math/Geometric_Polynomial.cpp",
                      "Math/Newton_Basis.cpp", "Math/Consecutive_Linear_Recurrence.cpp"},
+    "Math/Multivariate_Convolution.cpp": {"Math/Multivariate_FPS_Composition.cpp"},
     "Graph/SCC.cpp": {"Graph/Incremental_SCC.cpp"},
     "Graph/Max_Flow.cpp": {"Graph/Min_Cost_B_Flow.cpp", "Graph/Lower_Bound_Flow.cpp"},
     "Graph/Minimum_Spanning_Tree.cpp": {"Graph/MST_Sensitivity.cpp", "Graph/Kruskal_Reconstruction_Tree.cpp"},
@@ -83,7 +87,8 @@ EMBEDDED_DEPENDENTS = {
     "Math/Polynomial.cpp": {"Math/Polynomial_Moments.cpp", "Math/Krawtchouk_Transform.cpp"},
     "Math/Polynomial_Moments.cpp": {"Math/Weighted_Taylor_Shifts.cpp"},
     "Math/Newton_Basis.cpp": {"Math/Ferrers_Rook.cpp"},
-    "Math/FPS_Composition.cpp": {"Math/Exponential_Coefficient_Transform.cpp", "Math/Polynomial_Differential_Operator.cpp"},
+    "Math/FPS_Composition.cpp": {"Math/Exponential_Coefficient_Transform.cpp", "Math/Polynomial_Differential_Operator.cpp",
+                                 "Math/Multivariate_FPS_Composition.cpp"},
     "Math/Characteristic_Polynomial.cpp": {"Math/Matrix_Pencil_Determinant.cpp"},
     "Math/Primitive_Root.cpp": {"Math/Cyclic_Multivariate_Convolution.cpp"},
     "String/Suffix_Array.cpp": {"String/Substring_Index.cpp", "String/Multi_String_Longest_Common_Substring.cpp",
@@ -120,6 +125,10 @@ EMBEDDED_DEPENDENTS = {
                                      "Math/FPS_Composition.cpp"},
     "Math/Polynomial_GCD.cpp": {"Math/Polynomial_Roots.cpp"},
 }
+
+for target, components in {**MERGED_BUNDLES, **COMPOSITE_BUNDLES}.items():
+    for component, _ in components:
+        EMBEDDED_DEPENDENTS.setdefault(component, set()).add(target)
 
 
 def git_changed_paths(base: str, root: Path = ROOT) -> list[str]:

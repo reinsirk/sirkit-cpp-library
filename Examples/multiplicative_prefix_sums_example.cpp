@@ -6,17 +6,15 @@
 int main()
 {
     const sirkit::MultiplicativePrefixSums sieve(10);
-    auto primes = sieve.prime_prefix_sums([](std::uint64_t)
-                                          {
-                                              return std::uint64_t{1};
-                                          },
-                                          [](std::uint64_t x)
-                                          {
-                                              return x;
-                                          });
+    auto primes = sieve.prime_counts();
+    const auto index = sieve.index_of(sieve.n() / 2);
+    if (index)
+    {
+        std::cout << sieve.quotient(*index) << ' ' << primes[*index] << '\n'; // 5 3
+    }
     for (auto &count : primes)
     {
-        count *= 2; // 約数個数は素数に対して2。
+        count *= 2;
     }
     const auto sum = sieve.prefix_sum(primes, [](std::uint64_t, unsigned exponent)
                                       {
