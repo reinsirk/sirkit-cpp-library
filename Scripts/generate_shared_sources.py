@@ -99,6 +99,10 @@ FAMILY_BUNDLES = {
 MERGED_BUNDLES = {
     **FAMILY_BUNDLES,
     **{target: (entry,) for target, entry in BUNDLES.items()},
+    "Algorithm/Three_Sum.cpp": (
+        ("Math/NTT.cpp", "NTT"),
+        ("Algorithm/Radix_sort.cpp", "基数ソート"),
+    ),
     "Algorithm/Top_K_Cartesian_Sums.cpp": (
         ("Algorithm/Radix_Select.cpp", "基数選択"),
         ("DataStructure/Radix_Heap.cpp", "基数ヒープ"),

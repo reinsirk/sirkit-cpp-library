@@ -1,0 +1,37 @@
+{
+  "entries": [
+    {
+      "id": "three_sum_tessoku_b03",
+      "libraries": [
+        "Algorithm/Three_Sum.cpp"
+      ],
+      "driver": "Verify/current/drivers/three_sum_tessoku_b03_main.cpp",
+      "title": "B03 - Supermarket 1",
+      "problem_url": "https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_cb",
+      "selection_reason": "異なる3個の商品を選んで合計金額を1000円にできるかを判定する。",
+      "coverage": [
+        "has_three_sum"
+      ],
+      "limitations": "添字の復元と負数、64ビットの境界、畳み込みへの切り替えは専用テストで検査する。",
+      "samples": [
+        {
+          "input": "5\n100 250 350 400 600\n",
+          "output": "Yes\n",
+          "source": "https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_cb",
+          "origin": "鉄則 B03 公式例1"
+        },
+        {
+          "input": "10\n50 150 250 350 450 550 650 750 850 950\n",
+          "output": "No\n",
+          "source": "https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_cb",
+          "origin": "鉄則 B03 公式例2"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/tessoku-book/submissions/81666504"
+      ]
+    }
+  ]
+}

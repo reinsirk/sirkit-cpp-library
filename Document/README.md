@@ -220,6 +220,7 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 - [Moのアルゴリズムと更新・二次元への拡張](mo.md)
 - [転倒数と区間転倒数](range_inversions.md)
 - [部分和の復元と半分全列挙による数え上げ](subset_sum.md)
+- [和が指定した値になる異なる3添字の探索（3SUM）](three_sum.md)
 - [作れる部分和と最短の接頭辞](subset_sum_table.md)
 - [ナップサック（個数制限・価値別・疎な状態）](knapsack.md)
 - [凹数列のmin-plus畳み込み](concave_min_plus_convolution.md)
