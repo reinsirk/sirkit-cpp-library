@@ -11,7 +11,7 @@ set(SIRKIT_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." CACHE PATH "Sirkit library roo
 include("${SIRKIT_ROOT}/Auto/cmake/SirkitAuto.cmake")
 
 set(sirkit_templates
-    weighted_automaton dfa recurrence sparse_interpolation
+    weighted_automaton array_dp dfa recurrence sparse_interpolation
     interval_monoid incremental greedy oracle_batch)
 # Configure independent build trees. add_subdirectory alone cannot create a
 # CMakeCache.txt usable by "cmake --build build" inside each working directory.

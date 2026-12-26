@@ -4,9 +4,9 @@ Auto は小さい入力の答えから、同じ答えを出す計算方法を探
 
 ## クローン後に自動DPを試す
 
-CMake 3.16 以上と C++20 対応のコンパイラ、Make などのビルドツールを用意します。8種類のテンプレートは同梱の AtCoder Library（ACL）で動くので、ACL を別途インストールする必要はありません。
+CMake 3.16 以上と C++20 対応のコンパイラ、Make などのビルドツールを用意します。9種類のテンプレートは同梱の AtCoder Library（ACL）で動くので、ACL を別途インストールする必要はありません。
 
-リポジトリのルートで初回設定を済ませると、全8機能の `Auto/work/<機能名>/build/` ができます。以下は Bash の例です。
+リポジトリのルートで初回設定を済ませると、全9機能の `Auto/work/<機能名>/build/` ができます。以下は Bash の例です。
 
 ```sh
 cmake -S Auto/template -B Auto/work/.cmake -DCMAKE_BUILD_TYPE=Release
@@ -30,6 +30,7 @@ printf 'aabbb\n' | ./build/weighted_automaton
 | やりたいこと | 用意するもの | マニュアル |
 | --- | --- | --- |
 | 文字列から個数や得点を計算する | 文字集合、短い文字列の答えを返す関数、状態の成分数の上限（省略時は自動探索） | [自動DP](weighted_automaton.md) · [設定](weighted_automaton.md#オプション) |
+| 整数配列から個数や総和を求める | 短い配列の愚直解。値の候補を列挙するか、更新式の次数を自動推定 | [配列の自動DP](array_dp.md) · [設定](array_dp.md#オプション) |
 | 文字列が条件を満たすか判定する | 文字集合、真偽を返す関数、状態数の上限または反例を探す関数 | [有限オートマトン（DFA）](dfa.md) · [設定](dfa.md#dfalearningoptions) |
 | 数列の続きを求める | 先頭から連続した項、位数と次数の探索範囲 | [多項式係数の漸化式](recurrence.md) · [設定](recurrence.md#オプション) |
 | 多項式の非零項を求める | 次数と項数の上限、代入結果を返す関数 | [疎多項式補間](sparse_interpolation.md) · [設定](sparse_interpolation.md#オプション) |
@@ -67,7 +68,7 @@ printf 'aabbb\n' | ./build/weighted_automaton
 
 通常のビルドで `build/<機能名>_submit.cpp` ができます。例えば DFA なら、`dfa_solution.cpp` の `#include "dfa.hpp"` を生成ヘッダーの内容に置き換えた `build/dfa_submit.cpp` を提出します。修正するときは作業用ファイルを編集して再ビルドしてください。`build/` 内のファイルへの変更は再生成時に消えます。
 
-8種類のテンプレートのうち、`incremental` だけは提出先でも ACL の `<atcoder/modint.hpp>` が必要です。
+9種類のテンプレートのうち、`incremental` だけは提出先でも ACL の `<atcoder/modint.hpp>` が必要です。
 
 #### 作業用ファイルの作成と更新
 
@@ -88,12 +89,12 @@ cmake --build build
 
 提出用ファイルと実行ファイルは、2行目の再ビルドで更新されます。
 
-リポジトリのルートからも初期化できます。`reset_<機能名>` は指定した機能だけに、`reset_work` は全8機能に適用されます。
+リポジトリのルートからも初期化できます。`reset_<機能名>` は指定した機能だけに、`reset_work` は全9機能に適用されます。
 
 | 初期化する範囲 | リポジトリのルートで実行するコマンド |
 | --- | --- |
 | 自動DPだけ | `cmake --build Auto/work/.cmake --target reset_weighted_automaton` |
-| 全8機能 | `cmake --build Auto/work/.cmake --target reset_work` |
+| 全9機能 | `cmake --build Auto/work/.cmake --target reset_work` |
 
 ### CMake の初回設定
 
@@ -157,6 +158,7 @@ printf '1101\n' | ./Auto/work/dfa/build/dfa  # 1
 
 | ターゲットと原本 | 計算する内容 | 入力例 | 出力 |
 | --- | --- | --- | --- |
+| [array_dp](template/array_dp/) | 全連続区間の積の総和 | `3 2 3 4` | `51` |
 | [weighted_automaton](template/weighted_automaton/) | 部分列 `ab` の個数 | `aabbb` | `6` |
 | [dfa](template/dfa/) | 連続する `101` があれば1、なければ0 | `1101` | `1` |
 | [recurrence](template/recurrence/) | 0番目を0、1番目を1としたフィボナッチ数 | `10` | `55` |

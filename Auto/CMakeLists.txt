@@ -16,7 +16,7 @@ target_link_libraries(auto_synthesis PRIVATE sirkit_auto)
 
 include(CTest)
 if(BUILD_TESTING)
-    foreach(name IN ITEMS dfa weighted_automaton weighted_coefficients recurrence sparse_interpolation monoid incremental greedy oracle_batch)
+    foreach(name IN ITEMS dfa array_dp weighted_automaton weighted_coefficients recurrence sparse_interpolation monoid incremental greedy oracle_batch)
         add_executable(auto_test_${name} tests/${name}.cpp)
         target_link_libraries(auto_test_${name} PRIVATE sirkit_auto)
         if(MSVC)

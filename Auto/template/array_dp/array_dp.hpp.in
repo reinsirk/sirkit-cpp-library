@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: CC0-1.0
+#pragma once
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <stdexcept>
+
+namespace sirkit_synthesized
+{
+#if @DIM@ == 1
+using ArrayItem = std::int64_t;
+#else
+using ArrayItem = std::array<std::int64_t, @DIM@>;
+#endif
+
+inline std::uint32_t array_evaluate(std::span<const ArrayItem> values)
+{
+    using U = std::uint64_t;
+    constexpr U mod = @MOD@ULL;
+    constexpr std::size_t n = @STATES@, count = @COUNT@;
+    static constexpr std::array<U, count * n * n> coefficients{@COEFFICIENTS@};
+    constexpr std::array<U, n> final{@FINAL@};
+    std::array<U, n> state{@INITIAL@};
+    for (const auto &item : values)
+    {
+        std::array<U, n> next{};
+        const auto apply = [&](std::size_t symbol, U factor) {
+            for (std::size_t i = 0; i < n; ++i)
+            {
+                const auto value = state[i] * factor % mod;
+                for (std::size_t j = 0; j < n; ++j)
+                    next[j] = (next[j] + value * coefficients[(symbol * n + i) * n + j]) % mod;
+            }
+        };
+#if @POLYNOMIAL@
+        // 軸ごとに 1, x, x(x-1), ... を掛けて補間の重みを作る。
+        constexpr std::array<std::size_t, @DIM@> widths{@WIDTHS@};
+        std::array<U, count> weights{1};
+        std::size_t stride = 1;
+        for (std::size_t axis = 0; axis < widths.size(); ++axis)
+        {
+#if @DIM@ == 1
+            const auto raw = item;
+#else
+            const auto raw = item[axis];
+#endif
+            const U x = (raw % static_cast<std::int64_t>(mod) + static_cast<std::int64_t>(mod)) % mod;
+            const auto end = stride * widths[axis];
+            for (std::size_t j = stride; j < end; ++j)
+                weights[j] = weights[j - stride] * ((x + mod - (j / stride - 1)) % mod) % mod;
+            stride = end;
+        }
+        for (std::size_t j = 0; j < count; ++j)
+            if (weights[j] != 0) apply(j, weights[j]);
+#else
+        static constexpr std::array<ArrayItem, count> symbols{{@SYMBOLS@}};
+        const auto found = std::find(symbols.begin(), symbols.end(), item);
+        if (found == symbols.end())
+            throw std::invalid_argument("array DP: unknown symbol");
+        apply(found - symbols.begin(), 1);
+#endif
+        state = next;
+    }
+    U answer = 0;
+    for (std::size_t i = 0; i < n; ++i)
+        answer = (answer + state[i] * final[i]) % mod;
+    return static_cast<std::uint32_t>(answer);
+}
+} // namespace sirkit_synthesized
