@@ -4,11 +4,17 @@
 #include <sirkit/synthesis/render_header.hpp>
 #include <sirkit/synthesis/monoid.hpp>
 
+#if __has_include(<bits/stdc++.h>)
+#include <bits/stdc++.h>
+#else
 #include <cstdint>
 #include <iostream>
 #include <optional>
 #include <span>
 #include <vector>
+#endif
+
+using namespace std;
 
 using Int = std::int64_t;
 

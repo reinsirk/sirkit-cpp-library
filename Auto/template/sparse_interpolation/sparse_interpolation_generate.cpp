@@ -5,11 +5,17 @@
 #include <sirkit/synthesis/render_header.hpp>
 #include <sirkit/synthesis/sparse_interpolation.hpp>
 
+#if __has_include(<bits/stdc++.h>)
+#include <bits/stdc++.h>
+#else
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
 #include <sstream>
 #include <string>
+#endif
+
+using namespace std;
 
 using Field = sirkit::ModInt998244353;
 

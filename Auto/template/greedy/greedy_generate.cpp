@@ -4,6 +4,9 @@
 #include <sirkit/synthesis/greedy.hpp>
 #include <sirkit/synthesis/render_header.hpp>
 
+#if __has_include(<bits/stdc++.h>)
+#include <bits/stdc++.h>
+#else
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -11,6 +14,9 @@
 #include <span>
 #include <string>
 #include <vector>
+#endif
+
+using namespace std;
 
 namespace synth = sirkit::synthesis;
 // 仕事1件の属性数を指定する。属性の順番は cost、入力例、greedy_solution.cpp でそろえる。

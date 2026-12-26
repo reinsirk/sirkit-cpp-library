@@ -58,6 +58,8 @@ printf 'aabbb\n' | ./Auto/template/build/weighted_automaton/weighted_automaton
 
 ビルド時に CMake が `dfa_generate.cpp` のプログラムを実行します。生成用プログラムは `brute` の答えから状態遷移を求め、ひな形の `@TRANSITIONS@` に遷移表を埋め込みます。CMake はその出力を `dfa.hpp` に保存します。解答用の `main` はこのヘッダーの `accepts` を呼びます。
 
+生成用と解答用の両方の `.cpp` に `using namespace std;` があるので、`vector` や `cout` をそのまま書けます。`<bits/stdc++.h>` を使えない環境では、`#else` 側にある標準ヘッダーを読み込みます。新しく使う機能に必要なヘッダーもそこに追加してください。
+
 **提出するのは解答側です。** 1ファイルで提出するときは、`dfa_solution.cpp` の `#include "dfa.hpp"` を生成されたヘッダーの中身に置き換えます。先頭の生成記録はコメントのまま残し、ヘッダー専用の `#pragma once` の行は省きます。`dfa.hpp` を直接編集すると、次の生成時に変更が消えます。
 
 #### 作業用ファイルの作成と更新

@@ -1,10 +1,18 @@
 // SPDX-License-Identifier: CC0-1.0
 // 提出用。入力した n に対応する答えを answers から取り出す。
-// 1ファイルで提出するときは、次の #include を生成した oracle_batch.hpp の中身に置き換える。
+#if __has_include(<bits/stdc++.h>)
+#include <bits/stdc++.h>
+#else
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <iostream>
+#endif
+
+// 1ファイルで提出するときは、次の行を oracle_batch.hpp の中身に置き換え、#pragma once は省く。
 #include "oracle_batch.hpp"
 
-#include <cstddef>
-#include <iostream>
+using namespace std;
 
 int main()
 {

@@ -1,11 +1,21 @@
 // SPDX-License-Identifier: CC0-1.0
 // 提出用。入力した列を lift と op で集計し、extract で答えを取り出す。
-// 1ファイルで提出するときは、次の #include を生成した interval_monoid.hpp の中身に置き換える。
-#include "interval_monoid.hpp"
-
+#if __has_include(<bits/stdc++.h>)
+#include <bits/stdc++.h>
+#else
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
+#include <limits>
+#include <optional>
+#include <stdexcept>
+#endif
+
+// 1ファイルで提出するときは、次の行を interval_monoid.hpp の中身に置き換え、#pragma once は省く。
+#include "interval_monoid.hpp"
+
+using namespace std;
 
 int main()
 {

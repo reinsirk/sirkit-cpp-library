@@ -1,11 +1,21 @@
 // SPDX-License-Identifier: CC0-1.0
 // 提出用。入力した操作で Window を更新し、value で答えを取り出す。
-// 1ファイルで提出するときは、次の #include を生成した incremental.hpp の中身に置き換える。
+#if __has_include(<bits/stdc++.h>)
+#include <bits/stdc++.h>
+#else
+#include <cstdint>
+#include <deque>
+#include <iostream>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#endif
+#include <atcoder/modint.hpp>
+
+// 1ファイルで提出するときは、次の行を incremental.hpp の中身に置き換え、#pragma once は省く。
 #include "incremental.hpp"
 
-#include <cstdint>
-#include <iostream>
-#include <string>
+using namespace std;
 
 int main()
 {

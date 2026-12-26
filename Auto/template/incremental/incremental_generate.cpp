@@ -5,12 +5,18 @@
 #include <sirkit/synthesis/incremental.hpp>
 #include <sirkit/synthesis/render_header.hpp>
 
+#if __has_include(<bits/stdc++.h>)
+#include <bits/stdc++.h>
+#else
 #include <array>
 #include <iostream>
 #include <span>
 #include <sstream>
 #include <string>
 #include <vector>
+#endif
+
+using namespace std;
 
 namespace synth = sirkit::synthesis;
 using Field = sirkit::ModInt998244353;

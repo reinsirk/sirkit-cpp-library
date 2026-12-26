@@ -4,12 +4,18 @@
 #include <sirkit/synthesis/oracle_batch.hpp>
 #include <sirkit/synthesis/render_header.hpp>
 
+#if __has_include(<bits/stdc++.h>)
+#include <bits/stdc++.h>
+#else
 #include <array>
 #include <cstdint>
 #include <numeric>
 #include <span>
 #include <sstream>
 #include <string>
+#endif
+
+using namespace std;
 
 // max_n に表に載せる最大の入力、threads に 1 以上のスレッド数を指定する。
 // この例は n ごとに 2^n 通りを調べるため、ビルド中に計算できる範囲に収める。

@@ -5,11 +5,17 @@
 #include <sirkit/synthesis/recurrence.hpp>
 #include <sirkit/synthesis/render_header.hpp>
 
+#if __has_include(<bits/stdc++.h>)
+#include <bits/stdc++.h>
+#else
 #include <cstddef>
 #include <iostream>
 #include <sstream>
 #include <string>
 #include <vector>
+#endif
+
+using namespace std;
 
 using Field = sirkit::ModInt998244353;
 

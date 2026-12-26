@@ -1,10 +1,20 @@
 // SPDX-License-Identifier: CC0-1.0
 // 提出用。入力した n から recurrence_term で第 n 項を求める。
-// 1ファイルで提出するときは、次の #include を生成した recurrence.hpp の中身に置き換える。
-#include "recurrence.hpp"
-
+#if __has_include(<bits/stdc++.h>)
+#include <bits/stdc++.h>
+#else
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <iostream>
+#include <iterator>
+#include <stdexcept>
+#endif
+
+// 1ファイルで提出するときは、次の行を recurrence.hpp の中身に置き換え、#pragma once は省く。
+#include "recurrence.hpp"
+
+using namespace std;
 
 int main()
 {

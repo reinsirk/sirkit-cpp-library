@@ -4,12 +4,18 @@
 #include <sirkit/synthesis/dfa.hpp>
 #include <sirkit/synthesis/render_header.hpp>
 
+#if __has_include(<bits/stdc++.h>)
+#include <bits/stdc++.h>
+#else
 #include <cstddef>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#endif
+
+using namespace std;
 
 // alphabet に入力に現れる文字を重複なく並べる。
 // state_bound は判定に必要な状態数以上にする。大きいほど学習に時間がかかる。

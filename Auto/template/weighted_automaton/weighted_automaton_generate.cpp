@@ -5,8 +5,14 @@
 #include <sirkit/synthesis/render_header.hpp>
 #include <sirkit/synthesis/weighted_automaton.hpp>
 
+#if __has_include(<bits/stdc++.h>)
+#include <bits/stdc++.h>
+#else
 #include <iostream>
 #include <string_view>
+#endif
+
+using namespace std;
 
 namespace synth = sirkit::synthesis;
 using Field = atcoder::modint998244353; // sirkit::ModInt998244353 も使える。
