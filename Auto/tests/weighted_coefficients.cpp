@@ -55,7 +55,15 @@ int main(int argc, char **argv)
     for (const auto word : {"", "a", "b", "abbb", "aaababbbba"})
         assert(changed.evaluate(word) == affine(word));
 
+    static_assert(std::same_as<PrimeField<998244353>, sirkit::ModInt998244353>);
+    const auto local = roundtrip(recover_weighted_automaton<sirkit::ModInt998244353>("ab", 2, oracle).automaton);
+    using Dynamic = sirkit::DynamicModInt<17>;
+    Dynamic::set_mod(998244353);
+    const auto dynamic = roundtrip(recover_weighted_automaton<Dynamic>("ab", 2, oracle).automaton);
     const auto acl = roundtrip(recover_weighted_automaton<Mint>("ab", 2, oracle).automaton);
+    assert(serialize_weighted_automaton(local) == serialize_weighted_automaton(acl));
+    assert(serialize_weighted_automaton(dynamic) == serialize_weighted_automaton(acl));
+    assert(emit_weighted_automaton_cpp(local) == emit_weighted_automaton_cpp(acl));
     const auto inferred = recover_weighted_automaton<Mint>("ab", oracle);
     assert(serialize_weighted_automaton(inferred.automaton) == serialize_weighted_automaton(acl));
     const auto prime = deserialize_weighted_automaton<998244353>(serialize_weighted_automaton(acl));

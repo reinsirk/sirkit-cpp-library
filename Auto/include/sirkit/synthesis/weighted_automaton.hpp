@@ -8,7 +8,7 @@
 // recover_weighted_automaton<Field>(alphabet, state_bound, oracle, options = {})
 // 例: 「a の後に b がある位置の組」を数える関数 brute から評価器を作る。
 // auto r = recover_weighted_automaton<Field>("ab", 3, brute);
-// r.automaton.evaluate("aabbb") は Field(6)。Field は例として PrimeField<998244353>。
+// r.automaton.evaluate("aabbb") は Field(6)。Field は例として sirkit::ModInt998244353。
 // alphabet (string_view): 入力に使える1バイト文字を重複なく並べる。例は "ab"。
 // state_bound (size_t): 各文字で線形に更新できる状態の成分数の上限。
 //   例は (定数1, a の個数, ab の組数) の3成分。文字列が長くても3で足りる。
@@ -20,7 +20,7 @@
 // random_suffix_trialsで列を乱択できる。この場合はassume_state_boundを指定できない。
 // oracle_threads>1は各Hankel行の未照会の語を並列に評価する。オラクルは並行呼び出しに対応すること。
 // 予算超過はlength_error。照会と得られた表現が矛盾する場合はdomain_error。
-// PrimeField・素数法のACL modint・Fraction・符号付き整数は保存と読み込みに対応。
+// 素数法のSirkit ModInt・ACL modint・Fraction・符号付き整数は保存と読み込みに対応。
 // serialize_weighted_automaton(model) で保存し、deserialize_weighted_automaton<T>(text) で読み込む。
 // 整数指定時はFractionで復元して整数基底に変換。中間値や評価の積和が範囲外ならoverflow_error。
 // emit_weighted_automaton_cpp: Fraction版のみMath/Fraction.cppが必要。評価関数sirkit_synthesized::weighted_evaluateを出力する。
