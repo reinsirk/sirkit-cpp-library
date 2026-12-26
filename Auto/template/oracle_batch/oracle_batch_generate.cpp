@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 // ビルド時に実行。max_n と brute を設定し、各入力の答えを並列計算して表を生成する。
-// 生成した oracle_batch.hpp は oracle_batch_solution.cpp で使う。このファイルは提出しない。
+// 生成した oracle_batch.hpp は oracle_batch_solution.cpp で使う。このファイルの全文は生成ヘッダーにコメントとして残る。
 #include <sirkit/synthesis/oracle_batch.hpp>
 #include <sirkit/synthesis/render_header.hpp>
 

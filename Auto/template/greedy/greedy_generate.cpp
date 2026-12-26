@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 // ビルド時に実行。cost と仕事の例を設定し、並べ替えに使う比較関数を生成する。
-// 生成した greedy.hpp は greedy_solution.cpp で使う。このファイルは提出しない。
+// 生成した greedy.hpp は greedy_solution.cpp で使う。このファイルの全文は生成ヘッダーにコメントとして残る。
 #include <sirkit/synthesis/greedy.hpp>
 #include <sirkit/synthesis/render_header.hpp>
 

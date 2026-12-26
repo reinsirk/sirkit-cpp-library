@@ -16,6 +16,10 @@ printf 'aabbb\n' | ./Auto/template/build/weighted_automaton/weighted_automaton
 
 `6` が出れば成功です。生成ヘッダーと実行ファイルは `Auto/template/build/weighted_automaton/` にあります。どの階層でも `build/` 以下は Git の追跡対象から外れます。自分の問題を解くときは、`Auto/work/weighted_automaton/` の作業用ファイルを編集してください。
 
+生成ヘッダーの先頭には、実際にビルドした `*_generate.cpp` の全文が行コメントで入ります。愚直解や設定値に加え、自分で書いたコメントも提出先に公開されるので、提出前に内容を確認してください。
+
+ひな形 `.hpp.in` は GitHub の原本へのリンクで参照できます。ヘッダーには両ファイルのパスと SHA-256、再生成コマンドも残ります。ひな形を編集した場合は、再生成に使えるように手元のファイルも保存してください。
+
 続けて使うときは `cd Auto/template` で移動し、[ビルドする機能を選びます](#機能を選んでビルドする)。問題に合わせて書き換えるときは[どのファイルを編集するか](#どのファイルを編集するか)をご覧ください。
 
 ## ツール別マニュアル
@@ -45,7 +49,7 @@ printf 'aabbb\n' | ./Auto/template/build/weighted_automaton/weighted_automaton
 
 ビルド時に CMake が `dfa_generate.cpp` のプログラムを実行します。生成用プログラムは `brute` の答えから状態遷移を求め、ひな形の `@TRANSITIONS@` に遷移表を埋め込みます。CMake はその出力を `dfa.hpp` に保存します。解答用の `main` はこのヘッダーの `accepts` を呼びます。
 
-**提出するのは解答側です。** 1ファイルで提出するときは、`dfa_solution.cpp` の `#include "dfa.hpp"` を生成されたヘッダーの中身に置き換えます。ヘッダー専用の `#pragma once` の行は省きます。`dfa.hpp` を直接編集すると、次の生成時に変更が消えます。
+**提出するのは解答側です。** 1ファイルで提出するときは、`dfa_solution.cpp` の `#include "dfa.hpp"` を生成されたヘッダーの中身に置き換えます。先頭の生成記録はコメントのまま残し、ヘッダー専用の `#pragma once` の行は省きます。`dfa.hpp` を直接編集すると、次の生成時に変更が消えます。
 
 #### 作業用ファイルの作成と更新
 

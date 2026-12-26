@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 // ビルド時に実行。brute と窓の例を設定し、更新と集計を行う Window を生成する。
-// 生成した incremental.hpp は incremental_solution.cpp で使う。このファイルは提出しない。
+// 生成した incremental.hpp は incremental_solution.cpp で使う。このファイルの全文は生成ヘッダーにコメントとして残る。
 #include <sirkit/synthesis/field.hpp>
 #include <sirkit/synthesis/incremental.hpp>
 #include <sirkit/synthesis/render_header.hpp>

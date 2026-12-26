@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 // ビルド時に実行。文字集合、長さの上限、brute を設定し、DP の評価関数を生成する。
-// 生成した weighted_automaton.hpp は weighted_automaton_solution.cpp で使う。このファイルは提出しない。
+// 生成した weighted_automaton.hpp は weighted_automaton_solution.cpp で使う。このファイルの全文は生成ヘッダーにコメントとして残る。
 #include <atcoder/modint.hpp>
 #include <sirkit/synthesis/render_header.hpp>
 #include <sirkit/synthesis/weighted_automaton.hpp>

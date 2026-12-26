@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 // ビルド時に実行。brute と入力例を設定し、区間の集計処理を生成する。
-// 生成した interval_monoid.hpp は interval_monoid_solution.cpp で使う。このファイルは提出しない。
+// 生成した interval_monoid.hpp は interval_monoid_solution.cpp で使う。このファイルの全文は生成ヘッダーにコメントとして残る。
 #include <sirkit/synthesis/render_header.hpp>
 #include <sirkit/synthesis/monoid.hpp>
 

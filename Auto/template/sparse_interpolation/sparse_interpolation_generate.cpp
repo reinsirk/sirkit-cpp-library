@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 // ビルド時に実行。brute と次数・項数の上限を設定し、多項式の評価関数を生成する。
-// 生成した sparse_interpolation.hpp は sparse_interpolation_solution.cpp で使う。このファイルは提出しない。
+// 生成した sparse_interpolation.hpp は sparse_interpolation_solution.cpp で使う。このファイルの全文は生成ヘッダーにコメントとして残る。
 #include <sirkit/synthesis/field.hpp>
 #include <sirkit/synthesis/render_header.hpp>
 #include <sirkit/synthesis/sparse_interpolation.hpp>

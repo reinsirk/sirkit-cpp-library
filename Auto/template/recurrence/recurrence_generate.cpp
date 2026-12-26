@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 // ビルド時に実行。samples と探索範囲を設定し、第 n 項を求める関数を生成する。
-// 生成した recurrence.hpp は recurrence_solution.cpp で使う。このファイルは提出しない。
+// 生成した recurrence.hpp は recurrence_solution.cpp で使う。このファイルの全文は生成ヘッダーにコメントとして残る。
 #include <sirkit/synthesis/field.hpp>
 #include <sirkit/synthesis/recurrence.hpp>
 #include <sirkit/synthesis/render_header.hpp>

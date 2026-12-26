@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 // ビルド時に実行。文字集合、状態数の上限、brute を設定し、判定関数を生成する。
-// 生成した dfa.hpp は dfa_solution.cpp で使う。このファイルは提出しない。
+// 生成した dfa.hpp は dfa_solution.cpp で使う。このファイルの全文は生成ヘッダーにコメントとして残る。
 #include <sirkit/synthesis/dfa.hpp>
 #include <sirkit/synthesis/render_header.hpp>
 

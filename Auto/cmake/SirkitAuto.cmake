@@ -72,6 +72,8 @@ function(sirkit_auto_solution name)
     add_custom_command(OUTPUT "${header}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${directory}"
         COMMAND "${CMAKE_COMMAND}" "-Dgenerator=$<TARGET_FILE:${name}_generator>"
+                "-Dsource=${input_GENERATOR}" "-Dtarget=${name}" "-Droot=${_sirkit_root}"
+                "-Dproject_dir=${CMAKE_SOURCE_DIR}"
                 "-Dtemplate_file=${input_TEMPLATE}" "-Doutput=${header}" -P "${writer}"
         DEPENDS ${name}_generator "${writer}" ${input_TEMPLATE}
         VERBATIM)
