@@ -16,17 +16,18 @@ if(SIRKIT_TEMPLATE_PARENT)
 endif()
 set(ACL_ROOT "${_acl_default}" CACHE PATH "Directory containing atcoder/modint.hpp")
 if(SIRKIT_TEMPLATE_PARENT AND NOT ACL_ROOT)
-    set(_parent_build "${SIRKIT_TEMPLATE_PARENT}/build")
-    if(EXISTS "${_parent_build}/CMakeCache.txt")
-        load_cache("${_parent_build}" READ_WITH_PREFIX _parent_
-                   CMAKE_PROJECT_NAME CMAKE_HOME_DIRECTORY ACL_ROOT)
-        if(_parent_CMAKE_PROJECT_NAME STREQUAL "SirkitSolution" AND
-           _parent_CMAKE_HOME_DIRECTORY STREQUAL SIRKIT_TEMPLATE_PARENT)
-            set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-                         "${_parent_build}/CMakeCache.txt")
-            if(_parent_ACL_ROOT)
+    # Parent configuration forwards its current value before writing the cache.
+    # A standalone reconfigure also works after deleting a feature's build tree.
+    if(DEFINED SIRKIT_SHARED_ACL_ROOT)
+        set(ACL_ROOT "${SIRKIT_SHARED_ACL_ROOT}")
+    else()
+        set(_parent_build "${SIRKIT_TEMPLATE_PARENT}/../work/.cmake")
+        if(EXISTS "${_parent_build}/CMakeCache.txt")
+            load_cache("${_parent_build}" READ_WITH_PREFIX _parent_
+                       CMAKE_PROJECT_NAME CMAKE_HOME_DIRECTORY ACL_ROOT)
+            if(_parent_CMAKE_PROJECT_NAME STREQUAL "SirkitSolution" AND
+               _parent_CMAKE_HOME_DIRECTORY STREQUAL SIRKIT_TEMPLATE_PARENT)
                 set(ACL_ROOT "${_parent_ACL_ROOT}")
-                message(STATUS "Inherited ACL_ROOT from ${_parent_build}")
             endif()
         endif()
     endif()
@@ -85,19 +86,25 @@ function(sirkit_auto_solution name)
     target_link_libraries(${name} PRIVATE sirkit_auto)
 endfunction()
 
+# Seed only missing files. Never refresh an edited working copy.
+function(sirkit_prepare_work parent name output)
+    get_filename_component(dir "${parent}/../work/${name}" ABSOLUTE)
+    file(MAKE_DIRECTORY "${dir}")
+    foreach(file IN ITEMS CMakeLists.txt ${name}_generate.cpp ${name}_solution.cpp ${name}.hpp.in)
+        if(NOT EXISTS "${dir}/${file}" AND NOT IS_SYMLINK "${dir}/${file}")
+            configure_file("${parent}/${name}/${file}" "${dir}/${file}" COPYONLY)
+        endif()
+    endforeach()
+    set(${output} "${dir}" PARENT_SCOPE)
+endfunction()
+
 # Tests use the originals. A template build creates only missing working files.
 function(sirkit_auto_template name)
     set(src "${CMAKE_CURRENT_SOURCE_DIR}")
     if(NOT SIRKIT_AUTO_TEST_ORIGINALS AND SIRKIT_TEMPLATE_PARENT MATCHES "/template$"
        AND CMAKE_CURRENT_SOURCE_DIR STREQUAL "${SIRKIT_TEMPLATE_PARENT}/${name}"
        AND EXISTS "${SIRKIT_TEMPLATE_PARENT}/CMakeLists.txt")
-        get_filename_component(src "${SIRKIT_TEMPLATE_PARENT}/../work/${name}" ABSOLUTE)
-        file(MAKE_DIRECTORY "${src}")
-        foreach(file IN ITEMS CMakeLists.txt ${name}_generate.cpp ${name}_solution.cpp ${name}.hpp.in)
-            if(NOT EXISTS "${src}/${file}" AND NOT IS_SYMLINK "${src}/${file}")
-                configure_file("${SIRKIT_TEMPLATE_PARENT}/${name}/${file}" "${src}/${file}" COPYONLY)
-            endif()
-        endforeach()
+        sirkit_prepare_work("${SIRKIT_TEMPLATE_PARENT}" "${name}" src)
     endif()
     sirkit_auto_solution(${name} GENERATOR "${src}/${name}_generate.cpp"
                          MAIN "${src}/${name}_solution.cpp" HEADER "${name}.hpp"

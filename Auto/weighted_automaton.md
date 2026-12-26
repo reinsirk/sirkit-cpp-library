@@ -112,7 +112,7 @@ WeightedAutomaton<Field> deserialize_weighted_automaton<Field>(
 
 ## オプション
 
-`Auto/work/weighted_automaton` で初めてビルドするときは、先に `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release` を実行します。設定を編集したら `cmake --build build` で再生成できます。[機能ごとのビルド手順](README.md#機能のフォルダからビルドする)
+[初回設定](README.md#cmake-の初回設定)を済ませたら、`Auto/work/weighted_automaton/` で `cmake --build build` を実行します。設定を編集した後も同じコマンドで `build/weighted_automaton.hpp` と `build/weighted_automaton` を作り直せます。[機能ごとのビルド手順](README.md#機能のフォルダからビルドする)
 
 **テンプレートでは `state_bound` を省略しています。** [生成プログラム](template/weighted_automaton/weighted_automaton_generate.cpp)の作業用コピー `Auto/work/weighted_automaton/weighted_automaton_generate.cpp` で、まず次の4か所を問題に合わせてください。
 

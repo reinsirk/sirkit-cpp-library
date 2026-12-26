@@ -6,21 +6,22 @@ Auto は小さい入力の答えから、同じ答えを出す計算方法を探
 
 CMake 3.16 以上と C++20 対応のコンパイラ、Make などのビルドツールを用意します。8種類のテンプレートは同梱の AtCoder Library（ACL）で動くので、ACL を別途インストールする必要はありません。
 
-クローンした `sirkit-cpp-library` のルートで次を実行します。以下は Bash の例です。
+リポジトリのルートで初回設定を済ませると、全8機能の `Auto/work/<機能名>/build/` ができます。以下は Bash の例です。
 
 ```sh
-cmake -S Auto/template -B Auto/template/build -DCMAKE_BUILD_TYPE=Release
-cmake --build Auto/template/build --target weighted_automaton
-printf 'aabbb\n' | ./Auto/template/build/weighted_automaton/weighted_automaton
+cmake -S Auto/template -B Auto/work/.cmake -DCMAKE_BUILD_TYPE=Release
+cd Auto/work/weighted_automaton
+cmake --build build
+printf 'aabbb\n' | ./build/weighted_automaton
 ```
 
-`6` が出れば成功です。生成ヘッダーと実行ファイルは `Auto/template/build/weighted_automaton/` にあります。どの階層でも `build/` 以下は Git の追跡対象から外れます。自分の問題を解くときは、`Auto/work/weighted_automaton/` の作業用ファイルを編集してください。
+`6` が出れば成功です。生成ヘッダーは `build/weighted_automaton.hpp`、実行ファイルは `build/weighted_automaton` です。**次からは作業中の機能のフォルダで `cmake --build build` を実行するだけです。** 機能を切り替えても初回設定は不要です。
 
 生成ヘッダーの先頭には、実際にビルドした `*_generate.cpp` の全文が行コメントで入ります。愚直解や設定値に加え、自分で書いたコメントも提出先に公開されるので、提出前に内容を確認してください。
 
 ひな形 `.hpp.in` は GitHub の原本へのリンクで参照できます。ヘッダーには両ファイルのパスと SHA-256、再生成コマンドも残ります。ひな形を編集した場合は、再生成に使えるように手元のファイルも保存してください。
 
-続けて使うときは `cd Auto/template` で移動し、[ビルドする機能を選びます](#機能を選んでビルドする)。問題に合わせて書き換えるときは[どのファイルを編集するか](#どのファイルを編集するか)をご覧ください。
+[編集するファイル](#どのファイルを編集するか) · [機能別の入出力例](#機能を選んでビルドする) · [外部の ACL を指定する](#cmake-の初回設定)
 
 ## ツール別マニュアル
 
@@ -64,39 +65,69 @@ printf 'aabbb\n' | ./Auto/template/build/weighted_automaton/weighted_automaton
 
 #### 作業用ファイルの作成と更新
 
-リポジトリのルートで `cmake -S Auto/template -B Auto/template/build` を実行すると、全8機能の作業用フォルダができます。CMake は各フォルダに `CMakeLists.txt`、2つの `.cpp`、`.hpp.in` のうち足りないファイルだけをコピーします。`Auto/work/` は Git の追跡対象外です。**自分の編集内容は Git から復元できない**ため、残したい解答は別の場所にも保存してください。
+[初回設定](#cmake-の初回設定)を再実行しても、編集済みのファイルは上書きされません。CMake は各フォルダに `CMakeLists.txt`、2つの `.cpp`、`.hpp.in` のうち足りないファイルだけをコピーします。`Auto/work/` は Git の追跡対象外です。**自分の編集内容は Git から復元できない**ため、残したい解答は別の場所にも保存してください。
 
-以前の `*_generate.cpp` にヘッダーの出力処理を直接書いていた場合は、上のコマンドで `.hpp.in` を追加しても、生成用プログラムはそのままです。`Auto/template/<機能名>/` の原本と見比べて、ひな形を読み込む処理を作業用の `*_generate.cpp` に取り込んでください。
+以前の `*_generate.cpp` にヘッダーの出力処理を直接書いていた場合は、初回設定で `.hpp.in` を追加しても、生成用プログラムはそのままです。`Auto/template/<機能名>/` の原本と見比べて、ひな形を読み込む処理を作業用の `*_generate.cpp` に取り込んでください。
 
 ### CMake の初回設定
 
-既定では、8種類のテンプレートすべてが[同梱版の ACL](../Verify/current/vendor/atcoder/) を使います。`~/ac-library` があっても自動では切り替わりません。冒頭の手順を実行済みなら、[テンプレートの親フォルダ](template/)に移動して次の節に進めます。
-
-初回はリポジトリのルートから次を実行します。`-S .` は現在のフォルダ、`-B build` は設定と生成物の保存先を指定します。
+リポジトリのルートで実行します。冒頭の手順を済ませた場合は、[機能のフォルダからビルドする](#機能のフォルダからビルドする)に進めます。
 
 ```sh
-cd Auto/template
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake -S Auto/template -B Auto/work/.cmake -DCMAKE_BUILD_TYPE=Release
 ```
 
-**外部の ACL を使う場合だけ**、`atcoder/modint.hpp` が入っているフォルダを `ACL_ROOT` に指定します。例えば `Auto/template` で次を実行します。
+`Auto/template/` に原本があり、設定と作業用ファイルは `Auto/work/` にまとまります。例えば自動DPでは次の配置になります。
+
+```text
+Auto/work/
+├── .cmake/                   共通の CMake 設定
+├── weighted_automaton/
+│   ├── CMakeLists.txt
+│   ├── weighted_automaton_generate.cpp
+│   ├── weighted_automaton.hpp.in
+│   ├── weighted_automaton_solution.cpp
+│   └── build/                機能別の設定、生成ヘッダー、実行ファイル
+└── dfa/                      ほかの機能も同じ配置
+    └── build/
+```
+
+既定では全機能が[同梱版の ACL](../Verify/current/vendor/atcoder/) を使います。**外部の ACL を使う場合だけ**、`atcoder/modint.hpp` が入っているフォルダを `ACL_ROOT` に指定します。初回設定と同じコマンドに次のように追加します。初回設定時は環境変数 `ACL_ROOT` でも指定できます。
 
 ```sh
-cmake -S . -B build -DACL_ROOT="$HOME/ac-library"
+cmake -S Auto/template -B Auto/work/.cmake -DCMAKE_BUILD_TYPE=Release -DACL_ROOT="$HOME/ac-library"
 ```
 
-`-- Sirkit Auto ACL:` に続くパスが今回使う場所です。指定は `build/CMakeCache.txt` に残り、[機能別のビルド](#機能のフォルダからビルドする)にも引き継がれます。初回設定時は環境変数 `ACL_ROOT` でも指定できます。同梱版に戻すには、環境変数を設定していれば解除し、`cmake -S . -B build -DACL_ROOT=` を実行してください。
+`-- Sirkit Auto ACL:` に続くパスが今回使う場所です。共通の設定を変更すると、個別に指定した機能を除く全機能に反映されます。同梱版に戻すには、リポジトリのルートで次を実行します。
+
+```sh
+unset ACL_ROOT
+cmake -S Auto/template -B Auto/work/.cmake -DACL_ROOT=
+```
+
+### 機能のフォルダからビルドする
+
+例えば `Auto/work/weighted_automaton/` では、編集後に次の2行を実行します。
+
+```sh
+cmake --build build
+printf 'aabbb\n' | ./build/weighted_automaton  # 6
+```
+
+`build is not a directory` や `could not load cache` と表示されたら、現在のフォルダが `Auto/work/<機能名>/` か確認してください。`build/` がない場合や、以前の手順で作業用ファイルだけを作った場合は、リポジトリのルートで[初回設定](#cmake-の初回設定)を再実行します。
+
+この機能だけ別の ACL を使う場合は、機能のフォルダで `cmake -S . -B build -DACL_ROOT=/path/to/ac-library` を実行します。個別の指定は共通の設定より優先されます。共通の設定に戻すには、同じフォルダで `cmake -S . -B build -DACL_ROOT=` を実行します。
 
 ### 機能を選んでビルドする
 
-以下は `Auto/template` で実行します。ビルドに使うソースは `Auto/work` の作業用ファイルです。例えば、二進文字列に `101` が含まれるかを調べるには、次の2行を使います。
+リポジトリのルートからも同じ機能をビルドできます。例えば、二進文字列に `101` が含まれるかを調べるには、次の2行を使います。
 
 ```sh
-cmake --build build --target dfa
-printf '1101\n' | ./build/dfa/dfa  # 1
+cmake --build Auto/work/.cmake --target dfa
+printf '1101\n' | ./Auto/work/dfa/build/dfa  # 1
 ```
 
-別の機能を試すには、コマンドの `dfa` を表のターゲット名に置き換えてください。`cmake --build build` で全機能をまとめてビルドできます。
+別の機能を試すには、コマンドの `dfa` を表のターゲット名に置き換えてください。`cmake --build Auto/work/.cmake` で全機能をまとめてビルドできます。
 
 | ターゲットと原本 | 計算する内容 | 入力例 | 出力 |
 | --- | --- | --- | --- |
@@ -120,8 +151,8 @@ printf '1101\n' | ./build/dfa/dfa  # 1
 #### 自動DP
 
 ```sh
-cmake --build build --target weighted_automaton
-printf 'aabbb\n' | ./build/weighted_automaton/weighted_automaton  # 6
+cmake --build Auto/work/.cmake --target weighted_automaton
+printf 'aabbb\n' | ./Auto/work/weighted_automaton/build/weighted_automaton  # 6
 ```
 
 [weighted_automaton_generate.cpp](template/weighted_automaton/weighted_automaton_generate.cpp) で文字集合 `alphabet`、愚直解に渡せる長さ `max_length`、愚直解 `brute` を変更します。例では ACL の `modint998244353` を使い、`aabbb` から順に `a`、`b` を選ぶ方法を数えます。[weighted_automaton_solution.cpp](template/weighted_automaton/weighted_automaton_solution.cpp) に解答の入出力を書きます。
@@ -129,43 +160,20 @@ printf 'aabbb\n' | ./build/weighted_automaton/weighted_automaton  # 6
 #### 区間モノイド
 
 ```sh
-cmake --build build --target interval_monoid
-printf '5\n-2 3 -1 4 -5\n' | ./build/interval_monoid/interval_monoid  # 6
+cmake --build Auto/work/.cmake --target interval_monoid
+printf '5\n-2 3 -1 4 -5\n' | ./Auto/work/interval_monoid/build/interval_monoid  # 6
 ```
 
 [interval_monoid_generate.cpp](template/interval_monoid/interval_monoid_generate.cpp) で愚直解と入力例を変更します。[interval_monoid_solution.cpp](template/interval_monoid/interval_monoid_solution.cpp) は要素数と各要素を読み、空でない連続区間の和の最大値を出力します。要素数が0のときは `EMPTY` を返します。
 
 ### ヘッダーだけを生成する
 
-ターゲット名の末尾に `_header` を付けます。生成したヘッダーには解答用の `main` は含まれません。例えば `dfa_header` の出力先は `build/dfa/dfa.hpp` です。
+リポジトリのルートでは、ターゲット名の末尾に `_header` を付けます。生成したヘッダーには解答用の `main` は含まれません。例えば `cmake --build Auto/work/.cmake --target dfa_header` の出力先は `Auto/work/dfa/build/dfa.hpp` です。
 
 | コマンド | 出力先 |
 | --- | --- |
-| `cmake --build build --target weighted_automaton_header` | `build/weighted_automaton/weighted_automaton.hpp` |
-| `cmake --build build --target interval_monoid_header` | `build/interval_monoid/interval_monoid.hpp` |
-
-### 機能のフォルダからビルドする
-
-**各機能のフォルダで初めてビルドするときは、そのフォルダで一度だけ初回設定が必要です。** `Auto/template` で設定しても、`Auto/work/weighted_automaton/build` は作られません。
-
-例えば `Auto/work/weighted_automaton` で次を実行します。`build is not a directory` や `could not load cache` と表示された場合も、最初の行から実行してください。
-
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release  # このフォルダでの初回のみ
-cmake --build build                            # 2回目以降はここから
-printf 'aabbb\n' | ./build/weighted_automaton  # 6
-```
-
-この場合、ヘッダーと実行ファイルは機能ごとの `build/` にできます。`Auto/template/build` に出力したい場合は、同じ作業フォルダから `cmake --build ../../template/build --target weighted_automaton` を実行します。
-
-機能ごとに設定する場合、ACL の場所は次の順で決まります。
-
-1. その機能で `-DACL_ROOT=...` を使って指定した場所。以前の指定も残ります。
-2. `Auto/template` で指定した場所。
-3. 環境変数 `ACL_ROOT` の指定。
-4. リポジトリの同梱版（`Verify/current/vendor`）。
-
-`Auto/template` の指定を変更したら、機能のフォルダでもう一度 `cmake -S . -B build` を実行します。機能ごとの指定を解除して共通の設定に戻すには、`cmake -S . -B build -DACL_ROOT=` と末尾の値を空にしてください。
+| `cmake --build Auto/work/.cmake --target weighted_automaton_header` | `Auto/work/weighted_automaton/build/weighted_automaton.hpp` |
+| `cmake --build Auto/work/.cmake --target interval_monoid_header` | `Auto/work/interval_monoid/build/interval_monoid.hpp` |
 
 ### 自分の問題に合わせる
 

@@ -21,7 +21,11 @@ file(COPY "${first}/atcoder" DESTINATION "$ENV{HOME}/ac-library")
 unset(ENV{ACL_ROOT})
 
 function(check_acl dir expected)
-    execute_process(COMMAND "${CMAKE_COMMAND}" -S "${dir}" -B "${dir}/build"
+    set(binary "${dir}/build")
+    if(dir STREQUAL parent)
+        set(binary "${work}/.cmake")
+    endif()
+    execute_process(COMMAND "${CMAKE_COMMAND}" -S "${dir}" -B "${binary}"
                     -G "${generator}" "-DCMAKE_CXX_COMPILER=${compiler}" "-DCMAKE_CXX_FLAGS=${flags}"
                     "-DSIRKIT_ROOT=${root}" ${ARGN}
                     RESULT_VARIABLE status OUTPUT_VARIABLE log ERROR_VARIABLE errors)
@@ -38,6 +42,18 @@ set(restored "${work}/dfa/dfa_solution.cpp")
 set(layout "${work}/dfa/dfa.hpp.in")
 file(REMOVE "${edited}" "${restored}" "${layout}")
 check_acl("${parent}" "${first}" "-UACL_ROOT")
+foreach(name IN LISTS templates)
+    set(dir "${work}/${name}")
+    load_cache("${dir}/build" READ_WITH_PREFIX child_ CMAKE_HOME_DIRECTORY)
+    if(NOT child_CMAKE_HOME_DIRECTORY STREQUAL dir)
+        message(FATAL_ERROR "Missing standalone CMake project for ${name}")
+    endif()
+endforeach()
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${work}/.cmake" --target dfa_header
+                RESULT_VARIABLE status)
+if(NOT status STREQUAL "0" OR NOT EXISTS "${work}/dfa/build/dfa.hpp")
+    message(FATAL_ERROR "Parent build must use the DFA working directory")
+endif()
 foreach(file IN ITEMS dfa_generate.cpp dfa_solution.cpp dfa.hpp.in)
     file(SHA256 "${work}/dfa/${file}" actual)
     file(SHA256 "${parent}/dfa/${file}" expected)
