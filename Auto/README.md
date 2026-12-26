@@ -2,13 +2,27 @@
 
 Auto は小さい入力の答えから、同じ答えを出す計算方法を探す C++20 のライブラリです。例えば文字列の答えは、少数の値を更新する DP で計算できることがあります。数列なら先頭の項から漸化式を探せます。
 
-まず動かしてみたい方は、[付属デモとテストを実行する](#付属デモとテストを実行する)の手順でビルドし、[自分の入力で試す](#自分の入力で試す)に進んでください。
+## クローン後に自動DPを試す
+
+CMake 3.16 以上と C++20 対応のコンパイラ、Make などのビルドツールを用意します。8種類のテンプレートは同梱の AtCoder Library（ACL）で動くので、ACL を別途インストールする必要はありません。
+
+クローンした `sirkit-cpp-library` のルートで次を実行します。以下は Bash の例です。
+
+```sh
+cmake -S Auto/template -B Auto/template/build -DCMAKE_BUILD_TYPE=Release
+cmake --build Auto/template/build --target weighted_automaton
+printf 'aabbb\n' | ./Auto/template/build/weighted_automaton/weighted_automaton
+```
+
+`6` が出れば成功です。生成ヘッダーと実行ファイルは `Auto/template/build/weighted_automaton/` にあります。どの階層でも `build/` 以下は Git の追跡対象から外れます。自分の問題を解くときは、`Auto/work/weighted_automaton/` にできた2つの `.cpp` を編集してください。
+
+続けて使うときは `cd Auto/template` で移動し、[ビルドする機能を選びます](#機能を選んでビルドする)。問題に合わせて書き換えるときは[どのファイルを編集するか](#どのファイルを編集するか)をご覧ください。
 
 ## ツール別マニュアル
 
 | やりたいこと | 用意するもの | マニュアル |
 | --- | --- | --- |
-| 文字列から個数や得点を計算する | 文字集合、短い文字列の答えを返す関数、状態の成分数の上限（省略時は自動探索） | [重み付きオートマトン](weighted_automaton.md) |
+| 文字列から個数や得点を計算する | 文字集合、短い文字列の答えを返す関数、状態の成分数の上限（省略時は自動探索） | [自動DP](weighted_automaton.md) |
 | 文字列が条件を満たすか判定する | 文字集合、真偽を返す関数、状態数の上限または反例を探す関数 | [有限オートマトン（DFA）](dfa.md) |
 | 数列の続きを求める | 先頭から連続した項、位数と次数の探索範囲 | [多項式係数の漸化式](recurrence.md) |
 | 多項式の非零項を求める | 次数と項数の上限、代入結果を返す関数 | [疎多項式補間](sparse_interpolation.md) |
@@ -19,9 +33,148 @@ Auto は小さい入力の答えから、同じ答えを出す計算方法を探
 
 区間・窓・整列のどれを使うか迷ったら、[3つのデモの比較](synthesis.md)も参照してください。
 
+## テンプレートから解答を作る
+
+### どのファイルを編集するか
+
+**編集するのは `Auto/work/<機能名>/` にある2つの `.cpp` です。** 例えば DFA では `Auto/work/dfa/dfa_generate.cpp` と `Auto/work/dfa/dfa_solution.cpp` を使います。
+
+`Auto/template` で CMake を設定すると、全8機能の `CMakeLists.txt` と2つの `.cpp` が `Auto/work` の各機能のフォルダにコピーされます。すでにあるファイルは上書きしません。以下のリンクは Git で管理する `Auto/template` の原本を指します。
+
+`Auto/work/` 以下は Git の追跡対象外です。作業用のファイルを削除した場合は、リポジトリのルートで `cmake -S Auto/template -B Auto/template/build` を実行すると、足りないファイルだけが原本から復元されます。**自分の編集内容は Git から復元できない**ため、残したい解答は別の場所にも保存してください。
+
+小さな入力で答えを求める方法は `*_generate.cpp` に、実際の入力を読んで答えを出す処理は `*_solution.cpp` に書きます。それぞれに `main` があるのは、実行するタイミングが違うためです。
+
+例えば、二進文字列に `101` が含まれるかを判定する DFA では、次の順に使います。
+
+1. **ビルド時**に CMake が [dfa_generate.cpp](template/dfa/dfa_generate.cpp) のプログラムを実行します。`brute` が短い文字列を判定し、Auto がその結果から状態遷移を求めます。CMake は判定関数 `accepts` を `dfa.hpp` に保存します。
+2. **解答時**に [dfa_solution.cpp](template/dfa/dfa_solution.cpp) のプログラムを実行します。標準入力から `1101` を読み、`accepts("1101")` を呼んで `1` を出力します。ここで `brute` を呼ぶ必要はありません。
+
+探す文字列を `101` から `010` に変えるなら、`dfa_generate.cpp` の `brute` を変更して再ビルドします。出力を `1` / `0` から `Yes` / `No` に変えるだけなら、`dfa_solution.cpp` の出力を変更します。
+
+**提出するのは解答側です。** 1ファイルで提出するときは、`dfa_solution.cpp` の `#include "dfa.hpp"` を生成されたヘッダーの中身に置き換えます。`dfa_generate.cpp` は提出しません。`dfa.hpp` を直接編集すると、次の生成時に変更が消えます。
+
+### CMake の初回設定
+
+既定では、8種類のテンプレートすべてが[同梱版の ACL](../Verify/current/vendor/atcoder/) を使います。`~/ac-library` があっても自動では切り替わりません。冒頭の手順を実行済みなら、[テンプレートの親フォルダ](template/)に移動して次の節に進めます。
+
+初回はリポジトリのルートから次を実行します。`-S .` は現在のフォルダ、`-B build` は設定と生成物の保存先を指定します。
+
+```sh
+cd Auto/template
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+```
+
+**外部の ACL を使う場合だけ**、`atcoder/modint.hpp` が入っているフォルダを `ACL_ROOT` に指定します。例えば `Auto/template` で次を実行します。
+
+```sh
+cmake -S . -B build -DACL_ROOT="$HOME/ac-library"
+```
+
+`-- Sirkit Auto ACL:` に続くパスが今回使う場所です。指定は `build/CMakeCache.txt` に残り、[機能別のビルド](#機能のフォルダからビルドする)にも引き継がれます。初回設定時は環境変数 `ACL_ROOT` でも指定できます。同梱版に戻すには、環境変数を設定していれば解除し、`cmake -S . -B build -DACL_ROOT=` を実行してください。
+
+### 機能を選んでビルドする
+
+以下は `Auto/template` で実行します。ビルドに使うソースは `Auto/work` の作業用ファイルです。例えば、二進文字列に `101` が含まれるかを調べるには、次の2行を使います。
+
+```sh
+cmake --build build --target dfa
+printf '1101\n' | ./build/dfa/dfa  # 1
+```
+
+別の機能を試すには、コマンドの `dfa` を表のターゲット名に置き換えてください。`cmake --build build` で全機能をまとめてビルドできます。
+
+| ターゲットと原本 | 計算する内容 | 入力例 | 出力 |
+| --- | --- | --- | --- |
+| [weighted_automaton](template/weighted_automaton/) | 部分列 `ab` の個数 | `aabbb` | `6` |
+| [dfa](template/dfa/) | 連続する `101` があれば1、なければ0 | `1101` | `1` |
+| [recurrence](template/recurrence/) | 0番目を0、1番目を1としたフィボナッチ数 | `10` | `55` |
+| [sparse_interpolation](template/sparse_interpolation/) | 多項式 $3-2x+7x^{1000}$ の値 | `-1` | `12` |
+| [interval_monoid](template/interval_monoid/) | 空でない連続区間の和の最大値 | `5 -2 3 -1 4 -5` | `6` |
+| [incremental](template/incremental/) | 窓の要素を更新した後の合計 | `push 7` | `7` |
+| [greedy](template/greedy/) | 仕事を並べ替えた後の完了時刻の重み付き和 | `2 7 1 2 9` | `27` |
+| [oracle_batch](template/oracle_batch/) | 指定した長さの二進文字列のうち、連続する `11` を含まないものの個数 | `5` | `13` |
+
+自動DP、フィボナッチ数、多項式、窓の合計は 998244353 で割った余りを返します。
+
+- `incremental` は1行に1操作を読み、その直後の合計を出します。`push x` で末尾に追加し、`pop` で先頭を削除します。`slide x` は空でない窓で先頭を削除し、末尾に `x` を追加します。生成ヘッダーは ACL の `<atcoder/modint.hpp>` を使います。
+- `greedy` の入力は仕事の数と、各仕事の所要時間・重みの組です。費用が符号なし64ビット整数に収まる例を使ってください。
+- `oracle_batch` は長さ0〜16の答えをビルド時に並列計算します。解答プログラムでは、指定した長さに対応する答えを表から取り出します。
+
+編集後も同じビルドコマンドを使えます。解答側だけを編集した場合、ヘッダーの再生成は省きます。
+
+#### 自動DP
+
+```sh
+cmake --build build --target weighted_automaton
+printf 'aabbb\n' | ./build/weighted_automaton/weighted_automaton  # 6
+```
+
+[weighted_automaton_generate.cpp](template/weighted_automaton/weighted_automaton_generate.cpp) で文字集合 `alphabet`、愚直解に渡せる長さ `max_length`、愚直解 `brute` を変更します。例では ACL の `modint998244353` を使い、`aabbb` から順に `a`、`b` を選ぶ方法を数えます。[weighted_automaton_solution.cpp](template/weighted_automaton/weighted_automaton_solution.cpp) に解答の入出力を書きます。
+
+#### 区間モノイド
+
+```sh
+cmake --build build --target interval_monoid
+printf '5\n-2 3 -1 4 -5\n' | ./build/interval_monoid/interval_monoid  # 6
+```
+
+[interval_monoid_generate.cpp](template/interval_monoid/interval_monoid_generate.cpp) で愚直解と入力例を変更します。[interval_monoid_solution.cpp](template/interval_monoid/interval_monoid_solution.cpp) は要素数と各要素を読み、空でない連続区間の和の最大値を出力します。要素数が0のときは `EMPTY` を返します。
+
+### ヘッダーだけを生成する
+
+ターゲット名の末尾に `_header` を付けます。生成したヘッダーには解答用の `main` は含まれません。例えば `dfa_header` の出力先は `build/dfa/dfa.hpp` です。
+
+| コマンド | 出力先 |
+| --- | --- |
+| `cmake --build build --target weighted_automaton_header` | `build/weighted_automaton/weighted_automaton.hpp` |
+| `cmake --build build --target interval_monoid_header` | `build/interval_monoid/interval_monoid.hpp` |
+
+### 機能のフォルダからビルドする
+
+初回設定後は `Auto/work` の各機能のフォルダでもビルドできます。例えば `Auto/work/weighted_automaton` で次を実行すると、`Auto/template/build/CMakeCache.txt` に保存した `ACL_ROOT` を使います。
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+printf 'aabbb\n' | ./build/weighted_automaton  # 6
+```
+
+この場合、ヘッダーと実行ファイルは機能ごとの `build/` にできます。`Auto/template/build` に出力したい場合は、同じ作業フォルダから `cmake --build ../../template/build --target weighted_automaton` を実行します。
+
+機能ごとに設定する場合、ACL の場所は次の順で決まります。
+
+1. その機能で `-DACL_ROOT=...` を使って指定した場所。以前の指定も残ります。
+2. `Auto/template` で指定した場所。
+3. 環境変数 `ACL_ROOT` の指定。
+4. リポジトリの同梱版（`Verify/current/vendor`）。
+
+`Auto/template` の指定を変更したら、機能のフォルダでもう一度 `cmake -S . -B build` を実行します。機能ごとの指定を解除して共通の設定に戻すには、`cmake -S . -B build -DACL_ROOT=` と末尾の値を空にしてください。
+
+### 自分の問題に合わせる
+
+別の場所で作業するときは、使う機能のフォルダから `CMakeLists.txt` と2つの `.cpp` だけをコピーします。編集内容を引き継ぐ場合は `Auto/work/<機能名>/` から、原本から始める場合は `Auto/template/<機能名>/` からコピーしてください。コピー先で `SIRKIT_ROOT` にライブラリのルートを指定します。
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSIRKIT_ROOT=/path/to/sirkit-cpp-library
+cmake --build build
+```
+
+生成用プログラムでは、ヘッダーの中身だけを `std::cout` に出します。状態数などの確認には `std::cerr` を使います。
+
+[自動DPの CMakeLists.txt](template/weighted_automaton/CMakeLists.txt) では、次の1行で生成とビルドの手順を登録します。`weighted_automaton_generate.cpp` から `weighted_automaton.hpp` を生成し、そのヘッダーを使って `weighted_automaton_solution.cpp` をコンパイルします。
+
+```cmake
+sirkit_auto_template(weighted_automaton)
+```
+
+コピー先では、生成したヘッダーと実行ファイルが `build/` の直下にできます。ACL の場所を指定するときは、初回の設定に `-DACL_ROOT=/path/to/ac-library` を追加してください。
+
 ## マニュアルの例を動かす
 
-重み付きオートマトンではヘッダーを生成するので、[専用の実行手順](weighted_automaton.md)に沿ってください。ほかのツールでは、マニュアルから `int main()` を含む例を1つ選び、リポジトリのルートに `example.cpp` として保存します。C++20 に対応するコンパイラで次を実行します。Auto はリポジトリ内の数学ライブラリも使うので、インクルード先にはルートも指定します。
+自動DPの使用例では、AtCoder の「We Love ABC」を解く関数を生成し、手書きの `main` から呼び出します。[ABC104 D の使用例](weighted_automaton.md#使用例)
+
+ほかのツールでは、マニュアルから `int main()` を含む例を1つ選び、リポジトリのルートに `example.cpp` として保存します。C++20 に対応するコンパイラで次を実行します。Auto はリポジトリ内の数学ライブラリも使うので、インクルード先にはルートも指定します。
 
 ```sh
 c++ -std=c++20 -O2 -pthread -I Auto/include -I . example.cpp -o example
@@ -41,7 +194,7 @@ c++ -std=c++20 -O2 -pthread -I Auto/include -I . example.cpp -o example
 
 ## 付属デモとテストを実行する
 
-CMake を使う場合は、リポジトリのルートから次を実行します。自分のプロジェクトでは `add_subdirectory` で `Auto/` を追加し、プログラムに `sirkit_auto` をリンクできます。
+`Auto/` のテンプレートテストは `Auto/template/` の原本を使うので、作業用のファイルを編集しても結果に影響しません。リポジトリのルートから次を実行します。自分のプロジェクトでは `add_subdirectory` で `Auto/` を追加し、プログラムに `sirkit_auto` をリンクできます。
 
 ```sh
 cmake -S Auto -B Auto/build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
@@ -50,16 +203,16 @@ Auto/build/auto_demo
 ctest --test-dir Auto/build --output-on-failure
 ```
 
-`auto_demo` は部分列の個数、漸化式、疎多項式、DFA を順に試します。`ctest` は単体テスト9件、入出力テスト7件、デモ3件を実行します。`Auto/build/auto_dfa_dot > automaton.dot` で DFA の状態遷移図、`Auto/build/auto_synthesis` で区間集計、窓の更新、貪欲法のデモも確認できます。mainへのプルリクエストでは、GCCとClangでテストと生成ヘッダーの単独ビルドを行います。 [デモのソース](examples/demo.cpp)・[区間・増分・貪欲法の合成](synthesis.md)
+`auto_demo` は部分列の個数、漸化式、疎多項式、DFA を順に試します。`ctest` は単体テスト、入出力テスト、デモを実行します。`Auto/build/auto_dfa_dot > automaton.dot` で DFA の状態遷移図、`Auto/build/auto_synthesis` で区間集計、窓の更新、貪欲法のデモも確認できます。mainへのプルリクエストでは、GCCとClangでテストと生成ヘッダーの単独ビルドを行います。 [デモのソース](examples/demo.cpp)・[区間・増分・貪欲法の合成](synthesis.md)
 
 ### 自分の入力で試す
 
 `auto_cases` は起動時に小さな例から計算方法を推定し、標準入力の各行に対して答えを1行ずつ返します。推定に使う例や愚直解を変えたいときは、[tests/cases.cpp](tests/cases.cpp) の同名の関数を編集して再ビルドしてください。
 
-例えば `weighted` は、文字列から左の `a` と右の `b` を選ぶ方法を数えます。`"aabbb"` では 2 × 3 = 6 通り、`"ba"` では 0 通りです。
+コマンド末尾の引数で試す問題を選べます。例えば `dfa` で次の2行を入力すると、`101` を含む `1101` には1、含まない `1100` には0を返します。
 
 ```sh
-printf '"aabbb"\n"ba"\n' | Auto/build/auto_cases weighted
+printf '"1101"\n"1100"\n' | Auto/build/auto_cases dfa
 ```
 
 | 引数 | 入力の1行 | 出力 |

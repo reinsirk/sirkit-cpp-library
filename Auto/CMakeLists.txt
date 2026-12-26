@@ -4,11 +4,8 @@ project(SirkitAuto LANGUAGES CXX)
 
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(Threads REQUIRED)
-add_library(sirkit_auto INTERFACE)
-target_compile_features(sirkit_auto INTERFACE cxx_std_20)
-target_include_directories(sirkit_auto INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include" "${CMAKE_CURRENT_SOURCE_DIR}/..")
-target_link_libraries(sirkit_auto INTERFACE Threads::Threads)
+include(cmake/SirkitAuto.cmake)
+sirkit_auto_solution(abc104_d GENERATOR examples/abc104_d.cpp MAIN examples/abc104_d_main.cpp)
 
 add_executable(auto_demo examples/demo.cpp)
 target_link_libraries(auto_demo PRIVATE sirkit_auto)
@@ -29,13 +26,29 @@ if(BUILD_TESTING)
         endif()
         add_test(NAME auto_${name} COMMAND auto_test_${name})
     endforeach()
-    target_include_directories(auto_test_weighted_coefficients PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../Verify/current/vendor")
+    # The test binaries must never compile local solutions.
+    set(SIRKIT_AUTO_TEST_ORIGINALS ON)
+    add_subdirectory(template)
+    get_directory_property(templates DIRECTORY template DEFINITION sirkit_templates)
+    add_test(NAME auto_template_acl
+             COMMAND "${CMAKE_COMMAND}" "-Dtemplates=${templates}" "-Droot=${_sirkit_root}" "-Dgenerator=${CMAKE_GENERATOR}"
+                     "-Dcompiler=${CMAKE_CXX_COMPILER}" "-Dflags=${CMAKE_CXX_FLAGS}"
+                     -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/template_acl.cmake")
+    foreach(name IN ITEMS abc104_d ${templates})
+        set(case_name "${name}")
+        if(name STREQUAL "sparse_interpolation")
+            set(case_name sparse)
+        endif()
+        add_test(NAME auto_template_${name}
+                 COMMAND "${CMAKE_COMMAND}" "-Drunner=$<TARGET_FILE:${name}>" "-Dname=${case_name}"
+                         -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_case.cmake")
+    endforeach()
     set_tests_properties(auto_oracle_batch PROPERTIES TIMEOUT 30)
     add_executable(auto_cases tests/cases.cpp)
     target_link_libraries(auto_cases PRIVATE sirkit_auto)
     foreach(name IN ITEMS weighted dfa recurrence sparse monoid incremental greedy)
         add_test(NAME auto_case_${name}
-                 COMMAND "${CMAKE_COMMAND}" "-Drunner=$<TARGET_FILE:auto_cases>" "-Dname=${name}"
+                 COMMAND "${CMAKE_COMMAND}" "-Drunner=$<TARGET_FILE:auto_cases>" "-Drunner_arg=${name}" "-Dname=${name}"
                          -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_case.cmake")
     endforeach()
 
