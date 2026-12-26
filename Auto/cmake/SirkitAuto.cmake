@@ -52,9 +52,13 @@ set_property(TARGET sirkit_auto PROPERTY SIRKIT_WRITER "${CMAKE_CURRENT_LIST_DIR
 
 # The generator prints a header to stdout. Keep diagnostics on stderr.
 function(sirkit_auto_solution name)
-    cmake_parse_arguments(PARSE_ARGV 1 input "" "GENERATOR;MAIN;HEADER" "")
+    cmake_parse_arguments(PARSE_ARGV 1 input "" "GENERATOR;MAIN;HEADER;TEMPLATE" "")
     if(NOT input_GENERATOR OR NOT input_MAIN OR input_UNPARSED_ARGUMENTS OR input_KEYWORDS_MISSING_VALUES)
-        message(FATAL_ERROR "Usage: sirkit_auto_solution(name GENERATOR generate.cpp MAIN solution.cpp [HEADER name.hpp])")
+        message(FATAL_ERROR "Usage: sirkit_auto_solution(name GENERATOR generate.cpp MAIN solution.cpp [HEADER name.hpp] [TEMPLATE name.hpp.in])")
+    endif()
+    get_filename_component(input_GENERATOR "${input_GENERATOR}" ABSOLUTE)
+    if(input_TEMPLATE)
+        get_filename_component(input_TEMPLATE "${input_TEMPLATE}" ABSOLUTE)
     endif()
     add_executable(${name}_generator "${input_GENERATOR}")
     target_link_libraries(${name}_generator PRIVATE sirkit_auto)
@@ -68,8 +72,8 @@ function(sirkit_auto_solution name)
     add_custom_command(OUTPUT "${header}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${directory}"
         COMMAND "${CMAKE_COMMAND}" "-Dgenerator=$<TARGET_FILE:${name}_generator>"
-                "-Doutput=${header}" -P "${writer}"
-        DEPENDS ${name}_generator "${writer}"
+                "-Dtemplate_file=${input_TEMPLATE}" "-Doutput=${header}" -P "${writer}"
+        DEPENDS ${name}_generator "${writer}" ${input_TEMPLATE}
         VERBATIM)
     add_custom_target(${name}_header DEPENDS "${header}")
 
@@ -87,12 +91,13 @@ function(sirkit_auto_template name)
        AND EXISTS "${SIRKIT_TEMPLATE_PARENT}/CMakeLists.txt")
         get_filename_component(src "${SIRKIT_TEMPLATE_PARENT}/../work/${name}" ABSOLUTE)
         file(MAKE_DIRECTORY "${src}")
-        foreach(file IN ITEMS CMakeLists.txt ${name}_generate.cpp ${name}_solution.cpp)
+        foreach(file IN ITEMS CMakeLists.txt ${name}_generate.cpp ${name}_solution.cpp ${name}.hpp.in)
             if(NOT EXISTS "${src}/${file}" AND NOT IS_SYMLINK "${src}/${file}")
                 configure_file("${SIRKIT_TEMPLATE_PARENT}/${name}/${file}" "${src}/${file}" COPYONLY)
             endif()
         endforeach()
     endif()
     sirkit_auto_solution(${name} GENERATOR "${src}/${name}_generate.cpp"
-                         MAIN "${src}/${name}_solution.cpp" HEADER "${name}.hpp")
+                         MAIN "${src}/${name}_solution.cpp" HEADER "${name}.hpp"
+                         TEMPLATE "${src}/${name}.hpp.in")
 endfunction()

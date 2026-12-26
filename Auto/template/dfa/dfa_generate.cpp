@@ -2,65 +2,49 @@
 // ビルド時に実行。文字集合、状態数の上限、brute を設定し、判定関数を生成する。
 // 生成した dfa.hpp は dfa_solution.cpp で使う。このファイルは提出しない。
 #include <sirkit/synthesis/dfa.hpp>
+#include <sirkit/synthesis/render_header.hpp>
 
 #include <cstddef>
 #include <iostream>
+#include <sstream>
+#include <string>
 #include <string_view>
 
-// 問題に合わせて文字集合、状態数の上限、判定関数を変更する。
+// alphabet に入力に現れる文字を重複なく並べる。
+// state_bound は判定に必要な状態数以上にする。大きいほど学習に時間がかかる。
 constexpr std::string_view alphabet = "01";
 constexpr std::size_t state_bound = 4; // 未一致、末尾が 1、末尾が 10、101 が出現済み
 
+// 条件を満たすときだけ true を返す。空文字列も判定できるようにする。
 bool brute(std::string_view word)
 {
     return word.find("101") != std::string_view::npos;
 }
 
-int main()
+// 出力の書式は dfa.hpp.in で変更する。以下で各欄に入れる値を作る。
+int main(int argc, char **argv)
 {
     const auto result = sirkit::synthesis::learn_bounded_dfa(alphabet, state_bound, brute);
     const auto &dfa = result.automaton;
     std::cerr << dfa.state_count() << " states, " << result.oracle_calls << " queries\n";
 
-    std::cout << R"cpp(// SPDX-License-Identifier: CC0-1.0
-#pragma once
-#include <array>
-#include <cstddef>
-#include <stdexcept>
-#include <string_view>
-
-namespace sirkit_synthesized
-{
-inline bool accepts(std::string_view word)
-{
-)cpp";
-    std::cout << "    static constexpr bool accepting[] = {";
+    std::ostringstream accepting, transitions, cases;
     for (bool value : dfa.accepting())
-        std::cout << (value ? "true, " : "false, ");
-    std::cout << "};\n    static constexpr std::array<std::size_t, " << alphabet.size() << "> next[] = {\n";
+        accepting << (value ? "true, " : "false, ");
     for (const auto &row : dfa.transitions())
     {
-        std::cout << "        {";
+        transitions << "\n        {";
         for (auto state : row)
-            std::cout << state << ", ";
-        std::cout << "},\n";
+            transitions << state << ", ";
+        transitions << "},";
     }
-    std::cout << R"cpp(    };
-    std::size_t state = 0;
-    for (unsigned char symbol : word)
-    {
-        switch (symbol)
-        {
-)cpp";
     // 文字コードを出力すれば引用符やバックスラッシュもそのまま扱える。
     for (std::size_t i = 0; i < alphabet.size(); ++i)
-        std::cout << "        case " << static_cast<unsigned>(static_cast<unsigned char>(alphabet[i]))
-                  << ": state = next[state][" << i << "]; break;\n";
-    std::cout << R"cpp(        default: throw std::invalid_argument("symbol outside DFA alphabet");
-        }
-    }
-    return accepting[state];
-}
-} // namespace sirkit_synthesized
-)cpp";
+        cases << "\n        case " << static_cast<unsigned>(static_cast<unsigned char>(alphabet[i]))
+              << ": state = next[state][" << i << "]; break;";
+
+    sirkit::synthesis::render_header(argc, argv, {{"ACCEPTING", accepting.str()},
+                                                 {"ALPHABET_SIZE", std::to_string(alphabet.size())},
+                                                 {"TRANSITIONS", transitions.str()},
+                                                 {"CASES", cases.str()}});
 }

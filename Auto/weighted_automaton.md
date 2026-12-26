@@ -224,7 +224,9 @@ printf 'A??C\n' | Auto/build/abc104_d
 
 順に `5` と `8` が出ます。2つ目は公式の入力例1です。解答プログラムは各文字で4行4列の行列を使って値を更新するので、長さ N に対して O(N) 時間です。入力が変わっても推定をやり直す必要はありません。
 
-提出時は `abc104_d_main.cpp` の `#include "generated.hpp"` を生成したヘッダーの中身に置き換えます。別の問題に応用するときは[テンプレートから解答を作る](README.md#テンプレートから解答を作る)を参照してください。
+提出時は `abc104_d_main.cpp` の `#include "generated.hpp"` を生成したヘッダーの中身に置き換えます。
+
+別の問題に応用するときは、[初回設定](README.md#cmake-の初回設定)の後に `Auto/work/weighted_automaton/` を開きます。`weighted_automaton_generate.cpp` で文字集合、愚直解に渡す長さの上限、愚直解を変更し、`weighted_automaton_solution.cpp` に入出力を書きます。生成した評価関数の前後にコードを加えるときは、[weighted_automaton.hpp.in](template/weighted_automaton/weighted_automaton.hpp.in) の作業用コピーを編集します。`@BODY@` の位置に `emit_weighted_automaton_cpp` の戻り値が入ります。
 
 #### 4. 長い入力にも使えると確かめる
 

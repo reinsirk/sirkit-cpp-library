@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: CC0-1.0
+#pragma once
+#include <array>
+#include <cstdint>
+
+namespace sirkit_synthesized
+{
+inline constexpr std::array<std::uint64_t, @SIZE@> answers = {@ANSWERS@
+};
+} // namespace sirkit_synthesized

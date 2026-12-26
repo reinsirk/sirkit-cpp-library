@@ -2,24 +2,30 @@
 // ビルド時に実行。brute と次数・項数の上限を設定し、多項式の評価関数を生成する。
 // 生成した sparse_interpolation.hpp は sparse_interpolation_solution.cpp で使う。このファイルは提出しない。
 #include <sirkit/synthesis/field.hpp>
+#include <sirkit/synthesis/render_header.hpp>
 #include <sirkit/synthesis/sparse_interpolation.hpp>
 
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
+#include <sstream>
+#include <string>
 
 using Field = sirkit::ModInt998244353;
 
-// 1変数の多項式を評価する関数と、次数・非零項数の上限を変更する。
+// max_degree は最大の指数以上、max_terms は係数が 0 でない項の数以上にする。
+// この例では定数項、1次の項、1000次の項の計3項がある。
 constexpr std::uint32_t max_degree = 1000;
 constexpr std::size_t max_terms = 3;
 
+// 復元したい多項式の値を返す。x の演算には上で選んだ Field の法を使う。
 Field brute(Field x)
 {
     return 3 - 2 * x + 7 * x.pow(1000);
 }
 
-int main()
+// 出力の書式は sparse_interpolation.hpp.in で変更する。以下で各欄に入れる値を作る。
+int main(int argc, char **argv)
 {
     const auto fit = sirkit::synthesis::interpolate_sparse<Field>(
         max_degree, max_terms, brute, {.verification_queries = 8});
@@ -30,30 +36,15 @@ int main()
     }
     std::cerr << fit->terms.size() << " terms, " << fit->oracle_calls << " queries\n";
 
-    std::cout << R"cpp(// SPDX-License-Identifier: CC0-1.0
-#pragma once
-#include <cstdint>
-
-namespace sirkit_synthesized
-{
-inline std::uint64_t sparse_evaluate(std::int64_t x)
-{
-    constexpr std::int64_t mod = )cpp" << Field::mod() << R"cpp(;
-    const auto base = static_cast<std::uint64_t>((x % mod + mod) % mod);
-    const auto power = [base](std::uint32_t n) {
-        std::uint64_t result = 1, a = base;
-        while (n != 0)
-        {
-            if (n & 1) result = result * a % mod;
-            a = a * a % mod;
-            n >>= 1;
-        }
-        return result;
-    };
-    std::uint64_t answer = 0;
-)cpp";
+    std::ostringstream terms;
     for (const auto &term : fit->terms)
-        std::cout << "    answer = (answer + " << term.coefficient.val()
-                  << " * power(" << term.exponents.front() << ")) % mod;\n";
-    std::cout << "    return answer;\n}\n} // namespace sirkit_synthesized\n";
+    {
+        if (!terms.view().empty())
+            terms << '\n';
+        terms << "    answer = (answer + " << term.coefficient.val()
+              << " * power(" << term.exponents.front() << ")) % mod;";
+    }
+
+    sirkit::synthesis::render_header(argc, argv, {{"MOD", std::to_string(Field::mod())},
+                                                 {"TERMS", terms.str()}});
 }

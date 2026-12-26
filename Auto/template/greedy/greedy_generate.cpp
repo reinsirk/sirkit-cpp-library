@@ -2,17 +2,22 @@
 // ビルド時に実行。cost と仕事の例を設定し、並べ替えに使う比較関数を生成する。
 // 生成した greedy.hpp は greedy_solution.cpp で使う。このファイルは提出しない。
 #include <sirkit/synthesis/greedy.hpp>
+#include <sirkit/synthesis/render_header.hpp>
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <iostream>
 #include <span>
+#include <string>
 #include <vector>
 
 namespace synth = sirkit::synthesis;
-using Job = synth::GreedyItem<2>; // 所要時間、重み
+// 仕事1件の属性数を指定する。属性の順番は cost、入力例、greedy_solution.cpp でそろえる。
+constexpr std::size_t kFeatures = 2; // 所要時間、重み
+using Job = synth::GreedyItem<kFeatures>;
 
-// 重み付き完了時刻の総和を最小化する。問題に合わせて目的関数と入力例を変更する。
+// jobs を先頭から処理したときに最小化したい値を返す。提出用の費用計算も同じ式に変更する。
 std::uint64_t cost(std::span<const Job> jobs)
 {
     std::uint64_t time = 0, total = 0;
@@ -24,12 +29,14 @@ std::uint64_t cost(std::span<const Job> jobs)
     return total;
 }
 
-int main()
+int main(int argc, char **argv)
 {
+    // pairs には順序を入れ替えると費用が変わる仕事の組を入れる。
     const std::array pairs{std::array{Job{1, 1}, Job{2, 10}}, std::array{Job{2, 3}, Job{3, 4}},
                            std::array{Job{2, 2}, Job{3, 4}}};
+    // validation では全順列を調べる。少数の仕事からなる別の例を用意する。
     const std::vector<std::vector<Job>> validation{{{9, 2}, {2, 3}, {5, 7}}, {{1, 0}, {4, 2}, {2, 1}}};
-    const auto result = synth::synthesize_greedy_order<2>(pairs, validation, cost);
+    const auto result = synth::synthesize_greedy_order<kFeatures>(pairs, validation, cost);
     if (!result)
     {
         std::cerr << "No matching greedy order.\n";
@@ -37,45 +44,10 @@ int main()
     }
 
     const auto order = result->order;
-    std::cout << R"cpp(// SPDX-License-Identifier: CC0-1.0
-#pragma once
-#include <array>
-#include <cstdint>
-#include <utility>
-
-namespace sirkit_synthesized
-{
-using Job = std::array<std::uint64_t, 2>;
-
-inline bool before(const Job &lhs, const Job &rhs)
-{
-)cpp";
-    const auto numerator = order.numerator();
-    const char *comparison = order.descending() ? " > " : " < ";
-    if (const auto denominator = order.denominator())
-    {
-        std::cout << "    auto a = lhs[" << numerator << "], b = lhs[" << *denominator << "];\n"
-                  << "    auto c = rhs[" << numerator << "], d = rhs[" << *denominator << "];\n"
-                  << "    bool reversed = " << (order.descending() ? "true" : "false") << ";\n";
-        // 交差積のオーバーフローを避けるため、整数部を比べてから余りの逆数に進む。
-        std::cout << R"cpp(    if (!a && !b) b = 1;
-    if (!c && !d) d = 1;
-    if (!b || !d) return reversed ? b < d : b > d;
-    if (((a | b | c | d) >> 32) == 0)
-        return reversed ? a * d > c * b : a * d < c * b;
-    for (;;)
-    {
-        if (a / b != c / d) return reversed ? a / b > c / d : a / b < c / d;
-        a %= b;
-        c %= d;
-        if (!a || !c) return reversed ? a > c : a < c;
-        std::swap(a, b);
-        std::swap(c, d);
-        reversed = !reversed;
-    }
-)cpp";
-    }
-    else
-        std::cout << "    return lhs[" << numerator << "]" << comparison << "rhs[" << numerator << "];\n";
-    std::cout << "}\n} // namespace sirkit_synthesized\n";
+    const auto denominator = order.denominator();
+    synth::render_header(argc, argv, {{"FEATURES", std::to_string(kFeatures)},
+                                      {"NUMERATOR", std::to_string(order.numerator())},
+                                      {"USE_RATIO", denominator ? "1" : "0"},
+                                      {"DENOMINATOR", std::to_string(denominator.value_or(0))},
+                                      {"DESCENDING", order.descending() ? "true" : "false"}});
 }

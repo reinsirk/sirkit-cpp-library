@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 // ビルド時に実行。brute と入力例を設定し、区間の集計処理を生成する。
 // 生成した interval_monoid.hpp は interval_monoid_solution.cpp で使う。このファイルは提出しない。
+#include <sirkit/synthesis/render_header.hpp>
 #include <sirkit/synthesis/monoid.hpp>
 
 #include <cstdint>
@@ -28,9 +29,10 @@ std::optional<Int> brute(std::span<const Int> values)
     return best;
 }
 
-int main()
+int main(int argc, char **argv)
 {
     namespace synth = sirkit::synthesis;
+    // samples には候補を絞れる例を、validation には別の検算用の例を入れる。
     const std::vector<std::vector<Int>> samples{{}, {-8, -2, -5}, {4, -1, 3, -8}};
     const std::vector<std::vector<Int>> validation{{-7, 3, 4, -2}, {-5}, {2, 1}};
     const auto result = synth::synthesize_interval_monoid(brute, samples, validation);
@@ -39,5 +41,6 @@ int main()
         std::cerr << "No matching interval monoid.\n";
         return 1;
     }
-    std::cout << synth::emit_interval_monoid_cpp(result->kind);
+    // 出力に補助関数を追加するときは interval_monoid.hpp.in の @BODY@ の後に書く。
+    synth::render_header(argc, argv, {{"BODY", synth::emit_interval_monoid_cpp(result->kind)}});
 }

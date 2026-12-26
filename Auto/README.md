@@ -14,7 +14,7 @@ cmake --build Auto/template/build --target weighted_automaton
 printf 'aabbb\n' | ./Auto/template/build/weighted_automaton/weighted_automaton
 ```
 
-`6` が出れば成功です。生成ヘッダーと実行ファイルは `Auto/template/build/weighted_automaton/` にあります。どの階層でも `build/` 以下は Git の追跡対象から外れます。自分の問題を解くときは、`Auto/work/weighted_automaton/` にできた2つの `.cpp` を編集してください。
+`6` が出れば成功です。生成ヘッダーと実行ファイルは `Auto/template/build/weighted_automaton/` にあります。どの階層でも `build/` 以下は Git の追跡対象から外れます。自分の問題を解くときは、`Auto/work/weighted_automaton/` の作業用ファイルを編集してください。
 
 続けて使うときは `cd Auto/template` で移動し、[ビルドする機能を選びます](#機能を選んでビルドする)。問題に合わせて書き換えるときは[どのファイルを編集するか](#どのファイルを編集するか)をご覧ください。
 
@@ -37,22 +37,21 @@ printf 'aabbb\n' | ./Auto/template/build/weighted_automaton/weighted_automaton
 
 ### どのファイルを編集するか
 
-**編集するのは `Auto/work/<機能名>/` にある2つの `.cpp` です。** 例えば DFA では `Auto/work/dfa/dfa_generate.cpp` と `Auto/work/dfa/dfa_solution.cpp` を使います。
+**`Auto/work/<機能名>/` を編集します。** 例えば二進文字列に `101` が含まれるかを判定する DFA では、`Auto/work/dfa/` の次のファイルを使います。リンク先は原本です。
 
-`Auto/template` で CMake を設定すると、全8機能の `CMakeLists.txt` と2つの `.cpp` が `Auto/work` の各機能のフォルダにコピーされます。すでにあるファイルは上書きしません。以下のリンクは Git で管理する `Auto/template` の原本を指します。
+- [dfa_generate.cpp](template/dfa/dfa_generate.cpp) に文字集合、状態数の上限、短い文字列の答えを返す `brute` を書きます。探す文字列を `010` に変えるには、`brute` の `"101"` を `"010"` に変えます。
+- [dfa.hpp.in](template/dfa/dfa.hpp.in) は出力するヘッダーのひな形です。生成する関数にコメントを付けたいときは、ここに書きます。判定条件だけを変える場合は編集不要です。
+- [dfa_solution.cpp](template/dfa/dfa_solution.cpp) に問題の入出力を書きます。答えを `1` / `0` から `Yes` / `No` に変えるときは、このファイルを編集します。
 
-`Auto/work/` 以下は Git の追跡対象外です。作業用のファイルを削除した場合は、リポジトリのルートで `cmake -S Auto/template -B Auto/template/build` を実行すると、足りないファイルだけが原本から復元されます。**自分の編集内容は Git から復元できない**ため、残したい解答は別の場所にも保存してください。
+ビルド時に CMake が `dfa_generate.cpp` のプログラムを実行します。生成用プログラムは `brute` の答えから状態遷移を求め、ひな形の `@TRANSITIONS@` に遷移表を埋め込みます。CMake はその出力を `dfa.hpp` に保存します。解答用の `main` はこのヘッダーの `accepts` を呼びます。
 
-小さな入力で答えを求める方法は `*_generate.cpp` に、実際の入力を読んで答えを出す処理は `*_solution.cpp` に書きます。それぞれに `main` があるのは、実行するタイミングが違うためです。
+**提出するのは解答側です。** 1ファイルで提出するときは、`dfa_solution.cpp` の `#include "dfa.hpp"` を生成されたヘッダーの中身に置き換えます。ヘッダー専用の `#pragma once` の行は省きます。`dfa.hpp` を直接編集すると、次の生成時に変更が消えます。
 
-例えば、二進文字列に `101` が含まれるかを判定する DFA では、次の順に使います。
+#### 作業用ファイルの作成と更新
 
-1. **ビルド時**に CMake が [dfa_generate.cpp](template/dfa/dfa_generate.cpp) のプログラムを実行します。`brute` が短い文字列を判定し、Auto がその結果から状態遷移を求めます。CMake は判定関数 `accepts` を `dfa.hpp` に保存します。
-2. **解答時**に [dfa_solution.cpp](template/dfa/dfa_solution.cpp) のプログラムを実行します。標準入力から `1101` を読み、`accepts("1101")` を呼んで `1` を出力します。ここで `brute` を呼ぶ必要はありません。
+リポジトリのルートで `cmake -S Auto/template -B Auto/template/build` を実行すると、全8機能の作業用フォルダができます。CMake は各フォルダに `CMakeLists.txt`、2つの `.cpp`、`.hpp.in` のうち足りないファイルだけをコピーします。`Auto/work/` は Git の追跡対象外です。**自分の編集内容は Git から復元できない**ため、残したい解答は別の場所にも保存してください。
 
-探す文字列を `101` から `010` に変えるなら、`dfa_generate.cpp` の `brute` を変更して再ビルドします。出力を `1` / `0` から `Yes` / `No` に変えるだけなら、`dfa_solution.cpp` の出力を変更します。
-
-**提出するのは解答側です。** 1ファイルで提出するときは、`dfa_solution.cpp` の `#include "dfa.hpp"` を生成されたヘッダーの中身に置き換えます。`dfa_generate.cpp` は提出しません。`dfa.hpp` を直接編集すると、次の生成時に変更が消えます。
+以前の `*_generate.cpp` にヘッダーの出力処理を直接書いていた場合は、上のコマンドで `.hpp.in` を追加しても、生成用プログラムはそのままです。`Auto/template/<機能名>/` の原本と見比べて、ひな形を読み込む処理を作業用の `*_generate.cpp` に取り込んでください。
 
 ### CMake の初回設定
 
@@ -101,7 +100,7 @@ printf '1101\n' | ./build/dfa/dfa  # 1
 - `greedy` の入力は仕事の数と、各仕事の所要時間・重みの組です。費用が符号なし64ビット整数に収まる例を使ってください。
 - `oracle_batch` は長さ0〜16の答えをビルド時に並列計算します。解答プログラムでは、指定した長さに対応する答えを表から取り出します。
 
-編集後も同じビルドコマンドを使えます。解答側だけを編集した場合、ヘッダーの再生成は省きます。
+`*_generate.cpp` または `.hpp.in` を編集したら、同じ `cmake --build` コマンドでヘッダーを再生成できます。`*_solution.cpp` だけを編集した場合はヘッダーの再生成を省きます。
 
 #### 自動DP
 
@@ -153,16 +152,21 @@ printf 'aabbb\n' | ./build/weighted_automaton  # 6
 
 ### 自分の問題に合わせる
 
-別の場所で作業するときは、使う機能のフォルダから `CMakeLists.txt` と2つの `.cpp` だけをコピーします。編集内容を引き継ぐ場合は `Auto/work/<機能名>/` から、原本から始める場合は `Auto/template/<機能名>/` からコピーしてください。コピー先で `SIRKIT_ROOT` にライブラリのルートを指定します。
+別の場所で作業するときは、使う機能のフォルダから `CMakeLists.txt`、2つの `.cpp`、`.hpp.in` の4ファイルをコピーします。編集内容を引き継ぐ場合は `Auto/work/<機能名>/` から、原本から始める場合は `Auto/template/<機能名>/` からコピーしてください。コピー先で `SIRKIT_ROOT` にライブラリのルートを指定します。
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSIRKIT_ROOT=/path/to/sirkit-cpp-library
 cmake --build build
 ```
 
-生成用プログラムでは、ヘッダーの中身だけを `std::cout` に出します。状態数などの確認には `std::cerr` を使います。
+ひな形の `@NAME@` には、生成側の `render_header` に渡した `NAME` の値が入ります。例えば DFA の状態数をヘッダーに残すには、次の2か所を変更します。
 
-[自動DPの CMakeLists.txt](template/weighted_automaton/CMakeLists.txt) では、次の1行で生成とビルドの手順を登録します。`weighted_automaton_generate.cpp` から `weighted_automaton.hpp` を生成し、そのヘッダーを使って `weighted_automaton_solution.cpp` をコンパイルします。
+1. `dfa.hpp.in` に `// 状態数 @STATE_COUNT@` と書きます。
+2. `dfa_generate.cpp` の `render_header` の置換一覧に `{"STATE_COUNT", std::to_string(dfa.state_count())}` を追加します。
+
+状態数をビルド時に確認するだけなら、生成側で `std::cerr` に出してください。自動DPと区間モノイドでは `@BODY@` に生成したコード全体が入ります。
+
+[自動DPの CMakeLists.txt](template/weighted_automaton/CMakeLists.txt) では、次の1行で生成とビルドの手順を登録します。`weighted_automaton_generate.cpp` と `weighted_automaton.hpp.in` から `weighted_automaton.hpp` を生成し、そのヘッダーを使って `weighted_automaton_solution.cpp` をコンパイルします。
 
 ```cmake
 sirkit_auto_template(weighted_automaton)

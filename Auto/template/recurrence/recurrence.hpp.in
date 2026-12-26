@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: CC0-1.0
+#pragma once
+#include <array>
+#include <iterator>
+#include <cstddef>
+#include <cstdint>
+#include <stdexcept>
+
+namespace sirkit_synthesized
+{
+inline std::uint64_t recurrence_term(std::uint64_t n)
+{
+    using U = std::uint64_t;
+    constexpr U mod = @MOD@;
+    constexpr std::size_t r = @ORDER@;
+    constexpr U coefficients[r + 1][@DEGREE@ + 1] = {
+@COEFFICIENTS@    };
+    std::array<U, r> initial{@INITIAL@};
+    if (n < r) return initial[n];
+#if @DEGREE@ == 0
+    // 定数係数なら特性多項式で x^n を割った余りを二乗法で求める。
+    using Poly = std::array<U, r>;
+    const auto multiply = [&](const Poly &a, const Poly &b) {
+        std::array<U, 2 * r - 1> c{};
+        for (std::size_t i = 0; i < r; ++i)
+            for (std::size_t j = 0; j < r; ++j)
+                c[i + j] = (c[i + j] + a[i] * b[j]) % mod;
+        for (std::size_t k = c.size(); k-- > r;)
+            for (std::size_t j = 0; j < r; ++j)
+                c[k - r + j] = (c[k - r + j] + c[k] * (mod - coefficients[j][0])) % mod;
+        Poly result{};
+        for (std::size_t j = 0; j < r; ++j) result[j] = c[j];
+        return result;
+    };
+    Poly result{1}, base{};
+    if constexpr (r == 1) base[0] = (mod - coefficients[0][0]) % mod;
+    else base[1] = 1;
+    while (n != 0)
+    {
+        if (n & 1) result = multiply(result, base);
+        base = multiply(base, base);
+        n >>= 1;
+    }
+    U answer = 0;
+    for (std::size_t j = 0; j < r; ++j) answer = (answer + result[j] * initial[j]) % mod;
+    return answer;
+#else
+    // 多項式係数の場合は直近 r 項から次の項を求める。
+    for (U k = 0; ; ++k)
+    {
+        const auto coefficient = [&](std::size_t j) {
+            U value = 0;
+            for (auto it = std::rbegin(coefficients[j]); it != std::rend(coefficients[j]); ++it)
+                value = (value * (k % mod) + *it) % mod;
+            return value;
+        };
+        U denominator = coefficient(r);
+        if (denominator == 0) throw std::domain_error("recurrence has a pole");
+        U value = 0;
+        for (std::size_t j = 0; j < r; ++j)
+            value = (value + (mod - coefficient(j)) * initial[(k + j) % r]) % mod;
+        if (denominator != 1)
+            for (U e = mod - 2; e != 0; e >>= 1)
+            {
+                if (e & 1) value = value * denominator % mod;
+                denominator = denominator * denominator % mod;
+            }
+        if (k == n - r) return value;
+        initial[k % r] = value;
+    }
+#endif
+}
+} // namespace sirkit_synthesized

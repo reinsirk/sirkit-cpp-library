@@ -3,16 +3,19 @@
 // 生成した incremental.hpp は incremental_solution.cpp で使う。このファイルは提出しない。
 #include <sirkit/synthesis/field.hpp>
 #include <sirkit/synthesis/incremental.hpp>
+#include <sirkit/synthesis/render_header.hpp>
 
 #include <array>
 #include <iostream>
 #include <span>
+#include <sstream>
+#include <string>
 #include <vector>
 
 namespace synth = sirkit::synthesis;
 using Field = sirkit::ModInt998244353;
 
-// 窓の総和。求めたい値に合わせてこの関数と入力例を変更する。
+// 現在の窓全体から求めたい値を返す。例えば二乗和なら sum += x * x に変更する。
 Field brute(std::span<const Field> values)
 {
     Field sum = 0;
@@ -21,9 +24,12 @@ Field brute(std::span<const Field> values)
     return sum;
 }
 
-int main()
+int main(int argc, char **argv)
 {
+    // samples には長さや値が異なる窓を入れる。空の窓で値が定義できない場合は {} を外す。
+    // 例えば平均を求めるときは、長さの異なる窓を増やし、和と平均を区別できるようにする。
     const std::vector<std::vector<Field>> samples{{}, {1}, {8}, {-5, 1}, {2, 3, 4}};
+    // validation には推定した式を照合するため、samples に含まれない窓を入れる。
     const std::vector<std::vector<Field>> validation{{2, 4, 6}, {-3}, {4, 0, -2, 1}};
     const auto result = synth::synthesize_incremental<Field>(samples, validation, brute);
     if (!result)
@@ -33,69 +39,20 @@ int main()
     }
 
     const auto &model = result->model;
-    std::cout << R"cpp(// SPDX-License-Identifier: CC0-1.0
-#pragma once
-#include <atcoder/modint.hpp>
-#include <deque>
-#include <optional>
-#include <stdexcept>
 
-namespace sirkit_synthesized
-{
-)cpp";
-    std::cout << "using Field = atcoder::static_modint<" << Field::mod() << ">;\n";
-    std::cout << R"cpp(
-class Window
-{
-    std::deque<Field> queue_;
-    Field sum_ = 0, squares_ = 0;
-
-public:
-    void push_back(Field x)
-    {
-        queue_.push_back(x);
-        sum_ += x;
-        squares_ += x * x;
-    }
-
-    void pop_front()
-    {
-        if (queue_.empty()) return;
-        const auto x = queue_.front();
-        queue_.pop_front();
-        sum_ -= x;
-        squares_ -= x * x;
-    }
-
-    void slide(Field x)
-    {
-        if (queue_.empty()) throw std::out_of_range("slide on empty window");
-        push_back(x);
-        pop_front();
-    }
-
-    std::optional<Field> value() const
-    {
-)cpp";
-    if (const auto empty = model.evaluate({}))
-        std::cout << "        if (queue_.empty()) return Field(" << empty->val() << ");\n";
-    else
-        std::cout << "        if (queue_.empty()) return std::nullopt;\n";
-    std::cout << "        Field answer = 0;\n";
+    // 推定式の各項を incremental.hpp.in の Window が持つ変数で表す。
     constexpr std::array factors{"Field(queue_.size())", "sum_", "squares_"};
+    std::ostringstream numerator;
     for (const auto &term : model.terms())
     {
-        std::cout << "        answer += Field(" << term.coefficient.val() << ")";
+        numerator << " + Field(" << term.coefficient.val() << ")";
         for (std::size_t i = 0; i < factors.size(); ++i)
             for (unsigned j = 0; j < term.powers[i]; ++j)
-                std::cout << " * " << factors[i];
-        std::cout << ";\n";
+                numerator << " * " << factors[i];
     }
-    if (model.denominator_power() != 0)
-    {
-        std::cout << "        const Field count(queue_.size());\n"
-                     "        if (count == 0) throw std::domain_error(\"zero denominator\");\n"
-                     "        answer /= count.pow(" << model.denominator_power() << ");\n";
-    }
-    std::cout << "        return answer;\n    }\n};\n} // namespace sirkit_synthesized\n";
+    const auto empty = model.evaluate({});
+    synth::render_header(argc, argv, {{"MOD", std::to_string(Field::mod())},
+                                      {"EMPTY", empty ? "Field(" + std::to_string(empty->val()) + ")" : "std::nullopt"},
+                                      {"NUMERATOR", numerator.str()},
+                                      {"POWER", std::to_string(model.denominator_power())}});
 }

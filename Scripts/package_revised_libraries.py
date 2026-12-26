@@ -650,7 +650,7 @@ def package(output: Path) -> None:
                 entries[source_path.relative_to(root).as_posix()] = source_path.read_bytes()
     for pattern in ("Auto/CMakeLists.txt", "Auto/*.md", "Auto/include/**/*.hpp", "Auto/examples/*.cpp",
                     "Auto/cmake/*.cmake", "Auto/template/CMakeLists.txt",
-                    "Auto/template/*/CMakeLists.txt", "Auto/template/*/*.cpp",
+                    "Auto/template/*/CMakeLists.txt", "Auto/template/*/*.cpp", "Auto/template/*/*.hpp.in",
                     "Auto/tests/*.cpp", "Auto/tests/*.cmake", "Auto/tests/cases/*.in",
                     "Auto/tests/cases/*.out", "Auto/benchmarks/*.cpp"):
         for source_path in sorted(root.glob(pattern)):

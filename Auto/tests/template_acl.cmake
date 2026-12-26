@@ -8,7 +8,7 @@ file(COPY "${source}/CMakeLists.txt" DESTINATION "${parent}")
 foreach(name IN LISTS templates)
     file(MAKE_DIRECTORY "${parent}/${name}")
     file(COPY "${source}/${name}/CMakeLists.txt" "${source}/${name}/${name}_generate.cpp"
-              "${source}/${name}/${name}_solution.cpp"
+              "${source}/${name}/${name}_solution.cpp" "${source}/${name}/${name}.hpp.in"
               DESTINATION "${parent}/${name}")
 endforeach()
 
@@ -31,14 +31,14 @@ function(check_acl dir expected)
     endif()
 endfunction()
 
-# Reset only the two scratch files created inside this test's build directory.
+# Reset only the scratch files created inside this test's build directory.
 set(work "${CMAKE_CURRENT_BINARY_DIR}/acl test/work")
 set(edited "${work}/dfa/dfa_generate.cpp")
 set(restored "${work}/dfa/dfa_solution.cpp")
-file(REMOVE "${edited}" "${restored}")
+set(layout "${work}/dfa/dfa.hpp.in")
+file(REMOVE "${edited}" "${restored}" "${layout}")
 check_acl("${parent}" "${first}" "-UACL_ROOT")
-foreach(role IN ITEMS generate solution)
-    set(file "dfa_${role}.cpp")
+foreach(file IN ITEMS dfa_generate.cpp dfa_solution.cpp dfa.hpp.in)
     file(SHA256 "${work}/dfa/${file}" actual)
     file(SHA256 "${parent}/dfa/${file}" expected)
     if(NOT actual STREQUAL expected)
@@ -69,4 +69,30 @@ file(SHA256 "${parent}/dfa/dfa_solution.cpp" expected)
 file(SHA256 "${restored}" actual)
 if(NOT before STREQUAL after OR NOT actual STREQUAL expected)
     message(FATAL_ERROR "Expected to keep local edits and restore only the missing solution")
+endif()
+
+# A layout-only change must regenerate the header, including in a path with spaces.
+set(build "${work}/dfa/build")
+set(header "${build}/dfa.hpp")
+function(build_header)
+    execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target dfa_header
+                    RESULT_VARIABLE status)
+    if(NOT status STREQUAL "0")
+        message(FATAL_ERROR "Cannot build dfa_header")
+    endif()
+endfunction()
+build_header()
+file(APPEND "${layout}" "// width @ALPHABET_SIZE@, again @ALPHABET_SIZE@\n")
+check_acl("${work}/dfa" "${first}" "-DACL_ROOT=")
+build_header()
+file(READ "${header}" rendered)
+if(NOT rendered MATCHES "// width 2, again 2")
+    message(FATAL_ERROR "Template edits were lost or the generated header is stale")
+endif()
+file(APPEND "${layout}" "// @UNKNOWN_FIELD@\n")
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${build}" --target dfa_header
+                RESULT_VARIABLE result OUTPUT_VARIABLE log ERROR_VARIABLE errors)
+file(READ "${header}" unchanged)
+if(result STREQUAL "0" OR NOT unchanged STREQUAL rendered)
+    message(FATAL_ERROR "An invalid template must fail without overwriting the last valid header")
 endif()

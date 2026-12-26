@@ -2,17 +2,21 @@
 // ビルド時に実行。max_n と brute を設定し、各入力の答えを並列計算して表を生成する。
 // 生成した oracle_batch.hpp は oracle_batch_solution.cpp で使う。このファイルは提出しない。
 #include <sirkit/synthesis/oracle_batch.hpp>
+#include <sirkit/synthesis/render_header.hpp>
 
 #include <array>
 #include <cstdint>
-#include <iostream>
 #include <numeric>
 #include <span>
+#include <sstream>
+#include <string>
 
-// 0 から max_n までの答えを並列に求める。brute は各入力を独立に計算する。
+// max_n に表に載せる最大の入力、threads に 1 以上のスレッド数を指定する。
+// この例は n ごとに 2^n 通りを調べるため、ビルド中に計算できる範囲に収める。
 constexpr unsigned max_n = 16;
 constexpr unsigned threads = 2;
 
+// 0 以上 max_n 以下の n に対する答えを返す。複数の呼び出しで変数を共有しない。
 std::uint64_t brute(unsigned n)
 {
     // 長さ n の二進文字列を全列挙し、隣り合う 1 がないものを数える。
@@ -24,23 +28,18 @@ std::uint64_t brute(unsigned n)
     return count;
 }
 
-int main()
+// 出力の書式は oracle_batch.hpp.in で変更する。以下で各欄に入れる値を作る。
+int main(int argc, char **argv)
 {
     std::array<unsigned, max_n + 1> inputs{};
     std::iota(inputs.begin(), inputs.end(), 0U);
     const auto answers = sirkit::synthesis::evaluate_oracle_batch(
         std::span<const unsigned>(inputs), brute, {.threads = threads});
 
-    std::cout << R"cpp(// SPDX-License-Identifier: CC0-1.0
-#pragma once
-#include <array>
-#include <cstdint>
-
-namespace sirkit_synthesized
-{
-)cpp";
-    std::cout << "inline constexpr std::array<std::uint64_t, " << answers.size() << "> answers = {\n";
+    std::ostringstream values;
     for (auto value : answers)
-        std::cout << "    " << value << "ULL,\n";
-    std::cout << "};\n} // namespace sirkit_synthesized\n";
+        values << "\n    " << value << "ULL,";
+
+    sirkit::synthesis::render_header(argc, argv, {{"SIZE", std::to_string(answers.size())},
+                                                 {"ANSWERS", values.str()}});
 }
