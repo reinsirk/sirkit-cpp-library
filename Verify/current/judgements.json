@@ -228607,6 +228607,105 @@
       ]
     },
     {
+      "id": "min_sum_subset_convolution_dp_u",
+      "status": "AC",
+      "url": "https://atcoder.jp/contests/dp/submissions/81669125",
+      "url_kind": "submission",
+      "problem_url": "https://atcoder.jp/contests/dp/tasks/dp_u",
+      "checked_at_utc": "2026-12-26T09:40:49.708942+00:00",
+      "matched_current_generation": true,
+      "needs_resubmission": false,
+      "source_hashes": {
+        "Math/Min_Sum_Subset_Convolution.cpp": "9df8df8061c3bd34bbcc5aaba44d2413a78f66b9c05f85779397371808738a15"
+      },
+      "driver_sha256": "a6bba82a8f146cba2f1183bacc02896c359024a71602734bf1895a27da3a16d6",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "submission_sha256": "96325b0a48e830113cfb0e254dfa27927d10aa9b283174a2a7e1c862983af9bb",
+      "submitted_stamp_sha256": "4f57f46fdf76736b1f5e82ac45c27a73fab88c373d6c76cbd973b44bfb74db2d",
+      "user": "reinsirk",
+      "submission_url_evidence": "user_annotation_in_local_submission_file",
+      "submitted_file_lf_sha256": "f26c3eace62cda082c2ab68d30e6ec97efdfc970a76244868e42449ad3e8f5d0",
+      "embedded_submission_url_at_upload": "https://atcoder.jp/contests/dp/submissions/81668015",
+      "submission_time": "2026-12-26T18:39:54+09:00",
+      "language": "C++23 (GCC 15.2.0)",
+      "score": 100,
+      "time_ms": 3,
+      "memory_kib": 4912,
+      "code_bytes": 43036,
+      "evidence_kind": "atcoder_user_confirmed",
+      "code_length_matches_local_crlf": true,
+      "submitted_source_downloaded": false,
+      "evidence_image_sha256": "9b84eaa7f62d56d573118911ec533e99a541fa2ecb853ece822f3e76318d75b1",
+      "history": [
+        {
+          "id": "min_sum_subset_convolution_dp_u",
+          "status": "AC",
+          "url": "https://atcoder.jp/contests/dp/submissions/81668015",
+          "url_kind": "submission",
+          "problem_url": "https://atcoder.jp/contests/dp/tasks/dp_u",
+          "checked_at_utc": "2026-12-26T08:48:13.825446+00:00",
+          "matched_current_generation": true,
+          "needs_resubmission": false,
+          "source_hashes": {
+            "Math/Min_Sum_Subset_Convolution.cpp": "24fc0ece1dc16de10e31972b67c4f27d40ae5c16e491ca48e86da920d5835f6b"
+          },
+          "driver_sha256": "a6bba82a8f146cba2f1183bacc02896c359024a71602734bf1895a27da3a16d6",
+          "support_source_hashes": {
+            "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+          },
+          "submission_sha256": "607fc1c2f720d24f85d7a97b57310bd1dd790054cba0a4a29cf078e478d4b3e9",
+          "submitted_stamp_sha256": "04c95cc9dcae44f5502a1ff3f9b153782e550ca22ba481553e32f14e6521c6a7",
+          "user": "reinsirk",
+          "submission_url_evidence": "user_annotation_in_local_submission_file",
+          "submitted_file_lf_sha256": "87b22ae41e4106bf5592efacacd7e8a0a68f080d8f326bbcca601253f5ff21f2",
+          "embedded_submission_url_at_upload": "https://atcoder.jp/contests/dp/submissions/81666540",
+          "submission_time": "2026-12-26T17:44:57+09:00",
+          "language": "C++23 (GCC 15.2.0)",
+          "score": 100,
+          "time_ms": 3,
+          "memory_kib": 4808,
+          "code_bytes": 38657,
+          "evidence_kind": "atcoder_user_confirmed",
+          "code_length_matches_local_crlf": true,
+          "submitted_source_downloaded": false,
+          "evidence_image_sha256": "939c9af4ec6a834e70ca3e6b5807a84870209dd69ab64399302d89375fdd40a6",
+          "history": [
+            {
+              "id": "min_sum_subset_convolution_dp_u",
+              "status": "AC",
+              "url": "https://atcoder.jp/contests/dp/submissions/81666540",
+              "url_kind": "submission",
+              "problem_url": "https://atcoder.jp/contests/dp/tasks/dp_u",
+              "checked_at_utc": "2026-12-26T07:36:19.735321+00:00",
+              "matched_current_generation": true,
+              "submission_url_evidence": "user_annotation_in_local_submission_file",
+              "submitted_stamp_sha256": "7b625f85dda473389adcd3a3b6aecce72c5756bde45308a87a9fb100da170464",
+              "submitted_file_lf_sha256": "1977ea4191e38a9f5a4b810b957c0ae4dba7767e9811b3e9733ef5dfaacdcc67",
+              "embedded_submission_url_at_upload": null,
+              "source_hashes": {
+                "Math/Min_Sum_Subset_Convolution.cpp": "5b72719a9ae9d85810523c12f8eac6bfaf999cb6e48ccd5a9864e2047102b199"
+              },
+              "driver_sha256": "bb238c08dad7d0789ba36a4421984cdfb05bb962e125b8ca67078cc56341dc97",
+              "submission_sha256": "4f09a8653c2fa9f9883788a7baa824a4b5bf2dbdd952cba5e0b4752968271289",
+              "submission_time": "2026-12-26T16:34:26+09:00",
+              "language": "C++23 (GCC 15.2.0)",
+              "score": 100,
+              "time_ms": 21,
+              "memory_kib": 6720,
+              "code_bytes": 29872,
+              "evidence_kind": "atcoder_user_confirmed",
+              "code_length_matches_local_crlf": true,
+              "submitted_source_downloaded": false,
+              "evidence_image_sha256": "995684de0006991cd7f89a282b79f6823dadd5fcdd2878dba3aac08987d68b05",
+              "user": "reinsirk"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "offline_range_count_sum",
       "status": "AC",
       "url": "https://judge.yosupo.jp/submission/426911",

@@ -467,6 +467,7 @@
 | [min\_plus\_convex\_arbitrary](submissions/min_plus_convex_arbitrary.cpp) | [Library Checker](https://judge.yosupo.jp/problem/min_plus_convolution_convex_arbitrary) | 現行AC | [AC](https://judge.yosupo.jp/submission/419652) | 63 ms |
 | [min\_plus\_convex\_convex](submissions/min_plus_convex_convex.cpp) | [Library Checker](https://judge.yosupo.jp/problem/min_plus_convolution_convex_convex) | 現行AC | [AC](https://judge.yosupo.jp/submission/419653) | 35 ms |
 | [min\_plus\_convolution\_concave\_arbitrary](submissions/min_plus_convolution_concave_arbitrary.cpp) | [Library Checker](https://judge.yosupo.jp/problem/min_plus_convolution_concave_arbitrary) | 現行AC | [AC](https://judge.yosupo.jp/submission/425836) | 43 ms |
+| [min\_sum\_subset\_convolution\_dp\_u](submissions/min_sum_subset_convolution_dp_u.cpp) | [AtCoder](https://atcoder.jp/contests/dp/tasks/dp_u) | 現行AC | [AC](https://atcoder.jp/contests/dp/submissions/81669125) | 3 ms |
 | [minimum\_cost\_spanning\_tree\_packing\_local](submissions/minimum_cost_spanning_tree_packing_local.cpp) | ローカル | ローカル補足 | — | — |
 | [minimum\_cost\_spanning\_tree\_packing\_reference](submissions/minimum_cost_spanning_tree_packing_reference.cpp) | ローカル | ローカル補足 | — | — |
 | [minimum\_diameter\_spanning\_tree](submissions/minimum_diameter_spanning_tree.cpp) | [Library Checker](https://judge.yosupo.jp/problem/minimum_diameter_spanning_tree) | 現行AC | [AC](https://judge.yosupo.jp/submission/425824) | 10 ms |

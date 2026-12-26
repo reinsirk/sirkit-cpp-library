@@ -139,6 +139,7 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 - [素数の個数](prime_counting.md)
 - [べき乗塔の剰余](tetration_mod.md)
 - [集合冪級数と部分集合畳み込み](set_power_series.md)
+- [和を最小化する部分集合畳み込み](min_sum_subset_convolution.md)
 - [区間のXOR基底](range_xor_basis.md)
 - [分割数・ベル数・スターリング数・撹乱順列](combinatorial_sequences.md)
 - [多項式の累積和](polynomial_prefix_sum.md)

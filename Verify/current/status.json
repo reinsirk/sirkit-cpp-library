@@ -11477,6 +11477,31 @@
       }
     },
     {
+      "id": "min_sum_subset_convolution_dp_u",
+      "title": "U - Grouping",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/dp/tasks/dp_u",
+      "libraries": [
+        "Math/Min_Sum_Subset_Convolution.cpp"
+      ],
+      "source_hashes": {
+        "Math/Min_Sum_Subset_Convolution.cpp": "9df8df8061c3bd34bbcc5aaba44d2413a78f66b9c05f85779397371808738a15"
+      },
+      "submission": "Verify/current/submissions/min_sum_subset_convolution_dp_u.cpp",
+      "submission_sha256": "96325b0a48e830113cfb0e254dfa27927d10aa9b283174a2a7e1c862983af9bb",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/dp/submissions/81669125",
+        "submission_sha256": "96325b0a48e830113cfb0e254dfa27927d10aa9b283174a2a7e1c862983af9bb",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 3
+      }
+    },
+    {
       "id": "minimum_cost_spanning_tree_packing_local",
       "title": "辺を共有しない全域木を指定本数作る最小費用を求める",
       "status": "local_only",
@@ -21909,7 +21934,7 @@
     }
   ],
   "counts": {
-    "current_ac": 782,
+    "current_ac": 783,
     "source_changed": 17,
     "tests_changed": 0,
     "unsubmitted": 0,

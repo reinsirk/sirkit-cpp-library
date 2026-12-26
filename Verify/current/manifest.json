@@ -230017,6 +230017,192 @@
       }
     },
     {
+      "id": "min_sum_subset_convolution_dp_u",
+      "libraries": [
+        "Math/Min_Sum_Subset_Convolution.cpp"
+      ],
+      "driver": "Verify/current/drivers/min_sum_subset_convolution_dp_u_main.cpp",
+      "title": "U - Grouping",
+      "problem_url": "https://atcoder.jp/contests/dp/tasks/dp_u",
+      "selection_reason": "各集合の得点を符号反転して1組の費用とし、全体の最小費用分割を求める。最大の添字を含む組と残りの最適分割の費用を、部分集合畳み込みで合わせる。",
+      "coverage": [
+        "min_sum_set_partition",
+        "最小和の部分集合畳み込みによる分割費用の計算",
+        "全員を別々の組にする場合と同じ組にする場合",
+        "負の費用と32ビットを超える和"
+      ],
+      "limitations": "判定は最小費用だけを使う。復元した組の被覆、任意の費用表、畳み込みで最小値を達成する部分集合、整数の境界はローカルテストで照合する。",
+      "samples": [
+        {
+          "input": "3\n0 10 20\n10 0 -100\n20 -100 0\n",
+          "output": "20\n",
+          "source": "https://atcoder.jp/contests/dp/tasks/dp_u",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "2\n0 -10\n-10 0\n",
+          "output": "0\n",
+          "source": "https://atcoder.jp/contests/dp/tasks/dp_u",
+          "origin": "AtCoder公式入力例2。"
+        },
+        {
+          "input": "4\n0 1000000000 1000000000 1000000000\n1000000000 0 1000000000 1000000000\n1000000000 1000000000 0 -1\n1000000000 1000000000 -1 0\n",
+          "output": "4999999999\n",
+          "source": "https://atcoder.jp/contests/dp/tasks/dp_u",
+          "origin": "AtCoder公式入力例3。"
+        },
+        {
+          "input": "16\n0 5 -4 -5 -8 -4 7 2 -4 0 7 0 2 -3 7 7\n5 0 8 -9 3 5 2 -7 2 -7 0 -1 -4 1 -1 9\n-4 8 0 -9 8 9 3 1 4 9 6 6 -6 1 8 9\n-5 -9 -9 0 -7 6 4 -1 9 -3 -5 0 1 2 -4 1\n-8 3 8 -7 0 -5 -9 9 1 -9 -6 -3 -8 3 4 3\n-4 5 9 6 -5 0 -6 1 -2 2 0 -5 -2 3 1 2\n7 2 3 4 -9 -6 0 -2 -2 -9 -3 9 -2 9 2 -5\n2 -7 1 -1 9 1 -2 0 -6 0 -6 6 4 -1 -7 8\n-4 2 4 9 1 -2 -2 -6 0 8 -6 -2 -4 8 7 7\n0 -7 9 -3 -9 2 -9 0 8 0 0 1 -3 3 -6 -6\n7 0 6 -5 -6 0 -3 -6 -6 0 0 5 7 -1 -5 3\n0 -1 6 0 -3 -5 9 6 -2 1 5 0 -2 7 -8 0\n2 -4 -6 1 -8 -2 -2 4 -4 -3 7 -2 0 -9 7 1\n-3 1 1 2 3 3 9 -1 8 3 -1 7 -9 0 -6 -8\n7 -1 8 -4 4 1 2 -7 7 -6 -5 -8 7 -6 0 -9\n7 9 9 1 3 2 -5 8 7 -6 3 0 1 -8 -9 0\n",
+          "output": "132\n",
+          "source": "https://atcoder.jp/contests/dp/tasks/dp_u",
+          "origin": "AtCoder公式入力例4。"
+        },
+        {
+          "input": "1\n0\n",
+          "output": "0\n",
+          "origin": "自作。1羽だけの場合。"
+        },
+        {
+          "input": "5\n0 7 -3 -3 -3\n7 0 -3 -3 -3\n-3 -3 0 7 -3\n-3 -3 7 0 -3\n-3 -3 -3 -3 0\n",
+          "output": "14\n",
+          "origin": "自作。2組のペアと単独の1羽だけが最適になる。"
+        },
+        {
+          "input": "16\n0 1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000\n1000000000 0 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000\n-1000000000 -1000000000 0 1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000\n-1000000000 -1000000000 1000000000 0 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000\n-1000000000 -1000000000 -1000000000 -1000000000 0 1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000\n-1000000000 -1000000000 -1000000000 -1000000000 1000000000 0 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000\n-1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 0 1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000\n-1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 1000000000 0 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000\n-1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 0 1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000\n-1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 1000000000 0 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000\n-1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 0 1000000000 -1000000000 -1000000000 -1000000000 -1000000000\n-1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 1000000000 0 -1000000000 -1000000000 -1000000000 -1000000000\n-1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 0 1000000000 -1000000000 -1000000000\n-1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 1000000000 0 -1000000000 -1000000000\n-1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 0 1000000000\n-1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 1000000000 0\n",
+          "output": "8000000000\n",
+          "origin": "自作。8組のペアが最適で、得点の合計は32ビットを超える。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/dp/submissions/81666540",
+        "https://atcoder.jp/contests/dp/submissions/81668015",
+        "https://atcoder.jp/contests/dp/submissions/81669125"
+      ],
+      "stamp_submission": "line",
+      "gcc_optimization": "O3",
+      "group": "min_sum_subset_convolution_20261226",
+      "judge_record": {
+        "id": "min_sum_subset_convolution_dp_u",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/dp/submissions/81669125",
+        "url_kind": "submission",
+        "problem_url": "https://atcoder.jp/contests/dp/tasks/dp_u",
+        "checked_at_utc": "2026-12-26T09:40:49.708942+00:00",
+        "matched_current_generation": true,
+        "needs_resubmission": false,
+        "source_hashes": {
+          "Math/Min_Sum_Subset_Convolution.cpp": "9df8df8061c3bd34bbcc5aaba44d2413a78f66b9c05f85779397371808738a15"
+        },
+        "driver_sha256": "a6bba82a8f146cba2f1183bacc02896c359024a71602734bf1895a27da3a16d6",
+        "support_source_hashes": {
+          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        },
+        "submission_sha256": "96325b0a48e830113cfb0e254dfa27927d10aa9b283174a2a7e1c862983af9bb",
+        "submitted_stamp_sha256": "4f57f46fdf76736b1f5e82ac45c27a73fab88c373d6c76cbd973b44bfb74db2d",
+        "user": "reinsirk",
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_file_lf_sha256": "f26c3eace62cda082c2ab68d30e6ec97efdfc970a76244868e42449ad3e8f5d0",
+        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/dp/submissions/81668015",
+        "submission_time": "2026-12-26T18:39:54+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 100,
+        "time_ms": 3,
+        "memory_kib": 4912,
+        "code_bytes": 43036,
+        "evidence_kind": "atcoder_user_confirmed",
+        "code_length_matches_local_crlf": true,
+        "submitted_source_downloaded": false,
+        "evidence_image_sha256": "9b84eaa7f62d56d573118911ec533e99a541fa2ecb853ece822f3e76318d75b1",
+        "history": [
+          {
+            "id": "min_sum_subset_convolution_dp_u",
+            "status": "AC",
+            "url": "https://atcoder.jp/contests/dp/submissions/81668015",
+            "url_kind": "submission",
+            "problem_url": "https://atcoder.jp/contests/dp/tasks/dp_u",
+            "checked_at_utc": "2026-12-26T08:48:13.825446+00:00",
+            "matched_current_generation": true,
+            "needs_resubmission": false,
+            "source_hashes": {
+              "Math/Min_Sum_Subset_Convolution.cpp": "24fc0ece1dc16de10e31972b67c4f27d40ae5c16e491ca48e86da920d5835f6b"
+            },
+            "driver_sha256": "a6bba82a8f146cba2f1183bacc02896c359024a71602734bf1895a27da3a16d6",
+            "support_source_hashes": {
+              "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+            },
+            "submission_sha256": "607fc1c2f720d24f85d7a97b57310bd1dd790054cba0a4a29cf078e478d4b3e9",
+            "submitted_stamp_sha256": "04c95cc9dcae44f5502a1ff3f9b153782e550ca22ba481553e32f14e6521c6a7",
+            "user": "reinsirk",
+            "submission_url_evidence": "user_annotation_in_local_submission_file",
+            "submitted_file_lf_sha256": "87b22ae41e4106bf5592efacacd7e8a0a68f080d8f326bbcca601253f5ff21f2",
+            "embedded_submission_url_at_upload": "https://atcoder.jp/contests/dp/submissions/81666540",
+            "submission_time": "2026-12-26T17:44:57+09:00",
+            "language": "C++23 (GCC 15.2.0)",
+            "score": 100,
+            "time_ms": 3,
+            "memory_kib": 4808,
+            "code_bytes": 38657,
+            "evidence_kind": "atcoder_user_confirmed",
+            "code_length_matches_local_crlf": true,
+            "submitted_source_downloaded": false,
+            "evidence_image_sha256": "939c9af4ec6a834e70ca3e6b5807a84870209dd69ab64399302d89375fdd40a6",
+            "history": [
+              {
+                "id": "min_sum_subset_convolution_dp_u",
+                "status": "AC",
+                "url": "https://atcoder.jp/contests/dp/submissions/81666540",
+                "url_kind": "submission",
+                "problem_url": "https://atcoder.jp/contests/dp/tasks/dp_u",
+                "checked_at_utc": "2026-12-26T07:36:19.735321+00:00",
+                "matched_current_generation": true,
+                "submission_url_evidence": "user_annotation_in_local_submission_file",
+                "submitted_stamp_sha256": "7b625f85dda473389adcd3a3b6aecce72c5756bde45308a87a9fb100da170464",
+                "submitted_file_lf_sha256": "1977ea4191e38a9f5a4b810b957c0ae4dba7767e9811b3e9733ef5dfaacdcc67",
+                "embedded_submission_url_at_upload": null,
+                "source_hashes": {
+                  "Math/Min_Sum_Subset_Convolution.cpp": "5b72719a9ae9d85810523c12f8eac6bfaf999cb6e48ccd5a9864e2047102b199"
+                },
+                "driver_sha256": "bb238c08dad7d0789ba36a4421984cdfb05bb962e125b8ca67078cc56341dc97",
+                "submission_sha256": "4f09a8653c2fa9f9883788a7baa824a4b5bf2dbdd952cba5e0b4752968271289",
+                "submission_time": "2026-12-26T16:34:26+09:00",
+                "language": "C++23 (GCC 15.2.0)",
+                "score": 100,
+                "time_ms": 21,
+                "memory_kib": 6720,
+                "code_bytes": 29872,
+                "evidence_kind": "atcoder_user_confirmed",
+                "code_length_matches_local_crlf": true,
+                "submitted_source_downloaded": false,
+                "evidence_image_sha256": "995684de0006991cd7f89a282b79f6823dadd5fcdd2878dba3aac08987d68b05",
+                "user": "reinsirk"
+              }
+            ]
+          }
+        ]
+      },
+      "source_hashes": {
+        "Math/Min_Sum_Subset_Convolution.cpp": "9df8df8061c3bd34bbcc5aaba44d2413a78f66b9c05f85779397371808738a15"
+      },
+      "submission_sha256": "96325b0a48e830113cfb0e254dfa27927d10aa9b283174a2a7e1c862983af9bb",
+      "submission": "Verify/current/submissions/min_sum_subset_convolution_dp_u.cpp",
+      "bytes": 41949,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "a6bba82a8f146cba2f1183bacc02896c359024a71602734bf1895a27da3a16d6",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "compile_settings": {
+        "gcc_optimization": "O3"
+      }
+    },
+    {
       "id": "mo_2d_grid_filling",
       "libraries": [
         "Algorithm/Mo_2D.cpp"
