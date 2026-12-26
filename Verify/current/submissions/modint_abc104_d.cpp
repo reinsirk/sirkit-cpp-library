@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 5f209331fe871daacd8d3fb81226878efa163750b436226138274d5afb100bbc
 // Verify: https://atcoder.jp/contests/abc104/tasks/abc104_d
+// Submission: https://atcoder.jp/contests/abc104/submissions/81668308
 
 // Library: Math/ModInt.cpp
 // SPDX-License-Identifier: CC0-1.0

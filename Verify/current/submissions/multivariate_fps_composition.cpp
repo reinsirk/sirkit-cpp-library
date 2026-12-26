@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 3d98dbeb58a33bb74f4d8c0ab6e083fac93be561f0911da78cb737fb4285c9be
 // Verify: https://atcoder.jp/contests/xmascon24/tasks/xmascon24_c
-// Submission: https://atcoder.jp/contests/xmascon24/submissions/81647401
+// Submission: https://atcoder.jp/contests/xmascon24/submissions/81668023
 
 // Library: Math/Multivariate_FPS_Composition.cpp
 // SPDX-License-Identifier: CC0-1.0
