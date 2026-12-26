@@ -26,14 +26,19 @@ printf 'aabbb\n' | ./Auto/template/build/weighted_automaton/weighted_automaton
 
 | やりたいこと | 用意するもの | マニュアル |
 | --- | --- | --- |
-| 文字列から個数や得点を計算する | 文字集合、短い文字列の答えを返す関数、状態の成分数の上限（省略時は自動探索） | [自動DP](weighted_automaton.md) |
-| 文字列が条件を満たすか判定する | 文字集合、真偽を返す関数、状態数の上限または反例を探す関数 | [有限オートマトン（DFA）](dfa.md) |
-| 数列の続きを求める | 先頭から連続した項、位数と次数の探索範囲 | [多項式係数の漸化式](recurrence.md) |
-| 多項式の非零項を求める | 次数と項数の上限、代入結果を返す関数 | [疎多項式補間](sparse_interpolation.md) |
-| 隣り合う区間の集計結果をまとめる | 配列の例と、区間の答えを返す関数 | [区間モノイド](monoid.md) |
-| 先頭の削除や末尾への追加のたびに集計する | 長さの異なる窓の例と、窓の答えを返す関数 | [窓の増分処理](incremental.md) |
-| 目的値を最適にする並べ方を探す | 要素のペア、小さな要素列、順序を採点する関数 | [貪欲な整列規則](greedy.md) |
-| 独立した入力の答えを並列に求める | 入力の一覧、1件の答えを返す関数 | [オラクルの並列評価](oracle_batch.md) |
+| 文字列から個数や得点を計算する | 文字集合、短い文字列の答えを返す関数、状態の成分数の上限（省略時は自動探索） | [自動DP](weighted_automaton.md) · [設定](weighted_automaton.md#オプション) |
+| 文字列が条件を満たすか判定する | 文字集合、真偽を返す関数、状態数の上限または反例を探す関数 | [有限オートマトン（DFA）](dfa.md) · [設定](dfa.md#dfalearningoptions) |
+| 数列の続きを求める | 先頭から連続した項、位数と次数の探索範囲 | [多項式係数の漸化式](recurrence.md) · [設定](recurrence.md#オプション) |
+| 多項式の非零項を求める | 次数と項数の上限、代入結果を返す関数 | [疎多項式補間](sparse_interpolation.md) · [設定](sparse_interpolation.md#オプション) |
+| 隣り合う区間の集計結果をまとめる | 配列の例と、区間の答えを返す関数 | [区間モノイド](monoid.md) · [設定](monoid.md#オプション) |
+| 先頭の削除や末尾への追加のたびに集計する | 長さの異なる窓の例と、窓の答えを返す関数 | [窓の増分処理](incremental.md) · [設定](incremental.md#オプション) |
+| 目的値を最適にする並べ方を探す | 要素のペア、小さな要素列、順序を採点する関数 | [貪欲な整列規則](greedy.md) · [設定](greedy.md#オプション) |
+| 独立した入力の答えを並列に求める | 入力の一覧、1件の答えを返す関数 | [オラクルの並列評価](oracle_batch.md) · [設定](oracle_batch.md#オプション) |
+
+**`state_bound` を省略できるかは、使う機能によって異なります。**
+
+- [自動DP](weighted_automaton.md#オプション)のテンプレートは省略したまま動きます。必要な成分数を自動で探し、調べた入力の範囲で答えを照合します。
+- [DFA](dfa.md#テンプレートの設定)のテンプレートは状態数の上限を指定します。省略したい場合は、[反例を探す関数を渡す方法](dfa.md#反例を探す関数を渡す)を使います。
 
 区間・窓・整列のどれを使うか迷ったら、[3つのデモの比較](synthesis.md)も参照してください。
 
@@ -43,9 +48,11 @@ printf 'aabbb\n' | ./Auto/template/build/weighted_automaton/weighted_automaton
 
 **`Auto/work/<機能名>/` を編集します。** 例えば二進文字列に `101` が含まれるかを判定する DFA では、`Auto/work/dfa/` の次のファイルを使います。リンク先は原本です。
 
-- [dfa_generate.cpp](template/dfa/dfa_generate.cpp) に文字集合、状態数の上限、短い文字列の答えを返す `brute` を書きます。探す文字列を `010` に変えるには、`brute` の `"101"` を `"010"` に変えます。
+- [dfa_generate.cpp](template/dfa/dfa_generate.cpp) で文字集合 `alphabet`、状態数の上限 `state_bound`、文字列長の上限 `max_length`、判定関数 `brute` を設定します。探す文字列を `010` に変えるには、`brute` の `"101"` を `"010"` に変えます。
 - [dfa.hpp.in](template/dfa/dfa.hpp.in) は出力するヘッダーのひな形です。生成する関数にコメントを付けたいときは、ここに書きます。判定条件だけを変える場合は編集不要です。
 - [dfa_solution.cpp](template/dfa/dfa_solution.cpp) に問題の入出力を書きます。答えを `1` / `0` から `Yes` / `No` に変えるときは、このファイルを編集します。
+
+[DFA の設定例と上限の決め方](dfa.md) · [全5項目の既定値とエラーの読み方](dfa.md#dfalearningoptions)
 
 `max_length` には、学習と検証で `brute` に渡せる文字列の最大バイト数を指定します。`101` を探す例では、空文字列から6文字までを使います。上限を超える問い合わせが必要になると、生成を中止します。生成後の `accepts` には6文字を超える入力も渡せます。
 
@@ -137,11 +144,13 @@ printf '5\n-2 3 -1 4 -5\n' | ./build/interval_monoid/interval_monoid  # 6
 
 ### 機能のフォルダからビルドする
 
-初回設定後は `Auto/work` の各機能のフォルダでもビルドできます。例えば `Auto/work/weighted_automaton` で次を実行すると、`Auto/template/build/CMakeCache.txt` に保存した `ACL_ROOT` を使います。
+**各機能のフォルダで初めてビルドするときは、そのフォルダで一度だけ初回設定が必要です。** `Auto/template` で設定しても、`Auto/work/weighted_automaton/build` は作られません。
+
+例えば `Auto/work/weighted_automaton` で次を実行します。`build is not a directory` や `could not load cache` と表示された場合も、最初の行から実行してください。
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release  # このフォルダでの初回のみ
+cmake --build build                            # 2回目以降はここから
 printf 'aabbb\n' | ./build/weighted_automaton  # 6
 ```
 

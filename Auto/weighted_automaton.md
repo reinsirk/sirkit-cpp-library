@@ -4,7 +4,7 @@
 
 短い文字列に対して答えを返す愚直解から、文字列を先頭から1文字ずつ読んで個数や得点を求めるDPを推定します。推定したDPは、単独で動く C++ コードとして出力できます。
 
-関数と型は `sirkit::synthesis` 名前空間にあります。利用するには `#include <sirkit/synthesis/weighted_automaton.hpp>` を追加します。 [使用例](#使用例)
+関数と型は `sirkit::synthesis` 名前空間にあります。利用するには `#include <sirkit/synthesis/weighted_automaton.hpp>` を追加します。 [オプション](#オプション) · [使用例](#使用例)
 
 ## 関数
 
@@ -110,18 +110,84 @@ WeightedAutomaton<Field> deserialize_weighted_automaton<Field>(
 
 整数版では愚直解の戻り値とモデルの係数、評価中の各積と和が指定した整数型に収まる必要があります。復元中の分数や `sirkit::Fraction` 版では、各演算の既約分数の分子と分母が `int64_t` に収まる必要があります。範囲を超えると `std::overflow_error`、整数で表せない出力を検出すると `std::domain_error` が出ます。愚直解の中のオーバーフローは呼び出し側で防いでください。
 
-### 愚直解に渡す文字列の長さ
+## オプション
 
-例えば、後述の ABC104 D の愚直解 `brute` を8文字までの入力で使うには、次のように指定します。
+`Auto/work/weighted_automaton` で初めてビルドするときは、先に `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release` を実行します。設定を編集したら `cmake --build build` で再生成できます。[機能ごとのビルド手順](README.md#機能のフォルダからビルドする)
+
+**テンプレートでは `state_bound` を省略しています。** [生成プログラム](template/weighted_automaton/weighted_automaton_generate.cpp)の作業用コピー `Auto/work/weighted_automaton/weighted_automaton_generate.cpp` で、まず次の4か所を問題に合わせてください。
+
+- `Field` は答えを計算する型です。例では `atcoder::modint998244353` で、998244353 で割った余りを求めます。
+- `alphabet` は入力に現れる文字を重複なく並べた文字列です。例の `"ab"` は `a` と `b` の2種類です。
+- `brute` は短い文字列を受け取り、答えを `Field` で返します。例では部分列 `ab` の個数を数えます。空文字列の答えも必要です。
+- `max_length` は愚直解に渡せる最大バイト数です。例では8を `max_query_length` に渡します。DPの成分数を制限する `state_bound` とは独立に決められます。
+
+### 設定を渡す
+
+例えば、部分列 `ab` を数える例に検算用の入力を追加するには、`main` の `const auto result = ...;` を次のコードに置き換えます。指定しなかった項目には `WeightedRecoveryOptions` の既定値が使われます。
 
 ```cpp
+const std::string_view checks[] = {"aabbb", "bbbaaa"};
+synth::WeightedRecoveryOptions options;
+options.max_query_length = max_length;
+options.validation_words = checks;
 const auto result = synth::recover_weighted_automaton<Field>(
-    "ABC?", brute, {.max_query_length = 8});
+    alphabet, brute, options);
 ```
 
-`max_query_length` は愚直解に1回で渡す文字列の最大バイト数です。既定では長さを制限しません。0を指定すると空文字列だけを許します。`state_bound` を指定した場合も有効です。推定後の `evaluate` にはこの制限はありません。
+`"aabbb"` の答えは6、`"bbbaaa"` は0です。自動探索では、検算で不一致が見つかると成分数の上限を増やして再試行します。検算を通っても、未知の入力に対して正しいとは限りません。
+
+### 愚直解に渡す文字列の長さ
+
+#### `max_query_length`　1語の長さ（既定は制限なし）
+
+
+API の既定値は `std::numeric_limits<std::size_t>::max()` です。0を指定すると空文字列だけを許します。`state_bound` を指定した場合も有効です。推定後の `evaluate` にはこの制限はありません。
 
 Auto は上限以内の文字列だけを照合用に生成します。学習にもっと長い文字列が必要になった場合や、`validation_words` に上限を超える文字列を指定した場合は、その文字列を愚直解に渡す前に `std::length_error` が出ます。
+
+### `validation_words`　追加で検算する文字列（既定は空）
+
+答えが変わる境界や、間違いやすい入力を指定します。`alphabet` にない文字を含むと `std::invalid_argument` になります。文字列と `std::string_view` の配列は、推定が終わるまで保持してください。
+
+### `max_oracle_calls`　愚直解を呼ぶ回数（既定値 1,000,000）
+
+推定と検算の合計です。自動探索では上限を変えて再試行した分も含みます。同じ文字列の答えは再利用します。実際の回数は `result.oracle_calls` で確認できます。
+
+### `max_suffixes`　調べる接尾辞の個数（既定値 100,000）
+
+接頭辞の後ろに付けて状態を区別する文字列を、空文字列も含めて数えます。上限を `D`（1以上）とすると、通常は長さ `D-1` 以下の接尾辞をすべて調べます。`"ab"` では上限3で7個、上限4で15個になります。
+
+### `max_word_bytes`　保存する文字列の合計（既定値 16,000,000 バイト）
+
+接頭辞、接尾辞、問い合わせの記録、自動で用意した検算用の文字列などの長さを数えます。文字列を管理するデータ構造や行列のメモリは含みません。
+
+### `max_matrix_elements`　表や行列の要素数（既定値 4,000,000）
+
+状態の違いを調べる表や、文字ごとの更新行列を作る際の上限です。単位は要素数です。例えば同じ要素数でも、分数と剰余では必要なメモリが異なります。
+
+### `oracle_threads`　愚直解の並列実行数（既定値 1）
+
+1なら逐次実行し、0は `std::invalid_argument` になります。1回の計算が重く、複数の入力を同時に処理しても安全な場合に増やします。
+
+### `assume_state_bound`　成分数の上限を保証するか（既定値 `false`）
+
+`state_bound` を明示し、その個数で全入力を処理できると証明できた場合だけ `true` にします。上限を試しに指定するときは `false` のままにします。[保証の違い](#上限と照合の設定)も参照してください。
+
+### `random_suffix_trials`　接尾辞の抽出を試す回数（既定値 0）
+
+0なら全列挙します。正の値を指定すると、接尾辞をランダムに抽出します。重複があるため、指定回数と得られる個数は一致しない場合があります。`state_bound` の省略時や `assume_state_bound = true` との併用時は、正の値を指定できません。
+
+### `seed`　乱数の種（既定値 0）
+
+自動探索の検算用の文字列と、ランダムに抽出する接尾辞に使います。同じ環境で同じ試行を再現するときは固定し、別の入力でも試したいときは変えてください。
+
+### 上限に達したとき
+
+`std::length_error` が出たら、エラー文に対応する設定を確認します。
+
+- `max_query_length` は1語の長さ、`oracle call budget` は `max_oracle_calls`、`storage budget` は `max_word_bytes` を確認します。
+- `suffix budget` は `max_suffixes`、`max_oracle_calls`、`max_matrix_elements` のうち最も小さい値を確認します。
+- `row-basis budget` や `transition matrix budget` は `max_matrix_elements` を確認します。成分数の上限を大きめに指定した場合は、必要な個数も見直してください。
 
 ### 上限と照合の設定
 
@@ -140,10 +206,6 @@ Auto は上限以内の文字列だけを照合用に生成します。学習に
 上限が正しいと証明できた場合は `assume_state_bound = true` を指定できます。Auto は呼び出し側が示した上限を前提にします。既定の方法で短い接尾辞をすべて調べると、その前提のもとで全入力に対して正しい最小次元のモデルが得られ、`result.assurance` は `Assurance::proven` になります。Auto 自身が上限の正しさを検証するわけではありません。文字集合が空の場合は空文字列だけを調べればよいので、指定を省略しても `proven` です。
 
 観測できた独立な状態が上限を超えた場合や、照会した答えとモデルが食い違った場合は `std::domain_error` が出ます。上限が小さいと、照会した語だけで一致する候補が返ることもあります。上限0で返せるのは、常に0を返すモデルだけです。
-
-上限を `D`（1以上）とすると、既定では長さ `D-1` 以下の語を接尾辞として全列挙します。アルファベットが `"ab"` なら、上限3で7個、上限4で15個です。`max_suffixes`、`max_oracle_calls`、`max_word_bytes`、`max_matrix_elements` でそれぞれ接尾辞数、照会数、語の保存量、行列などの要素数を制限でき、制限を超えると `std::length_error` が出ます。
-
-`random_suffix_trials` を正にすると `seed` を使って接尾辞を抽出します。この設定と `assume_state_bound = true` の併用はできません。`oracle_threads` の既定値は1です。増やす場合は愚直解を複数スレッドから同時に呼べるようにしてください。
 
 ## 使用例
 

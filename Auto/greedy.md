@@ -18,6 +18,54 @@ smith_weighted_completion_order() -> GreedySynthesisResult<2>
 - `holdouts` は、整列規則が最適な順序を返すか照合するための小さな要素列の集まりです。1件は `std::vector<GreedyItem<F>>` です。
 - `objective` は順列全体を `std::span<const GreedyItem<F>>` で受け取り、大小を比較できる目的値を返します。既定では最小化し、`options.maximize = true` で最大化します。
 
+## テンプレートの設定
+
+[初回設定](README.md#cmake-の初回設定)の後、`Auto/work/greedy/greedy_generate.cpp` を編集します。[原本](template/greedy/greedy_generate.cpp)では、所要時間と重みを持つ仕事を並べます。
+
+- `kFeatures = 2` は仕事1件の特徴量の数です。1以上を指定します。特徴量の数や順番を変えるときは、`cost`、入力例、[解答側の入出力と費用計算](template/greedy/greedy_solution.cpp)もそろえます。
+- `cost` が採点関数 `objective` です。この例では各仕事の完了時刻と重みの積を足します。
+- `pairs` が `exchange_pairs` です。順番を入れ替えると費用が変わるペアを用意します。
+- `validation` が `holdouts` です。ペアとは別の短い列を用意します。規則が同順位とみなす仕事を含めると、並べ方によって費用が変わるケースも検査できます。
+
+## オプション
+
+`synthesize_greedy_order` と `find_greedy_counterexample` の第4引数に `GreedySynthesisOptions` を渡します。テンプレートは既定値を使います。次の例では、候補を8個、検査する仕事を1列あたり3件、採点を合計18回までに制限します。`main` 内の `result` を求める行を置き換えてください。
+
+```cpp
+synth::GreedySynthesisOptions options;
+options.max_candidates = 8;
+options.max_holdout_items = 3;
+options.max_oracle_calls = 18;
+const auto result = synth::synthesize_greedy_order<kFeatures>(
+    pairs, validation, cost, options);
+```
+
+### `maximize`　最小化と最大化の切り替え（既定値 `false`）
+
+`false` は費用を最小にする順序を探します。利益のように大きい値を優先するなら `options.maximize = true;` とします。反例を探すときも同じ向きを指定します。
+
+### `max_candidates`　比較規則の候補数（既定値 128）
+
+特徴量が `F` 個なら、単独の特徴量と2つの特徴量の比について昇順と降順を試すため、候補は `2 * F * F` 個です。この例では8個です。上限が足りないと探索を始める前に停止します。比較規則を自分で渡す `find_greedy_counterexample` では使いません。
+
+### `max_holdout_items`　全順列を調べる1列の要素数（既定値 8）
+
+`validation` の各列、または反例を探すために渡した列に適用します。異なる仕事が8件なら、1列で40,320通りを採点します。生成した比較関数で並べる提出時の仕事数には、この制限はありません。
+
+### `max_oracle_calls`　採点関数の呼び出し回数（既定値 100,000）
+
+1回の探索で使える合計回数です。異なる仕事のペアは両順序で2回、同じ仕事どうしのペアは0回です。検査用の列では、異なる順列を1回ずつ採点します。原本の例では、3ペアで6回、3件ずつの2列で12回、合計18回です。反例探索では指定した1列の順列だけを採点します。
+
+### 探索が止まったとき
+
+- `std::length_error` のメッセージが `greedy comparator candidate budget exhausted` なら、`max_candidates` が候補数以上か確認します。
+- `greedy holdout item budget exhausted` なら1列を短くするか `max_holdout_items` を増やします。`greedy objective call budget exhausted` なら検査する順列数を減らすか `max_oracle_calls` を増やします。
+- `No matching greedy order.` は候補がすべて落ちたことを表します。採点の向き、特徴量の順番、途中計算の桁あふれを確認します。目的値が `NaN` の場合は `std::invalid_argument` になります。
+
+### 結果の読み方
+
+`result->oracle_calls` が採点回数、`result->holdout_permutations` が検査した順列数、`result->surviving_candidates` が残った規則数です。複数残れば先頭の規則を返します。異なる順列が2通り以上ある検査用の列を使うと `result->assurance` は `empirically_verified`、それ以外は `unverified` です。どちらも未知の入力での最適性は保証しません。
+
 ## 仕事を並べて費用を求める
 
 ```cpp
@@ -65,7 +113,7 @@ const auto bad = synth::find_greedy_counterexample<2>(slow_first, jobs, cost);
 if (bad) std::cout << cost(bad->sorted) << ' ' << cost(bad->better) << '\n'; // 88 27
 ```
 
-`sorted` は比較規則が許す順序、`better` はそれより良い順序です。`std::nullopt` は渡した仕事列に反例がなかったことを示します。どちらの探索も第4引数は `GreedySynthesisOptions` です。全列挙する1列の長さは `max_holdout_items`（既定8）、目的関数の呼び出しは `max_oracle_calls`（既定10万）で制限します。
+`sorted` は比較規則が許す順序、`better` はそれより良い順序です。`std::nullopt` は渡した仕事列に反例がなかったことを示します。
 
 ## 最適な規則が分かっている場合
 

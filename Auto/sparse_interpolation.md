@@ -4,6 +4,20 @@
 
 多項式に値を代入する関数を用意すると、係数が0でない項を復元できます。
 
+[テンプレートの設定](#テンプレートの設定) · [全7オプション](#オプション) · [復元できないとき](#復元できないとき)
+
+## テンプレートの設定
+
+[初回設定](README.md#cmake-の初回設定)の後、`Auto/work/sparse_interpolation/sparse_interpolation_generate.cpp` を編集します。[原本](template/sparse_interpolation/sparse_interpolation_generate.cpp)では `3 - 2x + 7x^1000` を復元します。
+
+- **`Field`** は代入と係数計算に使う型です。原本の `sirkit::ModInt998244353` は998244353で割った余りを扱います。
+- **`brute(x)`** は与えられた `x` での値を返す愚直解です。`interpolate_sparse` の `oracle` に渡します。
+- **`max_degree = 1000`** は最大の指数の上限です。原本では最も次数が高い項が `7x^1000` です。
+- **`max_terms = 3`** は係数が0でない項数の上限です。定数項の3も数えます。この値は第2引数の `term_bound` に渡します。
+- **`verification_queries = 8`** は復元後の照合回数です。原本では復元に6回、照合に8回、合計14回 `brute` を呼び、ビルド時に `3 terms, 14 queries` と表示します。
+
+## 関数
+
 ```text
 interpolate_sparse<Field>(degree_bound, term_bound, oracle, options = {})
 interpolate_sparse<Field>(degree_bounds, term_bound, oracle, options = {})
@@ -14,7 +28,53 @@ interpolate_sparse<Field>(degree_bounds, term_bound, oracle, options = {})
 
 - `degree_bound` は許す最大の指数、`term_bound` は係数が0でない項の個数の上限です。例えば `3x^50 + 2` ではそれぞれ `50` と `2` で、定数項も1項に数えます。多変数版の次数上限は各変数の順に並べます。
 - `oracle` は単変数版では `Field` を、多変数版では各変数の値を並べた `std::span<const Field>` を受け取り、代入した結果を `Field` で返します。
-- `options` は `SparseInterpolationOptions` です。`verification_queries` に推定とは別の点で確かめる回数を指定します。既定は0回です。未使用の点が足りないと `std::length_error` になります。
+
+## オプション
+
+`SparseInterpolationOptions` を最後の引数に渡します。テンプレートの `main` にある `const auto fit = ...` を次のように置き換えると、愚直解の呼び出しを合計20回までに制限できます。
+
+```cpp
+sirkit::synthesis::SparseInterpolationOptions options;
+options.verification_queries = 8;
+options.max_oracle_calls = 20;
+const auto fit = sirkit::synthesis::interpolate_sparse<Field>(
+    max_degree, max_terms, brute, options);
+```
+
+### `assume_bounds`　上限の正しさを保証するか（既定値 `false`）
+
+次数と項数が指定範囲に収まると証明できるときだけ `true` にします。この前提で復元に成功すると `fit->assurance` は `Assurance::proven` になります。照合回数は変わりません。
+
+### `verification_queries`　追加で照合する点の数（既定値 0）
+
+推定に使わなかった点で、候補と愚直解の答えを比べます。`assume_bounds = false` なら、0回で `Assurance::unverified`、1回以上照合して一致すれば `Assurance::empirically_verified` です。未知の点での一致までは保証できません。
+
+### `seed`　乱数の初期値（既定値 0）
+
+候補の復元と照合点の選択に使います。同じ条件で結果を再現するときは固定し、別の照合点を試したいときは値を変えます。
+
+### `max_oracle_calls`　愚直解を呼べる回数（既定値 1,024）
+
+推定と照合の合計です。推定で必要な回数は最大で `term_bound` の2倍です。`fit->oracle_calls` が実際の合計、`fit->verification_calls` がそのうち照合に使った回数です。
+
+### `max_terms`　復元処理で扱う項数の上限（既定値 128）
+
+テンプレートの同名の定数は、多項式について利用者が見積もった項数です。こちらは処理量を制限する設定です。`term_bound` と次数範囲に収まる単項式の総数のうち、小さい方が `options.max_terms` 以下である必要があります。
+
+### `max_baby_steps`　指数の復元に使う表の大きさの上限（既定値 65,536）
+
+表の要素数を制限します。メモリを抑えるために小さくした場合、必要な表が収まらないと復元を中止します。
+
+### `oracle_threads`　愚直解を並行して呼ぶスレッド数（既定値 1）
+
+推定時の代入を並行して行います。照合は順番に行います。0を指定すると `std::invalid_argument` が発生します。2以上にする場合は、複数スレッドから同時に呼べる `brute` を用意します。
+
+## 復元できないとき
+
+- `No matching sparse polynomial` は、復元や照合に失敗して API が `std::nullopt` を返したときの表示です。定数項の数え忘れや、最大の指数が上限を超えていないかを確認します。
+- `sample or term budget exceeded` なら `options.max_terms` と `max_oracle_calls`、`baby-step budget exceeded` なら `max_baby_steps` を確認します。いずれも `std::length_error` です。
+- `insufficient unused verification points` は照合に使える点が足りないために起きる `std::length_error` です。`verification_queries` を減らします。
+- `degree box collides modulo p-1` は、次数の範囲が広すぎるときの `std::invalid_argument` です。[上限と計算量](#上限と計算量)の条件を確認します。
 
 ## 単変数の例
 
