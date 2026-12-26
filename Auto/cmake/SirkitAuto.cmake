@@ -57,6 +57,7 @@ function(sirkit_auto_solution name)
     if(NOT input_GENERATOR OR NOT input_MAIN OR input_UNPARSED_ARGUMENTS OR input_KEYWORDS_MISSING_VALUES)
         message(FATAL_ERROR "Usage: sirkit_auto_solution(name GENERATOR generate.cpp MAIN solution.cpp [HEADER name.hpp] [TEMPLATE name.hpp.in])")
     endif()
+    get_filename_component(input_MAIN "${input_MAIN}" ABSOLUTE)
     get_filename_component(input_GENERATOR "${input_GENERATOR}" ABSOLUTE)
     if(input_TEMPLATE)
         get_filename_component(input_TEMPLATE "${input_TEMPLATE}" ABSOLUTE)
@@ -80,10 +81,25 @@ function(sirkit_auto_solution name)
         VERBATIM)
     add_custom_target(${name}_header DEPENDS "${header}")
 
-    add_executable(${name} "${input_MAIN}")
-    add_dependencies(${name} ${name}_header)
-    target_include_directories(${name} PRIVATE "${directory}")
+    # Compile exactly the file that will be submitted.
+    set(submission "${CMAKE_CURRENT_BINARY_DIR}/${name}_submit.cpp")
+    set(merge "${_sirkit_auto_dir}/cmake/WriteSubmission.cmake")
+    add_custom_command(OUTPUT "${submission}"
+        COMMAND "${CMAKE_COMMAND}" "-Dsolution=${input_MAIN}" "-Dheader=${header}"
+                "-Doutput=${submission}" -P "${merge}"
+        DEPENDS ${name}_header "${header}" "${input_MAIN}" "${merge}"
+        VERBATIM)
+    add_executable(${name} "${submission}")
+    get_filename_component(solution_dir "${input_MAIN}" DIRECTORY)
+    target_include_directories(${name} PRIVATE "${solution_dir}" "${directory}")
     target_link_libraries(${name} PRIVATE sirkit_auto)
+endfunction()
+
+function(sirkit_reset_target target_name parent name)
+    add_custom_target(${target_name}
+        COMMAND "${CMAKE_COMMAND}" "-Dparent=${parent}" "-Dname=${name}"
+                -P "${_sirkit_auto_dir}/cmake/ResetWork.cmake"
+        VERBATIM)
 endfunction()
 
 # Seed only missing files. Never refresh an edited working copy.
@@ -105,6 +121,11 @@ function(sirkit_auto_template name)
        AND CMAKE_CURRENT_SOURCE_DIR STREQUAL "${SIRKIT_TEMPLATE_PARENT}/${name}"
        AND EXISTS "${SIRKIT_TEMPLATE_PARENT}/CMakeLists.txt")
         sirkit_prepare_work("${SIRKIT_TEMPLATE_PARENT}" "${name}" src)
+    endif()
+    get_filename_component(work_dir "${SIRKIT_TEMPLATE_PARENT}/../work/${name}" ABSOLUTE)
+    if(NOT SIRKIT_AUTO_TEST_ORIGINALS AND src STREQUAL work_dir AND
+       EXISTS "${SIRKIT_TEMPLATE_PARENT}/${name}/CMakeLists.txt")
+        sirkit_reset_target(reset_work "${SIRKIT_TEMPLATE_PARENT}" "${name}")
     endif()
     sirkit_auto_solution(${name} GENERATOR "${src}/${name}_generate.cpp"
                          MAIN "${src}/${name}_solution.cpp" HEADER "${name}.hpp"

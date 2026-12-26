@@ -12,7 +12,7 @@
 #include <vector>
 #endif
 
-// 1ファイルで提出するときは、次の行を greedy.hpp の中身に置き換え、#pragma once は省く。
+// ビルド時に次の行を展開した build/greedy_submit.cpp を提出する。
 #include "greedy.hpp"
 
 using namespace std;

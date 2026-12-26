@@ -12,7 +12,7 @@
 #include <stdexcept>
 #endif
 
-// 1ファイルで提出するときは、次の行を interval_monoid.hpp の中身に置き換え、#pragma once は省く。
+// ビルド時に次の行を展開した build/interval_monoid_submit.cpp を提出する。
 #include "interval_monoid.hpp"
 
 using namespace std;

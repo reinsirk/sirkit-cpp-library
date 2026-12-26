@@ -15,13 +15,15 @@ cmake --build build
 printf 'aabbb\n' | ./build/weighted_automaton
 ```
 
-`6` が出れば成功です。生成ヘッダーは `build/weighted_automaton.hpp`、実行ファイルは `build/weighted_automaton` です。**次からは作業中の機能のフォルダで `cmake --build build` を実行するだけです。** 機能を切り替えても初回設定は不要です。
+`6` が出れば成功です。**提出するファイルは `build/weighted_automaton_submit.cpp` です。** ヘッダーの内容はすでに入っています。生成ヘッダーは `build/weighted_automaton.hpp`、実行ファイルは `build/weighted_automaton` です。
 
-生成ヘッダーの先頭には、実際にビルドした `*_generate.cpp` の全文が行コメントで入ります。愚直解や設定値に加え、自分で書いたコメントも提出先に公開されるので、提出前に内容を確認してください。
+次からは作業中の機能のフォルダで `cmake --build build` を実行します。機能を切り替えても初回設定は不要です。
+
+提出用ファイルには生成記録も残ります。実際にビルドした `*_generate.cpp` の全文が行コメントで入ります。愚直解や設定値に加え、自分で書いたコメントも提出先に公開されるので、提出前に内容を確認してください。
 
 ひな形 `.hpp.in` は GitHub の原本へのリンクで参照できます。ヘッダーには両ファイルのパスと SHA-256、再生成コマンドも残ります。ひな形を編集した場合は、再生成に使えるように手元のファイルも保存してください。
 
-[編集するファイル](#どのファイルを編集するか) · [機能別の入出力例](#機能を選んでビルドする) · [外部の ACL を指定する](#cmake-の初回設定)
+[編集するファイル](#どのファイルを編集するか) · [作業用ファイルを初期化する](#作業用ファイルを初期化する) · [機能別の入出力例](#機能を選んでビルドする) · [外部の ACL を指定する](#cmake-の初回設定)
 
 ## ツール別マニュアル
 
@@ -61,13 +63,37 @@ printf 'aabbb\n' | ./build/weighted_automaton
 
 生成用と解答用の両方の `.cpp` に `using namespace std;` があるので、`vector` や `cout` をそのまま書けます。`<bits/stdc++.h>` を使えない環境では、`#else` 側にある標準ヘッダーを読み込みます。新しく使う機能に必要なヘッダーもそこに追加してください。
 
-**提出するのは解答側です。** 1ファイルで提出するときは、`dfa_solution.cpp` の `#include "dfa.hpp"` を生成されたヘッダーの中身に置き換えます。先頭の生成記録はコメントのまま残し、ヘッダー専用の `#pragma once` の行は省きます。`dfa.hpp` を直接編集すると、次の生成時に変更が消えます。
+#### 提出するファイル
+
+通常のビルドで `build/<機能名>_submit.cpp` ができます。例えば DFA なら、`dfa_solution.cpp` の `#include "dfa.hpp"` を生成ヘッダーの内容に置き換えた `build/dfa_submit.cpp` を提出します。修正するときは作業用ファイルを編集して再ビルドしてください。`build/` 内のファイルへの変更は再生成時に消えます。
+
+8種類のテンプレートのうち、`incremental` だけは提出先でも ACL の `<atcoder/modint.hpp>` が必要です。
 
 #### 作業用ファイルの作成と更新
 
 [初回設定](#cmake-の初回設定)を再実行しても、編集済みのファイルは上書きされません。CMake は各フォルダに `CMakeLists.txt`、2つの `.cpp`、`.hpp.in` のうち足りないファイルだけをコピーします。`Auto/work/` は Git の追跡対象外です。**自分の編集内容は Git から復元できない**ため、残したい解答は別の場所にも保存してください。
 
 以前の `*_generate.cpp` にヘッダーの出力処理を直接書いていた場合は、初回設定で `.hpp.in` を追加しても、生成用プログラムはそのままです。`Auto/template/<機能名>/` の原本と見比べて、ひな形を読み込む処理を作業用の `*_generate.cpp` に取り込んでください。
+
+### 作業用ファイルを初期化する
+
+**初期化すると、対象の4ファイルの編集内容は失われます。バックアップは作りません。** 残したい変更は先に保存してください。
+
+`Auto/work/<機能名>/` で次のコマンドを実行すると、その機能の `CMakeLists.txt`、`*_generate.cpp`、`*_solution.cpp`、`*.hpp.in` が原本に戻ります。自分で追加したファイルや `build/` 内の設定は残ります。
+
+```sh
+cmake --build build --target reset_work
+cmake --build build
+```
+
+提出用ファイルと実行ファイルは、2行目の再ビルドで更新されます。
+
+リポジトリのルートからも初期化できます。`reset_<機能名>` は指定した機能だけに、`reset_work` は全8機能に適用されます。
+
+| 初期化する範囲 | リポジトリのルートで実行するコマンド |
+| --- | --- |
+| 自動DPだけ | `cmake --build Auto/work/.cmake --target reset_weighted_automaton` |
+| 全8機能 | `cmake --build Auto/work/.cmake --target reset_work` |
 
 ### CMake の初回設定
 
@@ -87,7 +113,7 @@ Auto/work/
 │   ├── weighted_automaton_generate.cpp
 │   ├── weighted_automaton.hpp.in
 │   ├── weighted_automaton_solution.cpp
-│   └── build/                機能別の設定、生成ヘッダー、実行ファイル
+│   └── build/                機能別の設定、生成ヘッダー、提出用ファイル、実行ファイル
 └── dfa/                      ほかの機能も同じ配置
     └── build/
 ```
@@ -140,7 +166,7 @@ printf '1101\n' | ./Auto/work/dfa/build/dfa  # 1
 | [greedy](template/greedy/) | 仕事を並べ替えた後の完了時刻の重み付き和 | `2 7 1 2 9` | `27` |
 | [oracle_batch](template/oracle_batch/) | 指定した長さの二進文字列のうち、連続する `11` を含まないものの個数 | `5` | `13` |
 
-自動DP、フィボナッチ数、多項式、窓の合計は 998244353 で割った余りを返します。
+自動DP、配列の自動DP、フィボナッチ数、多項式、窓の合計は 998244353 で割った余りを返します。
 
 - `incremental` は1行に1操作を読み、その直後の合計を出します。`push x` で末尾に追加し、`pop` で先頭を削除します。`slide x` は空でない窓で先頭を削除し、末尾に `x` を追加します。生成ヘッダーは ACL の `<atcoder/modint.hpp>` を使います。
 - `greedy` の入力は仕事の数と、各仕事の所要時間・重みの組です。費用が符号なし64ビット整数に収まる例を使ってください。
@@ -168,7 +194,7 @@ printf '5\n-2 3 -1 4 -5\n' | ./Auto/work/interval_monoid/build/interval_monoid  
 
 ### ヘッダーだけを生成する
 
-リポジトリのルートでは、ターゲット名の末尾に `_header` を付けます。生成したヘッダーには解答用の `main` は含まれません。例えば `cmake --build Auto/work/.cmake --target dfa_header` の出力先は `Auto/work/dfa/build/dfa.hpp` です。
+リポジトリのルートでは、ターゲット名の末尾に `_header` を付けます。提出用ファイルを更新するには、`_header` を外してビルドします。生成したヘッダーには解答用の `main` は含まれません。例えば `cmake --build Auto/work/.cmake --target dfa_header` の出力先は `Auto/work/dfa/build/dfa.hpp` です。
 
 | コマンド | 出力先 |
 | --- | --- |
@@ -197,7 +223,7 @@ cmake --build build
 sirkit_auto_template(weighted_automaton)
 ```
 
-コピー先では、生成したヘッダーと実行ファイルが `build/` の直下にできます。ACL の場所を指定するときは、初回の設定に `-DACL_ROOT=/path/to/ac-library` を追加してください。
+コピー先では、生成ヘッダー、提出用ファイル、実行ファイルが `build/` の直下にできます。ACL の場所を指定するときは、初回の設定に `-DACL_ROOT=/path/to/ac-library` を追加してください。
 
 ## マニュアルの例を動かす
 

@@ -12,7 +12,7 @@
 #endif
 #include <atcoder/modint.hpp>
 
-// 1ファイルで提出するときは、次の行を incremental.hpp の中身に置き換え、#pragma once は省く。
+// ビルド時に次の行を展開した build/incremental_submit.cpp を提出する。
 #include "incremental.hpp"
 
 using namespace std;

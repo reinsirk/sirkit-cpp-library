@@ -112,7 +112,7 @@ WeightedAutomaton<Field> deserialize_weighted_automaton<Field>(
 
 ## オプション
 
-[初回設定](README.md#cmake-の初回設定)を済ませたら、`Auto/work/weighted_automaton/` で `cmake --build build` を実行します。設定を編集した後も同じコマンドで `build/weighted_automaton.hpp` と `build/weighted_automaton` を作り直せます。[機能ごとのビルド手順](README.md#機能のフォルダからビルドする)
+[初回設定](README.md#cmake-の初回設定)を済ませたら、`Auto/work/weighted_automaton/` で `cmake --build build` を実行します。提出用の `build/weighted_automaton_submit.cpp` には、評価関数、解答用の `main`、生成記録が入ります。設定を編集した後も同じコマンドで、提出用ファイル、生成ヘッダー `build/weighted_automaton.hpp`、実行ファイル `build/weighted_automaton` を作り直せます。[機能ごとのビルド手順](README.md#機能のフォルダからビルドする)
 
 **テンプレートでは `state_bound` を省略しています。** [生成プログラム](template/weighted_automaton/weighted_automaton_generate.cpp)の作業用コピー `Auto/work/weighted_automaton/weighted_automaton_generate.cpp` で、まず次の4か所を問題に合わせてください。
 
@@ -167,7 +167,7 @@ Auto は上限以内の文字列だけを照合用に生成します。学習に
 
 ### `oracle_threads`　愚直解の並列実行数（既定値 1）
 
-1なら逐次実行し、0は `std::invalid_argument` になります。1回の計算が重く、複数の入力を同時に処理しても安全な場合に増やします。
+1なら逐次実行し、0は `std::invalid_argument` になります。例えば `options.oracle_threads = 4;` とすると、観測行列を1行作るたびに、まだ答えを求めていない文字列の `brute` を最大4スレッドで実行します。独立な行の選択、逆行列の計算、遷移行列を求める行列積は逐次実行します。愚直解の計算が重く、複数の入力を同時に処理しても安全な場合に増やしてください。
 
 ### `assume_state_bound`　成分数の上限を保証するか（既定値 `false`）
 
@@ -286,7 +286,7 @@ printf 'A??C\n' | Auto/build/abc104_d
 
 順に `5` と `8` が出ます。2つ目は公式の入力例1です。解答プログラムは各文字で4行4列の行列を使って値を更新するので、長さ N に対して O(N) 時間です。入力が変わっても推定をやり直す必要はありません。
 
-提出時は `abc104_d_main.cpp` の `#include "generated.hpp"` を生成したヘッダーの中身に置き換えます。
+**提出するのは `Auto/build/abc104_d_submit.cpp` です。** ビルド時に `abc104_d_main.cpp` の `#include "generated.hpp"` が生成ヘッダーの内容に置き換わります。愚直解や再生成コマンドもコメントで残ります。
 
 別の問題に応用するときは、[初回設定](README.md#cmake-の初回設定)の後に `Auto/work/weighted_automaton/` を開きます。`weighted_automaton_generate.cpp` で文字集合、愚直解に渡す長さの上限、愚直解を変更し、`weighted_automaton_solution.cpp` に入出力を書きます。生成した評価関数の前後にコードを加えるときは、[weighted_automaton.hpp.in](template/weighted_automaton/weighted_automaton.hpp.in) の作業用コピーを編集します。`@BODY@` の位置に `emit_weighted_automaton_cpp` の戻り値が入ります。
 
@@ -413,7 +413,7 @@ c++ -std=c++20 -O2 use_ab.cpp -o use_ab
 printf 'aabbb\n' | ./use_ab
 ```
 
-出力は `6` です。評価関数には指定したアルファベットだけからなる語を渡します。戻り値は指定した素数を法とした値です。提出用に1ファイルへまとめる場合は `#include "weighted_evaluate.hpp"` の行をヘッダーの中身に置き換えます。生成した関数は標準C++のヘッダーだけでビルドできます。
+出力は `6` です。評価関数には指定したアルファベットだけからなる語を渡します。戻り値は指定した素数を法とした値です。この例のように CMake を使わず手動でコンパイルする場合は、提出前に `#include "weighted_evaluate.hpp"` の行をヘッダーの中身に置き換えます。生成した関数は標準C++のヘッダーだけでビルドできます。
 
 ### 整数で復元して保存する例
 

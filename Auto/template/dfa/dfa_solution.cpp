@@ -12,7 +12,7 @@
 #include <string_view>
 #endif
 
-// 1ファイルで提出するときは、次の行を dfa.hpp の中身に置き換え、#pragma once は省く。
+// ビルド時に次の行を展開した build/dfa_submit.cpp を提出する。
 #include "dfa.hpp"
 
 using namespace std;

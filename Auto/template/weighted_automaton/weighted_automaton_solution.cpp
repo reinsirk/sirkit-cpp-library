@@ -13,7 +13,7 @@
 #include <string_view>
 #endif
 
-// 1ファイルで提出するときは、次の行を weighted_automaton.hpp の中身に置き換え、#pragma once は省く。
+// ビルド時に次の行を展開した build/weighted_automaton_submit.cpp を提出する。
 #include "weighted_automaton.hpp"
 
 using namespace std;
