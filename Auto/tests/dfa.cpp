@@ -72,6 +72,22 @@ int main()
     assert(long_unary.automaton.accepts(std::string(32, 'x')));
     assert(!long_unary.automaton.accepts(std::string(31, 'x')));
 
+    // The template needs six bytes to verify its four-state DFA.
+    for (std::size_t limit : {0, 5, 6}) {
+        auto contains = [limit](std::string_view word) {
+            assert(word.size() <= limit);
+            return word.find("101") != std::string_view::npos;
+        };
+        try {
+            const auto result = learn_bounded_dfa("01", 4, contains, {.max_word_length = limit});
+            assert(limit == 6 && result.maximum_query_length == 6);
+            assert(result.automaton.accepts("000000101"));
+            assert(!result.automaton.accepts("000000100"));
+        } catch (const std::length_error&) {
+            assert(limit < 6);
+        }
+    }
+
     const auto truncated = learn_dfa("ab", only_word, [](const Dfa&) { return std::optional<std::string>{}; });
     assert(truncated.assurance == Assurance::unverified && !truncated.automaton.accepts("baaa"));
 

@@ -47,6 +47,8 @@ printf 'aabbb\n' | ./Auto/template/build/weighted_automaton/weighted_automaton
 - [dfa.hpp.in](template/dfa/dfa.hpp.in) は出力するヘッダーのひな形です。生成する関数にコメントを付けたいときは、ここに書きます。判定条件だけを変える場合は編集不要です。
 - [dfa_solution.cpp](template/dfa/dfa_solution.cpp) に問題の入出力を書きます。答えを `1` / `0` から `Yes` / `No` に変えるときは、このファイルを編集します。
 
+`max_length` には、学習と検証で `brute` に渡せる文字列の最大バイト数を指定します。`101` を探す例では、空文字列から6文字までを使います。上限を超える問い合わせが必要になると、生成を中止します。生成後の `accepts` には6文字を超える入力も渡せます。
+
 ビルド時に CMake が `dfa_generate.cpp` のプログラムを実行します。生成用プログラムは `brute` の答えから状態遷移を求め、ひな形の `@TRANSITIONS@` に遷移表を埋め込みます。CMake はその出力を `dfa.hpp` に保存します。解答用の `main` はこのヘッダーの `accepts` を呼びます。
 
 **提出するのは解答側です。** 1ファイルで提出するときは、`dfa_solution.cpp` の `#include "dfa.hpp"` を生成されたヘッダーの中身に置き換えます。先頭の生成記録はコメントのまま残し、ヘッダー専用の `#pragma once` の行は省きます。`dfa.hpp` を直接編集すると、次の生成時に変更が消えます。
