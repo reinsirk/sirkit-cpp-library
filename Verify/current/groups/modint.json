@@ -1,0 +1,43 @@
+{
+  "entries": [
+    {
+      "id": "modint_abc104_d",
+      "libraries": [
+        "Math/ModInt.cpp"
+      ],
+      "driver": "Verify/current/drivers/modint_abc104_d_main.cpp",
+      "title": "D - We Love ABC",
+      "problem_url": "https://atcoder.jp/contests/abc104/tasks/abc104_d",
+      "selection_reason": "各文字を読んで部分列の個数を更新し、法1000000007の加算と乗算を確認する。",
+      "coverage": [
+        "ModInt1000000007",
+        "整数との混合演算",
+        "法を超える個数"
+      ],
+      "limitations": "動的な法や除算、逆元はローカルテストで照合する。",
+      "samples": [
+        {
+          "input": "A??C\n",
+          "output": "8\n",
+          "source": "https://atcoder.jp/contests/abc104/tasks/abc104_d",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "ABCBC\n",
+          "output": "3\n",
+          "source": "https://atcoder.jp/contests/abc104/tasks/abc104_d",
+          "origin": "AtCoder公式入力例2。"
+        },
+        {
+          "input": "????C?????B??????A???????\n",
+          "output": "979596887\n",
+          "source": "https://atcoder.jp/contests/abc104/tasks/abc104_d",
+          "origin": "AtCoder公式入力例3。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [],
+      "stamp_submission": "line"
+    }
+  ]
+}

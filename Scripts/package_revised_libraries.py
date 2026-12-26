@@ -151,6 +151,7 @@ LIBRARIES = {
     "cartesian_tree_example.cpp": "Graph/Cartesian_Tree.cpp",
     "general_b_matching_example.cpp": "Graph/General_B_Matching.cpp",
     "general_matching_example.cpp": "Graph/General_Matching.cpp",
+    "modint_example.cpp": "Math/ModInt.cpp",
     "modular_arithmetic_example.cpp": "Math/Modular_Arithmetic.cpp",
     "range_inversions_example.cpp": "Algorithm/Range_Inversions.cpp",
     "subset_sum_example.cpp": "Algorithm/Subset_Sum.cpp",

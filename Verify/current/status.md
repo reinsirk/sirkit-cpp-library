@@ -477,6 +477,7 @@
 | [mo\_2d\_grid\_filling](submissions/mo_2d_grid_filling.cpp) | [AtCoder](https://atcoder.jp/contests/abc278/tasks/abc278_e) | 現行AC | [AC](https://atcoder.jp/contests/abc278/submissions/81489129) | 25 ms |
 | [mo\_rollback\_mode](submissions/mo_rollback_mode.cpp) | [Library Checker](https://judge.yosupo.jp/problem/static_range_mode_query) | 現行AC | [AC](https://judge.yosupo.jp/submission/426737) | 96 ms |
 | [mo\_updates](submissions/mo_updates.cpp) | [Library Checker](https://judge.yosupo.jp/problem/point_set_range_frequency) | 現行AC | [AC](https://judge.yosupo.jp/submission/426738) | 711 ms |
+| [modint\_abc104\_d](submissions/modint_abc104_d.cpp) | [AtCoder](https://atcoder.jp/contests/abc104/tasks/abc104_d) | 未提出 | — | — |
 | [modular\_pair\_sum\_order](submissions/modular_pair_sum_order.cpp) | [Yukicoder](https://yukicoder.me/problems/no/1597) | 現行AC | [AC](https://yukicoder.me/submissions/1207884) | 25 ms |
 | [modular\_power](submissions/modular_power.cpp) | [AtCoder](https://atcoder.jp/contests/math-and-algorithm/tasks/math_and_algorithm_aq) | 現行AC | [AC](https://atcoder.jp/contests/math-and-algorithm/submissions/81193713) | 1 ms |
 | [modular\_shift\_mex\_abc465\_g](submissions/modular_shift_mex_abc465_g.cpp) | [AtCoder](https://atcoder.jp/contests/abc465/tasks/abc465_g) | 現行AC | [AC](https://atcoder.jp/contests/abc465/submissions/81641133) | 399 ms |

@@ -19,6 +19,20 @@ int main()
 }
 ```
 
+## modint の型を選ぶ
+
+[Sirkit の ModInt](modint.md) でも `val()`、`pow(n)`、`inv()` などを ACL と同じように呼べます。両方の型を使う場合、同じ法でも型は別です。値を渡すときは `sirkit::ModInt998244353 x = acl_value.val();` のように余りを取り出します。
+
+| ACL | Sirkit |
+| --- | --- |
+| `atcoder::static_modint<m>` | `sirkit::StaticModInt<m>` |
+| `atcoder::modint998244353` | `sirkit::ModInt998244353` |
+| `atcoder::modint1000000007` | `sirkit::ModInt1000000007` |
+| `atcoder::dynamic_modint<id>` | `sirkit::DynamicModInt<id>` |
+| `atcoder::modint` | `sirkit::ModInt` |
+
+動的な法は両ライブラリで別々に管理します。両方で同じ法を使う場合は、それぞれの型で `set_mod(m)` を呼びます。
+
 ## 以前の Sirkit から更新する
 
 以前のコードでは、表の左欄と同じ名前が Sirkit にもありました。Sirkit を呼び出している箇所で、その名前を右欄に置き換えます。左欄の名前は ACL のコードで引き続き使えます。Sirkit の引数、戻り値、メンバー関数の呼び出し方は従来どおりです。
