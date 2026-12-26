@@ -41,8 +41,66 @@ void check_throws(Test test, const char *message)
     throw std::runtime_error(message);
 }
 
+void check_query_length_limit()
+{
+    const auto empty_only = recover_weighted_automaton<Field>("ab", [](std::string_view word) {
+        check(word.empty(), "zero limit allows only the empty word");
+        return Field{0};
+    }, {.max_query_length = 0});
+    check(empty_only.oracle_calls == 1 && empty_only.maximum_query_length == 0,
+          "zero query length is a real limit");
+
+    for (std::size_t trials : {0, 1})
+    {
+        check_throws<std::length_error>([&] {
+            (void)recover_weighted_automaton<Field>("a", 2, [](std::string_view) -> Field {
+                throw std::runtime_error("oversized suffix must be rejected before querying");
+            }, {.random_suffix_trials = trials, .max_query_length = 0});
+        }, "both full and sampled suffixes respect the query length limit");
+    }
+
+    const auto capped = recover_weighted_automaton<Field>("ab", [](std::string_view word) {
+        check(word.size() <= 2, "short validation word exceeds limit");
+        return Field{1};
+    }, {.max_query_length = 2});
+    check(capped.oracle_calls == 7 && capped.maximum_query_length == 2,
+          "validate every binary word up to the inclusive limit");
+
+    const auto length = recover_weighted_automaton<int>("a", [](std::string_view word) {
+        check(word.size() <= 6, "random validation word exceeds limit");
+        return static_cast<int>(word.size());
+    }, {.max_query_length = 6});
+    check(length.oracle_calls == 7 && length.maximum_query_length == 6 &&
+          length.automaton.evaluate("aaaaaaaa") == 8, "limit applies only to training and validation");
+
+    const auto oracle = [](std::string_view word) {
+        check(word.size() <= 2, "oversized training word reached the oracle");
+        return Field(word.size());
+    };
+    for (std::size_t threads : {1, 3})
+    {
+        const WeightedRecoveryOptions options{.oracle_threads = threads, .max_query_length = 2};
+        // Recovering the length needs two states and the query "aaa".
+        check_throws<std::length_error>([&] {
+            (void)recover_weighted_automaton<Field>("a", 2, oracle, options);
+        }, "explicit bound must not bypass the query length limit");
+        check_throws<std::length_error>([&] {
+            (void)recover_weighted_automaton<Field>("a", oracle, options);
+        }, "automatic retry must not bypass the query length limit");
+    }
+
+    const std::array<std::string_view, 1> extra{"aaa"};
+    check_throws<std::length_error>([&] {
+        (void)recover_weighted_automaton<Field>("a", [](std::string_view word) {
+            check(word.size() <= 2, "oversized validation word reached the oracle");
+            return Field{1};
+        }, {.validation_words = extra, .max_query_length = 2});
+    }, "reject oversized explicit validation words rather than dropping them");
+}
+
 int main()
 {
+    check_query_length_limit();
     WeightedRecoveryOptions exact;
     exact.assume_state_bound = true;
 

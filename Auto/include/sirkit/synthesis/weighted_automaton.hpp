@@ -19,6 +19,8 @@
 // assume_state_boundを指定する場合は、未知の表現の次元がstate_bound以下であることが前提。
 // random_suffix_trialsで列を乱択できる。この場合はassume_state_boundを指定できない。
 // oracle_threads>1は各Hankel行の未照会の語を並列に評価する。オラクルは並行呼び出しに対応すること。
+// max_query_length は愚直解に渡す1語の長さの上限（既定は無制限）。自動検証は上限内の語だけを使う。
+// 学習やvalidation_wordsで上限を超える語が必要なら、その語を渡す前にlength_error。
 // 予算超過はlength_error。照会と得られた表現が矛盾する場合はdomain_error。
 // 素数法のSirkit ModInt・ACL modint・Fraction・符号付き整数は保存と読み込みに対応。
 // serialize_weighted_automaton(model) で保存し、deserialize_weighted_automaton<T>(text) で読み込む。
@@ -183,6 +185,7 @@ struct WeightedRecoveryOptions
     std::uint64_t seed = 0;
     std::span<const std::string_view> validation_words = {};
     std::size_t oracle_threads = 1;
+    std::size_t max_query_length = std::numeric_limits<std::size_t>::max();
 };
 
 template<class Field>
@@ -253,6 +256,12 @@ template<class Field>
     return true;
 }
 
+inline void check_query_length(std::size_t length, const WeightedRecoveryOptions &options)
+{
+    if (length > options.max_query_length)
+        throw std::length_error("weighted automaton: max_query_length exceeded");
+}
+
 inline void charge_words(std::size_t &remaining_bytes, std::size_t bytes)
 {
     if (bytes > remaining_bytes)
@@ -273,6 +282,7 @@ inline std::vector<std::string> sample_suffixes(std::string_view alphabet, std::
     for (std::size_t trial = 0; trial < options.random_suffix_trials && sampled.size() < limit; ++trial)
     {
         const auto size = length(rng);
+        check_query_length(size, options);
         if (size > options.max_word_bytes)
             throw std::length_error("weighted automaton: sampled suffix exceeds storage budget");
         std::string word(size, '\0');
@@ -302,6 +312,8 @@ inline std::vector<std::string> make_suffixes(std::string_view alphabet, std::si
         throw std::length_error("weighted automaton: suffix budget does not allow the empty word");
     if (options.random_suffix_trials != 0)
         return sample_suffixes(alphabet, bound, limit, options, remaining_bytes);
+    if (!alphabet.empty() && bound > 0)
+        check_query_length(bound - 1, options);
     std::vector<std::string> suffixes(1);
     for (std::size_t i = 0; i < suffixes.size() && suffixes[i].size() + 1 < bound; ++i)
     {
@@ -372,9 +384,12 @@ WeightedRecovery<Field> recover_candidate(
     if (options.assume_state_bound && options.random_suffix_trials != 0)
         throw std::invalid_argument("weighted automaton: sampled suffixes cannot certify recovery");
     for (const auto word : options.validation_words)
+    {
+        check_query_length(word.size(), options);
         for (const char letter : word)
             if (indices[static_cast<unsigned char>(letter)] == std::string_view::npos)
                 throw std::invalid_argument("weighted automaton: validation word contains an invalid symbol");
+    }
     auto remaining_bytes = options.max_word_bytes;
     const auto suffixes = weighted_detail::make_suffixes(alphabet, state_bound, options, remaining_bytes);
     // The empty-prefix row asks for every suffix before any other row.
@@ -391,6 +406,7 @@ WeightedRecovery<Field> recover_candidate(
         cache.emplace(std::move(word), value);
     };
     const auto query = [&](std::string word) -> Field {
+        check_query_length(word.size(), options);
         auto [entry, inserted] = cache.try_emplace(std::move(word), Field{0});
         if (!inserted)
             return entry->second;
@@ -425,6 +441,7 @@ WeightedRecovery<Field> recover_candidate(
             for (const auto &suffix : suffixes)
             {
                 auto word = prefix + suffix;
+                check_query_length(word.size(), options);
                 const auto found = cache.find(word);
                 if (found != cache.end())
                 {
@@ -526,7 +543,8 @@ template<class Field, class Oracle>
     // Generate the same validation set for every candidate. Finish building
     // the strings before taking views, including for small-string storage.
     std::vector<std::string> probes(1);
-    for (std::size_t i = 0; i < probes.size() && probes[i].size() < 4; ++i)
+    const auto short_limit = std::min<std::size_t>(4, options.max_query_length);
+    for (std::size_t i = 0; i < probes.size() && probes[i].size() < short_limit; ++i)
     {
         if (probes.size() >= 128) break;
         for (char c : alphabet)
@@ -540,7 +558,9 @@ template<class Field, class Oracle>
         std::mt19937_64 rng(options.seed);
         for (std::size_t i = 0; i < 32; ++i)
         {
-            std::string word(5 + i % 8, '\0');
+            const auto length = 5 + i % 8;
+            if (length > options.max_query_length) continue;
+            std::string word(length, '\0');
             for (auto &c : word) c = alphabet[rng() % alphabet.size()];
             probes.push_back(std::move(word));
         }
