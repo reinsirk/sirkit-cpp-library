@@ -246,6 +246,44 @@ def _exact_cover(plan, data):
     return "Yes" if place(0, 0) else "No"
 
 
+def _grouping(plan, data):
+    size, *rows = data.splitlines()
+    n = int(size)
+    scores = [list(map(int, row.split())) for row in rows]
+    assert 1 <= n == plan["dimensions"]["n"] == len(scores) <= 16
+    assert all(len(row) == n for row in scores)
+    assert all(scores[i][i] == 0 for i in range(n))
+    assert all(-10**9 <= scores[i][j] == scores[j][i] <= 10**9 for i, j in combinations(range(n), 2))
+
+    # Enumerate partitions by assigning each vertex to an existing or new group.
+    labels = []
+
+    def best(i, groups):
+        if i == n:
+            return 0
+        result = 0
+        for g in range(groups + 1):
+            gain = sum(scores[i][j] for j in range(i) if labels[j] == g)
+            labels.append(g)
+            result = max(result, gain + best(i + 1, max(groups, g + 1)))
+            labels.pop()
+        return result
+
+    return str(best(0, 0))
+
+
+def _abc_subsequences(plan, data):
+    text = data.strip()
+    assert 1 <= len(text) == plan["dimensions"]["n"] <= 100000
+    assert set(text) <= set("ABC?") and "?" in text
+    total = 0
+    for letters in product("ABC", repeat=text.count("?")):
+        replacements = iter(letters)
+        word = [next(replacements) if c == "?" else c for c in text]
+        total += sum(triple == ("A", "B", "C") for triple in combinations(word, 3))
+    return str(total % 1_000_000_007)
+
+
 def _matrix_permanent(plan, data):
     lines = data.splitlines()
     n = int(lines[0])
@@ -1211,6 +1249,8 @@ def independent(plan, data):
         "disk_lattice_points_abc191_d": _disk_lattice_points,
         "hamiltonian_route_abc180_e": _hamiltonian_route,
         "nonadjacent_selection_abc218_h": _nonadjacent_selection,
+        "min_sum_subset_convolution_dp_u": _grouping,
+        "modint_abc104_d": _abc_subsequences,
         "matrix_permanent_dp_o": _matrix_permanent,
         "exact_cover_abc345_d": _exact_cover,
         "maximum_submatrix_awc0097_d": _maximum_submatrix,

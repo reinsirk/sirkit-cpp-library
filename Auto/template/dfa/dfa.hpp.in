@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: CC0-1.0
+#pragma once
+#include <array>
+#include <cstddef>
+#include <stdexcept>
+#include <string_view>
+
+namespace sirkit_synthesized
+{
+inline bool accepts(std::string_view word)
+{
+    static constexpr bool accepting[] = {@ACCEPTING@};
+    static constexpr std::array<std::size_t, @ALPHABET_SIZE@> next[] = {@TRANSITIONS@
+    };
+    std::size_t state = 0;
+    for (unsigned char symbol : word)
+    {
+        switch (symbol)
+        {@CASES@
+        default: throw std::invalid_argument("symbol outside DFA alphabet");
+        }
+    }
+    return accepting[state];
+}
+} // namespace sirkit_synthesized

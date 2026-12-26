@@ -1,7 +1,9 @@
+# どの階層でもビルド生成物を除外する。
+build/
+
 # 配布用・ローカル検証用のZIPは追跡しない。
 *.zip
 .competitive-verifier/generated/
-.competitive-verifier/build/
 .competitive-verifier/cache/
 # 配布版の生成物。通常版のVariants/*と専用Verifyドライバーは追跡する。
 /Fast/Portable/

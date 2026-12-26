@@ -19,6 +19,7 @@ const auto indices = sirkit::LISIndices(a);         // {0, 2, 3} または {1, 2
 
 - 列の途中で挿入・削除・置換を繰り返し、毎回列全体のLIS長を求める場合は、[動的LIS](dynamic_lis.md) を使います。
 - 部分区間ごとに長さを求める場合は、[固定した列の狭義LIS](static_range_lis.md) または [一点更新ができる小さい値域の広義LIS](range_nondecreasing_subsequence.md) を使います。
+- その区間からさらに値の下限・上限で絞り込む場合は、[添字と値の範囲を指定する区間LIS](rectangle_lis.md) に問いをまとめて渡します。
 - [各要素の値を区間から選ぶ](interval_lis.md) 場合と、[末尾への追加を巻き戻す](rollback_lis.md) 場合にも専用の実装があります。
 - [増加してから減少する列](longest_bitonic_subsequence.md) や [順序を保つ重み付きマッチング](weighted_monotone_matching.md) も扱えます。
 - 個数・所属・候補だけなら [LIS_Statistics.cpp](lis_statistics.md) も単独で使えます。

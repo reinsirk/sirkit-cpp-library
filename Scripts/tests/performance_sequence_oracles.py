@@ -309,6 +309,13 @@ def _modular_pair_sum(rows):
     return str(residues[rank - 1])
 
 
+def _three_sum(rows):
+    prices = _bytes_as_ints(rows[1])
+    assert len(prices) == int(rows[0]) and 3 <= len(prices) <= 100
+    assert all(1 <= price <= 1000 for price in prices)
+    return "Yes" if any(sum(triple) == 1000 for triple in combinations(prices, 3)) else "No"
+
+
 def _pair_product(rows):
     _, rank = _bytes_as_ints(rows[0])
     products = sorted(a * b for a, b in combinations(_bytes_as_ints(rows[1]), 2))
@@ -1280,6 +1287,7 @@ _CHECKS = {
     "modular_pair_sum_order": _modular_pair_sum,
     "monge_shortest_paths_baseball": _monge_baseball,
     "fixed_link_monge_shortest_path_baseball": _monge_baseball,
+    "three_sum_tessoku_b03": _three_sum,
     "pair_product_order": _pair_product,
     "parallel_binary_search_stamp_rally": _stamp_rally,
     "subarray_mex_histogram": _mex_histogram,

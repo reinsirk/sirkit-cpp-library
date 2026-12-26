@@ -9,6 +9,7 @@
 `lis_candidates` の `idx[i]` は元の添字 `i` がLISの何番目に来るかを0始まりで表し、使えなければ `-1` です。`cand[j]` は位置 `j` に使える添字の一覧です。`idx` だけなら `lis_positions` を使えます。個数・所属・位置別の候補だけを扱う [LIS_Statistics.cpp](LIS_Statistics.cpp) もあります。
 
 - 固定した整数列の区間ごとに狭義のLIS長を求めるなら [Static_Range_LIS.cpp](Static_Range_LIS.cpp) を使います。
+- 添字の区間に加えて値の下限・上限も指定するなら [Rectangle_LIS.cpp](Rectangle_LIS.cpp) に問いをまとめて渡します。[二次元区間LISの使い方](../Document/rectangle_lis.md)
 - 列の途中で挿入・削除・置換を繰り返すなら、[Dynamic_LIS.cpp](Dynamic_LIS.cpp) が各時点の列全体の狭義LIS長を保ちます。[編集と照会の例](../Document/dynamic_lis.md)
 - 各位置の値を整数の閉区間から選ぶなら [Interval_LIS.cpp](Interval_LIS.cpp) です。
 - 取りうる値が少なく、1点を更新しながら区間ごとの広義のLIS長を求めるなら [Range_Nondecreasing_Subsequence.cpp](../DataStructure/Range_Nondecreasing_Subsequence.cpp) を使います。
@@ -20,6 +21,7 @@
 
 - [Knapsack.cpp](Knapsack.cpp) は個数制限付きナップサックを解きます。0/1ナップサックには価値を添字にする方法と、重さと価値の候補を絞る方法も使えます。[重さと価値に応じた選び方](../Document/knapsack.md)
 - [Subset_Sum.cpp](Subset_Sum.cpp) は非負整数列から指定した和を作る添字を復元します。44個以下なら負数を含む列でも、半分全列挙で上限以下の最大の和や選び方の数を求められます。[部分和の使い方](../Document/subset_sum.md)
+- [Three_Sum.cpp](Three_Sum.cpp) は和が指定した値になる異なる3添字を探します。負数や同じ値を含む列にも使えます。[3SUMの使い方](../Document/three_sum.md)
 - 非負整数の総和が小さく、作れる和をまとめて調べたいなら [Subset_Sum_Table.cpp](Subset_Sum_Table.cpp) を使います。[部分和表の使い方](../Document/subset_sum_table.md)
 - [Prefix_Sum.cpp](Prefix_Sum.cpp) で1次元の区間和、多次元の領域和、いもす法による範囲加算を扱えます。[累積和の使い方](../Document/prefix_sum.md)
 - [Mo.cpp](Mo.cpp) は配列の区間や盤面上の長方形の問い合わせを処理します。配列では点変更を扱う方法と、削除の代わりに巻き戻す方法も選べます。木のパスには別ファイルの [Tree_Mo.cpp](../Graph/Tree_Mo.cpp) を使います。[Mo法の使い方](../Document/mo.md)
@@ -45,9 +47,11 @@
 | [Offline_Distinct_Count.cpp](Offline_Distinct_Count.cpp) | [Static Range Count Distinct](../Verify/current/submissions/offline_distinct_count.cpp) |
 | [Range_Inversions.cpp](Range_Inversions.cpp) | [Static Range Inversions Query](../Verify/current/submissions/static_range_inversions_query.cpp) |
 | [Subset_Sum.cpp](Subset_Sum.cpp) | [D - Flip and Adjust](../Verify/current/submissions/subset_sum_cards.cpp) |
+| [Three_Sum.cpp](Three_Sum.cpp) | [B03 - Supermarket 1](../Verify/current/submissions/three_sum_tessoku_b03.cpp) |
 | [Subset_Sum_Table.cpp](Subset_Sum_Table.cpp) | [A - コンテスト](../Verify/current/submissions/subset_sum_table_count.cpp)<br>[B18 - Subset Sum with Restoration](../Verify/current/submissions/subset_sum_table_restore.cpp) |
 | [Knapsack.cpp](Knapsack.cpp) | [D - Knapsack 1](../Verify/current/submissions/knapsack_01.cpp)・[D - Choosing Souvenirs](../Verify/current/submissions/knapsack_bounded_exact.cpp) |
 | [Static_Range_LIS.cpp](Static_Range_LIS.cpp) | [Static Range LIS Query](../Verify/current/submissions/static_range_lis_query.cpp) |
+| [Rectangle_LIS.cpp](Rectangle_LIS.cpp) | [Static Range LIS Query](../Verify/current/submissions/rectangle_lis_static.cpp)・[F - Prefix LIS Query](../Verify/current/submissions/rectangle_lis_abc393_f.cpp) |
 | [Dynamic_LIS.cpp](Dynamic_LIS.cpp) | [挿入・削除・置換後のLIS長（ローカル検証）](../Verify/current/submissions/dynamic_lis_edits.cpp) |
 | [Concave_Min_Plus_Convolution.cpp](Concave_Min_Plus_Convolution.cpp) | [Min Plus Convolution (Concave and Arbitrary)](../Verify/current/submissions/min_plus_convolution_concave_arbitrary.cpp) |
 | [Common_Interval_Decomposition.cpp](Common_Interval_Decomposition.cpp) | [Common Interval Decomposition Tree](../Verify/current/submissions/common_interval_decomposition_tree.cpp) |

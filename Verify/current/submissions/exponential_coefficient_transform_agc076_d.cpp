@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: dbe932e0ee5210c26a555b2b51c20c9244a019000eea6b26edaa4f048b8d5ba2
 // Verify: https://atcoder.jp/contests/agc076/tasks/agc076_d
-// Submission: https://atcoder.jp/contests/agc076/submissions/81647381
+// Submission: https://atcoder.jp/contests/agc076/submissions/81668000
 
 // Library: Math/Exponential_Coefficient_Transform.cpp
 // SPDX-License-Identifier: CC0-1.0

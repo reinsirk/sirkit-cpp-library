@@ -7,6 +7,7 @@
 #include <deque>
 #include <random>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 
 namespace
@@ -308,6 +309,40 @@ void CheckCopyFailure()
     test.pop_back();
     assert(test.all_prod().value == 44);
 }
+
+// 非送出を保証するのは const 参照からのコピーだけ。非 const のオーバーロードを選ばない。
+struct ConstCopy
+{
+    int value;
+
+    explicit ConstCopy(int x = 0) : value(x) {}
+    ConstCopy(const ConstCopy &) noexcept = default;
+    ConstCopy(ConstCopy &&) noexcept = default;
+    ConstCopy &operator=(const ConstCopy &) noexcept = default;
+    ConstCopy &operator=(ConstCopy &&) noexcept = default;
+    ConstCopy(ConstCopy &) { throw std::runtime_error("mutable copy"); }
+    ConstCopy &operator=(ConstCopy &) { throw std::runtime_error("mutable assignment"); }
+    ConstCopy &operator=(const ConstCopy &&) { throw std::runtime_error("const rvalue assignment"); }
+
+    ConstCopy operator()(const ConstCopy &a, const ConstCopy &b) const noexcept
+    {
+        return ConstCopy(a.value + b.value);
+    }
+};
+
+void CheckConstCopies()
+{
+    using Queue = sirkit::DequeAggregation<ConstCopy, ConstCopy>;
+    static_assert(std::is_nothrow_move_constructible_v<Queue>);
+    Queue test(ConstCopy{});
+    test.push_back(ConstCopy(1));
+    test.push_back(ConstCopy(2));
+    test.pop_front(); // 2 個で初めて残る側の再計算が必要になる。
+    assert(test.size() == 1 && test.front().value == 2 && test.all_prod().value == 2);
+    Queue moved(std::move(test));
+    assert(test.empty() && test.all_prod().value == 0);
+    assert(moved.size() == 1 && moved.all_prod().value == 2);
+}
 }
 
 int main()
@@ -317,4 +352,5 @@ int main()
     CheckOneSide();
     CheckOperationFailure();
     CheckCopyFailure();
+    CheckConstCopies();
 }

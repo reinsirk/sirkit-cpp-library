@@ -2,6 +2,8 @@
 
 各ライブラリは必要な標準ヘッダーを含み、単独で貼り付けられます。
 
+余りを使って四則演算を続けるには [ModInt.cpp](ModInt.cpp) を使います。法をコンパイル時に指定する型と、入力から設定する型があります。[使い方](../Document/modint.md)・[使用例](../Examples/modint_example.cpp)
+
 [Floor_Sum.cpp](Floor_Sum.cpp) だけで、一次式を定数で割って切り下げた商の和、添字で重み付けした和、二乗和、余りの最小値を求められます。[床関数の和の使い方](../Document/floor_sum.md)・[使用例](../Examples/floor_sum_example.cpp)
 
 整数の商 `n / i` が一定になる `i` の区間を列挙するなら [Floor_Quotients.cpp](Floor_Quotients.cpp)、床関数が作る階段に沿って積を取るなら [Floor_Path_Product.cpp](Floor_Path_Product.cpp) を使います。
@@ -33,6 +35,7 @@
 | [Binary_Matrix.cpp](Binary_Matrix.cpp) | [Matrix Product (Mod 2)](../Verify/current/submissions/binary_matrix_product.cpp)・[Rank of Matrix (Mod 2)](../Verify/current/submissions/binary_matrix_rank.cpp)・[Determinant of Matrix (Mod 2)](../Verify/current/submissions/binary_matrix_det.cpp)・[Inverse Matrix (Mod 2)](../Verify/current/submissions/binary_matrix_inverse.cpp)・[System of Linear Equations (Mod 2)](../Verify/current/submissions/binary_matrix_solve.cpp) |
 | [Convolution.cpp](Convolution.cpp) | [Convolution (Mod 1,000,000,007)](../Verify/current/submissions/convolution_any_mod.cpp)・[G - Fine Triplets](../Verify/current/submissions/convolution_integer_triplets.cpp) |
 | [Polynomial.cpp](Polynomial.cpp) | [Multipoint Evaluation](../Verify/current/submissions/multipoint_evaluation.cpp)・[Polynomial Interpolation](../Verify/current/submissions/polynomial_interpolation.cpp)・[Polynomial Taylor Shift](../Verify/current/submissions/polynomial_taylor_shift.cpp) |
+| [ModInt.cpp](ModInt.cpp) | [ABC104 D - We Love ABC](../Verify/current/submissions/modint_abc104_d.cpp) |
 | [Modular_Arithmetic.cpp](Modular_Arithmetic.cpp) | [Sqrt Mod](../Verify/current/submissions/modular_sqrt.cpp)・[050 - Power](../Verify/current/submissions/modular_power.cpp)・[E - Throne](../Verify/current/submissions/linear_congruence.cpp)・[E - Oversleeping](../Verify/current/submissions/chinese_remainder.cpp) |
 | [Extended_Gcd.cpp](Extended_Gcd.cpp) | [S = 1](../Verify/current/submissions/extended_gcd_abc340_f.cpp) |
 | [Floor_Sum.cpp](Floor_Sum.cpp) | [Sum of Floor of Linear](../Verify/current/submissions/floor_sum.cpp)・[Min of Mod of Linear](../Verify/current/submissions/min_of_mod_of_linear.cpp) |
@@ -45,6 +48,7 @@
 | [Tetration_Mod.cpp](Tetration_Mod.cpp) | [Tetration Mod](../Verify/current/submissions/tetration_mod.cpp) |
 | [Characteristic_Polynomial.cpp](Characteristic_Polynomial.cpp) | [Characteristic Polynomial](../Verify/current/submissions/characteristic_polynomial.cpp) |
 | [Set_Power_Series.cpp](Set_Power_Series.cpp) | [Subset Convolution](../Verify/current/submissions/subset_convolution.cpp)・[Exp of Set Power Series](../Verify/current/submissions/exp_of_set_power_series.cpp)・[Log of Set Power Series](../Verify/current/submissions/log_of_set_power_series.cpp) |
+| [Min_Sum_Subset_Convolution.cpp](Min_Sum_Subset_Convolution.cpp) | [U - Grouping](../Verify/current/submissions/min_sum_subset_convolution_dp_u.cpp) |
 | [Range_Xor_Basis.cpp](Range_Xor_Basis.cpp) | [H - Xor Query](../Verify/current/submissions/range_xor_basis.cpp) |
 | [Combinatorial_Sequences.cpp](Combinatorial_Sequences.cpp) | [Partition Function](../Verify/current/submissions/partition_function.cpp)・[Bell Number](../Verify/current/submissions/bell_number.cpp)・[Stirling Number of the First Kind](../Verify/current/submissions/stirling_number_of_the_first_kind.cpp)・[Stirling Number of the Second Kind](../Verify/current/submissions/stirling_number_of_the_second_kind.cpp)・[Montmort Number](../Verify/current/submissions/montmort_number_mod.cpp)・[Counting Subset Sum](../Verify/current/submissions/sharp_p_subset_sum.cpp)・[Bernoulli Number](../Verify/current/submissions/bernoulli_number.cpp) |
 | [Polynomial_Prefix_Sum.cpp](Polynomial_Prefix_Sum.cpp) | [Prefix Sum of Polynomial](../Verify/current/submissions/prefix_sum_of_polynomial.cpp) |

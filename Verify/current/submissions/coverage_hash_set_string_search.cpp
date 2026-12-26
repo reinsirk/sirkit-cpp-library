@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: 359388520669116fc71f5d6963609dea21884e26434bb29e83d4dd7b8d851215
 // Verify: https://yukicoder.me/problems/no/430
-// Submission: https://yukicoder.me/submissions/1202985
+// Submission: https://yukicoder.me/submissions/1208599
 
 // Library: DataStructure/Hash_set.cpp
 // SPDX-License-Identifier: CC0-1.0 AND LicenseRef-SplitMix64-Public-Domain
@@ -216,8 +217,10 @@ private:
         return std::bit_floor(std::min(slots_.max_size(), state_.max_size()));
     }
     static size_type threshold(size_type capacity) noexcept { return capacity == 0 ? 0 : (capacity - 1) / 2; }
-    size_type bucket(const Key& key, unsigned shift) const noexcept(
-        std::is_nothrow_invocable_v<const Hasher&, const Key&>) {
+    // 戻り値から整数への変換も、再配置で要素を移動してよいかの判定に含める。
+    static constexpr bool kNothrowHash = noexcept(
+        static_cast<std::uint64_t>(std::declval<const Hasher&>()(std::declval<const Key&>())));
+    size_type bucket(const Key& key, unsigned shift) const noexcept(kNothrowHash) {
         const auto h = static_cast<std::uint64_t>(hash_(key));
         if constexpr (std::is_same_v<Hasher, GenericHash>) return static_cast<size_type>(h >> shift);
         else return static_cast<size_type>((h * UINT64_C(11995408973635179863)) >> shift);
@@ -255,7 +258,7 @@ private:
                 const size_type i = base + std::countr_zero(mask);
                 size_type p = bucket(*slots_[i], shift);
                 while (state[p]) p = (p + 1) & (capacity - 1);
-                next[p].emplace(*slots_[i]);
+                next[p].emplace(std::as_const(*slots_[i]));
                 state[p] = 1;
                 mask &= mask - 1;
             }
@@ -284,8 +287,7 @@ private:
 #endif
         std::vector<std::uint8_t> state(capacity, 0);
         const auto shift = static_cast<unsigned>(64 - std::countr_zero(capacity));
-        if constexpr (std::is_nothrow_move_constructible_v<value_type> &&
-                      std::is_nothrow_invocable_v<const Hasher&, const Key&>) {
+        if constexpr (std::is_nothrow_move_constructible_v<value_type> && kNothrowHash) {
             for (size_type i = 0; i < slots_.size(); ++i) {
                 if (state_[i] != 1) continue;
                 size_type p = bucket(*slots_[i], shift);
@@ -307,7 +309,7 @@ private:
             for (const auto& [old, dest] : positions) {
                 if constexpr (std::is_nothrow_move_constructible_v<value_type>)
                     next[dest].emplace(std::move(*slots_[old]));
-                else next[dest].emplace(*slots_[old]);
+                else next[dest].emplace(std::as_const(*slots_[old]));
             }
         }
         slots_.swap(next);
@@ -481,7 +483,7 @@ public:
                                     std::is_nothrow_copy_constructible_v<KeyEqual> &&
                                     std::is_nothrow_swappable_v<Hasher> &&
                                     std::is_nothrow_swappable_v<KeyEqual>)
-        : hash_(other.hash_), equal_(other.equal_) { swap(other); }
+        : hash_(std::as_const(other.hash_)), equal_(std::as_const(other.equal_)) { swap(other); }
     HashSet& operator=(HashSet other) { swap(other); return *this; }
     void swap(HashSet& other) noexcept(std::is_nothrow_swappable_v<Hasher> && std::is_nothrow_swappable_v<KeyEqual>) {
         static_assert(std::is_nothrow_swappable_v<Hasher> && std::is_nothrow_swappable_v<KeyEqual>,

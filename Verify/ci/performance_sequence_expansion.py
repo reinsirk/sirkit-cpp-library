@@ -13,6 +13,7 @@ LIBRARY_VERIFY_IDS = {
     "Algorithm/Modular_Pair_Sum_Order.cpp": "modular_pair_sum_order",
     "Algorithm/Fixed_Link_Monge_Shortest_Path.cpp": "fixed_link_monge_shortest_path_baseball",
     "Algorithm/Monge_Shortest_Paths.cpp": "monge_shortest_paths_baseball",
+    "Algorithm/Three_Sum.cpp": "three_sum_tessoku_b03",
     "Algorithm/Pair_Product_Order.cpp": "pair_product_order",
     "Algorithm/Pair_Sum_Order.cpp": "pair_sum_order_handshake",
     "Algorithm/Parallel_Binary_Search.cpp": "parallel_binary_search_stamp_rally",
@@ -409,6 +410,11 @@ PROFILES = {
         ("sparse_equispaced_weighted_sites", {"n": 50000, "k": 421, "spacing": 7, "weight": 13},
          {"n": 16, "k": 3, "spacing": 3, "weight": 3},
          "Only regularly spaced equally weighted sites contribute; scale the uniform block answer by spacing and weight.")),
+    "three_sum_tessoku_b03": (
+        ("distinct_odd_prices", {"n": 100}, {"n": 19},
+         "Three odd prices cannot sum to the even target 1000."),
+        ("duplicate_prices_required", {"n": 100}, {"n": 12},
+         "Two distinct items priced at 333 and one priced at 334 give 1000.")),
     "pair_product_order": (
         ("largest_distinct_positive_product", {"n": 200000, "value": 1000000000}, {"n": 25, "value": 1000},
          "The two largest distinct values give the unique largest product."),
@@ -580,6 +586,7 @@ VALIDITY = {
     "fixed_link_monge_shortest_path_baseball": "1<=K<=N<=50000; unit weights give 1<=sum(P)<=50000.",
     "monge_shortest_paths_baseball": "1<=K<=N<=50000; 0<=P_i<=100000, 1<=sum(P)<=100000.",
     "modular_pair_sum_order": "1<=N<=100000, 1<=rank<=N^2, 2<=modulus<=10^7, all values in [0,modulus).",
+    "three_sum_tessoku_b03": "3<=N<=100, each price in [1,1000].",
     "pair_product_order": "2<=N<=200000, 1<=rank<=N(N-1)/2, each value in [-10^9,10^9].",
     "parallel_binary_search_stamp_rally": "3<=N<=100000; N-1 sorted-endpoint edges form a tree; Q<=100000; distinct numbered starts; thresholds 3..N.",
     "subarray_mex_histogram": "1<=N<=200000; all array values lie in 0..10^9.",
@@ -706,6 +713,16 @@ def _modular_pair_sum(inp, out, n: int, modulus: int, scenario: str) -> None:
         inp.line(*range(modulus - n, modulus))
         inp.line(*([modulus - 1] * n))
         out.line(modulus - 2)
+
+
+def _three_sum(inp, out, n: int, scenario: str) -> None:
+    inp.line(n)
+    if scenario == "distinct_odd_prices":
+        inp.line(*(301 + 2 * i for i in range(n)))
+        out.line("No")
+    else:
+        inp.line(*([333] * (n - 1)), 334)
+        out.line("Yes")
 
 
 def _pair_product(inp, out, n: int, value: int, scenario: str) -> None:
@@ -1969,6 +1986,7 @@ _GENERATORS = {
     "modular_pair_sum_order": _modular_pair_sum,
     "fixed_link_monge_shortest_path_baseball": _monge_baseball,
     "monge_shortest_paths_baseball": _monge_baseball,
+    "three_sum_tessoku_b03": _three_sum,
     "pair_product_order": _pair_product,
     "parallel_binary_search_stamp_rally": _stamp_rally,
     "subarray_mex_histogram": _mex_histogram,

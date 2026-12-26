@@ -1,0 +1,64 @@
+{
+  "entries": [
+    {
+      "id": "rectangle_lis_static",
+      "libraries": [
+        "Algorithm/Rectangle_LIS.cpp"
+      ],
+      "driver": "Verify/current/drivers/rectangle_lis_static_main.cpp",
+      "title": "Static Range LIS Query",
+      "problem_url": "https://judge.yosupo.jp/problem/static_range_lis_query",
+      "selection_reason": "値域を省略し、与えた半開区間ごとに狭義の最長増加部分列の長さを求める。",
+      "coverage": [
+        "rectangle_lis_lengths"
+      ],
+      "limitations": "値の上限は ABC393 F、添字と値の両端が同時に変わる場合は独立した参照実装で検査する。",
+      "samples": [
+        {
+          "input": "4 3\n0 2 1 3\n0 2\n0 4\n1 3\n",
+          "output": "2\n3\n1\n",
+          "source": "https://judge.yosupo.jp/problem/static_range_lis_query",
+          "origin": "公式 example_00.in。出力は部分列を列挙して確認。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://judge.yosupo.jp/submission/427337"
+      ]
+    },
+    {
+      "id": "rectangle_lis_abc393_f",
+      "libraries": [
+        "Algorithm/Rectangle_LIS.cpp"
+      ],
+      "driver": "Verify/current/drivers/rectangle_lis_abc393_f_main.cpp",
+      "title": "F - Prefix LIS Query",
+      "problem_url": "https://atcoder.jp/contests/abc393/tasks/abc393_f",
+      "selection_reason": "接頭辞の右端と値の上限をともに変更し、残した要素の狭義の最長増加部分列の長さを求める。",
+      "coverage": [
+        "rectangle_lis_lengths"
+      ],
+      "limitations": "左端は 0 で値の下限は一定。添字と値の両端が同時に変わる場合は専用テストで検査する。",
+      "samples": [
+        {
+          "input": "5 3\n2 4 1 3 3\n2 5\n5 2\n5 3\n",
+          "output": "2\n1\n2\n",
+          "source": "https://atcoder.jp/contests/abc393/tasks/abc393_f",
+          "origin": "ABC393 F 公式例1"
+        },
+        {
+          "input": "10 8\n2 5 6 5 2 1 7 9 7 2\n7 8\n5 2\n2 3\n2 6\n7 3\n8 9\n9 6\n8 7\n",
+          "output": "4\n1\n1\n2\n1\n5\n3\n4\n",
+          "source": "https://atcoder.jp/contests/abc393/tasks/abc393_f",
+          "origin": "ABC393 F 公式例2"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc393/submissions/81667386"
+      ]
+    }
+  ]
+}

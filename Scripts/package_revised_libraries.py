@@ -17,6 +17,11 @@ except ImportError:
 
 
 LIBRARIES = {
+    "daba_lite_example.cpp": "DataStructure/DABA_Lite.cpp",
+    "min_sum_subset_convolution_example.cpp": "Math/Min_Sum_Subset_Convolution.cpp",
+    "prefix_substring_lcs_batch_example.cpp": "String/Prefix_Substring_LCS_Batch.cpp",
+    "rectangle_lis_example.cpp": "Algorithm/Rectangle_LIS.cpp",
+    "three_sum_example.cpp": "Algorithm/Three_Sum.cpp",
     "sorted_matrix_selection_example.cpp": "Algorithm/Sorted_Matrix_Selection.cpp",
     "diameter_two_three_coloring_example.cpp": "Graph/Diameter_Two_Three_Coloring.cpp",
     "minimum_cost_spanning_tree_packing_example.cpp": "Graph/Minimum_Cost_Spanning_Tree_Packing.cpp",
@@ -151,6 +156,7 @@ LIBRARIES = {
     "cartesian_tree_example.cpp": "Graph/Cartesian_Tree.cpp",
     "general_b_matching_example.cpp": "Graph/General_B_Matching.cpp",
     "general_matching_example.cpp": "Graph/General_Matching.cpp",
+    "modint_example.cpp": "Math/ModInt.cpp",
     "modular_arithmetic_example.cpp": "Math/Modular_Arithmetic.cpp",
     "range_inversions_example.cpp": "Algorithm/Range_Inversions.cpp",
     "subset_sum_example.cpp": "Algorithm/Subset_Sum.cpp",
@@ -648,7 +654,9 @@ def package(output: Path) -> None:
             if source_path.is_file() and source_path.suffix in (".cpp", ".md", ".inc", ".txt"):
                 entries[source_path.relative_to(root).as_posix()] = source_path.read_bytes()
     for pattern in ("Auto/CMakeLists.txt", "Auto/*.md", "Auto/include/**/*.hpp", "Auto/examples/*.cpp",
-                    "Auto/tests/*.cpp", "Auto/tests/run_case.cmake", "Auto/tests/cases/*.in",
+                    "Auto/cmake/*.cmake", "Auto/template/CMakeLists.txt",
+                    "Auto/template/*/CMakeLists.txt", "Auto/template/*/*.cpp", "Auto/template/*/*.hpp.in",
+                    "Auto/tests/*.cpp", "Auto/tests/*.cmake", "Auto/tests/cases/*.in",
                     "Auto/tests/cases/*.out", "Auto/benchmarks/*.cpp"):
         for source_path in sorted(root.glob(pattern)):
             if source_path.is_file():

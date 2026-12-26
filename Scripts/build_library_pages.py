@@ -49,7 +49,7 @@ VARIANT_GUIDE = "Document/fast_variants.md"
 AUTO_GUIDES = {
     "Auto/README.md": "auto/index.html",
     **{f"Auto/{name}.md": f"auto/{name}.html" for name in (
-        "synthesis", "weighted_automaton", "dfa", "recurrence", "sparse_interpolation",
+        "synthesis", "weighted_automaton", "array_dp", "dfa", "recurrence", "sparse_interpolation",
         "monoid", "incremental", "greedy", "oracle_batch",
     )},
 }

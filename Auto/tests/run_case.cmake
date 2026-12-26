@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: CC0-1.0
 set(base "${CMAKE_CURRENT_LIST_DIR}/cases/${name}")
 file(READ "${base}.out" expected)
-execute_process(COMMAND "${runner}" "${name}" INPUT_FILE "${base}.in"
+if(NOT DEFINED runner_arg)
+    set(runner_arg "")
+endif()
+execute_process(COMMAND "${runner}" ${runner_arg} INPUT_FILE "${base}.in"
                 OUTPUT_VARIABLE actual RESULT_VARIABLE status)
 if(NOT status STREQUAL "0")
     message(FATAL_ERROR "${name}.in: runner exited with ${status}")

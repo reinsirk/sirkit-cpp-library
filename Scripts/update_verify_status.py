@@ -34,6 +34,10 @@ SUBMISSION_QUEUE = Path(".sirkit-local/to-submit")
 PREAMBLE_NORMALIZATION = "generated-preamble-metadata-v2"
 STAMP_NORMALIZATION = "generated-preamble-stamp-v1"
 CURRENT_AC_NOTE = "現行ACには、提出本文を照合したACと、利用者が現行版の提出を確認したAtCoderのACを含めます。"
+# 論理演算子の直後で折り返し、次の行を字下げした条件だけは、識別子や注釈を
+# 行継続でつなげないと確認できる。照合する本文にはバックスラッシュも改行も残す。
+CONTINUED_CONDITION = re.compile(
+    rb'[ \t]*#[ \t]*(?:if|elif)[ \t]+[\w!(][\w!()&| \t]*(?:&&|\|\|)[ \t]*\\\r?\n[ \t]+[!\w(]')
 
 
 def digest(data: bytes) -> str:
@@ -70,13 +74,17 @@ def normalized_source(data: bytes) -> bytes:
 def normalized_preamble_source(data: bytes) -> bytes | None:
     """定型冒頭の注記だけを除く。本文はCRLF例外以外バイト単位で保持する。"""
     raw = re.search(rb'\b(?:u8|u|U|L)?R"', data)
-    # 行数を観測する機能・行継続・別表記の前処理は保守的に拒否する。
+    # 行数を観測する機能・別表記の前処理・条件式以外の行継続は保守的に拒否する。
     if (b"\0" in data or re.search(
-            rb'\\[ \t\v\f]*\r?\n|\?\?/|%:|##|\r(?!\n)|'
+            rb'\?\?/|%:|##|\r(?!\n)|'
             rb'\b(?:__LINE__|__FILE__|__FILE_NAME__|__BASE_FILE__|__builtin_LINE|__builtin_FILE|'
             rb'__builtin_source_location|source_location|stacktrace)\b|'
             rb'(?:^|\n)[ \t]*#[^\n]*\b(?:line|embed)\b', data)):
         return None
+    for splice in re.finditer(rb'\\[ \t\v\f]*\r?\n', data):
+        start = data.rfind(b'\n', 0, splice.start()) + 1
+        if not CONTINUED_CONDITION.match(data, start):
+            return None
     if b"\r\n" in data:
         # raw文字列の物理改行については同値性を仮定しない。
         if raw:

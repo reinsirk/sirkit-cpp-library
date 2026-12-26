@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: CC0-1.0
+#pragma once
+#include <atcoder/modint.hpp>
+#include <deque>
+#include <optional>
+#include <stdexcept>
+
+namespace sirkit_synthesized
+{
+using Field = atcoder::static_modint<@MOD@>;
+
+class Window
+{
+    std::deque<Field> queue_;
+    Field sum_ = 0, squares_ = 0;
+
+public:
+    void push_back(Field x)
+    {
+        queue_.push_back(x);
+        sum_ += x;
+        squares_ += x * x;
+    }
+
+    void pop_front()
+    {
+        if (queue_.empty()) return;
+        const auto x = queue_.front();
+        queue_.pop_front();
+        sum_ -= x;
+        squares_ -= x * x;
+    }
+
+    void slide(Field x)
+    {
+        if (queue_.empty()) throw std::out_of_range("slide on empty window");
+        push_back(x);
+        pop_front();
+    }
+
+    std::optional<Field> value() const
+    {
+        if (queue_.empty()) return @EMPTY@;
+        Field answer = Field(0)@NUMERATOR@;
+#if @POWER@ != 0
+        const Field count(queue_.size());
+        if (count == 0) throw std::domain_error("zero denominator");
+        answer /= count.pow(@POWER@);
+#endif
+        return answer;
+    }
+};
+} // namespace sirkit_synthesized

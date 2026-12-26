@@ -34,6 +34,7 @@ BUNDLES = {
     "Algorithm/Bounded_Zigzag_Subsequence.cpp": ("DataStructure/Segment_Tree.cpp", "Segment Tree"),
     "Algorithm/Cyclic_Inversion_Statistics.cpp": ("DataStructure/Fenwick_Tree.cpp", "Fenwick木"),
     "Algorithm/Interval_Cover_Subsets.cpp": ("DataStructure/Lazy_Segment_Tree.cpp", "遅延セグメント木"),
+    "Algorithm/Rectangle_LIS.cpp": ("Algorithm/Static_Range_LIS.cpp", "静的区間の最長増加部分列"),
     "Algorithm/Dynamic_LIS.cpp": ("Algorithm/Static_Range_LIS.cpp", "静的区間の最長増加部分列"),
     "Algorithm/Interval_LIS.cpp": ("DataStructure/implicit_treap.cpp", "遅延伝播付き暗黙Treap"),
     "Algorithm/Optimal_Adjacent_Merge.cpp": ("DataStructure/implicit_treap.cpp", "遅延伝播付き暗黙Treap"),
@@ -99,6 +100,10 @@ FAMILY_BUNDLES = {
 MERGED_BUNDLES = {
     **FAMILY_BUNDLES,
     **{target: (entry,) for target, entry in BUNDLES.items()},
+    "Algorithm/Three_Sum.cpp": (
+        ("Math/NTT.cpp", "NTT"),
+        ("Algorithm/Radix_sort.cpp", "基数ソート"),
+    ),
     "Algorithm/Top_K_Cartesian_Sums.cpp": (
         ("Algorithm/Radix_Select.cpp", "基数選択"),
         ("DataStructure/Radix_Heap.cpp", "基数ヒープ"),

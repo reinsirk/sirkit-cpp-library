@@ -90,6 +90,20 @@ class PreambleNormalizationTests(unittest.TestCase):
         self.assertIsNone(status.preamble_source_proof(source.replace(b'\n', b'\r\n')))
         self.assertIsNone(status.source_match(record_for(source), annotate(source).replace(b'\n', b'\r\n')))
 
+    def test_continued_simd_condition_is_kept_byte_for_byte(self):
+        condition = (b'#if !defined(DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && \\\n'
+                     b'    (defined(__x86_64__) || defined(__i386__))\n#include <immintrin.h>\n#endif\n')
+        source = HEADER + condition + BODY
+        uploaded = source.replace(b'\n', b'\r\n')
+        self.assertEqual(importer.compare_sources(annotate(source), uploaded),
+                         "generated_preamble_metadata_normalized")
+        for changed in (source.replace(b'&& \\', b'|| \\'), source.replace(b'\\\n    ', b' '),
+                        source.replace(b'    (defined', b'  (defined'), source.replace(b'__GNUC__', b'OTHER')):
+            with self.subTest(changed=changed):
+                self.assertIsNone(status.source_match(record_for(uploaded), changed))
+                with self.assertRaises(ValueError):
+                    importer.compare_sources(annotate(changed), uploaded)
+
     def test_line_sensitive_and_preprocessing_hazards_are_conservative(self):
         for body in [b'int x = __LINE__;\n', b'int x = __builtin_LINE();\n',
                      b'const char* file = __FILE__;\n', b'#embed "main.cpp"\n',
@@ -97,6 +111,9 @@ class PreambleNormalizationTests(unittest.TestCase):
                      b'#line 10\n', b'# /**/ line 10\n', b'%:line 10\n',
                      b'#define JOIN(a,b) a ## b\n', b'#define X \\\n1\n',
                      b'#define X \\ \t\n1\n', b'// continued comment \\\nint x;\n',
+                     b'#if __LI\\\nNE__\n', b'#if X && \\\n    __LINE__\n',
+                     b'#if __LINE__ || \\\n    X\n', b'#if X && \\ \n    Y\n',
+                     b'// #if X && \\\n    Y\n', b'#if X && \\\n    Y\n#define Z \\\n1\n',
                      b'??/\nint x;\n', b'int x;\rint y;\n']:
             with self.subTest(body=body):
                 self.assertIsNone(status.preamble_source_proof(HEADER + body))

@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: CC0-1.0
+#pragma once
+#include <array>
+#include <cstdint>
+#include <utility>
+
+namespace sirkit_synthesized
+{
+using Job = std::array<std::uint64_t, @FEATURES@>;
+
+inline bool before(const Job &lhs, const Job &rhs)
+{
+    constexpr auto index = @NUMERATOR@;
+#if @USE_RATIO@
+    auto a = lhs[index], b = lhs[@DENOMINATOR@];
+    auto c = rhs[index], d = rhs[@DENOMINATOR@];
+    bool reversed = @DESCENDING@;
+    // 交差積があふれる場合は整数部を比べてから余りの逆数に進む。
+    if (!a && !b) b = 1;
+    if (!c && !d) d = 1;
+    if (!b || !d) return reversed ? b < d : b > d;
+    if (((a | b | c | d) >> 32) == 0)
+        return reversed ? a * d > c * b : a * d < c * b;
+    for (;;)
+    {
+        if (a / b != c / d) return reversed ? a / b > c / d : a / b < c / d;
+        a %= b;
+        c %= d;
+        if (!a || !c) return reversed ? a > c : a < c;
+        std::swap(a, b);
+        std::swap(c, d);
+        reversed = !reversed;
+    }
+#else
+    return @DESCENDING@ ? lhs[index] > rhs[index] : lhs[index] < rhs[index];
+#endif
+}
+} // namespace sirkit_synthesized

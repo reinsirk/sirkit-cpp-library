@@ -54,7 +54,8 @@ public:
 
     DequeAggregation(DequeAggregation &&other) noexcept(
         std::is_nothrow_copy_constructible_v<T> && std::is_nothrow_copy_constructible_v<Op>)
-        : op_(other.op_), identity_(other.identity_), left_(std::move(other.left_)), right_(std::move(other.right_))
+        : op_(std::as_const(other.op_)), identity_(std::as_const(other.identity_)),
+          left_(std::move(other.left_)), right_(std::move(other.right_))
     {
         other.clear();
     }
@@ -210,8 +211,16 @@ private:
             for (std::size_t i = 0; i < remaining; ++i)
             {
                 auto &entry = source[i];
-                entry.value = source[i + transferred].value;
-                entry.product = i == 0 ? entry.value : Extend<!Front>(source[i - 1].product, entry.value);
+                // 非送出を判定した const 参照からのコピーを使う。
+                entry.value = std::as_const(source[i + transferred].value);
+                if (i == 0)
+                {
+                    entry.product = std::as_const(entry.value);
+                }
+                else
+                {
+                    entry.product = Extend<!Front>(source[i - 1].product, entry.value);
+                }
             }
             source.erase(source.begin() + static_cast<typename std::vector<Entry>::difference_type>(remaining), source.end());
         }

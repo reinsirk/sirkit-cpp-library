@@ -2,6 +2,8 @@
 
 固定した文字列 `s` と `t` に対して、`s` の接頭辞と `t` の連続区間を指定し、最長共通部分列の長さを繰り返し求めます。
 
+すべての照会を先に用意できる場合は [一括照会版](prefix_substring_lcs_batch.md) も使えます。同じ始点からの照会が多いときはビット並列の計算を共有します。
+
 ```cpp
 const sirkit::PrefixSubstringLCS lcs("abc", "zbcab");
 auto answer = lcs.length(2, 1, 5);  // "ab" と "bcab" のLCS長は2

@@ -52,6 +52,8 @@ LIBRARY_VERIFY_IDS = {
     "Geometry/Disk_Lattice_Points.cpp": "disk_lattice_points_abc191_d",
     "Graph/Hamiltonian_Route.cpp": "hamiltonian_route_abc180_e",
     "Algorithm/Nonadjacent_Selection.cpp": "nonadjacent_selection_abc218_h",
+    "Math/Min_Sum_Subset_Convolution.cpp": "min_sum_subset_convolution_dp_u",
+    "Math/ModInt.cpp": "modint_abc104_d",
     "Math/Matrix_Permanent.cpp": "matrix_permanent_dp_o",
     "Algorithm/Exact_Cover.cpp": "exact_cover_abc345_d",
     "Algorithm/Maximum_Subarray.cpp": "maximum_submatrix_awc0097_d",
@@ -311,6 +313,16 @@ PROFILES = {
          "Alternating colors cross every edge and maximize the aggregate of maximum-sized gains."),
         ("one_weak_first_edge", {"n": 200000, "weight": 1000000000}, {"n": 14, "weight": 307},
          "Unequal color counts lose at least one edge. Alternating odd segments can lose only the global minimum.")),
+    "min_sum_subset_convolution_dp_u": (
+        ("scaled_pairs", {"n": 16}, {"n": 7},
+         "Equal-magnitude scores reduce to signs. Pair adjacent vertices to collect all positive edges."),
+        ("coprime_clusters", {"n": 16}, {"n": 8},
+         "Group by residue modulo three to collect every positive edge and no negative edge without a common factor.")),
+    "modint_abc104_d": (
+        ("all_wildcards", {"n": 100000}, {"n": 7},
+         "Each triple fixes three letters, leaving every other wildcard free."),
+        ("single_middle_wildcard", {"n": 99999}, {"n": 15},
+         "The middle wildcard must be B, with an independent choice of A and C on either side.")),
     "matrix_permanent_dp_o": (
         ("complete_bipartite", {"n": 21}, {"n": 7},
          "All perfect pairs are compatible, so the exact count is n factorial."),
@@ -448,6 +460,8 @@ VALIDITY = {
     "disk_lattice_points_abc191_d": "|X|,|Y|<=1e5; 0<R<=1e5; at most 4 fractional decimal digits.",
     "hamiltonian_route_abc180_e": "2<=n<=17; all 3D points distinct; each coordinate in [-1e6,1e6].",
     "nonadjacent_selection_abc218_h": "2<=n<=200000; 1<=red<n; 1<=each edge reward<=1e9.",
+    "min_sum_subset_convolution_dp_u": "1<=n<=16; symmetric matrix with zero diagonal and entries in [-1e9,1e9].",
+    "modint_abc104_d": "1<=n<=100000; letters A,B,C and at least one question mark.",
     "matrix_permanent_dp_o": "1<=n<=21; square binary matrix.",
     "exact_cover_abc345_d": "1<=n<=7; 1<=all board and tile dimensions<=10.",
     "maximum_submatrix_awc0097_d": "1<=rows,columns<=500; -10000<=a_ij<=10000.",
@@ -745,6 +759,29 @@ def _exact_cover(plan, inp, out):
     for _ in range(n - strips):
         inp.line(1, 1)
     out.line("Yes" if fits else "No")
+
+
+def _grouping(plan, inp, out):
+    n = plan["dimensions"]["n"]
+    pairs = plan["scenario"] == "scaled_pairs"
+    groups = [i // 2 if pairs else i % 3 for i in range(n)]
+    reward = 10**9 if pairs else 10**9 - 1
+    inp.line(n)
+    for i in range(n):
+        inp.line(*(0 if i == j else reward if groups[i] == groups[j] else -10**9 for j in range(n)))
+    out.line(reward * sum(comb(groups.count(g), 2) for g in set(groups)))
+
+
+def _abc_subsequences(plan, inp, out):
+    n = plan["dimensions"]["n"]
+    mod = 1_000_000_007
+    if plan["scenario"] == "all_wildcards":
+        inp.line("?" * n)
+        out.line(comb(n, 3) * pow(3, n - 3, mod) % mod)
+    else:
+        half = n // 2
+        inp.line("A" * half + "?" + "C" * half)
+        out.line(half**2 % mod)
 
 
 def _matrix_permanent(plan, inp, out):
@@ -1736,6 +1773,8 @@ def generate(plan, inp, out):
         "disk_lattice_points_abc191_d": _disk_lattice_points,
         "hamiltonian_route_abc180_e": _hamiltonian_route,
         "nonadjacent_selection_abc218_h": _nonadjacent_selection,
+        "min_sum_subset_convolution_dp_u": _grouping,
+        "modint_abc104_d": _abc_subsequences,
         "matrix_permanent_dp_o": _matrix_permanent,
         "exact_cover_abc345_d": _exact_cover,
         "maximum_submatrix_awc0097_d": _maximum_submatrix,

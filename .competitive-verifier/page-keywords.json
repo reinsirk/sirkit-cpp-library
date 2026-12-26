@@ -1,4 +1,9 @@
 {
+  "Math/ModInt.cpp": ["modint", "mint", "StaticModInt", "DynamicModInt", "static_modint", "dynamic_modint", "ModInt998244353", "ModInt1000000007", "剰余整数", "剰余類", "逆元", "固定法", "動的法", "modular integer", "modular division", "998244353 で割った余り", "1000000007 で割った余り", "余りのまま四則演算する"],
+  "DataStructure/DABA_Lite.cpp": ["DabaLite", "DABA Lite", "SWAG", "sliding window aggregation", "FIFO", "スライド集約", "非可換モノイド", "キュー全体の積", "最悪定数時間", "一次関数の合成"],
+  "String/Prefix_Substring_LCS_Batch.cpp": ["prefix_substring_lcs_batch", "Prefix-Substring LCS", "LCS 一括", "部分文字列", "接頭辞", "最長共通部分列", "ビット並列", "オフライン", "batch", "Allison-Dix"],
+  "Math/Min_Sum_Subset_Convolution.cpp": ["min_sum_subset_convolution", "min_sum_set_partition", "min-plus subset convolution", "min-sum subset convolution", "minimum cost set partition", "最小和部分集合畳み込み", "集合分割DP", "最小費用分割", "組分けの復元", "グループ分け", "部分集合に分けて費用を最小化"],
+  "Algorithm/Three_Sum.cpp": ["three_sum_indices", "has_three_sum", "3SUM", "three sum", "sum of three values", "3つの和", "3個の和", "異なる3つの添字", "合計が指定値", "尺取り法", "畳み込み"],
   "Algorithm/Heap_Selection.cpp": ["soft heap", "soft-select", "heap selection", "top k", "ヒープ選択", "上位k個", "下位k個"],
   "DataStructure/Wide_Prefix_Sum.cpp": ["SIMD", "wide segment tree", "prefix sum", "多分木", "点加算", "区間和", "累積和"],
   "Algorithm/Sorted_Matrix_Selection.cpp": ["sorted_matrix_select", "sorted_matrix_equal_range", "sorted matrix selection", "kth smallest in a sorted matrix", "Mirzaian–Arjomandi", "単調行列", "行と列が昇順", "第k小要素", "積の順位", "億マス計算"],
@@ -23,6 +28,7 @@
   "Algorithm/Disjoint_Subarray_Max_Sum.cpp": ["複数区間の最大和", "部分配列", "互いに素な区間", "株の売買", "パス上のマッチング", "Disjoint Subarray Max Sum", "k maximum subsequence sum", "AAL"],
   "Algorithm/Dominance_Counts.cpp": ["二次元優越数え上げ", "各点以下の点の個数", "狭義と広義の比較", "座標圧縮", "優越点", "dominance counts", "dominance pairs", "Pareto dominance", "two-dimensional partial order", "orthant counting"],
   "Algorithm/Dyadic_Interval_Cover.cpp": ["2冪", "dyadic interval", "区間分割", "半開区間", "整列", "セグメント木", "aligned blocks"],
+  "Algorithm/Rectangle_LIS.cpp": ["二次元区間LIS", "2次元区間LIS", "矩形LIS", "範囲内の最長増加部分列", "値の上限と下限", "添字と値で絞る", "2D range LIS", "rectangle LIS", "prefix LIS query", "range longest increasing subsequence", "RectangleLISQuery", "rectangle_lis_lengths"],
   "Algorithm/Dynamic_LIS.cpp": ["動的LIS", "完全動的LIS", "LIS", "狭義単調増加", "最長増加部分列", "fully dynamic longest increasing subsequence", "DynamicLIS", "任意位置への挿入", "点更新", "平方分割"],
   "Algorithm/Exact_Cover.cpp": ["完全被覆", "敷き詰め", "数独", "バックトラック", "Exact Cover", "Algorithm X", "Dancing Links", "DLX"],
   "Algorithm/Exact_Subarray_Extrema.cpp": ["区間の最小値と最大値", "最小最大が一致", "極値で数える", "有効な最長区間", "Max Min ABC247", "exact minimum and maximum", "count subarray extrema", "fixed bounds subarrays"],

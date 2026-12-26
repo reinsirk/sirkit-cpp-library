@@ -35,6 +35,7 @@ HashMapの削除とiteratorの計算量は[HashMapの説明](../Document/hash_ma
 | [Persistent_Segment_Tree.cpp](Persistent_Segment_Tree.cpp) | [Point Add Range Sum](../Verify/current/submissions/persistent_segment_tree.cpp) |
 | [Segment_Tree_Beats.cpp](Segment_Tree_Beats.cpp) | [Range Chmin Chmax Add Range Sum](../Verify/current/submissions/segment_tree_beats.cpp) |
 | [Sliding_Window_Aggregation.cpp](Sliding_Window_Aggregation.cpp) | [Queue Operate All Composite](../Verify/current/submissions/sliding_window_aggregation.cpp) |
+| [DABA_Lite.cpp](DABA_Lite.cpp) | [Queue Operate All Composite](../Verify/current/submissions/daba_lite.cpp) |
 | [Link_Cut_Tree.cpp](Link_Cut_Tree.cpp) | [Dynamic Tree Vertex Add Path Sum](../Verify/current/submissions/link_cut_tree.cpp)・[Dynamic Tree Vertex Set Path Composite](../Verify/current/submissions/link_cut_tree_composite.cpp)・[Range Affine Range Sum](../Verify/current/submissions/link_cut_tree_affine.cpp) |
 | [Dual_Segment_Tree.cpp](Dual_Segment_Tree.cpp) | [Range Affine Point Get](../Verify/current/submissions/dual_segment_tree.cpp) |
 | [Slope_Trick.cpp](Slope_Trick.cpp) | [Absolute Minima](../Verify/current/submissions/slope_trick.cpp) |

@@ -166,7 +166,7 @@ int main()
     const sirkit::StaticRangeLIS lis(std::array{1, 2, 3});
     expect_invalid(lis, 2, 1);
     expect_invalid(lis, 0, 4);
-    for (const std::pair<std::size_t, std::size_t> query : {std::pair<std::size_t, std::size_t>{2, 1}, {0, 4}})
+    for (const auto &query : {std::pair<std::size_t, std::size_t>{2, 1}, {0, 4}})
     {
         try
         {
