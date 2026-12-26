@@ -652,6 +652,8 @@
 | [rational\_approximation](submissions/rational_approximation.cpp) | [Library Checker](https://judge.yosupo.jp/problem/rational_approximation) | 現行AC | [AC](https://judge.yosupo.jp/submission/419656) | 56 ms |
 | [reachability\_chain\_cover](submissions/reachability_chain_cover.cpp) | [AtCoder](https://atcoder.jp/contests/ttpc2022/tasks/ttpc2022_h) | 現行AC | [AC](https://atcoder.jp/contests/ttpc2022/submissions/81632800) | 3 ms |
 | [rectangle\_add\_point\_get](submissions/rectangle_add_point_get.cpp) | [Library Checker](https://judge.yosupo.jp/problem/rectangle_add_point_get) | 現行AC | [AC](https://judge.yosupo.jp/submission/425314) | 47 ms |
+| [rectangle\_lis\_abc393\_f](submissions/rectangle_lis_abc393_f.cpp) | [AtCoder](https://atcoder.jp/contests/abc393/tasks/abc393_f) | 現行AC | [AC](https://atcoder.jp/contests/abc393/submissions/81667386) | 50 ms |
+| [rectangle\_lis\_static](submissions/rectangle_lis_static.cpp) | [Library Checker](https://judge.yosupo.jp/problem/static_range_lis_query) | 現行AC | [AC](https://judge.yosupo.jp/submission/427337) | 73 ms |
 | [rectangle\_sum](submissions/rectangle_sum.cpp) | [Library Checker](https://judge.yosupo.jp/problem/rectangle_sum) | 現行AC | [AC](https://judge.yosupo.jp/submission/422834) | 79 ms |
 | [rectangle\_union\_area](submissions/rectangle_union_area.cpp) | [Library Checker](https://judge.yosupo.jp/problem/area_of_union_of_rectangles) | 現行AC | [AC](https://judge.yosupo.jp/submission/425294) | 155 ms |
 | [reeds\_sloane\_abc129\_f](submissions/reeds_sloane_abc129_f.cpp) | [AtCoder](https://atcoder.jp/contests/abc129/tasks/abc129_f) | 現行AC | [AC](https://atcoder.jp/contests/abc129/submissions/81386055) | 2 ms |

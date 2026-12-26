@@ -228735,6 +228735,182 @@
       ]
     },
     {
+      "id": "rectangle_lis_abc393_f",
+      "status": "AC",
+      "url": "https://atcoder.jp/contests/abc393/submissions/81667386",
+      "url_kind": "submission",
+      "problem_url": "https://atcoder.jp/contests/abc393/tasks/abc393_f",
+      "checked_at_utc": "2026-12-26T08:15:28.151981+00:00",
+      "matched_current_generation": true,
+      "submission_url_evidence": "user_annotation_in_local_submission_file",
+      "submitted_stamp_sha256": "3a592485aa8f7f5499ff244eab2c9475d98ec06fa53977487f926f42a8148262",
+      "submitted_file_lf_sha256": "4980bc62795f3b31e2fca9cb8c370b34fde127dc480ae589150a393a2fef2503",
+      "embedded_submission_url_at_upload": null,
+      "source_hashes": {
+        "Algorithm/Rectangle_LIS.cpp": "ac6009f1e216e73a3d3cbbbbd4d8445a06a5dd17145e1fa9925b25ec32977891"
+      },
+      "driver_sha256": "73c2d6629821d66e7f1a2fce0efbf13189b6b522d6593a10757def4bd4316cf9",
+      "submission_sha256": "01b18fb502086b3d4016ffdb30e2a513d1e4f4ac2715e1df23efaea09089d0e6",
+      "submission_time": "2026-12-26T17:14:26+09:00",
+      "language": "C++23 (GCC 15.2.0)",
+      "score": 500,
+      "time_ms": 50,
+      "memory_kib": 16712,
+      "code_bytes": 60174,
+      "evidence_kind": "atcoder_user_confirmed",
+      "code_length_matches_local_crlf": true,
+      "submitted_source_downloaded": false,
+      "evidence_image_sha256": "bb87611c957f2bad3a01713f33e353edf7da2cfb8da78a7d7f5ac26ad41e9ddd",
+      "user": "reinsirk"
+    },
+    {
+      "id": "rectangle_lis_static",
+      "status": "AC",
+      "url": "https://judge.yosupo.jp/submission/427337",
+      "submission_sha256": "7207e8b38b0c471a31142f0ae783ef1abde9d120a22505bbe6c38d8555da19b4",
+      "uploaded_source_sha256": "2bc2e3885bae1b866330aff965a365eb6e893cd84a24ebb7da9caece3bd240a2",
+      "source_hashes": {
+        "Algorithm/Rectangle_LIS.cpp": "ac6009f1e216e73a3d3cbbbbd4d8445a06a5dd17145e1fa9925b25ec32977891"
+      },
+      "driver_sha256": "c6daf43d52b310a8defbbfd0e4aab5d1d2c1d88f74340acfd3979e4bf7fbc00a",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "source_match_method": "generated_preamble_metadata_normalized",
+      "source_match": "生成冒頭のVerify・Submission・最初のLibrary注記のみ除外して一致。rawなしではCRLF/LFも照合し、本文の空白・コメントは保持。",
+      "matched_current_generation": true,
+      "needs_resubmission": false,
+      "needs_performance_resubmission": false,
+      "needs_source_confirmation": false,
+      "language": "cpp",
+      "submission_time": "2026-12-26T08:14:37.082901Z",
+      "checked_at_utc": "2026-12-26T08:18:20.592121+00:00",
+      "evidence_kind": "supplied_api_response",
+      "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/427337",
+      "response_sha256": "92eb836a85341aa8a947c426260d05afa2503fca7e3fada894e3761c04ae2456",
+      "case_results": [
+        {
+          "case": "example_00",
+          "checker_out": "b2sgMyB0b2tlbnMK",
+          "memory": 798720,
+          "status": "AC",
+          "time": 0.001
+        },
+        {
+          "case": "small_random_00",
+          "checker_out": "b2sgODI5IHRva2Vucwo=",
+          "memory": 724992,
+          "status": "AC",
+          "time": 0.001
+        },
+        {
+          "case": "small_random_01",
+          "checker_out": "b2sgNzU5IHRva2Vucwo=",
+          "memory": 827392,
+          "status": "AC",
+          "time": 0.001
+        },
+        {
+          "case": "small_random_02",
+          "checker_out": "b2sgMzkyIHRva2Vucwo=",
+          "memory": 819200,
+          "status": "AC",
+          "time": 0.001
+        },
+        {
+          "case": "random_00",
+          "checker_out": "b2sgNzU4NDggdG9rZW5zCg==",
+          "memory": 7118848,
+          "status": "AC",
+          "time": 0.021
+        },
+        {
+          "case": "random_01",
+          "checker_out": "b2sgNzg3NCB0b2tlbnMK",
+          "memory": 6565888,
+          "status": "AC",
+          "time": 0.027
+        },
+        {
+          "case": "random_02",
+          "checker_out": "b2sgNjgxNjYgdG9rZW5zCg==",
+          "memory": 11800576,
+          "status": "AC",
+          "time": 0.039
+        },
+        {
+          "case": "max_random_00",
+          "checker_out": "b2sgMTAwMDAwIHRva2Vucwo=",
+          "memory": 18063360,
+          "status": "AC",
+          "time": 0.072
+        },
+        {
+          "case": "max_random_01",
+          "checker_out": "b2sgMTAwMDAwIHRva2Vucwo=",
+          "memory": 18108416,
+          "status": "AC",
+          "time": 0.073
+        },
+        {
+          "case": "max_random_02",
+          "checker_out": "b2sgMTAwMDAwIHRva2Vucwo=",
+          "memory": 18108416,
+          "status": "AC",
+          "time": 0.073
+        },
+        {
+          "case": "almost_sorted_00",
+          "checker_out": "b2sgNzgxMiB0b2tlbnMK",
+          "memory": 4718592,
+          "status": "AC",
+          "time": 0.007
+        },
+        {
+          "case": "almost_sorted_01",
+          "checker_out": "b2sgNDg5MTQgdG9rZW5zCg==",
+          "memory": 7983104,
+          "status": "AC",
+          "time": 0.012
+        },
+        {
+          "case": "almost_sorted_02",
+          "checker_out": "b2sgNTc5MDAgdG9rZW5zCg==",
+          "memory": 8814592,
+          "status": "AC",
+          "time": 0.013
+        },
+        {
+          "case": "sorted_00",
+          "checker_out": "b2sgNzgxMiB0b2tlbnMK",
+          "memory": 2113536,
+          "status": "AC",
+          "time": 0.003
+        },
+        {
+          "case": "issue_1223_00",
+          "checker_out": "b2sgMTAwMDAwIHRva2Vucwo=",
+          "memory": 24154112,
+          "status": "AC",
+          "time": 0.033
+        }
+      ],
+      "time_ms": 73.0,
+      "memory_bytes": 24154112,
+      "is_latest": true,
+      "source_normalization_proofs": [
+        {
+          "normalization": "generated-preamble-stamp-v1",
+          "uploaded_source_sha256": "2bc2e3885bae1b866330aff965a365eb6e893cd84a24ebb7da9caece3bd240a2",
+          "normalized_source_sha256": "018a41a9beac77ce9946e1d2303346494405a617b39134ba5e140e3ea3b09960"
+        }
+      ]
+    },
+    {
       "id": "offline_range_count_sum",
       "status": "AC",
       "url": "https://judge.yosupo.jp/submission/426911",

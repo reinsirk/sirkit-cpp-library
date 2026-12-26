@@ -16163,6 +16163,57 @@
       }
     },
     {
+      "id": "rectangle_lis_abc393_f",
+      "title": "F - Prefix LIS Query",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc393/tasks/abc393_f",
+      "libraries": [
+        "Algorithm/Rectangle_LIS.cpp"
+      ],
+      "source_hashes": {
+        "Algorithm/Rectangle_LIS.cpp": "ac6009f1e216e73a3d3cbbbbd4d8445a06a5dd17145e1fa9925b25ec32977891"
+      },
+      "submission": "Verify/current/submissions/rectangle_lis_abc393_f.cpp",
+      "submission_sha256": "01b18fb502086b3d4016ffdb30e2a513d1e4f4ac2715e1df23efaea09089d0e6",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc393/submissions/81667386",
+        "submission_sha256": "01b18fb502086b3d4016ffdb30e2a513d1e4f4ac2715e1df23efaea09089d0e6",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 50
+      }
+    },
+    {
+      "id": "rectangle_lis_static",
+      "title": "Static Range LIS Query",
+      "status": "current_ac",
+      "judge": "judge.yosupo.jp",
+      "problem_url": "https://judge.yosupo.jp/problem/static_range_lis_query",
+      "libraries": [
+        "Algorithm/Rectangle_LIS.cpp"
+      ],
+      "source_hashes": {
+        "Algorithm/Rectangle_LIS.cpp": "ac6009f1e216e73a3d3cbbbbd4d8445a06a5dd17145e1fa9925b25ec32977891"
+      },
+      "submission": "Verify/current/submissions/rectangle_lis_static.cpp",
+      "submission_sha256": "7207e8b38b0c471a31142f0ae783ef1abde9d120a22505bbe6c38d8555da19b4",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://judge.yosupo.jp/submission/427337",
+        "submission_sha256": "7207e8b38b0c471a31142f0ae783ef1abde9d120a22505bbe6c38d8555da19b4",
+        "uploaded_source_sha256": "2bc2e3885bae1b866330aff965a365eb6e893cd84a24ebb7da9caece3bd240a2",
+        "source_match": "exact",
+        "time_ms": 73.0
+      }
+    },
+    {
       "id": "rectangle_sum",
       "title": "Rectangle Sum",
       "status": "current_ac",
@@ -21959,7 +22010,7 @@
     }
   ],
   "counts": {
-    "current_ac": 784,
+    "current_ac": 786,
     "source_changed": 17,
     "tests_changed": 0,
     "unsubmitted": 0,

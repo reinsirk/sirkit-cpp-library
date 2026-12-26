@@ -9,6 +9,7 @@
 `lis_candidates` の `idx[i]` は元の添字 `i` がLISの何番目に来るかを0始まりで表し、使えなければ `-1` です。`cand[j]` は位置 `j` に使える添字の一覧です。`idx` だけなら `lis_positions` を使えます。個数・所属・位置別の候補だけを扱う [LIS_Statistics.cpp](LIS_Statistics.cpp) もあります。
 
 - 固定した整数列の区間ごとに狭義のLIS長を求めるなら [Static_Range_LIS.cpp](Static_Range_LIS.cpp) を使います。
+- 添字の区間に加えて値の下限・上限も指定するなら [Rectangle_LIS.cpp](Rectangle_LIS.cpp) に問いをまとめて渡します。[二次元区間LISの使い方](../Document/rectangle_lis.md)
 - 列の途中で挿入・削除・置換を繰り返すなら、[Dynamic_LIS.cpp](Dynamic_LIS.cpp) が各時点の列全体の狭義LIS長を保ちます。[編集と照会の例](../Document/dynamic_lis.md)
 - 各位置の値を整数の閉区間から選ぶなら [Interval_LIS.cpp](Interval_LIS.cpp) です。
 - 取りうる値が少なく、1点を更新しながら区間ごとの広義のLIS長を求めるなら [Range_Nondecreasing_Subsequence.cpp](../DataStructure/Range_Nondecreasing_Subsequence.cpp) を使います。
@@ -50,6 +51,7 @@
 | [Subset_Sum_Table.cpp](Subset_Sum_Table.cpp) | [A - コンテスト](../Verify/current/submissions/subset_sum_table_count.cpp)<br>[B18 - Subset Sum with Restoration](../Verify/current/submissions/subset_sum_table_restore.cpp) |
 | [Knapsack.cpp](Knapsack.cpp) | [D - Knapsack 1](../Verify/current/submissions/knapsack_01.cpp)・[D - Choosing Souvenirs](../Verify/current/submissions/knapsack_bounded_exact.cpp) |
 | [Static_Range_LIS.cpp](Static_Range_LIS.cpp) | [Static Range LIS Query](../Verify/current/submissions/static_range_lis_query.cpp) |
+| [Rectangle_LIS.cpp](Rectangle_LIS.cpp) | [Static Range LIS Query](../Verify/current/submissions/rectangle_lis_static.cpp)・[F - Prefix LIS Query](../Verify/current/submissions/rectangle_lis_abc393_f.cpp) |
 | [Dynamic_LIS.cpp](Dynamic_LIS.cpp) | [挿入・削除・置換後のLIS長（ローカル検証）](../Verify/current/submissions/dynamic_lis_edits.cpp) |
 | [Concave_Min_Plus_Convolution.cpp](Concave_Min_Plus_Convolution.cpp) | [Min Plus Convolution (Concave and Arbitrary)](../Verify/current/submissions/min_plus_convolution_concave_arbitrary.cpp) |
 | [Common_Interval_Decomposition.cpp](Common_Interval_Decomposition.cpp) | [Common Interval Decomposition Tree](../Verify/current/submissions/common_interval_decomposition_tree.cpp) |

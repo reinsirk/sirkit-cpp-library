@@ -20,6 +20,7 @@ LIBRARIES = {
     "daba_lite_example.cpp": "DataStructure/DABA_Lite.cpp",
     "min_sum_subset_convolution_example.cpp": "Math/Min_Sum_Subset_Convolution.cpp",
     "prefix_substring_lcs_batch_example.cpp": "String/Prefix_Substring_LCS_Batch.cpp",
+    "rectangle_lis_example.cpp": "Algorithm/Rectangle_LIS.cpp",
     "three_sum_example.cpp": "Algorithm/Three_Sum.cpp",
     "sorted_matrix_selection_example.cpp": "Algorithm/Sorted_Matrix_Selection.cpp",
     "diameter_two_three_coloring_example.cpp": "Graph/Diameter_Two_Three_Coloring.cpp",

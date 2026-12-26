@@ -212,6 +212,7 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 - [最長増加部分列（LIS）の長さ・復元・個数・位置別の候補](lis.md)
 - [挿入・削除・置換ができる最長増加部分列](dynamic_lis.md)
   - [固定した列の区間LIS](static_range_lis.md)・[一点更新と区間の広義LIS](range_nondecreasing_subsequence.md)
+  - [添字と値の範囲を指定する区間LIS](rectangle_lis.md)
   - [各位置の値を区間から選ぶLIS](interval_lis.md)・[巻き戻せるLIS](rollback_lis.md)・[山型部分列](longest_bitonic_subsequence.md)
 - [一次元・多次元の累積和](prefix_sum.md)
 - [行列変換](matrix_transform.md)
