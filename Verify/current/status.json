@@ -3881,6 +3881,32 @@
       }
     },
     {
+      "id": "daba_lite",
+      "title": "Queue Operate All Composite",
+      "status": "current_ac",
+      "judge": "judge.yosupo.jp",
+      "problem_url": "https://judge.yosupo.jp/problem/queue_operate_all_composite",
+      "libraries": [
+        "DataStructure/DABA_Lite.cpp"
+      ],
+      "source_hashes": {
+        "DataStructure/DABA_Lite.cpp": "cc3d080f69090a6518c4eb91ea2de339d0b75f122fe03e6a896daee1b7d8f8d8"
+      },
+      "submission": "Verify/current/submissions/daba_lite.cpp",
+      "submission_sha256": "21b2ae7cab3249e207fbe1425c677dd2e9556f5bed3f9a8553066552d9168dcb",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://judge.yosupo.jp/submission/427390",
+        "submission_sha256": "21b2ae7cab3249e207fbe1425c677dd2e9556f5bed3f9a8553066552d9168dcb",
+        "uploaded_source_sha256": "a836eaca96315739b0d8bc68ceda5b5bef7ae66ea91cbc1ecd150df962169b60",
+        "source_match": "exact",
+        "time_ms": 10.0
+      }
+    },
+    {
       "id": "dag_critical_path_schedule",
       "title": "Useful Competitive Programming: Practical Edition",
       "status": "current_ac",
@@ -15122,6 +15148,32 @@
       }
     },
     {
+      "id": "prefix_substring_lcs_batch",
+      "title": "Prefix-Substring LCS",
+      "status": "current_ac",
+      "judge": "judge.yosupo.jp",
+      "problem_url": "https://judge.yosupo.jp/problem/prefix_substring_lcs",
+      "libraries": [
+        "String/Prefix_Substring_LCS_Batch.cpp"
+      ],
+      "source_hashes": {
+        "String/Prefix_Substring_LCS_Batch.cpp": "7d8d93c519a623690db532984bb2d44b0276ff46d912aa118c0242260acaeecf"
+      },
+      "submission": "Verify/current/submissions/prefix_substring_lcs_batch.cpp",
+      "submission_sha256": "97aa952844b38a9460e2edce51d08fb21deaa0041028f977d8ecdaf795cdec17",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://judge.yosupo.jp/submission/427374",
+        "submission_sha256": "97aa952844b38a9460e2edce51d08fb21deaa0041028f977d8ecdaf795cdec17",
+        "uploaded_source_sha256": "b5917f8b20cda5852b4abe221663745d2ae068eb8ddd970b98aa810b430d39b4",
+        "source_match": "exact",
+        "time_ms": 20.0
+      }
+    },
+    {
       "id": "prefix_sum",
       "title": "Static Range Sum",
       "status": "current_ac",
@@ -21857,7 +21909,7 @@
     }
   ],
   "counts": {
-    "current_ac": 780,
+    "current_ac": 782,
     "source_changed": 17,
     "tests_changed": 0,
     "unsubmitted": 0,

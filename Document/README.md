@@ -88,6 +88,7 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 - [永続セグメント木](persistent_segment_tree.md)
 - [Segment Tree Beats](segment_tree_beats.md)
 - [Sliding Window Aggregation](sliding_window_aggregation.md)
+- [操作ごとの結合回数を抑える固定容量キュー（DABA Lite）](daba_lite.md)
 - [Link Cut Tree](link_cut_tree.md)
 - [双対セグメント木](dual_segment_tree.md)
 - [Slope Trick](slope_trick.md)
@@ -180,6 +181,7 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 - [ワイルドカード付き文字列照合](wildcard_pattern_matching.md)
 - [両端更新できる回文木](palindromes_in_deque.md)
 - [接頭辞と部分文字列のLCS](prefix_substring_lcs.md)
+- [接頭辞と部分文字列のLCSをまとめて求める](prefix_substring_lcs_batch.md)
 - [相異なる部分列の個数](number_of_subsequences.md)
 - [回文の最小分割](palindromic_factorization.md)
 

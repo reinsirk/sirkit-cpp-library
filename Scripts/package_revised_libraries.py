@@ -17,6 +17,8 @@ except ImportError:
 
 
 LIBRARIES = {
+    "daba_lite_example.cpp": "DataStructure/DABA_Lite.cpp",
+    "prefix_substring_lcs_batch_example.cpp": "String/Prefix_Substring_LCS_Batch.cpp",
     "sorted_matrix_selection_example.cpp": "Algorithm/Sorted_Matrix_Selection.cpp",
     "diameter_two_three_coloring_example.cpp": "Graph/Diameter_Two_Three_Coloring.cpp",
     "minimum_cost_spanning_tree_packing_example.cpp": "Graph/Minimum_Cost_Spanning_Tree_Packing.cpp",

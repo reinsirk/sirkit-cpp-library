@@ -1,0 +1,60 @@
+{
+  "entries": [
+    {
+      "id": "daba_lite",
+      "allow_custom_io": true,
+      "gcc_optimization": "O3",
+      "libraries": [
+        "DataStructure/DABA_Lite.cpp"
+      ],
+      "driver": "Verify/current/drivers/daba_lite_main.cpp",
+      "title": "Queue Operate All Composite",
+      "problem_url": "https://judge.yosupo.jp/problem/queue_operate_all_composite",
+      "selection_reason": "固定容量のキューで末尾への追加と先頭の削除を行い、合成の順序が重要な一次関数を評価する。",
+      "samples": [
+        {
+          "input": "6\n0 4 5\n2 3\n0 2 1\n2 2\n1\n2 3\n",
+          "output": "17\n27\n7\n",
+          "source": "https://raw.githubusercontent.com/yosupo06/library-checker-problems/73876f1cbcf082d2b22722924b924d3d65a2f00e/data_structure/queue_operate_all_composite/gen/example_00.in",
+          "origin": "Library Checker公式example_00.in。出力は独立した逐次計算で算出。"
+        }
+      ],
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://judge.yosupo.jp/submission/427322",
+        "https://judge.yosupo.jp/submission/427339",
+        "https://judge.yosupo.jp/submission/427390"
+      ]
+    },
+    {
+      "id": "prefix_substring_lcs_batch",
+      "allow_custom_io": true,
+      "libraries": [
+        "String/Prefix_Substring_LCS_Batch.cpp"
+      ],
+      "driver": "Verify/current/drivers/prefix_substring_lcs_batch_main.cpp",
+      "title": "Prefix-Substring LCS",
+      "problem_url": "https://judge.yosupo.jp/problem/prefix_substring_lcs",
+      "selection_reason": "接頭辞と部分文字列の最長共通部分列の長さを、指定した全区間について入力順に返す。",
+      "samples": [
+        {
+          "input": "3\nabcb\nacb\n3 0 3\n4 1 3\n2 1 2\n",
+          "output": "2\n2\n0\n",
+          "source": "https://judge.yosupo.jp/problem/prefix_substring_lcs",
+          "origin": "APIの挙動を確認するローカル例。"
+        },
+        {
+          "input": "19\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n0 0 0\n64 0 64\n32 20 41\n61 10 11\n1 20 25\n3 63 64\n45 10 60\n16 2 62\n1 0 1\n22 19 19\n0 39 41\n8 9 12\n21 32 64\n64 0 1\n16 11 22\n20 1 59\n62 62 64\n55 56 57\n30 61 63\n",
+          "output": "0\n64\n21\n1\n1\n1\n45\n16\n1\n0\n0\n3\n21\n1\n11\n20\n2\n1\n2\n",
+          "origin": "同じ文字だけの2列で桁数の異なる照会を並べた。答えは min(a,c-b)。"
+        }
+      ],
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://judge.yosupo.jp/submission/427323",
+        "https://judge.yosupo.jp/submission/427374"
+      ],
+      "gcc_optimization": "O3"
+    }
+  ]
+}

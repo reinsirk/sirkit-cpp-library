@@ -21,6 +21,7 @@
 | [Wildcard_Pattern_Matching.cpp](Wildcard_Pattern_Matching.cpp) | [Wildcard Pattern Matching](../Verify/current/submissions/wildcard_pattern_matching.cpp) |
 | [Palindromes_In_Deque.cpp](Palindromes_In_Deque.cpp) | [Palindromes in Deque](../Verify/current/submissions/palindromes_in_deque.cpp) |
 | [Prefix_Substring_LCS.cpp](Prefix_Substring_LCS.cpp) | [Prefix-Substring LCS](../Verify/current/submissions/prefix_substring_lcs.cpp) |
+| [Prefix_Substring_LCS_Batch.cpp](Prefix_Substring_LCS_Batch.cpp) | [Prefix-Substring LCS（一括照会）](../Verify/current/submissions/prefix_substring_lcs_batch.cpp) |
 | [Number_Of_Subsequences.cpp](Number_Of_Subsequences.cpp) | [Number of Subsequences](../Verify/current/submissions/number_of_subsequences.cpp) |
 | [Palindromic_Factorization.cpp](Palindromic_Factorization.cpp) | [回文の最小分割](../Verify/current/submissions/palindromic_factorization_local.cpp) |
 
