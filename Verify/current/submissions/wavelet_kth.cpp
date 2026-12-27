@@ -3,7 +3,7 @@
 #pragma GCC optimize("O3")
 #endif
 // Verify: https://judge.yosupo.jp/problem/range_kth_smallest
-// Submission: https://judge.yosupo.jp/submission/424998
+// Submission: https://judge.yosupo.jp/submission/427828
 
 // Library: DataStructure/Wavelet_Matrix.cpp
 // SPDX-License-Identifier: CC0-1.0

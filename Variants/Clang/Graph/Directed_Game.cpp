@@ -11,15 +11,15 @@
 //   pliesは勝者が早く終わらせ、敗者が粘る場合の残り手数。drawなら-1。
 //   nextはその手数を達成できる移動先。drawでは引き分けを保つ行先。終端は-1。
 
-
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
+#include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <span>
 #include <stdexcept>
 #include <utility>
 #include <vector>
-
 
 // SIRKIT_NAMESPACE_OPEN_V1
 namespace sirkit {
@@ -50,8 +50,19 @@ inline std::vector<DirectedGamePosition> solve_directed_game(
     }
 #endif
     using Outcome = DirectedGameOutcome;
+    if (edges.empty())
+    {
+        return std::vector<DirectedGamePosition>(n, {Outcome::lose, 0, -1});
+    }
+
+    // 入辺が2本までなら始点を直接保存し、3本目からは {kList, リスト番号} に切り替える。
+    constexpr int kEmpty = -1;
+    constexpr int kList = -2;
+    std::vector<DirectedGamePosition> result(n);
     std::vector<std::size_t> remaining(n);
-    std::vector<std::vector<int>> predecessors(n);
+    std::vector<std::array<int, 2>> rows(n, {kEmpty, kEmpty});
+    std::vector<std::vector<int>> lists;
+    lists.reserve(std::min<std::size_t>(n, edges.size() / 3));
     for (const auto &[u, v] : edges)
     {
 #ifndef SKIP_RUNTIME_CHECKS
@@ -60,51 +71,96 @@ inline std::vector<DirectedGamePosition> solve_directed_game(
             throw std::out_of_range("directed game: endpoint out of range");
         }
 #endif
-        ++remaining[u];
-        predecessors[v].push_back(u);
-    }
-
-    std::vector<DirectedGamePosition> result(n);
-    std::vector<int> pending;
-    pending.reserve(n);
-    for (int vertex = 0; vertex < n; ++vertex)
-    {
-        if (remaining[vertex] == 0)
+        if (remaining[u]++ == 0)
         {
-            result[vertex] = {Outcome::lose, 0, -1};
-            pending.push_back(vertex);
+            result[u].next = v;
+        }
+
+        auto &[first, second] = rows[v];
+        if (first == kList)
+        {
+            lists[second].push_back(u);
+        }
+        else if (first == kEmpty)
+        {
+            first = u;
+        }
+        else if (second == kEmpty)
+        {
+            second = u;
+        }
+        else
+        {
+            auto &list = lists.emplace_back();
+            list.reserve(4);
+            list.push_back(first);
+            list.push_back(second);
+            list.push_back(u);
+            first = kList;
+            second = static_cast<int>(lists.size() - 1);
         }
     }
 
-    // 確定頂点を手数の昇順で処理する。勝ち側は最初の負け遷移、負け側は最後の勝ち遷移を選ぶ。
+    // 入辺を持つ頂点だけが他の局面に結果を伝える。
+    std::vector<int> pending;
+    pending.reserve(std::min<std::size_t>(n, edges.size()));
+    int undecided = n;
+    for (int v = 0; v < n; ++v)
+    {
+        if (remaining[v] == 0)
+        {
+            result[v] = {Outcome::lose, 0, -1};
+            --undecided;
+            if (rows[v][0] != kEmpty)
+            {
+                pending.push_back(v);
+            }
+        }
+    }
+
+    const auto incoming = [&](int v) -> std::span<const int>
+    {
+        const auto &[first, second] = rows[v];
+        if (first == kList)
+        {
+            return lists[second];
+        }
+        return {rows[v].data(), second == kEmpty ? 1u : 2u};
+    };
+    // remaining が 0 の頂点は確定済み。負けへの最初の辺、または勝ちへの最後の辺で確定する。
     for (std::size_t i = 0; i < pending.size(); ++i)
     {
         const int v = pending[i];
         const auto position = result[v];
-        for (const int u : predecessors[v])
+        const bool win = position.outcome == Outcome::win;
+        for (int u : incoming(v))
         {
-            if (result[u].outcome != Outcome::draw)
+            auto &count = remaining[u];
+            if (count == 0 || (win && --count != 0))
             {
                 continue;
             }
-            if (position.outcome == Outcome::lose)
+            count = 0;
+            result[u] = {win ? Outcome::lose : Outcome::win, position.plies + 1, v};
+            --undecided;
+            if (rows[u][0] != kEmpty)
             {
-                result[u] = {Outcome::win, position.plies + 1, v};
-                pending.push_back(u);
-            }
-            else if (--remaining[u] == 0)
-            {
-                result[u] = {Outcome::lose, position.plies + 1, v};
                 pending.push_back(u);
             }
         }
     }
 
-    for (const auto &[u, v] : edges)
+    // 終端に入る辺がなければ、最初に記録した辺で引き分けを保てる。
+    // 勝敗が伝わった場合は、引き分け同士の辺を逆順にたどって入力順で最初の辺を残す。
+    if (undecided != 0 && !pending.empty())
     {
-        if (result[u].outcome == Outcome::draw && result[u].next == -1 && result[v].outcome == Outcome::draw)
+        for (std::size_t i = edges.size(); i > 0; --i)
         {
-            result[u].next = v;
+            const auto [u, v] = edges[i - 1];
+            if (remaining[u] != 0 && remaining[v] != 0)
+            {
+                result[u].next = v;
+            }
         }
     }
     return result;

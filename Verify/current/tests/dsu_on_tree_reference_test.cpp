@@ -15,7 +15,8 @@
 
 namespace
 {
-void check_walk(const sirkit::DsuOnTree &tree, const std::vector<std::vector<bool>> &expected, int leaves)
+void check_walk(const sirkit::DsuOnTree &tree, const std::vector<std::vector<bool>> &expected,
+                int leaves, std::size_t expected_adds)
 {
     const int n = static_cast<int>(expected.size());
     assert(tree.size() == n);
@@ -56,6 +57,7 @@ void check_walk(const sirkit::DsuOnTree &tree, const std::vector<std::vector<boo
         }
         assert(std::none_of(live.begin(), live.end(), [](bool bit) { return bit; }));
         assert(std::all_of(answers.begin(), answers.end(), [](int count) { return count == 1; }));
+        assert(std::accumulate(additions.begin(), additions.end(), std::size_t{0}) == expected_adds);
         for (int count : additions)
         {
             assert(count >= 1 && count <= std::bit_width(static_cast<unsigned>(n)));
@@ -80,9 +82,23 @@ void check(const std::vector<int> &parents)
         }
     }
     const int leaves = static_cast<int>(std::count(leaf.begin(), leaf.end(), true));
-    check_walk(sirkit::DsuOnTree(parents), expected, leaves);
+    // 頂点ごとに自身と軽い子の部分木を追加する。子孫表から総数を直接数える。
+    std::vector<std::size_t> largest(n);
+    std::size_t expected_adds = 0;
+    for (int v = 0; v < n; ++v)
+    {
+        const auto count = static_cast<std::size_t>(std::count(expected[v].begin(), expected[v].end(), true));
+        expected_adds += count;
+        const int p = parents[v];
+        if (p != -1)
+        {
+            largest[p] = std::max(largest[p], count);
+        }
+    }
+    expected_adds -= std::accumulate(largest.begin(), largest.end(), std::size_t{0});
+    check_walk(sirkit::DsuOnTree(parents), expected, leaves, expected_adds);
     const sirkit::SubtreeIntervals intervals(parents);
-    check_walk(sirkit::DsuOnTree(intervals), expected, leaves);
+    check_walk(sirkit::DsuOnTree(intervals), expected, leaves, expected_adds);
     for (int v = 0; v < n; ++v)
     {
         assert(intervals.vertex_at(intervals.index(v)) == v);
@@ -122,6 +138,8 @@ int main()
 
     // 直下の部分木の大きさが1,2,3,4と増え、重い子の候補が順に交代する。
     check({-1, 0, 0, 0, 0, 2, 3, 3, 4, 4, 4, -1, 11});
+    // 直下の子の大きさが1,3,2,3のときも最大の区間を1回だけ使う。
+    check({-1, 0, 0, 0, 0, 2, 2, 3, 4, 4});
     // 多数の軽い子が待つ間に、重い子の下でも軽い子を積む。
     std::vector<int> wide(257, 0);
     wide[0] = -1;

@@ -1,0 +1,66 @@
+{
+  "entries": [
+    {
+      "id": "inverse_manacher",
+      "libraries": [
+        "String/Inverse_Manacher.cpp"
+      ],
+      "driver": "Verify/current/drivers/inverse_manacher_main.cpp",
+      "title": "Palindrome Construction",
+      "problem_url": "https://atcoder.jp/contests/abc349/tasks/abc349_g",
+      "selection_reason": "各位置の奇数長の最長回文を指定し、復元の可否と辞書順最小の列を直接照合できる。",
+      "reference_url": "https://atcoder.jp/contests/abc349/editorial/9782",
+      "coverage": [
+        "奇数長の回文半径だけを指定した復元",
+        "重なる回文と異なる値が必要な位置",
+        "復元不可能な入力と辞書順最小の判定"
+      ],
+      "limitations": "問題では奇数長の半径に中心を含めず、答えは正整数列。半径に1を足して渡し、返り値の各要素に1を足す。偶数長のみの指定、両方の指定、空列、不正な半径や長さは補足テストで扱う。",
+      "samples": [
+        {
+          "input": "7\n0 0 2 0 2 0 0\n",
+          "output": "Yes\n1 1 2 1 1 1 2\n",
+          "source": "https://atcoder.jp/contests/abc349/tasks/abc349_g",
+          "origin": "ABC349 G 公式入力例1。"
+        },
+        {
+          "input": "7\n0 1 2 3 2 1 0\n",
+          "output": "Yes\n1 1 1 1 1 1 1\n",
+          "source": "https://atcoder.jp/contests/abc349/tasks/abc349_g",
+          "origin": "ABC349 G 公式入力例2。"
+        },
+        {
+          "input": "7\n0 1 2 0 2 1 0\n",
+          "output": "No\n",
+          "source": "https://atcoder.jp/contests/abc349/tasks/abc349_g",
+          "origin": "ABC349 G 公式入力例3。"
+        },
+        {
+          "input": "1\n0\n",
+          "output": "Yes\n1\n",
+          "origin": "独自例。1文字では中心の左右に文字がない。"
+        },
+        {
+          "input": "4\n0 0 0 0\n",
+          "output": "Yes\n1 1 2 2\n",
+          "origin": "独自例。長さ3の回文を禁じても隣同士は同じ値でよい。"
+        },
+        {
+          "input": "5\n0 1 0 1 0\n",
+          "output": "Yes\n1 1 1 2 1\n",
+          "origin": "独自例。左右の長さ3の回文と中央が回文にならない条件を合わせる。"
+        },
+        {
+          "input": "5\n0 0 2 1 0\n",
+          "output": "No\n",
+          "origin": "独自例。中央の回文と右の回文が、左の不一致条件に反する。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc349/submissions/81729035"
+      ]
+    }
+  ]
+}

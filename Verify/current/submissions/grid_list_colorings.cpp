@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 852a4d94d9d7c05bbf468046fafb2de6152f9ebe292628e2cd73ccfd240ffcdb
 // Verify: https://atcoder.jp/contests/abc379/tasks/abc379_g
+// Submission: https://atcoder.jp/contests/abc379/submissions/81728757
 
 // Library: Algorithm/Grid_List_Colorings.cpp
 // SPDX-License-Identifier: CC0-1.0

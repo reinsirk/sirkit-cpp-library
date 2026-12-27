@@ -331,7 +331,7 @@
     {
       "id": "approximate_tandem_repeats",
       "title": "Similar Adjacent Subarrays",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc485/tasks/abc485_g",
       "libraries": [
@@ -341,10 +341,17 @@
         "String/Approximate_Tandem_Repeats.cpp": "212d9d01e66a18810cf5bc772c9a4fb70870fd879937d129efdeb8ff3ace3b1a"
       },
       "submission": "Verify/current/submissions/approximate_tandem_repeats.cpp",
-      "submission_sha256": "ce9ca757bfe58c616011d1e27abb41b4ed513ac037f3f94d052c8521f84b79f8",
-      "submission_required": true,
+      "submission_sha256": "55d682a00302114cd9b2161edb81743e45aa43f1bec8d1304e2c15e0dc479f6c",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc485/submissions/81728725",
+        "submission_sha256": "55d682a00302114cd9b2161edb81743e45aa43f1bec8d1304e2c15e0dc479f6c",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 113
+      }
     },
     {
       "id": "assignment",
@@ -1489,6 +1496,31 @@
       }
     },
     {
+      "id": "bounded_linear_equation",
+      "title": "Ai + Bj + Ck = X (1 <= i, j, k <= N)",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc315/tasks/abc315_g",
+      "libraries": [
+        "Math/Bounded_Linear_Equation.cpp"
+      ],
+      "source_hashes": {
+        "Math/Bounded_Linear_Equation.cpp": "c3c9d7012426c483a28e9f874f66c4320becac9fc54649d121fbd4ba13af75bd"
+      },
+      "submission": "Verify/current/submissions/bounded_linear_equation.cpp",
+      "submission_sha256": "ea0191df1cc3e1a957ec8845ad02a8539f65f6682179477afc17f758061a6527",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc315/submissions/81729020",
+        "submission_sha256": "ea0191df1cc3e1a957ec8845ad02a8539f65f6682179477afc17f758061a6527",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 1
+      }
+    },
+    {
       "id": "bounded_zigzag_subsequence",
       "title": "Exhibition Order Jumping Up and Down",
       "status": "current_ac",
@@ -2268,6 +2300,31 @@
       }
     },
     {
+      "id": "connected_spanning_subgraphs",
+      "title": "Connectivity 2",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc213/tasks/abc213_g",
+      "libraries": [
+        "Graph/Connected_Spanning_Subgraphs.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Connected_Spanning_Subgraphs.cpp": "b1adc76ee5942039a72785d41e235affcf5ba4a39225f7b1dabfadbd150c1d76"
+      },
+      "submission": "Verify/current/submissions/connected_spanning_subgraphs.cpp",
+      "submission_sha256": "13209c96711374d2abd30a96befd97a5c29da2b8ef9a81dd708b3a3a5d03152a",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc213/submissions/81729021",
+        "submission_sha256": "13209c96711374d2abd30a96befd97a5c29da2b8ef9a81dd708b3a3a5d03152a",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 31
+      }
+    },
+    {
       "id": "consecutive_terms_of_linear_recurrent_sequence",
       "title": "Consecutive Terms of Linear Recurrent Sequence",
       "status": "current_ac",
@@ -2604,6 +2661,31 @@
         "uploaded_source_sha256": "40b550c2d49d970fa513ea4d90ccd4a0a843aaf12083419c6509ce5324ab044d",
         "source_match": "exact",
         "time_ms": 1107.0
+      }
+    },
+    {
+      "id": "convolution_recurrence",
+      "title": "Stroll",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc213/tasks/abc213_h",
+      "libraries": [
+        "Math/Convolution_Recurrence.cpp"
+      ],
+      "source_hashes": {
+        "Math/Convolution_Recurrence.cpp": "c8a8d48e7b968f05d6bc6292c8849dd2e6b7aa720a3f14f10009c09ed8ece5fc"
+      },
+      "submission": "Verify/current/submissions/convolution_recurrence.cpp",
+      "submission_sha256": "a6dcbb27f51d1a929c9864588d379e5db5260a174392d76f09f09ee2bc2ec889",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc213/submissions/81729025",
+        "submission_sha256": "a6dcbb27f51d1a929c9864588d379e5db5260a174392d76f09f09ee2bc2ec889",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 65
       }
     },
     {
@@ -3983,7 +4065,7 @@
     {
       "id": "cyclic_rotation_pairs",
       "title": "Two Strings",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc272/tasks/abc272_f",
       "libraries": [
@@ -3993,14 +4075,16 @@
         "String/Cyclic_Rotation_Order.cpp": "e2573156e2c92f348acea40b6c2aeb93efb7670857d168db16c7a9b927b5155d"
       },
       "submission": "Verify/current/submissions/cyclic_rotation_pairs.cpp",
-      "submission_sha256": "3de32b6b9c9b6294f9cb3cc4a904c4a214e1c39ce89c1cbb3ebd2adb19cf02b4",
-      "submission_required": true,
+      "submission_sha256": "89237be008bd6b8d8a25e2c69647c30473221c3392fea57e81467887a75f07ae",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc272/submissions/81385562",
-        "submission_sha256": "346d2a81ed8f7d9085e3ad35ca28152f6a8d05500afa031215947901063b7a32"
+        "url": "https://atcoder.jp/contests/abc272/submissions/81728726",
+        "submission_sha256": "89237be008bd6b8d8a25e2c69647c30473221c3392fea57e81467887a75f07ae",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 46
       }
     },
     {
@@ -4487,19 +4571,19 @@
         "Graph/Directed_Game.cpp"
       ],
       "source_hashes": {
-        "Graph/Directed_Game.cpp": "cf7feb4d704844e5583277e95f37a3782e67a1a8cc11ac84612659b91036d1b5"
+        "Graph/Directed_Game.cpp": "bbf5bb8788dcf3d8f5c75c1b72de9e1e8ea4995bf918a9ab677cc3408f207b93"
       },
       "submission": "Verify/current/submissions/directed_game.cpp",
-      "submission_sha256": "82cc53fcda6bbd0bc5bc7067682f41f5c9890102ba44ff7c0b91261eb53d7bcb",
+      "submission_sha256": "72d7aaa8b9e28744b31fa4e5025232e804f83ae430e5c678e813274be8c08340",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc209/submissions/81184674",
-        "submission_sha256": "82cc53fcda6bbd0bc5bc7067682f41f5c9890102ba44ff7c0b91261eb53d7bcb",
+        "url": "https://atcoder.jp/contests/abc209/submissions/81729026",
+        "submission_sha256": "72d7aaa8b9e28744b31fa4e5025232e804f83ae430e5c678e813274be8c08340",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 36
+        "time_ms": 21
       }
     },
     {
@@ -5010,47 +5094,51 @@
     {
       "id": "dsu_on_tree_count_descendants",
       "title": "E - Count Descendants",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc202/tasks/abc202_e",
       "libraries": [
         "Graph/DSU_On_Tree.cpp"
       ],
       "source_hashes": {
-        "Graph/DSU_On_Tree.cpp": "911657c5e5f65632673abcbef1aef65065b719e6cc0b5bdb7212070e35688a79"
+        "Graph/DSU_On_Tree.cpp": "3f2064feb0298135e4b30a9d39bc280c19acc63ce44bacb456f8d7f23b0be495"
       },
       "submission": "Verify/current/submissions/dsu_on_tree_count_descendants.cpp",
-      "submission_sha256": "d26cf89888b6ca134c100692b9e2e9906c506909b454d571a85f7169edcb8e82",
-      "submission_required": true,
+      "submission_sha256": "e61388728e6b766e15ba22c9c1543cb09808ba0c818c40ec8a3d3f8a09610cad",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc202/submissions/81518619",
-        "submission_sha256": "2b2f4df0a0633d0d1b91fb946e673cf75dcecce7ee5c9be5d3f1e4bb4d9c96f3"
+        "url": "https://atcoder.jp/contests/abc202/submissions/81729028",
+        "submission_sha256": "e61388728e6b766e15ba22c9c1543cb09808ba0c818c40ec8a3d3f8a09610cad",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 33
       }
     },
     {
       "id": "dsu_on_tree_mode",
       "title": "G - Mode in the Subtree",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc454/tasks/abc454_g",
       "libraries": [
         "Graph/DSU_On_Tree.cpp"
       ],
       "source_hashes": {
-        "Graph/DSU_On_Tree.cpp": "911657c5e5f65632673abcbef1aef65065b719e6cc0b5bdb7212070e35688a79"
+        "Graph/DSU_On_Tree.cpp": "3f2064feb0298135e4b30a9d39bc280c19acc63ce44bacb456f8d7f23b0be495"
       },
       "submission": "Verify/current/submissions/dsu_on_tree_mode.cpp",
-      "submission_sha256": "d5dacfb17b0331ea82458712cdda69d762a09ca43c1071ac4a28af5d560a2440",
-      "submission_required": true,
+      "submission_sha256": "41ca28ca7f9d7110c0d4a3d33c367df85fcf2e6f7d542379ee230bf1a07ff29c",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc454/submissions/81518621",
-        "submission_sha256": "a4de3b598370d271bf8bdd1d852e50b2be4195578b3dd7a5eb85bc636a977651"
+        "url": "https://atcoder.jp/contests/abc454/submissions/81729029",
+        "submission_sha256": "41ca28ca7f9d7110c0d4a3d33c367df85fcf2e6f7d542379ee230bf1a07ff29c",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 264
       }
     },
     {
@@ -5270,7 +5358,7 @@
     {
       "id": "dynamic_deadline_scheduling",
       "title": "Dynamic Scheduling",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc363/tasks/abc363_g",
       "libraries": [
@@ -5280,10 +5368,17 @@
         "DataStructure/Dynamic_Deadline_Scheduling.cpp": "33585dbd1b1d4294afaa71c3d1d76bcae9d22c88692baf8a877cd1a61becd519"
       },
       "submission": "Verify/current/submissions/dynamic_deadline_scheduling.cpp",
-      "submission_sha256": "9f808c2115e1274d56411a5500c6b8b386f8369523e6350b7298294c37547a1d",
-      "submission_required": true,
+      "submission_sha256": "2d8d1c7f7027057271834a860a4ed10cf70063c267149cdd67d617d589b8073b",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc363/submissions/81728740",
+        "submission_sha256": "2d8d1c7f7027057271834a860a4ed10cf70063c267149cdd67d617d589b8073b",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 95
+      }
     },
     {
       "id": "dynamic_edge_products",
@@ -5428,7 +5523,7 @@
     {
       "id": "dynamic_interval_extremum",
       "title": "Retroactive Range Chmax",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc342/tasks/abc342_g",
       "libraries": [
@@ -5438,10 +5533,17 @@
         "DataStructure/Dynamic_Interval_Extremum.cpp": "f1d646ad3fccb459e1693b9b248c72c269ffb1db5be4f6f810fd343db08195d4"
       },
       "submission": "Verify/current/submissions/dynamic_interval_extremum.cpp",
-      "submission_sha256": "922df5746366500d33ca4cd2df5b44e8ce788e4112317866c31d34938cbb2535",
-      "submission_required": true,
+      "submission_sha256": "42e95f84f43ebccbd178be86ad77ff8d10e9e64fdbeec09c0a43f588651cc7f3",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc342/submissions/81728741",
+        "submission_sha256": "42e95f84f43ebccbd178be86ad77ff8d10e9e64fdbeec09c0a43f588651cc7f3",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 259
+      }
     },
     {
       "id": "dynamic_interval_scheduling_ndpc2026_e",
@@ -5973,6 +6075,31 @@
         "uploaded_source_sha256": "967fbaa235e03e3d79e1d202dbc2cb3cc67f64d24876337dd8d5a8a7b86622f6",
         "source_match": "exact",
         "time_ms": 0
+      }
+    },
+    {
+      "id": "end_edit_dictionary",
+      "title": "Edit to Match",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc377/tasks/abc377_g",
+      "libraries": [
+        "String/End_Edit_Dictionary.cpp"
+      ],
+      "source_hashes": {
+        "String/End_Edit_Dictionary.cpp": "f76836b0c2fdfbf5ab33905bf35b8372faa1e4440fb7622736c2a43611691005"
+      },
+      "submission": "Verify/current/submissions/end_edit_dictionary.cpp",
+      "submission_sha256": "51e37a375ea4c640a5f4713dc23dcce2240e008d11a828f57c293ead3242d9d0",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc377/submissions/81729034",
+        "submission_sha256": "51e37a375ea4c640a5f4713dc23dcce2240e008d11a828f57c293ead3242d9d0",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 10
       }
     },
     {
@@ -6509,7 +6636,7 @@
     {
       "id": "extrema_partition",
       "title": "Zonal Score Minimization",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc480/tasks/abc480_g",
       "libraries": [
@@ -6519,10 +6646,17 @@
         "Algorithm/Extrema_Partition.cpp": "84aea26050c77fb0c231bbee1cf081119ca1d083ac15addd54b1962cf6bba42d"
       },
       "submission": "Verify/current/submissions/extrema_partition.cpp",
-      "submission_sha256": "0d276a5ea7e64805ae405173b70db542802565d162fe5b17c5ec007d3e8c785b",
-      "submission_required": true,
+      "submission_sha256": "e85143ba2c11d202d8bc9297dabec61e4286bcd78ef96151460e51208d9a258a",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc480/submissions/81728751",
+        "submission_sha256": "e85143ba2c11d202d8bc9297dabec61e4286bcd78ef96151460e51208d9a258a",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 67
+      }
     },
     {
       "id": "extremum_search",
@@ -7275,7 +7409,7 @@
     {
       "id": "functional_graph",
       "title": "E - Permute K times",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc367/tasks/abc367_e",
       "libraries": [
@@ -7285,14 +7419,16 @@
         "Graph/Functional_Graph.cpp": "19fe600849ddb1521a2b457b4ee53c90dcafb572ac3f5a542489dc0f939585a0"
       },
       "submission": "Verify/current/submissions/functional_graph.cpp",
-      "submission_sha256": "e783636864c55780e839985643bc9cd11000f202df2e1c672af4cb74d0323915",
-      "submission_required": true,
+      "submission_sha256": "9b2a9b73919ce3c684ec4c04d74b08766094e36f19f8802663a729d7456750a3",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc367/submissions/81192774",
-        "submission_sha256": "b0e08c683cd017237b9cb2bf19a126fac224165aa6be636a6e7718351a4ad144"
+        "url": "https://atcoder.jp/contests/abc367/submissions/81728752",
+        "submission_sha256": "9b2a9b73919ce3c684ec4c04d74b08766094e36f19f8802663a729d7456750a3",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 23
       }
     },
     {
@@ -8452,7 +8588,7 @@
     {
       "id": "grid_list_colorings",
       "title": "Count Grid 3-coloring",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc379/tasks/abc379_g",
       "libraries": [
@@ -8462,10 +8598,17 @@
         "Algorithm/Grid_List_Colorings.cpp": "a5224bcdbfadf2b6c36eeea2e7d46876c0a732e95ba648531c23f538faaef1ba"
       },
       "submission": "Verify/current/submissions/grid_list_colorings.cpp",
-      "submission_sha256": "b2be506b5de42cbbcfc7c178b085a3b54c038b3b121024ce78bed4d742aa0b0c",
-      "submission_required": true,
+      "submission_sha256": "1d569ca9ac49273350c93e9e446a269a8bc70c78ee545e16bd307bcc8ca1a109",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc379/submissions/81728757",
+        "submission_sha256": "1d569ca9ac49273350c93e9e446a269a8bc70c78ee545e16bd307bcc8ca1a109",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 9
+      }
     },
     {
       "id": "grid_pattern_matching_all",
@@ -9657,7 +9800,7 @@
     {
       "id": "interval_set_intersections",
       "title": "G - AtCoder Office",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc365/tasks/abc365_g",
       "libraries": [
@@ -9667,10 +9810,17 @@
         "Algorithm/Interval_Set_Intersections.cpp": "00262674fecfa38b400a56184b9020b1ebda6cae6d8388bf20486860b9c0eb29"
       },
       "submission": "Verify/current/submissions/interval_set_intersections.cpp",
-      "submission_sha256": "063474d78c75a17d69e9786514abb2303034d3c3d97252a471bed314190584ea",
-      "submission_required": true,
+      "submission_sha256": "ed18eb78c4998aa8899dc6c2945d977e0c9d324f02210adc3a473a1ab455ed55",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc365/submissions/81728758",
+        "submission_sha256": "ed18eb78c4998aa8899dc6c2945d977e0c9d324f02210adc3a473a1ab455ed55",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 161
+      }
     },
     {
       "id": "interval_set_range_mex",
@@ -9774,6 +9924,31 @@
         "uploaded_source_sha256": "8ac88e72f589c96eb15cd761afbe8e34c4b01b7de32d6cbc45a870078971055e",
         "source_match": "exact",
         "time_ms": 161.0
+      }
+    },
+    {
+      "id": "inverse_manacher",
+      "title": "Palindrome Construction",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc349/tasks/abc349_g",
+      "libraries": [
+        "String/Inverse_Manacher.cpp"
+      ],
+      "source_hashes": {
+        "String/Inverse_Manacher.cpp": "969815ce0c9bb96c3abac5a11955ae816659da7ff0600b889976b2dd223a964f"
+      },
+      "submission": "Verify/current/submissions/inverse_manacher.cpp",
+      "submission_sha256": "2b32dc750b3694be7ad73a984f63112144f9b8f2a4fac857a972d8f172e87f70",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc349/submissions/81729035",
+        "submission_sha256": "2b32dc750b3694be7ad73a984f63112144f9b8f2a4fac857a972d8f172e87f70",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 6
       }
     },
     {
@@ -10486,7 +10661,7 @@
     {
       "id": "lcs_automaton",
       "title": "Many LCS",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc391/tasks/abc391_g",
       "libraries": [
@@ -10498,10 +10673,17 @@
         "Math/ModInt.cpp": "81406e7353102cad2c67c79940757fca24d15e9a1ef4726e475d08ef8b49e1b5"
       },
       "submission": "Verify/current/submissions/lcs_automaton.cpp",
-      "submission_sha256": "c990bdb0a2099925b6eeebf93dc2c61c502bd14fc5edd4a4405816f0254b1a97",
-      "submission_required": true,
+      "submission_sha256": "c0547a78e1fec5c13e5933a11f22373d056e9f508a661fb2d68846055d1d73bf",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc391/submissions/81728759",
+        "submission_sha256": "c0547a78e1fec5c13e5933a11f22373d056e9f508a661fb2d68846055d1d73bf",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 2
+      }
     },
     {
       "id": "lcs_sequence",
@@ -10532,7 +10714,7 @@
     {
       "id": "lexicographic_concatenation_second",
       "title": "F - Concat (2nd)",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc434/tasks/abc434_f",
       "libraries": [
@@ -10542,14 +10724,16 @@
         "String/Lexicographic_Concatenation.cpp": "4fe845f2459ad3844fbf6896263e516248093160112ccc18380d92f0df3ba141"
       },
       "submission": "Verify/current/submissions/lexicographic_concatenation_second.cpp",
-      "submission_sha256": "6bb29076cd65d3fd437d2c76a9beb86cac31e89e3945e470bae96beedc6691ee",
-      "submission_required": true,
+      "submission_sha256": "e50f0cd8c9ecc83f3ef1a8da1870570fa911af8c010195b4cb311aef37a67ffa",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc434/submissions/81385806",
-        "submission_sha256": "a87b9fb4d1cc7964644c65e0fe3ba548e0f4bd99b125c1ec63cb096b91f8a938"
+        "url": "https://atcoder.jp/contests/abc434/submissions/81728763",
+        "submission_sha256": "e50f0cd8c9ecc83f3ef1a8da1870570fa911af8c010195b4cb311aef37a67ffa",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 346
       }
     },
     {
@@ -10581,7 +10765,7 @@
     {
       "id": "lexicographic_string_shuffle",
       "title": "No.205 マージして辞書順最小",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "yukicoder.me",
       "problem_url": "https://yukicoder.me/problems/no/205",
       "libraries": [
@@ -10591,15 +10775,17 @@
         "String/Lexicographic_String_Shuffle.cpp": "440ef7f0fe9731536b9a2d968c2c5abb89cb38c88e76cdc67e98fca78d6abc3a"
       },
       "submission": "Verify/current/submissions/lexicographic_string_shuffle.cpp",
-      "submission_sha256": "983afa9d4b7525e9b6f36296976a1463dc763bd5c4b2b615461cd0622ff5a68b",
-      "submission_required": true,
+      "submission_sha256": "8c52a94244a7fec44ddb5e0b148d2721205c0a3ff21210fe3f2b02debf676639",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1205240",
-        "submission_sha256": "fa4dd3af7a04d78ea94f2f56c76bfe4db1f36b6ca71637ff26c42300782bd01e",
-        "uploaded_source_sha256": "dd57165db9c1e2160c6c6855c0d4ac41ff26b14c1bcda5a72417331b07ac2315"
+        "url": "https://yukicoder.me/submissions/1208744",
+        "submission_sha256": "8c52a94244a7fec44ddb5e0b148d2721205c0a3ff21210fe3f2b02debf676639",
+        "uploaded_source_sha256": "983afa9d4b7525e9b6f36296976a1463dc763bd5c4b2b615461cd0622ff5a68b",
+        "source_match": "exact",
+        "time_ms": 1
       }
     },
     {
@@ -11045,7 +11231,7 @@
     {
       "id": "lis_point_replacements",
       "title": "Suitable Edit for LIS",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc360/tasks/abc360_g",
       "libraries": [
@@ -11055,10 +11241,17 @@
         "Algorithm/LIS_Point_Replacements.cpp": "8b5ac8be760b0311e2a8c7787996c5f78b1152fdebac10ee16e47f3ddaceef03"
       },
       "submission": "Verify/current/submissions/lis_point_replacements.cpp",
-      "submission_sha256": "32466acbaad2d0542149439403eecb0fcfb3c787e9961e0ccbeaac4b93beea67",
-      "submission_required": true,
+      "submission_sha256": "00b527549133b7fbc5ddf9c633a539e335d8b9cd0d13b5eb42c5217af259a918",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc360/submissions/81728765",
+        "submission_sha256": "00b527549133b7fbc5ddf9c633a539e335d8b9cd0d13b5eb42c5217af259a918",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 15
+      }
     },
     {
       "id": "log_of_formal_power_series_sparse",
@@ -12160,7 +12353,7 @@
     {
       "id": "minimum_steiner_tree",
       "title": "Minimum Steiner Tree",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/minimum_steiner_tree",
       "libraries": [
@@ -12170,15 +12363,17 @@
         "Graph/Steiner_Tree.cpp": "a0b8cce41acf043ea85aa76788f5210b368b2ff8727bc86ee4ec4a32b141ccdb"
       },
       "submission": "Verify/current/submissions/minimum_steiner_tree.cpp",
-      "submission_sha256": "0873294b5f17cc6649f7783ec0b0c677a0ebb476de56c6df22c98a64a4f5b1c5",
-      "submission_required": true,
+      "submission_sha256": "3e4a03cbac5567f4e184ba351e6445a75ded0bf214b96f637b3b2e3456d5d413",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/419868",
-        "submission_sha256": "f6c7bb8e3f277fea2e44749b9a5dbeb6a38e0b1a15c019dc8d0d51c3e291aec9",
-        "uploaded_source_sha256": "356376988fca6975ffb8e8952f83bd6a6217b5c8e77a07958525bed3342aabf1"
+        "url": "https://judge.yosupo.jp/submission/427821",
+        "submission_sha256": "0873294b5f17cc6649f7783ec0b0c677a0ebb476de56c6df22c98a64a4f5b1c5",
+        "uploaded_source_sha256": "7a202679a42d6b3f0fad3a9c538da59c1730ef1e5813ec7d4e63d2cf46ca84a4",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 13.0
       }
     },
     {
@@ -12694,7 +12889,7 @@
     {
       "id": "multi_string_longest_common_substring",
       "title": "Longest Common Substring",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/longest_common_substring",
       "libraries": [
@@ -12704,15 +12899,17 @@
         "String/Multi_String_Longest_Common_Substring.cpp": "c09d71feccdf86db3d227ebc4cf5585d3e3363a19b6758fa01fff7bc4dc06968"
       },
       "submission": "Verify/current/submissions/multi_string_longest_common_substring.cpp",
-      "submission_sha256": "6afc27f244eac2b7887460847875d6d718a356b075203d4a5e82c3702b5be5f3",
-      "submission_required": true,
+      "submission_sha256": "4cc63f98e3c0433b65f55b7f00526fe19b664b97e0b7f1578726090bdbf873ae",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/425023",
-        "submission_sha256": "2b0e600b3674903997bae68aec7ad640bb0d97716ef04f5a34ea3171e88ed3c8",
-        "uploaded_source_sha256": "cfb33edc6beea0fe69c2e96e631d13f61c20b75d4c45eaa280c66ca8689bb953"
+        "url": "https://judge.yosupo.jp/submission/427822",
+        "submission_sha256": "6afc27f244eac2b7887460847875d6d718a356b075203d4a5e82c3702b5be5f3",
+        "uploaded_source_sha256": "02a0aad7c5e8472cd93b51cc40c9e989204c96cb961466793ccc05571051dc50",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 76.0
       }
     },
     {
@@ -12975,7 +13172,7 @@
     {
       "id": "near_tree_distances",
       "title": "Shortest Distance Query",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/past202104-open/tasks/past202104_o",
       "libraries": [
@@ -12985,20 +13182,22 @@
         "Graph/Near_Tree_Distances.cpp": "cb2eac9ddb586645d0b5671fca81842cb39477482438741393550a37a3dc45f4"
       },
       "submission": "Verify/current/submissions/near_tree_distances.cpp",
-      "submission_sha256": "9ca01cd1771e26634bca7383e7856e333a2ab361234295da598a3a7af0b29742",
-      "submission_required": true,
+      "submission_sha256": "0dcc8c88a2c2d1b933f728614bbf8eb291bfe9405c501eb22fdd876a9c39d430",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/past202104-open/submissions/81193780",
-        "submission_sha256": "fb929b950176b1f18118647151bc70078547135490d61e7b6e284d57b575dd8c"
+        "url": "https://atcoder.jp/contests/past202104-open/submissions/81728777",
+        "submission_sha256": "0dcc8c88a2c2d1b933f728614bbf8eb291bfe9405c501eb22fdd876a9c39d430",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 13
       }
     },
     {
       "id": "near_tree_simple_paths",
       "title": "Count Simple Paths 2",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc419/tasks/abc419_g",
       "libraries": [
@@ -13008,10 +13207,17 @@
         "Graph/Near_Tree_Simple_Paths.cpp": "176aa1d0dd9b6b7dbf8f3fa1e56c74ece07b2772a23e668c8005f3783d61ea2d"
       },
       "submission": "Verify/current/submissions/near_tree_simple_paths.cpp",
-      "submission_sha256": "7041c048baf0ce713d58e9da7a0eee94e2c758dcefbcca41bdec9c800df567df",
-      "submission_required": true,
+      "submission_sha256": "58f73dac4790e849a648834a7c46aa667cdd6036e566d97625555b60e917e8f8",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc419/submissions/81728779",
+        "submission_sha256": "58f73dac4790e849a648834a7c46aa667cdd6036e566d97625555b60e917e8f8",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 123
+      }
     },
     {
       "id": "nearest_two_points",
@@ -13514,7 +13720,7 @@
     {
       "id": "ordered_label_cut",
       "title": "Grid Coloring 2",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc347/tasks/abc347_g",
       "libraries": [
@@ -13524,15 +13730,22 @@
         "Graph/Ordered_Label_Cut.cpp": "45b24db38f0819b45d3340d4733bb7e3ee22c0d8ada745e81bbbeed826f1c480"
       },
       "submission": "Verify/current/submissions/ordered_label_cut.cpp",
-      "submission_sha256": "6e85193de52f39f9e580bbbc58f8c2f183f532e14d789c78436ebc84fc4541c1",
-      "submission_required": true,
+      "submission_sha256": "08caa86144a4ac14f1c3474bc5ea43590eb329306748bad2c78b847eecc81ac0",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc347/submissions/81728786",
+        "submission_sha256": "08caa86144a4ac14f1c3474bc5ea43590eb329306748bad2c78b847eecc81ac0",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 4
+      }
     },
     {
       "id": "ordered_label_cut_threshold",
       "title": "Unlock Achievement",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc326/tasks/abc326_g",
       "libraries": [
@@ -13542,10 +13755,17 @@
         "Graph/Ordered_Label_Cut.cpp": "45b24db38f0819b45d3340d4733bb7e3ee22c0d8ada745e81bbbeed826f1c480"
       },
       "submission": "Verify/current/submissions/ordered_label_cut_threshold.cpp",
-      "submission_sha256": "12f4613ebc4af49c51e3239e6873188d7a7a7b8a0459ad168c67bf6f0d26660e",
-      "submission_required": true,
+      "submission_sha256": "054b18950bc8b84152c1972460f2e145534a5ce37724f9df694d30a7bef0d35f",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc326/submissions/81728781",
+        "submission_sha256": "054b18950bc8b84152c1972460f2e145534a5ce37724f9df694d30a7bef0d35f",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 1
+      }
     },
     {
       "id": "ordered_multiset_extrema",
@@ -13625,7 +13845,7 @@
     {
       "id": "orthogonal_range_index",
       "title": "Generate Arrays",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc324/tasks/abc324_g",
       "libraries": [
@@ -13635,15 +13855,22 @@
         "DataStructure/Orthogonal_Range_Index.cpp": "8fd1076d8425e2b5cbe4962c54679284b15297214e11717628e29ef112e20d85"
       },
       "submission": "Verify/current/submissions/orthogonal_range_index.cpp",
-      "submission_sha256": "5425857941a1abe223995ab3f87507b00622ae50b6bf95cf7628d30939bca3df",
-      "submission_required": true,
+      "submission_sha256": "2b64365f83856304da5601252e8d2413738d72abd29b7f162e83097fa2469b65",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc324/submissions/81728790",
+        "submission_sha256": "2b64365f83856304da5601252e8d2413738d72abd29b7f162e83097fa2469b65",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 112
+      }
     },
     {
       "id": "orthogonal_range_index_manhattan",
       "title": "Manhattan Christmas Tree",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc233/tasks/abc233_h",
       "libraries": [
@@ -13653,10 +13880,17 @@
         "DataStructure/Orthogonal_Range_Index.cpp": "8fd1076d8425e2b5cbe4962c54679284b15297214e11717628e29ef112e20d85"
       },
       "submission": "Verify/current/submissions/orthogonal_range_index_manhattan.cpp",
-      "submission_sha256": "563c62c5b68ca09a23832112cd9f810acd11a3a88e7950523473dd734be0862a",
-      "submission_required": true,
+      "submission_sha256": "4a99b7f444c6e1d08c63d7406d1e1e03d88a177d9491e14496f43f24d9b67ea1",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc233/submissions/81728787",
+        "submission_sha256": "4a99b7f444c6e1d08c63d7406d1e1e03d88a177d9491e14496f43f24d9b67ea1",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 367
+      }
     },
     {
       "id": "pair_product_order",
@@ -15851,7 +16085,7 @@
     {
       "id": "prefix_pair_mo",
       "title": "G - Abs Sum",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc384/tasks/abc384_g",
       "libraries": [
@@ -15863,10 +16097,17 @@
         "DataStructure/Fenwick_Tree.cpp": "f67065956bdc0d17486557465aeb40cd5644709d733ce94a22776253d011e00f"
       },
       "submission": "Verify/current/submissions/prefix_pair_mo.cpp",
-      "submission_sha256": "efdc0585c9cda2f9c2065c6475ab0880bad9784211d5118427d77b2724403307",
-      "submission_required": true,
+      "submission_sha256": "65a343f0561bb4df8e01a56ade82ee7293db506b6232f7f3d74312cf92d25237",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc384/submissions/81728793",
+        "submission_sha256": "65a343f0561bb4df8e01a56ade82ee7293db506b6232f7f3d74312cf92d25237",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 535
+      }
     },
     {
       "id": "prefix_substring_lcs",
@@ -16272,7 +16513,7 @@
     {
       "id": "radius_pairs",
       "title": "Enumerate Pairs",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc234/tasks/abc234_h",
       "libraries": [
@@ -16282,10 +16523,17 @@
         "Geometry/Radius_Pairs.cpp": "bc5a5577495f9022be253c4670d7f88ae3f347dec7b23d5d2cf6e5fb287efdd7"
       },
       "submission": "Verify/current/submissions/radius_pairs.cpp",
-      "submission_sha256": "e9137102a55ccde96b392e7ef47b8b874e5e5de4ef3256504954342997af1890",
-      "submission_required": true,
+      "submission_sha256": "729ce50ff6ddd08a2fb1112256a2892eb32a1e75f13838365d89df6c1c841d0b",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc234/submissions/81728795",
+        "submission_sha256": "729ce50ff6ddd08a2fb1112256a2892eb32a1e75f13838365d89df6c1c841d0b",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 46
+      }
     },
     {
       "id": "radix_heap_shortest_path",
@@ -16598,7 +16846,7 @@
     {
       "id": "range_assign_divide_sum",
       "title": "I like Query Problem",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc256/tasks/abc256_h",
       "libraries": [
@@ -16608,10 +16856,17 @@
         "DataStructure/Range_Assign_Divide_Sum.cpp": "c3b1a637ede0dc1159e9826a0a47498eff572a9275b32540dd4dd6b55957175b"
       },
       "submission": "Verify/current/submissions/range_assign_divide_sum.cpp",
-      "submission_sha256": "5e8bcd32e2a9d9db1cba44c71eb3dbaf3469f8506e5dea1abb17d4c3bdf99e94",
-      "submission_required": true,
+      "submission_sha256": "0ff5dbbedb84558523a82d9cf63d78e44e6a1e3cf0e26b7903c2c61331651eeb",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc256/submissions/81728798",
+        "submission_sha256": "0ff5dbbedb84558523a82d9cf63d78e44e6a1e3cf0e26b7903c2c61331651eeb",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 110
+      }
     },
     {
       "id": "range_edge_graph_express",
@@ -16845,7 +17100,7 @@
     {
       "id": "range_threshold_pairing",
       "title": "Simultaneous Kagamimochi 2",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc388/tasks/abc388_g",
       "libraries": [
@@ -16855,10 +17110,17 @@
         "Algorithm/Range_Threshold_Pairing.cpp": "b64902c917d07cbcdd62de8fb92792808c7e441d613aaaca0c73d8b7302c08cf"
       },
       "submission": "Verify/current/submissions/range_threshold_pairing.cpp",
-      "submission_sha256": "cc7b95eb872a992f4b2397bf191bcfffed5831bf139e41d8ec28fa9b92317238",
-      "submission_required": true,
+      "submission_sha256": "303521bbb00d4b587fbbb1060beb3dcc3c1b169ab98029449c4fdf7b6b732fbd",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc388/submissions/81728799",
+        "submission_sha256": "303521bbb00d4b587fbbb1060beb3dcc3c1b169ab98029449c4fdf7b6b732fbd",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 18
+      }
     },
     {
       "id": "range_xor_basis",
@@ -17775,7 +18037,7 @@
     {
       "id": "segment_tree_divide_conquer",
       "title": "Dynamic Graph Vertex Add Component Sum",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/dynamic_graph_vertex_add_component_sum",
       "libraries": [
@@ -17789,10 +18051,18 @@
         "DataStructure/Hash_map.cpp": "75533ff71557e7f5d6eef035f953f14e85afdd6dc5cd4400ba3c466aa1f61e23"
       },
       "submission": "Verify/current/submissions/segment_tree_divide_conquer.cpp",
-      "submission_sha256": "e3f7bb2433ee6cb23508b4453431781649d4e4132b684355b68aae5169cdd8b0",
-      "submission_required": true,
+      "submission_sha256": "4002be1fd2329d5f8568f21003653cafade42651be7299bc564e470a6bb02769",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://judge.yosupo.jp/submission/427823",
+        "submission_sha256": "e3f7bb2433ee6cb23508b4453431781649d4e4132b684355b68aae5169cdd8b0",
+        "uploaded_source_sha256": "c2889347508c1c9338f7451e601cdc3ef56a3f5e69718f54a13ab4d4c4fc72f1",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 76.0
+      }
     },
     {
       "id": "sharp_p_subset_sum",
@@ -17900,7 +18170,7 @@
     {
       "id": "shortest_common_superstring",
       "title": "Compress Strings",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc343/tasks/abc343_g",
       "libraries": [
@@ -17910,14 +18180,16 @@
         "String/Shortest_Common_Superstring.cpp": "c44205c6ff45be8bf14d3db43ce7861340c814f165044d24422d4d44a3027343"
       },
       "submission": "Verify/current/submissions/shortest_common_superstring.cpp",
-      "submission_sha256": "c7277d5d9362c9403a91b368f5abb865d84ab10b7180ea548a94caf7c19a4ff8",
-      "submission_required": true,
+      "submission_sha256": "8d3e6227ff1222bb8d09d9120441c09ae2cdad578e5e8b13c2542c8823228e19",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc343/submissions/81217770",
-        "submission_sha256": "1200b921795b7350d63f4cdbe602b062fc170a1bc71be0133881f831bd29820f"
+        "url": "https://atcoder.jp/contests/abc343/submissions/81728804",
+        "submission_sha256": "8d3e6227ff1222bb8d09d9120441c09ae2cdad578e5e8b13c2542c8823228e19",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 65
       }
     },
     {
@@ -17975,7 +18247,7 @@
     {
       "id": "shortest_path_edge_usage",
       "title": "Road Blocked 2",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc375/tasks/abc375_g",
       "libraries": [
@@ -17985,14 +18257,16 @@
         "Graph/Shortest_Path_Edge_Usage.cpp": "6f0e6030cde8d928c512c96b7f90278a0773cc979aba0f1aa521b570d6f7381c"
       },
       "submission": "Verify/current/submissions/shortest_path_edge_usage.cpp",
-      "submission_sha256": "9452c1eea46ac7505fe21645d0f1f952a21808f705b03cdd67441750595a412c",
-      "submission_required": true,
+      "submission_sha256": "17bea6812a7b49884164ade514476b2474941d0c635f705b4640715ee32cb2eb",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc375/submissions/81218022",
-        "submission_sha256": "5e2a75f87accfc444aff893d879afbf01b15201343c245867236fec06e09084d"
+        "url": "https://atcoder.jp/contests/abc375/submissions/81728806",
+        "submission_sha256": "17bea6812a7b49884164ade514476b2474941d0c635f705b4640715ee32cb2eb",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 61
       }
     },
     {
@@ -18074,7 +18348,7 @@
     {
       "id": "simple_cycle_counts",
       "title": "Count Cycles",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc411/tasks/abc411_g",
       "libraries": [
@@ -18084,10 +18358,17 @@
         "Graph/Simple_Cycle_Counts.cpp": "f0afc0e31a3283592ee606b30591573aacb450460c18aabab4d39ef699bad5b8"
       },
       "submission": "Verify/current/submissions/simple_cycle_counts.cpp",
-      "submission_sha256": "6296955a9a842f03cd47b859280a60b08964ab6ec78c867e715a3c03052675c0",
-      "submission_required": true,
+      "submission_sha256": "dc5bb1951dda784e28008a7dd8ab177f2305358c3801f9c0707ff09d6396fc8f",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc411/submissions/81728810",
+        "submission_sha256": "dc5bb1951dda784e28008a7dd8ab177f2305358c3801f9c0707ff09d6396fc8f",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 121
+      }
     },
     {
       "id": "sliding_window_aggregation",
@@ -18272,7 +18553,7 @@
     {
       "id": "sparse_grid_components",
       "title": "Big Banned Grid",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc413/tasks/abc413_g",
       "libraries": [
@@ -18282,10 +18563,17 @@
         "Graph/Sparse_Grid_Components.cpp": "1b0068ac2ff7a7577545fe552c5653395e72dbfeb79d6371dd8dbfb7d2f12cf9"
       },
       "submission": "Verify/current/submissions/sparse_grid_components.cpp",
-      "submission_sha256": "c478da88116ea7dbb37f13272afcdbdfeb7b8746a42ad46a179f30e121b522d6",
-      "submission_required": true,
+      "submission_sha256": "21b5de853c536269e63c61145b22d5effcbab1546da131d59eaf7b2676676736",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc413/submissions/81728811",
+        "submission_sha256": "21b5de853c536269e63c61145b22d5effcbab1546da131d59eaf7b2676676736",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 20
+      }
     },
     {
       "id": "sparse_knapsack_yuki626",
@@ -18754,7 +19042,7 @@
     {
       "id": "steiner_tree_extension",
       "title": "Last Major City",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc364/tasks/abc364_g",
       "libraries": [
@@ -18764,15 +19052,22 @@
         "Graph/Steiner_Tree_Extension.cpp": "7d3eda61859ec5157995e9d825ff993877201a770a24b9fb6f01b71a0cba1826"
       },
       "submission": "Verify/current/submissions/steiner_tree_extension.cpp",
-      "submission_sha256": "c4921a30d2fd30a43ef1185bb43ad200cfec9ed957b91d9c88ca488b602cc670",
-      "submission_required": true,
+      "submission_sha256": "da8981546207a1aeab605dce841f6dbbfb8e4de1656a4acae2f34a3f77e46225",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc364/submissions/81728814",
+        "submission_sha256": "da8981546207a1aeab605dce841f6dbbfb8e4de1656a4acae2f34a3f77e46225",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 454
+      }
     },
     {
       "id": "steiner_tree_extension_pair",
       "title": "Minimum Steiner Tree 2",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc395/tasks/abc395_g",
       "libraries": [
@@ -18782,10 +19077,17 @@
         "Graph/Steiner_Tree_Extension.cpp": "7d3eda61859ec5157995e9d825ff993877201a770a24b9fb6f01b71a0cba1826"
       },
       "submission": "Verify/current/submissions/steiner_tree_extension_pair.cpp",
-      "submission_sha256": "b38315c60dd4f3fab6f9bdaf88f2ca0146c1aab050aad204302a944e797e6df8",
-      "submission_required": true,
+      "submission_sha256": "27da08681207751274979ed2800a6cfd792397822387a1decfa3c9ee385c1c48",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc395/submissions/81728812",
+        "submission_sha256": "27da08681207751274979ed2800a6cfd792397822387a1decfa3c9ee385c1c48",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 83
+      }
     },
     {
       "id": "stern_brocot_tree",
@@ -19175,7 +19477,7 @@
     {
       "id": "subarray_median_order",
       "title": "Median of Medians",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc107/tasks/arc101_b",
       "libraries": [
@@ -19185,14 +19487,16 @@
         "Algorithm/Subarray_Median_Order.cpp": "f801e216eb85a619120fbe07ed9f4481cbc8db20dde175a90a2cb5ebcfd93b33"
       },
       "submission": "Verify/current/submissions/subarray_median_order.cpp",
-      "submission_sha256": "d22bc76dbe229de0143d20c6ed20c5658f46237a01681baa00dadd504315bc21",
-      "submission_required": true,
+      "submission_sha256": "9754e9eeaf715129dfc711c4393fb0cbf68d15d3c04c3d7f5f559e2056bcf07b",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc107/submissions/81516388",
-        "submission_sha256": "330d378d167597ae0f75229784681f041b1f87a5612d8ff91e95e03b89b71c04"
+        "url": "https://atcoder.jp/contests/abc107/submissions/81728816",
+        "submission_sha256": "9754e9eeaf715129dfc711c4393fb0cbf68d15d3c04c3d7f5f559e2056bcf07b",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 4
       }
     },
     {
@@ -19476,7 +19780,7 @@
     {
       "id": "substring_comparison_common_prefix",
       "title": "典型LCP",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "yukicoder.me",
       "problem_url": "https://yukicoder.me/problems/no/515",
       "libraries": [
@@ -19486,21 +19790,23 @@
         "String/Substring_Comparison.cpp": "024afe82323db2eadce7627865811ef25c3480e6a3d51edb6814e5a321711ed8"
       },
       "submission": "Verify/current/submissions/substring_comparison_common_prefix.cpp",
-      "submission_sha256": "3e54d23ead9bc0b722960ca400a9362df2a932ac6aca9b75ad10c0fbc15fa9d3",
-      "submission_required": true,
+      "submission_sha256": "62b235fe264939ab9eab7dcb9e40ae8224d9b1f8d07d10b9ec34a5bae1727fb2",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1205254",
-        "submission_sha256": "71990e6c86ee6dcee7404b04580e45424dabdbc7d9f4b3ad2d600a9f0088baa9",
-        "uploaded_source_sha256": "215ba6f60a907dd90a32c73e2cb32ccbae4ec9459a986b4d6c1d6e33f5427987"
+        "url": "https://yukicoder.me/submissions/1208745",
+        "submission_sha256": "62b235fe264939ab9eab7dcb9e40ae8224d9b1f8d07d10b9ec34a5bae1727fb2",
+        "uploaded_source_sha256": "3e54d23ead9bc0b722960ca400a9362df2a932ac6aca9b75ad10c0fbc15fa9d3",
+        "source_match": "exact",
+        "time_ms": 219
       }
     },
     {
       "id": "substring_comparison_equal",
       "title": "String Hash",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_bd",
       "libraries": [
@@ -19510,20 +19816,22 @@
         "String/Substring_Comparison.cpp": "024afe82323db2eadce7627865811ef25c3480e6a3d51edb6814e5a321711ed8"
       },
       "submission": "Verify/current/submissions/substring_comparison_equal.cpp",
-      "submission_sha256": "214a9b1102af1792ab2002f69628ef12945712734efc38d863ea638311313953",
-      "submission_required": true,
+      "submission_sha256": "3d94871e595c09f2a890646c5364cb905a24211066fc2c781d8697d351356fb8",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/tessoku-book/submissions/81386172",
-        "submission_sha256": "c48dd348e63d7047a93df8008b924ac33d5445281324c4e2c01d1aaf13513362"
+        "url": "https://atcoder.jp/contests/tessoku-book/submissions/81728820",
+        "submission_sha256": "3d94871e595c09f2a890646c5364cb905a24211066fc2c781d8697d351356fb8",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 40
       }
     },
     {
       "id": "substring_index_distinct_count",
       "title": "Number of Substrings",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/number_of_substrings",
       "libraries": [
@@ -19533,21 +19841,23 @@
         "String/Substring_Index.cpp": "91f17d5d5ef3988cd5ff4211d3aa56060124470a837a5e2b4ce69ec87d7692de"
       },
       "submission": "Verify/current/submissions/substring_index_distinct_count.cpp",
-      "submission_sha256": "5351560e0f6e28726cbf7995b77e103e5bf8684c46bafc39c9e0e0895cb7ee2d",
-      "submission_required": true,
+      "submission_sha256": "7decd3f92f4d17c3df6fb257a4b70e1425d53563e54eda4787638b4adbf5ffde",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422848",
-        "submission_sha256": "fa5403f522b98100ac5153ff2e15c31afb4edee1702fb485da46994d63054dcf",
-        "uploaded_source_sha256": "0e7ea7e8153629958616053790d2ed21bab725587e4e13c28fcbf95de1c056f4"
+        "url": "https://judge.yosupo.jp/submission/427824",
+        "submission_sha256": "5351560e0f6e28726cbf7995b77e103e5bf8684c46bafc39c9e0e0895cb7ee2d",
+        "uploaded_source_sha256": "61d954858b444224e83d698de39c2cb6acae79b364d019a7be4376759760021f",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 33.0
       }
     },
     {
       "id": "substring_index_kth",
       "title": "K-th Substring",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc097/tasks/arc097_a",
       "libraries": [
@@ -19557,20 +19867,22 @@
         "String/Substring_Index.cpp": "91f17d5d5ef3988cd5ff4211d3aa56060124470a837a5e2b4ce69ec87d7692de"
       },
       "submission": "Verify/current/submissions/substring_index_kth.cpp",
-      "submission_sha256": "b8c80d7646ba37e927c3f864ec42994e3ff9b0059c8e510f209763c3a2824e4a",
-      "submission_required": true,
+      "submission_sha256": "2a1e078ac0f6f4688a7541b08b1fcfe597284c02f5af8da9fa377b7523104889",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc097/submissions/81386176",
-        "submission_sha256": "fbe722c27feadb3ee3355ba08cea5ecc7c9a3ad14bc12f7be8b479d8e67a9a60"
+        "url": "https://atcoder.jp/contests/abc097/submissions/81728823",
+        "submission_sha256": "2a1e078ac0f6f4688a7541b08b1fcfe597284c02f5af8da9fa377b7523104889",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 4
       }
     },
     {
       "id": "substring_index_occurrences",
       "title": "Count Substring Query",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc362/tasks/abc362_g",
       "libraries": [
@@ -19580,14 +19892,16 @@
         "String/Substring_Index.cpp": "91f17d5d5ef3988cd5ff4211d3aa56060124470a837a5e2b4ce69ec87d7692de"
       },
       "submission": "Verify/current/submissions/substring_index_occurrences.cpp",
-      "submission_sha256": "050ea292695b6d8d351b191ae534ba37077b28a5cd8ceffcfd742d89b991ad6b",
-      "submission_required": true,
+      "submission_sha256": "75499e16c32653d8d65cc23df2dced41253cdc50e1bb8c3a373e744eb7938409",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc362/submissions/81386178",
-        "submission_sha256": "6b6b2f9d002e1559f7a3e1718cc6aba1a8662ac8d6676ff0d227ae6d0b9800b7"
+        "url": "https://atcoder.jp/contests/abc362/submissions/81728826",
+        "submission_sha256": "75499e16c32653d8d65cc23df2dced41253cdc50e1bb8c3a373e744eb7938409",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 106
       }
     },
     {
@@ -19694,7 +20008,7 @@
     {
       "id": "suffix_array",
       "title": "Suffix Array",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/suffixarray",
       "libraries": [
@@ -19704,21 +20018,23 @@
         "String/Suffix_Array.cpp": "9a9f6f675e8b806bd2c948d8faeb173fd3215c9a7be06f5a3f530529b194e822"
       },
       "submission": "Verify/current/submissions/suffix_array.cpp",
-      "submission_sha256": "25224aeb64253d8d011f7146b05fef2be6e4e8ff0c6764c913056e2e8491668c",
-      "submission_required": true,
+      "submission_sha256": "19aec235288ee922521ad0a08b2773efb3d91662bec99a9c4372bb4fd0b172c2",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422850",
-        "submission_sha256": "e6a7c83d37f6df3f4878ba08432447dbfb896c3b3c3570a94701a7ed0e07a970",
-        "uploaded_source_sha256": "56e50ffe0dab94ae77751acded290b2d9136009a5141e76f03ec23e8600d380b"
+        "url": "https://judge.yosupo.jp/submission/427826",
+        "submission_sha256": "25224aeb64253d8d011f7146b05fef2be6e4e8ff0c6764c913056e2e8491668c",
+        "uploaded_source_sha256": "ea93d2e4a6dfe7f4376fa9dea3f3c5601b51958f4afbb6fa5c629a90247ab693",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 36.0
       }
     },
     {
       "id": "suffix_array_substrings",
       "title": "Number of Substrings",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/number_of_substrings",
       "libraries": [
@@ -19728,15 +20044,17 @@
         "String/Suffix_Array.cpp": "9a9f6f675e8b806bd2c948d8faeb173fd3215c9a7be06f5a3f530529b194e822"
       },
       "submission": "Verify/current/submissions/suffix_array_substrings.cpp",
-      "submission_sha256": "2514ef146efedcf68d87b1622bd9c72a215d3eb595862ed4665b7eccb87e17d2",
-      "submission_required": true,
+      "submission_sha256": "21b510090fa3486a8922d1463bba82547ad336a72b5c92a2e3e7eb44f8bf1f52",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/422849",
-        "submission_sha256": "9bdf6aee10cbc4af62ba23ac4ace3237b7bbacac9a1cfee87f2873e70a20630f",
-        "uploaded_source_sha256": "0034ff735192eebfe0f20ec82dd3281c683d49e326341fec2702a92382527113"
+        "url": "https://judge.yosupo.jp/submission/427825",
+        "submission_sha256": "2514ef146efedcf68d87b1622bd9c72a215d3eb595862ed4665b7eccb87e17d2",
+        "uploaded_source_sha256": "1ea26163277094b3d7cbd77dbbe8f306b1651a85f7598bd29ac549519a4ecbb1",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 29.0
       }
     },
     {
@@ -19794,7 +20112,7 @@
     {
       "id": "suffix_tree_nonoverlapping_repeat",
       "title": "Who Says a Pun?",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc141/tasks/abc141_e",
       "libraries": [
@@ -19804,14 +20122,16 @@
         "String/Suffix_Tree.cpp": "a76599cde477c4b0db6f6fb4a703d36254997e233fcb8aa9daa199023ab0dce4"
       },
       "submission": "Verify/current/submissions/suffix_tree_nonoverlapping_repeat.cpp",
-      "submission_sha256": "e1d5e2f6149ec03d259f37be91c312fcedd015131afcb9139423a5710ee75946",
-      "submission_required": true,
+      "submission_sha256": "9dc48f1491f11356229c170a648ba00a78a3d5cb411f022cbd28c9da172a147f",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc141/submissions/81386187",
-        "submission_sha256": "281bcca036feef9952b464886d92d7998555efc7673bab91232533f43cb2f47e"
+        "url": "https://atcoder.jp/contests/abc141/submissions/81728828",
+        "submission_sha256": "9dc48f1491f11356229c170a648ba00a78a3d5cb411f022cbd28c9da172a147f",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 16
       }
     },
     {
@@ -19993,6 +20313,33 @@
         "submission_sha256": "2272a31ba9b8ba049454fd41c1476d1580a36b06505baf27095fffab0533b3fc",
         "source_match": "atcoder_user_confirmed",
         "time_ms": 435
+      }
+    },
+    {
+      "id": "terminal_subtree_counts",
+      "title": "Leaf Color",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc340/tasks/abc340_g",
+      "libraries": [
+        "Graph/Terminal_Subtree_Counts.cpp",
+        "Graph/Virtual_Tree.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Terminal_Subtree_Counts.cpp": "254bedb14a08cf3e67eecbdacaa74727a04c206a833702a7e8bd338fc4a4f466",
+        "Graph/Virtual_Tree.cpp": "ded620507670a70f3ebadd9a92c54a74db890747449d2acd044a7f4dbcfcdb64"
+      },
+      "submission": "Verify/current/submissions/terminal_subtree_counts.cpp",
+      "submission_sha256": "9d178f11de05e9529686f970710baf89b260173b497d7647a5dfe173f5ebb112",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc340/submissions/81729038",
+        "submission_sha256": "9d178f11de05e9529686f970710baf89b260173b497d7647a5dfe173f5ebb112",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 35
       }
     },
     {
@@ -20315,7 +20662,7 @@
     {
       "id": "topological_order_counter",
       "title": "徒競走",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc041/tasks/abc041_d",
       "libraries": [
@@ -20325,14 +20672,16 @@
         "Graph/Topological_Order_Counter.cpp": "305f20346e2e3a48ab80ff184e99dcadce26310823d86925a1bc36e99d65021b"
       },
       "submission": "Verify/current/submissions/topological_order_counter.cpp",
-      "submission_sha256": "ac3cc5bc2e251d9971080fc2a4139e73e99dc4a668d123606c9c2a87c9f3ff7f",
-      "submission_required": true,
+      "submission_sha256": "0149f566ace20fd6df79438907ec103afd7f0b9e151f7b8e0d7b22410d4eeb92",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc041/submissions/81219577",
-        "submission_sha256": "f4e3a66fa0e4621e44d766536f12969679114d82070c70afe714788c22782753"
+        "url": "https://atcoder.jp/contests/abc041/submissions/81728829",
+        "submission_sha256": "0149f566ace20fd6df79438907ec103afd7f0b9e151f7b8e0d7b22410d4eeb92",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 1
       }
     },
     {
@@ -20432,7 +20781,7 @@
     {
       "id": "trapezoid_count",
       "title": "E - Trapezium",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc418/tasks/abc418_e",
       "libraries": [
@@ -20442,14 +20791,16 @@
         "Geometry/Trapezoid_Count.cpp": "1c4bcf0987f32b4c5809fb026cf96c7e9448b33762dff7bfa1790e61e88951a3"
       },
       "submission": "Verify/current/submissions/trapezoid_count.cpp",
-      "submission_sha256": "3c859831a06f17adb78f8629e87cff2de0b7222aff13faa281a54ca59f73e924",
-      "submission_required": true,
+      "submission_sha256": "7f74fb90aa6922372683de57c98aaaa3f3c568b765f789a9f988bf0047da40df",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc418/submissions/81219624",
-        "submission_sha256": "153b1d4ecb8af3bbca25ffb1c0e4720b270db84d923fb2d5686e8aec52957bb1"
+        "url": "https://atcoder.jp/contests/abc418/submissions/81728830",
+        "submission_sha256": "7f74fb90aa6922372683de57c98aaaa3f3c568b765f789a9f988bf0047da40df",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 62
       }
     },
     {
@@ -20733,7 +21084,7 @@
     {
       "id": "tree_mo",
       "title": "Frequency Query on Tree",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc477/tasks/abc477_g",
       "libraries": [
@@ -20743,14 +21094,16 @@
         "Graph/Tree_Mo.cpp": "128b88647934f4aa7be1ba28b2de5b9caef891fc17aa59604bd5cc7beb59a41d"
       },
       "submission": "Verify/current/submissions/tree_mo.cpp",
-      "submission_sha256": "7c4dbbfa28606538a062f18efb0b57f31b7cdb327d90a4b4b0ddf13501dfd89a",
-      "submission_required": true,
+      "submission_sha256": "4f4818f5404bb3eb6f10d0960a103684aefc3c09361f8b766d864e258ea0c172",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc477/submissions/81219765",
-        "submission_sha256": "66ed7c28c68e8e122ea8ea5d5ef6bb24fa9340036489b450a43fc7c56602926c"
+        "url": "https://atcoder.jp/contests/abc477/submissions/81728833",
+        "submission_sha256": "4f4818f5404bb3eb6f10d0960a103684aefc3c09361f8b766d864e258ea0c172",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 316
       }
     },
     {
@@ -20885,7 +21238,7 @@
     {
       "id": "tree_path_coverage",
       "title": "G - As far as possible",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc369/tasks/abc369_g",
       "libraries": [
@@ -20895,10 +21248,17 @@
         "Graph/Tree_Path_Coverage.cpp": "36ab3d6bd741c60bf341620e51da578f8bd0523690e8ba0f3daf89e0f6ef90aa"
       },
       "submission": "Verify/current/submissions/tree_path_coverage.cpp",
-      "submission_sha256": "2c3e1dd447565437cf8c46044acced13a7ebac6d3b13510eceaae2af0138eb12",
-      "submission_required": true,
+      "submission_sha256": "a555827548acd2f8c34a257d41afea4e0da73200cc95d1eef5d2f8179b38b4fc",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc369/submissions/81728834",
+        "submission_sha256": "a555827548acd2f8c34a257d41afea4e0da73200cc95d1eef5d2f8179b38b4fc",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 37
+      }
     },
     {
       "id": "tree_path_difference_coloring",
@@ -21548,19 +21908,19 @@
         "Graph/Vertex_Deletion_Components.cpp"
       ],
       "source_hashes": {
-        "Graph/Vertex_Deletion_Components.cpp": "964d07cd9afc7efe71d310d3fbf651efc8714e92ec84c8d41fe8712f29ccccc0"
+        "Graph/Vertex_Deletion_Components.cpp": "b6d0df228b554dc87bb2e6820f4ca1e834e072d26aec4aa3d3cc8a10ec7850ad"
       },
       "submission": "Verify/current/submissions/vertex_deletion_components.cpp",
-      "submission_sha256": "16875443a0217fb5c21cba19d096e4765c4d12deffa32c6cda438f77630e0732",
+      "submission_sha256": "15d402fcd2a3fe56770de52085ac3e348bc33d5de53b45cf56f1f24044557a05",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc334/submissions/81220074",
-        "submission_sha256": "16875443a0217fb5c21cba19d096e4765c4d12deffa32c6cda438f77630e0732",
+        "url": "https://atcoder.jp/contests/abc334/submissions/81729039",
+        "submission_sha256": "15d402fcd2a3fe56770de52085ac3e348bc33d5de53b45cf56f1f24044557a05",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 68
+        "time_ms": 49
       }
     },
     {
@@ -21599,17 +21959,17 @@
         "Graph/Virtual_Tree.cpp"
       ],
       "source_hashes": {
-        "Graph/Virtual_Tree.cpp": "e93f793c9e1047deb2b3b4a1d9813d10ab186e00310a3539bb24969aec1f10f5"
+        "Graph/Virtual_Tree.cpp": "ded620507670a70f3ebadd9a92c54a74db890747449d2acd044a7f4dbcfcdb64"
       },
       "submission": "Verify/current/submissions/virtual_tree_color_distance.cpp",
-      "submission_sha256": "989f45889da021e5f061fd15e880e6d349b280e70bea242b045e80044d3211c5",
+      "submission_sha256": "93a3bc0156d711732b1267f6e71fb5ef030d306c90ce466cba7d02fad48d5abd",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc359/submissions/81641183",
-        "submission_sha256": "989f45889da021e5f061fd15e880e6d349b280e70bea242b045e80044d3211c5",
+        "url": "https://atcoder.jp/contests/abc359/submissions/81729041",
+        "submission_sha256": "93a3bc0156d711732b1267f6e71fb5ef030d306c90ce466cba7d02fad48d5abd",
         "source_match": "atcoder_user_confirmed",
         "time_ms": 47
       }
@@ -21625,21 +21985,21 @@
         "Graph/Centroid_Decomposition.cpp"
       ],
       "source_hashes": {
-        "Graph/Virtual_Tree.cpp": "e93f793c9e1047deb2b3b4a1d9813d10ab186e00310a3539bb24969aec1f10f5",
+        "Graph/Virtual_Tree.cpp": "ded620507670a70f3ebadd9a92c54a74db890747449d2acd044a7f4dbcfcdb64",
         "Graph/Centroid_Decomposition.cpp": "d15b46f4cf18ae808b371ddd55f6682a4b60931f84f524c188c7e2eb45c34af7"
       },
       "submission": "Verify/current/submissions/virtual_tree_distance_product.cpp",
-      "submission_sha256": "3c3e67ae701e2b46d421c9df69b5ee337b014928fa69c672e9f9ed747d1a26e3",
+      "submission_sha256": "d91255a0fa7578903d869039f41e5521049b9c1b8e8a17d740e644aed000ba9e",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1208416",
-        "submission_sha256": "3c3e67ae701e2b46d421c9df69b5ee337b014928fa69c672e9f9ed747d1a26e3",
-        "uploaded_source_sha256": "c5dcca1e2fcf72f1c859f376aa181a80387b886324c1a0acb05c9936502cd270",
+        "url": "https://yukicoder.me/submissions/1208746",
+        "submission_sha256": "d91255a0fa7578903d869039f41e5521049b9c1b8e8a17d740e644aed000ba9e",
+        "uploaded_source_sha256": "e34be60076decfa4d1bef86a4d9de5010ff25f8b9805e628a795e9d4e069a6be",
         "source_match": "exact",
-        "time_ms": 1576
+        "time_ms": 1197
       }
     },
     {
@@ -21721,7 +22081,7 @@
     {
       "id": "wavelet_frequency",
       "title": "Static Range Frequency",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/static_range_frequency",
       "libraries": [
@@ -21731,21 +22091,23 @@
         "DataStructure/Wavelet_Matrix.cpp": "477aae0305b204a4129fe6c86068702fff99cd1979f672c1a176241b133d8bbb"
       },
       "submission": "Verify/current/submissions/wavelet_frequency.cpp",
-      "submission_sha256": "b8f6b57c9c193a6d2a37bddd8d7382bb7e96ff92521354c33c7991c34600bd8c",
-      "submission_required": true,
+      "submission_sha256": "98ee06b77ec80a4be0516afaecd49cc79d34f1a12d97b898b43b11c52a73fba6",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/424997",
-        "submission_sha256": "ee1f7fd1e70fe5b03f2fbc6faab6a18a0fcffec373de8d689c40ebe8ef2fffb7",
-        "uploaded_source_sha256": "0c330f47f52eed5a3e283ba3428aecd437b384e001d32ccc01bcf649ddcf54d2"
+        "url": "https://judge.yosupo.jp/submission/427827",
+        "submission_sha256": "b8f6b57c9c193a6d2a37bddd8d7382bb7e96ff92521354c33c7991c34600bd8c",
+        "uploaded_source_sha256": "9d67cc25d066f586e8092f5d0771e3406b5a21dad7f2189d29d3558667f8c56d",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 101.0
       }
     },
     {
       "id": "wavelet_kth",
       "title": "Range Kth Smallest",
-      "status": "source_changed",
+      "status": "current_ac",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/range_kth_smallest",
       "libraries": [
@@ -21755,21 +22117,23 @@
         "DataStructure/Wavelet_Matrix.cpp": "477aae0305b204a4129fe6c86068702fff99cd1979f672c1a176241b133d8bbb"
       },
       "submission": "Verify/current/submissions/wavelet_kth.cpp",
-      "submission_sha256": "a3d08e7d012730e23a5e35324aef7cdb489c84740eee280f69cd84a0deddee6c",
-      "submission_required": true,
+      "submission_sha256": "bc849b39ec2f561602fbaa9cbdfead901fc96559343c5b1d36da0eb01a5279fa",
+      "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/424998",
-        "submission_sha256": "8868545dd07f6d497e7f8a4ce8e78780c318fd5e2cb3b76b450246bae728673a",
-        "uploaded_source_sha256": "748783cb121c9f4541c6b3d419043a6423282afec91d8a66a1c36374ea339bf5"
+        "url": "https://judge.yosupo.jp/submission/427828",
+        "submission_sha256": "a3d08e7d012730e23a5e35324aef7cdb489c84740eee280f69cd84a0deddee6c",
+        "uploaded_source_sha256": "344479ae0abdb632daafc8f12b8c758d9459035e2fa6e9bee466db34c4fc6f2d",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 64.0
       }
     },
     {
       "id": "weighted_antichain",
       "title": "Select Strings",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc354/tasks/abc354_g",
       "libraries": [
@@ -21779,10 +22143,17 @@
         "Graph/Weighted_Antichain.cpp": "baa69fb168ae3594e4ffde44c8bc64958adf7668ce3bb0e06bd9c8945d212945"
       },
       "submission": "Verify/current/submissions/weighted_antichain.cpp",
-      "submission_sha256": "91c5907e05ce99259f35e0c4ff27cb68bad118c47f55eb182680d3c2c2ae4e00",
-      "submission_required": true,
+      "submission_sha256": "4854d9c0aa3add963119e0b673ed33fa0aa56c5d091e2d63d60944a682a3d080",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc354/submissions/81728838",
+        "submission_sha256": "4854d9c0aa3add963119e0b673ed33fa0aa56c5d091e2d63d60944a682a3d080",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 1
+      }
     },
     {
       "id": "weighted_interval_stabbing",
@@ -22094,7 +22465,7 @@
     {
       "id": "windowed_topological_order",
       "title": "Constrained Topological Sort",
-      "status": "unsubmitted",
+      "status": "current_ac",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc304/tasks/abc304_h",
       "libraries": [
@@ -22104,10 +22475,17 @@
         "Graph/Windowed_Topological_Order.cpp": "27cfdc1be8799c20a9c65e7533da25fb98d2843f002a553342d1a4e496488f36"
       },
       "submission": "Verify/current/submissions/windowed_topological_order.cpp",
-      "submission_sha256": "5cc796227cd883eb91b0715f1876e6f53f5c761af7b4e14a05eca1cb11ac81f2",
-      "submission_required": true,
+      "submission_sha256": "33291a3fe0f5201113cbdc0fd5c80e5de515842867c27ff2e28a537fcea40261",
+      "submission_required": false,
       "submission_exists": true,
-      "submission_in_sync": true
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc304/submissions/81728839",
+        "submission_sha256": "33291a3fe0f5201113cbdc0fd5c80e5de515842867c27ff2e28a537fcea40261",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 64
+      }
     },
     {
       "id": "xor_basis",
@@ -22927,10 +23305,10 @@
     }
   ],
   "counts": {
-    "current_ac": 781,
-    "source_changed": 42,
+    "current_ac": 837,
+    "source_changed": 17,
     "tests_changed": 0,
-    "unsubmitted": 25,
+    "unsubmitted": 0,
     "non_ac": 0,
     "local_only": 72
   },

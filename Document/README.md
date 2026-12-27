@@ -1,8 +1,8 @@
 # アルゴリズムの説明
 
-各文書に概要、API、短い使用例、重要な前提を記載しています。プログラム全体の使用例は`Examples/`、関数一覧は各ソースの冒頭にあります。
+各ページでライブラリの概要、API、使用例、利用条件を確認できます。プログラム全体の例は [Examples](../Examples/) に、関数の一覧は各ソースファイルの冒頭にあります。
 
-APIは`sirkit`内です。短いコード例ではmain側の`using namespace sirkit;`を前提とし、幾何の`geo`は`sirkit::geo`を指します。
+公開APIは `sirkit` 名前空間にあります。短い使用例では、ライブラリのコードの後に `using namespace sirkit;` と書いたものとします。幾何の例に出てくる `geo` は `sirkit::geo` を指します。
 
 ## グラフ
 
@@ -55,6 +55,8 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 - [弦グラフ判定](chordal_graph.md)
 - [各辺を通る長さ4の閉路の数](count_four_cycles.md)
 - [木の距離分布](tree_distance_frequency.md)
+- [葉にできる頂点を指定した部分木の個数](terminal_subtree_counts.md)
+- [連結な全域部分グラフと連結成分の数え上げ](connected_spanning_subgraphs.md)
 - [二部グラフの辺彩色](bipartite_edge_coloring.md)
 - [無向グラフの大域最小カット](global_min_cut.md)
 - [Gomory–Hu 木と全点対最小カット](gomory_hu_tree.md)
@@ -138,12 +140,14 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 
 - [一次式を割った商の総和とモーメント](floor_sum.md)
 - [平方根の倍数を切り捨てた和](floor_sum_sqrt.md)
+- [範囲付き一次方程式の解の個数](bounded_linear_equation.md)
 - [二項係数](binomial_coefficient.md)
 - [分数](fraction.md)
 - [ゼータ／メビウス変換と整数篩](zeta_mobius.md)
 - [エラトステネスの篩](prime_sieve.md)
 - [64ビット素数判定](primality.md)
 - [NTTと素数法畳み込み](ntt.md)
+- [畳み込みを含む連立漸化式](convolution_recurrence.md)
 - [任意長の複素離散フーリエ変換](complex_dft.md)
 - [64ビット整数の因数分解](pollard_rho.md)
 - [形式的冪級数と多項式](formal_power_series.md)
@@ -190,8 +194,10 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 
 - [Rolling Hash](rolling_hash.md)
 - [Trie](trie.md)
+- [末尾の削除と追加で最も近い登録語](end_edit_dictionary.md)
 - [Z配列と文字列検索](z_algorithm.md)
 - [回文半径](manacher.md)
+- [回文半径から辞書順最小の列を復元](inverse_manacher.md)
 - [接尾辞配列](suffix_array.md)
 - [隣り合う区間の近似反復](approximate_tandem_repeats.md)
 - [Aho–Corasick法](aho_corasick.md)

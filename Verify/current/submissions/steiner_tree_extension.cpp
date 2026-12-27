@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 5fda092b1411b1a347a5d34d2468787058f78e84d8d86ea9b31be62348e496a4
 // Verify: https://atcoder.jp/contests/abc364/tasks/abc364_g
+// Submission: https://atcoder.jp/contests/abc364/submissions/81728814
 
 // Library: Graph/Steiner_Tree_Extension.cpp
 // SPDX-License-Identifier: CC0-1.0

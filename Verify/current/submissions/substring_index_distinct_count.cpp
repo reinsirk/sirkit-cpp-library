@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 6a0c2131fc40b88b7fa654ba09cf4632cba9690305f3a5a0fdc05fbd4e4511ed
 // Verify: https://judge.yosupo.jp/problem/number_of_substrings
-// Submission: https://judge.yosupo.jp/submission/422848
+// Submission: https://judge.yosupo.jp/submission/427824
 
 // Library: String/Substring_Index.cpp
 // SPDX-License-Identifier: CC0-1.0

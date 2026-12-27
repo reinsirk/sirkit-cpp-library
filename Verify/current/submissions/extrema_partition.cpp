@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 1536a79a08bf950d7c3e16e0d9391b595725f18b17d3946cc512b50fcdb42ebb
 // Verify: https://atcoder.jp/contests/abc480/tasks/abc480_g
+// Submission: https://atcoder.jp/contests/abc480/submissions/81728751
 
 // Library: Algorithm/Extrema_Partition.cpp
 // SPDX-License-Identifier: CC0-1.0

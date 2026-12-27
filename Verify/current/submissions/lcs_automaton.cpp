@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: a22250b45e102c127025f5e64253bb663822ac618eeecf2068851fdf348dfcbb
 // Verify: https://atcoder.jp/contests/abc391/tasks/abc391_g
+// Submission: https://atcoder.jp/contests/abc391/submissions/81728759
 
 // Library: String/LCS_Automaton.cpp
 // SPDX-License-Identifier: CC0-1.0

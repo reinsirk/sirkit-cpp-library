@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 5591ab9e1d8cee27e5baa3dd9224bd45ffdfc7f1dc51b84a766c4f9555665b34
 // Verify: https://atcoder.jp/contests/abc413/tasks/abc413_g
+// Submission: https://atcoder.jp/contests/abc413/submissions/81728811
 
 // Library: Graph/Sparse_Grid_Components.cpp
 // SPDX-License-Identifier: CC0-1.0

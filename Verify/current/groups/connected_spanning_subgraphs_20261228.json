@@ -1,0 +1,45 @@
+{
+  "entries": [
+    {
+      "id": "connected_spanning_subgraphs",
+      "libraries": [
+        "Graph/Connected_Spanning_Subgraphs.cpp"
+      ],
+      "driver": "Verify/current/drivers/connected_spanning_subgraphs_main.cpp",
+      "title": "Connectivity 2",
+      "problem_url": "https://atcoder.jp/contests/abc213/tasks/abc213_g",
+      "selection_reason": "無向グラフの辺を自由に選び、頂点 1 と各頂点が同じ連結成分に入る場合の数を求める。",
+      "coverage": [
+        "頂点集合が誘導する部分グラフの連結性",
+        "指定した頂点を含む成分の頂点集合ごとの集計",
+        "成分の外に残る辺の選び方"
+      ],
+      "limitations": "問題の入力は単純グラフで、各辺の重みは 1。重み付きの辺、平行辺、自己辺、合成数を法とする計算はローカルで検査する。",
+      "samples": [
+        {
+          "input": "3 2\n1 2\n2 3\n",
+          "output": "2\n1\n",
+          "source": "https://atcoder.jp/contests/abc213/tasks/abc213_g",
+          "origin": "ABC213 G 公式入力例1。"
+        },
+        {
+          "input": "5 6\n1 2\n1 4\n1 5\n2 3\n2 5\n3 4\n",
+          "output": "43\n31\n37\n41\n",
+          "source": "https://atcoder.jp/contests/abc213/tasks/abc213_g",
+          "origin": "ABC213 G 公式入力例2。"
+        },
+        {
+          "input": "2 0\n",
+          "output": "0\n",
+          "source": "https://atcoder.jp/contests/abc213/tasks/abc213_g",
+          "origin": "ABC213 G 公式入力例3。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc213/submissions/81729021"
+      ]
+    }
+  ]
+}

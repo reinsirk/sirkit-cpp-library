@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 22d8f611d8955e3f59109d098ea84afdd03863ce20205afac761b6600b5591ef
 // Verify: https://atcoder.jp/contests/abc411/tasks/abc411_g
+// Submission: https://atcoder.jp/contests/abc411/submissions/81728810
 
 // Library: Graph/Simple_Cycle_Counts.cpp
 // SPDX-License-Identifier: CC0-1.0

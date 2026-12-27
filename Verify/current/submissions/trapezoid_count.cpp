@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: b1ae277021822b87a6b5be74e115388721c0f94aa76fa62013dbe4905333963b
 // Verify: https://atcoder.jp/contests/abc418/tasks/abc418_e
-// Submission: https://atcoder.jp/contests/abc418/submissions/81219624
+// Submission: https://atcoder.jp/contests/abc418/submissions/81728830
 
 // Library: Geometry/Trapezoid_Count.cpp
 // SPDX-License-Identifier: CC0-1.0

@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 6b2c62fcac58788e336e8e8e7171b0b0fe720a3ee01ed74c52ca9adab986590f
+// Verify-SHA256: 91bb81286c4eadc8c0ed1cc33846ceb781189fa2ffa38315196749f388e44ba6
 // Verify: https://atcoder.jp/contests/abc359/tasks/abc359_g
-// Submission: https://atcoder.jp/contests/abc359/submissions/81641183
+// Submission: https://atcoder.jp/contests/abc359/submissions/81729041
 
 // Library: Graph/Virtual_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -190,29 +190,38 @@ private:
 
     std::vector<Node> build_nonempty(std::span<const int> terminals) const
     {
-#ifndef SKIP_RUNTIME_CHECKS
-        for (const int v : terminals)
+        // 少数の指定がすべて同じなら、頂点番号の検査も一度で済む。
+        if (terminals.size() == 1 ||
+            (terminals.size() <= kSmall && terminals.front() == terminals.back() &&
+             std::all_of(terminals.begin() + 1, terminals.end() - 1, [&](int v) { return v == terminals.front(); })))
         {
-            if (v < 0 || static_cast<std::size_t>(v) >= order_.size())
+            const int v = terminals.front();
+#ifndef SKIP_RUNTIME_CHECKS
+            if (static_cast<unsigned>(v) >= order_.size())
             {
                 throw std::out_of_range("VirtualTree: terminal vertex");
             }
+#endif
+            return {{v, -1, 0, true}};
+        }
+#ifndef SKIP_RUNTIME_CHECKS
+        // 頂点数は int の範囲なので、負の番号は unsigned に変換すると必ず範囲外になる。
+        unsigned largest = 0;
+        for (const int v : terminals)
+        {
+            largest = std::max(largest, static_cast<unsigned>(v));
+        }
+        if (largest >= order_.size())
+        {
+            throw std::out_of_range("VirtualTree: terminal vertex");
         }
 #endif
-        if (terminals.size() == 1)
-        {
-            return {{terminals.front(), -1, 0, true}};
-        }
         if (terminals.size() == 2)
         {
             int a = order_[terminals[0]], b = order_[terminals[1]];
             if (b < a)
             {
                 std::swap(a, b);
-            }
-            if (a == b)
-            {
-                return {{terminals[0], -1, 0, true}};
             }
             const int p = lca(a, b);
             const auto &first = visits_[a], &second = visits_[b], &ancestor = visits_[p];
@@ -237,36 +246,57 @@ private:
         {
             return build_dense(terminals);
         }
-        return build_sparse(terminals);
+        // 頂点番号が単調増加または単調減少なら、行きがけ番号にも重複はない。
+        const auto not_strict = [](int a, int b) { return a >= b; };
+        if (std::adjacent_find(terminals.begin(), terminals.end(), not_strict) == terminals.end() ||
+            std::adjacent_find(terminals.rbegin(), terminals.rend(), not_strict) == terminals.rend())
+        {
+            return build_sparse<true>(terminals);
+        }
+        return build_sparse<false>(terminals);
     }
 
+    template<bool Distinct>
     std::vector<Node> build_sparse(std::span<const int> terminals) const
     {
         std::vector<int> keys;
         keys.reserve(terminals.size());
         unsigned variation = 0;
         const int initial = order_[terminals.front()];
-        // 同じ番号の繰り返しを減らすため、表を最大 3 か所だけ調べる。
-        // 番号全体が一致したときだけ省く。残った重複は整列後に除く。
-        std::array<int, kRadix> recent;
-        recent.fill(-1);
-        for (const int v : terminals)
+        if constexpr (Distinct)
         {
-            const int key = order_[v];
-            const unsigned hash = static_cast<unsigned>(key) * static_cast<unsigned>(0x9e3779b9U);
-            unsigned slot = hash >> (kBits - kDigitBits);
-            const unsigned step = (hash >> (kBits - 2 * kDigitBits)) | 1U;
-            for (int trial = 0; trial < 2 && recent[slot] != -1 && recent[slot] != key; ++trial)
+            keys.resize(terminals.size());
+            for (std::size_t i = 0; i < terminals.size(); ++i)
             {
-                slot = (slot + step) & kMask;
+                const int key = order_[terminals[i]];
+                keys[i] = key;
+                variation |= static_cast<unsigned>(initial ^ key);
             }
-            if (recent[slot] == key)
+        }
+        else
+        {
+            // 同じ番号の繰り返しを減らすため、表を最大 3 か所だけ調べる。
+            // 番号全体が一致したときだけ省く。残った重複は整列後に除く。
+            std::array<int, kRadix> recent;
+            recent.fill(-1);
+            for (const int v : terminals)
             {
-                continue;
+                const int key = order_[v];
+                const unsigned hash = static_cast<unsigned>(key) * static_cast<unsigned>(0x9e3779b9U);
+                unsigned slot = hash >> (kBits - kDigitBits);
+                const unsigned step = (hash >> (kBits - 2 * kDigitBits)) | 1U;
+                for (int trial = 0; trial < 2 && recent[slot] != -1 && recent[slot] != key; ++trial)
+                {
+                    slot = (slot + step) & kMask;
+                }
+                if (recent[slot] == key)
+                {
+                    continue;
+                }
+                recent[slot] = key;
+                keys.push_back(key);
+                variation |= static_cast<unsigned>(initial ^ key);
             }
-            recent[slot] = key;
-            keys.push_back(key);
-            variation |= static_cast<unsigned>(initial ^ key);
         }
         if (keys.size() <= kSmall)
         {
@@ -280,10 +310,17 @@ private:
             }
             else
             {
-                radix_sort(keys, variation);
+                radix_sort<Distinct>(keys, variation);
             }
         }
-        return compress({keys.begin(), std::unique(keys.begin(), keys.end())});
+        if constexpr (Distinct)
+        {
+            return compress(keys);
+        }
+        else
+        {
+            return compress({keys.begin(), std::unique(keys.begin(), keys.end())});
+        }
     }
 
     std::vector<Node> build_all() const
@@ -329,7 +366,7 @@ private:
         {
             return block_minimum(left, right);
         }
-        int p = std::min(block_minimum(left, (lo + 1) * kBits - 1), block_minimum(hi * kBits, right));
+        int p = block_minimum(hi * kBits, right);
         if (hi - lo > 1)
         {
             const auto level = std::bit_width(hi - lo - 1) - 1;
@@ -337,9 +374,12 @@ private:
             const auto span = std::size_t{1} << level;
             p = std::min(p, std::min(minima_[offset + lo + 1], minima_[offset + hi - span]));
         }
-        return p;
+        // 左端のブロックの末尾を x とすると p = LCA(x, b)。p <= a なら、
+        // p の部分木は a も含む。p > a なら、左端の区間の最小値は a 以下なのでそちらだけで決まる。
+        return p <= a ? p : block_minimum(left, (lo + 1) * kBits - 1);
     }
 
+    template<bool Distinct>
     static void radix_sort(std::vector<int> &keys, unsigned variation)
     {
         // 番号が異なる最下位ビットから順に、安定な数え上げソートを行う。
@@ -350,25 +390,35 @@ private:
             variation &= ~(kMask << shift);
             std::array<unsigned, kRadix> bucket{};
             const auto digit = [shift](int v) { return (static_cast<unsigned>(v) >> shift) & kMask; };
-            std::array<int, kRadix> last;
-            last.fill(-1);
-            std::size_t kept = 0;
-            for (const int v : keys)
+            if constexpr (Distinct)
             {
-                const auto idx = digit(v);
-                if (last[idx] == v)
+                for (const int v : keys)
                 {
-                    continue;
+                    ++bucket[digit(v)];
                 }
-                last[idx] = v;
-                keys[kept++] = v;
-                ++bucket[idx];
             }
-            keys.resize(kept);
-            if (keys.size() <= kSmall)
+            else
             {
-                std::sort(keys.begin(), keys.end());
-                return;
+                std::array<int, kRadix> last;
+                last.fill(-1);
+                std::size_t kept = 0;
+                for (const int v : keys)
+                {
+                    const auto idx = digit(v);
+                    if (last[idx] == v)
+                    {
+                        continue;
+                    }
+                    last[idx] = v;
+                    keys[kept++] = v;
+                    ++bucket[idx];
+                }
+                keys.resize(kept);
+                if (keys.size() <= kSmall)
+                {
+                    std::sort(keys.begin(), keys.end());
+                    return;
+                }
             }
             temp.resize(keys.size());
             unsigned pos = 0;
@@ -388,6 +438,11 @@ private:
 
     std::vector<Node> build_dense(std::span<const int> terminals) const
     {
+        // 末尾に同じ頂点が並ぶと、同じ語への読み書きが直列になる。そのうち一つだけを残す。
+        while (terminals.size() > 1 && terminals[terminals.size() - 2] == terminals.back())
+        {
+            terminals = terminals.first(terminals.size() - 1);
+        }
         const auto words = (visits_.size() + kBits - 1) / kBits;
         auto seen = std::make_unique<unsigned[]>(words);
         for (const int v : terminals)
@@ -446,30 +501,28 @@ private:
         // 位置が決まったものから後方に書く。両方合わせても size - 1 個以下。
         int *joins = parents + size;
         std::size_t pending = 0, begin = size;
+        // 番兵を添字 0 に置く。各反復の開始時点で保留分と確定分は計 size - 2 個以下。
+        joins[0] = -1;
         for (std::size_t i = size - 1; i != 0; --i)
         {
             const int p = lca(selected[i - 1], selected[i]);
             parents[i] = p;
-            while (pending != 0 && joins[pending - 1] > p)
+            while (joins[pending] > p)
             {
-                joins[--begin] = joins[--pending];
+                joins[--begin] = joins[pending--];
             }
-            if (pending != 0 && joins[pending - 1] == p)
-            {
-                --pending;
-            }
-            if (p != selected[i - 1])
-            {
-                joins[pending++] = p;
-            }
+            // 直前の同じ祖先はまとめる。p が指定頂点なら追加しない。
+            pending -= joins[pending] == p;
+            joins[pending + 1] = p;
+            pending += p != selected[i - 1];
         }
         while (pending != 0)
         {
-            joins[--begin] = joins[--pending];
+            joins[--begin] = joins[pending--];
         }
         // 追加する祖先と指定頂点を番号順に合わせる。親へ戻るときは各辺を高々 1 回通る。
-        std::vector<Node> result;
-        result.reserve(size + (size - begin));
+        std::vector<Node> result(size + (size - begin));
+        int written = 0;
         int parent = -1;
         for (std::size_t i = 0; i < size; ++i)
         {
@@ -486,8 +539,8 @@ private:
             const auto put = [&](int v, bool terminal)
             {
                 const auto &cur = visits_[v];
-                result.push_back({cur.vertex, parent, parent < 0 ? 0 : cur.depth - depth, terminal});
-                parent = static_cast<int>(result.size()) - 1;
+                result[written] = {cur.vertex, parent, parent < 0 ? 0 : cur.depth - depth, terminal};
+                parent = written++;
                 depth = cur.depth;
             };
             while (begin < size && joins[begin] < selected[i])

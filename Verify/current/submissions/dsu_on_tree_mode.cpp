@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: ea67389527c1f3270e71176e2b72c0419e6ad6e3d9f8e765e81c179f6ea793cd
+// Verify-SHA256: 115a9e6ec0d160248a614347cf1ee8609fc5be5ec55b1e809161f0e1db3c1fbd
 // Verify: https://atcoder.jp/contests/abc454/tasks/abc454_g
-// Submission: https://atcoder.jp/contests/abc454/submissions/81518621
+// Submission: https://atcoder.jp/contests/abc454/submissions/81729029
 
 // Library: Graph/DSU_On_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -174,21 +174,23 @@ public:
     explicit DsuOnTree(std::span<const int> parents)
     {
         const int n = detail::checked_subtree_interval_size(parents.size());
+        // 親が先に現れない場合や添字が範囲外の場合は、閉路も検査するDFSに任せる。
+        int invalid = 0;
         for (int v = 0; v < n; ++v)
         {
-            if (parents[v] < -1 || parents[v] >= v)
-            {
-                // 親が先に現れない場合は、閉路と範囲も検査する既存のDFSを使う。
-                *this = DsuOnTree(SubtreeIntervals(parents));
-                return;
-            }
+            invalid |= parents[v] < -1 || parents[v] >= v;
+        }
+        if (invalid)
+        {
+            *this = DsuOnTree(SubtreeIntervals(parents));
+            return;
         }
 
-        // 親が先なら、逆順に集計するだけで部分木の大きさと重い子を求められる。
+        // 逆順に部分木の大きさを集める。最大の子は大きさだけを記録し、次の走査で決める。
         struct Subtree
         {
             int size = 1;
-            int heavy = -1;
+            int largest = 0;
         };
         std::vector<Subtree> info(n);
         for (int v = n; v > 0;)
@@ -198,11 +200,9 @@ public:
             if (p != -1)
             {
                 auto &parent = info[p];
-                parent.size += info[v].size;
-                if (parent.heavy == -1 || info[parent.heavy].size <= info[v].size)
-                {
-                    parent.heavy = v;
-                }
+                const int count = info[v].size;
+                parent.size += count;
+                parent.largest = std::max(parent.largest, count);
             }
         }
 
@@ -212,35 +212,27 @@ public:
         for (int v = 0; v < n; ++v)
         {
             const int p = parents[v];
-            const auto [count, heavy] = info[v];
-            const bool keep = count < 0;
-            const int length = keep ? -count : count;
+            const int count = info[v].size;
+            bool keep = false;
             int first;
             if (p == -1)
             {
                 first = next_root;
-                next_root += length;
-            }
-            else if (keep)
-            {
-                first = info[p].heavy;
+                next_root += count;
             }
             else
             {
-                info[p].size -= length;
-                first = info[p].size;
+                // 重い子の区間は [next, light_begin)。同じ大きさの子が複数なら最初の子が使う。
+                auto &[right, next] = info[p];
+                keep = next != 0 && steps_[next - 1].light_begin - next == count;
+                right -= keep ? 0 : count;
+                first = keep ? next : right;
+                next = keep ? 0 : next;
             }
-            const int end = first + length;
-            int light_begin = first + 1;
-            if (heavy != -1)
-            {
-                light_begin += info[heavy].size;
-                info[heavy].size = -info[heavy].size;
-            }
+            const int end = first + count;
             order_[first] = v;
-            steps_[first] = {light_begin, keep ? ~end : end};
-            // 配置済みの頂点では、sizeを軽い子に割り当てる区間の右端に、
-            // heavyを重い子の開始位置に使う。重い子には大きさの符号で印を付ける。
+            steps_[first] = {first + 1 + info[v].largest, keep ? ~end : end};
+            // 配置後の2項は軽い子に割り当てる区間の右端と、重い子の開始位置（使用後は0）。
             info[v] = {end, first + 1};
         }
     }

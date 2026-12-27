@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 624505030999b140919983b0ebf7520492f9d05f4d42a9051a53d82c1932bfdc
 // Verify: https://atcoder.jp/contests/abc234/tasks/abc234_h
+// Submission: https://atcoder.jp/contests/abc234/submissions/81728795
 
 // Library: Geometry/Radius_Pairs.cpp
 // SPDX-License-Identifier: CC0-1.0

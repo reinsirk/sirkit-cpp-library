@@ -4,7 +4,7 @@
 #pragma GCC optimize("O3", "unroll-loops")
 #endif
 // Verify: https://judge.yosupo.jp/problem/suffixarray
-// Submission: https://judge.yosupo.jp/submission/422850
+// Submission: https://judge.yosupo.jp/submission/427826
 
 // Library: String/Suffix_Array.cpp
 // SPDX-License-Identifier: CC0-1.0

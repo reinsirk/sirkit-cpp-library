@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 4363c35ace21b4588a77a7f53ca56fc43710d630cada88af089a139c8b10e923
 // Verify: https://atcoder.jp/contests/abc324/tasks/abc324_g
+// Submission: https://atcoder.jp/contests/abc324/submissions/81728790
 
 // Library: DataStructure/Orthogonal_Range_Index.cpp
 // SPDX-License-Identifier: CC0-1.0

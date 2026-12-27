@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: d259faf72e2e4a08232bf66496de03f145335702f9df257d0a8da2b02c5e21c3
 // Verify: https://atcoder.jp/contests/abc360/tasks/abc360_g
+// Submission: https://atcoder.jp/contests/abc360/submissions/81728765
 
 // Library: Algorithm/LIS_Point_Replacements.cpp
 // SPDX-License-Identifier: CC0-1.0

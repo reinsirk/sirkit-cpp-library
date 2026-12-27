@@ -12,6 +12,7 @@ except ModuleNotFoundError:
 
 
 BUNDLES = {
+    "Math/Convolution_Recurrence.cpp": ("Math/NTT.cpp", "NTT"),
     "Algorithm/Pair_Product_Order.cpp": ("Algorithm/Sorted_Matrix_Selection.cpp", "単調行列の順位選択"),
     "Algorithm/Pair_Sum_Order.cpp": ("Algorithm/Sorted_Matrix_Selection.cpp", "単調行列の順位選択"),
     "Algorithm/Josephus.cpp": ("DataStructure/Fenwick_Tree.cpp", "Fenwick木"),

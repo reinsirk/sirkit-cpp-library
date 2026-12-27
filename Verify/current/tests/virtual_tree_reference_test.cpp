@@ -219,6 +219,29 @@ int main()
             }
             check_nodes(tree, edges, root, terminals);
         }
+        if (n == 4097)
+        {
+            // 元の番号の単調性と、行きがけ順の単調性は一致するとは限らない。
+            for (const int k : {32, 33, 63, 126, 127, 128})
+            {
+                std::vector<int> selected(k);
+                for (int i = 0; i < k; ++i)
+                {
+                    selected[i] = i * 29;
+                }
+                check_nodes(tree, edges, root, selected);
+                std::reverse(selected.begin(), selected.end());
+                check_nodes(tree, edges, root, selected);
+                // 密な指定に切り替わる前後で、末尾の同じ番号だけをまとめても結果は同じ。
+                std::vector<int> tail(selected.begin(), selected.begin() + 17);
+                tail.resize(k + 1, selected[16]);
+                check_nodes(tree, edges, root, tail);
+                selected.back() = selected[k - 2];
+                check_nodes(tree, edges, root, selected);
+                std::reverse(selected.begin(), selected.end());
+                check_nodes(tree, edges, root, selected);
+            }
+        }
         // A dense request with few distinct leaves. The same LCA can occur in many pairs.
         std::vector<int> repeated_leaves;
         for (int i = 0; i < 2 * n; ++i)
@@ -234,6 +257,26 @@ int main()
         }
     }
 
+    // 各枝の葉だけを指定すると、根から続く 33 頂点がすべて追加される。
+    // 辺順を反転し、保留する祖先が最大になる場合と、すぐに位置が決まる場合を調べる。
+    std::vector<Edge> comb;
+    std::vector<int> leaves;
+    for (int i = 0; i < 33; ++i)
+    {
+        comb.emplace_back(i, i + 33);
+        leaves.push_back(i + 33);
+        comb.emplace_back(i, i == 32 ? 66 : i + 1);
+    }
+    leaves.push_back(66);
+    for (int pass = 0; pass < 2; ++pass)
+    {
+        const sirkit::VirtualTree tree(67, comb);
+        assert(tree.build(leaves).size() == 67);
+        check_nodes(tree, comb, 0, leaves);
+        check_nodes(tree, comb, 0, {0, 32, 33, 64, 65, 66});
+        std::reverse(comb.begin(), comb.end());
+    }
+
     constexpr int kLarge = 200000;
     std::vector<Edge> path;
     path.reserve(kLarge - 1);
@@ -246,6 +289,16 @@ int main()
     check_path(chain, {kLarge - 1, 0});
     check_path(chain, {32, 32});
     check_path(chain, {31, 32});
+    check_path(chain, {0, 63});
+    check_path(chain, {31, 64});
+    check_path(chain, {32, 127});
+    check_path(chain, std::vector<int>(32, 17));
+    check_path(chain, {17, 17, 19, 17});
+#ifndef SKIP_RUNTIME_CHECKS
+    const std::array bad_middle{17, kLarge, 17}, bad_last{-1, -1, -1};
+    must_throw<std::out_of_range>([&] { static_cast<void>(chain.build(bad_middle)); });
+    must_throw<std::out_of_range>([&] { static_cast<void>(chain.build(bad_last)); });
+#endif
 
     // 道では、頂点番号の昇順で直前の指定頂点が親になる。
     for (int k : {33, 129, 6249, 6250, 6251, kLarge})

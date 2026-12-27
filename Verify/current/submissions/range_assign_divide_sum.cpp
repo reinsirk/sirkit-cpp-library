@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: c1cd36a4bebeddae158f09930c26b2ba1be764a992d3a18d1b622b20e85e4059
 // Verify: https://atcoder.jp/contests/abc256/tasks/abc256_h
+// Submission: https://atcoder.jp/contests/abc256/submissions/81728798
 
 // Library: DataStructure/Range_Assign_Divide_Sum.cpp
 // SPDX-License-Identifier: CC0-1.0

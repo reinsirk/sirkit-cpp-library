@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 3029596f5db147f334405ff234423acc8b7e65b1f22ab8ab02a3fac0c8dd1f19
 // Verify: https://atcoder.jp/contests/abc342/tasks/abc342_g
+// Submission: https://atcoder.jp/contests/abc342/submissions/81728741
 
 // Library: DataStructure/Dynamic_Interval_Extremum.cpp
 // SPDX-License-Identifier: CC0-1.0

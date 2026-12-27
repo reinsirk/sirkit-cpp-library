@@ -1,6 +1,13 @@
 {
   "format": 1,
   "failure_tests": {
+    "Math/Bounded_Linear_Equation.cpp": "bounded_linear_equation_reference_test.cpp",
+    "Math/Convolution_Recurrence.cpp": "convolution_recurrence_reference_test.cpp",
+    "String/Inverse_Manacher.cpp": "inverse_manacher_reference_test.cpp",
+    "Graph/Terminal_Subtree_Counts.cpp": "terminal_subtree_counts_reference_test.cpp",
+    "String/End_Edit_Dictionary.cpp": "end_edit_dictionary_reference_test.cpp",
+    "Graph/Connected_Spanning_Subgraphs.cpp": "connected_spanning_subgraphs_reference_test.cpp",
+    "Graph/Vertex_Deletion_Components.cpp": "vertex_deletion_components_reference_test.cpp",
     "Algorithm/Range_Threshold_Pairing.cpp": "range_threshold_pairing_reference_test.cpp",
     "Algorithm/Grid_List_Colorings.cpp": "grid_list_colorings_reference_test.cpp",
     "Algorithm/LIS_Point_Replacements.cpp": "lis_point_replacements_reference_test.cpp",
@@ -556,6 +563,12 @@
     "Math/Walsh_Hadamard.cpp": "bitwise_xor_convolution_reference_test.cpp"
   },
   "tests": {
+    "bounded_linear_equation_reference_test.cpp": ["Math/Bounded_Linear_Equation.cpp"],
+    "convolution_recurrence_reference_test.cpp": ["Math/Convolution_Recurrence.cpp"],
+    "inverse_manacher_reference_test.cpp": ["String/Inverse_Manacher.cpp"],
+    "terminal_subtree_counts_reference_test.cpp": ["Graph/Terminal_Subtree_Counts.cpp"],
+    "end_edit_dictionary_reference_test.cpp": ["String/End_Edit_Dictionary.cpp"],
+    "connected_spanning_subgraphs_reference_test.cpp": ["Graph/Connected_Spanning_Subgraphs.cpp"],
     "range_threshold_pairing_reference_test.cpp": ["Algorithm/Range_Threshold_Pairing.cpp"],
     "grid_list_colorings_reference_test.cpp": ["Algorithm/Grid_List_Colorings.cpp"],
     "lis_point_replacements_reference_test.cpp": ["Algorithm/LIS_Point_Replacements.cpp"],
@@ -1681,6 +1694,7 @@
     "coverage_geometry_segment_binary128_test.cpp"
   ],
   "x86_baseline_tests": [
+    "connected_spanning_subgraphs_reference_test.cpp",
     "shortest_common_superstring_reference_test.cpp",
     "subarray_median_order_reference_test.cpp",
     "incremental_apsp_reference_test.cpp",

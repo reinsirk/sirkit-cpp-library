@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 LIBRARY_VERIFY_IDS = {
+    "Math/Bounded_Linear_Equation.cpp": "bounded_linear_equation",
+    "Math/Convolution_Recurrence.cpp": "convolution_recurrence",
+    "String/Inverse_Manacher.cpp": "inverse_manacher",
+    "String/End_Edit_Dictionary.cpp": "end_edit_dictionary",
     "Algorithm/Range_Threshold_Pairing.cpp": "range_threshold_pairing",
     "Algorithm/Grid_List_Colorings.cpp": "grid_list_colorings",
     "Algorithm/LIS_Point_Replacements.cpp": "lis_point_replacements",
@@ -110,6 +114,26 @@ _MEDIAN_PROFILES = (
 _MEDIAN_BOUNDS = "1<=N<=1000, all values are integers in [-1000,1000]."
 
 PROFILES = {
+    "bounded_linear_equation": (
+        ("unit_coefficients", {"n": 1000000}, {"n": 11},
+         "After shifting origins, the sum is N-1, so no upper bound cuts the simplex."),
+        ("coprime", {"n": 1000000}, {"n": 12},
+         "Reduce modulo the repeated coefficient to fix the middle variable. The other two sum to N+1.")),
+    "convolution_recurrence": (
+        ("geometric_cycle", {"n": 40000}, {"n": 13},
+         "On a cycle all delay coefficients double. For times after the first, take twice the previous column plus its neighbors."),
+        ("one_two", {"n": 40000}, {"n": 10},
+         "A single pair with delays one and two. The last step flips the endpoint.")),
+    "inverse_manacher": (
+        ("all_equal", {"n": 200000}, {"n": 6},
+         "Maximal radii are realized by the least symbol at every position."),
+        ("adjacent_pairs", {"n": 200000}, {"n": 6},
+         "Radius zero forbids equality at distance two. Each parity alternates starting from one.")),
+    "end_edit_dictionary": (
+        ("alphabet", {"n": 200000}, {"n": 30},
+         "Only the first occurrence of each single character has positive distance."),
+        ("long_stem", {"n": 500}, {"n": 8},
+         "Each word has a fixed stem and two base-26 digits. A new first digit costs four edits.")),
     "range_threshold_pairing": (
         ("consecutive", {"n": 200000}, {"n": 12},
          "Successive integers. In a pair of two extreme blocks the last pair is the tightest."),
@@ -597,6 +621,10 @@ PROFILES = {
 }
 
 VALIDITY = {
+    "bounded_linear_equation": "ABC315 G. 1<=N<=10^6, 1<=A,B,C<=10^9, 1<=X<=3*10^15, and all variables in [1,N].",
+    "convolution_recurrence": "ABC213 H. 2<=N<=10, 1<=M<=10 distinct undirected pairs, 1<=T<=40000 and weights modulo 998244353.",
+    "inverse_manacher": "ABC349 G. 1<=N<=200000, requested radii exclude the center and stay inside the sequence.",
+    "end_edit_dictionary": "ABC377 G. At most 200000 nonempty lowercase words, total length at most 200000.",
     "range_threshold_pairing": "ABC388 G. Sorted values in [1,10^9], 2<=N<=200000, Q=N inclusive intervals with at least two positions.",
     "grid_list_colorings": "ABC379 G. A rectangle of area at most 200, unknown cells or colors in 1..3. Count modulo 998244353.",
     "lis_point_replacements": "ABC360 G. Replace one element by any integer. 1<=N<=200000 and every input value is between 1 and 10^9.",
@@ -2239,7 +2267,69 @@ def _range_threshold_pairing(inp, out, n, scenario):
             out.line(max(0, min(n // 2 - left + 1, right - n // 2)))
 
 
+def _bounded_linear_equation(inp, out, n, scenario):
+    if scenario == "unit_coefficients":
+        inp.line(n, 1, 1, 1, n + 2)
+        out.line(n * (n + 1) // 2)
+    else:
+        a, b = 999999937, 999999929
+        inp.line(n, a, b, a, a * (n + 1) + b * (n // 2 + 1))
+        out.line(n)
+
+
+def _convolution_recurrence(inp, out, n, scenario):
+    if scenario == "one_two":
+        inp.line(2, 1, n)
+        inp.line(1, 2)
+        inp.line(1, 1, *([0] * (n - 2)))
+        previous, current = (0, 0), (1, 0)
+        for _ in range(n):
+            previous, current = current, ((previous[1] + current[1]) % 998244353,
+                                          (previous[0] + current[0]) % 998244353)
+        out.line(current[0])
+        return
+    inp.line(10, 10, n)
+    weights = [1]
+    for _ in range(1, n):
+        weights.append(2 * weights[-1] % 998244353)
+    for u in range(1, 11):
+        inp.line(*sorted((u, 1 + u % 10)))
+        inp.line(*weights)
+    row = [0, 1] + [0] * 7 + [1]
+    for _ in range(1, n):
+        row = [(2 * row[i] + row[i - 1] + row[(i + 1) % 10]) % 998244353 for i in range(10)]
+    out.line(row[0])
+
+
+def _inverse_manacher(inp, out, n, scenario):
+    inp.line(n)
+    if scenario == "all_equal":
+        inp.line(*(min(i, n - 1 - i) for i in range(n)))
+        out.line("Yes")
+        out.line(*([1] * n))
+    else:
+        inp.line(*([0] * n))
+        out.line("Yes")
+        out.line(*(1 + (i // 2) % 2 for i in range(n)))
+
+
+def _end_edit_dictionary(inp, out, n, scenario):
+    inp.line(n)
+    for i in range(n):
+        digit = chr(97 + i % 26)
+        if scenario == "alphabet":
+            inp.line(digit)
+            out.line(int(i < 26))
+        else:
+            inp.line("a" * 398 + chr(97 + i // 26) + digit)
+            out.line(400 if i == 0 else 4 if i % 26 == 0 else 2)
+
+
 _GENERATORS = {
+    "bounded_linear_equation": _bounded_linear_equation,
+    "convolution_recurrence": _convolution_recurrence,
+    "inverse_manacher": _inverse_manacher,
+    "end_edit_dictionary": _end_edit_dictionary,
     "range_threshold_pairing": _range_threshold_pairing,
     "grid_list_colorings": _grid_list_colorings,
     "lis_point_replacements": _lis_point_replacements,

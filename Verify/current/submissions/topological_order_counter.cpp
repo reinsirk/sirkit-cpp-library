@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 528d6823a3bbc4c86ab7c3407ecee90e4bcd54c9bb2f7ede118fa9839f90a26a
 // Verify: https://atcoder.jp/contests/abc041/tasks/abc041_d
-// Submission: https://atcoder.jp/contests/abc041/submissions/81219577
+// Submission: https://atcoder.jp/contests/abc041/submissions/81728829
 
 // Library: Graph/Topological_Order_Counter.cpp
 // SPDX-License-Identifier: CC0-1.0

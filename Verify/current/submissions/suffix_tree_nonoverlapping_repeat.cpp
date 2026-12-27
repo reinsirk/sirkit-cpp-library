@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: ffc881caec7443c3c74ca95cd3120c88541c2f795d9585edf9a88efbbf4f6ec2
 // Verify: https://atcoder.jp/contests/abc141/tasks/abc141_e
-// Submission: https://atcoder.jp/contests/abc141/submissions/81386187
+// Submission: https://atcoder.jp/contests/abc141/submissions/81728828
 
 // Library: String/Suffix_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0

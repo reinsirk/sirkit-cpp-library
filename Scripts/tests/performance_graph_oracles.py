@@ -749,6 +749,8 @@ def independent(plan, data):
         "range_edge_graph_express": _range_edge,
         "reachability_chain_cover": _reachability_chain_cover,
         "time_dependent_paths_latest": _time_dependent_paths_latest,
+        "connected_spanning_subgraphs": _connected_spanning_subgraphs,
+        "terminal_subtree_counts": _terminal_subtree_counts,
         "topological_order_counter": _topological_order_counter,
         "tree_nearest_marked": _nearest_marked,
         "tree_distance_layers": _tree_distance_layers,
@@ -2705,6 +2707,42 @@ def _k_shortest_simple_paths(rows):
     answer = sorted(distances)[:k]
     answer += [-1] * (k - len(answer))
     return [format(value, "g") for value in answer]
+
+
+def _connected_spanning_subgraphs(rows):
+    (n, m), *edges = rows
+    assert 2 <= n <= 17 and len(edges) == m and len(set(map(tuple, edges))) == m
+    assert all(1 <= u < v <= n for u, v in edges)
+    result = [0] * (n - 1)
+    for mask in range(1 << m):
+        adj = [[] for _ in range(n + 1)]
+        for i, (u, v) in enumerate(edges):
+            if mask >> i & 1:
+                adj[u].append(v)
+                adj[v].append(u)
+        seen, stack = {1}, [1]
+        while stack:
+            for v in adj[stack.pop()]:
+                if v not in seen:
+                    seen.add(v)
+                    stack.append(v)
+                    result[v - 2] += 1
+    return [count % 998244353 for count in result]
+
+
+def _terminal_subtree_counts(rows):
+    (n,), colors, *edges = rows
+    assert 1 <= n == len(colors) <= 200000 and all(1 <= v <= n for v in colors)
+    assert all(1 <= u < v <= n for u, v in edges)
+    adj = _tree(n, edges)
+    result = 0
+    for mask in range(1, 1 << n):
+        vertices = [i for i in range(n) if mask >> i & 1]
+        degrees = {i: sum(mask >> j & 1 for j in adj[i]) for i in vertices}
+        # The induced subgraph is a forest. It is connected exactly at |V|-1 edges.
+        if sum(degrees.values()) == 2 * (len(vertices) - 1):
+            result += len({colors[i] for i in vertices if degrees[i] <= 1}) == 1
+    return [result % 998244353]
 
 
 def _topological_order_counter(rows):

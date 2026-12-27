@@ -78,6 +78,66 @@ def _approximate_tandem_repeats(rows):
                    for l in range(n) for d in range(1, (n - l) // 2 + 1)))
 
 
+def _bounded_linear_equation(rows):
+    n, a, b, c, t = _bytes_as_ints(rows[0])
+    assert 1 <= n <= 10**6 and 1 <= min(a, b, c) <= max(a, b, c) <= 10**9 and 1 <= t <= 3 * 10**15
+    return str(sum(a * i + b * j + c * k == t for i, j, k in product(range(1, n + 1), repeat=3)))
+
+
+def _convolution_recurrence(rows):
+    n, m, t = _bytes_as_ints(rows[0])
+    assert 2 <= n <= 10 and 1 <= t <= 40000 and 1 <= m <= 10 and len(rows) == 1 + 2 * m
+    edges = {}
+    for i in range(m):
+        u, v = _bytes_as_ints(rows[1 + 2 * i])
+        assert 1 <= u < v <= n and (u, v) not in edges
+        w = _bytes_as_ints(rows[2 + 2 * i])
+        assert len(w) == t and all(0 <= x < 998244353 for x in w)
+        edges[u, v] = w
+    dp = [[0] * (n + 1) for _ in range(t + 1)]
+    dp[0][1] = 1
+    for time in range(t):
+        for (u, v), w in edges.items():
+            for delay in range(1, t - time + 1):
+                dp[time + delay][v] += dp[time][u] * w[delay - 1]
+                dp[time + delay][u] += dp[time][v] * w[delay - 1]
+    return str(dp[t][1] % 998244353)
+
+
+def _inverse_manacher(rows):
+    n = int(rows[0])
+    a = _bytes_as_ints(rows[1])
+    assert 1 <= n == len(a) <= 200000 and all(0 <= x <= min(i, n - 1 - i) for i, x in enumerate(a))
+    for word in product(range(1, n + 1), repeat=n):
+        for i, required in enumerate(a):
+            r = 0
+            while i > r and i + r + 1 < n and word[i - r - 1] == word[i + r + 1]:
+                r += 1
+            if r != required:
+                break
+        else:
+            return "Yes " + _answers(word)
+    return "No"
+
+
+def _end_edit_dictionary(rows):
+    assert 1 <= int(rows[0]) == len(rows) - 1 <= 200000
+    assert sum(map(len, rows[1:])) <= 200000
+    previous = [""]
+    result = []
+    for word in rows[1:]:
+        assert word and all("a" <= ch <= "z" for ch in word)
+        best = len(word)
+        for original in previous:
+            common = 0
+            while common < min(len(word), len(original)) and word[common] == original[common]:
+                common += 1
+            best = min(best, len(word) + len(original) - 2 * common)
+        result.append(best)
+        previous.append(word)
+    return _answers(result)
+
+
 def _range_threshold_pairing(rows):
     n = int(rows[0])
     a = _bytes_as_ints(rows[1])
@@ -1422,6 +1482,10 @@ def _edit_alignment(lines):
 
 
 _CHECKS = {
+    "bounded_linear_equation": _bounded_linear_equation,
+    "convolution_recurrence": _convolution_recurrence,
+    "inverse_manacher": _inverse_manacher,
+    "end_edit_dictionary": _end_edit_dictionary,
     "range_threshold_pairing": _range_threshold_pairing,
     "grid_list_colorings": _grid_list_colorings,
     "lis_point_replacements": _lis_point_replacements,

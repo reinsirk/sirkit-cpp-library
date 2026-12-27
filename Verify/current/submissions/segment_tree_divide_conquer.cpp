@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 99d14723cba9392a438c0765bb40a0c1add02f0ac90eaef7f13392280cd944c3
 // Verify: https://judge.yosupo.jp/problem/dynamic_graph_vertex_add_component_sum
+// Submission: https://judge.yosupo.jp/submission/427823
 
 // Library: Algorithm/Segment_Tree_Divide_Conquer.cpp
 // SPDX-License-Identifier: CC0-1.0

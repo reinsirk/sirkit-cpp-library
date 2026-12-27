@@ -98,6 +98,8 @@
 | [Tree_Nearest_Marked.cpp](Tree_Nearest_Marked.cpp) | [Semifinal Stage](../Verify/current/submissions/tree_nearest_marked.cpp) |
 | [Tree_Path_Affine_Sum.cpp](Tree_Path_Affine_Sum.cpp) | [Point Set Tree Path Composite Sum](../Verify/current/submissions/tree_path_affine_sum.cpp)<br>[Point Set Tree Path Composite Sum (Fixed Root)](../Verify/current/submissions/tree_path_affine_sum_fixed_root.cpp) |
 | [Virtual_Tree.cpp](Virtual_Tree.cpp) | [Submit Your Solution](../Verify/current/submissions/virtual_tree_distance_product.cpp)<br>[Sum of Tree Distance](../Verify/current/submissions/virtual_tree_color_distance.cpp) |
+| [Terminal_Subtree_Counts.cpp](Terminal_Subtree_Counts.cpp) | [ABC340 G - Leaf Color](../Verify/current/submissions/terminal_subtree_counts.cpp) |
+| [Connected_Spanning_Subgraphs.cpp](Connected_Spanning_Subgraphs.cpp) | [ABC213 G - Connectivity 2](../Verify/current/submissions/connected_spanning_subgraphs.cpp) |
 | [Block_Cut_Forest.cpp](Block_Cut_Forest.cpp) | [Typical Path Problem](../Verify/current/submissions/block_cut_forest.cpp) |
 | [Dynamic_Star_Min_Cut.cpp](Dynamic_Star_Min_Cut.cpp) | [Global Minimum Cut of Dynamic Star Augmented Graph](../Verify/current/submissions/dynamic_star_min_cut.cpp) |
 | [Offline_DAG_Reachability.cpp](Offline_DAG_Reachability.cpp) | [059 - Many Graph Queries](../Verify/current/submissions/offline_dag_reachability.cpp) |

@@ -8,6 +8,8 @@ from math import comb, factorial
 import random
 
 LIBRARY_VERIFY_IDS = {
+    "Graph/Connected_Spanning_Subgraphs.cpp": "connected_spanning_subgraphs",
+    "Graph/Terminal_Subtree_Counts.cpp": "terminal_subtree_counts",
     "Graph/Weighted_Antichain.cpp": "weighted_antichain",
     "Graph/Simple_Cycle_Counts.cpp": "simple_cycle_counts",
     "Graph/Sparse_Grid_Components.cpp": "sparse_grid_components",
@@ -120,6 +122,16 @@ LIBRARY_VERIFY_IDS = {
 }
 
 PROFILES = {
+    "connected_spanning_subgraphs": (
+        ("path", {"n": 17}, {"n": 5},
+         "Keep the entire path from 1 to v. The remaining edges are arbitrary."),
+        ("clique", {"n": 17}, {"n": 5},
+         "Count labeled connected graphs by size and subtract cases where the component of vertex 1 omits v.")),
+    "terminal_subtree_counts": (
+        ("star", {"n": 200000}, {"n": 10},
+         "A common color on a star. Either take the center with any leaf subset, or one leaf."),
+        ("alternating", {"n": 200000}, {"n": 11},
+         "Every connected subset of a path is an interval. Its endpoints must have equal parity.")),
     "weighted_antichain": (
         ("two_chains", {"n": 100}, {"n": 10},
          "Words of only a and words of only b form two incomparable chains. Choose the heaviest in each chain."),
@@ -693,6 +705,8 @@ PROFILES = {
 }
 
 VALIDITY = {
+    "connected_spanning_subgraphs": "ABC213 G. 2<=N<=17, a simple undirected graph with edges 1<=u<v<=N.",
+    "terminal_subtree_counts": "ABC340 G. 1<=N<=200000, 1<=color<=N, a tree with endpoints 1<=u<v<=N.",
     "weighted_antichain": "ABC354 G. 1<=N<=100 lowercase words of total length at most 5000. Positive weights up to 10^9.",
     "simple_cycle_counts": "ABC411 G. 2<=N<=20, 2<=M<=200000, undirected edges with 1<=u<v<=N. Parallel edges allowed.",
     "sparse_grid_components": "ABC413 G. H=W=N<=200000, K<=200000 distinct obstacles excluding both opposite corners; four neighbors.",
@@ -707,7 +721,7 @@ VALIDITY = {
     "tree_heap_orderings": "2<=N<=200000; the input is a connected undirected tree, as in ABC160 F.",
     "difference_constraints": "3<=N=M<=2000, valid distinct pair constraints and coordinates, as in PAST21 O.",
     "tree_walk_orientation": "2<=N<=2000, 1<=M<=2000; connected tree with distinct endpoints per walk, as in AGC025 E.",
-    "vertex_deletion_components": "2<=H,W<=1000, at least one green cell; as in ABC334 G.",
+    "vertex_deletion_components": "1<=H,W<=1000, at least one green cell; as in ABC334 G.",
     "subsequence_shortest_paths": "2<=N<=200000, M=K=N and all edge weights positive; as in ABC271 E.",
     "tournament_strong_counts": "1<=N<=200000; one uniformly random tournament on N labels, as in Paken Camp 2025 Day 1 P.",
     "tournament_component_sums": "1<=N<=30, 0<=M<=N(N-1)/2; as in ARC163 D.",
@@ -2797,12 +2811,53 @@ def _weighted_antichain(inp, out, n, scenario):
     out.line(answer)
 
 
+def _connected_spanning_subgraphs(inp, out, n, scenario):
+    from math import comb
+
+    if scenario == "path":
+        inp.line(n, n - 1)
+        for v in range(2, n + 1):
+            inp.line(v - 1, v)
+            out.line(1 << (n - v))
+        return
+
+    inp.line(n, comb(n, 2))
+    for v in range(2, n + 1):
+        for u in range(1, v):
+            inp.line(u, v)
+    total = [1 << comb(i, 2) for i in range(n + 1)]
+    connected = [0]
+    for i in range(1, n + 1):
+        disconnected = sum(comb(i - 1, j - 1) * connected[j] * total[i - j] for j in range(1, i))
+        connected.append(total[i] - disconnected)
+    separate = sum(comb(n - 2, j - 1) * connected[j] * total[n - j] for j in range(1, n))
+    for _ in range(n - 1):
+        out.line((total[n] - separate) % 998244353)
+
+
+def _terminal_subtree_counts(inp, out, n, scenario):
+    star = scenario == "star"
+    inp.line(n)
+    inp.line(*(1 if star else 1 + i % 2 for i in range(n)))
+    for v in range(2, n + 1):
+        inp.line(1 if star else v - 1, v)
+    if star:
+        out.line((pow(2, n - 1, 998244353) + n - 1) % 998244353)
+    else:
+        a, b = n // 2, (n + 1) // 2
+        out.line((a * (a + 1) // 2 + b * (b + 1) // 2) % 998244353)
+
+
 def generate(plan: dict, inp, out) -> None:
     identifier = plan["verify_id"]
     scenario = plan["scenario"]
     dimensions = plan["dimensions"]
     n = dimensions["n"]
-    if identifier == "weighted_antichain":
+    if identifier == "connected_spanning_subgraphs":
+        _connected_spanning_subgraphs(inp, out, n, scenario)
+    elif identifier == "terminal_subtree_counts":
+        _terminal_subtree_counts(inp, out, n, scenario)
+    elif identifier == "weighted_antichain":
         _weighted_antichain(inp, out, n, scenario)
     elif identifier == "simple_cycle_counts":
         _simple_cycle_counts(inp, out, n, scenario)

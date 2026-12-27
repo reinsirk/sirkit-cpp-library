@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 20a25ed59949dc79a49ca3d822bfc200225c7ed6ee9b0df3db6920653d801af3
 // Verify: https://atcoder.jp/contests/abc384/tasks/abc384_g
+// Submission: https://atcoder.jp/contests/abc384/submissions/81728793
 
 // Library: Algorithm/Prefix_Pair_Mo.cpp
 // SPDX-License-Identifier: CC0-1.0

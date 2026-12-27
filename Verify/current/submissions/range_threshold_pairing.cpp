@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify-SHA256: 2aa4e1e684ffc8e9c49669c3bfaca9ccd8a91b03e853533fe67fc7dc50a96ba9
 // Verify: https://atcoder.jp/contests/abc388/tasks/abc388_g
+// Submission: https://atcoder.jp/contests/abc388/submissions/81728799
 
 // Library: Algorithm/Range_Threshold_Pairing.cpp
 // SPDX-License-Identifier: CC0-1.0
