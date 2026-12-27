@@ -1,0 +1,48 @@
+{
+  "entries": [
+    {
+      "id": "range_threshold_pairing",
+      "libraries": [
+        "Algorithm/Range_Threshold_Pairing.cpp"
+      ],
+      "driver": "Verify/current/drivers/range_threshold_pairing_main.cpp",
+      "title": "Simultaneous Kagamimochi 2",
+      "problem_url": "https://atcoder.jp/contests/abc388/tasks/abc388_g",
+      "selection_reason": "大きさ順の餅の列から、上の餅の 2 倍以上の大きさの餅を下に置いて鏡餅を作る。指定した区間の餅を重複なく使って作れる最大の組数を照会する。",
+      "reference_url": "https://atcoder.jp/contests/abc388/editorial/11904",
+      "coverage": [
+        "RangeThresholdPairing",
+        "判定関数からの構築",
+        "max_pairs",
+        "同じ値を含む区間と組を作れない区間"
+      ],
+      "limitations": "問題では 2 倍以上という条件で最大の組数だけを出力する。最初の相手の添字からの構築、別の条件、空区間、組の復元は補足テストで照合する。",
+      "samples": [
+        {
+          "input": "11\n1 1 2 3 4 4 7 10 11 12 20\n5\n2 5\n3 8\n7 11\n1 2\n1 11\n",
+          "output": "2\n3\n1\n0\n5\n",
+          "source": "https://atcoder.jp/contests/abc388/tasks/abc388_g",
+          "origin": "ABC388 G 公式入力例1。"
+        },
+        {
+          "input": "24\n127 148 170 174 258 311 331 414 416 436 517 523 532 587 591 638 660 748 760 776 837 857 972 984\n15\n7 11\n8 9\n8 13\n12 15\n9 23\n1 17\n8 12\n1 5\n6 17\n3 7\n12 19\n13 18\n7 22\n1 12\n14 15\n",
+          "output": "0\n0\n0\n0\n2\n6\n0\n1\n1\n0\n0\n0\n3\n5\n0\n",
+          "source": "https://atcoder.jp/contests/abc388/tasks/abc388_g",
+          "origin": "ABC388 G 公式入力例2。"
+        },
+        {
+          "input": "6\n3 3 3 6 6 6\n4\n1 6\n1 3\n2 6\n3 4\n",
+          "output": "3\n0\n2\n1\n",
+          "origin": "ちょうど 2 倍の餅と組める境界を調べる。"
+        },
+        {
+          "input": "8\n1 1 5 5 5 5 5 10\n4\n1 8\n2 8\n1 7\n3 8\n",
+          "output": "3\n2\n2\n1\n",
+          "origin": "中央の 5 と組める相手は末尾の 10 だけ。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line"
+    }
+  ]
+}

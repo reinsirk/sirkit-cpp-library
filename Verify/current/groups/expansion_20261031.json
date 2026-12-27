@@ -1487,9 +1487,9 @@
       "selection_reason": "Library Checkerで直接対応問題を確認できず、k回遷移を直接使うAtCoder問題を選択。",
       "coverage": [
         "build",
-        "kth_successor"
+        "kth_successors"
       ],
-      "limitations": "新規・未提出。他API・所有・例外保証・境界と長鎖は独立ローカル補足。",
+      "limitations": "頂点ごとの照会、到達可能性、例外時の動作、長い鎖は補助テストで調べる。",
       "samples": [
         {
           "input": "7 3\n5 2 6 3 1 4 6\n1 2 3 5 7 9 11\n",

@@ -1,6 +1,13 @@
 {
   "format": 1,
   "files": {
+    "Graph/Functional_Graph.cpp": {
+      "sha256": "19fe600849ddb1521a2b457b4ee53c90dcafb572ac3f5a542489dc0f939585a0",
+      "regions": [
+        {"line": 307, "reason": "行全体が説明コメントで、実行される文はない。"},
+        {"line": 352, "reason": "空行で、実行される文はない。"}
+      ]
+    },
     "Graph/Topological_Order_Counter.cpp": {
       "sha256": "305f20346e2e3a48ab80ff184e99dcadce26310823d86925a1bc36e99d65021b",
       "regions": [
@@ -193,10 +200,10 @@
       ]
     },
     "String/Shortest_Common_Superstring.cpp": {
-      "sha256": "29b5db07252501dee35eaec43f425f1fa07116ed03d0bc4e4f0c580ff472d350",
+      "sha256": "c44205c6ff45be8bf14d3db43ce7861340c814f165044d24422d4d44a3027343",
       "regions": [
         {
-          "line": 70,
+          "line": 76,
           "reason": "同梱したPrefix_Function内の空行で、実行される文がない。未使用の関数が残る翻訳単位でのみClangがDAを出力する。"
         }
       ]
@@ -1026,11 +1033,18 @@
       ]
     },
     "String/Suffix_Array.cpp": {
-      "sha256": "40fb2082b2d6c9e5a7c49b95451c60aef028a3e75512ee13e24d96948a8852da",
+      "sha256": "9a9f6f675e8b806bd2c948d8faeb173fd3215c9a7be06f5a3f530529b194e822",
       "regions": [
-        {"line": 260, "reason": "Clangの生トークンで行頭の条件付き前処理指令と確認済み。実行前に評価され、この行には実行時の文がない。"},
-        {"line": 261, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
-        {"region": [278, 34, 278, 48], "side": "false", "reason": "前提の接尾辞配列ではiの接尾辞がjより辞書順で前。Kasaiのlengthは共通接頭辞長を超えない。iの文字がまだ残る時点でjだけ尽きるならjはiの真の接頭辞となり、辞書順に反する。"}
+        {"line": 393, "reason": "説明コメントだけの行。Clang 18 の生の字句列を確認した。"},
+        {"line": 484, "reason": "説明コメントだけの行。Clang 18 の生の字句列を確認した。"},
+        {"line": 494, "reason": "if constexpr の条件だけの行。コンパイル時に決まり、実行する本体は別に測る。"},
+        {"line": 497, "reason": "文字列用の if constexpr のブロックを閉じる括弧だけの行。"},
+        {"line": 498, "reason": "if constexpr の else だけの行。整数列用の本体は別に測る。"},
+        {"line": 629, "reason": "説明コメントだけの行。Clang 18 の生の字句列を確認した。"},
+        {"line": 645, "reason": "if constexpr の条件だけの行。コンパイル時に決まり、実行する本体は別に測る。"},
+        {"line": 647, "reason": "説明コメントだけの行。Clang 18 の生の字句列を確認した。"},
+        {"line": 648, "reason": "説明コメントだけの行。Clang 18 の生の字句列を確認した。"},
+        {"line": 658, "reason": "説明コメントだけの行。Clang 18 の生の字句列を確認した。"}
       ]
     },
     "String/Trie.cpp": {

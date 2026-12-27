@@ -78,6 +78,68 @@ def _approximate_tandem_repeats(rows):
                    for l in range(n) for d in range(1, (n - l) // 2 + 1)))
 
 
+def _range_threshold_pairing(rows):
+    n = int(rows[0])
+    a = _bytes_as_ints(rows[1])
+    assert 2 <= n == len(a) <= 200000 and 1 <= a[0] and a[-1] <= 10**9 and a == sorted(a)
+    assert 1 <= int(rows[2]) == len(rows) - 3 <= 200000
+
+    # Enumerate all matchings, without assuming that the two blocks are disjoint.
+    def solve(values):
+        if len(values) < 2:
+            return 0
+        best = solve(values[1:])
+        for j in range(1, len(values)):
+            if 2 * values[0] <= values[j]:
+                best = max(best, 1 + solve(values[1:j] + values[j+1:]))
+        return best
+
+    answers = []
+    for query in rows[3:]:
+        l, r = _bytes_as_ints(query)
+        assert 1 <= l < r <= n
+        answers.append(str(solve(a[l-1:r])))
+    return " ".join(answers)
+
+
+def _grid_list_colorings(rows):
+    h, w = _bytes_as_ints(rows[0])
+    given = "".join(rows[1:])
+    assert 1 <= h * w == len(given) <= 200 and set(given) <= set("123?")
+    grid = list(given)
+
+    def solve(i):
+        if i == len(grid):
+            return 1
+        choices = "123" if given[i] == "?" else given[i]
+        total = 0
+        for ch in choices:
+            if (i % w and grid[i - 1] == ch) or (i >= w and grid[i - w] == ch):
+                continue
+            grid[i] = ch
+            total += solve(i + 1)
+        return total
+
+    return str(solve(0) % 998244353)
+
+
+def _lis_point_replacements(rows):
+    n = int(rows[0])
+    a = _bytes_as_ints(rows[1])
+    assert 1 <= n == len(a) <= 200000 and all(1 <= x <= 10**9 for x in a)
+    # Only comparisons with input values affect a subsequence.
+    candidates = {x + delta for x in a for delta in (-1, 0, 1)}
+    answer = 0
+    for i in range(n):
+        for x in candidates:
+            b = a[:i] + [x] + a[i + 1:]
+            lengths = []
+            for j, value in enumerate(b):
+                lengths.append(1 + max((lengths[k] for k in range(j) if b[k] < value), default=0))
+            answer = max(answer, max(lengths))
+    return str(answer)
+
+
 def _prefix_pair_mo(rows):
     n, k = int(rows[0]), int(rows[3])
     a, b = _bytes_as_ints(rows[1]), _bytes_as_ints(rows[2])
@@ -1360,6 +1422,9 @@ def _edit_alignment(lines):
 
 
 _CHECKS = {
+    "range_threshold_pairing": _range_threshold_pairing,
+    "grid_list_colorings": _grid_list_colorings,
+    "lis_point_replacements": _lis_point_replacements,
     "extrema_partition": _extrema_partition,
     "approximate_tandem_repeats": _approximate_tandem_repeats,
     "lcs_automaton": _lcs_automaton,

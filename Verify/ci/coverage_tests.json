@@ -1,6 +1,10 @@
 {
   "format": 1,
   "failure_tests": {
+    "Algorithm/Range_Threshold_Pairing.cpp": "range_threshold_pairing_reference_test.cpp",
+    "Algorithm/Grid_List_Colorings.cpp": "grid_list_colorings_reference_test.cpp",
+    "Algorithm/LIS_Point_Replacements.cpp": "lis_point_replacements_reference_test.cpp",
+    "Graph/Weighted_Antichain.cpp": "weighted_antichain_reference_test.cpp",
     "Algorithm/Extrema_Partition.cpp": "extrema_partition_reference_test.cpp",
     "String/Approximate_Tandem_Repeats.cpp": "approximate_tandem_repeats_reference_test.cpp",
     "Graph/Simple_Cycle_Counts.cpp": "simple_cycle_counts_reference_test.cpp",
@@ -552,6 +556,10 @@
     "Math/Walsh_Hadamard.cpp": "bitwise_xor_convolution_reference_test.cpp"
   },
   "tests": {
+    "range_threshold_pairing_reference_test.cpp": ["Algorithm/Range_Threshold_Pairing.cpp"],
+    "grid_list_colorings_reference_test.cpp": ["Algorithm/Grid_List_Colorings.cpp"],
+    "lis_point_replacements_reference_test.cpp": ["Algorithm/LIS_Point_Replacements.cpp"],
+    "weighted_antichain_reference_test.cpp": ["Graph/Weighted_Antichain.cpp"],
     "extrema_partition_reference_test.cpp": ["Algorithm/Extrema_Partition.cpp"],
     "approximate_tandem_repeats_reference_test.cpp": ["String/Approximate_Tandem_Repeats.cpp"],
     "simple_cycle_counts_reference_test.cpp": ["Graph/Simple_Cycle_Counts.cpp"],
@@ -1673,6 +1681,8 @@
     "coverage_geometry_segment_binary128_test.cpp"
   ],
   "x86_baseline_tests": [
+    "shortest_common_superstring_reference_test.cpp",
+    "subarray_median_order_reference_test.cpp",
     "incremental_apsp_reference_test.cpp",
     "range_knapsack_reference_test.cpp",
     "fps_composition_reference_test.cpp",

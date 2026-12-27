@@ -1,0 +1,63 @@
+{
+  "entries": [
+    {
+      "id": "grid_list_colorings",
+      "libraries": [
+        "Algorithm/Grid_List_Colorings.cpp"
+      ],
+      "driver": "Verify/current/drivers/grid_list_colorings_main.cpp",
+      "title": "Count Grid 3-coloring",
+      "problem_url": "https://atcoder.jp/contests/abc379/tasks/abc379_g",
+      "selection_reason": "各マスに1色または3色を許し、上下左右で隣り合うマスに別の色を置く総数を照合できる。",
+      "reference_url": "https://atcoder.jp/contests/abc379/editorial/11331",
+      "coverage": [
+        "一部の色を固定した長方形と正方形",
+        "上下と左右の両方向の制約",
+        "彩色できない格子と複数の彩色を持つ格子"
+      ],
+      "limitations": "問題の法は998244353で、各マスの候補は1色または3色。候補が0色または2色の場合、別の法、空の格子、短辺の上限と範囲外入力は補足テストで確認する。",
+      "samples": [
+        {
+          "input": "2 2\n1?\n??\n",
+          "output": "6\n",
+          "source": "https://atcoder.jp/contests/abc379/tasks/abc379_g",
+          "origin": "ABC379 G 公式入力例1。"
+        },
+        {
+          "input": "2 3\n123\n3?1\n",
+          "output": "0\n",
+          "source": "https://atcoder.jp/contests/abc379/tasks/abc379_g",
+          "origin": "ABC379 G 公式入力例2。"
+        },
+        {
+          "input": "8 8\n3?1?????\n???1????\n??????2?\n????????\n????????\n????13??\n??13?1??\n????????\n",
+          "output": "779135038\n",
+          "source": "https://atcoder.jp/contests/abc379/tasks/abc379_g",
+          "origin": "ABC379 G 公式入力例3。"
+        },
+        {
+          "input": "1 4\n????\n",
+          "output": "24\n",
+          "origin": "独自例。1行4列の先頭は3通り、その後は2通りずつ。"
+        },
+        {
+          "input": "3 1\n1\n?\n1\n",
+          "output": "2\n",
+          "origin": "独自例。縦1列で中央だけ2色から選べる。"
+        },
+        {
+          "input": "2 2\n11\n??\n",
+          "output": "0\n",
+          "origin": "独自例。上段で同じ色が隣り合う。"
+        },
+        {
+          "input": "3 3\n???\n???\n???\n",
+          "output": "246\n",
+          "origin": "独自例。3行3列の全マスで3色から選べる。全探索で集計した。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line"
+    }
+  ]
+}

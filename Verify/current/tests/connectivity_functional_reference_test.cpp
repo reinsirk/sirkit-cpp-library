@@ -9,6 +9,7 @@ using namespace sirkit;
 #endif
 #include SIRKIT_ODC_SOURCE
 #include SIRKIT_FG_SOURCE
+#include <algorithm>
 #include <array>
 #include <cstdlib>
 #include <iostream>
@@ -27,6 +28,13 @@ std::size_t rng(std::size_t bound) { return static_cast<std::size_t>(random_engi
 void functional_case(const std::vector<int>& next) {
     const int n = static_cast<int>(next.size()); FunctionalGraph g(next);
     require(g.size() == n); require(g.empty() == !n); require(std::equal(next.begin(),next.end(),g.successors().begin()));
+    constexpr std::array<std::uint64_t, 8> steps{0, 1, 2, 3, 4, 31, std::uint64_t{1} << 63, UINT64_MAX};
+    std::array<std::vector<int>, steps.size()> batch;
+    for (std::size_t i = 0; i < steps.size(); ++i)
+    {
+        batch[i] = g.kth_successors(steps[i]);
+        require(batch[i].size() == next.size());
+    }
     std::vector<int> seen_cycle(n), cycle_representatives;
     for (int id = 0; id < g.cycle_count(); ++id) {
         const auto cycle = g.cycle(id); require(!cycle.empty());
@@ -48,6 +56,12 @@ void functional_case(const std::vector<int>& next) {
             const auto index=k<path.size()?static_cast<std::size_t>(k):static_cast<std::size_t>(depth+(k-static_cast<std::uint64_t>(depth))%static_cast<std::uint64_t>(length));
             require(g.kth_successor(from,k)==path[index]);
         }
+        for (std::size_t i = 0; i < steps.size(); ++i)
+        {
+            const auto k = steps[i];
+            const auto index = k < path.size() ? k : depth + (k - depth) % length;
+            require(batch[i][from] == path[index]);
+        }
         int component=0;
         for (int to=0;to<n;++to) {
             require(g.distance(from,to)==time[to]);require(g.reachable(from,to)==(time[to]>=0));
@@ -66,19 +80,97 @@ void functional_case(const std::vector<int>& next) {
         copy=moved;auto* alias=&copy;copy=*alias;copy=std::move(*alias);require(copy.successor(0)==next[0]);moved.clear();require(moved.empty());swap(copy,moved);require(copy.empty());require(moved.size()==n);
     }
 }
+// 同じ周期に入る別の木、別の周期、途中で合流する枝、同じ長さの枝を混ぜる。
+// 頂点を並べ替え、短い移動表と部分木の区間の切り替え前後を直接の歩行で確かめる。
+void functional_branches(int second, std::mt19937 &engine)
+{
+    std::vector<int> edges{1, 2, 0, 4, 3, 5};
+    auto append = [&](int p, int length)
+    {
+        for (int i = 0; i < length; ++i)
+        {
+            edges.push_back(p);
+            p = static_cast<int>(edges.size()) - 1;
+        }
+        return p;
+    };
+    const int junction = append(1, 11);
+    append(junction, second + (second % 2 == 0 ? 7 : 0));
+    append(junction, second);
+    append(junction, second / 2);
+    append(0, second + 4);
+    append(2, second + 17);
+    append(4, second + 10);
+    append(5, 1);
+    const int n = static_cast<int>(edges.size());
+    std::vector<int> permutation(n), next(n);
+    std::iota(permutation.begin(), permutation.end(), 0);
+    std::shuffle(permutation.begin(), permutation.end(), engine);
+    for (int v = 0; v < n; ++v)
+    {
+        next[permutation[v]] = permutation[edges[v]];
+    }
+
+    FunctionalGraph g(next);
+    auto saved = g;
+    g.build(g.successors());
+    FunctionalGraph moved;
+    moved = std::move(saved);
+    require(saved.empty() && saved.kth_successors(63).empty());
+    saved = moved;
+    swap(g, moved);
+    moved.clear();
+    require(moved.kth_successors(63).empty());
+
+    std::vector<int> expected(n);
+    std::iota(expected.begin(), expected.end(), 0);
+    for (int k = 0; k <= 2 * second + 40; ++k)
+    {
+        require(g.kth_successors(k) == expected);
+        require(saved.kth_successors(k) == expected);
+        for (int from = 0; from < n; ++from)
+        {
+            require(g.kth_successor(from, k) == expected[from]);
+            expected[from] = next[expected[from]];
+        }
+    }
+    const auto last = g.kth_successors(UINT64_MAX);
+    for (int from = 0; from < n; ++from)
+    {
+        std::vector<int> time(n, -1), path;
+        int v = from;
+        while (time[v] == -1)
+        {
+            time[v] = static_cast<int>(path.size());
+            path.push_back(v);
+            v = next[v];
+        }
+        const auto start = static_cast<std::size_t>(time[v]);
+        const int final_vertex = path[start + (UINT64_MAX - start) % (path.size() - start)];
+        require(last[from] == final_vertex && g.kth_successor(from, UINT64_MAX) == final_vertex);
+        require(g.info(from).entry == v && g.info(from).depth == time[v]);
+        for (int to = 0; to < n; ++to)
+        {
+            require(g.distance(from, to) == time[to]);
+            require(g.reachable(from, to) == (time[to] >= 0));
+        }
+    }
+}
+
 void functional_tests() {
     using sirkit::detail::CheckFunctionalVertexCount;
-    using sirkit::detail::FunctionalLiftingCount;
     constexpr auto kVertexLimit = static_cast<std::size_t>(std::numeric_limits<int>::max());
     CheckFunctionalVertexCount(kVertexLimit);
     rejected([] { CheckFunctionalVertexCount(kVertexLimit + 1); });
-    const auto max_vertices = std::vector<int>{}.max_size() / 2;
-    require(FunctionalLiftingCount(max_vertices, 2) == 2 * max_vertices);
-    rejected([&] { (void)FunctionalLiftingCount(max_vertices + 1, 2); });
 #ifndef SKIP_RUNTIME_CHECKS
     rejected([] { FunctionalGraph invalid(std::array{-1}); });
 #endif
     functional_case({});
+    std::mt19937 shuffle_engine(367);
+    for (int height : {0, 1, 3, 4, 5, 8, 9, 16, 17, 31, 32, 33, 39, 40, 63, 64, 65, 127, 128, 129})
+    {
+        functional_branches(height, shuffle_engine);
+    }
     for(int n=1;n<=5;++n){std::uint64_t total=1;for(int i=0;i<n;++i)total*=static_cast<unsigned>(n);for(std::uint64_t mask=0;mask<total;++mask){auto code=mask;std::vector<int> next(n);for(auto& v:next){v=static_cast<int>(code%static_cast<unsigned>(n));code/=static_cast<unsigned>(n);}functional_case(next);}}
     for(int trial=0;trial<350;++trial){const int n=static_cast<int>(rng(65)+1);std::vector<int> next(n);for(auto& v:next)v=static_cast<int>(rng(static_cast<std::size_t>(n)));functional_case(next);}
     const int n=300000;std::vector<int> next(n);std::iota(next.begin(),next.end(),1);next.back()=n-1;
@@ -87,6 +179,11 @@ void functional_tests() {
     std::fill(next.begin(),next.end(),0);chain.build(next);require(chain.component_size(299999)==n);require(chain.distance(299999,1)==-1);require(chain.distance(299999,0)==1);
 #ifndef SKIP_RUNTIME_CHECKS
     rejected([&]{chain.successor(-1);});rejected([&]{chain.kth_successor(n,0);});rejected([&]{chain.distance(0,n);});rejected([&]{chain.cycle(-1);});rejected([&]{chain.cycle(chain.cycle_count());});
+    rejected([&] { chain.reachable(-1, 0); });
+    rejected([&] { chain.reachable(0, n); });
+    rejected([&] { chain.info(n); });
+    rejected([&] { chain.on_cycle(-1); });
+    rejected([&] { chain.component_size(n); });
     const auto saved=chain.successors().data();next[123]=n;rejected([&]{chain.build(next);});require(saved==chain.successors().data());require(chain.successor(123)==0);
 #endif
 }

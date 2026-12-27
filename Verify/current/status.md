@@ -164,7 +164,7 @@
 | [cyclic\_rotation](submissions/cyclic_rotation.cpp) | [AtCoder](https://atcoder.jp/contests/abc223/tasks/abc223_b) | 現行AC | [AC](https://atcoder.jp/contests/abc223/submissions/81169029) | 1 ms |
 | [cyclic\_rotation\_inversions](submissions/cyclic_rotation_inversions.cpp) | [AtCoder](https://atcoder.jp/contests/abc190/tasks/abc190_f) | 現行AC | [AC](https://atcoder.jp/contests/abc190/submissions/81385555) | 45 ms |
 | [cyclic\_rotation\_inversions\_adjacent\_swaps](submissions/cyclic_rotation_inversions_adjacent_swaps.cpp) | [AtCoder](https://atcoder.jp/contests/arc218/tasks/arc218_e) | 現行AC | [AC](https://atcoder.jp/contests/arc218/submissions/81385552) | 56 ms |
-| [cyclic\_rotation\_pairs](submissions/cyclic_rotation_pairs.cpp) | [AtCoder](https://atcoder.jp/contests/abc272/tasks/abc272_f) | 現行AC | [AC](https://atcoder.jp/contests/abc272/submissions/81385562) | 55 ms |
+| [cyclic\_rotation\_pairs](submissions/cyclic_rotation_pairs.cpp) | [AtCoder](https://atcoder.jp/contests/abc272/tasks/abc272_f) | 現行未照合・要再提出 | [AC](https://atcoder.jp/contests/abc272/submissions/81385562) | — |
 | [cyclic\_xor\_matches](submissions/cyclic_xor_matches.cpp) | [AtCoder](https://atcoder.jp/contests/abc150/tasks/abc150_f) | 現行AC | [AC](https://atcoder.jp/contests/abc150/submissions/81385571) | 17 ms |
 | [daba\_lite](submissions/daba_lite.cpp) | [Library Checker](https://judge.yosupo.jp/problem/queue_operate_all_composite) | 現行AC | [AC](https://judge.yosupo.jp/submission/427390) | 10 ms |
 | [dag\_critical\_path\_schedule](submissions/dag_critical_path_schedule.cpp) | [Yukicoder](https://yukicoder.me/problems/no/468) | 現行AC | [AC](https://yukicoder.me/submissions/1202993) | 115 ms |
@@ -296,7 +296,7 @@
 | [fraction\_sort](submissions/fraction_sort.cpp) | [AtCoder](https://atcoder.jp/contests/abc308/tasks/abc308_c) | 参考検証・移行先あり | [AC](https://atcoder.jp/contests/abc308/submissions/80443084) | — |
 | [fractional\_vertex\_cover](submissions/fractional_vertex_cover.cpp) | [AtCoder](https://atcoder.jp/contests/abc461/tasks/abc461_g) | 現行AC | [AC](https://atcoder.jp/contests/abc461/submissions/81725344) | 12 ms |
 | [frequency\_table\_of\_tree\_distance](submissions/frequency_table_of_tree_distance.cpp) | [Library Checker](https://judge.yosupo.jp/problem/frequency_table_of_tree_distance) | 現行AC | [AC](https://judge.yosupo.jp/submission/425090) | 29 ms |
-| [functional\_graph](submissions/functional_graph.cpp) | [AtCoder](https://atcoder.jp/contests/abc367/tasks/abc367_e) | 現行AC | [AC](https://atcoder.jp/contests/abc367/submissions/81192774) | 27 ms |
+| [functional\_graph](submissions/functional_graph.cpp) | [AtCoder](https://atcoder.jp/contests/abc367/tasks/abc367_e) | 現行未照合・要再提出 | [AC](https://atcoder.jp/contests/abc367/submissions/81192774) | — |
 | [functional\_graph\_fold](submissions/functional_graph_fold.cpp) | [AtCoder](https://atcoder.jp/contests/abc241/tasks/abc241_e) | 現行AC | [AC](https://atcoder.jp/contests/abc241/submissions/81192749) | 57 ms |
 | [functional\_graph\_fold\_max\_prefix](submissions/functional_graph_fold_max_prefix.cpp) | [AtCoder](https://atcoder.jp/contests/abc175/tasks/abc175_d) | 現行AC | [AC](https://atcoder.jp/contests/abc175/submissions/81192741) | 3 ms |
 | [furthest\_pair](submissions/furthest_pair.cpp) | [Library Checker](https://judge.yosupo.jp/problem/furthest_pair) | 現行AC | [AC](https://judge.yosupo.jp/submission/427494) | 43 ms |
@@ -350,6 +350,7 @@
 | [graph\_local](submissions/graph_local.cpp) | ローカル | ローカル補足 | — | — |
 | [graph\_metric\_realization](submissions/graph_metric_realization.cpp) | [AtCoder](https://atcoder.jp/contests/abc074/tasks/arc083_b) | 現行AC | [AC](https://atcoder.jp/contests/abc074/submissions/81192795) | 38 ms |
 | [grid\_corner\_connected\_colorings](submissions/grid_corner_connected_colorings.cpp) | [AtCoder](https://atcoder.jp/contests/tdpc/tasks/tdpc_grid) | 現行AC | [AC](https://atcoder.jp/contests/tdpc/submissions/81192807) | 23 ms |
+| [grid\_list\_colorings](submissions/grid_list_colorings.cpp) | [AtCoder](https://atcoder.jp/contests/abc379/tasks/abc379_g) | 未提出 | — | — |
 | [grid\_pattern\_matching\_all](submissions/grid_pattern_matching_all.cpp) | [AOJ](https://onlinejudge.u-aizu.ac.jp/problems/ALDS1_14_C) | 現行AC | [AC](https://onlinejudge.u-aizu.ac.jp/solutions/problem/ALDS1_14_C/review/11803132/reinsirk/C%2B%2B23) | 3 ms |
 | [grid\_pattern\_matching\_seek\_grid](submissions/grid_pattern_matching_seek_grid.cpp) | [AtCoder](https://atcoder.jp/contests/abc391/tasks/abc391_b) | 現行AC | [AC](https://atcoder.jp/contests/abc391/submissions/81192815) | 1 ms |
 | [grid\_slide\_distances](submissions/grid_slide_distances.cpp) | [AtCoder](https://atcoder.jp/contests/abc246/tasks/abc246_e) | 現行AC | [AC](https://atcoder.jp/contests/abc246/submissions/81192817) | 62 ms |
@@ -431,9 +432,9 @@
 | [lcm\_spanning\_tree\_yuki3827](submissions/lcm_spanning_tree_yuki3827.cpp) | [Yukicoder](https://yukicoder.me/problems/no/3827) | 現行AC | [AC](https://yukicoder.me/submissions/1203730) | 109 ms |
 | [lcs\_automaton](submissions/lcs_automaton.cpp) | [AtCoder](https://atcoder.jp/contests/abc391/tasks/abc391_g) | 未提出 | — | — |
 | [lcs\_sequence](submissions/lcs_sequence.cpp) | [AtCoder](https://atcoder.jp/contests/dp/tasks/dp_f) | 現行AC | [AC](https://atcoder.jp/contests/dp/submissions/81105320) | 33 ms |
-| [lexicographic\_concatenation\_second](submissions/lexicographic_concatenation_second.cpp) | [AtCoder](https://atcoder.jp/contests/abc434/tasks/abc434_f) | 現行AC | [AC](https://atcoder.jp/contests/abc434/submissions/81385806) | 384 ms |
+| [lexicographic\_concatenation\_second](submissions/lexicographic_concatenation_second.cpp) | [AtCoder](https://atcoder.jp/contests/abc434/tasks/abc434_f) | 現行未照合・要再提出 | [AC](https://atcoder.jp/contests/abc434/submissions/81385806) | — |
 | [lexicographic\_shortest\_path](submissions/lexicographic_shortest_path.cpp) | [Yukicoder](https://yukicoder.me/problems/no/160) | 現行AC | [AC](https://yukicoder.me/submissions/1203206) | 3 ms |
-| [lexicographic\_string\_shuffle](submissions/lexicographic_string_shuffle.cpp) | [Yukicoder](https://yukicoder.me/problems/no/205) | 現行AC | [AC](https://yukicoder.me/submissions/1205240) | 1 ms |
+| [lexicographic\_string\_shuffle](submissions/lexicographic_string_shuffle.cpp) | [Yukicoder](https://yukicoder.me/problems/no/205) | 現行未照合・要再提出 | [AC](https://yukicoder.me/submissions/1205240) | — |
 | [lexicographic\_subsequence](submissions/lexicographic_subsequence.cpp) | [AtCoder](https://atcoder.jp/contests/typical90/tasks/typical90_f) | 現行AC | [AC](https://atcoder.jp/contests/typical90/submissions/81193577) | 2 ms |
 | [line\_chip\_firing\_yuki3801](submissions/line_chip_firing_yuki3801.cpp) | [Yukicoder](https://yukicoder.me/problems/no/3801) | 現行AC | [AC](https://yukicoder.me/submissions/1203208) | 22 ms |
 | [line\_container\_2d\_min](submissions/line_container_2d_min.cpp) | [Library Checker](https://judge.yosupo.jp/problem/line_add_get_min) | 現行AC | [AC](https://judge.yosupo.jp/submission/421093) | 282 ms |
@@ -452,6 +453,7 @@
 | [lis\_count](submissions/lis_count.cpp) | [Yukicoder](https://yukicoder.me/problems/no/992) | 現行AC | [AC](https://yukicoder.me/submissions/1208336) | 18 ms |
 | [lis\_intersection](submissions/lis_intersection.cpp) | [Yukicoder](https://yukicoder.me/problems/no/1804) | 現行AC | [AC](https://yukicoder.me/submissions/1208338) | 24 ms |
 | [lis\_local](submissions/lis_local.cpp) | ローカル | ローカル補足 | — | — |
+| [lis\_point\_replacements](submissions/lis_point_replacements.cpp) | [AtCoder](https://atcoder.jp/contests/abc360/tasks/abc360_g) | 未提出 | — | — |
 | [log\_of\_formal\_power\_series\_sparse](submissions/log_of_formal_power_series_sparse.cpp) | [Library Checker](https://judge.yosupo.jp/problem/log_of_formal_power_series_sparse) | 現行AC | [AC](https://judge.yosupo.jp/submission/419859) | 27 ms |
 | [log\_of\_set\_power\_series](submissions/log_of_set_power_series.cpp) | [Library Checker](https://judge.yosupo.jp/problem/log_of_set_power_series) | 現行AC | [AC](https://judge.yosupo.jp/submission/423423) | 86 ms |
 | [longest\_bitonic\_subsequence](submissions/longest_bitonic_subsequence.cpp) | [AtCoder](https://atcoder.jp/contests/typical90/tasks/typical90_bh) | 現行AC | [AC](https://atcoder.jp/contests/typical90/submissions/81636879) | 36 ms |
@@ -516,7 +518,7 @@
 | [mst\_sensitivity\_force](submissions/mst_sensitivity_force.cpp) | [AtCoder](https://atcoder.jp/contests/past202004-open/tasks/past202004_o) | 現行AC | [AC](https://atcoder.jp/contests/past202004-open/submissions/81525636) | 47 ms |
 | [mul\_mod2n\_convolution](submissions/mul_mod2n_convolution.cpp) | [Library Checker](https://judge.yosupo.jp/problem/mul_mod2n_convolution) | 現行AC | [AC](https://judge.yosupo.jp/submission/422803) | 95 ms |
 | [mul\_modp\_convolution](submissions/mul_modp_convolution.cpp) | [Library Checker](https://judge.yosupo.jp/problem/mul_modp_convolution) | 現行AC | [AC](https://judge.yosupo.jp/submission/422804) | 46 ms |
-| [multi\_string\_longest\_common\_substring](submissions/multi_string_longest_common_substring.cpp) | [Library Checker](https://judge.yosupo.jp/problem/longest_common_substring) | 現行AC | [AC](https://judge.yosupo.jp/submission/425023) | 85 ms |
+| [multi\_string\_longest\_common\_substring](submissions/multi_string_longest_common_substring.cpp) | [Library Checker](https://judge.yosupo.jp/problem/longest_common_substring) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/425023) | — |
 | [multiplication\_of\_big\_integers](submissions/multiplication_of_big_integers.cpp) | [Library Checker](https://judge.yosupo.jp/problem/multiplication_of_big_integers) | 現行AC | [AC](https://judge.yosupo.jp/submission/422806) | 54 ms |
 | [multiplication\_of\_hex\_big\_integers](submissions/multiplication_of_hex_big_integers.cpp) | [Library Checker](https://judge.yosupo.jp/problem/multiplication_of_hex_big_integers) | 現行AC | [AC](https://judge.yosupo.jp/submission/422807) | 68 ms |
 | [multipoint\_evaluation](submissions/multipoint_evaluation.cpp) | [Library Checker](https://judge.yosupo.jp/problem/multipoint_evaluation) | 現行AC | [AC](https://judge.yosupo.jp/submission/424948) | 110 ms |
@@ -682,6 +684,7 @@
 | [range\_nondecreasing\_subsequence](submissions/range_nondecreasing_subsequence.cpp) | [Yukicoder](https://yukicoder.me/problems/no/2992) | 現行AC | [AC](https://yukicoder.me/submissions/1205252) | 133 ms |
 | [range\_parallel\_unionfind](submissions/range_parallel_unionfind.cpp) | [Library Checker](https://judge.yosupo.jp/problem/range_parallel_unionfind) | 現行AC | [AC](https://judge.yosupo.jp/submission/424993) | 52 ms |
 | [range\_set\_range\_composite](submissions/range_set_range_composite.cpp) | [Library Checker](https://judge.yosupo.jp/problem/range_set_range_composite) | 現行AC | [AC](https://judge.yosupo.jp/submission/424991) | 338 ms |
+| [range\_threshold\_pairing](submissions/range_threshold_pairing.cpp) | [AtCoder](https://atcoder.jp/contests/abc388/tasks/abc388_g) | 未提出 | — | — |
 | [range\_xor\_basis](submissions/range_xor_basis.cpp) | [AtCoder](https://atcoder.jp/contests/abc223/tasks/abc223_h) | 現行AC | [AC](https://atcoder.jp/contests/abc223/submissions/81108449) | 142 ms |
 | [rational\_approximation](submissions/rational_approximation.cpp) | [Library Checker](https://judge.yosupo.jp/problem/rational_approximation) | 現行AC | [AC](https://judge.yosupo.jp/submission/419656) | 56 ms |
 | [reachability\_chain\_cover](submissions/reachability_chain_cover.cpp) | [AtCoder](https://atcoder.jp/contests/ttpc2022/tasks/ttpc2022_h) | 現行AC | [AC](https://atcoder.jp/contests/ttpc2022/submissions/81632800) | 3 ms |
@@ -723,10 +726,10 @@
 | [shift\_of\_sampling\_points\_of\_polynomial](submissions/shift_of_sampling_points_of_polynomial.cpp) | [Library Checker](https://judge.yosupo.jp/problem/shift_of_sampling_points_of_polynomial) | 現行AC | [AC](https://judge.yosupo.jp/submission/422839) | 72 ms |
 | [short\_simple\_path\_yuki408](submissions/short_simple_path_yuki408.cpp) | [Yukicoder](https://yukicoder.me/problems/no/408) | 現行AC | [AC](https://yukicoder.me/submissions/1203536) | 71 ms |
 | [shortest\_absent\_subsequence](submissions/shortest_absent_subsequence.cpp) | [AtCoder](https://atcoder.jp/contests/arc081/tasks/arc081_c) | 現行AC | [AC](https://atcoder.jp/contests/arc081/submissions/81217679) | 4 ms |
-| [shortest\_common\_superstring](submissions/shortest_common_superstring.cpp) | [AtCoder](https://atcoder.jp/contests/abc343/tasks/abc343_g) | 現行AC | [AC](https://atcoder.jp/contests/abc343/submissions/81217770) | 179 ms |
+| [shortest\_common\_superstring](submissions/shortest_common_superstring.cpp) | [AtCoder](https://atcoder.jp/contests/abc343/tasks/abc343_g) | 現行未照合・要再提出 | [AC](https://atcoder.jp/contests/abc343/submissions/81217770) | — |
 | [shortest\_nonzero\_paths](submissions/shortest_nonzero_paths.cpp) | [Yukicoder](https://yukicoder.me/problems/no/1602) | 現行AC | [AC](https://yukicoder.me/submissions/1203538) | 203 ms |
 | [shortest\_odd\_cycle](submissions/shortest_odd_cycle.cpp) | [Yukicoder](https://yukicoder.me/problems/no/3291) | 現行AC | [AC](https://yukicoder.me/submissions/1203542) | 82 ms |
-| [shortest\_path\_edge\_usage](submissions/shortest_path_edge_usage.cpp) | [AtCoder](https://atcoder.jp/contests/abc375/tasks/abc375_g) | 現行AC | [AC](https://atcoder.jp/contests/abc375/submissions/81218022) | 171 ms |
+| [shortest\_path\_edge\_usage](submissions/shortest_path_edge_usage.cpp) | [AtCoder](https://atcoder.jp/contests/abc375/tasks/abc375_g) | 現行未照合・要再提出 | [AC](https://atcoder.jp/contests/abc375/submissions/81218022) | — |
 | [shortest\_walk\_counts](submissions/shortest_walk_counts.cpp) | [AtCoder](https://atcoder.jp/contests/abc211/tasks/abc211_d) | 現行AC | [AC](https://atcoder.jp/contests/abc211/submissions/81218078) | 71 ms |
 | [shortest\_weighted\_cycle](submissions/shortest_weighted_cycle.cpp) | [Yukicoder](https://yukicoder.me/problems/no/1320) | 現行AC | [AC](https://yukicoder.me/submissions/1206293) | 208 ms |
 | [shortest\_weighted\_cycle\_through](submissions/shortest_weighted_cycle_through.cpp) | [AtCoder](https://atcoder.jp/contests/abc376/tasks/abc376_d) | 現行AC | [AC](https://atcoder.jp/contests/abc376/submissions/81520638) | 71 ms |
@@ -774,7 +777,7 @@
 | [subarray\_extrema\_agc005\_b](submissions/subarray_extrema_agc005_b.cpp) | [AtCoder](https://atcoder.jp/contests/agc005/tasks/agc005_b) | 現行AC | [AC](https://atcoder.jp/contests/agc005/submissions/81516820) | 7 ms |
 | [subarray\_frequency\_windows\_distinct](submissions/subarray_frequency_windows_distinct.cpp) | [AtCoder](https://atcoder.jp/contests/typical90/tasks/typical90_ah) | 現行AC | [AC](https://atcoder.jp/contests/typical90/submissions/81667047) | 35 ms |
 | [subarray\_frequency\_windows\_unique](submissions/subarray_frequency_windows_unique.cpp) | [AtCoder](https://atcoder.jp/contests/arc022/tasks/arc022_2) | 現行AC | [AC](https://atcoder.jp/contests/arc022/submissions/81667050) | 6 ms |
-| [subarray\_median\_order](submissions/subarray_median_order.cpp) | [AtCoder](https://atcoder.jp/contests/abc107/tasks/arc101_b) | 現行AC | [AC](https://atcoder.jp/contests/abc107/submissions/81516388) | 11 ms |
+| [subarray\_median\_order](submissions/subarray_median_order.cpp) | [AtCoder](https://atcoder.jp/contests/abc107/tasks/arc101_b) | 現行未照合・要再提出 | [AC](https://atcoder.jp/contests/abc107/submissions/81516388) | — |
 | [subarray\_mex\_histogram](submissions/subarray_mex_histogram.cpp) | [Yukicoder](https://yukicoder.me/problems/no/3466) | 現行AC | [AC](https://yukicoder.me/submissions/1203571) | 91 ms |
 | [subarray\_sum\_counts\_equal](submissions/subarray_sum_counts_equal.cpp) | [AtCoder](https://atcoder.jp/contests/abc233/tasks/abc233_d) | 現行AC | [AC](https://atcoder.jp/contests/abc233/submissions/81616541) | 17 ms |
 | [subarray\_sum\_counts\_length](submissions/subarray_sum_counts_length.cpp) | [AtCoder](https://atcoder.jp/contests/awc0198/tasks/awc0198_d) | 現行AC | [AC](https://atcoder.jp/contests/awc0198/submissions/81616546) | 28 ms |
@@ -786,20 +789,20 @@
 | [subset\_sum\_table\_count](submissions/subset_sum_table_count.cpp) | [AtCoder](https://atcoder.jp/contests/tdpc/tasks/tdpc_contest) | 現行AC | [AC](https://atcoder.jp/contests/tdpc/submissions/81641159) | 1 ms |
 | [subset\_sum\_table\_restore](submissions/subset_sum_table_restore.cpp) | [AtCoder](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_cq) | 現行AC | [AC](https://atcoder.jp/contests/tessoku-book/submissions/81641173) | 2 ms |
 | [subset\_xor\_square\_range\_yuki3792](submissions/subset_xor_square_range_yuki3792.cpp) | [Yukicoder](https://yukicoder.me/problems/no/3792) | 現行AC | [AC](https://yukicoder.me/submissions/1203572) | 396 ms |
-| [substring\_comparison\_common\_prefix](submissions/substring_comparison_common_prefix.cpp) | [Yukicoder](https://yukicoder.me/problems/no/515) | 現行AC | [AC](https://yukicoder.me/submissions/1205254) | 315 ms |
-| [substring\_comparison\_equal](submissions/substring_comparison_equal.cpp) | [AtCoder](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_bd) | 現行AC | [AC](https://atcoder.jp/contests/tessoku-book/submissions/81386172) | 44 ms |
-| [substring\_index\_distinct\_count](submissions/substring_index_distinct_count.cpp) | [Library Checker](https://judge.yosupo.jp/problem/number_of_substrings) | 現行AC | [AC](https://judge.yosupo.jp/submission/422848) | 44 ms |
-| [substring\_index\_kth](submissions/substring_index_kth.cpp) | [AtCoder](https://atcoder.jp/contests/abc097/tasks/arc097_a) | 現行AC | [AC](https://atcoder.jp/contests/abc097/submissions/81386176) | 5 ms |
-| [substring\_index\_occurrences](submissions/substring_index_occurrences.cpp) | [AtCoder](https://atcoder.jp/contests/abc362/tasks/abc362_g) | 現行AC | [AC](https://atcoder.jp/contests/abc362/submissions/81386178) | 95 ms |
+| [substring\_comparison\_common\_prefix](submissions/substring_comparison_common_prefix.cpp) | [Yukicoder](https://yukicoder.me/problems/no/515) | 現行未照合・要再提出 | [AC](https://yukicoder.me/submissions/1205254) | — |
+| [substring\_comparison\_equal](submissions/substring_comparison_equal.cpp) | [AtCoder](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_bd) | 現行未照合・要再提出 | [AC](https://atcoder.jp/contests/tessoku-book/submissions/81386172) | — |
+| [substring\_index\_distinct\_count](submissions/substring_index_distinct_count.cpp) | [Library Checker](https://judge.yosupo.jp/problem/number_of_substrings) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/422848) | — |
+| [substring\_index\_kth](submissions/substring_index_kth.cpp) | [AtCoder](https://atcoder.jp/contests/abc097/tasks/arc097_a) | 現行未照合・要再提出 | [AC](https://atcoder.jp/contests/abc097/submissions/81386176) | — |
+| [substring\_index\_occurrences](submissions/substring_index_occurrences.cpp) | [AtCoder](https://atcoder.jp/contests/abc362/tasks/abc362_g) | 現行未照合・要再提出 | [AC](https://atcoder.jp/contests/abc362/submissions/81386178) | — |
 | [subtraction\_game\_dp\_k](submissions/subtraction_game_dp_k.cpp) | [AtCoder](https://atcoder.jp/contests/dp/tasks/dp_k) | 現行AC | [AC](https://atcoder.jp/contests/dp/submissions/81219420) | 8 ms |
 | [subtraction\_game\_tessoku\_a34](submissions/subtraction_game_tessoku_a34.cpp) | [AtCoder](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_ah) | 現行AC | [AC](https://atcoder.jp/contests/tessoku-book/submissions/81219426) | 3 ms |
 | [subtree\_edge\_add\_distances](submissions/subtree_edge_add_distances.cpp) | [Yukicoder](https://yukicoder.me/problems/no/900) | 現行AC | [AC](https://yukicoder.me/submissions/1205255) | 24 ms |
 | [successor\_set\_linear\_probing](submissions/successor_set_linear_probing.cpp) | [AtCoder](https://atcoder.jp/contests/abc228/tasks/abc228_d) | 現行AC | [AC](https://atcoder.jp/contests/abc228/submissions/81219447) | 27 ms |
-| [suffix\_array](submissions/suffix_array.cpp) | [Library Checker](https://judge.yosupo.jp/problem/suffixarray) | 現行AC | [AC](https://judge.yosupo.jp/submission/422850) | 41 ms |
-| [suffix\_array\_substrings](submissions/suffix_array_substrings.cpp) | [Library Checker](https://judge.yosupo.jp/problem/number_of_substrings) | 現行AC | [AC](https://judge.yosupo.jp/submission/422849) | 31 ms |
+| [suffix\_array](submissions/suffix_array.cpp) | [Library Checker](https://judge.yosupo.jp/problem/suffixarray) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/422850) | — |
+| [suffix\_array\_substrings](submissions/suffix_array_substrings.cpp) | [Library Checker](https://judge.yosupo.jp/problem/number_of_substrings) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/422849) | — |
 | [suffix\_automaton](submissions/suffix_automaton.cpp) | [Library Checker](https://judge.yosupo.jp/problem/number_of_substrings) | 現行AC | [AC](https://judge.yosupo.jp/submission/420912) | 84 ms |
 | [suffix\_automaton\_lcs](submissions/suffix_automaton_lcs.cpp) | [Library Checker](https://judge.yosupo.jp/problem/longest_common_substring) | 現行AC | [AC](https://judge.yosupo.jp/submission/420911) | 165 ms |
-| [suffix\_tree\_nonoverlapping\_repeat](submissions/suffix_tree_nonoverlapping_repeat.cpp) | [AtCoder](https://atcoder.jp/contests/abc141/tasks/abc141_e) | 現行AC | [AC](https://atcoder.jp/contests/abc141/submissions/81386187) | 3 ms |
+| [suffix\_tree\_nonoverlapping\_repeat](submissions/suffix_tree_nonoverlapping_repeat.cpp) | [AtCoder](https://atcoder.jp/contests/abc141/tasks/abc141_e) | 現行未照合・要再提出 | [AC](https://atcoder.jp/contests/abc141/submissions/81386187) | — |
 | [sum\_of\_exponential\_times\_polynomial](submissions/sum_of_exponential_times_polynomial.cpp) | [Library Checker](https://judge.yosupo.jp/problem/sum_of_exponential_times_polynomial) | 現行AC | [AC](https://judge.yosupo.jp/submission/425301) | 386 ms |
 | [sum\_of\_exponential\_times\_polynomial\_limit](submissions/sum_of_exponential_times_polynomial_limit.cpp) | [Library Checker](https://judge.yosupo.jp/problem/sum_of_exponential_times_polynomial_limit) | 現行AC | [AC](https://judge.yosupo.jp/submission/425300) | 239 ms |
 | [sum\_of\_multiplicative\_function](submissions/sum_of_multiplicative_function.cpp) | [Library Checker](https://judge.yosupo.jp/problem/sum_of_multiplicative_function) | 現行AC | [AC](https://judge.yosupo.jp/submission/426914) | 79 ms |
@@ -878,6 +881,7 @@
 | [walk\_weight\_ranges](submissions/walk_weight_ranges.cpp) | [Yukicoder](https://yukicoder.me/problems/no/3784) | 現行AC | [AC](https://yukicoder.me/submissions/1205256) | 96 ms |
 | [wavelet\_frequency](submissions/wavelet_frequency.cpp) | [Library Checker](https://judge.yosupo.jp/problem/static_range_frequency) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/424997) | — |
 | [wavelet\_kth](submissions/wavelet_kth.cpp) | [Library Checker](https://judge.yosupo.jp/problem/range_kth_smallest) | 現行未照合・要再提出 | [AC](https://judge.yosupo.jp/submission/424998) | — |
+| [weighted\_antichain](submissions/weighted_antichain.cpp) | [AtCoder](https://atcoder.jp/contests/abc354/tasks/abc354_g) | 未提出 | — | — |
 | [weighted\_interval\_stabbing](submissions/weighted_interval_stabbing.cpp) | [AtCoder](https://atcoder.jp/contests/dp/tasks/dp_w) | 現行AC | [AC](https://atcoder.jp/contests/dp/submissions/81386224) | 156 ms |
 | [weighted\_interval\_stabbing\_bounded](submissions/weighted_interval_stabbing_bounded.cpp) | [AtCoder](https://atcoder.jp/contests/awc0192/tasks/awc0192_e) | 現行AC | [AC](https://atcoder.jp/contests/awc0192/submissions/81386222) | 1 ms |
 | [weighted\_l1\_statistics\_absolute\_minima](submissions/weighted_l1_statistics_absolute_minima.cpp) | [AtCoder](https://atcoder.jp/contests/abc127/tasks/abc127_f) | 現行AC | [AC](https://atcoder.jp/contests/abc127/submissions/81521475) | 37 ms |

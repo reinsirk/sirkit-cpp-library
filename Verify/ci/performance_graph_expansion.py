@@ -8,6 +8,7 @@ from math import comb, factorial
 import random
 
 LIBRARY_VERIFY_IDS = {
+    "Graph/Weighted_Antichain.cpp": "weighted_antichain",
     "Graph/Simple_Cycle_Counts.cpp": "simple_cycle_counts",
     "Graph/Sparse_Grid_Components.cpp": "sparse_grid_components",
     "Graph/Near_Tree_Simple_Paths.cpp": "near_tree_simple_paths",
@@ -119,6 +120,11 @@ LIBRARY_VERIFY_IDS = {
 }
 
 PROFILES = {
+    "weighted_antichain": (
+        ("two_chains", {"n": 100}, {"n": 10},
+         "Words of only a and words of only b form two incomparable chains. Choose the heaviest in each chain."),
+        ("complete_bipartite", {"n": 100}, {"n": 9},
+         "Every long word contains every one-letter word. Within each length the words are distinct.")),
     "simple_cycle_counts": (
         ("parallel_ring", {"n": 20}, {"n": 7},
          "Either take two copies of one edge, or take one edge from each bundle all around the ring."),
@@ -687,6 +693,7 @@ PROFILES = {
 }
 
 VALIDITY = {
+    "weighted_antichain": "ABC354 G. 1<=N<=100 lowercase words of total length at most 5000. Positive weights up to 10^9.",
     "simple_cycle_counts": "ABC411 G. 2<=N<=20, 2<=M<=200000, undirected edges with 1<=u<v<=N. Parallel edges allowed.",
     "sparse_grid_components": "ABC413 G. H=W=N<=200000, K<=200000 distinct obstacles excluding both opposite corners; four neighbors.",
     "near_tree_simple_paths": "ABC419 G. Connected simple undirected graph with 2<=N<=200000, N-1<=M<=N+20 and 1<=U<V<=N.",
@@ -2772,12 +2779,32 @@ def _sparse_grid_components(inp, out, n, scenario):
         out.line("Yes")
 
 
+def _weighted_antichain(inp, out, n, scenario):
+    inp.line(n)
+    weights = [1000000000 - i * 196613 % 1234567 for i in range(n)]
+    if scenario == "complete_bipartite":
+        split = n // 5 if n > 10 else 3
+        letters = "abcdefghijklmnopqrstuvwxyz"
+        words = list(letters[:split])
+        words.extend(letters[:split] + letters[i // 26] + letters[i % 26] for i in range(n - split))
+        answer = max(sum(weights[:split]), sum(weights[split:]))
+    else:
+        words = [ch * (i // 2 + 1) for ch in "ab" for i in range(n // 2)]
+        answer = max(weights[:n // 2]) + max(weights[n // 2:])
+    for word in words:
+        inp.line(word)
+    inp.line(*weights)
+    out.line(answer)
+
+
 def generate(plan: dict, inp, out) -> None:
     identifier = plan["verify_id"]
     scenario = plan["scenario"]
     dimensions = plan["dimensions"]
     n = dimensions["n"]
-    if identifier == "simple_cycle_counts":
+    if identifier == "weighted_antichain":
+        _weighted_antichain(inp, out, n, scenario)
+    elif identifier == "simple_cycle_counts":
         _simple_cycle_counts(inp, out, n, scenario)
     elif identifier == "sparse_grid_components":
         _sparse_grid_components(inp, out, n, scenario)

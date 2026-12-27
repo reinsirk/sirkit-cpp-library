@@ -125,8 +125,187 @@ void generic_lcp_cases() {
     const std::array<int, 7> numbers{2, 1, 2, 1, 2, 3, 1};
     check(build_lcp_array(numbers, sa) == expected);
 }
+
+template <class S>
+void search_case(const S &s, const Result &sa, const S &pattern)
+{
+    int first = 0, last = 0;
+    for (const int p : sa)
+    {
+        std::size_t i = 0;
+        while (i < pattern.size() && p + i < s.size() && value(s, p + i) == value(pattern, i))
+        {
+            ++i;
+        }
+        const bool match = i == pattern.size();
+        const bool smaller = !match && (p + i == s.size() || value(s, p + i) < value(pattern, i));
+        first += smaller;
+        last += smaller || match;
+    }
+    check(SuffixArrayEqualRange(s, sa, pattern) == std::pair(first, last));
+}
+
+void text_case(const std::string &s)
+{
+    const auto sa = naive_sa(s);
+    const auto lcp = naive_lcp(s, sa);
+    check(build_suffix_array(s) == sa);
+    check(build_suffix_array(std::string_view(s)) == sa);
+    check(build_lcp_array(s, sa) == lcp);
+    check(build_lcp_array(std::string_view(s), sa) == lcp);
+    std::vector<int> bytes;
+    for (unsigned char c : s)
+    {
+        bytes.push_back(c);
+    }
+    check(build_suffix_array(bytes, 255) == sa);
+    check(build_suffix_array(bytes) == sa);
+    check(build_lcp_array(bytes, sa) == lcp);
+    for (const auto &pattern : {std::string(), s.substr(0, 1), s.substr(s.size() / 2, 9), s + '\0',
+                                std::string("\0\x80\xff", 3), std::string("\xff\xff", 2)})
+    {
+        search_case(s, sa, pattern);
+        std::vector<int> key;
+        for (unsigned char c : pattern)
+        {
+            key.push_back(c);
+        }
+        search_case(bytes, sa, key);
+    }
+}
+
+void induced_cases()
+{
+    std::uint32_t state = 140713;
+    const auto next = [&]()
+    {
+        state = state * 1664525u + 1013904223u;
+        return state >> 8;
+    };
+    for (int n : {0, 1, 14, 15, 16, 17, 30, 31, 32, 63, 64, 65, 127, 128, 129, 255, 256, 257})
+    {
+        for (int alphabet : {2, 3, 5, 256})
+        {
+            std::string text;
+            for (int i = 0; i < n; ++i)
+            {
+                text += static_cast<char>(next() % alphabet);
+            }
+            text_case(text);
+        }
+    }
+    std::string permutation;
+    for (int i = 0; i < 256; ++i)
+    {
+        permutation += static_cast<char>(73 * i);
+    }
+    text_case(permutation);
+    text_case(std::string(48, 'm') + 'z' + std::string(30, 'm'));
+    text_case(std::string(48, 'z') + 'm' + std::string(30, 'z'));
+    for (const auto &block : {std::string("z"), std::string("ba"), std::string("aab"), std::string("\xff\0b\x80", 4),
+                              std::string("cabacab"), std::string("abaabaabac")})
+    {
+        std::string text;
+        for (int n = 0; n < 255; ++n)
+        {
+            text += block[n % block.size()];
+        }
+        text_case(text);
+        text.back() = 'q';
+        text_case(text);
+    }
+
+    // LMS 間隔のそろう列と、片方だけ次の LMS に到達する部分列 bcb と bcba を含む列。
+    std::string fixed = "c", variable = "c";
+    for (int i = 0; i < 120; ++i)
+    {
+        fixed += (next() & 1) ? "ac" : "bc";
+        variable += (next() & 1) ? "bcbcbac" : "bcacbc";
+    }
+    text_case(fixed);
+    text_case(variable);
+
+    // 異なる長さ、同じ長さで末尾だけ異なる、完全に一致する LMS 部分列を混ぜる。
+    std::string sparse;
+    for (int i = 0; i < 32; ++i)
+    {
+        sparse.append(19 + (i % 5 == 0), i % 7 ? 'a' : 'b');
+        sparse += 'z';
+    }
+    text_case(sparse);
+
+    // 同じ長い接頭辞を持つ接尾辞が多い列。区切りまでの a が多いものほど先に来る。
+    // 同数なら最後の区切りが大きいときだけ、左のブロックから順に並ぶ。
+    constexpr int width = 128;
+    for (int blocks : {7, 8, 9, 15, 16, 17})
+    {
+        for (char last : {'b', 'm', 'z'})
+        {
+            std::string text(blocks * width, 'a');
+            for (int i = 1; i <= blocks; ++i)
+            {
+                text[i * width - 1] = 'm';
+            }
+            text.back() = last;
+            Result expected;
+            for (int offset = 0; offset < width; ++offset)
+            {
+                for (int i = 0; i < blocks; ++i)
+                {
+                    const int block = last > 'm' ? i : blocks - 1 - i;
+                    expected.push_back(block * width + offset);
+                }
+            }
+            check(build_suffix_array(text) == expected);
+            check(build_suffix_array(std::vector<int>(text.begin(), text.end()), 255) == expected);
+            check(build_lcp_array(text, expected) == naive_lcp(text, expected));
+        }
+    }
+}
+
+void integer_cases()
+{
+    char mutable_text[] = "abac";
+    check(build_suffix_array(mutable_text) == naive_sa(std::string(mutable_text)));
+    const std::vector<bool> bits{false, true, false, true, true};
+    for (const auto &key : {std::vector<bool>{false, true}, std::vector<bool>{true, false, true, false}, bits})
+    {
+        search_case(bits, naive_sa(bits), key);
+    }
+    const std::vector<int> signed_symbols{-1, -3, 7, -3, 7, 0, 1};
+    search_case(signed_symbols, naive_sa(signed_symbols), std::vector<int>{-3, 7});
+    search_case(signed_symbols, naive_sa(signed_symbols), std::vector<int>{-3, 7, -1});
+    vector_case(std::vector<std::int8_t>{INT8_MIN, INT8_MAX, 0, -1, INT8_MIN});
+    vector_case(std::vector<std::int64_t>{INT64_MIN + 2, INT64_MIN, INT64_MIN + 1});
+    vector_case(std::vector<std::uint64_t>{UINT64_MAX, UINT64_MAX - 1, UINT64_MAX - 2, UINT64_MAX});
+    vector_case(std::vector<int>{0, 0, 3, 2}); // 値域の幅が n - 1 でも重複あり。
+    const int upper = std::numeric_limits<int>::max() - 2;
+    for (int n : {2047, 2048, 2049, 4096})
+    {
+        std::vector<int> dense, sparse;
+        std::vector<std::int64_t> wide;
+        for (int i = 0; i < n; ++i)
+        {
+            dense.push_back((i * 31) % n);
+            sparse.push_back((i * 47) % 509 * 1000003);
+            wide.push_back(static_cast<std::int64_t>(i % 397) * std::int64_t{100000000003});
+        }
+        wide[0] = INT64_MIN;
+        wide[1] = INT64_MAX;
+        sparse.back() = upper;
+        vector_case(wide);
+        vector_case(sparse);
+        check(build_suffix_array(sparse, upper) == naive_sa(sparse));
+        check(build_suffix_array(dense, upper) == naive_sa(dense));
+        dense.back() = dense[0];
+        check(build_suffix_array(dense, upper) == naive_sa(dense));
+    }
+}
+
 }
 int main() {
+    induced_cases();
+    integer_cases();
     check(build_suffix_array({}).empty());
 #ifndef SKIP_RUNTIME_CHECKS
     bool null_rejected=false;try{(void)build_suffix_array(static_cast<const char*>(nullptr));}catch(const std::invalid_argument&){null_rejected=true;}check(null_rejected);
@@ -148,7 +327,7 @@ int main() {
     check(build_suffix_array<int>({2, 1, 2, 1}) == sample_sa);
     check(vector_lcp(sample, sample_sa) == naive_lcp(sample, sample_sa));
     check(build_lcp_array<int>({2, 1, 2, 1}, sample_sa) == naive_lcp(sample, sample_sa));
-    for (const std::string s : {std::string{}, std::string("a"), std::string("aa"),
+    for (const std::string &s : {std::string{}, std::string("a"), std::string("aa"),
             std::string("abba"), std::string({'\0', '\xff', '\x80', '\0', '\xff'}),
             std::string("mississippi")}) {
         const auto saved = s; const auto sa = naive_sa(s), lcp = naive_lcp(s, sa);

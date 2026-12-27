@@ -9,4 +9,5 @@ int main()
     const std::array<std::string_view, 3> words{"snuke", "kensho", "uk"};
     const auto text = sirkit::shortest_common_superstring(words);
     assert(text == "snukensho");
+    assert(sirkit::shortest_common_superstring_length(words) == 9);
 }

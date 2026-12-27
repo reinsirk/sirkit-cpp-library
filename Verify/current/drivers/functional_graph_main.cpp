@@ -13,9 +13,10 @@ int main() {
     for (auto& v : next) { verify_in >> v; --v; }
     for (auto& value : values) verify_in >> value;
     FunctionalGraph graph(next);
+    const auto destination = graph.kth_successors(k);
     for (int v = 0; v < n; ++v) {
         if (v) verify_out << ' ';
-        verify_out << values[static_cast<std::size_t>(graph.kth_successor(v, k))];
+        verify_out << values[static_cast<std::size_t>(destination[v])];
     }
     verify_out << '\n';
 }

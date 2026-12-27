@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 LIBRARY_VERIFY_IDS = {
+    "Algorithm/Range_Threshold_Pairing.cpp": "range_threshold_pairing",
+    "Algorithm/Grid_List_Colorings.cpp": "grid_list_colorings",
+    "Algorithm/LIS_Point_Replacements.cpp": "lis_point_replacements",
     "Algorithm/Extrema_Partition.cpp": "extrema_partition",
     "String/Approximate_Tandem_Repeats.cpp": "approximate_tandem_repeats",
     "Algorithm/Interval_Set_Intersections.cpp": "interval_set_intersections",
@@ -107,6 +110,21 @@ _MEDIAN_PROFILES = (
 _MEDIAN_BOUNDS = "1<=N<=1000, all values are integers in [-1000,1000]."
 
 PROFILES = {
+    "range_threshold_pairing": (
+        ("consecutive", {"n": 200000}, {"n": 12},
+         "Successive integers. In a pair of two extreme blocks the last pair is the tightest."),
+        ("plateaus", {"n": 200000}, {"n": 12},
+         "Two equal-size groups of 1 and 2. Pairing takes one item from each group.")),
+    "grid_list_colorings": (
+        ("open_square", {"n": 14}, {"n": 3},
+         "All cells are free. Counts come from transferring all compatible rows independently."),
+        ("one_row", {"n": 200}, {"n": 11},
+         "On a single row, the first cell has three choices and every later cell has two.")),
+    "lis_point_replacements": (
+        ("decreasing_pairs", {"n": 200000}, {"n": 16},
+         "Take the second value in each decreasing pair and replace the first entry by one. At most one extra element is possible."),
+        ("repeated_blocks", {"n": 200000}, {"n": 16},
+         "Two copies of the same permutation on disjoint increasing ranges double its LIS. A final duplicate can extend it by one.")),
     "extrema_partition": (
         ("alternating_limits", {"n": 200000}, {"n": 53},
          "Each admissible block contains both extremes. Taking the whole array pays their difference once."),
@@ -579,6 +597,9 @@ PROFILES = {
 }
 
 VALIDITY = {
+    "range_threshold_pairing": "ABC388 G. Sorted values in [1,10^9], 2<=N<=200000, Q=N inclusive intervals with at least two positions.",
+    "grid_list_colorings": "ABC379 G. A rectangle of area at most 200, unknown cells or colors in 1..3. Count modulo 998244353.",
+    "lis_point_replacements": "ABC360 G. Replace one element by any integer. 1<=N<=200000 and every input value is between 1 and 10^9.",
     "extrema_partition": "ABC480 G. 2<=N<=200000, values in [1,10^9], every block has length at least two.",
     "approximate_tandem_repeats": "ABC485 G. 2<=N<=200000, values in [1,10^9], exactly one mismatch between adjacent equal-length intervals.",
     "interval_set_intersections": "ABC365 G. 2<=N,M<=200000, strictly increasing timestamps in [1,10^9], even toggles per person, 1<=Q<=200000 and 1<=A<B<=N.",
@@ -2168,7 +2189,60 @@ def _approximate_tandem_repeats(inp, out, n, scenario):
                      for d in range(1, n // 2 + 1)))
 
 
+def _grid_list_colorings(inp, out, n, scenario):
+    mod = 998244353
+    if scenario == "one_row":
+        inp.line(1, n)
+        inp.line("?" * n)
+        out.line(3 * pow(2, n - 1, mod) % mod)
+        return
+    # Counted independently by enumerating adjacent compatible proper rows.
+    counts = {3: 246, 14: 285497475}
+    inp.line(n, n)
+    for _ in range(n):
+        inp.line("?" * n)
+    out.line(counts[n])
+
+
+def _lis_point_replacements(inp, out, n, scenario):
+    inp.line(n)
+    if scenario == "decreasing_pairs":
+        inp.line(*(i // 2 * 4 + 4 - i % 2 for i in range(n)))
+        out.line(n // 2 + 1)
+    else:
+        # Decreasing blocks use disjoint increasing value ranges. Both copies end
+        # at a block boundary, with a duplicate reserved for the replacement.
+        half = (n - 2) // 2
+        width = 137 if n > 100 else 3
+        values = [1 + i // width * width + width - i % width for i in range(half)]
+        second = [a + n for a in values]
+        inp.line(*values, *second, second[-1], second[-1])
+        out.line(2 * ((half + width - 1) // width) + 1)
+
+
+def _range_threshold_pairing(inp, out, n, scenario):
+    consecutive = scenario == "consecutive"
+    inp.line(n)
+    inp.line(*(range(1, n + 1) if consecutive else [1] * (n // 2) + [2] * (n - n // 2)))
+    inp.line(n)
+    for i in range(n):
+        # Interleave short, long, and full spans.
+        left = 1 + (i * 48271) % (n - 1)
+        right = left + 1 + (i * 32771) % (n - left)
+        if i % 7 == 0:
+            right = n
+        inp.line(left, right)
+        if consecutive:
+            # For k pairs, 2*(left+k-1) <= right and the blocks must be disjoint.
+            out.line(max(0, min((right - left + 1) // 2, right // 2 - left + 1)))
+        else:
+            out.line(max(0, min(n // 2 - left + 1, right - n // 2)))
+
+
 _GENERATORS = {
+    "range_threshold_pairing": _range_threshold_pairing,
+    "grid_list_colorings": _grid_list_colorings,
+    "lis_point_replacements": _lis_point_replacements,
     "extrema_partition": _extrema_partition,
     "approximate_tandem_repeats": _approximate_tandem_repeats,
     "interval_set_intersections": _interval_set_intersections,

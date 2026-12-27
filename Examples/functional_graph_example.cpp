@@ -6,15 +6,26 @@
 #include <vector>
 
 using namespace sirkit;
-int main() {
+int main()
+{
     const std::vector<int> next{4, 2, 1, 6, 3, 7, 5, 6, 8};
     FunctionalGraph graph(next);
     const auto info = graph.info(0);
     std::cout << info.entry << ' ' << info.depth << ' ' << info.length << '\n';
-    for (const int v : graph.cycle(info.id)) std::cout << v << ' ';
+    for (const int v : graph.cycle(info.id))
+    {
+        std::cout << v << ' ';
+    }
     std::cout << '\n';
     std::cout << graph.kth_successor(0, 2) << ' '
               << graph.kth_successor(0, std::numeric_limits<std::uint64_t>::max()) << '\n';
+    // 全ての始点について、同じ歩数だけ進んだ先をまとめて求める。
+    const auto after_two = graph.kth_successors(2);
+    for (const int v : after_two)
+    {
+        std::cout << v << ' ';
+    }
+    std::cout << '\n';
     std::cout << graph.distance(0, 7) << ' ' << graph.distance(7, 0) << ' '
               << graph.reachable(0, 1) << '\n';
     std::cout << graph.component_size(0) << ' ' << graph.cycle_count() << ' '

@@ -17,5 +17,5 @@ int main()
         verify_in >> word;
         views.push_back(word);
     }
-    verify_out << sirkit::shortest_common_superstring(views).size() << '\n';
+    verify_out << sirkit::shortest_common_superstring_length(views) << '\n';
 }

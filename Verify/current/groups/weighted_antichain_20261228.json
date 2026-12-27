@@ -1,0 +1,41 @@
+{
+  "entries": [
+    {
+      "id": "weighted_antichain",
+      "libraries": [
+        "Graph/Weighted_Antichain.cpp"
+      ],
+      "driver": "Verify/current/drivers/weighted_antichain_main.cpp",
+      "title": "Select Strings",
+      "problem_url": "https://atcoder.jp/contests/abc354/tasks/abc354_g",
+      "selection_reason": "部分文字列からそれを含む文字列へ辺を張り、どちらも相手の部分文字列にならない集合の最大重みを求める。同じ文字列は相互に辺でつながる。",
+      "reference_url": "https://atcoder.jp/contests/abc354/editorial/10045",
+      "coverage": [
+        "maximum_weight_antichain",
+        "WeightedAntichain::weight"
+      ],
+      "limitations": "負の重み、単なる有向閉路、頂点列の復元、合計が 64 ビットを超える入力は補助テストで調べる。",
+      "samples": [
+        {
+          "input": "4\natcoder\nat\ncoder\ncode\n5 2 3 4\n",
+          "output": "6\n",
+          "source": "https://atcoder.jp/contests/abc354/tasks/abc354_g",
+          "origin": "ABC354 G 公式入力例1。"
+        },
+        {
+          "input": "10\nabcd\nabc\nab\na\nb\nc\nd\nab\nbc\ncd\n100 10 50 30 60 90 80 70 40 20\n",
+          "output": "260\n",
+          "source": "https://atcoder.jp/contests/abc354/tasks/abc354_g",
+          "origin": "ABC354 G 公式入力例2。"
+        },
+        {
+          "input": "3\na\na\na\n9 11 10\n",
+          "output": "11\n",
+          "origin": "同じ文字列を 1 個だけ選べる。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line"
+    }
+  ]
+}

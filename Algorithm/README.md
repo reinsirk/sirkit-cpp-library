@@ -57,9 +57,12 @@
 | [Subset_Sum_Table.cpp](Subset_Sum_Table.cpp) | [A - コンテスト](../Verify/current/submissions/subset_sum_table_count.cpp)<br>[B18 - Subset Sum with Restoration](../Verify/current/submissions/subset_sum_table_restore.cpp) |
 | [Knapsack.cpp](Knapsack.cpp) | [D - Knapsack 1](../Verify/current/submissions/knapsack_01.cpp)・[D - Choosing Souvenirs](../Verify/current/submissions/knapsack_bounded_exact.cpp) |
 | [Range_Knapsack.cpp](Range_Knapsack.cpp) | [ABC426 G - Range Knapsack Query](../Verify/current/submissions/range_knapsack.cpp) |
+| [Range_Threshold_Pairing.cpp](Range_Threshold_Pairing.cpp) | [ABC388 G - Simultaneous Kagamimochi 2](../Verify/current/submissions/range_threshold_pairing.cpp) |
 | [Extrema_Partition.cpp](Extrema_Partition.cpp) | [ABC480 G - Zonal Score Minimization](../Verify/current/submissions/extrema_partition.cpp) |
+| [Grid_List_Colorings.cpp](Grid_List_Colorings.cpp) | [ABC379 G - Count Grid 3-coloring](../Verify/current/submissions/grid_list_colorings.cpp) |
 | [Segment_Tree_Divide_Conquer.cpp](Segment_Tree_Divide_Conquer.cpp) | [Dynamic Graph Vertex Add Component Sum](../Verify/current/submissions/segment_tree_divide_conquer.cpp) |
 | [Static_Range_LIS.cpp](Static_Range_LIS.cpp) | [Static Range LIS Query](../Verify/current/submissions/static_range_lis_query.cpp) |
+| [LIS_Point_Replacements.cpp](LIS_Point_Replacements.cpp) | [ABC360 G - Suitable Edit for LIS](../Verify/current/submissions/lis_point_replacements.cpp) |
 | [Rectangle_LIS.cpp](Rectangle_LIS.cpp) | [Static Range LIS Query](../Verify/current/submissions/rectangle_lis_static.cpp)・[F - Prefix LIS Query](../Verify/current/submissions/rectangle_lis_abc393_f.cpp) |
 | [Dynamic_LIS.cpp](Dynamic_LIS.cpp) | [挿入・削除・置換後のLIS長（ローカル検証）](../Verify/current/submissions/dynamic_lis_edits.cpp) |
 | [Concave_Min_Plus_Convolution.cpp](Concave_Min_Plus_Convolution.cpp) | [Min Plus Convolution (Concave and Arbitrary)](../Verify/current/submissions/min_plus_convolution_concave_arbitrary.cpp) |

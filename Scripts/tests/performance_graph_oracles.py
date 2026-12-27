@@ -634,6 +634,21 @@ def _sparse_grid_components(rows):
     return ["Yes" if (h, w) in reached else "No"]
 
 
+def _weighted_antichain(rows):
+    n = int(rows[0])
+    words = rows[1:n + 1]
+    weights = list(map(int, rows[n + 1].split()))
+    assert 1 <= len(words) == len(weights) == n <= 100
+    assert sum(map(len, words)) <= 5000 and all(s and s.isascii() and s.isalpha() and s.islower() for s in words)
+    assert all(1 <= w <= 10**9 for w in weights)
+    best = 0
+    for mask in range(1 << n):
+        choice = [i for i in range(n) if mask >> i & 1]
+        if not any(words[i] in words[j] for i in choice for j in choice if i != j):
+            best = max(best, sum(weights[i] for i in choice))
+    return [best]
+
+
 def independent(plan, data):
     if plan["verify_id"] == "vertex_deletion_components":
         return str(_vertex_deletion_components(data))
@@ -644,6 +659,7 @@ def independent(plan, data):
     if plan["verify_id"] == "shortest_nonzero_paths":
         return " ".join(map(str, _shortest_nonzero_paths(data)))
     oracle = {
+        "weighted_antichain": _weighted_antichain,
         "simple_cycle_counts": _simple_cycle_counts,
         "sparse_grid_components": _sparse_grid_components,
         "near_tree_simple_paths": _near_tree_simple_paths,
@@ -751,7 +767,7 @@ def independent(plan, data):
         "dynamic_steiner_subtree": _dynamic_steiner,
     }[plan["verify_id"]]
     rows = data.splitlines()
-    if plan["verify_id"] not in ("directed_game", "grid_slide_distances", "grid_stride_distances", "lower_bound_flow"):
+    if plan["verify_id"] not in ("directed_game", "grid_slide_distances", "grid_stride_distances", "lower_bound_flow", "weighted_antichain"):
         rows = [list(map(int, line.split())) for line in rows]
     return " ".join(map(str, oracle(rows)))
 

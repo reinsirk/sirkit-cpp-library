@@ -6062,11 +6062,11 @@
       "submission_urls": [],
       "group": "approximate_tandem_repeats_20261228",
       "source_hashes": {
-        "String/Approximate_Tandem_Repeats.cpp": "d080a3845745ef5ed65b28fcab054a2fac543b7ac700b0d957bd426910a151b3"
+        "String/Approximate_Tandem_Repeats.cpp": "212d9d01e66a18810cf5bc772c9a4fb70870fd879937d129efdeb8ff3ace3b1a"
       },
-      "submission_sha256": "0d4652ad5ba2587d68b4e9012053bc3045eb13ee3d4eafcddfa7de4ad696936c",
+      "submission_sha256": "ce9ca757bfe58c616011d1e27abb41b4ed513ac037f3f94d052c8521f84b79f8",
       "submission": "Verify/current/submissions/approximate_tandem_repeats.cpp",
-      "bytes": 45268,
+      "bytes": 55058,
       "judge_status": "未提出",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -29203,12 +29203,12 @@
         ]
       },
       "source_hashes": {
-        "String/Cyclic_Rotation_Order.cpp": "b2172bfc7d7532b6b2355ee94969b1e955b6c1186ea9f807c7db2e1cce743045"
+        "String/Cyclic_Rotation_Order.cpp": "e2573156e2c92f348acea40b6c2aeb93efb7670857d168db16c7a9b927b5155d"
       },
-      "submission_sha256": "346d2a81ed8f7d9085e3ad35ca28152f6a8d05500afa031215947901063b7a32",
+      "submission_sha256": "3de32b6b9c9b6294f9cb3cc4a904c4a214e1c39ce89c1cbb3ebd2adb19cf02b4",
       "submission": "Verify/current/submissions/cyclic_rotation_pairs.cpp",
-      "bytes": 30962,
-      "judge_status": "AC",
+      "bytes": 40735,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "f3b8e64728928bbfdc4f412c662320a3482f6b160083bf134c1db581c00af3aa",
@@ -63418,12 +63418,12 @@
         ]
       },
       "source_hashes": {
-        "String/Suffix_Array.cpp": "40fb2082b2d6c9e5a7c49b95451c60aef028a3e75512ee13e24d96948a8852da"
+        "String/Suffix_Array.cpp": "9a9f6f675e8b806bd2c948d8faeb173fd3215c9a7be06f5a3f530529b194e822"
       },
-      "submission_sha256": "e6a7c83d37f6df3f4878ba08432447dbfb896c3b3c3570a94701a7ed0e07a970",
+      "submission_sha256": "25224aeb64253d8d011f7146b05fef2be6e4e8ff0c6764c913056e2e8491668c",
       "submission": "Verify/current/submissions/suffix_array.cpp",
-      "bytes": 26830,
-      "judge_status": "AC",
+      "bytes": 36639,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "fbbe5444d46207e0c1aec1ec06702a5dfb7e792569ccc05a5ee8ee02b3ef635d",
@@ -64315,12 +64315,12 @@
         ]
       },
       "source_hashes": {
-        "String/Suffix_Array.cpp": "40fb2082b2d6c9e5a7c49b95451c60aef028a3e75512ee13e24d96948a8852da"
+        "String/Suffix_Array.cpp": "9a9f6f675e8b806bd2c948d8faeb173fd3215c9a7be06f5a3f530529b194e822"
       },
-      "submission_sha256": "9bdf6aee10cbc4af62ba23ac4ace3237b7bbacac9a1cfee87f2873e70a20630f",
+      "submission_sha256": "2514ef146efedcf68d87b1622bd9c72a215d3eb595862ed4665b7eccb87e17d2",
       "submission": "Verify/current/submissions/suffix_array_substrings.cpp",
-      "bytes": 26944,
-      "judge_status": "AC",
+      "bytes": 36753,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "e967a699bb92bf3dd320291acd1fef1fd80226ba4aa618ed50f3751933a2e7ea",
@@ -83188,9 +83188,9 @@
       "selection_reason": "Library Checkerで直接対応問題を確認できず、k回遷移を直接使うAtCoder問題を選択。",
       "coverage": [
         "build",
-        "kth_successor"
+        "kth_successors"
       ],
-      "limitations": "新規・未提出。他API・所有・例外保証・境界と長鎖は独立ローカル補足。",
+      "limitations": "頂点ごとの照会、到達可能性、例外時の動作、長い鎖は補助テストで調べる。",
       "samples": [
         {
           "input": "7 3\n5 2 6 3 1 4 6\n1 2 3 5 7 9 11\n",
@@ -83237,15 +83237,15 @@
         "checked_at_utc": "2026-12-04T16:09:59.305663+00:00"
       },
       "source_hashes": {
-        "Graph/Functional_Graph.cpp": "302ae37f55f5f7c75fef771431f74735ce0f2b2c0ba9f2282caadd50673c9177"
+        "Graph/Functional_Graph.cpp": "19fe600849ddb1521a2b457b4ee53c90dcafb572ac3f5a542489dc0f939585a0"
       },
-      "submission_sha256": "b0e08c683cd017237b9cb2bf19a126fac224165aa6be636a6e7718351a4ad144",
+      "submission_sha256": "e783636864c55780e839985643bc9cd11000f202df2e1c672af4cb74d0323915",
       "submission": "Verify/current/submissions/functional_graph.cpp",
-      "bytes": 20928,
-      "judge_status": "AC",
+      "bytes": 27944,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "8a04ce991b2d4674859f137b5f811d9f5c2afc662a2abd9e498d722c83dfee9d",
+      "driver_sha256": "62bdc4749e48d344d4b72349c8fb1f714cf08072a02c035f51eddf74cdb9b6c3",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -175936,6 +175936,83 @@
       }
     },
     {
+      "id": "grid_list_colorings",
+      "libraries": [
+        "Algorithm/Grid_List_Colorings.cpp"
+      ],
+      "driver": "Verify/current/drivers/grid_list_colorings_main.cpp",
+      "title": "Count Grid 3-coloring",
+      "problem_url": "https://atcoder.jp/contests/abc379/tasks/abc379_g",
+      "selection_reason": "各マスに1色または3色を許し、上下左右で隣り合うマスに別の色を置く総数を照合できる。",
+      "reference_url": "https://atcoder.jp/contests/abc379/editorial/11331",
+      "coverage": [
+        "一部の色を固定した長方形と正方形",
+        "上下と左右の両方向の制約",
+        "彩色できない格子と複数の彩色を持つ格子"
+      ],
+      "limitations": "問題の法は998244353で、各マスの候補は1色または3色。候補が0色または2色の場合、別の法、空の格子、短辺の上限と範囲外入力は補足テストで確認する。",
+      "samples": [
+        {
+          "input": "2 2\n1?\n??\n",
+          "output": "6\n",
+          "source": "https://atcoder.jp/contests/abc379/tasks/abc379_g",
+          "origin": "ABC379 G 公式入力例1。"
+        },
+        {
+          "input": "2 3\n123\n3?1\n",
+          "output": "0\n",
+          "source": "https://atcoder.jp/contests/abc379/tasks/abc379_g",
+          "origin": "ABC379 G 公式入力例2。"
+        },
+        {
+          "input": "8 8\n3?1?????\n???1????\n??????2?\n????????\n????????\n????13??\n??13?1??\n????????\n",
+          "output": "779135038\n",
+          "source": "https://atcoder.jp/contests/abc379/tasks/abc379_g",
+          "origin": "ABC379 G 公式入力例3。"
+        },
+        {
+          "input": "1 4\n????\n",
+          "output": "24\n",
+          "origin": "独自例。1行4列の先頭は3通り、その後は2通りずつ。"
+        },
+        {
+          "input": "3 1\n1\n?\n1\n",
+          "output": "2\n",
+          "origin": "独自例。縦1列で中央だけ2色から選べる。"
+        },
+        {
+          "input": "2 2\n11\n??\n",
+          "output": "0\n",
+          "origin": "独自例。上段で同じ色が隣り合う。"
+        },
+        {
+          "input": "3 3\n???\n???\n???\n",
+          "output": "246\n",
+          "origin": "独自例。3行3列の全マスで3色から選べる。全探索で集計した。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "grid_list_colorings_20261228",
+      "source_hashes": {
+        "Algorithm/Grid_List_Colorings.cpp": "a5224bcdbfadf2b6c36eeea2e7d46876c0a732e95ba648531c23f538faaef1ba"
+      },
+      "submission_sha256": "b2be506b5de42cbbcfc7c178b085a3b54c038b3b121024ce78bed4d742aa0b0c",
+      "submission": "Verify/current/submissions/grid_list_colorings.cpp",
+      "bytes": 24203,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "f290ff0340ddad9d7f5a57c17eea1927e02b1b1247b4eb03a2c2ec3ddcaf44b5",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "grid_pattern_matching_seek_grid",
       "libraries": [
         "String/Grid_Pattern_Matching.cpp"
@@ -181864,12 +181941,12 @@
         ]
       },
       "source_hashes": {
-        "String/Lexicographic_Concatenation.cpp": "03851209d26124e9d882e24dfc811d431c1c65bdd129294754f52aa62d990fcb"
+        "String/Lexicographic_Concatenation.cpp": "4fe845f2459ad3844fbf6896263e516248093160112ccc18380d92f0df3ba141"
       },
-      "submission_sha256": "a87b9fb4d1cc7964644c65e0fe3ba548e0f4bd99b125c1ec63cb096b91f8a938",
+      "submission_sha256": "6bb29076cd65d3fd437d2c76a9beb86cac31e89e3945e470bae96beedc6691ee",
       "submission": "Verify/current/submissions/lexicographic_concatenation_second.cpp",
-      "bytes": 43071,
-      "judge_status": "AC",
+      "bytes": 52880,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "0c3d4a77888c4176a2d8eba6a712ea73baa0fb7180ec3b3f6011cf420f73254f",
@@ -182078,12 +182155,12 @@
         ]
       },
       "source_hashes": {
-        "String/Lexicographic_String_Shuffle.cpp": "31b4ed3c17c1229b8d1196f0faf02612e96ffbe6e60c8aaeeb4d32fe20453dd3"
+        "String/Lexicographic_String_Shuffle.cpp": "440ef7f0fe9731536b9a2d968c2c5abb89cb38c88e76cdc67e98fca78d6abc3a"
       },
-      "submission_sha256": "fa4dd3af7a04d78ea94f2f56c76bfe4db1f36b6ca71637ff26c42300782bd01e",
+      "submission_sha256": "983afa9d4b7525e9b6f36296976a1463dc763bd5c4b2b615461cd0622ff5a68b",
       "submission": "Verify/current/submissions/lexicographic_string_shuffle.cpp",
-      "bytes": 29698,
-      "judge_status": "AC",
+      "bytes": 39507,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "8c2465966fb2a0e0b47620fc9b6092595e72c02fd598874efe1461daf70df6a8",
@@ -182423,6 +182500,68 @@
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "9dbe33c6dcccfc9bfe09988d35700498f080f29e22afff09670cbabcf9078290",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "lis_point_replacements",
+      "libraries": [
+        "Algorithm/LIS_Point_Replacements.cpp"
+      ],
+      "driver": "Verify/current/drivers/lis_point_replacements_main.cpp",
+      "title": "Suitable Edit for LIS",
+      "problem_url": "https://atcoder.jp/contests/abc360/tasks/abc360_g",
+      "selection_reason": "元の列の 1 要素を任意の整数に置き換え、狭義の最長増加部分列をできるだけ長くする。各位置で試す値を一つに絞り、置換ごとの長さの最大値を出力する。",
+      "reference_url": "https://atcoder.jp/contests/abc360/editorial/10433",
+      "coverage": [
+        "lis_point_replacement_lengths",
+        "先頭を 0 に置き換える場合",
+        "左隣の値より 1 大きい整数に置き換える場合",
+        "置き換えた位置を使わない最長増加部分列"
+      ],
+      "limitations": "問題の出力は狭義増加の最大値だけ。同じ位置への複数の照会、個別の長さ、非減少列、符号の異なる整数型は補足テストで照合する。",
+      "samples": [
+        {
+          "input": "4\n3 2 2 4\n",
+          "output": "3\n",
+          "source": "https://atcoder.jp/contests/abc360/tasks/abc360_g",
+          "origin": "ABC360 G 公式入力例1。"
+        },
+        {
+          "input": "5\n4 5 3 6 7\n",
+          "output": "4\n",
+          "source": "https://atcoder.jp/contests/abc360/tasks/abc360_g",
+          "origin": "ABC360 G 公式入力例2。"
+        },
+        {
+          "input": "1\n1000000000\n",
+          "output": "1\n",
+          "origin": "要素が一つだけの列では、どう置き換えても長さは 1。"
+        },
+        {
+          "input": "6\n1 3 9 5 7 8\n",
+          "output": "6\n",
+          "origin": "3 番目の 9 を 4 に置き換えると 6 要素すべてを選べる。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "lis_point_replacements_20261228",
+      "source_hashes": {
+        "Algorithm/LIS_Point_Replacements.cpp": "8b5ac8be760b0311e2a8c7787996c5f78b1152fdebac10ee16e47f3ddaceef03"
+      },
+      "submission_sha256": "32466acbaad2d0542149439403eecb0fcfb3c787e9961e0ccbeaac4b93beea67",
+      "submission": "Verify/current/submissions/lis_point_replacements.cpp",
+      "bytes": 22432,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "1ffaec5929407ec086461d425063b2ce99aff65362eb55a6a48dce34a22f8351",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -238252,12 +238391,12 @@
         ]
       },
       "source_hashes": {
-        "String/Multi_String_Longest_Common_Substring.cpp": "6b1fe579a157cf40cd8908afd74d29b839548149aadf92945ac557cfa33fa7b4"
+        "String/Multi_String_Longest_Common_Substring.cpp": "c09d71feccdf86db3d227ebc4cf5585d3e3363a19b6758fa01fff7bc4dc06968"
       },
-      "submission_sha256": "2b0e600b3674903997bae68aec7ad640bb0d97716ef04f5a34ea3171e88ed3c8",
+      "submission_sha256": "6afc27f244eac2b7887460847875d6d718a356b075203d4a5e82c3702b5be5f3",
       "submission": "Verify/current/submissions/multi_string_longest_common_substring.cpp",
-      "bytes": 33243,
-      "judge_status": "AC",
+      "bytes": 43052,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "9fd4b9a729f71ccee7ea22ddc0a82fbe635b63260866619f4be4700405fef305",
@@ -255538,6 +255677,68 @@
       }
     },
     {
+      "id": "range_threshold_pairing",
+      "libraries": [
+        "Algorithm/Range_Threshold_Pairing.cpp"
+      ],
+      "driver": "Verify/current/drivers/range_threshold_pairing_main.cpp",
+      "title": "Simultaneous Kagamimochi 2",
+      "problem_url": "https://atcoder.jp/contests/abc388/tasks/abc388_g",
+      "selection_reason": "大きさ順の餅の列から、上の餅の 2 倍以上の大きさの餅を下に置いて鏡餅を作る。指定した区間の餅を重複なく使って作れる最大の組数を照会する。",
+      "reference_url": "https://atcoder.jp/contests/abc388/editorial/11904",
+      "coverage": [
+        "RangeThresholdPairing",
+        "判定関数からの構築",
+        "max_pairs",
+        "同じ値を含む区間と組を作れない区間"
+      ],
+      "limitations": "問題では 2 倍以上という条件で最大の組数だけを出力する。最初の相手の添字からの構築、別の条件、空区間、組の復元は補足テストで照合する。",
+      "samples": [
+        {
+          "input": "11\n1 1 2 3 4 4 7 10 11 12 20\n5\n2 5\n3 8\n7 11\n1 2\n1 11\n",
+          "output": "2\n3\n1\n0\n5\n",
+          "source": "https://atcoder.jp/contests/abc388/tasks/abc388_g",
+          "origin": "ABC388 G 公式入力例1。"
+        },
+        {
+          "input": "24\n127 148 170 174 258 311 331 414 416 436 517 523 532 587 591 638 660 748 760 776 837 857 972 984\n15\n7 11\n8 9\n8 13\n12 15\n9 23\n1 17\n8 12\n1 5\n6 17\n3 7\n12 19\n13 18\n7 22\n1 12\n14 15\n",
+          "output": "0\n0\n0\n0\n2\n6\n0\n1\n1\n0\n0\n0\n3\n5\n0\n",
+          "source": "https://atcoder.jp/contests/abc388/tasks/abc388_g",
+          "origin": "ABC388 G 公式入力例2。"
+        },
+        {
+          "input": "6\n3 3 3 6 6 6\n4\n1 6\n1 3\n2 6\n3 4\n",
+          "output": "3\n0\n2\n1\n",
+          "origin": "ちょうど 2 倍の餅と組める境界を調べる。"
+        },
+        {
+          "input": "8\n1 1 5 5 5 5 5 10\n4\n1 8\n2 8\n1 7\n3 8\n",
+          "output": "3\n2\n2\n1\n",
+          "origin": "中央の 5 と組める相手は末尾の 10 だけ。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "range_threshold_pairing_20261228",
+      "source_hashes": {
+        "Algorithm/Range_Threshold_Pairing.cpp": "b64902c917d07cbcdd62de8fb92792808c7e441d613aaaca0c73d8b7302c08cf"
+      },
+      "submission_sha256": "cc7b95eb872a992f4b2397bf191bcfffed5831bf139e41d8ec28fa9b92317238",
+      "submission": "Verify/current/submissions/range_threshold_pairing.cpp",
+      "bytes": 19818,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "4d8b6a1a86b344926b5b63731e0d1fb42d816caa45e3ba93da900b8e264c3520",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "reachability_chain_cover",
       "libraries": [
         "Graph/Reachability_Chain_Cover.cpp"
@@ -257884,7 +258085,7 @@
       "coverage": [
         "別の文字列に含まれるもの",
         "重複する入力",
-        "末尾と先頭の重なりと順序復元"
+        "末尾と先頭の重なりを使う最短長の計算"
       ],
       "samples": [
         {
@@ -257932,15 +258133,15 @@
         "code_length_difference_bytes": 17
       },
       "source_hashes": {
-        "String/Shortest_Common_Superstring.cpp": "29b5db07252501dee35eaec43f425f1fa07116ed03d0bc4e4f0c580ff472d350"
+        "String/Shortest_Common_Superstring.cpp": "c44205c6ff45be8bf14d3db43ce7861340c814f165044d24422d4d44a3027343"
       },
-      "submission_sha256": "1200b921795b7350d63f4cdbe602b062fc170a1bc71be0133881f831bd29820f",
+      "submission_sha256": "c7277d5d9362c9403a91b368f5abb865d84ab10b7180ea548a94caf7c19a4ff8",
       "submission": "Verify/current/submissions/shortest_common_superstring.cpp",
-      "bytes": 19408,
-      "judge_status": "AC",
+      "bytes": 29553,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "b0b80ff770aad72f9d69a83c0e40962252db32f7bfaafa69f7da46c594489c78",
+      "driver_sha256": "1a909e8f53298b7ee66d79a904c9c8ab9241b9d19aa9a9022d0521fc25b66bbc",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -258187,12 +258388,12 @@
         "memory_kib": 41024
       },
       "source_hashes": {
-        "Graph/Shortest_Path_Edge_Usage.cpp": "6fe048737266ba494e3ea58f0cafd6e168008ae1ddfd9c6fa7a150faf5b36508"
+        "Graph/Shortest_Path_Edge_Usage.cpp": "6f0e6030cde8d928c512c96b7f90278a0773cc979aba0f1aa521b570d6f7381c"
       },
-      "submission_sha256": "5e2a75f87accfc444aff893d879afbf01b15201343c245867236fec06e09084d",
+      "submission_sha256": "9452c1eea46ac7505fe21645d0f1f952a21808f705b03cdd67441750595a412c",
       "submission": "Verify/current/submissions/shortest_path_edge_usage.cpp",
-      "bytes": 17061,
-      "judge_status": "AC",
+      "bytes": 19268,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "fe30ba9ffb2fda3cda930016e4195bc93c173563f1d019a5a9fa6d2fb712b9ab",
@@ -272198,12 +272399,12 @@
         ]
       },
       "source_hashes": {
-        "Algorithm/Subarray_Median_Order.cpp": "2a508f7ced2071fecffde55a30c2d18c61e0ed016dce96b5d6ff6c9c929c240e"
+        "Algorithm/Subarray_Median_Order.cpp": "f801e216eb85a619120fbe07ed9f4481cbc8db20dde175a90a2cb5ebcfd93b33"
       },
-      "submission_sha256": "330d378d167597ae0f75229784681f041b1f87a5612d8ff91e95e03b89b71c04",
+      "submission_sha256": "d22bc76dbe229de0143d20c6ed20c5658f46237a01681baa00dadd504315bc21",
       "submission": "Verify/current/submissions/subarray_median_order.cpp",
-      "bytes": 19099,
-      "judge_status": "AC",
+      "bytes": 34911,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "6fe1b3b02d4577e655696200cdff102a117074542ab1142a2d6c2a55a696a03e",
@@ -273056,12 +273257,12 @@
         ]
       },
       "source_hashes": {
-        "String/Substring_Comparison.cpp": "544e46b5848f693fb6b3cde6ab274ee65d8ac04c79e587d33260e55f6416d395"
+        "String/Substring_Comparison.cpp": "024afe82323db2eadce7627865811ef25c3480e6a3d51edb6814e5a321711ed8"
       },
-      "submission_sha256": "71990e6c86ee6dcee7404b04580e45424dabdbc7d9f4b3ad2d600a9f0088baa9",
+      "submission_sha256": "3e54d23ead9bc0b722960ca400a9362df2a932ac6aca9b75ad10c0fbc15fa9d3",
       "submission": "Verify/current/submissions/substring_comparison_common_prefix.cpp",
-      "bytes": 36340,
-      "judge_status": "AC",
+      "bytes": 46149,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "16c111796fefb816740fbe2c36214350df0d20a83a65300ccffcd1666c0fcd92",
@@ -273153,12 +273354,12 @@
         ]
       },
       "source_hashes": {
-        "String/Substring_Comparison.cpp": "544e46b5848f693fb6b3cde6ab274ee65d8ac04c79e587d33260e55f6416d395"
+        "String/Substring_Comparison.cpp": "024afe82323db2eadce7627865811ef25c3480e6a3d51edb6814e5a321711ed8"
       },
-      "submission_sha256": "c48dd348e63d7047a93df8008b924ac33d5445281324c4e2c01d1aaf13513362",
+      "submission_sha256": "214a9b1102af1792ab2002f69628ef12945712734efc38d863ea638311313953",
       "submission": "Verify/current/submissions/substring_comparison_equal.cpp",
-      "bytes": 35683,
-      "judge_status": "AC",
+      "bytes": 45492,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "47f808a466f96ebe095dc970f33a80974d5b87ae25a11aa6eb5e922316eb2a6b",
@@ -273618,12 +273819,12 @@
         ]
       },
       "source_hashes": {
-        "String/Substring_Index.cpp": "4d34a25c23e6949d1e477c77786d621a243b4983705ba4d41ac4cc0d566e64fb"
+        "String/Substring_Index.cpp": "91f17d5d5ef3988cd5ff4211d3aa56060124470a837a5e2b4ce69ec87d7692de"
       },
-      "submission_sha256": "fa5403f522b98100ac5153ff2e15c31afb4edee1702fb485da46994d63054dcf",
+      "submission_sha256": "5351560e0f6e28726cbf7995b77e103e5bf8684c46bafc39c9e0e0895cb7ee2d",
       "submission": "Verify/current/submissions/substring_index_distinct_count.cpp",
-      "bytes": 29928,
-      "judge_status": "AC",
+      "bytes": 39737,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "53af00466372ac5f90ae37be6189525978f3109b68c358e2e7a6f7543de2c0e9",
@@ -273716,12 +273917,12 @@
         ]
       },
       "source_hashes": {
-        "String/Substring_Index.cpp": "4d34a25c23e6949d1e477c77786d621a243b4983705ba4d41ac4cc0d566e64fb"
+        "String/Substring_Index.cpp": "91f17d5d5ef3988cd5ff4211d3aa56060124470a837a5e2b4ce69ec87d7692de"
       },
-      "submission_sha256": "fbe722c27feadb3ee3355ba08cea5ecc7c9a3ad14bc12f7be8b479d8e67a9a60",
+      "submission_sha256": "b8c80d7646ba37e927c3f864ec42994e3ff9b0059c8e510f209763c3a2824e4a",
       "submission": "Verify/current/submissions/substring_index_kth.cpp",
-      "bytes": 30004,
-      "judge_status": "AC",
+      "bytes": 39813,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "549841511841bb2cad6c9ba3760d433143114262543996804027cd514ad0dcf2",
@@ -273812,12 +274013,12 @@
         ]
       },
       "source_hashes": {
-        "String/Substring_Index.cpp": "4d34a25c23e6949d1e477c77786d621a243b4983705ba4d41ac4cc0d566e64fb"
+        "String/Substring_Index.cpp": "91f17d5d5ef3988cd5ff4211d3aa56060124470a837a5e2b4ce69ec87d7692de"
       },
-      "submission_sha256": "6b6b2f9d002e1559f7a3e1718cc6aba1a8662ac8d6676ff0d227ae6d0b9800b7",
+      "submission_sha256": "050ea292695b6d8d351b191ae534ba37077b28a5cd8ceffcfd742d89b991ad6b",
       "submission": "Verify/current/submissions/substring_index_occurrences.cpp",
-      "bytes": 30128,
-      "judge_status": "AC",
+      "bytes": 39937,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "44a6900d6e01fd5e15756af3712c50868f91614d30c0298168285017ee74f2f7",
@@ -274503,12 +274704,12 @@
         ]
       },
       "source_hashes": {
-        "String/Suffix_Tree.cpp": "7f87eca9fa846f2e153400762e19582fa5a8ad84d211ec3bf43531e46d3f79e4"
+        "String/Suffix_Tree.cpp": "a76599cde477c4b0db6f6fb4a703d36254997e233fcb8aa9daa199023ab0dce4"
       },
-      "submission_sha256": "281bcca036feef9952b464886d92d7998555efc7673bab91232533f43cb2f47e",
+      "submission_sha256": "e1d5e2f6149ec03d259f37be91c312fcedd015131afcb9139423a5710ee75946",
       "submission": "Verify/current/submissions/suffix_tree_nonoverlapping_repeat.cpp",
-      "bytes": 34546,
-      "judge_status": "AC",
+      "bytes": 44336,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "c7404f60d1668a3928f843348e01f3f2aae1b050258954ad1cb313744baa8229",
@@ -280029,6 +280230,61 @@
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "30c070ddc58d835ce06d3345a77627f991d8e68b431e1653402599789a161448",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "weighted_antichain",
+      "libraries": [
+        "Graph/Weighted_Antichain.cpp"
+      ],
+      "driver": "Verify/current/drivers/weighted_antichain_main.cpp",
+      "title": "Select Strings",
+      "problem_url": "https://atcoder.jp/contests/abc354/tasks/abc354_g",
+      "selection_reason": "部分文字列からそれを含む文字列へ辺を張り、どちらも相手の部分文字列にならない集合の最大重みを求める。同じ文字列は相互に辺でつながる。",
+      "reference_url": "https://atcoder.jp/contests/abc354/editorial/10045",
+      "coverage": [
+        "maximum_weight_antichain",
+        "WeightedAntichain::weight"
+      ],
+      "limitations": "負の重み、単なる有向閉路、頂点列の復元、合計が 64 ビットを超える入力は補助テストで調べる。",
+      "samples": [
+        {
+          "input": "4\natcoder\nat\ncoder\ncode\n5 2 3 4\n",
+          "output": "6\n",
+          "source": "https://atcoder.jp/contests/abc354/tasks/abc354_g",
+          "origin": "ABC354 G 公式入力例1。"
+        },
+        {
+          "input": "10\nabcd\nabc\nab\na\nb\nc\nd\nab\nbc\ncd\n100 10 50 30 60 90 80 70 40 20\n",
+          "output": "260\n",
+          "source": "https://atcoder.jp/contests/abc354/tasks/abc354_g",
+          "origin": "ABC354 G 公式入力例2。"
+        },
+        {
+          "input": "3\na\na\na\n9 11 10\n",
+          "output": "11\n",
+          "origin": "同じ文字列を 1 個だけ選べる。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "weighted_antichain_20261228",
+      "source_hashes": {
+        "Graph/Weighted_Antichain.cpp": "baa69fb168ae3594e4ffde44c8bc64958adf7668ce3bb0e06bd9c8945d212945"
+      },
+      "submission_sha256": "91c5907e05ce99259f35e0c4ff27cb68bad118c47f55eb182680d3c2c2ae4e00",
+      "submission": "Verify/current/submissions/weighted_antichain.cpp",
+      "bytes": 54494,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "81b26c22ae5538a39dcf1576a82111b4851884ac7f476a5f77faae18a42cb125",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },

@@ -131,6 +131,7 @@
 | [Dynamic_Color_Component_Sum.cpp](Dynamic_Color_Component_Sum.cpp) | [Vertex Flip Query](../Verify/current/submissions/dynamic_color_component_sum.cpp) |
 | [Dynamic_Tree_Distances.cpp](Dynamic_Tree_Distances.cpp) | [Distance Queries on a Tree](../Verify/current/submissions/dynamic_tree_distances.cpp) |
 | [Reachability_Chain_Cover.cpp](Reachability_Chain_Cover.cpp) | [Colorful Graph](../Verify/current/submissions/reachability_chain_cover.cpp)<br>[Only One Product Name](../Verify/current/submissions/product_name_chain_cover.cpp) |
+| [Weighted_Antichain.cpp](Weighted_Antichain.cpp) | [ABC354 G - Select Strings](../Verify/current/submissions/weighted_antichain.cpp) |
 | [DAG_Grundy.cpp](DAG_Grundy.cpp) | [Dividing Game](../Verify/current/submissions/dag_grundy.cpp) |
 | [Directed_Game.cpp](Directed_Game.cpp) | [Shiritori](../Verify/current/submissions/directed_game.cpp) |
 | [Hamiltonian_Route.cpp](Hamiltonian_Route.cpp) | [Traveling Salesman among Aerial Cities](../Verify/current/submissions/hamiltonian_route_abc180_e.cpp)<br>[Traveling Salesman Problem](../Verify/current/submissions/hamiltonian_route_aoj_dpl_2_a.cpp) |

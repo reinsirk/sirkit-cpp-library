@@ -98,6 +98,7 @@ FAMILY_BUNDLES = {
 
 # Dependencies with a single block of includes can share a namespace.
 MERGED_BUNDLES = {
+    "Graph/Weighted_Antichain.cpp": (("Graph/SCC.cpp", "強連結成分"), ("Graph/Max_Flow.cpp", "最大流")),
     **FAMILY_BUNDLES,
     **{target: (entry,) for target, entry in BUNDLES.items()},
     "DataStructure/Orthogonal_Range_Index.cpp": (
