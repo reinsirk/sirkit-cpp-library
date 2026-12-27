@@ -1,0 +1,48 @@
+{
+  "entries": [
+    {
+      "id": "near_tree_simple_paths",
+      "libraries": [
+        "Graph/Near_Tree_Simple_Paths.cpp"
+      ],
+      "driver": "Verify/current/drivers/near_tree_simple_paths_main.cpp",
+      "title": "Count Simple Paths 2",
+      "problem_url": "https://atcoder.jp/contests/abc419/tasks/abc419_g",
+      "selection_reason": "全域木に最大21本の辺を加えた無向グラフで、2頂点間の単純パスを長さごとに数える。",
+      "reference_url": "https://atcoder.jp/contests/abc419/editorial/13636",
+      "coverage": [
+        "near_tree_simple_path_counts",
+        "次数2の頂点が続く区間の縮約",
+        "同じ長さの異なるパスの集計"
+      ],
+      "limitations": "単純連結グラフの異なる2頂点が指定される。多重辺、自己ループ、非連結、同じ端点、列挙時の辺番号は別途全探索で照合する。",
+      "samples": [
+        {
+          "input": "5 6\n1 2\n1 3\n2 4\n3 4\n3 5\n4 5\n",
+          "output": "0 1 2 1\n",
+          "source": "https://atcoder.jp/contests/abc419/tasks/abc419_g",
+          "origin": "ABC419 G 公式入力例1。"
+        },
+        {
+          "input": "11 15\n1 2\n1 3\n2 3\n3 4\n3 5\n4 5\n5 6\n5 7\n6 7\n7 8\n7 9\n8 9\n9 10\n9 11\n10 11\n",
+          "output": "0 0 0 0 1 5 10 10 5 1\n",
+          "source": "https://atcoder.jp/contests/abc419/tasks/abc419_g",
+          "origin": "ABC419 G 公式入力例2。"
+        },
+        {
+          "input": "7 18\n6 7\n4 5\n1 7\n2 7\n1 4\n2 5\n4 6\n2 3\n5 6\n5 7\n1 5\n2 4\n2 6\n1 2\n1 3\n3 4\n1 6\n3 5\n",
+          "output": "1 3 11 29 50 42\n",
+          "source": "https://atcoder.jp/contests/abc419/tasks/abc419_g",
+          "origin": "ABC419 G 公式入力例3。"
+        },
+        {
+          "input": "9 9\n1 5\n5 9\n2 5\n2 3\n2 4\n6 8\n5 8\n6 7\n5 7\n",
+          "output": "0 1 0 0 0 0 0 0\n",
+          "origin": "枝と閉路が中央の1頂点で経路に接続する。どちらに寄り道しても同じ頂点を2度通る。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line"
+    }
+  ]
+}

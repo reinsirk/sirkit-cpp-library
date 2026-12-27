@@ -206,8 +206,21 @@ def circle_tangents_score(data):
     return "\n".join(scores)
 
 
+def radius_pairs(data):
+    lines = data.splitlines()
+    n, radius = map(int, lines[0].split())
+    assert 1 <= n == len(lines) - 1 <= 200000 and 1 <= radius <= 1500000000
+    points = [tuple(map(int, row.split())) for row in lines[1:]]
+    assert all(0 <= x <= 10**9 and 0 <= y <= 10**9 for x, y in points)
+    pairs = [(i + 1, j + 1) for i, (x, y) in enumerate(points) for j, (a, b) in enumerate(points)
+             if i < j and (x - a)**2 + (y - b)**2 <= radius**2]
+    assert len(pairs) <= 400000
+    return " ".join([str(len(pairs))] + [f"{i} {j}" for i, j in pairs])
+
+
 def independent(plan, data):
     oracles = {
+        "radius_pairs": radius_pairs,
         "circle_tangents_yuki3344": circle_tangents_score,
         "convex_polygon_locator": locate_convex,
         "circle_polygon_intersection": circle_polygon_quadrants,

@@ -57,6 +57,7 @@
 | [Subset_Sum_Table.cpp](Subset_Sum_Table.cpp) | [A - コンテスト](../Verify/current/submissions/subset_sum_table_count.cpp)<br>[B18 - Subset Sum with Restoration](../Verify/current/submissions/subset_sum_table_restore.cpp) |
 | [Knapsack.cpp](Knapsack.cpp) | [D - Knapsack 1](../Verify/current/submissions/knapsack_01.cpp)・[D - Choosing Souvenirs](../Verify/current/submissions/knapsack_bounded_exact.cpp) |
 | [Range_Knapsack.cpp](Range_Knapsack.cpp) | [ABC426 G - Range Knapsack Query](../Verify/current/submissions/range_knapsack.cpp) |
+| [Extrema_Partition.cpp](Extrema_Partition.cpp) | [ABC480 G - Zonal Score Minimization](../Verify/current/submissions/extrema_partition.cpp) |
 | [Segment_Tree_Divide_Conquer.cpp](Segment_Tree_Divide_Conquer.cpp) | [Dynamic Graph Vertex Add Component Sum](../Verify/current/submissions/segment_tree_divide_conquer.cpp) |
 | [Static_Range_LIS.cpp](Static_Range_LIS.cpp) | [Static Range LIS Query](../Verify/current/submissions/static_range_lis_query.cpp) |
 | [Rectangle_LIS.cpp](Rectangle_LIS.cpp) | [Static Range LIS Query](../Verify/current/submissions/rectangle_lis_static.cpp)・[F - Prefix LIS Query](../Verify/current/submissions/rectangle_lis_abc393_f.cpp) |
@@ -64,6 +65,7 @@
 | [Concave_Min_Plus_Convolution.cpp](Concave_Min_Plus_Convolution.cpp) | [Min Plus Convolution (Concave and Arbitrary)](../Verify/current/submissions/min_plus_convolution_concave_arbitrary.cpp) |
 | [Common_Interval_Decomposition.cpp](Common_Interval_Decomposition.cpp) | [Common Interval Decomposition Tree](../Verify/current/submissions/common_interval_decomposition_tree.cpp) |
 | [Interval_Scheduling.cpp](Interval_Scheduling.cpp) | [Meeting Room Reservation](../Verify/current/submissions/interval_schedule_max_weight.cpp)<br>[Interval Scheduling Problem](../Verify/current/submissions/interval_schedule_max_count.cpp)<br>[UTPC 2012 H - 区間スケジューリングクエリ](../Verify/current/submissions/interval_schedule_queries.cpp) |
+| [Interval_Set_Intersections.cpp](Interval_Set_Intersections.cpp) | [ABC365 G - AtCoder Office](../Verify/current/submissions/interval_set_intersections.cpp) |
 | [Isotonic_Regression.cpp](Isotonic_Regression.cpp) | [ABC341 G - Highest Ratio](../Verify/current/submissions/isotonic_regression.cpp)<br>[AWC0100 N - 株価の補正](../Verify/current/submissions/isotonic_regression_l1.cpp) |
 | [Grouped_Isotonic_Regression.cpp](Grouped_Isotonic_Regression.cpp) | [ABC490 G - Line of 8 Colors](../Verify/current/submissions/grouped_isotonic_regression.cpp) |
 | [Parallel_Binary_Search.cpp](Parallel_Binary_Search.cpp) | [Stamp Rally](../Verify/current/submissions/parallel_binary_search_stamp_rally.cpp) |

@@ -111,7 +111,7 @@ BUNDLES = {
         Component("Graph/Max_Flow.cpp", "MAX_FLOW_CAPACITY", 0),
         Component("Graph/Max_Flow.cpp", "MAX_FLOW", 2),
     ),
-    "Near_Tree_Distances": (Component("Graph/Undirected_Pseudoforest.cpp", "UNDIRECTED_PSEUDOFOREST"),),
+    "Near_Tree_Distances": (),
     "Ordered_Label_Cut": (
         Component("Graph/Project_Selection.cpp", "PROJECT_SELECTION_CAPACITY", 0),
         Component("Graph/Project_Selection.cpp", "TWO_VARIABLE_SUBMODULAR_OPT"),

@@ -71,6 +71,31 @@ T kth_smallest(std::size_t left, std::size_t right, std::size_t k) const;
 
 **計算量:** 必要bit幅BにO(1+B)。
 
+## kth_smallest_batch
+
+```text
+std::vector<T> kth_smallest_batch(std::span<const KthQuery> queries) const;
+```
+
+複数の半開区間について、指定した順位の値を入力順に返します。`KthQuery{left, right, k}` の3項目は `std::size_t` です。各照会には `kth_smallest(left, right, k)` と同じ条件が必要です。
+
+```cpp
+using Matrix = sirkit::WaveletMatrix<int>;
+const Matrix a(std::vector<int>{2, -1, 2, 5});
+const std::vector<Matrix::KthQuery> queries{{0, 4, 1}, {1, 3, 0}};
+auto values = a.kth_smallest_batch(queries); // {2, -1}
+```
+
+## rank_batch
+
+```text
+std::vector<std::size_t> rank_batch(std::span<const RankQuery> queries) const;
+```
+
+`RankQuery{left, right, value}` で指定した半開区間内の `value` の個数を入力順に返します。左右の端点は `std::size_t`、値は `T` です。引数の並びに注意してください。各照会は `rank(value, left, right)` に対応します。空の区間では0です。
+
+どちらの一括照会も空の列に対して空の結果を返します。照会数を $q$、ビット幅を $B$ とすると、時間は $O(1+q(1+B))$、戻り値を除く追加領域は $O(1)$ です。
+
 ## kth_largest
 
 ```text
@@ -251,11 +276,11 @@ auto next = matrix.successor(0,5,3);    // optionalに7が入る。
 
 Tはbool以外の64ビット以下の整数型です。符号付き型の最小値・最大値も扱えます。長さはUINT32_MAX以下で、構築時に確認します。
 
-値を順序が変わらない符号へ変換して最小値を引き、必要なビット幅B（0〜64）だけを扱います。構築はO(N(1+B))、照会はO(1+B)、格納はO(1+B ceil(N/64))語、構築中の追加領域はO(N)です。すべての値が同じならB=0となり、照会はO(1)です。
+値を順序が変わらない符号へ変換して最小値を引き、必要なビット幅B（0〜64）だけを扱います。構築はO(N(1+B))、1件の照会はO(1+B)、格納はO(1+B ceil(N/64))語、構築中の追加領域はO(N)です。すべての値が同じならB=0となり、照会はO(1)です。
 
 コピーは独立、buildとコピー代入は失敗時に元の列を維持します。ムーブ元は空列です。`SKIP_RUNTIME_CHECKS`で添字・区間・順位の検査を除きますが、長さの表現上限は維持します。
 
-対応CPUではPOPCNT・AVX2を使います。`SIRKIT_DISABLE_SIMD`で追加の専用実装とCPU判定を除き、標準C++経路へ切り替えます。コンパイラ自身の自動ベクトル化は通常の設定に従います。
+対応CPUではPOPCNT、BMI2、AVX2の命令を使います。複数の翻訳単位に組み込むときは、マクロとコンパイル対象のCPU設定を統一してください。`SIRKIT_DISABLE_SIMD`で追加の専用実装とCPU判定を除き、標準C++経路へ切り替えます。コンパイラ自身の自動ベクトル化は通常の設定に従います。
 
 数学的参考は[AtCoder Algorithm Lectures](https://info.atcoder.jp/entry/algorithm_lectures/wavelet_matrix_basic)です。実装は本ライブラリ用に独立に組み立てています。
 

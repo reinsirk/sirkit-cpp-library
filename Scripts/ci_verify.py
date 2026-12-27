@@ -112,7 +112,6 @@ EMBEDDED_DEPENDENTS = {
     "Algorithm/Range_Inversions.cpp": {"Algorithm/Adjacent_Swap_Distance.cpp"},
     "Algorithm/Adjacent_Swap_Distance.cpp": {"Algorithm/Adjacent_Swap_Parity.cpp"},
     "Graph/Low_Link.cpp": {"Graph/Block_Cut_Forest.cpp"},
-    "Graph/Undirected_Pseudoforest.cpp": {"Graph/Near_Tree_Distances.cpp"},
     "Graph/Grid_Stride_Distances.cpp": {"Graph/Grid_Slide_Distances.cpp"},
     "Math/Xor_Basis.cpp": {"Algorithm/Pair_Xor_Order.cpp", "Graph/Undirected_Xor_Walks.cpp"},
     "Algorithm/Pair_Xor_Order.cpp": {"Graph/Undirected_Xor_Walks.cpp"},

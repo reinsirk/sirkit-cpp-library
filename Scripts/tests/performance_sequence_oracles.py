@@ -13,6 +13,71 @@ def _answers(values):
     return " ".join(map(str, values))
 
 
+def _interval_set_intersections(rows):
+    n, m = _bytes_as_ints(rows[0])
+    assert 2 <= n <= 200000 and 2 <= m <= 200000
+    events = [_bytes_as_ints(s) for s in rows[1:m + 1]]
+    q = int(rows[m + 1])
+    assert 1 <= q == len(rows) - m - 2 <= 200000
+    answers = []
+    for row in rows[m + 2:]:
+        a, b = _bytes_as_ints(row)
+        assert 1 <= a < b <= n
+        last, total = 0, 0
+        inside = set()
+        for t, person in events:
+            assert last < t <= 10**9 and 1 <= person <= n
+            if a in inside and b in inside:
+                total += t - last
+            inside.symmetric_difference_update({person})
+            last = t
+        assert not inside
+        answers.append(total)
+    return _answers(answers)
+
+
+def _lcs_automaton(rows):
+    n, m = _bytes_as_ints(rows[0])
+    pattern = rows[1]
+    assert 1 <= n == len(pattern) <= 10 and 1 <= m <= 100
+    assert all("a" <= c <= "z" for c in pattern)
+    # Explicit sets of common subsequences, independently of any LCS length recurrence.
+    possible = {""}
+    for c in pattern:
+        possible |= {s + c for s in possible}
+    dp = {frozenset([""]): 1}
+    for _ in range(m):
+        updated = {}
+        for common, ways in dp.items():
+            for c in "abcdefghijklmnopqrstuvwxyz":
+                dest = common.union(s + c for s in common if s + c in possible)
+                updated[dest] = updated.get(dest, 0) + ways
+        dp = updated
+    result = [0] * (n + 1)
+    for common, ways in dp.items():
+        result[max(map(len, common))] += ways
+    return _answers(x % 998244353 for x in result)
+
+
+def _extrema_partition(rows):
+    n = int(rows[0])
+    values = _bytes_as_ints(rows[1])
+    assert 2 <= n == len(values) <= 200000 and all(1 <= x <= 10**9 for x in values)
+    dp = [0, 10**30]
+    for right in range(2, n + 1):
+        dp.append(min(dp[left] + max(values[left:right]) - min(values[left:right])
+                      for left in range(right - 1)))
+    return str(dp[n])
+
+
+def _approximate_tandem_repeats(rows):
+    n = int(rows[0])
+    values = _bytes_as_ints(rows[1])
+    assert 2 <= n == len(values) <= 200000 and all(1 <= x <= 10**9 for x in values)
+    return str(sum(sum(values[i] != values[i + d] for i in range(l, l + d)) == 1
+                   for l in range(n) for d in range(1, (n - l) // 2 + 1)))
+
+
 def _prefix_pair_mo(rows):
     n, k = int(rows[0]), int(rows[3])
     a, b = _bytes_as_ints(rows[1]), _bytes_as_ints(rows[2])
@@ -1295,6 +1360,10 @@ def _edit_alignment(lines):
 
 
 _CHECKS = {
+    "extrema_partition": _extrema_partition,
+    "approximate_tandem_repeats": _approximate_tandem_repeats,
+    "lcs_automaton": _lcs_automaton,
+    "interval_set_intersections": _interval_set_intersections,
     "prefix_pair_mo": _prefix_pair_mo,
     "range_knapsack": _range_knapsack,
     "dominance_chain_cover": _dominance_chain_cover,

@@ -10,11 +10,13 @@
 | [Bellman-Ford.cpp](Bellman-Ford.cpp) | [E - Coins Respawn](../Verify/current/submissions/bellman_ford.cpp) |
 | [Bellman-Ford_SFPA.cpp](Bellman-Ford_SFPA.cpp) | [E - Coins Respawn](../Verify/current/submissions/spfa.cpp) |
 | [Dijkstra.cpp](Dijkstra.cpp) | [Shortest Path](../Verify/current/submissions/dijkstra.cpp) |
+| [Sparse_Grid_Components.cpp](Sparse_Grid_Components.cpp) | [ABC413 G - Big Banned Grid](../Verify/current/submissions/sparse_grid_components.cpp) |
 | [Floyd-Warshall.cpp](Floyd-Warshall.cpp) | [D - バスと避けられない運命](../Verify/current/submissions/floyd_warshall.cpp) |
 | [LCA.cpp](LCA.cpp) | [Lowest Common Ancestor](../Verify/current/submissions/lca.cpp) |
 | [Project_Selection.cpp](Project_Selection.cpp) | [040 - Get More Money（★7）](../Verify/current/submissions/project_selection.cpp) |
 | [Ordered_Label_Cut.cpp](Ordered_Label_Cut.cpp) | [ABC347 G - Grid Coloring 2](../Verify/current/submissions/ordered_label_cut.cpp)・[ABC326 G - Unlock Achievement](../Verify/current/submissions/ordered_label_cut_threshold.cpp) |
 | [Topological.cpp](Topological.cpp) | [G - Longest Path](../Verify/current/submissions/topological.cpp)・[D - Restricted Permutation](../Verify/current/submissions/topological_lexicographical.cpp) |
+| [Windowed_Topological_Order.cpp](Windowed_Topological_Order.cpp) | [ABC304 Ex - Constrained Topological Sort](../Verify/current/submissions/windowed_topological_order.cpp) |
 | [Low_Link.cpp](Low_Link.cpp) | [Two-Edge-Connected Components](../Verify/current/submissions/low_link_two_edge.cpp)・[Biconnected Components](../Verify/current/submissions/low_link_biconnected.cpp) |
 | [Eulerian_Trail.cpp](Eulerian_Trail.cpp) | [Eulerian Trail (Directed)](../Verify/current/submissions/eulerian_trail_directed.cpp)・[Eulerian Trail (Undirected)](../Verify/current/submissions/eulerian_trail_undirected.cpp) |
 | [Min_Cost_Flow.cpp](Min_Cost_Flow.cpp) | [E - MinCostFlow](../Verify/current/submissions/min_cost_flow_grid.cpp) |
@@ -107,6 +109,7 @@
 | [Functional_Graph_Fold.cpp](Functional_Graph_Fold.cpp) | [Putting Candies](../Verify/current/submissions/functional_graph_fold.cpp)<br>[Moving Piece](../Verify/current/submissions/functional_graph_fold_max_prefix.cpp) |
 | [Undirected_Pseudoforest.cpp](Undirected_Pseudoforest.cpp) | [Well-defined Path Queries on a Namori](../Verify/current/submissions/undirected_pseudoforest.cpp)<br>[Unicyclic Components](../Verify/current/submissions/undirected_pseudoforest_components.cpp) |
 | [Near_Tree_Distances.cpp](Near_Tree_Distances.cpp) | [Shortest Distance Query](../Verify/current/submissions/near_tree_distances.cpp) |
+| [Near_Tree_Simple_Paths.cpp](Near_Tree_Simple_Paths.cpp) | [ABC419 G - Count Simple Paths 2](../Verify/current/submissions/near_tree_simple_paths.cpp) |
 | [Shortest_Weighted_Cycle.cpp](Shortest_Weighted_Cycle.cpp) | [Two Type Min Cost Cycle](../Verify/current/submissions/shortest_weighted_cycle.cpp)<br>[Cycle](../Verify/current/submissions/shortest_weighted_cycle_through.cpp) |
 | [Bipartite_Coloring.cpp](Bipartite_Coloring.cpp) | [Good Tuple Problem](../Verify/current/submissions/bipartite_coloring.cpp)<br>[Installation of Wi-Fi Access Points](../Verify/current/submissions/bipartite_coloring_vertex_cover.cpp) |
 | [Neighborhood_Assignment.cpp](Neighborhood_Assignment.cpp) | [Propagation](../Verify/current/submissions/neighborhood_assignment.cpp) |
@@ -138,6 +141,7 @@
 | [Palindromic_Shortest_Paths.cpp](Palindromic_Shortest_Paths.cpp) | [Palindromic Shortest Path](../Verify/current/submissions/palindromic_shortest_paths.cpp)<br>[Construct a Palindrome](../Verify/current/submissions/palindromic_shortest_paths_undirected.cpp) |
 | [Two_Nearest_Source_Groups.cpp](Two_Nearest_Source_Groups.cpp) | [Foreign Friends](../Verify/current/submissions/two_nearest_source_groups.cpp)<br>[Hit and Away](../Verify/current/submissions/two_nearest_source_groups_unit.cpp) |
 | [Topological_Order_Counter.cpp](Topological_Order_Counter.cpp) | [徒競走](../Verify/current/submissions/topological_order_counter.cpp) |
+| [Simple_Cycle_Counts.cpp](Simple_Cycle_Counts.cpp) | [ABC411 G - Count Cycles](../Verify/current/submissions/simple_cycle_counts.cpp) |
 | [LCM_Spanning_Tree.cpp](LCM_Spanning_Tree.cpp) | [MST on LCM Graph](../Verify/current/submissions/lcm_spanning_tree_yuki3827.cpp) |
 | [K_Shortest_Simple_Paths.cpp](K_Shortest_Simple_Paths.cpp) | [電柱 / Pole (Hard)](../Verify/current/submissions/k_shortest_simple_paths.cpp) |
 | [Equal_Tree_Path_Partition.cpp](Equal_Tree_Path_Partition.cpp) | [Path Decomposition of a Tree](../Verify/current/submissions/equal_tree_path_partition.cpp) |

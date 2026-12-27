@@ -7,6 +7,8 @@ from itertools import combinations
 from math import fsum, gcd, hypot
 
 LIBRARY_VERIFY_IDS = {
+    "DataStructure/Orthogonal_Range_Index.cpp": "orthogonal_range_index",
+    "DataStructure/Range_Assign_Divide_Sum.cpp": "range_assign_divide_sum",
     "DataStructure/Dynamic_Deadline_Scheduling.cpp": "dynamic_deadline_scheduling",
     "DataStructure/Dynamic_Interval_Extremum.cpp": "dynamic_interval_extremum",
     "Algorithm/Dynamic_LIS.cpp": "dynamic_lis_edits",
@@ -57,6 +59,16 @@ LIBRARY_VERIFY_IDS = {
 }
 
 PROFILES = {
+    "orthogonal_range_index": (
+        ("alternating_ends", {"n": 200000}, {"n": 51},
+         "For a decreasing permutation, retaining the first entry or the unique minimum each removes exactly one element from the active sequence."),
+        ("balanced_rank_splits", {"n": 200000}, {"n": 57},
+         "Breadth-first bisections by rank. Child lengths follow from the parent length alone.")),
+    "range_assign_divide_sum": (
+        ("moving_boundary", {"n": 500000, "q": 100000}, {"n": 33, "q": 52},
+         "After each whole assignment, divide one prefix and overwrite the suffix. Sum the two constant runs."),
+        ("scattered_updates", {"n": 500000, "q": 100000}, {"n": 37, "q": 28},
+         "Point replacements leave an explicit array. Divide each entry independently to obtain the final sum.")),
     "dynamic_deadline_scheduling": (
         ("moved_deadline", {"n": 100000, "q": 100000}, {"n": 9, "q": 24},
          "Moving one deadline earlier overfills that prefix by one. Drop its least profitable job."),
@@ -299,6 +311,8 @@ PROFILES = {
 }
 
 VALIDITY = {
+    "orthogonal_range_index": "ABC324 G. Permutation of 1..N, 1<=N,Q<=200000. Split an existing sequence by prefix length or value.",
+    "range_assign_divide_sum": "ABC256 Ex. 1<=N<=500000, 1<=Q<=100000. Nonempty inclusive ranges, values in [1,100000], divisors in [2,100000].",
     "dynamic_deadline_scheduling": "ABC363 G. 1<=N,Q<=100000, job indices and deadlines in [1,N], profits in [1,10^9].",
     "dynamic_interval_extremum": (
         "ABC342 G. 1<=N,Q<=200000, values in [1,10^9], valid 1-based inclusive intervals and point queries. "
@@ -1432,7 +1446,60 @@ def zobrist_hash_cases(scenario, dims, inp, out):
         out.line("No" if shift else "Yes")
 
 
+def _range_assign_divide_sum(scenario, dims, inp, out):
+    n, q = dims["n"], dims["q"]
+    values = [1 + i % 100000 for i in range(n)]
+    inp.line(n, q)
+    inp.line(*values)
+    if scenario == "moving_boundary":
+        for i in range(q // 4):
+            mid = 1 + (49999 * i) % (n - 1)
+            x, y, divisor = 100000 - i, i + 1, 2 + i % 31
+            inp.line(2, 1, n, x)
+            inp.line(1, 1, mid, divisor)
+            inp.line(2, mid + 1, n, y)
+            inp.line(3, 1, n)
+            out.line(mid * (x // divisor) + (n - mid) * y)
+    else:
+        for i in range(q - 2):
+            pos = 65537 * i % n
+            values[pos] = 100000 - i
+            inp.line(2, pos + 1, pos + 1, values[pos])
+        inp.line(1, 1, n, 2)
+        inp.line(3, 1, n)
+        out.line(sum(x // 2 for x in values))
+
+
+def _orthogonal_range_index(scenario, dims, inp, out):
+    n = dims["n"]
+    inp.line(n)
+    if scenario == "alternating_ends":
+        inp.line(*range(n, 0, -1))
+        inp.line(n)
+        for i in range(n):
+            if i % 2 == 0:
+                inp.line(1, i, 1)
+            else:
+                inp.line(2, i, 1 + i // 2)
+            out.line(n - 1 - i)
+    else:
+        inp.line(*range(2, n + 1, 2), *range(1, n + 1, 2))
+        inp.line(n - 1)
+        queue = [(0, n)]
+        child = 0
+        for parent, length in queue:
+            if length < 2:
+                continue
+            mid = length // 2
+            inp.line(1, parent, mid)
+            out.line(length - mid)
+            child += 1
+            queue.extend(((parent, mid), (child, length - mid)))
+
+
 _GENERATORS = {
+    "orthogonal_range_index": _orthogonal_range_index,
+    "range_assign_divide_sum": _range_assign_divide_sum,
     "dynamic_deadline_scheduling": deadline_cases,
     "dynamic_interval_extremum": interval_extremum_cases,
     "dynamic_lis_edits": dynamic_lis_cases,

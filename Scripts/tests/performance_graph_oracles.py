@@ -539,6 +539,101 @@ def _gomory_hu_tree(rows):
     return [best]
 
 
+def _near_tree_simple_paths(rows):
+    n, m = rows[0]
+    assert 2 <= n <= 200000 and n - 1 <= m == len(rows) - 1 <= n + 20
+    graph = [set() for _ in range(n)]
+    for u, v in rows[1:]:
+        assert 1 <= u < v <= n and v - 1 not in graph[u - 1]
+        graph[u - 1].add(v - 1)
+        graph[v - 1].add(u - 1)
+    assert all(x >= 0 for x in _distances(graph, 0))
+    result = [0] * (n - 1)
+
+    def visit(v, used):
+        if v == n - 1:
+            result[len(used) - 2] += 1
+            return
+        for w in graph[v] - used:
+            visit(w, used | {w})
+
+    visit(0, {0})
+    return result
+
+
+def _windowed_topological_order(rows):
+    n, m = rows[0]
+    assert 2 <= n <= 200000 and 0 <= m <= 400000 and len(rows) == n + m + 1
+    edges = rows[1:1 + m]
+    assert len({tuple(edge) for edge in edges}) == m
+    outgoing = [0] * n
+    for u, v in edges:
+        assert 1 <= u <= n and 1 <= v <= n and u != v
+        outgoing[u - 1] |= 1 << (v - 1)
+    windows = rows[m + 1:]
+    assert all(1 <= l <= r <= n for l, r in windows)
+
+    @cache
+    def solve(mask):
+        if not mask:
+            return ()
+        rank = mask.bit_count()
+        choices = []
+        for v, (l, r) in enumerate(windows):
+            if mask >> v & 1 and l <= rank <= r and not (outgoing[v] & mask):
+                prefix = solve(mask ^ (1 << v))
+                if prefix is not None:
+                    choices.append(prefix + (v,))
+        # Each fixture must have a unique answer for exact comparison.
+        assert len(choices) <= 1
+        return choices[0] if choices else None
+
+    order = solve((1 << n) - 1)
+    assert order is not None
+    return ["Yes"] + [order.index(v) + 1 for v in range(n)]
+
+
+def _simple_cycle_counts(rows):
+    n, m = rows[0]
+    assert 2 <= n <= 20 and 2 <= m == len(rows) - 1 <= 200000
+    edges = [[] for _ in range(n)]
+    for eid, (i, j) in enumerate(rows[1:]):
+        assert 1 <= i < j <= n
+        edges[i - 1].append((j - 1, eid))
+        edges[j - 1].append((i - 1, eid))
+
+    def paths(first, v, seen, last):
+        ans = 0
+        for u, eid in edges[v]:
+            if eid == last:
+                continue
+            if u == first:
+                ans += 1
+            elif u > first and u not in seen:
+                ans += paths(first, u, seen | {u}, eid)
+        return ans
+
+    directed = sum(paths(v, v, {v}, -1) for v in range(n))
+    assert directed % 2 == 0
+    return [directed // 2 % 998244353]
+
+
+def _sparse_grid_components(rows):
+    h, w, k = rows[0]
+    blocked = {tuple(pair) for pair in rows[1:]}
+    assert 1 <= h <= 200000 and 1 <= w <= 200000 and len(blocked) == k == len(rows) - 1 <= 200000
+    assert all(1 <= i <= h and 1 <= j <= w for i, j in blocked)
+    assert (1, 1) not in blocked and (h, w) not in blocked
+    reached = {(1, 1)}
+    queue = list(reached)
+    for i, j in queue:
+        for v in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+            if 1 <= v[0] <= h and 1 <= v[1] <= w and v not in blocked and v not in reached:
+                reached.add(v)
+                queue.append(v)
+    return ["Yes" if (h, w) in reached else "No"]
+
+
 def independent(plan, data):
     if plan["verify_id"] == "vertex_deletion_components":
         return str(_vertex_deletion_components(data))
@@ -549,6 +644,10 @@ def independent(plan, data):
     if plan["verify_id"] == "shortest_nonzero_paths":
         return " ".join(map(str, _shortest_nonzero_paths(data)))
     oracle = {
+        "simple_cycle_counts": _simple_cycle_counts,
+        "sparse_grid_components": _sparse_grid_components,
+        "near_tree_simple_paths": _near_tree_simple_paths,
+        "windowed_topological_order": _windowed_topological_order,
         "ordered_label_cut": _ordered_label_cut,
         "tree_path_coverage": _tree_path_coverage,
         "steiner_tree_extension": _steiner_tree_extension,

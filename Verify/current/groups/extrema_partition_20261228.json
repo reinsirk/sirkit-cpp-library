@@ -1,0 +1,58 @@
+{
+  "entries": [
+    {
+      "id": "extrema_partition",
+      "libraries": [
+        "Algorithm/Extrema_Partition.cpp"
+      ],
+      "driver": "Verify/current/drivers/extrema_partition_main.cpp",
+      "title": "Zonal Score Minimization",
+      "problem_url": "https://atcoder.jp/contests/abc480/tasks/abc480_g",
+      "selection_reason": "長さ2以上の区間に分割し、各区間の最大値と最小値の差の総和を最小化する。上限を列の長さにして最小費用を照合できる。",
+      "reference_url": "https://atcoder.jp/contests/abc480/editorial/27153",
+      "coverage": [
+        "最大値と最小値を両方使う費用の最小化",
+        "許される長さの下限が2のときの遷移",
+        "同じ値が続く場合と大小の入れ替わり"
+      ],
+      "limitations": "問題の出力は最小費用のみ。境界列、長さの上限、分割不能、負の値、費用関数や定額費用の変更、64ビットの境界は補足テストで確認する。",
+      "samples": [
+        {
+          "input": "5\n1 3 6 8 9\n",
+          "output": "5\n",
+          "source": "https://atcoder.jp/contests/abc480/tasks/abc480_g",
+          "origin": "ABC480 G 公式入力例1。"
+        },
+        {
+          "input": "6\n1 4 2 8 7 9\n",
+          "output": "5\n",
+          "source": "https://atcoder.jp/contests/abc480/tasks/abc480_g",
+          "origin": "ABC480 G 公式入力例2。"
+        },
+        {
+          "input": "7\n10 480 10 480 480 10 480\n",
+          "output": "470\n",
+          "source": "https://atcoder.jp/contests/abc480/tasks/abc480_g",
+          "origin": "ABC480 G 公式入力例3。"
+        },
+        {
+          "input": "2\n1000000000 1\n",
+          "output": "999999999\n",
+          "origin": "独自例。全体を1区間として使うしかなく、値の差が制約内で最大になる。"
+        },
+        {
+          "input": "9\n8 8 8 1 1 4 4 6 6\n",
+          "output": "0\n",
+          "origin": "独自例。同じ値のまとまりごとに区間を切れば費用が0になる。"
+        },
+        {
+          "input": "41\n1 8 4 11 7 13 20 16 12 19 25 21 28 24 31 37 33 40 36 32 49 45 41 48 44 61 57 53 60 56 62 69 65 61 68 74 81 77 73 80 86\n",
+          "output": "71\n",
+          "origin": "独自例。値が上下しながら増えていく列。全ての切り方を調べる動的計画法で最小費用を確認。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line"
+    }
+  ]
+}

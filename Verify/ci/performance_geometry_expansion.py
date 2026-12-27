@@ -4,6 +4,7 @@
 from math import gcd, hypot, pi, sqrt
 
 LIBRARY_VERIFY_IDS = {
+    "Geometry/Radius_Pairs.cpp": "radius_pairs",
     "Geometry/Circle_Tangents.cpp": "circle_tangents_yuki3344",
     "Geometry/Orthogonal_Polygon_Coverage.cpp": "orthogonal_polygon_coverage",
     "Geometry/Circle_Polygon_Intersection.cpp": "circle_polygon_intersection",
@@ -17,6 +18,11 @@ LIBRARY_VERIFY_IDS = {
     "Geometry/Static_Cuboid_Sum.cpp": "static_cuboid_sum_box_in_box",
 }
 PROFILES = {
+    "radius_pairs": (
+        ("horizontal_neighbors", {"n": 200000}, {"n": 19},
+         "Consecutive integer points with radius two. Each has the next one or two points as neighbors."),
+        ("separated_pairs", {"n": 200000}, {"n": 30},
+         "Distinct cells have a gap greater than five. Points within a cell lie exactly five units apart.")),
     "circle_tangents_yuki3344": (
         ("near_contact_parallel_centers", {"n": 200000}, {"n": 17},
          "Centers are one unit farther apart than the combined radii, with moving common y coordinates."),
@@ -76,6 +82,7 @@ PROFILES = {
          "A concave orthogonal polygon keeps three full quadrants inside the disk.")),
 }
 VALIDITY = {
+    "radius_pairs": "ABC234 Ex. 1<=N<=200000, 1<=K<=1500000000, integer coordinates in [0,10^9], at most 400000 output pairs.",
     "circle_tangents_yuki3344": "1<=T<=200000, integer center coordinates in [-100,100], 0<r1<=r2<=100, circles are strictly separated.",
     "orthogonal_polygon_coverage": "N,Q<=100000, total vertices <=400000; valid rectangles within[0,1e5]^2.",
     "convex_polygon_locator": "N,Q<=200000; distinct edges turn strictly left; coordinates lie in[-1e9,1e9].",
@@ -336,8 +343,31 @@ def circle_polygon_cases(plan, inp, out):
     out.line(f"{pi * (radius * radius * fraction):.12f}")
 
 
+def radius_pairs_cases(plan, inp, out):
+    n = plan["dimensions"]["n"]
+    if plan["scenario"] == "horizontal_neighbors":
+        inp.line(n, 2)
+        for i in range(n):
+            inp.line(i, 0)
+        out.line(2 * n - 3)
+        for i in range(1, n):
+            for j in range(i + 1, min(n, i + 2) + 1):
+                out.line(i, j)
+    else:
+        half = n // 2
+        inp.line(n, 5)
+        for shift in (0, 1):
+            for i in range(half):
+                cell = i * 65537 % half
+                inp.line(cell % 1000 * 10 + 3 * shift, cell // 1000 * 10 + 4 * shift)
+        out.line(half)
+        for i in range(1, half + 1):
+            out.line(i, i + half)
+
+
 def generate(plan, inp, out):
     generators = {
+        "radius_pairs": radius_pairs_cases,
         "circle_tangents_yuki3344": circle_tangents_cases,
         "convex_polygon_locator": convex_polygon_cases,
         "circle_polygon_intersection": circle_polygon_cases,

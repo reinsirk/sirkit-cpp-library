@@ -1,0 +1,36 @@
+{
+  "entries": [
+    {
+      "id": "interval_set_intersections",
+      "libraries": [
+        "Algorithm/Interval_Set_Intersections.cpp"
+      ],
+      "driver": "Verify/current/drivers/interval_set_intersections_main.cpp",
+      "title": "G - AtCoder Office",
+      "problem_url": "https://atcoder.jp/contests/abc365/tasks/abc365_g",
+      "selection_reason": "入退室時刻から人ごとの滞在区間を作る。指定された2人の滞在時間の重なりをまとめて求める。",
+      "coverage": [
+        "多数の区間集合に対する共通部分の長さ",
+        "区間数が異なる2組の照会",
+        "入力順への復元と同一照会の反復"
+      ],
+      "limitations": "同一集合の指定、未整列の区間、重複・接触、負の時刻と64ビット両端の差は独立参照テストで確認する。",
+      "samples": [
+        {
+          "input": "3 8\n10 1\n20 2\n30 1\n40 3\n60 3\n70 1\n80 2\n90 1\n3\n1 2\n1 3\n2 3\n",
+          "output": "20\n0\n20\n",
+          "source": "https://atcoder.jp/contests/abc365/tasks/abc365_g",
+          "origin": "ABC365 G 公式入力例1。"
+        },
+        {
+          "input": "10 20\n10257 9\n10490 4\n19335 1\n25893 5\n32538 9\n33433 3\n38522 9\n40629 9\n42896 5\n52106 1\n53024 3\n55610 5\n56721 9\n58286 9\n63128 3\n70513 3\n70977 4\n74936 5\n79883 9\n95116 9\n7\n1 3\n3 9\n1 9\n4 9\n1 5\n5 9\n3 5\n",
+          "output": "18673\n2107\n15310\n25720\n17003\n10317\n16848\n",
+          "source": "https://atcoder.jp/contests/abc365/tasks/abc365_g",
+          "origin": "ABC365 G 公式入力例2。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line"
+    }
+  ]
+}

@@ -1,6 +1,20 @@
 {
   "format": 1,
   "files": {
+    "Graph/Topological_Order_Counter.cpp": {
+      "sha256": "305f20346e2e3a48ab80ff184e99dcadce26310823d86925a1bc36e99d65021b",
+      "regions": [
+        {"line": 190, "reason": "行全体が説明コメントで、実行される文はない。"},
+        {"line": 201, "reason": "行全体が説明コメントで、実行される文はない。"}
+      ]
+    },
+    "String/LCS_Automaton.cpp": {
+      "sha256": "95b7eedc9551b3d67ac7252c6554e8fa3c01ed1a5b65c6868ad7443ab2e8c7d3",
+      "regions": [
+        {"line": 204, "reason": "#else は前処理指令だけの行。続く文は検査を省略したテストでも実測した。"},
+        {"line": 248, "reason": "行全体が説明コメントで、実行される文はない。"}
+      ]
+    },
     "Algorithm/Isotonic_Regression.cpp": {
       "sha256": "99ddbefeca6161983225ccbf06196fee149fc51d7c1a827b7572e3e271c104e3",
       "regions": [

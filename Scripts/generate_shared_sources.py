@@ -100,6 +100,15 @@ FAMILY_BUNDLES = {
 MERGED_BUNDLES = {
     **FAMILY_BUNDLES,
     **{target: (entry,) for target, entry in BUNDLES.items()},
+    "DataStructure/Orthogonal_Range_Index.cpp": (
+        ("DataStructure/Wavelet_Matrix.cpp", "ウェーブレット行列"),
+        ("Algorithm/Radix_sort.cpp", "基数ソート"),
+    ),
+    "Graph/Sparse_Grid_Components.cpp": (("Algorithm/Radix_sort.cpp", "基数ソート"),),
+    "String/Approximate_Tandem_Repeats.cpp": (
+        ("String/Suffix_Array.cpp", "接尾辞配列"),
+        ("DataStructure/Static_Range_Minimum.cpp", "静的区間最小値"),
+    ),
     "Algorithm/Three_Sum.cpp": (
         ("Math/NTT.cpp", "NTT"),
         ("Algorithm/Radix_sort.cpp", "基数ソート"),

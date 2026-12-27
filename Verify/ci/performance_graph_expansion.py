@@ -8,6 +8,10 @@ from math import comb, factorial
 import random
 
 LIBRARY_VERIFY_IDS = {
+    "Graph/Simple_Cycle_Counts.cpp": "simple_cycle_counts",
+    "Graph/Sparse_Grid_Components.cpp": "sparse_grid_components",
+    "Graph/Near_Tree_Simple_Paths.cpp": "near_tree_simple_paths",
+    "Graph/Windowed_Topological_Order.cpp": "windowed_topological_order",
     "Graph/Ordered_Label_Cut.cpp": "ordered_label_cut",
     "Graph/Tree_Path_Coverage.cpp": "tree_path_coverage",
     "Graph/Steiner_Tree_Extension.cpp": "steiner_tree_extension",
@@ -115,6 +119,26 @@ LIBRARY_VERIFY_IDS = {
 }
 
 PROFILES = {
+    "simple_cycle_counts": (
+        ("parallel_ring", {"n": 20}, {"n": 7},
+         "Either take two copies of one edge, or take one edge from each bundle all around the ring."),
+        ("square_path", {"n": 20}, {"n": 9},
+         "Edges of steps one and two. A cycle spans a contiguous interval of at least three vertices, with a unique route up to reversal.")),
+    "sparse_grid_components": (
+        ("anti_diagonal", {"n": 200000}, {"n": 19},
+         "Each move changes row plus column by one. The forbidden sum separates the corners."),
+        ("free_border", {"n": 200000}, {"n": 20},
+         "Unsorted interior obstacles leave the top row and rightmost column open.")),
+    "near_tree_simple_paths": (
+        ("serial_triangles", {"n": 200000}, {"n": 15},
+         "Choose for each disjoint path segment whether to bypass its middle vertex. Counts are binomial."),
+        ("fan_shortcuts", {"n": 200000}, {"n": 11},
+         "After leaving vertex 1 a simple path can only advance along the chain. Each first step gives a distinct length.")),
+    "windowed_topological_order": (
+        ("forced_chain", {"n": 200000}, {"n": 15},
+         "Unit steps force the natural order. All length-two arcs respect this order."),
+        ("nested_deadlines", {"n": 200000}, {"n": 17},
+         "One vertex is forced to rank 1 and the next to rank 2, continuing to the unique reverse order.")),
     "ordered_label_cut": (
         ("pinned_ramps", {"n": 20}, {"n": 3},
          "Successive anchors differ by their separation. Unit steps are uniquely optimal in each row."),
@@ -663,6 +687,10 @@ PROFILES = {
 }
 
 VALIDITY = {
+    "simple_cycle_counts": "ABC411 G. 2<=N<=20, 2<=M<=200000, undirected edges with 1<=u<v<=N. Parallel edges allowed.",
+    "sparse_grid_components": "ABC413 G. H=W=N<=200000, K<=200000 distinct obstacles excluding both opposite corners; four neighbors.",
+    "near_tree_simple_paths": "ABC419 G. Connected simple undirected graph with 2<=N<=200000, N-1<=M<=N+20 and 1<=U<V<=N.",
+    "windowed_topological_order": "ABC304 Ex. 2<=N<=200000, 0<=M<=400000 distinct arcs with no loops, inclusive rank bounds in [1,N].",
     "ordered_label_cut": "ABC347 G. 1<=N<=20, N by N integers in [0,5].",
     "tree_path_coverage": "ABC369 G. Tree with 2<=N<=200000, 1<=U<V<=N, edge lengths in [1,10^9].",
     "steiner_tree_extension": "ABC364 G. Connected, 2<=N<=4000, N-1<=M<=8000, 2<=K<=min(10,N), 1<=A<B<=N, costs in [1,10^9].",
@@ -2684,12 +2712,80 @@ def _gomory_hu_tree(inp, out, n, scenario):
         out.line(1)
 
 
+def _near_tree_simple_paths(inp, out, n, scenario):
+    triangles = scenario == "serial_triangles"
+    k = min(21, (n - 1) // 2 if triangles else n - 2)
+    inp.line(n, n - 1 + k)
+    for i in range(1, n):
+        inp.line(i, i + 1)
+    for i in range(k):
+        if triangles:
+            inp.line(2 * i + 1, 2 * i + 3)
+        else:
+            inp.line(1, i + 3)
+    counts = [0] * (n - 1)
+    for saved in range(k + 1):
+        counts[-1 - saved] = comb(k, saved) if triangles else 1
+    out.line(*counts)
+
+
+def _windowed_topological_order(inp, out, n, scenario):
+    chain = scenario == "forced_chain"
+    inp.line(n, 2 * n - 3 if chain else 0)
+    if chain:
+        for length in (1, 2):
+            for v in range(1, n - length + 1):
+                inp.line(v, v + length)
+    for v in range(n):
+        inp.line(1, n if chain else n - v)
+    out.line("Yes")
+    out.line(*(range(1, n + 1) if chain else range(n, 0, -1)))
+
+
+def _simple_cycle_counts(inp, out, n, scenario):
+    if scenario == "parallel_ring":
+        multiplicity = 10000 if n == 20 else 3
+        inp.line(n, multiplicity * n)
+        for _ in range(multiplicity):
+            for u in range(1, n):
+                inp.line(u, u + 1)
+            inp.line(1, n)
+        out.line((n * comb(multiplicity, 2) + multiplicity ** n) % 998244353)
+    else:
+        inp.line(n, 2 * n - 3)
+        for i in range(1, n):
+            for j in range(i + 1, min(n, i + 2) + 1):
+                inp.line(i, j)
+        out.line(comb(n - 1, 2))
+
+
+def _sparse_grid_components(inp, out, n, scenario):
+    if scenario == "anti_diagonal":
+        inp.line(n, n, n)
+        for i in range(n):
+            inp.line(i + 1, n - i)
+        out.line("No")
+    else:
+        inp.line(n, n, n - 2)
+        for i in range(n - 3, -1, -1):
+            inp.line(i + 2, 2 + i * 65537 % (n - 2))
+        out.line("Yes")
+
+
 def generate(plan: dict, inp, out) -> None:
     identifier = plan["verify_id"]
     scenario = plan["scenario"]
     dimensions = plan["dimensions"]
     n = dimensions["n"]
-    if identifier == "ordered_label_cut":
+    if identifier == "simple_cycle_counts":
+        _simple_cycle_counts(inp, out, n, scenario)
+    elif identifier == "sparse_grid_components":
+        _sparse_grid_components(inp, out, n, scenario)
+    elif identifier == "near_tree_simple_paths":
+        _near_tree_simple_paths(inp, out, n, scenario)
+    elif identifier == "windowed_topological_order":
+        _windowed_topological_order(inp, out, n, scenario)
+    elif identifier == "ordered_label_cut":
         _ordered_label_cut(inp, out, n, scenario)
     elif identifier == "tree_path_coverage":
         _tree_path_coverage(inp, out, n, scenario)

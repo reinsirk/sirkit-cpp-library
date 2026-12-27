@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 LIBRARY_VERIFY_IDS = {
+    "Algorithm/Extrema_Partition.cpp": "extrema_partition",
+    "String/Approximate_Tandem_Repeats.cpp": "approximate_tandem_repeats",
+    "Algorithm/Interval_Set_Intersections.cpp": "interval_set_intersections",
+    "String/LCS_Automaton.cpp": "lcs_automaton",
     "Algorithm/Prefix_Pair_Mo.cpp": "prefix_pair_mo",
     "Algorithm/Range_Knapsack.cpp": "range_knapsack",
     "Algorithm/Dominance_Chain_Cover.cpp": "dominance_chain_cover",
@@ -103,6 +107,26 @@ _MEDIAN_PROFILES = (
 _MEDIAN_BOUNDS = "1<=N<=1000, all values are integers in [-1000,1000]."
 
 PROFILES = {
+    "extrema_partition": (
+        ("alternating_limits", {"n": 200000}, {"n": 53},
+         "Each admissible block contains both extremes. Taking the whole array pays their difference once."),
+        ("equal_pairs", {"n": 200000}, {"n": 46},
+         "Two copies per value give a feasible partition of cost zero, which is a lower bound.")),
+    "approximate_tandem_repeats": (
+        ("one_changed", {"n": 200000}, {"n": 51},
+         "At period d, count length 2d windows that contain the unique exceptional position."),
+        ("distinct_values", {"n": 200000}, {"n": 39},
+         "Any two positions differ. Exactly the N-1 periods of length one contribute.")),
+    "interval_set_intersections": (
+        ("staggered_shifts", {"n": 500, "rounds": 200, "q": 200000}, {"n": 12, "rounds": 4, "q": 83},
+         "Everyone stays for N ticks in each round. Subtract the arrival offset from N for the overlap."),
+        ("serial_visitors", {"n": 200000, "rounds": 50000, "q": 200000}, {"n": 28, "rounds": 17, "q": 47},
+         "Each guest overlaps with the host for one tick and never meets the next guest.")),
+    "lcs_automaton": (
+        ("distinct_letters", {"n": 10, "m": 100}, {"n": 6, "m": 7},
+         "Count by the full vector of prefix LCS lengths. Ordinary dynamic programming gives the next row."),
+        ("one_letter", {"n": 10, "m": 100}, {"n": 4, "m": 8},
+         "The LCS length counts occurrences of a single letter, capped at the pattern length.")),
     "prefix_pair_mo": (
         ("interleaved_ranks", {"n": 100000, "k": 10000}, {"n": 17, "k": 32},
          "Even and odd progressions interleave. The absolute differences on each side sum to perfect squares."),
@@ -555,6 +579,10 @@ PROFILES = {
 }
 
 VALIDITY = {
+    "extrema_partition": "ABC480 G. 2<=N<=200000, values in [1,10^9], every block has length at least two.",
+    "approximate_tandem_repeats": "ABC485 G. 2<=N<=200000, values in [1,10^9], exactly one mismatch between adjacent equal-length intervals.",
+    "interval_set_intersections": "ABC365 G. 2<=N,M<=200000, strictly increasing timestamps in [1,10^9], even toggles per person, 1<=Q<=200000 and 1<=A<B<=N.",
+    "lcs_automaton": "ABC391 G. 1<=N<=10, 1<=M<=100, fixed pattern of N lowercase letters, counts modulo 998244353.",
     "prefix_pair_mo": "ABC384 G. 1<=N<=100000, 1<=K<=10000, both length-N arrays in [0,2*10^8], 1<=X,Y<=N.",
     "range_knapsack": "ABC426 G. N<=20000, Q<=200000, W,C in [1,500], V in [1,10^9].",
     "dominance_chain_cover": "ABC457 G. N<=300000, distinct (T,X) in [0,300000]^2.",
@@ -2052,7 +2080,99 @@ def _edit_alignment(inp, out, n, scenario):
         out.line(2)
 
 
+def _interval_set_intersections(inp, out, n, rounds, q, scenario):
+    if scenario == "serial_visitors":
+        inp.line(n, 4 * rounds)
+        for i in range(rounds):
+            for offset, guest in enumerate((1, i + 2, 1, i + 2), 1):
+                inp.line(4 * i + offset, guest)
+        inp.line(q)
+        for i in range(q):
+            guest = 2 + (i // 2) % rounds
+            if i % 2 == 0:
+                inp.line(1, guest)
+                out.line(1)
+            else:
+                inp.line(guest, guest + 1)
+                out.line(0)
+        return
+
+    inp.line(n, 2 * rounds * n)
+    for tick in range(2 * rounds * n):
+        inp.line(tick + 1, tick % n + 1)
+    inp.line(q)
+    a, b = 1, 2
+    for _ in range(q):
+        inp.line(a, b)
+        out.line(rounds * (n - (b - a)))
+        b += 1
+        if b > n:
+            a = a + 1 if a + 1 < n else 1
+            b = a + 1
+
+
+def _lcs_automaton(inp, out, n, m, scenario):
+    from math import comb
+
+    mod = 998244353
+    inp.line(n, m)
+    answer = [0] * (n + 1)
+    if scenario == "one_letter":
+        inp.line("a" * n)
+        for hits in range(m + 1):
+            answer[min(hits, n)] += comb(m, hits) * pow(25, m - hits, mod)
+    else:
+        pattern = "abcdefghijklmnopqrstuvwxyz"[:n]
+        inp.line(pattern)
+        transitions = {}
+        dp = {(0,) * (n + 1): 1}
+        for _ in range(m):
+            updated = {}
+            for row, count in dp.items():
+                if row not in transitions:
+                    successors = {row: 26 - n}
+                    for letter in pattern:
+                        nxt = [0]
+                        for j, c in enumerate(pattern, 1):
+                            nxt.append(max(row[j], nxt[-1], row[j - 1] + (letter == c)))
+                        key = tuple(nxt)
+                        successors[key] = successors.get(key, 0) + 1
+                    transitions[row] = successors
+                for dest, ways in transitions[row].items():
+                    updated[dest] = (updated.get(dest, 0) + count * ways) % mod
+            dp = updated
+        for row, count in dp.items():
+            answer[row[-1]] += count
+    out.line(*(value % mod for value in answer))
+
+
+def _extrema_partition(inp, out, n, scenario):
+    inp.line(n)
+    if scenario == "equal_pairs":
+        inp.line(*(1 + (i // 2 * 65537) % 1000000000 for i in range(n)))
+        out.line(0)
+    else:
+        inp.line(*(1 if i % 2 else 1000000000 for i in range(n)))
+        out.line(999999999)
+
+
+def _approximate_tandem_repeats(inp, out, n, scenario):
+    inp.line(n)
+    if scenario == "distinct_values":
+        inp.line(*range(1, n + 1))
+        out.line(n - 1)
+    else:
+        p = n // 2
+        inp.line(*(1 + (i == p) for i in range(n)))
+        out.line(sum(min(p, n - 2 * d) - max(0, p - 2 * d + 1) + 1
+                     for d in range(1, n // 2 + 1)))
+
+
 _GENERATORS = {
+    "extrema_partition": _extrema_partition,
+    "approximate_tandem_repeats": _approximate_tandem_repeats,
+    "interval_set_intersections": _interval_set_intersections,
+    "lcs_automaton": _lcs_automaton,
     "prefix_pair_mo": _prefix_pair_mo,
     "range_knapsack": _range_knapsack,
     "dominance_chain_cover": _dominance_chain_cover,

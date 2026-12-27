@@ -69,6 +69,7 @@ python3 Scripts/generate_geometry.py --check
 | --- | --- |
 | [geometory.cpp](geometory.cpp) | 従来の全機能版 |
 | [Nearest_Two_points.cpp](Nearest_Two_points.cpp) | 最近点対 |
+| [Radius_Pairs.cpp](Radius_Pairs.cpp) | [ABC234 Ex - Enumerate Pairs](../Verify/current/submissions/radius_pairs.cpp) |
 | [angle_sort.cpp](angle_sort.cpp) | 偏角順の比較・ソート |
 | [Manhattan_MST.cpp](Manhattan_MST.cpp) | [マンハッタン最小全域木](../Document/manhattan_mst.md) |
 | [Rectangle_Sum.cpp](Rectangle_Sum.cpp) | [長方形内の重みの和](../Document/rectangle_sum.md) |

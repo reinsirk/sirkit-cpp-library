@@ -6023,6 +6023,63 @@
       }
     },
     {
+      "id": "approximate_tandem_repeats",
+      "libraries": [
+        "String/Approximate_Tandem_Repeats.cpp"
+      ],
+      "driver": "Verify/current/drivers/approximate_tandem_repeats_main.cpp",
+      "title": "Similar Adjacent Subarrays",
+      "problem_url": "https://atcoder.jp/contests/abc485/tasks/abc485_g",
+      "selection_reason": "長さの等しい隣接2区間をすべて調べ、対応する要素がちょうど1か所異なる出現の総数を求める。",
+      "coverage": [
+        "整数列の隣接2区間のハミング距離",
+        "重なる出現と末尾を含む出現",
+        "区間長ごとの出現数の総和"
+      ],
+      "limitations": "公式問題では不一致数が1の場合の総数を調べる。長さごとの内訳、文字列、完全一致や2か所以上の不一致はローカルで検査する。",
+      "samples": [
+        {
+          "input": "7\n1 2 1 3 1 2 1\n",
+          "output": "10\n",
+          "source": "https://atcoder.jp/contests/abc485/tasks/abc485_g",
+          "origin": "ABC485 G 公式入力例1。"
+        },
+        {
+          "input": "2\n1000000000 1000000000\n",
+          "output": "0\n",
+          "source": "https://atcoder.jp/contests/abc485/tasks/abc485_g",
+          "origin": "ABC485 G 公式入力例2。"
+        },
+        {
+          "input": "6\n1 2 3 1 2 4\n",
+          "output": "6\n",
+          "source": "https://atcoder.jp/contests/abc485/tasks/abc485_g",
+          "origin": "ABC485 G 公式入力例3。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [],
+      "group": "approximate_tandem_repeats_20261228",
+      "source_hashes": {
+        "String/Approximate_Tandem_Repeats.cpp": "d080a3845745ef5ed65b28fcab054a2fac543b7ac700b0d957bd426910a151b3"
+      },
+      "submission_sha256": "0d4652ad5ba2587d68b4e9012053bc3045eb13ee3d4eafcddfa7de4ad696936c",
+      "submission": "Verify/current/submissions/approximate_tandem_repeats.cpp",
+      "bytes": 45268,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "7a6abb169ac2c75945a4842598d188a5d6f11b2d484e511d257647807357ea0c",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "automaton_shortest_path_hopscotch",
       "libraries": [
         "Graph/Automaton_Shortest_Path.cpp"
@@ -65998,9 +66055,10 @@
       "reference_url": "https://info.atcoder.jp/entry/algorithm_lectures/index",
       "evidence_url": "https://judge.yosupo.jp/problem/range_kth_smallest",
       "coverage": [
-        "kth_smallest"
+        "kth_smallest",
+        "kth_smallest_batch"
       ],
-      "limitations": "416581は現行通常版のAC139ms。提出時の本体/main/共通IOは本文と照合済み。通常版は再提出不要。派生版のオンライン判定へ転記しない。",
+      "limitations": "符号なし32ビット整数の列を一括照会する。符号付き整数や値域の両端は補足テストで確認する。",
       "samples": [
         {
           "input": "5 3\n1 4 0 1 3\n0 5 2\n1 3 1\n3 4 0\n",
@@ -66873,15 +66931,15 @@
         ]
       },
       "source_hashes": {
-        "DataStructure/Wavelet_Matrix.cpp": "8e89f5cae5af941de4c257928cde620b1a40353e6100aebcb0f20b11d1961ed1"
+        "DataStructure/Wavelet_Matrix.cpp": "477aae0305b204a4129fe6c86068702fff99cd1979f672c1a176241b133d8bbb"
       },
-      "submission_sha256": "8868545dd07f6d497e7f8a4ce8e78780c318fd5e2cb3b76b450246bae728673a",
+      "submission_sha256": "a3d08e7d012730e23a5e35324aef7cdb489c84740eee280f69cd84a0deddee6c",
       "submission": "Verify/current/submissions/wavelet_kth.cpp",
-      "bytes": 38193,
-      "judge_status": "AC",
+      "bytes": 50490,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "a1a16532d28d5b69e7abee5fae326847ce41e651fe1beeb9c020a4ab1c13735f",
+      "driver_sha256": "fb4e47a74a530e4a9d23f66ed07adaf6b0c825970537659bd6363555aeb71b5a",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -66905,9 +66963,10 @@
       "reference_url": "https://info.atcoder.jp/entry/algorithm_lectures/index",
       "evidence_url": "https://judge.yosupo.jp/problem/static_range_frequency",
       "coverage": [
-        "rank"
+        "rank",
+        "rank_batch"
       ],
-      "limitations": "416580は現行通常版のAC312ms。提出時の本体/main/共通IOは本文と照合済み。通常版は再提出不要。派生版のオンライン判定へ転記しない。",
+      "limitations": "符号なし32ビット整数の列を一括照会する。符号付き整数や値域の両端は補足テストで確認する。",
       "samples": [
         {
           "input": "5 5\n1 4 0 1 3\n0 5 1\n1 3 1\n3 4 1\n2 2 0\n0 5 8\n",
@@ -67416,15 +67475,15 @@
         ]
       },
       "source_hashes": {
-        "DataStructure/Wavelet_Matrix.cpp": "8e89f5cae5af941de4c257928cde620b1a40353e6100aebcb0f20b11d1961ed1"
+        "DataStructure/Wavelet_Matrix.cpp": "477aae0305b204a4129fe6c86068702fff99cd1979f672c1a176241b133d8bbb"
       },
-      "submission_sha256": "ee1f7fd1e70fe5b03f2fbc6faab6a18a0fcffec373de8d689c40ebe8ef2fffb7",
+      "submission_sha256": "b8f6b57c9c193a6d2a37bddd8d7382bb7e96ff92521354c33c7991c34600bd8c",
       "submission": "Verify/current/submissions/wavelet_frequency.cpp",
-      "bytes": 38223,
-      "judge_status": "AC",
+      "bytes": 50778,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "7571e9729ca30db1e4eab5bce7b2adb0622fca9719df3d96a2331b7d8d41866e",
+      "driver_sha256": "f2a9f5cdbd2b777ad6f2c3bc060304d641531043e2f00981aac9c8a8516d281c",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -154649,6 +154708,78 @@
       }
     },
     {
+      "id": "extrema_partition",
+      "libraries": [
+        "Algorithm/Extrema_Partition.cpp"
+      ],
+      "driver": "Verify/current/drivers/extrema_partition_main.cpp",
+      "title": "Zonal Score Minimization",
+      "problem_url": "https://atcoder.jp/contests/abc480/tasks/abc480_g",
+      "selection_reason": "長さ2以上の区間に分割し、各区間の最大値と最小値の差の総和を最小化する。上限を列の長さにして最小費用を照合できる。",
+      "reference_url": "https://atcoder.jp/contests/abc480/editorial/27153",
+      "coverage": [
+        "最大値と最小値を両方使う費用の最小化",
+        "許される長さの下限が2のときの遷移",
+        "同じ値が続く場合と大小の入れ替わり"
+      ],
+      "limitations": "問題の出力は最小費用のみ。境界列、長さの上限、分割不能、負の値、費用関数や定額費用の変更、64ビットの境界は補足テストで確認する。",
+      "samples": [
+        {
+          "input": "5\n1 3 6 8 9\n",
+          "output": "5\n",
+          "source": "https://atcoder.jp/contests/abc480/tasks/abc480_g",
+          "origin": "ABC480 G 公式入力例1。"
+        },
+        {
+          "input": "6\n1 4 2 8 7 9\n",
+          "output": "5\n",
+          "source": "https://atcoder.jp/contests/abc480/tasks/abc480_g",
+          "origin": "ABC480 G 公式入力例2。"
+        },
+        {
+          "input": "7\n10 480 10 480 480 10 480\n",
+          "output": "470\n",
+          "source": "https://atcoder.jp/contests/abc480/tasks/abc480_g",
+          "origin": "ABC480 G 公式入力例3。"
+        },
+        {
+          "input": "2\n1000000000 1\n",
+          "output": "999999999\n",
+          "origin": "独自例。全体を1区間として使うしかなく、値の差が制約内で最大になる。"
+        },
+        {
+          "input": "9\n8 8 8 1 1 4 4 6 6\n",
+          "output": "0\n",
+          "origin": "独自例。同じ値のまとまりごとに区間を切れば費用が0になる。"
+        },
+        {
+          "input": "41\n1 8 4 11 7 13 20 16 12 19 25 21 28 24 31 37 33 40 36 32 49 45 41 48 44 61 57 53 60 56 62 69 65 61 68 74 81 77 73 80 86\n",
+          "output": "71\n",
+          "origin": "独自例。値が上下しながら増えていく列。全ての切り方を調べる動的計画法で最小費用を確認。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "extrema_partition_20261228",
+      "source_hashes": {
+        "Algorithm/Extrema_Partition.cpp": "84aea26050c77fb0c231bbee1cf081119ca1d083ac15addd54b1962cf6bba42d"
+      },
+      "submission_sha256": "0d276a5ea7e64805ae405173b70db542802565d162fe5b17c5ec007d3e8c785b",
+      "submission": "Verify/current/submissions/extrema_partition.cpp",
+      "bytes": 28723,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "83c996fd14f6e5f1efdb3560671072247c094b80bbc55dfd7908b820d8640171",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "extremum_search",
       "libraries": [
         "Algorithm/Extremum_Search.cpp"
@@ -178612,6 +178743,56 @@
       }
     },
     {
+      "id": "interval_set_intersections",
+      "libraries": [
+        "Algorithm/Interval_Set_Intersections.cpp"
+      ],
+      "driver": "Verify/current/drivers/interval_set_intersections_main.cpp",
+      "title": "G - AtCoder Office",
+      "problem_url": "https://atcoder.jp/contests/abc365/tasks/abc365_g",
+      "selection_reason": "入退室時刻から人ごとの滞在区間を作る。指定された2人の滞在時間の重なりをまとめて求める。",
+      "coverage": [
+        "多数の区間集合に対する共通部分の長さ",
+        "区間数が異なる2組の照会",
+        "入力順への復元と同一照会の反復"
+      ],
+      "limitations": "同一集合の指定、未整列の区間、重複・接触、負の時刻と64ビット両端の差は独立参照テストで確認する。",
+      "samples": [
+        {
+          "input": "3 8\n10 1\n20 2\n30 1\n40 3\n60 3\n70 1\n80 2\n90 1\n3\n1 2\n1 3\n2 3\n",
+          "output": "20\n0\n20\n",
+          "source": "https://atcoder.jp/contests/abc365/tasks/abc365_g",
+          "origin": "ABC365 G 公式入力例1。"
+        },
+        {
+          "input": "10 20\n10257 9\n10490 4\n19335 1\n25893 5\n32538 9\n33433 3\n38522 9\n40629 9\n42896 5\n52106 1\n53024 3\n55610 5\n56721 9\n58286 9\n63128 3\n70513 3\n70977 4\n74936 5\n79883 9\n95116 9\n7\n1 3\n3 9\n1 9\n4 9\n1 5\n5 9\n3 5\n",
+          "output": "18673\n2107\n15310\n25720\n17003\n10317\n16848\n",
+          "source": "https://atcoder.jp/contests/abc365/tasks/abc365_g",
+          "origin": "ABC365 G 公式入力例2。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "interval_set_intersections_20261228",
+      "source_hashes": {
+        "Algorithm/Interval_Set_Intersections.cpp": "00262674fecfa38b400a56184b9020b1ebda6cae6d8388bf20486860b9c0eb29"
+      },
+      "submission_sha256": "063474d78c75a17d69e9786514abb2303034d3c3d97252a471bed314190584ea",
+      "submission": "Verify/current/submissions/interval_set_intersections.cpp",
+      "bytes": 27075,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "bfa348a3c667616b6db2f78c4249c89993d6400845e733a80983e90b153a749a",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "interval_set_range_mex",
       "libraries": [
         "DataStructure/Interval_Set.cpp"
@@ -181537,6 +181718,65 @@
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "3612fd6a235584e04524bf87471f2cf4ab7403e82233afbefa6e9ed94105062f",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "lcs_automaton",
+      "libraries": [
+        "String/LCS_Automaton.cpp",
+        "Math/ModInt.cpp"
+      ],
+      "driver": "Verify/current/drivers/lcs_automaton_main.cpp",
+      "title": "Many LCS",
+      "problem_url": "https://atcoder.jp/contests/abc391/tasks/abc391_g",
+      "selection_reason": "固定文字列とのLCS長ごとに、英小文字で作れる長さMの文字列の個数を求める。",
+      "coverage": [
+        "英小文字26種類の遷移表の作成",
+        "同じ遷移先を持つ文字の集約",
+        "LCS長別の個数を998244353で割った余り"
+      ],
+      "limitations": "全256種類のバイト、空文字列、長さ64の固定文字列、状態数の上限、接頭辞ごとのLCS長はローカルで検査する。",
+      "samples": [
+        {
+          "input": "2 2\nab\n",
+          "output": "576 99 1\n",
+          "source": "https://atcoder.jp/contests/abc391/tasks/abc391_g",
+          "origin": "ABC391 G 公式入力例1。"
+        },
+        {
+          "input": "3 4\naaa\n",
+          "output": "390625 62500 3750 101\n",
+          "source": "https://atcoder.jp/contests/abc391/tasks/abc391_g",
+          "origin": "ABC391 G 公式入力例2。"
+        },
+        {
+          "input": "7 50\natcoder\n",
+          "output": "309810541 226923474 392073062 146769908 221445233 435648037 862664208 238437587\n",
+          "source": "https://atcoder.jp/contests/abc391/tasks/abc391_g",
+          "origin": "ABC391 G 公式入力例3。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [],
+      "group": "lcs_automaton_20261227",
+      "source_hashes": {
+        "String/LCS_Automaton.cpp": "95b7eedc9551b3d67ac7252c6554e8fa3c01ed1a5b65c6868ad7443ab2e8c7d3",
+        "Math/ModInt.cpp": "81406e7353102cad2c67c79940757fca24d15e9a1ef4726e475d08ef8b49e1b5"
+      },
+      "submission_sha256": "c990bdb0a2099925b6eeebf93dc2c61c502bd14fc5edd4a4405816f0254b1a97",
+      "submission": "Verify/current/submissions/lcs_automaton.cpp",
+      "bytes": 33899,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "4db6caee5420ce1241f39311097201636e4bf4e01ecf0c7a904ae0a4a06aaf87",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -238257,15 +238497,77 @@
         "memory_kib": 28096
       },
       "source_hashes": {
-        "Graph/Near_Tree_Distances.cpp": "c61ce0212fc6ca3b31a5b14f91f5cdf151156571a9248588df199d5457dd5604"
+        "Graph/Near_Tree_Distances.cpp": "cb2eac9ddb586645d0b5671fca81842cb39477482438741393550a37a3dc45f4"
       },
-      "submission_sha256": "fb929b950176b1f18118647151bc70078547135490d61e7b6e284d57b575dd8c",
+      "submission_sha256": "9ca01cd1771e26634bca7383e7856e333a2ab361234295da598a3a7af0b29742",
       "submission": "Verify/current/submissions/near_tree_distances.cpp",
-      "bytes": 24579,
-      "judge_status": "AC",
+      "bytes": 32311,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "8b250d93ec3b676b3c42b2db12debc97dc89e6b10173993f23de37af880543f5",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "near_tree_simple_paths",
+      "libraries": [
+        "Graph/Near_Tree_Simple_Paths.cpp"
+      ],
+      "driver": "Verify/current/drivers/near_tree_simple_paths_main.cpp",
+      "title": "Count Simple Paths 2",
+      "problem_url": "https://atcoder.jp/contests/abc419/tasks/abc419_g",
+      "selection_reason": "全域木に最大21本の辺を加えた無向グラフで、2頂点間の単純パスを長さごとに数える。",
+      "reference_url": "https://atcoder.jp/contests/abc419/editorial/13636",
+      "coverage": [
+        "near_tree_simple_path_counts",
+        "次数2の頂点が続く区間の縮約",
+        "同じ長さの異なるパスの集計"
+      ],
+      "limitations": "単純連結グラフの異なる2頂点が指定される。多重辺、自己ループ、非連結、同じ端点、列挙時の辺番号は別途全探索で照合する。",
+      "samples": [
+        {
+          "input": "5 6\n1 2\n1 3\n2 4\n3 4\n3 5\n4 5\n",
+          "output": "0 1 2 1\n",
+          "source": "https://atcoder.jp/contests/abc419/tasks/abc419_g",
+          "origin": "ABC419 G 公式入力例1。"
+        },
+        {
+          "input": "11 15\n1 2\n1 3\n2 3\n3 4\n3 5\n4 5\n5 6\n5 7\n6 7\n7 8\n7 9\n8 9\n9 10\n9 11\n10 11\n",
+          "output": "0 0 0 0 1 5 10 10 5 1\n",
+          "source": "https://atcoder.jp/contests/abc419/tasks/abc419_g",
+          "origin": "ABC419 G 公式入力例2。"
+        },
+        {
+          "input": "7 18\n6 7\n4 5\n1 7\n2 7\n1 4\n2 5\n4 6\n2 3\n5 6\n5 7\n1 5\n2 4\n2 6\n1 2\n1 3\n3 4\n1 6\n3 5\n",
+          "output": "1 3 11 29 50 42\n",
+          "source": "https://atcoder.jp/contests/abc419/tasks/abc419_g",
+          "origin": "ABC419 G 公式入力例3。"
+        },
+        {
+          "input": "9 9\n1 5\n5 9\n2 5\n2 3\n2 4\n6 8\n5 8\n6 7\n5 7\n",
+          "output": "0 1 0 0 0 0 0 0\n",
+          "origin": "枝と閉路が中央の1頂点で経路に接続する。どちらに寄り道しても同じ頂点を2度通る。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "near_tree_simple_paths_20261227",
+      "source_hashes": {
+        "Graph/Near_Tree_Simple_Paths.cpp": "176aa1d0dd9b6b7dbf8f3fa1e56c74ece07b2772a23e668c8005f3783d61ea2d"
+      },
+      "submission_sha256": "7041c048baf0ce713d58e9da7a0eee94e2c758dcefbcca41bdec9c800df567df",
+      "submission": "Verify/current/submissions/near_tree_simple_paths.cpp",
+      "bytes": 27786,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "68f2aa3fe5d68d1890913f364463661e81456f085a5ff8f16848fe06a7cd01d2",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -239658,6 +239960,108 @@
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "dc66baec4ec8c782dc2841682117c85c9ecbae0560067985b9b4d5b92969b31c",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "orthogonal_range_index",
+      "libraries": [
+        "DataStructure/Orthogonal_Range_Index.cpp"
+      ],
+      "driver": "Verify/current/drivers/orthogonal_range_index_main.cpp",
+      "title": "Generate Arrays",
+      "problem_url": "https://atcoder.jp/contests/abc324/tasks/abc324_g",
+      "selection_reason": "各列に属する点を添字と値の範囲で持ち、範囲内の順位から分割位置を決める。",
+      "reference_url": "https://atcoder.jp/contests/abc324/editorial/7422",
+      "coverage": [
+        "OrthogonalRangeIndex",
+        "size",
+        "count",
+        "kth_x"
+      ],
+      "limitations": "x 座標が相異なる順列の分割を扱う。同じ x の扱いは補足テストで調べる。",
+      "samples": [
+        {
+          "input": "10\n1 8 7 4 5 6 3 2 9 10\n5\n2 0 4\n1 1 2\n2 0 2\n2 2 5\n1 0 1\n",
+          "output": "6\n4\n2\n3\n1\n",
+          "source": "https://atcoder.jp/contests/abc324/tasks/abc324_g",
+          "origin": "ABC324 G 公式入力例1。"
+        },
+        {
+          "input": "8\n6 7 8 4 5 1 3 2\n5\n2 0 0\n1 1 0\n2 2 0\n1 3 8\n2 2 3\n",
+          "output": "8\n8\n8\n0\n0\n",
+          "source": "https://atcoder.jp/contests/abc324/tasks/abc324_g",
+          "origin": "ABC324 G 公式入力例2。"
+        },
+        {
+          "input": "30\n20 6 13 11 29 30 9 10 16 5 8 25 1 19 12 18 7 2 4 27 3 22 23 24 28 21 14 26 15 17\n10\n1 0 22\n1 0 21\n2 0 15\n1 0 9\n1 3 6\n2 3 18\n1 6 2\n1 0 1\n2 5 20\n2 7 26\n",
+          "output": "8\n1\n8\n4\n2\n5\n3\n8\n1\n1\n",
+          "source": "https://atcoder.jp/contests/abc324/tasks/abc324_g",
+          "origin": "ABC324 G 公式入力例3。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "orthogonal_range_index_20261228",
+      "source_hashes": {
+        "DataStructure/Orthogonal_Range_Index.cpp": "8fd1076d8425e2b5cbe4962c54679284b15297214e11717628e29ef112e20d85"
+      },
+      "submission_sha256": "5425857941a1abe223995ab3f87507b00622ae50b6bf95cf7628d30939bca3df",
+      "submission": "Verify/current/submissions/orthogonal_range_index.cpp",
+      "bytes": 74637,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "69365627077dff912ef13db7a7a40d172fbda27bce4f292a4601b3014029d1bd",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "orthogonal_range_index_manhattan",
+      "libraries": [
+        "DataStructure/Orthogonal_Range_Index.cpp"
+      ],
+      "driver": "Verify/current/drivers/orthogonal_range_index_manhattan_main.cpp",
+      "title": "Manhattan Christmas Tree",
+      "problem_url": "https://atcoder.jp/contests/abc233/tasks/abc233_h",
+      "selection_reason": "座標を和と差に変換して、マンハッタン距離の順位をチェビシェフ距離の順位に写す。",
+      "reference_url": "https://atcoder.jp/contests/abc233/editorial/3168",
+      "coverage": [
+        "OrthogonalRangeIndex",
+        "kth_linf_distance"
+      ],
+      "limitations": "座標変換が 64 ビットに収まる整数の点を扱う。",
+      "samples": [
+        {
+          "input": "4\n3 3\n4 6\n7 4\n2 5\n6\n3 5 1\n3 5 2\n3 5 3\n3 5 4\n100 200 3\n300 200 1\n",
+          "output": "1\n2\n2\n5\n293\n489\n",
+          "source": "https://atcoder.jp/contests/abc233/tasks/abc233_h",
+          "origin": "ABC233 Ex 公式入力例1。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "orthogonal_range_index_20261228",
+      "source_hashes": {
+        "DataStructure/Orthogonal_Range_Index.cpp": "8fd1076d8425e2b5cbe4962c54679284b15297214e11717628e29ef112e20d85"
+      },
+      "submission_sha256": "563c62c5b68ca09a23832112cd9f810acd11a3a88e7950523473dd734be0862a",
+      "submission": "Verify/current/submissions/orthogonal_range_index_manhattan.cpp",
+      "bytes": 73996,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "d1f5b8d6707010be8c4f6639b4e00846f4a11fc86564ad1a5f5b20714f00c04f",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -252702,6 +253106,73 @@
       }
     },
     {
+      "id": "radius_pairs",
+      "libraries": [
+        "Geometry/Radius_Pairs.cpp"
+      ],
+      "driver": "Verify/current/drivers/radius_pairs_main.cpp",
+      "title": "Enumerate Pairs",
+      "problem_url": "https://atcoder.jp/contests/abc234/tasks/abc234_h",
+      "selection_reason": "平面上で指定した距離以下になる点対を、入力順の添字の組で全て列挙する。重複座標と辞書順も含めて結果を直接照合できる。",
+      "reference_url": "https://atcoder.jp/contests/abc234/editorial/3235",
+      "coverage": [
+        "geo::radius_pairs による距離の判定と添字対の列挙",
+        "同じ座標にある複数の点の区別",
+        "辞書順に並べた全出力"
+      ],
+      "limitations": "問題の座標は非負で半径は正。負の座標、半径0、64ビットの境界、コールバックでの打ち切りは補足テストで確認する。",
+      "samples": [
+        {
+          "input": "6 5\n2 0\n2 2\n3 4\n0 0\n5 5\n8 3\n",
+          "output": "9\n1 2\n1 3\n1 4\n2 3\n2 4\n2 5\n3 4\n3 5\n5 6\n",
+          "source": "https://atcoder.jp/contests/abc234/tasks/abc234_h",
+          "origin": "ABC234 Ex 公式入力例1。"
+        },
+        {
+          "input": "2 1414213562\n0 0\n1000000000 1000000000\n",
+          "output": "0\n",
+          "source": "https://atcoder.jp/contests/abc234/tasks/abc234_h",
+          "origin": "ABC234 Ex 公式入力例2。"
+        },
+        {
+          "input": "10 150\n300 300\n300 400\n300 500\n400 300\n400 400\n400 400\n400 500\n500 300\n500 400\n500 500\n",
+          "output": "29\n1 2\n1 4\n1 5\n1 6\n2 3\n2 4\n2 5\n2 6\n2 7\n3 5\n3 6\n3 7\n4 5\n4 6\n4 8\n4 9\n5 6\n5 7\n5 8\n5 9\n5 10\n6 7\n6 8\n6 9\n6 10\n7 9\n7 10\n8 9\n9 10\n",
+          "source": "https://atcoder.jp/contests/abc234/tasks/abc234_h",
+          "origin": "ABC234 Ex 公式入力例3。"
+        },
+        {
+          "input": "1 1\n999999999 1000000000\n",
+          "origin": "独自例。点が1個のときは組がない。",
+          "output": "0\n"
+        },
+        {
+          "input": "7 5\n8 4\n5 0\n4 0\n9 0\n0 0\n4 5\n7 3\n",
+          "origin": "独自例。半径とちょうど同じ距離の点と、横・縦の差が半径以内でも距離が半径を超える点を含む。",
+          "output": "14\n1 2\n1 4\n1 6\n1 7\n2 3\n2 4\n2 5\n2 7\n3 4\n3 5\n3 6\n3 7\n4 7\n6 7\n"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "radius_pairs_20261228",
+      "source_hashes": {
+        "Geometry/Radius_Pairs.cpp": "bc5a5577495f9022be253c4670d7f88ae3f347dec7b23d5d2cf6e5fb287efdd7"
+      },
+      "submission_sha256": "e9137102a55ccde96b392e7ef47b8b874e5e5de4ef3256504954342997af1890",
+      "submission": "Verify/current/submissions/radius_pairs.cpp",
+      "bytes": 22390,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "ef47ff440affb27ba3fc9ced67219680a597df4c1d371ca349f5bd93dfa45a01",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "radix_heap_shortest_path",
       "libraries": [
         "DataStructure/Radix_Heap.cpp"
@@ -254304,6 +254775,68 @@
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "6c947b027bcb748aca6cc2961bad0c1662c2bc1d33c6ad6fc695b66e779dd47c",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "range_assign_divide_sum",
+      "libraries": [
+        "DataStructure/Range_Assign_Divide_Sum.cpp"
+      ],
+      "driver": "Verify/current/drivers/range_assign_divide_sum_main.cpp",
+      "title": "I like Query Problem",
+      "problem_url": "https://atcoder.jp/contests/abc256/tasks/abc256_h",
+      "selection_reason": "1始まりの閉区間 [L,R] を 0始まりの半開区間 [L-1,R) に変換し、区間除算、区間代入、区間和の3操作を直接確認できる。",
+      "reference_url": "https://atcoder.jp/contests/abc256/editorial/4113",
+      "coverage": [
+        "RangeAssignDivideSum の配列からの構築",
+        "divide(l,r,d) による区間内の各要素の切り捨て除算",
+        "assign(l,r,x) による区間代入",
+        "sum(l,r) による区間和の取得"
+      ],
+      "limitations": "問題では初期値と代入値が正で、除数は2以上。空区間、0の代入、1による除算、和の上限と例外、コピーと移動は補足テストで確認する。",
+      "samples": [
+        {
+          "input": "3 5\n2 5 6\n3 1 3\n1 2 3 2\n3 1 2\n2 1 2 3\n3 1 3\n",
+          "output": "13\n4\n9\n",
+          "source": "https://atcoder.jp/contests/abc256/tasks/abc256_h",
+          "origin": "ABC256 Ex 公式入力例1。"
+        },
+        {
+          "input": "6 11\n10 3 5 20 6 7\n3 1 6\n1 2 4 3\n3 1 3\n2 1 4 10\n3 3 6\n1 3 6 2\n2 1 4 5\n3 1 6\n2 1 3 100\n1 2 5 6\n3 1 4\n",
+          "output": "51\n12\n33\n26\n132\n",
+          "source": "https://atcoder.jp/contests/abc256/tasks/abc256_h",
+          "origin": "ABC256 Ex 公式入力例2。"
+        },
+        {
+          "input": "1 8\n100000\n3 1 1\n1 1 1 100000\n3 1 1\n1 1 1 2\n3 1 1\n2 1 1 99999\n1 1 1 2\n3 1 1\n",
+          "origin": "独自例。1要素を最大の除数で割り、0に達してから上書きする。",
+          "output": "100000\n1\n0\n49999\n"
+        },
+        {
+          "input": "11 10\n1 9 1 9 1 9 1 9 1 9 1\n1 1 11 2\n3 1 11\n2 1 11 11\n1 2 10 2\n3 1 11\n1 3 9 3\n2 5 7 6\n3 4 10\n1 1 11 100\n3 1 11\n",
+          "origin": "独自例。異なる値を交互に並べた奇数長の列で、全区間と内側の区間を重ねて更新する。",
+          "output": "20\n67\n26\n0\n"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "range_assign_divide_sum_20261227",
+      "source_hashes": {
+        "DataStructure/Range_Assign_Divide_Sum.cpp": "c3b1a637ede0dc1159e9826a0a47498eff572a9275b32540dd4dd6b55957175b"
+      },
+      "submission_sha256": "5e8bcd32e2a9d9db1cba44c71eb3dbaf3469f8506e5dea1abb17d4c3bdf99e94",
+      "submission": "Verify/current/submissions/range_assign_divide_sum.cpp",
+      "bytes": 25655,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "5be62cb61ce4c90e7f2f0cfcdfaaf35aeb3dad748d73261523b24c3d910d7d9e",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -257966,6 +258499,69 @@
       }
     },
     {
+      "id": "simple_cycle_counts",
+      "libraries": [
+        "Graph/Simple_Cycle_Counts.cpp"
+      ],
+      "driver": "Verify/current/drivers/simple_cycle_counts_main.cpp",
+      "title": "Count Cycles",
+      "problem_url": "https://atcoder.jp/contests/abc411/tasks/abc411_g",
+      "selection_reason": "20 頂点以下の無向多重グラフの単純閉路を数える。長さごとの個数を足し、998244353 で割った余りを出力する。",
+      "reference_url": "https://atcoder.jp/contests/abc411/editorial/13360",
+      "coverage": [
+        "simple_cycle_counts_by_length",
+        "平行な 2 辺でできる閉路",
+        "同じ頂点列で異なる辺を使う閉路",
+        "始点や向きが違うだけの閉路の重複除去"
+      ],
+      "limitations": "問題では自己ループがなく、出力は全ての長さの合計。長さ別の値、自己ループ、偶数の法は補足テストで独立に照合する。",
+      "samples": [
+        {
+          "input": "3 4\n1 3\n1 2\n2 3\n1 3\n",
+          "output": "3\n",
+          "source": "https://atcoder.jp/contests/abc411/tasks/abc411_g",
+          "origin": "ABC411 G 公式入力例1。"
+        },
+        {
+          "input": "4 2\n1 4\n2 3\n",
+          "output": "0\n",
+          "source": "https://atcoder.jp/contests/abc411/tasks/abc411_g",
+          "origin": "ABC411 G 公式入力例2。"
+        },
+        {
+          "input": "5 15\n1 5\n3 4\n2 3\n2 4\n3 5\n4 5\n2 5\n2 3\n1 3\n4 5\n2 5\n4 5\n1 2\n3 4\n1 5\n",
+          "output": "166\n",
+          "source": "https://atcoder.jp/contests/abc411/tasks/abc411_g",
+          "origin": "ABC411 G 公式入力例3。"
+        },
+        {
+          "input": "6 8\n1 2\n1 2\n2 3\n1 3\n3 4\n4 5\n3 5\n5 6\n",
+          "output": "4\n",
+          "origin": "頂点 3 を共有する二つの三角形がある。辺 1 と 2 の閉路が 1 通り、三角形が計 3 通り。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "simple_cycle_counts_20261228",
+      "source_hashes": {
+        "Graph/Simple_Cycle_Counts.cpp": "f0afc0e31a3283592ee606b30591573aacb450460c18aabab4d39ef699bad5b8"
+      },
+      "submission_sha256": "6296955a9a842f03cd47b859280a60b08964ab6ec78c867e715a3c03052675c0",
+      "submission": "Verify/current/submissions/simple_cycle_counts.cpp",
+      "bytes": 24166,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "1d6b59e5d21e956e34705382be5611283e06a308fc51cfaacb1bcd9c84bff878",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "sliding_window_extrema",
       "title": "Sliding Minimum Element",
       "problem_url": "https://onlinejudge.u-aizu.ac.jp/problems/DSL_3_D",
@@ -258411,6 +259007,74 @@
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "93c27f01944ca0cdde08d3e9358db7ce56854dbfddf2b8f067ce92e17e88c468",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "sparse_grid_components",
+      "libraries": [
+        "Graph/Sparse_Grid_Components.cpp"
+      ],
+      "driver": "Verify/current/drivers/sparse_grid_components_main.cpp",
+      "title": "Big Banned Grid",
+      "problem_url": "https://atcoder.jp/contests/abc413/tasks/abc413_g",
+      "selection_reason": "障害物を除いた格子を上下左右に移動し、左上と右下が同じ成分かを確認する。",
+      "reference_url": "https://atcoder.jp/contests/abc413/editorial/13411",
+      "coverage": [
+        "障害物で分かれる行",
+        "何もない行が続く場合の接続",
+        "四近傍での到達判定"
+      ],
+      "limitations": "面積、成分番号、八近傍、障害物の重複、空の盤面、座標上限は補足テストで別に検査する。",
+      "samples": [
+        {
+          "input": "4 5 5\n1 4\n2 3\n3 2\n3 4\n4 2\n",
+          "output": "No\n",
+          "source": "https://atcoder.jp/contests/abc413/tasks/abc413_g",
+          "origin": "ABC413 G 公式入力例1。"
+        },
+        {
+          "input": "2 7 3\n1 2\n2 4\n1 6\n",
+          "output": "Yes\n",
+          "source": "https://atcoder.jp/contests/abc413/tasks/abc413_g",
+          "origin": "ABC413 G 公式入力例2。"
+        },
+        {
+          "input": "1 1 0\n",
+          "output": "Yes\n",
+          "source": "https://atcoder.jp/contests/abc413/tasks/abc413_g",
+          "origin": "ABC413 G 公式入力例3。"
+        },
+        {
+          "input": "10 12 20\n8 3\n1 11\n6 4\n3 7\n10 4\n5 7\n4 7\n5 5\n4 3\n6 1\n1 6\n2 7\n6 7\n1 3\n6 3\n2 12\n9 6\n7 3\n3 11\n9 7\n",
+          "output": "Yes\n",
+          "source": "https://atcoder.jp/contests/abc413/tasks/abc413_g",
+          "origin": "ABC413 G 公式入力例4。"
+        },
+        {
+          "input": "5 1 1\n3 1\n",
+          "output": "No\n",
+          "origin": "独自例。幅1の格子の中央の行が塞がる。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "sparse_grid_components_20261228",
+      "source_hashes": {
+        "Graph/Sparse_Grid_Components.cpp": "1b0068ac2ff7a7577545fe552c5653395e72dbfeb79d6371dd8dbfb7d2f12cf9"
+      },
+      "submission_sha256": "c478da88116ea7dbb37f13272afcdbdfeb7b8746a42ad46a179f30e121b522d6",
+      "submission": "Verify/current/submissions/sparse_grid_components.cpp",
+      "bytes": 38619,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "3e7f95edcda84355d62b4f279ce835de85d8d78e50e3f48cd796e2aa6fb19a4b",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -274632,12 +275296,12 @@
         "evidence_kind": "atcoder_user_confirmed"
       },
       "source_hashes": {
-        "Graph/Topological_Order_Counter.cpp": "7d1ffbe8d8bd81b611b9fbb034fa9a9b992bfb99961da8d4cf923bbad42d7a2e"
+        "Graph/Topological_Order_Counter.cpp": "305f20346e2e3a48ab80ff184e99dcadce26310823d86925a1bc36e99d65021b"
       },
-      "submission_sha256": "f4e3a66fa0e4621e44d766536f12969679114d82070c70afe714788c22782753",
+      "submission_sha256": "ac3cc5bc2e251d9971080fc2a4139e73e99dc4a668d123606c9c2a87c9f3ff7f",
       "submission": "Verify/current/submissions/topological_order_counter.cpp",
-      "bytes": 21650,
-      "judge_status": "AC",
+      "bytes": 28380,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "f2fc90ccebfc379146730cfedb195d323c12d599a1e7835511b52a893480f73e",
@@ -281583,6 +282247,57 @@
       "io_source_hashes": {},
       "compile_settings": {
         "gcc_optimization": "O3"
+      }
+    },
+    {
+      "id": "windowed_topological_order",
+      "libraries": [
+        "Graph/Windowed_Topological_Order.cpp"
+      ],
+      "driver": "Verify/current/drivers/windowed_topological_order_main.cpp",
+      "title": "Constrained Topological Sort",
+      "problem_url": "https://atcoder.jp/contests/abc304/tasks/abc304_h",
+      "selection_reason": "各頂点の順位を指定された範囲に収め、すべての有向辺の向きに従う順列を求める。",
+      "coverage": [
+        "各頂点に許された順位の範囲",
+        "有向辺による先行関係",
+        "実現可能な順位の出力と閉路の検出"
+      ],
+      "limitations": "公式例は掲載された出力と照合する。複数解の妥当性と、閉路がなくても順位を割り当てられない場合はローカルで検査する。",
+      "samples": [
+        {
+          "input": "5 4\n1 5\n2 1\n2 5\n4 3\n1 5\n1 3\n3 4\n1 3\n4 5\n",
+          "output": "Yes\n3 1 4 2 5\n",
+          "source": "https://atcoder.jp/contests/abc304/tasks/abc304_h",
+          "origin": "ABC304 Ex 公式入力例1。"
+        },
+        {
+          "input": "2 2\n1 2\n2 1\n1 2\n1 2\n",
+          "output": "No\n",
+          "source": "https://atcoder.jp/contests/abc304/tasks/abc304_h",
+          "origin": "ABC304 Ex 公式入力例2。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [],
+      "group": "windowed_topological_order_20261228",
+      "source_hashes": {
+        "Graph/Windowed_Topological_Order.cpp": "27cfdc1be8799c20a9c65e7533da25fb98d2843f002a553342d1a4e496488f36"
+      },
+      "submission_sha256": "5cc796227cd883eb91b0715f1876e6f53f5c761af7b4e14a05eca1cb11ac81f2",
+      "submission": "Verify/current/submissions/windowed_topological_order.cpp",
+      "bytes": 21053,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "fd11f356fb447f2e1d9496f15d7e3dc36e86278119e051042cde8dd8f9f9d89d",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       }
     },
     {
