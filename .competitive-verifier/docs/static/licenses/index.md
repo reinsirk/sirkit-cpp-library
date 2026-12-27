@@ -16,7 +16,7 @@ permalink: /licenses/index.html
 - [SplitMix64の提供条件]({{ site.github.repository_url }}/blob/{{ site.branch_name }}/LICENSES/LicenseRef-SplitMix64-Public-Domain.txt)
 - [検証と使用例に含まれるAtCoder Libraryの提供条件]({{ site.github.repository_url }}/blob/{{ site.branch_name }}/Verify/current/vendor/ACL_LICENSE)
 
-## サイトの表示に使う部品
+## サイトのレイアウトとテーマ
 
 competitive-verifier 4.2.2のレイアウト・CSS・JavaScriptにはMITライセンス、JekyllのMinimalテーマにはCC0 1.0が適用されます。
 

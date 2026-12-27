@@ -1,10 +1,12 @@
 # 手元でライブラリの性能を測る
 
-手元でライブラリの操作ごとに性能を測れます。Verifyプログラム全体の時間を調べる手順も掲載しています。
+個々の操作にかかる時間はGoogle Benchmarkで測ります。プログラムの起動や入出力も含めて調べる場合は、[Verifyプログラムの測定手順](#verifyプログラム全体を測る)に進んでください。
 
 ## Google Benchmarkでライブラリ本体を測る
 
-LinuxでCMake 3.24以降とC++23対応のC++コンパイラを用意し、リポジトリのルートで実行します。初回の設定で、固定したGoogle Benchmark 1.10.0を取得します。 [Google Benchmarkのライセンス](https://github.com/google/benchmark/blob/v1.10.0/LICENSE)
+ここでは、木の2頂点の最近共通祖先（LCA）を求めるライブラリを例にします。
+
+LinuxでCMake 3.24以降とC++23対応のC++コンパイラを用意し、このリポジトリのルートで次のコマンドを実行します。初回の設定時に、CMakeが[Google Benchmarkの公式リポジトリ](https://github.com/google/benchmark)からバージョン1.10.0を取得します。
 
 ```sh
 cmake -S Benchmarks -B .sirkit-local/benchmarks/lca -DCMAKE_BUILD_TYPE=Release
@@ -17,18 +19,18 @@ taskset -c "$cpu" .sirkit-local/benchmarks/lca/sirkit_benchmarks \
   --benchmark_out_format=json
 ```
 
-`12` は使う論理CPU番号に置き換えます。対象を絞るには `--benchmark_filter='LcaQuery/balanced'` のように指定します。登録ケースは `--benchmark_list_tests` で確認できます。
+`cpu=12` の `12` は、測定に使う論理CPUの番号に置き換えます。対象を絞るには `--benchmark_filter='LcaQuery/balanced'` のように指定します。測定できるケースの一覧は `--benchmark_list_tests` で確認できます。
 
-- **LcaBuild** は辺列からの構築1回を測ります。内部の確保を含み、構築後の破棄は計測外です。
-- **LcaQuery** は構築済みの木に対して同じ照会列を繰り返し、1照会あたりの時間を表示します。最適化で `get(u, v)` の計算が省かれないよう、照会結果を加算します。
+- **LcaBuild** は、辺の一覧から `LCA` オブジェクトを1回構築する時間を測ります。構築時のメモリ確保を含み、オブジェクトの破棄は除きます。
+- **LcaQuery** は、構築済みの `LCA` に同じ順序で頂点対を繰り返し渡し、`get(u, v)` 1回あたりの時間を測ります。コンパイラの最適化で計算が省かれないように、戻り値を足し合わせます。
 
-鎖と平衡二分木を4,096頂点と524,288頂点で測ります。辺と照会列の生成、独立参照との照合、入出力は計測外です。`result.json` には各回のCPU時間、中央値、コンパイラのバージョン、本体のSHA-256、入力検査の設定が入ります。
+鎖と平衡二分木のそれぞれについて、頂点数が4,096と524,288の場合を測ります。辺や頂点対の生成、別の方法で求めた正解との照合、入出力にかかる時間は除きます。`result.json` には各回のCPU時間、中央値、コンパイラのバージョン、`Graph/LCA.cpp` のSHA-256、入力検査の設定が入ります。
 
-既定は入力検査ありです。検査を省略する測定では、別のビルドディレクトリを使い、CMake設定時に `-DSIRKIT_BENCHMARK_SKIP_RUNTIME_CHECKS=ON` を追加します。版を比較するときは、同じCPU、コンパイラ、ビルド設定、入力検査の設定をそろえます。
+既定では入力検査が有効です。検査を省いて測るには、別のビルドディレクトリを用意し、CMakeの設定時に `-DSIRKIT_BENCHMARK_SKIP_RUNTIME_CHECKS=ON` を追加します。複数の版を比較するときは、CPU、コンパイラ、ビルド設定、入力検査の有無をそろえます。
 
 ## Verifyプログラム全体を測る
 
-LinuxでPython 3.11以降、Git、C++23対応のGCCを用意し、チェックアウトしたリポジトリのルートで実行します。次はFenwick Treeの小規模入力で動作を確認する例です。
+LinuxでPython 3.11以降、Git、C++23対応のGCCを用意し、このリポジトリのルートで次のコマンドを実行します。ここでは小さな入力でFenwick Treeの動作を確認します。
 
 ```sh
 python3 Scripts/create_performance_reference.py --compiler g++ \
@@ -39,13 +41,13 @@ python3 Scripts/create_performance_reference.py --compiler g++ \
 
 Library Checkerの通常規模のケースは、固定したリビジョンの公式データから生成します。公式データの取得時にはネットワーク接続が必要です。繰り返し測る場合は `--cache ../sirkit-performance-cache` のようにリポジトリ外の保存先を指定すると、取得・生成したデータを再利用できます。
 
-測定先を固定するには `--cpu` に論理CPU番号を指定します。再測定では同じCPU、コンパイラ、コンパイル設定を使います。AtCoderのGCC設定を使う場合は `--compile-profile atcoder` を追加します。
+測定に使うCPUを固定するには、`--cpu` に論理CPUの番号を指定します。再測定では同じCPU、コンパイラ、コンパイル設定を使います。AtCoderのGCC設定を使う場合は `--compile-profile atcoder` を追加します。
 
-### 結果を見る
+### 測定結果の読み方
 
-コマンドが表示する `.sirkit-local/performance/` 配下の保存先を開きます。
+測定が終わると、`.sirkit-local/performance/` 以下にある結果の保存先が表示されます。
 
-- `summary.md` に入力規模と時間の中央値を表示します。`CPU ms` はVerifyプログラムが使ったCPU時間、`wall ms` は起動と入出力を含む実行の経過時間です。
+- `summary.md` で入力の規模と実行時間の中央値を確認できます。`CPU ms` はVerifyプログラムが使ったCPU時間、`wall ms` は起動と入出力を含む経過時間です。
 - `result.json` に各回の時間、測定条件、入力と出力のSHA-256を、`reference.json` にコミットSHAと実行オプションを保存します。
 
-Verifyプログラム全体の改修前後を比較する手順は[性能退行の検査](ci_quality.md#性能退行の検査)を参照してください。
+改修の前後でプログラム全体の実行時間を比べるには、[性能退行の検査](ci_quality.md#性能退行の検査)を参照してください。

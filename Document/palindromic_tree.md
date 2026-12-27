@@ -1,6 +1,6 @@
 # 回文木
 
-[PalindromicTree](../String/Palindromic_Tree.cpp)は、文字列にバイトを追加しながら、異なる回文を1つずつ頂点として保持します。既定の`PalindromicTree<>`は英小文字、`PalindromicTree<256,0>`はNULを含む全バイト、一般形`<Alphabet,Base>`は[Base,Base+Alphabet)です。Unicodeの文字単位ではありません。[使用例](../Examples/palindromic_tree_example.cpp)を参照してください。
+[PalindromicTree](../String/Palindromic_Tree.cpp) は文字列の末尾に1バイトずつ追加しながら、異なる回文をそれぞれ1つの頂点として記録します。既定の `PalindromicTree<>` は英小文字を、`PalindromicTree<256, 0>` はNULを含むすべてのバイトを扱えます。`PalindromicTree<Alphabet, Base>` が受け付けるバイトの範囲は `[Base, Base + Alphabet)` です。UTF-8の文字列もバイト単位で処理します。[使用例](../Examples/palindromic_tree_example.cpp)も参照してください。
 
 
 以下、nは現在の文字列長、mは追加列または照会パターンの長さです。
@@ -146,9 +146,9 @@ Match longest_palindrome()const noexcept;
 std::string_view text()const noexcept;
 ```
 
-保存文字列の非所有viewを返します。
+木が保持する文字列を `std::string_view` として返します。文字列はコピーしません。
 
-**制約:** viewは更新・移動・交換まで。
+**制約:** 返されたビューは、木を更新、ムーブ、交換、破棄した後には使えません。
 
 **計算量:** O(1)。
 
@@ -290,9 +290,9 @@ void reset(std::string_view text={});
 void clear()noexcept;
 ```
 
-空へ戻し、全領域を解放します。
+木を空にして、確保した領域をすべて解放します。
 
-**制約:** 既存の借用viewや状態番号を再利用しないこと。
+**制約:** `clear()` の前に取得したビューや頂点番号は、呼び出し後には使えません。
 
 **計算量:** O(n+1)。
 
@@ -317,7 +317,9 @@ auto suffix = tree.longest_suffix_length(); // 5。
 auto count = tree.occurrences("aba"); // 2。
 ```
 
-頂点は長さ-1のODD=-1、空回文EVEN=0、空でない回文は初出順に1以上です。根の開始位置は0、parent/suffix_linkは-1、出現回数はODDが0・EVENがn+1です。空でも根は照会できます。textのviewは更新・移動・交換までの借用として扱います。自分の部分viewをappendへ渡すこともできます。
+2つの根のうち、長さが $-1$ の仮想的な回文を表す根の番号は `ODD = -1`、空の回文を表す根の番号は `EVEN = 0` です。空でない回文には、初めて現れた順に1から番号を付けます。どちらの根も開始位置は0で、`parent` と `suffix_link` は `-1` です。出現回数は `ODD` が0回、`EVEN` が $n+1$ 回です。文字列が空でも両方の根を照会できます。
+
+`text()` が返すビューの一部を、同じ木の `append` に渡すこともできます。追加した後で文字列を参照するときは、もう一度 `text()` を呼んでください。
 
 ## 計算量・所有と検査
 

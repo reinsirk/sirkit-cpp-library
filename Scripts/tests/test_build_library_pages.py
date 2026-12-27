@@ -3,7 +3,9 @@ import hashlib
 import io
 import json
 from pathlib import Path
+from html import unescape
 from html.parser import HTMLParser
+import re
 import shutil
 import subprocess
 import tempfile
@@ -14,6 +16,17 @@ from Scripts import build_library_pages as pages
 
 
 class LibraryPagesTest(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("g++"), "GCC is required for the quick-start example")
+    def test_home_example_compiles_with_fenwick_tree(self):
+        template = pages.ROOT / ".competitive-verifier/docs/static/_includes/toppage_body.html"
+        snippets = re.findall(r'<pre><code class="language-cpp">(.*?)</code></pre>',
+                              template.read_text(encoding="utf-8"), re.DOTALL)
+        self.assertEqual(len(snippets), 1)
+        library = (pages.ROOT / "DataStructure/Fenwick_Tree.cpp").read_text(encoding="utf-8")
+        source = library + "\n" + unescape(snippets[0])
+        subprocess.run(["g++", "-std=c++23", "-x", "c++", "-fsyntax-only", "-"],
+                       input=source, encoding="utf-8", check=True, timeout=30)
+
     def test_public_quality_keeps_timings_without_machine_paths(self):
         original = {
             "reports": [{"path": "/home/local-user/output/results.json", "status": "PASS"}],
