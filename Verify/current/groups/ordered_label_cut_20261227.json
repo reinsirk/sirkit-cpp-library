@@ -1,0 +1,103 @@
+{
+  "entries": [
+    {
+      "id": "ordered_label_cut",
+      "libraries": [
+        "Graph/Ordered_Label_Cut.cpp"
+      ],
+      "driver": "Verify/current/drivers/ordered_label_cut_main.cpp",
+      "title": "Grid Coloring 2",
+      "problem_url": "https://atcoder.jp/contests/abc347/tasks/abc347_g",
+      "selection_reason": "各マスの値を5通りのラベルで表し、指定された値を保ちながら隣接するマスの差の二乗和を最小にする。最適なラベルを復元して全マスを出力する。",
+      "reference_url": "https://atcoder.jp/contests/abc347/editorial/9671",
+      "coverage": [
+        "OrderedLabelCut::fix",
+        "OrderedLabelCut::add_pairwise",
+        "OrderedLabelCut::solve による最適解の復元"
+      ],
+      "limitations": "費用は差の二乗に限る。一般のMonge行列、各ラベルが最小となる解の復元、重み付き絶対差は総当たりでも確認する。",
+      "samples": [
+        {
+          "input": "5\n0 2 1 0 4\n4 0 0 0 2\n3 1 0 3 0\n1 0 0 0 0\n0 0 2 0 5\n",
+          "output": "3 2 1 2 4\n4 2 2 2 2\n3 1 2 3 3\n1 1 2 3 4\n1 1 2 3 5\n",
+          "source": "https://atcoder.jp/contests/abc347/tasks/abc347_g",
+          "origin": "ABC347 G 公式入力例1。各マスの値が1以上で、どのマスも最適解の中で最小となる出力。費用は公式出力例と同じ42。"
+        },
+        {
+          "input": "3\n0 0 0\n0 0 0\n0 0 0\n",
+          "output": "1 1 1\n1 1 1\n1 1 1\n",
+          "source": "https://atcoder.jp/contests/abc347/tasks/abc347_g",
+          "origin": "ABC347 G 公式入力例2。各マスの値が1以上で、どのマスも最適解の中で最小となる出力。費用は公式出力例と同じ0。"
+        },
+        {
+          "input": "10\n1 0 0 3 0 0 0 0 0 0\n1 0 0 4 0 1 0 5 0 0\n0 0 0 0 0 0 2 0 3 0\n0 0 2 0 0 0 4 0 0 3\n0 3 4 3 3 0 3 0 0 5\n4 1 3 4 4 0 2 1 0 0\n2 0 1 0 5 2 0 1 1 5\n0 0 0 5 0 0 3 2 4 0\n4 5 0 0 3 2 0 3 5 0\n4 0 0 5 0 0 0 3 0 5\n",
+          "output": "1 2 3 3 3 2 3 4 4 4\n1 2 3 4 3 1 3 5 4 4\n2 2 2 3 3 2 2 3 3 3\n2 2 2 3 3 3 4 3 3 3\n3 3 4 3 3 3 3 2 3 5\n4 1 3 4 4 3 2 1 2 4\n2 2 1 4 5 2 2 1 1 5\n3 3 3 5 4 3 3 2 4 5\n4 5 4 4 3 2 3 3 5 5\n4 4 4 5 4 3 3 3 4 5\n",
+          "source": "https://atcoder.jp/contests/abc347/tasks/abc347_g",
+          "origin": "ABC347 G 公式入力例3。各マスの値が1以上で、どのマスも最適解の中で最小となる出力。費用は公式出力例と同じ213。"
+        },
+        {
+          "input": "1\n5\n",
+          "output": "5\n",
+          "origin": "固定されたマス1個だけ。"
+        },
+        {
+          "input": "2\n1 0\n0 4\n",
+          "output": "1 2\n2 4\n",
+          "origin": "向かい合う1と4の間では2と3が同費用。両方のマスで2を選ぶ。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line"
+    },
+    {
+      "id": "ordered_label_cut_threshold",
+      "libraries": [
+        "Graph/Ordered_Label_Cut.cpp"
+      ],
+      "driver": "Verify/current/drivers/ordered_label_cut_threshold_main.cpp",
+      "title": "Unlock Achievement",
+      "problem_url": "https://atcoder.jp/contests/abc326/tasks/abc326_g",
+      "selection_reason": "スキルを強化する回数と実績ごとの報酬の有無を別々の変数とし、報酬を得るには必要なレベルに達しているという条件を課す。強化費用から報酬を引いた最小値の符号を変えて出力する。",
+      "reference_url": "https://atcoder.jp/contests/abc326/editorial/7475",
+      "coverage": [
+        "5値と2値が混在する変数",
+        "OrderedLabelCut::add_unary",
+        "OrderedLabelCut::add_implication",
+        "OrderedLabelCut::solve の最小費用"
+      ],
+      "limitations": "実績からスキルへの制約に限る。制約の循環や矛盾、64ビット整数の境界は補足テストで確認する。",
+      "samples": [
+        {
+          "input": "2 2\n10 20\n100 50\n3 1\n1 4\n",
+          "output": "80\n",
+          "source": "https://atcoder.jp/contests/abc326/tasks/abc326_g",
+          "origin": "ABC326 G 公式入力例1。"
+        },
+        {
+          "input": "2 2\n10 20\n100 50\n3 2\n1 4\n",
+          "output": "70\n",
+          "source": "https://atcoder.jp/contests/abc326/tasks/abc326_g",
+          "origin": "ABC326 G 公式入力例2。"
+        },
+        {
+          "input": "10 10\n10922 23173 32300 22555 29525 16786 3135 17046 11245 20310\n177874 168698 202247 31339 10336 14825 56835 6497 12440 110702\n2 1 4 1 3 4 4 5 1 4\n2 3 4 4 5 3 5 5 2 3\n2 3 5 1 4 2 2 2 2 5\n3 5 5 3 5 2 2 1 5 4\n3 1 1 4 4 1 1 5 3 1\n1 2 3 2 4 2 4 3 3 1\n4 4 4 2 5 1 4 2 2 2\n5 3 1 2 3 4 2 5 2 2\n5 4 3 4 3 1 5 1 5 4\n2 3 2 5 2 3 1 2 2 4\n",
+          "output": "66900\n",
+          "source": "https://atcoder.jp/contests/abc326/tasks/abc326_g",
+          "origin": "ABC326 G 公式入力例3。"
+        },
+        {
+          "input": "1 1\n1\n1000000\n1\n",
+          "output": "1000000\n",
+          "origin": "初期レベルで達成できる実績の報酬を受け取る。"
+        },
+        {
+          "input": "1 1\n1000000\n1\n5\n",
+          "output": "0\n",
+          "origin": "最大レベルまで上げると赤字になるため、実績の達成を見送る。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line"
+    }
+  ]
+}

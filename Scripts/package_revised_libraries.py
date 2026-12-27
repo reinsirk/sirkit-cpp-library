@@ -595,6 +595,21 @@ LIBRARIES = {
     "tree_walk_orientation_example.cpp": "Graph/Tree_Walk_Orientation.cpp",
     "difference_constraints_example.cpp": "Graph/Difference_Constraints.cpp",
     "zobrist_hash_example.cpp": "DataStructure/Zobrist_Hash.cpp",
+    "directed_postman_route_example.cpp": "Graph/Directed_Postman_Route.cpp",
+    "dominance_chain_cover_example.cpp": "Algorithm/Dominance_Chain_Cover.cpp",
+    "euclidean_mst_3d_example.cpp": "Geometry/Euclidean_MST_3D.cpp",
+    "floor_sum_sqrt_example.cpp": "Math/Floor_Sum_Sqrt.cpp",
+    "fractional_vertex_cover_example.cpp": "Graph/Fractional_Vertex_Cover.cpp",
+    "gomory_hu_tree_example.cpp": "Graph/Gomory_Hu_Tree.cpp",
+    "grouped_isotonic_regression_example.cpp": "Algorithm/Grouped_Isotonic_Regression.cpp",
+    "range_knapsack_example.cpp": "Algorithm/Range_Knapsack.cpp",
+    "prefix_pair_mo_example.cpp": "Algorithm/Prefix_Pair_Mo.cpp",
+    "segment_tree_divide_conquer_example.cpp": "Algorithm/Segment_Tree_Divide_Conquer.cpp",
+    "dynamic_deadline_scheduling_example.cpp": "DataStructure/Dynamic_Deadline_Scheduling.cpp",
+    "dynamic_interval_extremum_example.cpp": "DataStructure/Dynamic_Interval_Extremum.cpp",
+    "ordered_label_cut_example.cpp": "Graph/Ordered_Label_Cut.cpp",
+    "tree_path_coverage_example.cpp": "Graph/Tree_Path_Coverage.cpp",
+    "steiner_tree_extension_example.cpp": "Graph/Steiner_Tree_Extension.cpp",
 }
 
 

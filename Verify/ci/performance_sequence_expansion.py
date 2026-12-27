@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 LIBRARY_VERIFY_IDS = {
+    "Algorithm/Prefix_Pair_Mo.cpp": "prefix_pair_mo",
+    "Algorithm/Range_Knapsack.cpp": "range_knapsack",
+    "Algorithm/Dominance_Chain_Cover.cpp": "dominance_chain_cover",
+    "Algorithm/Grouped_Isotonic_Regression.cpp": "grouped_isotonic_regression",
     "Algorithm/Adjacent_Swap_Distance.cpp": "adjacent_swap_distance",
     "Algorithm/Cyclic_Inversion_Statistics.cpp": "cyclic_rotation_inversions_adjacent_swaps",
     "Algorithm/Bounded_Zigzag_Subsequence.cpp": "bounded_zigzag_subsequence",
@@ -99,6 +103,26 @@ _MEDIAN_PROFILES = (
 _MEDIAN_BOUNDS = "1<=N<=1000, all values are integers in [-1000,1000]."
 
 PROFILES = {
+    "prefix_pair_mo": (
+        ("interleaved_ranks", {"n": 100000, "k": 10000}, {"n": 17, "k": 32},
+         "Even and odd progressions interleave. The absolute differences on each side sum to perfect squares."),
+        ("two_values", {"n": 100000, "k": 10000}, {"n": 16, "k": 29},
+         "Count unequal pairs using the number of occurrences of each extreme in the two prefixes.")),
+    "range_knapsack": (
+        ("rising_values", {"n": 20000, "q": 200000, "period": 32}, {"n": 15, "q": 24, "period": 6},
+         "Unit weights with increasing values. Take the largest values in the interval."),
+        ("complete_weights", {"n": 20000, "q": 200000, "period": 32}, {"n": 17, "q": 30, "period": 6},
+         "Every interval contains all weights from 1 to period and fills its capacity exactly.")),
+    "dominance_chain_cover": (
+        ("time_layers", {"n": 300000, "width": 500}, {"n": 12, "width": 3},
+         "Distinct positions at one time need separate chains. Connect equal positions across times."),
+        ("same_time", {"n": 300000, "width": 300000}, {"n": 9, "width": 9},
+         "All catches are simultaneous, each in a different position.")),
+    "grouped_isotonic_regression": (
+        ("interleaved", {"colors": 8, "length": 25000}, {"colors": 3, "length": 4},
+         "Translations of the same sorted list admit an ordered assignment and one pooled median."),
+        ("separated", {"colors": 8, "length": 25000}, {"colors": 3, "length": 5},
+         "Each color can attain its independent median cost without crossing another color.")),
     "radix_select": _MEDIAN_PROFILES,
     "small_sort": _MEDIAN_PROFILES,
     "sorted_matrix_selection": (
@@ -531,6 +555,10 @@ PROFILES = {
 }
 
 VALIDITY = {
+    "prefix_pair_mo": "ABC384 G. 1<=N<=100000, 1<=K<=10000, both length-N arrays in [0,2*10^8], 1<=X,Y<=N.",
+    "range_knapsack": "ABC426 G. N<=20000, Q<=200000, W,C in [1,500], V in [1,10^9].",
+    "dominance_chain_cover": "ABC457 G. N<=300000, distinct (T,X) in [0,300000]^2.",
+    "grouped_isotonic_regression": "ABC490 G. N<=200000, distinct coordinates in [0,10^9], colors in [1,8].",
     "radix_select": _MEDIAN_BOUNDS,
     "small_sort": _MEDIAN_BOUNDS,
     "sorted_matrix_selection": "1<=N<=30000, 1<=K<=N*N, both length-N arrays contain integers in [1,10^9].",
@@ -643,6 +671,81 @@ def _interval_lis(inp, out, n: int, scenario: str) -> None:
         for i in range(n, 0, -1):
             inp.line(i, i)
         out.line(1)
+
+
+def _prefix_pair_mo(inp, out, n, k, scenario):
+    def squares(t):
+        return t * (t + 1) * (2 * t + 1) // 6
+
+    inp.line(n)
+    high = 2 * 10**8
+    scale = high // (2 * n - 1)
+    interleaved = scenario == "interleaved_ranks"
+    if interleaved:
+        inp.line(*(2 * i * scale for i in range(n)))
+        inp.line(*((2 * i + 1) * scale for i in range(n)))
+    else:
+        inp.line(*(high if i % 3 == 0 else 0 for i in range(1, n + 1)))
+        inp.line(*(high if i % 4 else 0 for i in range(1, n + 1)))
+    inp.line(k)
+    corners = [(1, 1), (n, 1), (1, n), (n, n)]
+    for i in range(k):
+        x, y = corners[i] if i < len(corners) else (1 + 8191 * i % n, 1 + 104729 * i % n)
+        inp.line(x, y)
+        if interleaved:
+            # If x <= y each even 2*i contributes i^2 + (y-i)^2 in units of scale.
+            # Otherwise each odd 2*j+1 contributes (j+1)^2 + (x-1-j)^2.
+            gap = y - x if x <= y else x - y - 1
+            out.line(scale * (squares(x - 1) + squares(y) - squares(gap)))
+        else:
+            a, b = x // 3, y - y // 4
+            out.line(high * (a * (y - b) + (x - a) * b))
+
+
+def _range_knapsack(inp, out, n, q, period, scenario):
+    inp.line(n)
+    unit = scenario == "rising_values"
+    for i in range(1, n + 1):
+        w = 1 if unit else (i - 1) % period + 1
+        inp.line(w, i * 40000 if unit else w * 10000000)
+    inp.line(q)
+    for i in range(q):
+        width = 1 if unit else period
+        left = 1 + (131 * i) % (n - width + 1)
+        right = left + width - 1 + (2027 * i) % (n - left - width + 2)
+        capacity = 1 + (i * 113) % min(500, period * (period + 1) // 2)
+        inp.line(left, right, capacity)
+        count = min(right - left + 1, capacity)
+        out.line((2 * right - count + 1) * count // 2 * 40000 if unit else capacity * 10000000)
+
+
+def _dominance_chain_cover(inp, out, n, width, scenario):
+    inp.line(n)
+    if scenario == "same_time":
+        for i in range(n):
+            inp.line(n, (i * 10007) % n)
+        out.line(n)
+    else:
+        # Events in each time layer occupy all positions. Matching equal positions suffices.
+        for i in range(n):
+            j = (i * 10007) % n
+            inp.line(j // width * width, j % width)
+        out.line(width)
+
+
+def _grouped_isotonic_regression(inp, out, colors, length, scenario):
+    n = colors * length
+    inp.line(n)
+    mixed = scenario == "interleaved"
+    for x in range(n - 1, -1, -1):
+        inp.line(x if mixed else 3 * x, 1 + (x % colors if mixed else x // length))
+    if mixed:
+        # Matching shifted copies of one progression in sorted order is optimal.
+        # Their adjusted centers decrease, so they pool. Reflection about zero pairs all errors.
+        out.line(sum(abs((colors - 1) * j - (length - 1) * c)
+                     for c in range(colors) for j in range(length)))
+    else:
+        out.line(colors * 2 * (length ** 2 // 4))
 
 
 def _isotonic_regression(inp, out, n: int, scenario: str) -> None:
@@ -1950,6 +2053,10 @@ def _edit_alignment(inp, out, n, scenario):
 
 
 _GENERATORS = {
+    "prefix_pair_mo": _prefix_pair_mo,
+    "range_knapsack": _range_knapsack,
+    "dominance_chain_cover": _dominance_chain_cover,
+    "grouped_isotonic_regression": _grouped_isotonic_regression,
     "radix_select": _median,
     "small_sort": _median,
     "sorted_matrix_selection": _sorted_matrix_selection,

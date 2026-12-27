@@ -1,0 +1,38 @@
+{
+  "entries": [
+    {
+      "id": "floor_sum_sqrt",
+      "libraries": [
+        "Math/Floor_Sum_Sqrt.cpp"
+      ],
+      "driver": "Verify/current/drivers/floor_sum_sqrt_main.cpp",
+      "title": "G - Simple Math ?",
+      "problem_url": "https://atcoder.jp/contests/abc488/tasks/abc488_g",
+      "selection_reason": "1からNまでの各整数に√Aを掛けて切り捨てた値の和を、998244353で割った余りとして求める。",
+      "coverage": [
+        "sum_floor_sqrt_mod",
+        "平方数と平方数でない入力",
+        "和が64ビットの範囲を超える入力"
+      ],
+      "limitations": "余りを取らない和、ほかの法、0や32ビット上限の入力、例外は専用テストで調べる。",
+      "samples": [
+        {
+          "input": "4\n3 2\n1 1\n27 44\n98451415 98024157\n",
+          "output": "7\n1\n2494\n491362497\n",
+          "source": "https://atcoder.jp/contests/abc488/tasks/abc488_g",
+          "origin": "ABC488 G 公式例1"
+        },
+        {
+          "input": "4\n1000000000 999950883\n1000000000 999950884\n1000000000 999950885\n1000000000 1000000000\n",
+          "output": "222402591\n515453738\n806733427\n471707364\n",
+          "origin": "独自例。31622の二乗とその前後、制約の上限を調べる。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc488/submissions/81725329"
+      ]
+    }
+  ]
+}

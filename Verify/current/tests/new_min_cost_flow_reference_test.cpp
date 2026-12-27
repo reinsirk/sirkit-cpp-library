@@ -70,7 +70,161 @@ void rejected_cost_arithmetic() {
  }
 }
 }
+// 費用の大きい直行辺で候補を作り、途中で同距離の列から更新する。
+void zero_cost_frontier()
+{
+    using Pair = std::pair<int, int>;
+    MinCostFlow<int, int> g(6);
+    const auto expensive = g.add_edge(0, 1, 1, 8);
+    g.add_edge(0, 2, 1, 2);
+    g.add_edge(2, 3, 1, 0);
+    g.add_edge(2, 4, 1, 0);
+    g.add_edge(4, 3, 1, 0);
+    g.add_edge(3, 1, 1, 0);
+    g.add_edge(1, 5, 2, 10);
+    assert(g.flow(0, 5, 1) == Pair(1, 12));
+    assert(g.get_edge(expensive).flow == 0);
+    assert((g.slope(0, 5) == std::vector<Pair>{{0, 0}, {1, 18}}));
+    assert(g.flow(5, 0, 2) == Pair(2, -30));
+    assert(g.get_edge(expensive).flow == 0);
+
+    // 終点を先に確定しても、調べていない同距離の枝を次回使える。
+    MinCostFlow<int, int> paths(5);
+    paths.add_edge(0, 2, 1, 1);
+    paths.add_edge(0, 1, 2, 1);
+    paths.add_edge(1, 3, 1, 0);
+    paths.add_edge(1, 4, 1, 0);
+    paths.add_edge(2, 4, 1, 0);
+    paths.add_edge(3, 4, 1, 0);
+    assert(paths.flow(0, 4, 1) == Pair(1, 1));
+    assert(paths.flow(0, 4) == Pair(2, 2));
+
+    MinCostFlow<int, std::int16_t> bounded(4);
+    bounded.add_edge(0, 1, 1, 32767);
+    bounded.add_edge(2, 3, 1, -32767);
+    bounded.add_edge(3, 1, 1, -1);
+    rejects<std::overflow_error>([&] { (void)bounded.flow(0, 1); });
+    bounded.change_cost(0, -1);
+    assert((bounded.flow(0, 1) == std::pair<int, std::int16_t>(1, -1)));
+
+    // 換算後の距離は60だが、始点側の補正を外すと160になる。
+    MinCostFlow<int, std::int8_t> unit(4);
+    unit.add_edge(3, 0, 1, -100);
+    unit.add_edge(0, 1, 1, 80);
+    unit.add_edge(1, 2, 1, 80);
+    rejects<std::overflow_error>([&] { (void)unit.flow(0, 2); });
+    assert(unit.get_edge(1).flow == 0 && unit.get_edge(2).flow == 0);
+
+    MinCostFlow<int, int> cycle(3);
+    cycle.add_edge(0, 1, 1, -2);
+    cycle.add_edge(1, 2, 1, 1);
+    const auto back = cycle.add_edge(2, 0, 1, 0);
+    rejects<std::domain_error>([&] { (void)cycle.flow(0, 2); });
+    cycle.change_cost(back, 1);
+    assert(cycle.flow(0, 2) == Pair(1, -1));
+}
+
+void negative_initialization()
+{
+    using Flow = MinCostFlow<int, int>;
+    using Pair = std::pair<int, int>;
+    // 頂点番号を逆向きにたどる長いDAG。全辺を何度も走査しない。
+    constexpr int n = 50000;
+    Flow path(n);
+    for (int v = 1; v < n; ++v)
+    {
+        path.add_edge(v, v - 1, 2, -1);
+    }
+    assert(path.flow(n - 1, 0, 1) == Pair(1, 1 - n));
+    path.reset_flow();
+    assert(path.flow(n - 1, 0) == Pair(2, 2 - n * 2));
+
+    // 入口だけが入次数0。閉路とその下流に改善を伝え、同じ候補を重複させない。
+    Flow cycle(8);
+    cycle.add_edge(7, 6, 1, -4);
+    cycle.add_edge(6, 5, 2, -3);
+    cycle.add_edge(6, 5, 1, -5);
+    cycle.add_edge(5, 4, 2, -8);
+    cycle.add_edge(4, 6, 1, 13);
+    cycle.add_edge(4, 3, 1, 2);
+    cycle.add_edge(3, 1, 1, 1);
+    cycle.add_edge(3, 2, 1, 1);
+    cycle.add_edge(2, 0, 1, 0);
+    cycle.add_edge(1, 0, 1, 1);
+    assert(cycle.flow(7, 0) == Pair(1, -14));
+    assert(cycle.flow(0, 7) == Pair(1, 14));
+    const auto isolated = cycle.add_edge(0, 0, 1, -1);
+    assert(cycle.flow(1, 0, 0) == Pair(0, 0));
+    assert(cycle.flow(1, 1) == Pair(0, 0));
+    rejects<std::domain_error>([&] { (void)cycle.flow(7, 0); });
+    cycle.change_cost(isolated, 0);
+    assert(cycle.flow(7, 0) == Pair(1, -14));
+
+    // 終点の暫定距離があると、最後の候補でもヒープに積む必要がないことがある。
+    for (const int via : {2, 5, 9})
+    {
+        Flow alternatives(3);
+        alternatives.add_edge(0, 2, 1, 5);
+        alternatives.add_edge(0, 1, 1, via);
+        alternatives.add_edge(1, 2, 1, 1);
+        assert(alternatives.flow(0, 2, 1) == Pair(1, std::min(5, via + 1)));
+        assert(alternatives.flow(0, 2, 1) == Pair(1, std::max(5, via + 1)));
+    }
+}
+
+void equal_cost_paths()
+{
+    using Pair = std::pair<int, int>;
+    // 同じ限界費用の途中で上限に達してから再開する。費用の異なる辺も層をまたぐ。
+    MinCostFlow<int, int> parallel(15);
+    for (int v = 1; v <= 12; ++v)
+    {
+        parallel.add_edge(0, v, 3, -v);
+        parallel.add_edge(v, 14, 2, v + 3);
+        parallel.add_edge(v, 14, 1, v + 4);
+        parallel.add_edge(v, 13, 1, v);
+    }
+    assert((parallel.slope(0, 14, 17) == std::vector<Pair>{{0, 0}, {17, 51}}));
+    assert((parallel.slope(0, 14) == std::vector<Pair>{{0, 0}, {7, 21}, {19, 69}}));
+    assert(!parallel.min_cut(0)[14]);
+    assert(parallel.flow(14, 0, 10) == Pair(10, -40));
+
+    // 最短辺数の経路を使い尽くした後、逆辺で対応を組み替えるとさらに流せる。
+    MinCostFlow<int, int> rematch(6);
+    rematch.add_edge(0, 5, 1, 0);
+    rematch.add_edge(0, 5, 1, 0);
+    rematch.add_edge(0, 1, 1, 0);
+    rematch.add_edge(0, 2, 1, 0);
+    const auto replaced = rematch.add_edge(1, 3, 1, 0);
+    rematch.add_edge(1, 4, 1, 0);
+    rematch.add_edge(2, 3, 1, 0);
+    rematch.add_edge(3, 5, 1, 0);
+    rematch.add_edge(4, 5, 1, 0);
+    assert(rematch.flow(0, 5) == Pair(4, 0));
+    assert(rematch.get_edge(replaced).flow == 0);
+
+    // 長い増加路を再帰なしで処理する。
+    constexpr int n = 40000;
+    MinCostFlow<int, int> deep(n);
+    deep.add_edge(0, n - 1, 1, 0);
+    deep.add_edge(0, n - 1, 1, 0);
+    for (int i = 0; i + 1 < n; ++i) deep.add_edge(i, i + 1, 1, 0);
+    assert(deep.flow(0, n - 1) == Pair(3, 0));
+
+    // 1経路ごとに費用を検査し、例外を起こした分だけは流さない。
+    MinCostFlow<int, std::int8_t> small(2);
+    for (int i = 0; i < 7; ++i) small.add_edge(0, 1, 1, 30);
+    rejects<std::overflow_error>([&] { (void)small.flow(0, 1); });
+    int sent = 0;
+    for (const auto &edge : small.edges()) sent += edge.flow;
+    assert(sent == 4);
+    assert((small.flow(0, 1) == std::pair<int, std::int8_t>{3, 90}));
+}
+
 int main(){
+ equal_cost_paths();
+ negative_initialization();
+ zero_cost_frontier();
  rejected_operations();
  rejected_cost_arithmetic();
  std::mt19937_64 random(20261031);std::uint64_t checks=0;
@@ -82,7 +236,10 @@ int main(){
   auto incremental=graph;std::int64_t cumulative=0,cost_sum=0;for(int step=0;step<maximum+2;++step){auto[f,c]=incremental.flow(source,sink,1);cumulative+=f;cost_sum+=c;assert(cumulative==std::min<std::int64_t>(step+1,maximum));assert(cost_sum==expected[cumulative]);++checks;}
   auto sloped=graph;auto points=sloped.slope(source,sink);assert(points.front()==std::make_pair(std::int64_t{0},std::int64_t{0}));assert(points.back()==std::make_pair(maximum,expected.back()));std::int64_t old_unit=std::numeric_limits<std::int64_t>::min();for(std::size_t i=1;i<points.size();++i){auto[f0,c0]=points[i-1];auto[f1,c1]=points[i];assert(f1>f0);assert((c1-c0)%(f1-f0)==0);auto unit=(c1-c0)/(f1-f0);assert(unit>old_unit);old_unit=unit;for(auto f=f0;f<=f1;++f)assert(expected[f]==c0+(f-f0)*unit);++checks;}
   auto partial=graph;auto[f0,c0]=partial.flow(source,sink,std::int64_t{2});auto rest=partial.slope(source,sink);assert(rest.back()==std::make_pair(maximum-f0,expected.back()-c0));
-  auto cut=sloped.min_cut(source);assert(cut[source]&&!cut[sink]);sloped.reset_flow();assert(sloped.flow(source,sink)==std::make_pair(maximum,expected.back()));auto moved=std::move(sloped);assert(sloped.size()==0);sloped=moved;assert(sloped.flow(source,sink)==std::make_pair(std::int64_t{0},std::int64_t{0}));sloped=sloped;
+  auto cut=sloped.min_cut(source);assert(cut[source]&&!cut[sink]);sloped.reset_flow();assert(sloped.flow(source,sink)==std::make_pair(maximum,expected.back()));auto moved=std::move(sloped);assert(sloped.size()==0);sloped=moved;assert(sloped.flow(source,sink)==std::make_pair(std::int64_t{0},std::int64_t{0}));
+  const auto &same_graph = sloped;
+  sloped = same_graph;
+  assert(sloped.edge_count() == moved.edge_count());
  }
  for(bool disconnected:{false,true}){MinCostFlow<> graph(4);graph.add_edge(0,1,1,2);if(disconnected)graph.add_edge(2,2,1,-1);else{graph.add_edge(0,2,1,-1);graph.add_edge(2,0,1,0);}bool caught=false;try{graph.flow(0,1);}catch(const std::domain_error&){caught=true;}assert(caught);for(auto e:graph.edges())assert(e.flow==0);++checks;}
  {MinCostFlow<> graph(4);graph.add_edge(0,1,1,10);graph.add_edge(2,1,1,0);graph.add_edge(2,3,1,1);assert(graph.flow(0,1,1)==std::make_pair(std::int64_t{1},std::int64_t{10}));assert(graph.flow(1,0,1)==std::make_pair(std::int64_t{1},std::int64_t{-10}));assert(graph.get_edge(0).flow==0);assert(graph.flow(2,3,1)==std::make_pair(std::int64_t{1},std::int64_t{1}));}

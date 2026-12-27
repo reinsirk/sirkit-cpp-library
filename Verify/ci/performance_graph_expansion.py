@@ -8,6 +8,12 @@ from math import comb, factorial
 import random
 
 LIBRARY_VERIFY_IDS = {
+    "Graph/Ordered_Label_Cut.cpp": "ordered_label_cut",
+    "Graph/Tree_Path_Coverage.cpp": "tree_path_coverage",
+    "Graph/Steiner_Tree_Extension.cpp": "steiner_tree_extension",
+    "Graph/Directed_Postman_Route.cpp": "directed_postman_route",
+    "Graph/Fractional_Vertex_Cover.cpp": "fractional_vertex_cover",
+    "Graph/Gomory_Hu_Tree.cpp": "gomory_hu_tree",
     "Algorithm/Interval_Cover_Subsets.cpp": "interval_cover_subsets",
     "DataStructure/Component_Add_Union_Find.cpp": "component_add_union_find",
     "Graph/Affine_Walk_Ranges.cpp": "affine_walk_ranges",
@@ -109,6 +115,36 @@ LIBRARY_VERIFY_IDS = {
 }
 
 PROFILES = {
+    "ordered_label_cut": (
+        ("pinned_ramps", {"n": 20}, {"n": 3},
+         "Successive anchors differ by their separation. Unit steps are uniquely optimal in each row."),
+        ("checkerboard", {"n": 20}, {"n": 3},
+         "Free cells are independent. Each has a unique nearest integer to the mean of its fixed neighbors.")),
+    "tree_path_coverage": (
+        ("shared_trunk", {"n": 200000}, {"n": 11},
+         "Visit the common trunk once in each direction and then the K heaviest available spokes."),
+        ("complete_binary", {"n": 131071}, {"n": 15},
+         "Spreading leaves by reversed binary indices covers min(K,2^d) edges at every depth d.")),
+    "steiner_tree_extension": (
+        ("path_chords", {"n": 4000, "m": 8000, "k": 10}, {"n": 7, "m": 11, "k": 4},
+         "The path from vertex 1 to the extra terminal contains every fixed terminal. Chords cost more."),
+        ("hub_chords", {"n": 4000, "m": 8000, "k": 10}, {"n": 7, "m": 11, "k": 4},
+         "Every chord can be replaced by its two cheaper spokes. Each terminal other than the hub needs its spoke.")),
+    "directed_postman_route": (
+        ("ring_with_resets", {"n": 2000}, {"n": 6},
+         "Each non-start vertex needs one extra arrival. Its shortest path from the start follows the ring."),
+        ("open_trail", {"n": 2000}, {"n": 5},
+         "A cycle, loops, and one extra arc from 1 to N admit an open Euler trail.")),
+    "fractional_vertex_cover": (
+        ("odd_cycle", {"n": 49999}, {"n": 7},
+         "Summing all edge inequalities bounds the answer. Equal vertex weights attain equality."),
+        ("star", {"n": 50000}, {"n": 8},
+         "Weight zero at the center and 2026 on each leaf maximizes the total.")),
+    "gomory_hu_tree": (
+        ("complete", {"n": 100}, {"n": 9},
+         "Every vertex except 0 is a target. Direct edges attain the upper bound from the degree of 0."),
+        ("bridge", {"n": 100}, {"n": 8},
+         "Two cycles joined by a single bridge. Removing it separates all targets from vertex 0.")),
     "tree_heap_orderings": (
         ("maximum_path_binomial_interleavings", {"n": 200000}, {"n": 11},
          "For root i, the left and right paths are fixed chains; their interleavings form one binomial row."),
@@ -627,6 +663,12 @@ PROFILES = {
 }
 
 VALIDITY = {
+    "ordered_label_cut": "ABC347 G. 1<=N<=20, N by N integers in [0,5].",
+    "tree_path_coverage": "ABC369 G. Tree with 2<=N<=200000, 1<=U<V<=N, edge lengths in [1,10^9].",
+    "steiner_tree_extension": "ABC364 G. Connected, 2<=N<=4000, N-1<=M<=8000, 2<=K<=min(10,N), 1<=A<B<=N, costs in [1,10^9].",
+    "directed_postman_route": "ABC486 G. One case, N<=2000, two outgoing arcs per vertex.",
+    "fractional_vertex_cover": "ABC461 G. Simple graph, N,M<=50000.",
+    "gomory_hu_tree": "ABC010 D. Simple graph, N<=100, targets exclude vertex 0.",
     "tree_heap_orderings": "2<=N<=200000; the input is a connected undirected tree, as in ABC160 F.",
     "difference_constraints": "3<=N=M<=2000, valid distinct pair constraints and coordinates, as in PAST21 O.",
     "tree_walk_orientation": "2<=N<=2000, 1<=M<=2000; connected tree with distinct endpoints per walk, as in AGC025 E.",
@@ -2522,12 +2564,144 @@ def _resource_constrained_paths(inp, out, n, m, full_purse):
         out.line(10**9 if full_purse else 51 * v)
 
 
+def _ordered_label_cut(inp, out, n, scenario):
+    inp.line(n)
+    if scenario == "pinned_ramps":
+        row = [5 - abs(j % 8 - 4) for j in range(n)]
+        fixed = [x if j % 4 == 0 or j == n - 1 else 0 for j, x in enumerate(row)]
+        for _ in range(n):
+            inp.line(*fixed)
+            out.line(*row)
+        return
+    for i in range(n):
+        label = 1 if i % 2 == 0 else 5
+        row = [label if (i + j) % 2 == 0 else 0 for j in range(n)]
+        inp.line(*row)
+        vertical = (i > 0) + (i + 1 < n)
+        for j in range(n):
+            if row[j] == 0:
+                horizontal = (j > 0) + (j + 1 < n)
+                total = horizontal * label + vertical * (6 - label)
+                degree = horizontal + vertical
+                row[j] = (total + degree // 2) // degree
+        out.line(*row)
+
+
+def _tree_path_coverage(inp, out, n, scenario):
+    inp.line(n)
+    if scenario == "shared_trunk":
+        hub = n // 2
+        weights = [1 + i * 999983 % 10**9 for i in range(n - hub)]
+        for i in range(1, hub):
+            inp.line(i, i + 1, 10**9)
+        for i, weight in enumerate(weights, hub + 1):
+            inp.line(hub, i, weight)
+        total = (hub - 1) * 10**9
+        for weight in sorted(weights, reverse=True):
+            total += weight
+            out.line(2 * total)
+        for _ in range(hub):
+            out.line(2 * total)
+        return
+    # Level d contains 2^d edges. Its contribution stops increasing after that many leaves.
+    levels = n.bit_length() - 1
+    weights = [10**9 // d for d in range(1, levels + 1)]
+    for v in range(2, n + 1):
+        inp.line(v // 2, v, weights[v.bit_length() - 2])
+    total, gain = 0, sum(weights)
+    for k in range(1, n + 1):
+        total += gain
+        out.line(2 * total)
+        if k >= 2 and k & (k - 1) == 0:
+            gain -= weights[k.bit_length() - 2]
+
+
+def _steiner_tree_extension(inp, out, n, m, k, scenario):
+    inp.line(n, m, k)
+    path = scenario == "path_chords"
+    weights = [0] + [1 + i * 999983 % 300000000 for i in range(1, n)] + [0]
+    for i in range(1, n):
+        inp.line(i, i + 1 if path else n, weights[i])
+    # A chord bypasses at most three tree edges, each costing at most 3*10^8.
+    remaining = m - n + 1
+    for gap in ((2, 3) if path else (1, 2)):
+        for u in range(1, n + int(path) - gap):
+            if remaining == 0:
+                break
+            inp.line(u, u + gap, 10**9)
+            remaining -= 1
+    assert remaining == 0
+    total = sum(weights[1:k])
+    for v in range(k, n + 1):
+        if path:
+            out.line(total)
+            total += weights[v]
+        else:
+            out.line(total + weights[v])
+
+
+def _directed_postman_route(inp, out, n, scenario):
+    inp.line(1)
+    inp.line(n)
+    reset = scenario == "ring_with_resets"
+    for v in range(n):
+        # One ring edge, plus a reset to the start or a single extra arc and loops.
+        inp.line((v + 1) % n + 1, 1 if reset else n if v == 0 else v + 1)
+    out.line(2 * n + (n * (n - 1) // 2 if reset else 0))
+
+
+def _fractional_vertex_cover(inp, out, n, scenario):
+    if scenario == "odd_cycle":
+        inp.line(n, n)
+        for v in range(1, n):
+            inp.line(v, v + 1)
+        inp.line(1, n)
+        out.line(1013 * n)
+    else:
+        inp.line(n, n - 1)
+        for v in range(2, n + 1):
+            inp.line(1, v)
+        out.line(2026 * (n - 1))
+
+
+def _gomory_hu_tree(inp, out, n, scenario):
+    if scenario == "complete":
+        inp.line(n, n - 1, n * (n - 1) // 2)
+        inp.line(*range(1, n))
+        for u in range(n):
+            for v in range(u + 1, n):
+                inp.line(u, v)
+        out.line(n - 1)
+    else:
+        cut = n // 2
+        inp.line(n, n - cut, n + 1)
+        inp.line(*range(cut, n))
+        for begin, end in ((0, cut), (cut, n)):
+            for v in range(begin, end - 1):
+                inp.line(v, v + 1)
+            inp.line(begin, end - 1)
+        inp.line(cut - 1, cut)
+        out.line(1)
+
+
 def generate(plan: dict, inp, out) -> None:
     identifier = plan["verify_id"]
     scenario = plan["scenario"]
     dimensions = plan["dimensions"]
     n = dimensions["n"]
-    if identifier == "automaton_shortest_path_hopscotch":
+    if identifier == "ordered_label_cut":
+        _ordered_label_cut(inp, out, n, scenario)
+    elif identifier == "tree_path_coverage":
+        _tree_path_coverage(inp, out, n, scenario)
+    elif identifier == "steiner_tree_extension":
+        _steiner_tree_extension(inp, out, n, dimensions["m"], dimensions["k"], scenario)
+    elif identifier == "directed_postman_route":
+        _directed_postman_route(inp, out, n, scenario)
+    elif identifier == "fractional_vertex_cover":
+        _fractional_vertex_cover(inp, out, n, scenario)
+    elif identifier == "gomory_hu_tree":
+        _gomory_hu_tree(inp, out, n, scenario)
+    elif identifier == "automaton_shortest_path_hopscotch":
         wrong_residue = scenario == "reachable_goal_with_wrong_residue"
         m = dimensions["m"]
         inp.line(n, m)

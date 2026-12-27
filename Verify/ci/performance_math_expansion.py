@@ -7,6 +7,7 @@ from decimal import Decimal
 from math import comb, factorial, gcd, isqrt
 
 LIBRARY_VERIFY_IDS = {
+    "Math/Floor_Sum_Sqrt.cpp": "floor_sum_sqrt",
     "Math/Extended_Gcd.cpp": "extended_gcd_abc340_f",
     "DataStructure/Subset_Xor_Square_Range.cpp": "subset_xor_square_range_yuki3792",
     "Algorithm/Josephus.cpp": "josephus_survivor_aoj0085",
@@ -73,6 +74,11 @@ LIBRARY_VERIFY_IDS = {
     "Math/Mixed_Radix.cpp": "permutation_rank_decimal_yuki696",
 }
 PROFILES = {
+    "floor_sum_sqrt": (
+        ("integer_roots", {"q": 200000, "limit": 1000000000}, {"q": 29, "limit": 27},
+         "An integral root times the triangular number."),
+        ("irrational_roots", {"q": 200000, "limit": 1000000000}, {"q": 37, "limit": 71},
+         "The Beatty complement of sqrt(2) gives a recurrence with exact integer square roots.")),
     "extended_gcd_abc340_f": (
         ("long_euclidean_chain", {"steps": 79}, {"steps": 8},
          "Consecutive Fibonacci numbers scaled by three have gcd 3, so no triangle has area 1."),
@@ -422,6 +428,7 @@ PROFILES = {
          "The first three values reversed have just two nonzero Lehmer digits and rank 1+2(n-1)!+(n-2)!.")),
 }
 VALIDITY = {
+    "floor_sum_sqrt": "ABC488 G. T<=200000, N and A in [1,10^9].",
     "extended_gcd_abc340_f": "Integer coordinates in [-10^17, 10^17] with at least one nonzero.",
     "subset_xor_square_range_yuki3792": "1<=N,Q<=500000; values in [0,2^30); point sets and nonempty range queries.",
     "josephus_survivor_aoj0085": "At most 50 datasets, 1<=n,m<=999, followed by 0 0.",
@@ -1746,8 +1753,29 @@ def _extended_gcd(plan, inp, out):
         out.line(0, 1)
 
 
+def _floor_sum_sqrt(plan, inp, out):
+    q, limit = (plan["dimensions"][key] for key in ("q", "limit"))
+    inp.line(q)
+    for i in range(q):
+        n = limit - i % min(257, limit)
+        if plan["scenario"] == "integer_roots":
+            root = 1 + (i * 11939) % 31622
+            inp.line(n, root * root)
+            total = root * n * (n + 1) // 2
+        else:
+            inp.line(n, 2)
+            # Complementary Beatty sequences for sqrt(2) and sqrt(2)+2.
+            total, sign = 0, 1
+            while n:
+                m = isqrt(2 * n * n) - n
+                total += sign * (n * m + n * (n + 1) // 2 - m * (m + 1) // 2)
+                n, sign = m, -sign
+        out.line(total % 998244353)
+
+
 def generate(plan, inp, out):
     generators = {
+        "floor_sum_sqrt": _floor_sum_sqrt,
         "extended_gcd_abc340_f": _extended_gcd,
         "subset_xor_square_range_yuki3792": _subset_xor_square_range,
         "josephus_survivor_aoj0085": _josephus_survivor,

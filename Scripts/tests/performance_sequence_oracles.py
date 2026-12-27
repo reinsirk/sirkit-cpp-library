@@ -13,6 +13,70 @@ def _answers(values):
     return " ".join(map(str, values))
 
 
+def _prefix_pair_mo(rows):
+    n, k = int(rows[0]), int(rows[3])
+    a, b = _bytes_as_ints(rows[1]), _bytes_as_ints(rows[2])
+    assert 1 <= n == len(a) == len(b) <= 100000 and 1 <= k == len(rows) - 4 <= 10000
+    assert all(0 <= value <= 2 * 10**8 for value in a + b)
+    result = []
+    for row in rows[4:]:
+        x, y = _bytes_as_ints(row)
+        assert 1 <= x <= n and 1 <= y <= n
+        result.append(sum(abs(u - v) for u in a[:x] for v in b[:y]))
+    return _answers(result)
+
+
+def _range_knapsack(rows):
+    n = int(rows[0])
+    items = [_bytes_as_ints(row) for row in rows[1:n + 1]]
+    assert 1 <= n <= 20000 and all(1 <= w <= 500 and 1 <= v <= 10**9 for w, v in items)
+    assert 1 <= int(rows[n + 1]) == len(rows) - n - 2 <= 200000
+    result = []
+    for row in rows[n + 2:]:
+        l, r, c = _bytes_as_ints(row)
+        assert 1 <= l <= r <= n and 1 <= c <= 500
+        dp = [0] * (c + 1)
+        for weight, value in items[l - 1:r]:
+            for j in range(c, weight - 1, -1):
+                dp[j] = max(dp[j], dp[j - weight] + value)
+        result.append(dp[c])
+    return _answers(result)
+
+
+def _dominance_chain_cover(rows):
+    points = [tuple(_bytes_as_ints(r)) for r in rows[1:]]
+    assert 1 <= int(rows[0]) == len(points) == len(set(points)) <= 300000
+    assert all(0 <= a <= 300000 for p in points for a in p)
+    # Enumerate the largest set of mutually incompatible catches.
+    for k in range(len(points), 0, -1):
+        for part in combinations(points, k):
+            if all(abs(x - y) > abs(t - s) for (t, x), (s, y) in combinations(part, 2)):
+                return str(k)
+
+
+def _grouped_isotonic_regression(rows):
+    points = [_bytes_as_ints(row) for row in rows[1:]]
+    assert 1 <= int(rows[0]) == len(points) == len({x for x, _ in points}) <= 200000
+    assert all(0 <= x <= 10**9 and 1 <= c <= 8 for x, c in points)
+    groups = {}
+    for x, c in sorted(points):
+        groups.setdefault(c, []).append(x)
+    # Enumerate left endpoints directly, keeping occupied integer positions disjoint.
+    n = len(points)
+    upper = max(x for x, _ in points) + n
+    best = 10**30
+    for order in permutations(groups.values()):
+        dp = {-n: 0}
+        for group in order:
+            nxt = {}
+            for start in range(-n, upper + 1):
+                prior = min((v for pos, v in dp.items() if pos <= start), default=10**30)
+                nxt[start + len(group)] = prior + sum(abs(start + i - x) for i, x in enumerate(group))
+            dp = nxt
+        best = min(best, min(dp.values()))
+    return str(best)
+
+
 def _isotonic_regression(rows):
     n = int(rows[0])
     a = _bytes_as_ints(rows[1])
@@ -1231,6 +1295,10 @@ def _edit_alignment(lines):
 
 
 _CHECKS = {
+    "prefix_pair_mo": _prefix_pair_mo,
+    "range_knapsack": _range_knapsack,
+    "dominance_chain_cover": _dominance_chain_cover,
+    "grouped_isotonic_regression": _grouped_isotonic_regression,
     "radix_select": _median,
     "small_sort": _median,
     "sorted_matrix_selection": _sorted_matrix_selection,

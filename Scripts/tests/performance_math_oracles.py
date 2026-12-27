@@ -7,7 +7,7 @@ from fractions import Fraction
 from functools import cache
 from functools import lru_cache
 from itertools import combinations, permutations, product
-from math import comb, factorial, gcd, lcm
+from math import comb, factorial, gcd, isqrt, lcm
 
 
 def _multivariate_fps_composition(plan, data):
@@ -1211,8 +1211,17 @@ def _extended_gcd(plan, data):
     return "0 1"
 
 
+def _floor_sum_sqrt(plan, data):
+    q, *params = map(int, data.split())
+    assert 1 <= q <= 200000 and 2 * q == len(params)
+    assert all(1 <= x <= 10**9 for x in params)
+    return " ".join(str(sum(isqrt(a * i * i) for i in range(1, n + 1)) % 998244353)
+                    for n, a in zip(params[::2], params[1::2]))
+
+
 def independent(plan, data):
     oracles = {
+        "floor_sum_sqrt": _floor_sum_sqrt,
         "extended_gcd_abc340_f": _extended_gcd,
         "subset_xor_square_range_yuki3792": _subset_xor_square_range,
         "josephus_survivor_aoj0085": _josephus_survivor,

@@ -1,0 +1,37 @@
+{
+  "entries": [
+    {
+      "id": "prefix_pair_mo",
+      "libraries": [
+        "Algorithm/Prefix_Pair_Mo.cpp",
+        "DataStructure/Fenwick_Tree.cpp"
+      ],
+      "driver": "Verify/current/drivers/prefix_pair_mo_main.cpp",
+      "title": "G - Abs Sum",
+      "problem_url": "https://atcoder.jp/contests/abc384/tasks/abc384_g",
+      "selection_reason": "2列の接頭辞の長さを別々に動かし、差の絶対値の総和を更新する。値ごとの個数と和はFenwick木で管理する。",
+      "coverage": [
+        "2列に対する接頭辞の追加と削除",
+        "異なる長さの接頭辞",
+        "入力順への復元"
+      ],
+      "limitations": "空の接頭辞、長さが異なる2列、幅を指定した順序と再実行は独立参照テストで確認する。",
+      "samples": [
+        {
+          "input": "2\n2 4\n3 5\n4\n1 1\n1 2\n2 1\n2 2\n",
+          "output": "1\n4\n2\n6\n",
+          "source": "https://atcoder.jp/contests/abc384/tasks/abc384_g",
+          "origin": "ABC384 G 公式入力例1。"
+        },
+        {
+          "input": "5\n1163686 28892 1263085 2347878 520306\n1332157 1202905 2437161 1291976 563395\n5\n5 3\n1 5\n2 3\n1 2\n5 5\n",
+          "output": "13331322\n2209746\n6366712\n207690\n20241215\n",
+          "source": "https://atcoder.jp/contests/abc384/tasks/abc384_g",
+          "origin": "ABC384 G 公式入力例2。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line"
+    }
+  ]
+}

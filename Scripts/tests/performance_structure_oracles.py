@@ -9,6 +9,57 @@ from math import fsum, gcd, hypot
 import re
 
 
+def deadline_schedule(lines):
+    n, q = map(int, lines[0].split())
+    deadlines = list(map(int, lines[1].split()))
+    profits = list(map(int, lines[2].split()))
+    assert 1 <= n == len(deadlines) == len(profits) <= 100000 and 1 <= q == len(lines) - 3 <= 100000
+    assert all(1 <= d <= n for d in deadlines) and all(1 <= p <= 10**9 for p in profits)
+    result = []
+    for line in lines[3:]:
+        job, d, p = map(int, line.split())
+        assert 1 <= job <= n and 1 <= d <= n and 1 <= p <= 10**9
+        deadlines[job - 1] = d
+        profits[job - 1] = p
+        # For a subset of profitable jobs, take them in earliest-deadline order.
+        best = 0
+        for used in range(1, n + 1):
+            for chosen in combinations(range(n), used):
+                due = sorted(deadlines[i] for i in chosen)
+                if all(day <= limit for day, limit in enumerate(due, 1)):
+                    best = max(best, sum(profits[i] for i in chosen))
+        result.append(best)
+    return result
+
+
+def interval_extremum(lines):
+    n = int(lines[0])
+    initial = list(map(int, lines[1].split()))
+    q = int(lines[2])
+    assert 1 <= n == len(initial) <= 200000 and 1 <= q == len(lines) - 3 <= 200000
+    assert all(1 <= value <= 10**9 for value in initial)
+    active, result = {}, []
+    for i, line in enumerate(lines[3:], 1):
+        op, *args = map(int, line.split())
+        if op == 1:
+            left, right, value = args
+            assert 1 <= left <= right <= n and 1 <= value <= 10**9
+            active[i] = (left, right, value)
+        elif op == 2:
+            index, = args
+            assert index in active
+            del active[index]
+        else:
+            x, = args
+            assert op == 3 and 1 <= x <= n
+            current = initial[x - 1]
+            for left, right, value in active.values():
+                if left <= x <= right:
+                    current = max(current, value)
+            result.append(current)
+    return result
+
+
 def dynamic_lis(lines):
     n, q, capacity = map(int, lines[0].split())
     a = list(map(int, lines[1].split()))
@@ -763,6 +814,8 @@ def delaunay_triangulation_reference_brute(lines):
 
 
 _MODELS = {
+    "dynamic_deadline_scheduling": deadline_schedule,
+    "dynamic_interval_extremum": interval_extremum,
     "dynamic_lis_edits": dynamic_lis,
     "subset_sum_table_count": distinct_scores,
     "dynamic_two_machine_interval_scheduling_utpc2012_h": two_machine_schedule,

@@ -135,6 +135,106 @@ void check_limits()
 #endif
 }
 
+void check_motion()
+{
+    // 中央の葉はパスに含まれない。両端と中心だけを各1回追加・削除する。
+    const std::array edges{Pair{1, 2}, Pair{2, 3}, Pair{0, 2}};
+    const sirkit::TreeMo tree(4, edges, 2);
+    const std::array cross{Pair{0, 1}, Pair{1, 0}};
+    int moves = 0;
+    const auto change = [&](int v)
+    {
+        assert(v != 3);
+        ++moves;
+    };
+    tree.run(cross, change, change, [](std::size_t)
+             {
+             });
+    assert(moves == 6);
+
+    // 最初のブロックだけに収まる場合も、同点の照会番号を失わない。
+    const std::array fan{Pair{2, 0}, Pair{1, 2}, Pair{2, 1}, Pair{3, 3}, Pair{2, 2}, Pair{2, 3}};
+    compare(tree, fan, {{1, 0, 1, 0}, {0, 1, 1, 0}, {0, 1, 1, 0}, {0, 0, 0, 1}, {0, 0, 1, 0}, {0, 0, 1, 1}}, false, 8);
+    compare(tree, fan, {{0, 0, 1}, {1, 0, 0}, {1, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 1, 0}}, true, 8);
+    const std::array same{Pair{1, 1}};
+    compare(tree, same, {{0, 1, 0, 0}}, false, 0);
+    compare(tree, same, {{0, 0, 0}}, true, 1);
+    compare(tree, {}, {}, false, 1);
+
+    // 入力の順番と道に沿った順番が異なる鎖。根からの区間で両端を動かす。
+    const std::array chain_edges{Pair{1, 3}, Pair{0, 2}, Pair{2, 3}};
+    const sirkit::TreeMo chain(4, chain_edges, 1);
+    const std::array intervals{Pair{0, 1}, Pair{2, 0}, Pair{3, 3}, Pair{1, 1}, Pair{3, 2}};
+    compare(chain, intervals, {{1, 1, 1, 1}, {1, 0, 1, 0}, {0, 0, 0, 1}, {0, 1, 0, 0}, {0, 0, 1, 1}}, false, 0);
+    compare(chain, intervals, {{1, 1, 1}, {0, 1, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 1}}, true, 2);
+#ifndef SKIP_RUNTIME_CHECKS
+    const auto never = [](std::size_t)
+    {
+        assert(false);
+    };
+    const std::array invalid{Pair{1, 1}, Pair{3, 4}};
+    must_throw<std::out_of_range>([&]
+                                  {
+                                      tree.run(invalid, never, never, never);
+                                  });
+    must_throw<std::out_of_range>([&]
+                                  {
+                                      tree.run_edges(invalid, never, never, never);
+                                  });
+    must_throw<std::invalid_argument>([&]
+                                      {
+                                          tree.run(fan, never, never, never, -1);
+                                      });
+#endif
+}
+
+void check_deep_tree()
+{
+    // 深さ257の鎖の途中に葉を付け、区間最小値で求める共通祖先と基数ソートを併用する。
+    constexpr int n = 385;
+    Graph graph(n);
+    std::vector<Pair> edges;
+    for (int v = 1; v < n; ++v)
+    {
+        const int parent = v <= 257 ? v - 1 : 2 * (v - 257);
+        graph[v].emplace_back(parent, edges.size());
+        graph[parent].emplace_back(v, edges.size());
+        edges.emplace_back(v, parent);
+    }
+    const sirkit::TreeMo tree(n, edges);
+    const std::array path{Pair{258, 384}};
+    struct Interrupted {};
+    const auto callback = [](bool interrupt)
+    {
+        return [interrupt](std::size_t)
+        {
+            if (interrupt)
+            {
+                throw Interrupted{};
+            }
+        };
+    };
+    const auto pass = callback(false), stop = callback(true);
+    must_throw<Interrupted>([&] { tree.run(path, stop, pass, pass); });
+    must_throw<Interrupted>([&] { tree.run_edges(path, pass, stop, pass); });
+    must_throw<Interrupted>([&] { tree.run(path, pass, pass, stop); });
+
+    // 例外が伝わった後も、集計を空にして同じ木を再利用できる。
+    std::mt19937 rng(257);
+    std::vector<Pair> queries;
+    std::vector<Marked> nodes, arcs;
+    for (int i = 0; i < 1024; ++i)
+    {
+        const int u = static_cast<int>(rng() % n), v = static_cast<int>(rng() % n);
+        queries.emplace_back(u, v);
+        auto [a, b] = reference_path(graph, u, v);
+        nodes.push_back(std::move(a));
+        arcs.push_back(std::move(b));
+    }
+    compare(tree, queries, nodes, false, 0);
+    compare(tree, queries, arcs, true, 31);
+}
+
 void check_random()
 {
     std::mt19937 rng(477);
@@ -171,5 +271,7 @@ void check_random()
 int main()
 {
     check_limits();
+    check_motion();
+    check_deep_tree();
     check_random();
 }

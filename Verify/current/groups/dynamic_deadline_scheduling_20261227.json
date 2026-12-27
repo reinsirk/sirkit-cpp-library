@@ -1,0 +1,43 @@
+{
+  "entries": [
+    {
+      "id": "dynamic_deadline_scheduling",
+      "libraries": [
+        "DataStructure/Dynamic_Deadline_Scheduling.cpp"
+      ],
+      "driver": "Verify/current/drivers/dynamic_deadline_scheduling_main.cpp",
+      "title": "Dynamic Scheduling",
+      "problem_url": "https://atcoder.jp/contests/abc363/tasks/abc363_g",
+      "selection_reason": "各仕事の締切と報酬を登録し、指定したIDの締切と報酬を変更するたびに、1日1件で得られる報酬の最大合計を出力する。",
+      "coverage": [
+        "初期の仕事列からの構築",
+        "IDを指定した締切と報酬の変更",
+        "32ビット符号付き整数を超える報酬の合計"
+      ],
+      "limitations": "追加・削除、選んだIDと実行順、締切や報酬が0以下の場合、64ビットの上限を超える合計はローカルで検査する。",
+      "samples": [
+        {
+          "input": "3 2\n1 2 3\n3 6 3\n3 1 4\n2 3 9\n",
+          "output": "10\n13\n",
+          "source": "https://atcoder.jp/contests/abc363/tasks/abc363_g",
+          "origin": "ABC363 G 公式入力例1。"
+        },
+        {
+          "input": "5 1\n1 2 3 4 5\n1000000000 1000000000 1000000000 1000000000 1000000000\n1 1 1000000000\n",
+          "output": "5000000000\n",
+          "source": "https://atcoder.jp/contests/abc363/tasks/abc363_g",
+          "origin": "ABC363 G 公式入力例2。"
+        },
+        {
+          "input": "10 10\n6 2 4 1 5 1 6 6 5 3\n45 65 71 52 86 52 48 60 40 98\n5 6 5\n8 4 34\n6 7 83\n1 3 21\n7 5 85\n7 4 51\n8 2 81\n2 7 54\n6 1 5\n8 6 30\n",
+          "output": "394\n379\n462\n457\n459\n414\n443\n479\n401\n396\n",
+          "source": "https://atcoder.jp/contests/abc363/tasks/abc363_g",
+          "origin": "ABC363 G 公式入力例3。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": []
+    }
+  ]
+}

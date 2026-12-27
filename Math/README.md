@@ -39,6 +39,7 @@
 | [Modular_Arithmetic.cpp](Modular_Arithmetic.cpp) | [Sqrt Mod](../Verify/current/submissions/modular_sqrt.cpp)・[050 - Power](../Verify/current/submissions/modular_power.cpp)・[E - Throne](../Verify/current/submissions/linear_congruence.cpp)・[E - Oversleeping](../Verify/current/submissions/chinese_remainder.cpp) |
 | [Extended_Gcd.cpp](Extended_Gcd.cpp) | [S = 1](../Verify/current/submissions/extended_gcd_abc340_f.cpp) |
 | [Floor_Sum.cpp](Floor_Sum.cpp) | [Sum of Floor of Linear](../Verify/current/submissions/floor_sum.cpp)・[Min of Mod of Linear](../Verify/current/submissions/min_of_mod_of_linear.cpp) |
+| [Floor_Sum_Sqrt.cpp](Floor_Sum_Sqrt.cpp) | [ABC488 G - Simple Math ?](../Verify/current/submissions/floor_sum_sqrt.cpp) |
 | [Floor_Quotients.cpp](Floor_Quotients.cpp) | [Enumerate Quotients](../Verify/current/submissions/enumerate_quotients.cpp) |
 | [Integer_Root.cpp](Integer_Root.cpp) | [Kth Root Integer](../Verify/current/submissions/kth_root_integer.cpp) |
 | [Stern_Brocot_Tree.cpp](Stern_Brocot_Tree.cpp) | [Stern–Brocot Tree](../Verify/current/submissions/stern_brocot_tree.cpp)・[Rational Approximation](../Verify/current/submissions/rational_approximation.cpp) |

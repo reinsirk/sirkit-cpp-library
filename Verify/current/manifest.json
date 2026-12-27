@@ -30080,6 +30080,121 @@
       }
     },
     {
+      "id": "directed_postman_route",
+      "libraries": [
+        "Graph/Directed_Postman_Route.cpp"
+      ],
+      "driver": "Verify/current/drivers/directed_postman_route_main.cpp",
+      "title": "G - Automaton Testing",
+      "problem_url": "https://atcoder.jp/contests/abc486/tasks/abc486_g",
+      "selection_reason": "文字を1文字読む操作を費用1の有向辺とみなし、指定した頂点から全辺を通る歩道の最小費用を求める。",
+      "coverage": [
+        "終点を自由に選ぶ minimum_directed_postman_plan",
+        "自己辺と多重辺",
+        "全辺を通る歩道が存在しない場合"
+      ],
+      "limitations": "任意の重み、終点を指定した場合、辺の通過回数と歩道の復元は独立参照テストで確認する。",
+      "samples": [
+        {
+          "input": "3\n2\n2 1\n1 2\n3\n2 3\n2 2\n3 3\n2\n2 1\n1 1\n",
+          "output": "4\n-1\n5\n",
+          "source": "https://atcoder.jp/contests/abc486/tasks/abc486_g",
+          "origin": "ABC486 G 公式入力例1。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc486/submissions/81725311",
+        "https://atcoder.jp/contests/abc486/submissions/81725530"
+      ],
+      "group": "directed_postman_route_20261227",
+      "judge_record": {
+        "id": "directed_postman_route",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc486/submissions/81725530",
+        "url_kind": "submission",
+        "problem_url": "https://atcoder.jp/contests/abc486/tasks/abc486_g",
+        "checked_at_utc": "2026-12-27T12:20:17.320805+00:00",
+        "matched_current_generation": true,
+        "needs_resubmission": false,
+        "source_hashes": {
+          "Graph/Directed_Postman_Route.cpp": "ed54ac1eb569be486131b4335876f6a9ec6ca393c1ed51e5d63c48a9f2cef9d2"
+        },
+        "driver_sha256": "adb07149f4d8eac0ec80c0cd405c5271c860fa29864328ee84eab3a007819e79",
+        "support_source_hashes": {
+          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        },
+        "submission_sha256": "d132571db5115a2c776222d7cf41a3f03401dde7ed019dd87f63beff8eba30cd",
+        "submitted_stamp_sha256": "53acf42bcf52e7de6b67b574d2c4fb230d65a62bb4ab08d724a199183d026d06",
+        "user": "reinsirk",
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_file_lf_sha256": "3b2e7a584fc1364a815b3e7b01158e4f50251e572a9bc2e5182d00c648a5697b",
+        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc486/submissions/81725311",
+        "submission_time": "2026-12-27T21:19:00+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 600,
+        "time_ms": 34,
+        "memory_kib": 4336,
+        "code_bytes": 46945,
+        "evidence_kind": "atcoder_user_confirmed",
+        "code_length_matches_local_crlf": true,
+        "submitted_source_downloaded": false,
+        "evidence_image_sha256": "a4d57b7bf40a8b92c1beea4e713974778a703336fe2365dbf745b8cf71883250",
+        "history": [
+          {
+            "id": "directed_postman_route",
+            "status": "AC",
+            "url": "https://atcoder.jp/contests/abc486/submissions/81725311",
+            "url_kind": "submission",
+            "problem_url": "https://atcoder.jp/contests/abc486/tasks/abc486_g",
+            "checked_at_utc": "2026-12-27T12:06:37.871704+00:00",
+            "matched_current_generation": true,
+            "needs_resubmission": false,
+            "source_hashes": {
+              "Graph/Directed_Postman_Route.cpp": "1e61975b4026b7e846a10b9722c1a55fe36d6ce5b356f5dafafe12671853b6a6"
+            },
+            "driver_sha256": "adb07149f4d8eac0ec80c0cd405c5271c860fa29864328ee84eab3a007819e79",
+            "support_source_hashes": {
+              "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+            },
+            "submission_sha256": "350149e4f2fe0289956163e8fe9fd01127cdad4618b5f802f579322ab779148e",
+            "submitted_stamp_sha256": "70fd4a661cc0b331e48de50708cc6667b94b9f618f7e78f3b24fcb84ac5e54e3",
+            "user": "reinsirk",
+            "submission_url_evidence": "user_annotation_in_local_submission_file",
+            "submitted_file_lf_sha256": "23d3d67ba98f53e2eb1ad0066dee9bbad4198fc09fe98a9b0780a06a049edfab",
+            "submission_time": "2026-12-27T20:59:09+09:00",
+            "language": "C++23 (GCC 15.2.0)",
+            "score": 600,
+            "time_ms": 32,
+            "memory_kib": 4264,
+            "code_bytes": 46229,
+            "evidence_kind": "atcoder_user_confirmed",
+            "code_length_matches_local_crlf": true,
+            "submitted_source_downloaded": false,
+            "evidence_image_sha256": "41990cf522f7fe64ea28f9abf7df9765d69c54c35c26c722a740881fd5c43d3d"
+          }
+        ]
+      },
+      "source_hashes": {
+        "Graph/Directed_Postman_Route.cpp": "ed54ac1eb569be486131b4335876f6a9ec6ca393c1ed51e5d63c48a9f2cef9d2"
+      },
+      "submission_sha256": "d132571db5115a2c776222d7cf41a3f03401dde7ed019dd87f63beff8eba30cd",
+      "submission": "Verify/current/submissions/directed_postman_route.cpp",
+      "bytes": 45856,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "adb07149f4d8eac0ec80c0cd405c5271c860fa29864328ee84eab3a007819e79",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "directed_return_distances",
       "libraries": [
         "Graph/Directed_Return_Distances.cpp"
@@ -30572,6 +30687,97 @@
       }
     },
     {
+      "id": "dominance_chain_cover",
+      "libraries": [
+        "Algorithm/Dominance_Chain_Cover.cpp"
+      ],
+      "driver": "Verify/current/drivers/dominance_chain_cover_main.cpp",
+      "title": "G - Catch All Apples",
+      "problem_url": "https://atcoder.jp/contests/abc457/tasks/abc457_g",
+      "selection_reason": "時刻と位置を和と差の組に変換すると、1台で回収できるリンゴは両座標が非減少の列になる。全点を分ける最小本数をそのまま出力する。",
+      "coverage": [
+        "minimum_dominance_chain_count",
+        "両座標が非減少の列への分割",
+        "一方の座標が等しい点や負の座標"
+      ],
+      "limitations": "重複点、軸ごとの狭義条件、比較関数の指定、最小分割と最大反鎖の復元はローカルテストで確認する。",
+      "samples": [
+        {
+          "input": "4\n0 2\n1 0\n2 1\n2 3\n",
+          "output": "2\n",
+          "source": "https://atcoder.jp/contests/abc457/tasks/abc457_g",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "5\n0 1\n0 2\n0 3\n0 4\n0 5\n",
+          "output": "5\n",
+          "source": "https://atcoder.jp/contests/abc457/tasks/abc457_g",
+          "origin": "AtCoder公式入力例2。"
+        },
+        {
+          "input": "8\n10 4\n4 2\n7 10\n5 3\n1 9\n0 6\n3 8\n0 9\n",
+          "output": "2\n",
+          "source": "https://atcoder.jp/contests/abc457/tasks/abc457_g",
+          "origin": "AtCoder公式入力例3。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc457/submissions/81725319"
+      ],
+      "stamp_submission": "line",
+      "group": "dominance_chain_cover_20261227",
+      "judge_record": {
+        "id": "dominance_chain_cover",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc457/submissions/81725319",
+        "url_kind": "submission",
+        "problem_url": "https://atcoder.jp/contests/abc457/tasks/abc457_g",
+        "checked_at_utc": "2026-12-27T12:06:37.871704+00:00",
+        "matched_current_generation": true,
+        "needs_resubmission": false,
+        "source_hashes": {
+          "Algorithm/Dominance_Chain_Cover.cpp": "fecb6b1377f7c2b8a0b9f2cb2743b82c3ba1b7fd188c186df1e600d6fde8de52"
+        },
+        "driver_sha256": "30974090f3e96f0c0b2191ec502893c36232ccd2cc63daf5e3cf2f2d6df7aa3c",
+        "support_source_hashes": {
+          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        },
+        "submission_sha256": "b5e4033ddb7b7ff552527930ba7c04d8892b1b0ad922d18757390e2a2e8d8082",
+        "submitted_stamp_sha256": "257e987132d16e6b897027d71fab568666629a8c4ab409b3f0c4747de53e3836",
+        "user": "reinsirk",
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_file_lf_sha256": "2a8b2d0136745878681156c23e665914a80808a8563988ea56b055fde14f0361",
+        "submission_time": "2026-12-27T20:59:41+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 625,
+        "time_ms": 19,
+        "memory_kib": 10436,
+        "code_bytes": 23736,
+        "evidence_kind": "atcoder_user_confirmed",
+        "code_length_matches_local_crlf": true,
+        "submitted_source_downloaded": false,
+        "evidence_image_sha256": "008f3c8d17c6533a1b87aead46db9c001c5364d9587776e145d25ea89c7086b1"
+      },
+      "source_hashes": {
+        "Algorithm/Dominance_Chain_Cover.cpp": "fecb6b1377f7c2b8a0b9f2cb2743b82c3ba1b7fd188c186df1e600d6fde8de52"
+      },
+      "submission_sha256": "b5e4033ddb7b7ff552527930ba7c04d8892b1b0ad922d18757390e2a2e8d8082",
+      "submission": "Verify/current/submissions/dominance_chain_cover.cpp",
+      "bytes": 23164,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "30974090f3e96f0c0b2191ec502893c36232ccd2cc63daf5e3cf2f2d6df7aa3c",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "dominance_counts",
       "libraries": [
         "Algorithm/Dominance_Counts.cpp"
@@ -30708,10 +30914,11 @@
       "driver": "Verify/current/drivers/dsu_on_tree_mode_main.cpp",
       "title": "G - Mode in the Subtree",
       "problem_url": "https://atcoder.jp/contests/abc454/tasks/abc454_g",
-      "selection_reason": "部分木の各色の出現回数と同率最頻色数を、各頂点の追加・削除で集計する。",
+      "selection_reason": "部分木ごとに各色の出現回数を集計し、最多の出現回数とその回数を持つ色の数を求める。",
       "coverage": [
         "最大250万頂点",
         "同率最頻色の数",
+        "集計を空にした後の色の再利用",
         "生成入力を復元"
       ],
       "samples": [
@@ -30783,15 +30990,15 @@
         ]
       },
       "source_hashes": {
-        "Graph/DSU_On_Tree.cpp": "b4fceaf7b189b6555e3ddf2c970c245728270c2e0445e3c1caf8c5b64929fece"
+        "Graph/DSU_On_Tree.cpp": "911657c5e5f65632673abcbef1aef65065b719e6cc0b5bdb7212070e35688a79"
       },
-      "submission_sha256": "a4de3b598370d271bf8bdd1d852e50b2be4195578b3dd7a5eb85bc636a977651",
+      "submission_sha256": "d5dacfb17b0331ea82458712cdda69d762a09ca43c1071ac4a28af5d560a2440",
       "submission": "Verify/current/submissions/dsu_on_tree_mode.cpp",
-      "bytes": 20855,
-      "judge_status": "AC",
+      "bytes": 24103,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
-      "driver_sha256": "d5804e0ac8e68c13f2c05aa9a9ad8cd7a8894393abe8b2887b052614ffadeefe",
+      "driver_sha256": "d7893cad697195fcc9cd650bfba3128519a8c9ef9ecdffdc3a9707eb160c715d",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -30871,12 +31078,12 @@
         ]
       },
       "source_hashes": {
-        "Graph/DSU_On_Tree.cpp": "b4fceaf7b189b6555e3ddf2c970c245728270c2e0445e3c1caf8c5b64929fece"
+        "Graph/DSU_On_Tree.cpp": "911657c5e5f65632673abcbef1aef65065b719e6cc0b5bdb7212070e35688a79"
       },
-      "submission_sha256": "2b2f4df0a0633d0d1b91fb946e673cf75dcecce7ee5c9be5d3f1e4bb4d9c96f3",
+      "submission_sha256": "d26cf89888b6ca134c100692b9e2e9906c506909b454d571a85f7169edcb8e82",
       "submission": "Verify/current/submissions/dsu_on_tree_count_descendants.cpp",
-      "bytes": 20128,
-      "judge_status": "AC",
+      "bytes": 23231,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "32cf83277cdeedb0a4d458fe0c04956f4fc7cbc71759cd4e028b473540cc268c",
@@ -31029,6 +31236,63 @@
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "a780e2de9e76fd1e6426bb378ea2d08cb9b26666a3c2b4aab58a77e3bd1d7f63",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "dynamic_deadline_scheduling",
+      "libraries": [
+        "DataStructure/Dynamic_Deadline_Scheduling.cpp"
+      ],
+      "driver": "Verify/current/drivers/dynamic_deadline_scheduling_main.cpp",
+      "title": "Dynamic Scheduling",
+      "problem_url": "https://atcoder.jp/contests/abc363/tasks/abc363_g",
+      "selection_reason": "各仕事の締切と報酬を登録し、指定したIDの締切と報酬を変更するたびに、1日1件で得られる報酬の最大合計を出力する。",
+      "coverage": [
+        "初期の仕事列からの構築",
+        "IDを指定した締切と報酬の変更",
+        "32ビット符号付き整数を超える報酬の合計"
+      ],
+      "limitations": "追加・削除、選んだIDと実行順、締切や報酬が0以下の場合、64ビットの上限を超える合計はローカルで検査する。",
+      "samples": [
+        {
+          "input": "3 2\n1 2 3\n3 6 3\n3 1 4\n2 3 9\n",
+          "output": "10\n13\n",
+          "source": "https://atcoder.jp/contests/abc363/tasks/abc363_g",
+          "origin": "ABC363 G 公式入力例1。"
+        },
+        {
+          "input": "5 1\n1 2 3 4 5\n1000000000 1000000000 1000000000 1000000000 1000000000\n1 1 1000000000\n",
+          "output": "5000000000\n",
+          "source": "https://atcoder.jp/contests/abc363/tasks/abc363_g",
+          "origin": "ABC363 G 公式入力例2。"
+        },
+        {
+          "input": "10 10\n6 2 4 1 5 1 6 6 5 3\n45 65 71 52 86 52 48 60 40 98\n5 6 5\n8 4 34\n6 7 83\n1 3 21\n7 5 85\n7 4 51\n8 2 81\n2 7 54\n6 1 5\n8 6 30\n",
+          "output": "394\n379\n462\n457\n459\n414\n443\n479\n401\n396\n",
+          "source": "https://atcoder.jp/contests/abc363/tasks/abc363_g",
+          "origin": "ABC363 G 公式入力例3。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [],
+      "group": "dynamic_deadline_scheduling_20261227",
+      "source_hashes": {
+        "DataStructure/Dynamic_Deadline_Scheduling.cpp": "33585dbd1b1d4294afaa71c3d1d76bcae9d22c88692baf8a877cd1a61becd519"
+      },
+      "submission_sha256": "9f808c2115e1274d56411a5500c6b8b386f8369523e6350b7298294c37547a1d",
+      "submission": "Verify/current/submissions/dynamic_deadline_scheduling.cpp",
+      "bytes": 26915,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "d75e9e3ef1317b67bf6a4e8a139f05a59ac2b3a532646568e2b4d69023401e8f",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -47225,6 +47489,67 @@
       }
     },
     {
+      "id": "dynamic_interval_extremum",
+      "libraries": [
+        "DataStructure/Dynamic_Interval_Extremum.cpp"
+      ],
+      "driver": "Verify/current/drivers/dynamic_interval_extremum_main.cpp",
+      "title": "Retroactive Range Chmax",
+      "problem_url": "https://atcoder.jp/contests/abc342/tasks/abc342_g",
+      "selection_reason": "区間の更新とその取り消しを、値を持つ区間の追加とIDによる削除で表す。各点の現在値は、残った区間のうちその点を含むものの最大値と初期値の大きい方になる。",
+      "reference_url": "https://atcoder.jp/contests/abc342/editorial/9373",
+      "coverage": [
+        "DynamicIntervalExtremum<int>::insert",
+        "erase(id) による任意の操作の取り消し",
+        "query(i) による最大値の取得と空の判定"
+      ],
+      "limitations": "正の値の最大値を使う。最小値、負数、同値のID、空区間、コピー、例外時の動作は補足テストで確認する。",
+      "samples": [
+        {
+          "input": "6\n2 7 1 8 2 8\n15\n3 1\n3 3\n3 4\n1 1 5 4\n3 1\n3 3\n3 4\n1 3 6 9\n3 1\n3 3\n3 4\n2 4\n3 1\n3 3\n3 4\n",
+          "output": "2\n1\n8\n4\n4\n8\n4\n9\n9\n2\n9\n9\n",
+          "source": "https://atcoder.jp/contests/abc342/tasks/abc342_g",
+          "origin": "ABC342 G 公式入力例1。"
+        },
+        {
+          "input": "24\n721 78 541 256 970 478 370 467 344 542 43 166 619 17 592 222 983 729 338 747 62 452 815 838\n35\n3 10\n3 8\n3 8\n3 13\n3 9\n1 1 17 251\n3 3\n3 19\n3 13\n3 22\n3 1\n3 15\n3 18\n3 10\n3 15\n1 16 19 883\n1 8 23 212\n3 5\n3 13\n2 6\n3 15\n1 5 18 914\n2 17\n3 20\n1 23 23 56\n3 13\n2 25\n3 13\n3 13\n3 10\n2 16\n1 17 22 308\n3 19\n3 17\n3 7\n",
+          "output": "542\n467\n467\n619\n344\n541\n338\n619\n452\n721\n592\n729\n542\n592\n970\n619\n592\n747\n914\n914\n914\n914\n338\n983\n914\n",
+          "source": "https://atcoder.jp/contests/abc342/tasks/abc342_g",
+          "origin": "ABC342 G 公式入力例2。"
+        },
+        {
+          "input": "1\n3\n11\n3 1\n1 1 1 7\n1 1 1 7\n1 1 1 5\n2 3\n3 1\n2 2\n3 1\n2 4\n3 1\n3 1\n",
+          "output": "3\n7\n5\n3\n3\n",
+          "origin": "独自例。重複した最大値を追加順と逆に消し、次点と初期値に戻る様子を確認する。"
+        },
+        {
+          "input": "5\n9 1 1 1 9\n12\n1 1 5 2\n1 2 3 8\n1 4 5 5\n3 1\n3 3\n3 4\n2 1\n2 3\n3 3\n3 4\n2 2\n3 2\n",
+          "output": "9\n8\n5\n8\n1\n1\n",
+          "origin": "独自例。長さが2のべきでない列で、全体と左右の区間を消す。境界の両側と大きな初期値を確認する。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "dynamic_interval_extremum_20261227",
+      "source_hashes": {
+        "DataStructure/Dynamic_Interval_Extremum.cpp": "f1d646ad3fccb459e1693b9b248c72c269ffb1db5be4f6f810fd343db08195d4"
+      },
+      "submission_sha256": "922df5746366500d33ca4cd2df5b44e8ce788e4112317866c31d34938cbb2535",
+      "submission": "Verify/current/submissions/dynamic_interval_extremum.cpp",
+      "bytes": 20836,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "6900963c50dda1c7fa5906e8ea8648ced5a2f3e56f1c4a18306b824fdfb6486e",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "dynamic_interval_scheduling_ndpc2026_e",
       "libraries": [
         "DataStructure/Dynamic_Interval_Scheduling.cpp"
@@ -49931,6 +50256,306 @@
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "6671082cd3cc64cc880ae7b1de2d6fdf82ca0940df3808ad2b880cb1b9558427",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "euclidean_mst_3d",
+      "libraries": [
+        "Geometry/Euclidean_MST_3D.cpp"
+      ],
+      "driver": "Verify/current/drivers/euclidean_mst_3d_main.cpp",
+      "title": "Euclidean MST",
+      "problem_url": "https://judge.yosupo.jp/problem/euclidean_mst",
+      "selection_reason": "平面上の整数点を z = 0 に置き、ユークリッド距離の総和が最小の全域木を求める。返されたすべての辺の両端を出力する。",
+      "coverage": [
+        "euclidean_mst_3d",
+        "同一平面上の整数点、重複点、等距離の辺",
+        "入力順の頂点番号で表した最小全域木"
+      ],
+      "limitations": "提出先は z = 0 の平面に限られ、最小全域木が複数ある場合はどれも認める。高さの異なる点、座標の上限、距離の二乗、同距離での辺の選び方と出力順は3次元のローカルテストで検証する。",
+      "samples": [
+        {
+          "input": "5\n-1 -1\n-6 4\n-9 -7\n2 5\n-7 6\n",
+          "output": "1 4\n0 3\n0 1\n0 2\n",
+          "source": "https://judge.yosupo.jp/problem/euclidean_mst",
+          "origin": "Library Checker公式入力例 example_00.in。各辺の小さい点番号から出力する。"
+        },
+        {
+          "input": "5\n0 0\n1 0\n1 1\n0 1\n0 0\n",
+          "output": "0 4\n0 1\n0 3\n1 2\n",
+          "source": "https://judge.yosupo.jp/problem/euclidean_mst",
+          "origin": "正方形に重複点を足したローカル例。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://judge.yosupo.jp/submission/427697"
+      ],
+      "stamp_submission": "line",
+      "group": "euclidean_mst_3d_20261227",
+      "judge_record": {
+        "id": "euclidean_mst_3d",
+        "status": "AC",
+        "url": "https://judge.yosupo.jp/submission/427697",
+        "submission_sha256": "631ac9d7491922c9a808591beae7874429f99c602f0817b0379e2f7da72b2881",
+        "uploaded_source_sha256": "cf220d9c7f5814dece65f26610ccdc2a4eff017679e1bf49247a1665f1529050",
+        "source_hashes": {
+          "Geometry/Euclidean_MST_3D.cpp": "5f5370aa98b5e0d9a5c888a854870d81f8f8e4dea2b2c34eeb8a41d468fa07bd"
+        },
+        "driver_sha256": "caa5c465fec7d4947ef95fa6e4cc06a13eadf89cda6fabd99d63fba5d93d8f66",
+        "support_source_hashes": {
+          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        },
+        "io_source_hashes": {
+          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        },
+        "io_mode": "shared_fast_io",
+        "source_match_method": "line_endings",
+        "source_match": "CRLF/LFのみ正規化後、提出全文と現行生成コードが一致。",
+        "matched_current_generation": true,
+        "needs_resubmission": false,
+        "needs_performance_resubmission": false,
+        "needs_source_confirmation": false,
+        "language": "cpp",
+        "submission_time": "2026-12-27T12:00:01.72434Z",
+        "checked_at_utc": "2026-12-27T12:06:38.146859+00:00",
+        "evidence_kind": "public_judge_api",
+        "api_endpoint": "https://v3.api.judge.yosupo.jp/submissions/427697",
+        "response_sha256": "7982f846a524e8105ff143ae26d8a1531d5a92e72330351101b6652cff8e28dd",
+        "case_results": [
+          {
+            "case": "example_00",
+            "checker_out": "b2sgT0sK",
+            "memory": 561152,
+            "status": "AC",
+            "time": 0
+          },
+          {
+            "case": "all_same_00",
+            "checker_out": "b2sgT0sK",
+            "memory": 16031744,
+            "status": "AC",
+            "time": 0.015
+          },
+          {
+            "case": "mid_random_00",
+            "checker_out": "b2sgT0sK",
+            "memory": 557056,
+            "status": "AC",
+            "time": 0.001
+          },
+          {
+            "case": "mid_random_01",
+            "checker_out": "b2sgT0sK",
+            "memory": 827392,
+            "status": "AC",
+            "time": 0.001
+          },
+          {
+            "case": "mid_random_02",
+            "checker_out": "b2sgT0sK",
+            "memory": 798720,
+            "status": "AC",
+            "time": 0
+          },
+          {
+            "case": "mid_random_03",
+            "checker_out": "b2sgT0sK",
+            "memory": 823296,
+            "status": "AC",
+            "time": 0.001
+          },
+          {
+            "case": "min_00",
+            "checker_out": "b2sgT0sK",
+            "memory": 798720,
+            "status": "AC",
+            "time": 0
+          },
+          {
+            "case": "min_01",
+            "checker_out": "b2sgT0sK",
+            "memory": 528384,
+            "status": "AC",
+            "time": 0
+          },
+          {
+            "case": "min_02",
+            "checker_out": "b2sgT0sK",
+            "memory": 802816,
+            "status": "AC",
+            "time": 0.001
+          },
+          {
+            "case": "max_random_00",
+            "checker_out": "b2sgT0sK",
+            "memory": 16801792,
+            "status": "AC",
+            "time": 0.047
+          },
+          {
+            "case": "max_random_01",
+            "checker_out": "b2sgT0sK",
+            "memory": 24129536,
+            "status": "AC",
+            "time": 0.3
+          },
+          {
+            "case": "max_random_02",
+            "checker_out": "b2sgT0sK",
+            "memory": 24653824,
+            "status": "AC",
+            "time": 0.306
+          },
+          {
+            "case": "max_random_03",
+            "checker_out": "b2sgT0sK",
+            "memory": 24694784,
+            "status": "AC",
+            "time": 0.307
+          },
+          {
+            "case": "max_random_04",
+            "checker_out": "b2sgT0sK",
+            "memory": 16822272,
+            "status": "AC",
+            "time": 0.046
+          },
+          {
+            "case": "max_random_05",
+            "checker_out": "b2sgT0sK",
+            "memory": 24154112,
+            "status": "AC",
+            "time": 0.301
+          },
+          {
+            "case": "max_random_06",
+            "checker_out": "b2sgT0sK",
+            "memory": 24674304,
+            "status": "AC",
+            "time": 0.306
+          },
+          {
+            "case": "max_random_07",
+            "checker_out": "b2sgT0sK",
+            "memory": 24657920,
+            "status": "AC",
+            "time": 0.308
+          },
+          {
+            "case": "max_colinear_00",
+            "checker_out": "b2sgT0sK",
+            "memory": 16826368,
+            "status": "AC",
+            "time": 0.044
+          },
+          {
+            "case": "max_colinear_01",
+            "checker_out": "b2sgT0sK",
+            "memory": 16797696,
+            "status": "AC",
+            "time": 0.043
+          },
+          {
+            "case": "max_slender_00",
+            "checker_out": "b2sgT0sK",
+            "memory": 24137728,
+            "status": "AC",
+            "time": 0.259
+          },
+          {
+            "case": "max_slender_01",
+            "checker_out": "b2sgT0sK",
+            "memory": 24174592,
+            "status": "AC",
+            "time": 0.267
+          },
+          {
+            "case": "max_slender_02",
+            "checker_out": "b2sgT0sK",
+            "memory": 24158208,
+            "status": "AC",
+            "time": 0.27
+          },
+          {
+            "case": "max_slender_03",
+            "checker_out": "b2sgT0sK",
+            "memory": 24035328,
+            "status": "AC",
+            "time": 0.272
+          },
+          {
+            "case": "near_circle_00",
+            "checker_out": "b2sgT0sK",
+            "memory": 19152896,
+            "status": "AC",
+            "time": 0.085
+          },
+          {
+            "case": "near_circle_01",
+            "checker_out": "b2sgT0sK",
+            "memory": 19185664,
+            "status": "AC",
+            "time": 0.076
+          },
+          {
+            "case": "near_grid_00",
+            "checker_out": "b2sgT0sK",
+            "memory": 24678400,
+            "status": "AC",
+            "time": 0.321
+          },
+          {
+            "case": "near_grid_01",
+            "checker_out": "b2sgT0sK",
+            "memory": 24690688,
+            "status": "AC",
+            "time": 0.32
+          },
+          {
+            "case": "small_chunks_00",
+            "checker_out": "b2sgT0sK",
+            "memory": 20410368,
+            "status": "AC",
+            "time": 0.278
+          },
+          {
+            "case": "small_chunks_01",
+            "checker_out": "b2sgT0sK",
+            "memory": 22564864,
+            "status": "AC",
+            "time": 0.322
+          }
+        ],
+        "time_ms": 322.0,
+        "memory_bytes": 24694784,
+        "is_latest": true,
+        "source_normalization": "submission-metadata-v1",
+        "normalized_source_sha256": "519cf4b7f8f97009f154b55146983bf60cf05b648c9b7f19e93a68c67ef4db31",
+        "source_normalization_proofs": [
+          {
+            "normalization": "generated-preamble-stamp-v1",
+            "uploaded_source_sha256": "cf220d9c7f5814dece65f26610ccdc2a4eff017679e1bf49247a1665f1529050",
+            "normalized_source_sha256": "aa0116042daef1e6e103faa2deac72a24b7028accad215fff825f67d688f1695"
+          }
+        ]
+      },
+      "source_hashes": {
+        "Geometry/Euclidean_MST_3D.cpp": "5f5370aa98b5e0d9a5c888a854870d81f8f8e4dea2b2c34eeb8a41d468fa07bd"
+      },
+      "submission_sha256": "7ef344b51a5e2663aa27a072f994270768fc483eeee1cc7489a62e1444f4e989",
+      "submission": "Verify/current/submissions/euclidean_mst_3d.cpp",
+      "bytes": 28490,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "caa5c465fec7d4947ef95fa6e4cc06a13eadf89cda6fabd99d63fba5d93d8f66",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -69549,34 +70174,70 @@
       "sample_checker": "min_cost_flow_grid",
       "acl_required": false,
       "submission_urls": [
-        "https://atcoder.jp/contests/practice2/submissions/81193702"
+        "https://atcoder.jp/contests/practice2/submissions/81193702",
+        "https://atcoder.jp/contests/practice2/submissions/81725378"
       ],
       "stamp_submission": "line",
       "group": "expansion_20261031",
       "judge_record": {
         "id": "min_cost_flow_grid",
         "status": "AC",
-        "url": "https://atcoder.jp/contests/practice2/submissions/81193702",
+        "url": "https://atcoder.jp/contests/practice2/submissions/81725378",
         "url_kind": "submission",
-        "submission_time": "2026-11-30T05:13:59+09:00",
+        "problem_url": "https://atcoder.jp/contests/practice2/tasks/practice2_e",
+        "checked_at_utc": "2026-12-27T12:06:37.871704+00:00",
+        "matched_current_generation": true,
+        "needs_resubmission": false,
+        "source_hashes": {
+          "Graph/Min_Cost_Flow.cpp": "c312aa60b36988aeb9b61c2da8ded319924484722f27aae423e316f594b08634"
+        },
+        "driver_sha256": "1194439663d4169d9d4baf1ff52d8b3e8eedf0adc4bc98c0447aa2ffb10713ea",
+        "support_source_hashes": {
+          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        },
+        "submission_sha256": "783f13b0a461633beab2a27cfb25af24634f83bfd09b4954bfba158320b309f6",
+        "submitted_stamp_sha256": "f0c17c0628bc970b00c323b34e413dd036bf56a0cc3b5bb19bd699851897c654",
+        "user": "reinsirk",
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_file_lf_sha256": "6daf36d1323de0fa046baf6f3fb1a3d9362fe25bdd989bc08adae858484736cd",
+        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/practice2/submissions/81193702",
+        "submission_time": "2026-12-27T21:03:47+09:00",
         "language": "C++23 (GCC 15.2.0)",
         "score": 100,
-        "code_bytes": 29007,
-        "submission_sha256": "63e534ca50a46e0d33c850149f82c7f04d52aeb8aa4998e0cfdc9c9c14be616e",
-        "submitted_stamp_sha256": "c72c20e291241c08168fa93d02fbce27996eeadd36affa499bb846e0504926a0",
+        "time_ms": 15,
+        "memory_kib": 3868,
+        "code_bytes": 36031,
         "evidence_kind": "atcoder_user_confirmed",
-        "evidence_image_sha256": "a77573540f887a0c3ca09969745f21c8fbcf86f295c228b2bb346e9df90e2d1d",
-        "submission_url_evidence": "local_submission_annotation",
         "code_length_matches_local_crlf": true,
-        "time_ms": 20,
-        "memory_kib": 3892
+        "submitted_source_downloaded": false,
+        "evidence_image_sha256": "26ef5be4390f169f9a1d6295dcae01ee542f973edf66da90bd9bc10b8c6a7764",
+        "history": [
+          {
+            "id": "min_cost_flow_grid",
+            "status": "AC",
+            "url": "https://atcoder.jp/contests/practice2/submissions/81193702",
+            "url_kind": "submission",
+            "submission_time": "2026-11-30T05:13:59+09:00",
+            "language": "C++23 (GCC 15.2.0)",
+            "score": 100,
+            "code_bytes": 29007,
+            "submission_sha256": "63e534ca50a46e0d33c850149f82c7f04d52aeb8aa4998e0cfdc9c9c14be616e",
+            "submitted_stamp_sha256": "c72c20e291241c08168fa93d02fbce27996eeadd36affa499bb846e0504926a0",
+            "evidence_kind": "atcoder_user_confirmed",
+            "evidence_image_sha256": "a77573540f887a0c3ca09969745f21c8fbcf86f295c228b2bb346e9df90e2d1d",
+            "submission_url_evidence": "local_submission_annotation",
+            "code_length_matches_local_crlf": true,
+            "time_ms": 20,
+            "memory_kib": 3892
+          }
+        ]
       },
       "source_hashes": {
-        "Graph/Min_Cost_Flow.cpp": "190e6c91505bc6eac1f93e992f314c482393d7395a03ecd73a589424c281182f"
+        "Graph/Min_Cost_Flow.cpp": "c312aa60b36988aeb9b61c2da8ded319924484722f27aae423e316f594b08634"
       },
-      "submission_sha256": "63e534ca50a46e0d33c850149f82c7f04d52aeb8aa4998e0cfdc9c9c14be616e",
+      "submission_sha256": "783f13b0a461633beab2a27cfb25af24634f83bfd09b4954bfba158320b309f6",
       "submission": "Verify/current/submissions/min_cost_flow_grid.cpp",
-      "bytes": 28489,
+      "bytes": 35299,
       "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -124375,12 +125036,12 @@
         "source_match": "生成冒頭の定型注記を除くと全文一致。"
       },
       "source_hashes": {
-        "Graph/Steiner_Tree.cpp": "155b61126571e68a772db1338caa331a165a5a0bec3314083e63d1875051bbd7"
+        "Graph/Steiner_Tree.cpp": "a0b8cce41acf043ea85aa76788f5210b368b2ff8727bc86ee4ec4a32b141ccdb"
       },
-      "submission_sha256": "f6c7bb8e3f277fea2e44749b9a5dbeb6a38e0b1a15c019dc8d0d51c3e291aec9",
+      "submission_sha256": "0873294b5f17cc6649f7783ec0b0c677a0ebb476de56c6df22c98a64a4f5b1c5",
       "submission": "Verify/current/submissions/minimum_steiner_tree.cpp",
-      "bytes": 20191,
-      "judge_status": "AC",
+      "bytes": 26159,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "a7e3dec54cf0f49f584bc46031d23d2583faa5fd2365f5fc7f33ecb400d348ca",
@@ -154263,6 +154924,90 @@
       }
     },
     {
+      "id": "floor_sum_sqrt",
+      "libraries": [
+        "Math/Floor_Sum_Sqrt.cpp"
+      ],
+      "driver": "Verify/current/drivers/floor_sum_sqrt_main.cpp",
+      "title": "G - Simple Math ?",
+      "problem_url": "https://atcoder.jp/contests/abc488/tasks/abc488_g",
+      "selection_reason": "1からNまでの各整数に√Aを掛けて切り捨てた値の和を、998244353で割った余りとして求める。",
+      "coverage": [
+        "sum_floor_sqrt_mod",
+        "平方数と平方数でない入力",
+        "和が64ビットの範囲を超える入力"
+      ],
+      "limitations": "余りを取らない和、ほかの法、0や32ビット上限の入力、例外は専用テストで調べる。",
+      "samples": [
+        {
+          "input": "4\n3 2\n1 1\n27 44\n98451415 98024157\n",
+          "output": "7\n1\n2494\n491362497\n",
+          "source": "https://atcoder.jp/contests/abc488/tasks/abc488_g",
+          "origin": "ABC488 G 公式例1"
+        },
+        {
+          "input": "4\n1000000000 999950883\n1000000000 999950884\n1000000000 999950885\n1000000000 1000000000\n",
+          "output": "222402591\n515453738\n806733427\n471707364\n",
+          "origin": "独自例。31622の二乗とその前後、制約の上限を調べる。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc488/submissions/81725329"
+      ],
+      "group": "floor_sum_sqrt_20261227",
+      "judge_record": {
+        "id": "floor_sum_sqrt",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc488/submissions/81725329",
+        "url_kind": "submission",
+        "problem_url": "https://atcoder.jp/contests/abc488/tasks/abc488_g",
+        "checked_at_utc": "2026-12-27T12:06:37.871704+00:00",
+        "matched_current_generation": true,
+        "needs_resubmission": false,
+        "source_hashes": {
+          "Math/Floor_Sum_Sqrt.cpp": "47afd47be6bbdf56d8450ccdff1475cc4217cd062dd1a877b393286ab2144647"
+        },
+        "driver_sha256": "a96e0b4598353a1e187d567a877522e9aa6814012144d30a08595a7d6c0f7a10",
+        "support_source_hashes": {
+          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        },
+        "submission_sha256": "dc65944608975d0e46f2d4e47f39cbc6cf211ccc140e2258d72390f55467711d",
+        "submitted_stamp_sha256": "1c447d5369002547dd219807484bc9079ec0a9aa679f654dffcb68cfb26c06ef",
+        "user": "reinsirk",
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_file_lf_sha256": "13b016dad25acd07c4b4827fb83d229c31acf3823a41bbe95e8eb38b41f542cf",
+        "submission_time": "2026-12-27T21:00:16+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 600,
+        "time_ms": 73,
+        "memory_kib": 3788,
+        "code_bytes": 16762,
+        "evidence_kind": "atcoder_user_confirmed",
+        "code_length_matches_local_crlf": true,
+        "submitted_source_downloaded": false,
+        "evidence_image_sha256": "f4cd0d2c5a58dc1f9ef06e53ab424feb7ce73f96e6d9b844b94eecb9c79055c8"
+      },
+      "source_hashes": {
+        "Math/Floor_Sum_Sqrt.cpp": "47afd47be6bbdf56d8450ccdff1475cc4217cd062dd1a877b393286ab2144647"
+      },
+      "submission_sha256": "dc65944608975d0e46f2d4e47f39cbc6cf211ccc140e2258d72390f55467711d",
+      "submission": "Verify/current/submissions/floor_sum_sqrt.cpp",
+      "bytes": 16384,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "a96e0b4598353a1e187d567a877522e9aa6814012144d30a08595a7d6c0f7a10",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "forbidden_sum_partitions",
       "libraries": [
         "Algorithm/Forbidden_Sum_Partitions.cpp"
@@ -154688,6 +155433,106 @@
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab",
         "Verify/current/common/matrix_field.hpp": "6a9a6aded8665043481f1fff8d6a7d4eae69343e7111828832d1467eeb854f26"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "fractional_vertex_cover",
+      "libraries": [
+        "Graph/Fractional_Vertex_Cover.cpp"
+      ],
+      "driver": "Verify/current/drivers/fractional_vertex_cover_main.cpp",
+      "title": "Graph Problem 2026",
+      "problem_url": "https://atcoder.jp/contests/abc461/tasks/abc461_g",
+      "selection_reason": "各辺の両端で重みの和を2026以下に抑え、頂点全体の重みの和を最大化する。分数頂点被覆の最小値の2倍から答えを求める。",
+      "coverage": [
+        "fractional_vertex_cover_twice_size",
+        "単純無向グラフの半整数最適値"
+      ],
+      "limitations": "被覆とマッチングの重みの復元、自己ループ、多重辺は独立参照テストで確認する。",
+      "samples": [
+        {
+          "input": "3 2\n1 2\n2 3\n",
+          "output": "4052\n",
+          "source": "https://atcoder.jp/contests/abc461/tasks/abc461_g",
+          "origin": "ABC461 G 公式入力例1。"
+        },
+        {
+          "input": "4 6\n1 2\n2 3\n1 4\n2 4\n1 3\n3 4\n",
+          "output": "4052\n",
+          "source": "https://atcoder.jp/contests/abc461/tasks/abc461_g",
+          "origin": "ABC461 G 公式入力例2。"
+        },
+        {
+          "input": "2 1\n1 2\n",
+          "output": "2026\n",
+          "source": "https://atcoder.jp/contests/abc461/tasks/abc461_g",
+          "origin": "ABC461 G 公式入力例3。"
+        },
+        {
+          "input": "4 3\n1 2\n2 3\n1 3\n",
+          "output": "5065\n",
+          "origin": "三角形の各頂点に1013、孤立点に2026を割り当てる。"
+        },
+        {
+          "input": "1 0\n",
+          "output": "2026\n",
+          "origin": "孤立点1個だけのグラフ。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc461/submissions/81725344"
+      ],
+      "group": "fractional_vertex_cover_20261227",
+      "judge_record": {
+        "id": "fractional_vertex_cover",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc461/submissions/81725344",
+        "url_kind": "submission",
+        "problem_url": "https://atcoder.jp/contests/abc461/tasks/abc461_g",
+        "checked_at_utc": "2026-12-27T12:06:37.871704+00:00",
+        "matched_current_generation": true,
+        "needs_resubmission": false,
+        "source_hashes": {
+          "Graph/Fractional_Vertex_Cover.cpp": "dedd49d05ad05fdd3b33b9b16d9439e09f47ef83ac9412f6560b8c01cdf8e0e7"
+        },
+        "driver_sha256": "544ed5660592f04ef30d6cabbec3253d489a517e2192258bc7c6f7c1a442db8c",
+        "support_source_hashes": {
+          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        },
+        "submission_sha256": "b2870f92edd57df1aec571b56571b19905022509bad9d5ecc6d75287bc0c4c0f",
+        "submitted_stamp_sha256": "3e6e9f4e2578387a80aa38618ce0a0607ea850fc904d4130f4c995d2daafa7b7",
+        "user": "reinsirk",
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_file_lf_sha256": "2999917fa2e16f10b038405edaba96ce77ddf35c459e1eed4d94047aa58221dc",
+        "submission_time": "2026-12-27T21:01:00+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 625,
+        "time_ms": 12,
+        "memory_kib": 10520,
+        "code_bytes": 52060,
+        "evidence_kind": "atcoder_user_confirmed",
+        "code_length_matches_local_crlf": true,
+        "submitted_source_downloaded": false,
+        "evidence_image_sha256": "a9fa54a6b6be3ce707718d6913d0c6be7bf357823b2629935cd3c2637ca8022c"
+      },
+      "source_hashes": {
+        "Graph/Fractional_Vertex_Cover.cpp": "dedd49d05ad05fdd3b33b9b16d9439e09f47ef83ac9412f6560b8c01cdf8e0e7"
+      },
+      "submission_sha256": "b2870f92edd57df1aec571b56571b19905022509bad9d5ecc6d75287bc0c4c0f",
+      "submission": "Verify/current/submissions/fractional_vertex_cover.cpp",
+      "bytes": 50959,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "544ed5660592f04ef30d6cabbec3253d489a517e2192258bc7c6f7c1a442db8c",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
       "io_mode": "shared_fast_io",
       "io_source_hashes": {
@@ -155382,6 +156227,114 @@
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "0333b8bf70e9a1ea747086f22fb2f0148c4fd1c826e3fcde9a7433f549b251e1",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "gomory_hu_tree",
+      "libraries": [
+        "Graph/Gomory_Hu_Tree.cpp"
+      ],
+      "driver": "Verify/current/drivers/gomory_hu_tree_main.cpp",
+      "title": "浮気予防",
+      "problem_url": "https://atcoder.jp/contests/abc010/tasks/abc010_4",
+      "selection_reason": "対象者全員に新しい頂点をつなぎ、全ての辺の容量を1にする。頂点0と新しい頂点の最小カット値が必要な操作の最小回数になる。",
+      "coverage": [
+        "GomoryHuTree",
+        "min_cut",
+        "容量1の無向グラフの最小カット値"
+      ],
+      "limitations": "出力は1組の最小カット値に限る。全点対の値と分割の復元、重みの分布、多重辺、容量の上限は独立参照テストで確認する。",
+      "samples": [
+        {
+          "input": "4 2 3\n2 3\n0 1\n1 2\n1 3\n",
+          "output": "1\n",
+          "source": "https://atcoder.jp/contests/abc010/tasks/abc010_4",
+          "origin": "ABC010 D 公式入力例1。"
+        },
+        {
+          "input": "4 1 4\n3\n0 1\n0 2\n1 3\n2 3\n",
+          "output": "1\n",
+          "source": "https://atcoder.jp/contests/abc010/tasks/abc010_4",
+          "origin": "ABC010 D 公式入力例2。"
+        },
+        {
+          "input": "10 3 11\n7 8 9\n0 1\n0 2\n0 3\n0 4\n1 5\n2 5\n5 6\n6 7\n6 8\n3 9\n4 9\n",
+          "output": "2\n",
+          "source": "https://atcoder.jp/contests/abc010/tasks/abc010_4",
+          "origin": "ABC010 D 公式入力例3。"
+        },
+        {
+          "input": "6 2 6\n4 5\n0 1\n0 2\n1 3\n2 3\n3 4\n3 5\n",
+          "output": "2\n",
+          "source": "https://atcoder.jp/contests/abc010/tasks/abc010_4",
+          "origin": "ABC010 D 公式入力例4。"
+        },
+        {
+          "input": "4 3 3\n1 2 3\n1 2\n1 3\n2 3\n",
+          "output": "0\n",
+          "source": "https://atcoder.jp/contests/abc010/tasks/abc010_4",
+          "origin": "ABC010 D 公式入力例5。"
+        },
+        {
+          "input": "1 0 0\n\n",
+          "output": "0\n",
+          "origin": "対象者がいない最小の入力。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc010/submissions/81725359"
+      ],
+      "group": "gomory_hu_tree_20261227",
+      "judge_record": {
+        "id": "gomory_hu_tree",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc010/submissions/81725359",
+        "url_kind": "submission",
+        "problem_url": "https://atcoder.jp/contests/abc010/tasks/abc010_4",
+        "checked_at_utc": "2026-12-27T12:06:37.871704+00:00",
+        "matched_current_generation": true,
+        "needs_resubmission": false,
+        "source_hashes": {
+          "Graph/Gomory_Hu_Tree.cpp": "60b26881434f5e72b58692325f9ba566d1da52ce61882d4daf2b928498447052"
+        },
+        "driver_sha256": "a4e4772a65a83a6d3ca89afd1576babd977226f36c7e2630222be63f754f06f8",
+        "support_source_hashes": {
+          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        },
+        "submission_sha256": "fb593bcb3391df002f6e9e20d2ffc8a453592cba743c3a1df14d36eeda10b3fb",
+        "submitted_stamp_sha256": "3ed8df2a9ae0f3c405ddcf6f24e4203a73c3848ac64660acd85c56299210872d",
+        "user": "reinsirk",
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_file_lf_sha256": "1d9ed0c42b294fb89a667440037e46cd79619868ceb2d08fee8226250126fb16",
+        "submission_time": "2026-12-27T21:02:09+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 100,
+        "time_ms": 3,
+        "memory_kib": 4536,
+        "code_bytes": 70250,
+        "evidence_kind": "atcoder_user_confirmed",
+        "code_length_matches_local_crlf": true,
+        "submitted_source_downloaded": false,
+        "evidence_image_sha256": "8c18189e3bc9da78225827ae94258813709f2d17519b4b843105efdc9dcff0a8"
+      },
+      "source_hashes": {
+        "Graph/Gomory_Hu_Tree.cpp": "60b26881434f5e72b58692325f9ba566d1da52ce61882d4daf2b928498447052"
+      },
+      "submission_sha256": "fb593bcb3391df002f6e9e20d2ffc8a453592cba743c3a1df14d36eeda10b3fb",
+      "submission": "Verify/current/submissions/gomory_hu_tree.cpp",
+      "bytes": 68647,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "a4e4772a65a83a6d3ca89afd1576babd977226f36c7e2630222be63f754f06f8",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -175155,6 +176108,133 @@
       }
     },
     {
+      "id": "grouped_isotonic_regression",
+      "libraries": [
+        "Algorithm/Grouped_Isotonic_Regression.cpp"
+      ],
+      "driver": "Verify/current/drivers/grouped_isotonic_regression_main.cpp",
+      "title": "G - Line of 8 Colors",
+      "problem_url": "https://atcoder.jp/contests/abc490/tasks/abc490_g",
+      "selection_reason": "色の順序を固定して、各色の位置のずれをまとめた絶対誤差の和を単調制約の下で最小にする。",
+      "coverage": [
+        "観測値の組ごとの平行移動",
+        "並べ替えた組に対する照会",
+        "絶対誤差の最小値"
+      ],
+      "limitations": "復元した値の最適性、同じ組の再利用、64ビット整数の境界は独立参照テストで確認する。",
+      "samples": [
+        {
+          "input": "4\n1 1\n10 2\n2 2\n9 1\n",
+          "output": "14\n",
+          "source": "https://atcoder.jp/contests/abc490/tasks/abc490_g",
+          "origin": "ABC490 G 公式入力例1。"
+        },
+        {
+          "input": "5\n7 3\n0 8\n6 3\n1 8\n8 3\n",
+          "output": "0\n",
+          "source": "https://atcoder.jp/contests/abc490/tasks/abc490_g",
+          "origin": "ABC490 G 公式入力例2。"
+        },
+        {
+          "input": "12\n8 5\n1 1\n17 1\n0 3\n7 8\n13 3\n6 1\n4 5\n14 1\n9 3\n15 1\n10 5\n",
+          "output": "37\n",
+          "source": "https://atcoder.jp/contests/abc490/tasks/abc490_g",
+          "origin": "ABC490 G 公式入力例3。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc490/submissions/81725416",
+        "https://atcoder.jp/contests/abc490/submissions/81725532"
+      ],
+      "group": "grouped_isotonic_regression_20261227",
+      "judge_record": {
+        "id": "grouped_isotonic_regression",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc490/submissions/81725532",
+        "url_kind": "submission",
+        "problem_url": "https://atcoder.jp/contests/abc490/tasks/abc490_g",
+        "checked_at_utc": "2026-12-27T12:20:17.320805+00:00",
+        "matched_current_generation": true,
+        "needs_resubmission": false,
+        "source_hashes": {
+          "Algorithm/Grouped_Isotonic_Regression.cpp": "13f7e9b705d5f7a14a92418247eeee6836eef0d8e0418d82416af475a3dca5f6"
+        },
+        "driver_sha256": "50877e215de2c22c4e1ae6c924dc0ac1c003041f524bafadf82629dc601a1baf",
+        "support_source_hashes": {
+          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        },
+        "submission_sha256": "8fee3ba20a6bd1c9f41ea6f9b250c91b4bb2fe4136b40a84a41a924218443a7c",
+        "submitted_stamp_sha256": "3da28ddcf920c7fe85143f75f26127d80178e2970026516fea95b8fa4136abb4",
+        "user": "reinsirk",
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_file_lf_sha256": "2f98c191008761b92b76c0022e4d7483f91c0b7f74059ba21dc615cad4e98daf",
+        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc490/submissions/81725416",
+        "submission_time": "2026-12-27T21:19:09+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 575,
+        "time_ms": 117,
+        "memory_kib": 6972,
+        "code_bytes": 31309,
+        "evidence_kind": "atcoder_user_confirmed",
+        "code_length_matches_local_crlf": true,
+        "submitted_source_downloaded": false,
+        "evidence_image_sha256": "094d5132c0bb75985e586a95299625d64b6e181c3b9a8161ee9e610b9d5e3946",
+        "history": [
+          {
+            "id": "grouped_isotonic_regression",
+            "status": "AC",
+            "url": "https://atcoder.jp/contests/abc490/submissions/81725416",
+            "url_kind": "submission",
+            "problem_url": "https://atcoder.jp/contests/abc490/tasks/abc490_g",
+            "checked_at_utc": "2026-12-27T12:07:43.266355+00:00",
+            "matched_current_generation": true,
+            "needs_resubmission": false,
+            "source_hashes": {
+              "Algorithm/Grouped_Isotonic_Regression.cpp": "704a5e8cbd266b33e402d2e3bafddfa8b3d294d47e3bc2d51473740aae832da6"
+            },
+            "driver_sha256": "50877e215de2c22c4e1ae6c924dc0ac1c003041f524bafadf82629dc601a1baf",
+            "support_source_hashes": {
+              "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+            },
+            "submission_sha256": "4d1917363923d68bd114f4b35411f7286dfc0abfb74a072f361452a57d9e55fe",
+            "submitted_stamp_sha256": "1ea5d99270fec499636e26730be1d2024f528b381948b1d1a716a8a5b965365d",
+            "user": "reinsirk",
+            "submission_url_evidence": "user_annotation_in_local_submission_file",
+            "submitted_file_lf_sha256": "06838c297973cae06b7badaf75af7625b6508e2bcc024a1bc8976e9ffae3b509",
+            "submission_time": "2026-12-27T21:07:07+09:00",
+            "language": "C++23 (GCC 15.2.0)",
+            "score": 575,
+            "time_ms": 112,
+            "memory_kib": 6932,
+            "code_bytes": 29957,
+            "evidence_kind": "atcoder_user_confirmed",
+            "code_length_matches_local_crlf": true,
+            "submitted_source_downloaded": false,
+            "evidence_image_sha256": "edf277803fe3fd1b2b4182b96bd288e0160b686b2358dfd6c2267a1d8bdc98ee"
+          }
+        ]
+      },
+      "source_hashes": {
+        "Algorithm/Grouped_Isotonic_Regression.cpp": "13f7e9b705d5f7a14a92418247eeee6836eef0d8e0418d82416af475a3dca5f6"
+      },
+      "submission_sha256": "8fee3ba20a6bd1c9f41ea6f9b250c91b4bb2fe4136b40a84a41a924218443a7c",
+      "submission": "Verify/current/submissions/grouped_isotonic_regression.cpp",
+      "bytes": 30480,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "50877e215de2c22c4e1ae6c924dc0ac1c003041f524bafadf82629dc601a1baf",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "half_plane_intersection",
       "libraries": [
         "Geometry/Half_Plane_Intersection.cpp"
@@ -175825,6 +176905,7 @@
       "selection_reason": "道路閉鎖を逆順の辺追加とみなし、全点対の最短距離を更新する。",
       "coverage": [
         "初期グラフの全点対距離",
+        "最軽辺だけで距離が決まる場合と、ほかの辺で距離が縮まる場合",
         "辺追加で短縮する距離",
         "無向辺の両方向",
         "到達不能な頂点組"
@@ -175841,86 +176922,168 @@
           "output": "-1\n-1\n-1\n",
           "source": "https://atcoder.jp/contests/abc375/tasks/abc375_f",
           "origin": "AtCoder公式入力例2。"
+        },
+        {
+          "input": "6 8 4\n1 2 2\n2 3 2\n3 4 2\n4 5 2\n5 6 2\n1 3 4\n1 5 99\n2 6 3\n2 1 6\n1 8\n2 1 6\n2 1 3\n",
+          "output": "5\n10\n4\n",
+          "origin": "独自例。閉鎖後は鎖に沿った距離と同じ長さの辺と、より長い辺を省ける。"
+        },
+        {
+          "input": "7 9 4\n1 2 1\n2 3 1\n3 4 1\n4 5 1\n5 6 1\n6 7 1\n1 5 2\n2 7 2\n1 7 99\n2 1 7\n1 8\n2 1 7\n2 2 6\n",
+          "output": "3\n4\n4\n",
+          "origin": "独自例。閉鎖後も最軽辺の鎖に道路を1本追加すると距離が縮まる。"
         }
       ],
       "acl_required": false,
       "submission_urls": [
         "https://atcoder.jp/contests/abc375/submissions/81193209",
         "https://atcoder.jp/contests/abc375/submissions/81256149",
-        "https://atcoder.jp/contests/abc375/submissions/81385772"
+        "https://atcoder.jp/contests/abc375/submissions/81385772",
+        "https://atcoder.jp/contests/abc375/submissions/81725377",
+        "https://atcoder.jp/contests/abc375/submissions/81725540"
       ],
       "stamp_submission": "line",
       "group": "incremental_apsp_20261128",
       "judge_record": {
         "id": "incremental_apsp",
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc375/submissions/81385772",
+        "url": "https://atcoder.jp/contests/abc375/submissions/81725540",
         "url_kind": "submission",
         "problem_url": "https://atcoder.jp/contests/abc375/tasks/abc375_f",
-        "submission_time": "2026-12-10T15:02:54+09:00",
+        "checked_at_utc": "2026-12-27T12:20:17.320805+00:00",
+        "matched_current_generation": true,
+        "needs_resubmission": false,
+        "source_hashes": {
+          "Graph/Incremental_APSP.cpp": "fb07875042ba660137fc2e97b49aa6115d0f66401b67123d3964859d6a9c772e"
+        },
+        "driver_sha256": "ce6c86e8aa8c8f7090fb538e6f40f78b92f31f19b1ecbe618582cfa04eb2ba8b",
+        "support_source_hashes": {
+          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        },
+        "submission_sha256": "d8a605ab3ee35f9e0f3f083cbc47bd69d9994a4cf766bfa611ba5b6454dc6f25",
+        "submitted_stamp_sha256": "4dcf7f77097aee861047ec643ae0b1768f25e1219e2422c3282d51efd8881c29",
+        "user": "reinsirk",
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_file_lf_sha256": "75e60c7d24ec4d97f2417f3427b64a76686b46cddfa322e663de3f5db9cba918",
+        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc375/submissions/81725377",
+        "submission_time": "2026-12-27T21:19:35+09:00",
         "language": "C++23 (GCC 15.2.0)",
         "score": 550,
-        "time_ms": 18,
-        "memory_kib": 9228,
-        "code_bytes": 45890,
+        "time_ms": 15,
+        "memory_kib": 9268,
+        "code_bytes": 62576,
         "evidence_kind": "atcoder_user_confirmed",
-        "evidence_image_sha256": "f724122897796c6db1970c9282026e9e73f3a0ad530202399078e7c091a3b3a4",
-        "submission_url_evidence": "user_annotation_in_local_submission_file",
-        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc375/submissions/81256149",
-        "submitted_stamp_sha256": "0d727129644b1e617c89305e087c49a144bf1cdb3e3b96e3d533d261a906ef0a",
         "code_length_matches_local_crlf": true,
         "submitted_source_downloaded": false,
-        "submission_sha256": "ad25dadbac402afba3208236854c0417b49e629fe2b66a6273a910448df632af",
-        "source_hashes": {
-          "Graph/Incremental_APSP.cpp": "5c2ef00e773d728a60b1103469f9741636fe389283c158e2c0366361799bfa5e"
-        },
-        "reconstructed_submission_sha256": "fb23bd6b6b65b0199d7e5fafaad2dce08b712df967df3288a07b9c4a6e9c61ad",
+        "evidence_image_sha256": "c3d52fdd9fdb66416839c26230028f5e8b8c71052c0137bc90cc0896020e99cb",
         "history": [
           {
             "id": "incremental_apsp",
             "status": "AC",
-            "url": "https://atcoder.jp/contests/abc375/submissions/81193209",
+            "url": "https://atcoder.jp/contests/abc375/submissions/81725377",
             "url_kind": "submission",
-            "submission_time": "2026-11-30T03:19:43+09:00",
+            "problem_url": "https://atcoder.jp/contests/abc375/tasks/abc375_f",
+            "checked_at_utc": "2026-12-27T12:06:37.871704+00:00",
+            "matched_current_generation": false,
+            "needs_resubmission": true,
+            "source_hashes": {
+              "Graph/Incremental_APSP.cpp": "cdfc2093868c6edc513c2885db47666c372dde01f3cca170544df52a197d2a7f"
+            },
+            "driver_sha256": "ce6c86e8aa8c8f7090fb538e6f40f78b92f31f19b1ecbe618582cfa04eb2ba8b",
+            "support_source_hashes": {
+              "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+            },
+            "submission_sha256": "c6035e97c9804f892ae93e4cea2fad2341773c7670026eb515f5e3ce8a341dbf",
+            "submitted_stamp_sha256": "f2db22f7b73f499b12361406739e3c30f64c8de78bff72d2e1353c2398d3fbfd",
+            "user": "reinsirk",
+            "submission_url_evidence": "user_annotation_in_local_submission_file",
+            "submitted_file_lf_sha256": "8f4ee4d591ae43267bf1f151266a99de432a7d8d033ff9e1d178de5a5625e2f4",
+            "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc375/submissions/81385772",
+            "submission_time": "2026-12-27T21:03:35+09:00",
             "language": "C++23 (GCC 15.2.0)",
             "score": 550,
-            "code_bytes": 40085,
-            "submission_sha256": "f6fb514692a0dbf7005f7d964548331a8c3f859640378f594d99c21f48aa7d5e",
-            "submitted_stamp_sha256": "d5e0400320ce5749ccc38eec3a14424a7e279a5cfc0bb58dfd1b9d368150710c",
+            "time_ms": 18,
+            "memory_kib": 9228,
+            "code_bytes": 61627,
             "evidence_kind": "atcoder_user_confirmed",
-            "evidence_image_sha256": "f592ac441e54e866715a9cf53a505b3221637e2e685657512a24755c54f7dc62",
-            "submission_url_evidence": "local_submission_annotation",
             "code_length_matches_local_crlf": true,
-            "time_ms": 57,
-            "memory_kib": 9112
-          },
-          {
-            "id": "incremental_apsp",
-            "status": "AC",
-            "url": "https://atcoder.jp/contests/abc375/submissions/81256149",
-            "url_kind": "submission",
-            "submission_time": "2026-12-04T22:38:52+09:00",
-            "language": "C++23 (GCC 15.2.0)",
-            "score": 550,
-            "code_bytes": 43722,
-            "time_ms": 58,
-            "memory_kib": 9244,
-            "submission_sha256": "e9cf26cb90c043372c55304d071ae2e162b53fa19f557b6b95e75ee7d2931802",
-            "submitted_stamp_sha256": "0d621ac4777f5c29f30ecdcdc431452ccc4cbf64389a5dab6e7dc1656dc881de",
-            "evidence_kind": "atcoder_user_confirmed",
-            "evidence_image_sha256": "42f04323143ce870114c2b65f66ed95fddd9d15686610006c4929b7de9b16ca2",
-            "submission_url_evidence": "local_submission_annotation",
-            "code_length_matches_local_crlf": true,
-            "checked_at_utc": "2026-12-04T13:50:46.529174+00:00"
+            "submitted_source_downloaded": false,
+            "evidence_image_sha256": "947d75345ea9acff7a55d72e54e74c736b43c23f38be79d73abda6e3f00f5c4d",
+            "history": [
+              {
+                "id": "incremental_apsp",
+                "status": "AC",
+                "url": "https://atcoder.jp/contests/abc375/submissions/81385772",
+                "url_kind": "submission",
+                "problem_url": "https://atcoder.jp/contests/abc375/tasks/abc375_f",
+                "submission_time": "2026-12-10T15:02:54+09:00",
+                "language": "C++23 (GCC 15.2.0)",
+                "score": 550,
+                "time_ms": 18,
+                "memory_kib": 9228,
+                "code_bytes": 45890,
+                "evidence_kind": "atcoder_user_confirmed",
+                "evidence_image_sha256": "f724122897796c6db1970c9282026e9e73f3a0ad530202399078e7c091a3b3a4",
+                "submission_url_evidence": "user_annotation_in_local_submission_file",
+                "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc375/submissions/81256149",
+                "submitted_stamp_sha256": "0d727129644b1e617c89305e087c49a144bf1cdb3e3b96e3d533d261a906ef0a",
+                "code_length_matches_local_crlf": true,
+                "submitted_source_downloaded": false,
+                "submission_sha256": "ad25dadbac402afba3208236854c0417b49e629fe2b66a6273a910448df632af",
+                "source_hashes": {
+                  "Graph/Incremental_APSP.cpp": "5c2ef00e773d728a60b1103469f9741636fe389283c158e2c0366361799bfa5e"
+                },
+                "reconstructed_submission_sha256": "fb23bd6b6b65b0199d7e5fafaad2dce08b712df967df3288a07b9c4a6e9c61ad",
+                "history": [
+                  {
+                    "id": "incremental_apsp",
+                    "status": "AC",
+                    "url": "https://atcoder.jp/contests/abc375/submissions/81193209",
+                    "url_kind": "submission",
+                    "submission_time": "2026-11-30T03:19:43+09:00",
+                    "language": "C++23 (GCC 15.2.0)",
+                    "score": 550,
+                    "code_bytes": 40085,
+                    "submission_sha256": "f6fb514692a0dbf7005f7d964548331a8c3f859640378f594d99c21f48aa7d5e",
+                    "submitted_stamp_sha256": "d5e0400320ce5749ccc38eec3a14424a7e279a5cfc0bb58dfd1b9d368150710c",
+                    "evidence_kind": "atcoder_user_confirmed",
+                    "evidence_image_sha256": "f592ac441e54e866715a9cf53a505b3221637e2e685657512a24755c54f7dc62",
+                    "submission_url_evidence": "local_submission_annotation",
+                    "code_length_matches_local_crlf": true,
+                    "time_ms": 57,
+                    "memory_kib": 9112
+                  },
+                  {
+                    "id": "incremental_apsp",
+                    "status": "AC",
+                    "url": "https://atcoder.jp/contests/abc375/submissions/81256149",
+                    "url_kind": "submission",
+                    "submission_time": "2026-12-04T22:38:52+09:00",
+                    "language": "C++23 (GCC 15.2.0)",
+                    "score": 550,
+                    "code_bytes": 43722,
+                    "time_ms": 58,
+                    "memory_kib": 9244,
+                    "submission_sha256": "e9cf26cb90c043372c55304d071ae2e162b53fa19f557b6b95e75ee7d2931802",
+                    "submitted_stamp_sha256": "0d621ac4777f5c29f30ecdcdc431452ccc4cbf64389a5dab6e7dc1656dc881de",
+                    "evidence_kind": "atcoder_user_confirmed",
+                    "evidence_image_sha256": "42f04323143ce870114c2b65f66ed95fddd9d15686610006c4929b7de9b16ca2",
+                    "submission_url_evidence": "local_submission_annotation",
+                    "code_length_matches_local_crlf": true,
+                    "checked_at_utc": "2026-12-04T13:50:46.529174+00:00"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       "source_hashes": {
-        "Graph/Incremental_APSP.cpp": "5c2ef00e773d728a60b1103469f9741636fe389283c158e2c0366361799bfa5e"
+        "Graph/Incremental_APSP.cpp": "fb07875042ba660137fc2e97b49aa6115d0f66401b67123d3964859d6a9c772e"
       },
-      "submission_sha256": "ad25dadbac402afba3208236854c0417b49e629fe2b66a6273a910448df632af",
+      "submission_sha256": "d8a605ab3ee35f9e0f3f083cbc47bd69d9994a4cf766bfa611ba5b6454dc6f25",
       "submission": "Verify/current/submissions/incremental_apsp.cpp",
-      "bytes": 44788,
+      "bytes": 61027,
       "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
@@ -238114,6 +239277,141 @@
       "io_source_hashes": {}
     },
     {
+      "id": "ordered_label_cut",
+      "libraries": [
+        "Graph/Ordered_Label_Cut.cpp"
+      ],
+      "driver": "Verify/current/drivers/ordered_label_cut_main.cpp",
+      "title": "Grid Coloring 2",
+      "problem_url": "https://atcoder.jp/contests/abc347/tasks/abc347_g",
+      "selection_reason": "各マスの値を5通りのラベルで表し、指定された値を保ちながら隣接するマスの差の二乗和を最小にする。最適なラベルを復元して全マスを出力する。",
+      "reference_url": "https://atcoder.jp/contests/abc347/editorial/9671",
+      "coverage": [
+        "OrderedLabelCut::fix",
+        "OrderedLabelCut::add_pairwise",
+        "OrderedLabelCut::solve による最適解の復元"
+      ],
+      "limitations": "費用は差の二乗に限る。一般のMonge行列、各ラベルが最小となる解の復元、重み付き絶対差は総当たりでも確認する。",
+      "samples": [
+        {
+          "input": "5\n0 2 1 0 4\n4 0 0 0 2\n3 1 0 3 0\n1 0 0 0 0\n0 0 2 0 5\n",
+          "output": "3 2 1 2 4\n4 2 2 2 2\n3 1 2 3 3\n1 1 2 3 4\n1 1 2 3 5\n",
+          "source": "https://atcoder.jp/contests/abc347/tasks/abc347_g",
+          "origin": "ABC347 G 公式入力例1。各マスの値が1以上で、どのマスも最適解の中で最小となる出力。費用は公式出力例と同じ42。"
+        },
+        {
+          "input": "3\n0 0 0\n0 0 0\n0 0 0\n",
+          "output": "1 1 1\n1 1 1\n1 1 1\n",
+          "source": "https://atcoder.jp/contests/abc347/tasks/abc347_g",
+          "origin": "ABC347 G 公式入力例2。各マスの値が1以上で、どのマスも最適解の中で最小となる出力。費用は公式出力例と同じ0。"
+        },
+        {
+          "input": "10\n1 0 0 3 0 0 0 0 0 0\n1 0 0 4 0 1 0 5 0 0\n0 0 0 0 0 0 2 0 3 0\n0 0 2 0 0 0 4 0 0 3\n0 3 4 3 3 0 3 0 0 5\n4 1 3 4 4 0 2 1 0 0\n2 0 1 0 5 2 0 1 1 5\n0 0 0 5 0 0 3 2 4 0\n4 5 0 0 3 2 0 3 5 0\n4 0 0 5 0 0 0 3 0 5\n",
+          "output": "1 2 3 3 3 2 3 4 4 4\n1 2 3 4 3 1 3 5 4 4\n2 2 2 3 3 2 2 3 3 3\n2 2 2 3 3 3 4 3 3 3\n3 3 4 3 3 3 3 2 3 5\n4 1 3 4 4 3 2 1 2 4\n2 2 1 4 5 2 2 1 1 5\n3 3 3 5 4 3 3 2 4 5\n4 5 4 4 3 2 3 3 5 5\n4 4 4 5 4 3 3 3 4 5\n",
+          "source": "https://atcoder.jp/contests/abc347/tasks/abc347_g",
+          "origin": "ABC347 G 公式入力例3。各マスの値が1以上で、どのマスも最適解の中で最小となる出力。費用は公式出力例と同じ213。"
+        },
+        {
+          "input": "1\n5\n",
+          "output": "5\n",
+          "origin": "固定されたマス1個だけ。"
+        },
+        {
+          "input": "2\n1 0\n0 4\n",
+          "output": "1 2\n2 4\n",
+          "origin": "向かい合う1と4の間では2と3が同費用。両方のマスで2を選ぶ。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "ordered_label_cut_20261227",
+      "source_hashes": {
+        "Graph/Ordered_Label_Cut.cpp": "45b24db38f0819b45d3340d4733bb7e3ee22c0d8ada745e81bbbeed826f1c480"
+      },
+      "submission_sha256": "6e85193de52f39f9e580bbbc58f8c2f183f532e14d789c78436ebc84fc4541c1",
+      "submission": "Verify/current/submissions/ordered_label_cut.cpp",
+      "bytes": 54140,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "394350aa3486b6d1d5ac64e58f10c4f19da6a45a3fd8ffa0aef62034be4f9e77",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "ordered_label_cut_threshold",
+      "libraries": [
+        "Graph/Ordered_Label_Cut.cpp"
+      ],
+      "driver": "Verify/current/drivers/ordered_label_cut_threshold_main.cpp",
+      "title": "Unlock Achievement",
+      "problem_url": "https://atcoder.jp/contests/abc326/tasks/abc326_g",
+      "selection_reason": "スキルを強化する回数と実績ごとの報酬の有無を別々の変数とし、報酬を得るには必要なレベルに達しているという条件を課す。強化費用から報酬を引いた最小値の符号を変えて出力する。",
+      "reference_url": "https://atcoder.jp/contests/abc326/editorial/7475",
+      "coverage": [
+        "5値と2値が混在する変数",
+        "OrderedLabelCut::add_unary",
+        "OrderedLabelCut::add_implication",
+        "OrderedLabelCut::solve の最小費用"
+      ],
+      "limitations": "実績からスキルへの制約に限る。制約の循環や矛盾、64ビット整数の境界は補足テストで確認する。",
+      "samples": [
+        {
+          "input": "2 2\n10 20\n100 50\n3 1\n1 4\n",
+          "output": "80\n",
+          "source": "https://atcoder.jp/contests/abc326/tasks/abc326_g",
+          "origin": "ABC326 G 公式入力例1。"
+        },
+        {
+          "input": "2 2\n10 20\n100 50\n3 2\n1 4\n",
+          "output": "70\n",
+          "source": "https://atcoder.jp/contests/abc326/tasks/abc326_g",
+          "origin": "ABC326 G 公式入力例2。"
+        },
+        {
+          "input": "10 10\n10922 23173 32300 22555 29525 16786 3135 17046 11245 20310\n177874 168698 202247 31339 10336 14825 56835 6497 12440 110702\n2 1 4 1 3 4 4 5 1 4\n2 3 4 4 5 3 5 5 2 3\n2 3 5 1 4 2 2 2 2 5\n3 5 5 3 5 2 2 1 5 4\n3 1 1 4 4 1 1 5 3 1\n1 2 3 2 4 2 4 3 3 1\n4 4 4 2 5 1 4 2 2 2\n5 3 1 2 3 4 2 5 2 2\n5 4 3 4 3 1 5 1 5 4\n2 3 2 5 2 3 1 2 2 4\n",
+          "output": "66900\n",
+          "source": "https://atcoder.jp/contests/abc326/tasks/abc326_g",
+          "origin": "ABC326 G 公式入力例3。"
+        },
+        {
+          "input": "1 1\n1\n1000000\n1\n",
+          "output": "1000000\n",
+          "origin": "初期レベルで達成できる実績の報酬を受け取る。"
+        },
+        {
+          "input": "1 1\n1000000\n1\n5\n",
+          "output": "0\n",
+          "origin": "最大レベルまで上げると赤字になるため、実績の達成を見送る。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "ordered_label_cut_20261227",
+      "source_hashes": {
+        "Graph/Ordered_Label_Cut.cpp": "45b24db38f0819b45d3340d4733bb7e3ee22c0d8ada745e81bbbeed826f1c480"
+      },
+      "submission_sha256": "12f4613ebc4af49c51e3239e6873188d7a7a7b8a0459ad168c67bf6f0d26660e",
+      "submission": "Verify/current/submissions/ordered_label_cut_threshold.cpp",
+      "bytes": 54116,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "1fdbbf77bd1e01066b582e8b49f438615bad37d6b75090cdf2a12fdcebca4836",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "ordered_multiset_extrema",
       "libraries": [
         "DataStructure/Ordered_Multiset.cpp"
@@ -251056,6 +252354,58 @@
       }
     },
     {
+      "id": "prefix_pair_mo",
+      "libraries": [
+        "Algorithm/Prefix_Pair_Mo.cpp",
+        "DataStructure/Fenwick_Tree.cpp"
+      ],
+      "driver": "Verify/current/drivers/prefix_pair_mo_main.cpp",
+      "title": "G - Abs Sum",
+      "problem_url": "https://atcoder.jp/contests/abc384/tasks/abc384_g",
+      "selection_reason": "2列の接頭辞の長さを別々に動かし、差の絶対値の総和を更新する。値ごとの個数と和はFenwick木で管理する。",
+      "coverage": [
+        "2列に対する接頭辞の追加と削除",
+        "異なる長さの接頭辞",
+        "入力順への復元"
+      ],
+      "limitations": "空の接頭辞、長さが異なる2列、幅を指定した順序と再実行は独立参照テストで確認する。",
+      "samples": [
+        {
+          "input": "2\n2 4\n3 5\n4\n1 1\n1 2\n2 1\n2 2\n",
+          "output": "1\n4\n2\n6\n",
+          "source": "https://atcoder.jp/contests/abc384/tasks/abc384_g",
+          "origin": "ABC384 G 公式入力例1。"
+        },
+        {
+          "input": "5\n1163686 28892 1263085 2347878 520306\n1332157 1202905 2437161 1291976 563395\n5\n5 3\n1 5\n2 3\n1 2\n5 5\n",
+          "output": "13331322\n2209746\n6366712\n207690\n20241215\n",
+          "source": "https://atcoder.jp/contests/abc384/tasks/abc384_g",
+          "origin": "ABC384 G 公式入力例2。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "prefix_pair_mo_20261227",
+      "source_hashes": {
+        "Algorithm/Prefix_Pair_Mo.cpp": "6366437e8fdad4e6def0a0de49c2960a637725593e8d39742df12582aad3283f",
+        "DataStructure/Fenwick_Tree.cpp": "f67065956bdc0d17486557465aeb40cd5644709d733ce94a22776253d011e00f"
+      },
+      "submission_sha256": "efdc0585c9cda2f9c2065c6475ab0880bad9784211d5118427d77b2724403307",
+      "submission": "Verify/current/submissions/prefix_pair_mo.cpp",
+      "bytes": 36297,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "5724698ec1577cd9481249f2d8da3ca968c967648b21b10b9dc0db3e5f705dc7",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "prefix_sum_2d",
       "libraries": [
         "Algorithm/Prefix_Sum_ND.cpp"
@@ -253281,6 +254631,91 @@
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "185e50a0a96aec45ff767fb213a37ab2332313c104ac995ae435ac7372cfa828",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "range_knapsack",
+      "libraries": [
+        "Algorithm/Range_Knapsack.cpp"
+      ],
+      "driver": "Verify/current/drivers/range_knapsack_main.cpp",
+      "title": "Range Knapsack Query",
+      "problem_url": "https://atcoder.jp/contests/abc426/tasks/abc426_g",
+      "selection_reason": "区間と容量が照会ごとに異なる0/1ナップサックの最大価値を、照会順にすべて出力する。",
+      "coverage": [
+        "区間の両端と容量の指定",
+        "品物1個の区間、何も選べない場合、全品が入る場合",
+        "32ビット符号付き整数を超える最大価値"
+      ],
+      "limitations": "空区間、容量0、重さ0、負の価値と64ビットの境界は独立参照テストで確認する。",
+      "samples": [
+        {
+          "input": "4\n3 4\n5 8\n1 2\n2 3\n3\n1 4 7\n2 4 10\n1 2 2\n",
+          "output": "11\n13\n0\n",
+          "source": "https://atcoder.jp/contests/abc426/tasks/abc426_g",
+          "origin": "ABC426 G 公式入力例1。"
+        },
+        {
+          "input": "8\n167 430302156\n22 623690081\n197 476190629\n176 24979445\n22 877914575\n247 211047202\n232 822804784\n25 628894325\n8\n6 8 176\n3 5 80\n1 7 310\n4 8 368\n4 5 218\n3 4 431\n4 6 228\n1 1 239\n",
+          "output": "628894325\n877914575\n2324409440\n2329613684\n902894020\n501170074\n902894020\n430302156\n",
+          "source": "https://atcoder.jp/contests/abc426/tasks/abc426_g",
+          "origin": "ABC426 G 公式入力例2。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc426/submissions/81725381"
+      ],
+      "group": "range_knapsack_20261227",
+      "judge_record": {
+        "id": "range_knapsack",
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc426/submissions/81725381",
+        "url_kind": "submission",
+        "problem_url": "https://atcoder.jp/contests/abc426/tasks/abc426_g",
+        "checked_at_utc": "2026-12-27T12:06:37.871704+00:00",
+        "matched_current_generation": true,
+        "needs_resubmission": false,
+        "source_hashes": {
+          "Algorithm/Range_Knapsack.cpp": "4493f3440383bf3b18ac152a1a01136a0f4909f5ba7400a45dc9761fd5adb5a1"
+        },
+        "driver_sha256": "4c0a404f252cf776e58241faae9decca91b7d9a62e16f675da06d95b9d4011d0",
+        "support_source_hashes": {
+          "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+        },
+        "submission_sha256": "073b194bb47595eb5e4162f5ea625a4c3824f0fb4d1caeb41e12424b06cdfbab",
+        "submitted_stamp_sha256": "970f1eb21209af344574adfaca61f9cb67692e50e4505da262a9a6bd5a70ac11",
+        "user": "reinsirk",
+        "submission_url_evidence": "user_annotation_in_local_submission_file",
+        "submitted_file_lf_sha256": "7e4873994554c4cd94a787b59f89e079d43cbfce3899d206261bc0904c8bdfe4",
+        "submission_time": "2026-12-27T21:04:03+09:00",
+        "language": "C++23 (GCC 15.2.0)",
+        "score": 575,
+        "time_ms": 132,
+        "memory_kib": 74500,
+        "code_bytes": 23157,
+        "evidence_kind": "atcoder_user_confirmed",
+        "code_length_matches_local_crlf": true,
+        "submitted_source_downloaded": false,
+        "evidence_image_sha256": "6e8a07eada508222564ad6b85f4721fc0b8813bb03b71af5c768f287a19c5e1b"
+      },
+      "source_hashes": {
+        "Algorithm/Range_Knapsack.cpp": "4493f3440383bf3b18ac152a1a01136a0f4909f5ba7400a45dc9761fd5adb5a1"
+      },
+      "submission_sha256": "073b194bb47595eb5e4162f5ea625a4c3824f0fb4d1caeb41e12424b06cdfbab",
+      "submission": "Verify/current/submissions/range_knapsack.cpp",
+      "bytes": 22625,
+      "judge_status": "AC",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "4c0a404f252cf776e58241faae9decca91b7d9a62e16f675da06d95b9d4011d0",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -255775,6 +257210,60 @@
       }
     },
     {
+      "id": "segment_tree_divide_conquer",
+      "libraries": [
+        "Algorithm/Segment_Tree_Divide_Conquer.cpp",
+        "DataStructure/rollback-union-find.cpp",
+        "DataStructure/Hash_map.cpp"
+      ],
+      "driver": "Verify/current/drivers/segment_tree_divide_conquer_main.cpp",
+      "title": "Dynamic Graph Vertex Add Component Sum",
+      "problem_url": "https://judge.yosupo.jp/problem/dynamic_graph_vertex_add_component_sum",
+      "selection_reason": "辺が有効な期間と頂点への加算が有効な期間を登録し、区間ごとにUnion-Findと成分和を復元して各時刻の照会に答える。",
+      "coverage": [
+        "辺の追加・削除と頂点への加算を半開区間に変換",
+        "run_with_rollbackによる状態の保存と復元",
+        "各時刻の連結成分の和を照会順に出力"
+      ],
+      "limitations": "1件ずつの取り消し、再実行、例外時の復元はローカルで検査する。",
+      "samples": [
+        {
+          "input": "5 16\n1 10 100 1000 10000\n0 0 1\n0 1 2\n0 2 3\n0 3 4\n0 0 4\n3 3\n1 1 2\n3 1\n1 3 4\n3 0\n2 1 100000\n3 1\n0 1 4\n3 2\n0 3 4\n3 0\n",
+          "output": "11111\n11111\n10011\n110011\n1100\n111111\n",
+          "source": "https://judge.yosupo.jp/problem/dynamic_graph_vertex_add_component_sum",
+          "origin": "Library Checker公式例example_00。出力は各照会でグラフを探索して照合した。"
+        },
+        {
+          "input": "4 14\n5 1 8 12\n3 0\n0 0 1\n2 1 4\n3 1\n0 2 1\n0 0 2\n1 1 0\n3 0\n1 2 0\n3 0\n2 1 9\n3 2\n0 1 3\n3 3\n",
+          "output": "5\n10\n18\n5\n22\n34\n",
+          "origin": "独自例。閉路がある状態から向きを逆に指定して辺を削除する。出力は各照会でグラフを探索して求めた。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [],
+      "group": "segment_tree_divide_conquer_20261227",
+      "source_hashes": {
+        "Algorithm/Segment_Tree_Divide_Conquer.cpp": "472f9bbff52c1f34a087da0c35d12525e6b471b14a1a22808d56cb62b21a342d",
+        "DataStructure/rollback-union-find.cpp": "146b415abea0ccef7edab8d6a9d065a0eeaf6f58b8966291fd30851439667fee",
+        "DataStructure/Hash_map.cpp": "75533ff71557e7f5d6eef035f953f14e85afdd6dc5cd4400ba3c466aa1f61e23"
+      },
+      "submission_sha256": "e3f7bb2433ee6cb23508b4453431781649d4e4132b684355b68aae5169cdd8b0",
+      "submission": "Verify/current/submissions/segment_tree_divide_conquer.cpp",
+      "bytes": 67413,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "fe428f0c1c1b2bd5149bb26c4228e1dcf614ffe1b50737656d59c97f761160fa",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
       "id": "shortest_absent_subsequence",
       "libraries": [
         "String/Shortest_Absent_Subsequence.cpp"
@@ -257617,6 +259106,124 @@
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "a4db5b245d4639588222b9c5c23d4faeabef0c87c28394910fd0a2ed1a5e54e5",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "steiner_tree_extension",
+      "libraries": [
+        "Graph/Steiner_Tree_Extension.cpp"
+      ],
+      "driver": "Verify/current/drivers/steiner_tree_extension_main.cpp",
+      "title": "Last Major City",
+      "problem_url": "https://atcoder.jp/contests/abc364/tasks/abc364_g",
+      "selection_reason": "固定した頂点にもう1頂点を追加し、すべてを結ぶ最小費用を候補の頂点ごとに求める。",
+      "reference_url": "https://atcoder.jp/contests/abc364/editorial/10547",
+      "coverage": [
+        "SteinerTreeExtension::cost",
+        "非負重みの無向グラフと多重辺",
+        "固定する頂点が1個の場合"
+      ],
+      "limitations": "グラフは連結で、辺の重みは正。非連結の場合、費用の上限、重複した端点は別途検証する。",
+      "samples": [
+        {
+          "input": "4 5 3\n1 4 3\n3 4 4\n1 2 4\n2 3 2\n1 3 1\n",
+          "output": "3\n6\n",
+          "source": "https://atcoder.jp/contests/abc364/tasks/abc364_g",
+          "origin": "ABC364 G 公式入力例1。"
+        },
+        {
+          "input": "4 3 2\n2 4 28\n1 4 56\n1 3 82\n",
+          "output": "84\n82\n56\n",
+          "source": "https://atcoder.jp/contests/abc364/tasks/abc364_g",
+          "origin": "ABC364 G 公式入力例2。"
+        },
+        {
+          "input": "6 12 4\n2 6 68\n2 5 93\n4 6 28\n2 4 89\n3 6 31\n1 3 10\n1 2 53\n3 5 1\n3 5 74\n3 4 22\n4 5 80\n3 4 35\n",
+          "output": "85\n64\n94\n",
+          "source": "https://atcoder.jp/contests/abc364/tasks/abc364_g",
+          "origin": "ABC364 G 公式入力例3。"
+        },
+        {
+          "input": "14 13 3\n1 2 1000000000\n2 3 1000000000\n3 4 1000000000\n4 5 1000000000\n5 6 1000000000\n6 7 1000000000\n7 8 1000000000\n8 9 1000000000\n9 10 1000000000\n10 11 1000000000\n11 12 1000000000\n12 13 1000000000\n13 14 1000000000\n",
+          "output": "2000000000\n3000000000\n4000000000\n5000000000\n6000000000\n7000000000\n8000000000\n9000000000\n10000000000\n11000000000\n12000000000\n13000000000\n",
+          "origin": "辺の重みがすべて上限のパス。途中から費用が32ビット符号付き整数の上限を超える。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "steiner_tree_extension_20261227",
+      "source_hashes": {
+        "Graph/Steiner_Tree_Extension.cpp": "7d3eda61859ec5157995e9d825ff993877201a770a24b9fb6f01b71a0cba1826"
+      },
+      "submission_sha256": "c4921a30d2fd30a43ef1185bb43ad200cfec9ed957b91d9c88ca488b602cc670",
+      "submission": "Verify/current/submissions/steiner_tree_extension.cpp",
+      "bytes": 29638,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "66e3c02c41030fa13c003b6f8b83b3f46a8d637f544af365dd99ef987ce69601",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "steiner_tree_extension_pair",
+      "libraries": [
+        "Graph/Steiner_Tree_Extension.cpp"
+      ],
+      "driver": "Verify/current/drivers/steiner_tree_extension_pair_main.cpp",
+      "title": "Minimum Steiner Tree 2",
+      "problem_url": "https://atcoder.jp/contests/abc395/tasks/abc395_g",
+      "selection_reason": "固定した頂点に2頂点を追加したときの最小費用を、完全グラフ上の複数の組についてまとめて求める。",
+      "reference_url": "https://atcoder.jp/contests/abc395/editorial/12307",
+      "coverage": [
+        "SteinerTreeExtension::pair_costs",
+        "重み0の辺",
+        "同じ組の繰り返しと逆順の照会"
+      ],
+      "limitations": "完全グラフで、追加する2頂点は相異なる。空の固定集合、同じ頂点の指定、非連結の場合は別途全探索で確かめる。",
+      "samples": [
+        {
+          "input": "5 2\n0 395 395 1 1\n395 0 1 395 1\n395 1 0 395 1\n1 395 395 0 1\n1 1 1 1 0\n3\n3 4\n3 5\n4 5\n",
+          "output": "4\n3\n3\n",
+          "source": "https://atcoder.jp/contests/abc395/tasks/abc395_g",
+          "origin": "ABC395 G 公式入力例1。"
+        },
+        {
+          "input": "9 5\n0 344670307 744280520 967824729 322288793 152036485 628902494 596982638 853214705\n344670307 0 249168130 769431650 532405020 981520310 755031424 86416231 284114341\n744280520 249168130 0 80707350 256358888 620411718 713892371 272961036 836365490\n967824729 769431650 80707350 0 45539861 298766521 722757772 623807668 366719378\n322288793 532405020 256358888 45539861 0 361324668 69837030 222135106 935147464\n152036485 981520310 620411718 298766521 361324668 0 486834509 225447688 859904884\n628902494 755031424 713892371 722757772 69837030 486834509 0 434140395 490910900\n596982638 86416231 272961036 623807668 222135106 225447688 434140395 0 22078599\n853214705 284114341 836365490 366719378 935147464 859904884 490910900 22078599 0\n20\n9 7\n8 9\n9 8\n7 6\n9 8\n8 9\n9 7\n7 8\n7 8\n6 9\n9 8\n9 6\n8 6\n8 9\n6 8\n8 7\n7 6\n8 9\n7 6\n9 6\n",
+          "output": "849002970\n779165940\n779165940\n882119751\n779165940\n779165940\n849002970\n826924371\n826924371\n834361320\n779165940\n834361320\n812282721\n779165940\n812282721\n826924371\n882119751\n779165940\n882119751\n834361320\n",
+          "source": "https://atcoder.jp/contests/abc395/tasks/abc395_g",
+          "origin": "ABC395 G 公式入力例2。"
+        },
+        {
+          "input": "4 1\n0 7 7 0\n7 0 6 1\n7 6 0 2\n0 1 2 0\n4\n2 3\n3 2\n4 3\n2 4\n",
+          "output": "3\n3\n2\n1\n",
+          "origin": "重み0の辺がある完全グラフ。追加する2頂点の順序を入れ替えた場合も確かめる。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "steiner_tree_extension_20261227",
+      "source_hashes": {
+        "Graph/Steiner_Tree_Extension.cpp": "7d3eda61859ec5157995e9d825ff993877201a770a24b9fb6f01b71a0cba1826"
+      },
+      "submission_sha256": "b38315c60dd4f3fab6f9bdaf88f2ca0146c1aab050aad204302a944e797e6df8",
+      "submission": "Verify/current/submissions/steiner_tree_extension_pair.cpp",
+      "bytes": 29984,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "ab7b9003b3654fc4416a7541d1ea4cfccdb49536fa5161b7fc18bf792fd0703a",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },
@@ -273392,12 +274999,12 @@
         "memory_kib": 81492
       },
       "source_hashes": {
-        "Geometry/Trapezoid_Count.cpp": "9a19eaba983cf94a6fc1f14d07e47bc8257f3c18d7a05cd85f3bafd20cc015c8"
+        "Geometry/Trapezoid_Count.cpp": "1c4bcf0987f32b4c5809fb026cf96c7e9448b33762dff7bfa1790e61e88951a3"
       },
-      "submission_sha256": "153b1d4ecb8af3bbca25ffb1c0e4720b270db84d923fb2d5686e8aec52957bb1",
+      "submission_sha256": "3c859831a06f17adb78f8629e87cff2de0b7222aff13faa281a54ca59f73e924",
       "submission": "Verify/current/submissions/trapezoid_count.cpp",
-      "bytes": 15883,
-      "judge_status": "AC",
+      "bytes": 21001,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "728e39d398dc6bdffa0874f3d1ea008da62ab00dfd6a99bccc7b281d260235cb",
@@ -274600,12 +276207,12 @@
         "memory_kib": 37212
       },
       "source_hashes": {
-        "Graph/Tree_Mo.cpp": "28ddb7453964cd0033547cc375e44158e1f134dbb5bd519e7bda4b2ddf1d6b70"
+        "Graph/Tree_Mo.cpp": "128b88647934f4aa7be1ba28b2de5b9caef891fc17aa59604bd5cc7beb59a41d"
       },
-      "submission_sha256": "66ed7c28c68e8e122ea8ea5d5ef6bb24fa9340036489b450a43fc7c56602926c",
+      "submission_sha256": "7c4dbbfa28606538a062f18efb0b57f31b7cdb327d90a4b4b0ddf13501dfd89a",
       "submission": "Verify/current/submissions/tree_mo.cpp",
-      "bytes": 60710,
-      "judge_status": "AC",
+      "bytes": 65506,
+      "judge_status": "要再提出（ソース変更）",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "1e0674738f2eac49bc9523b10ee374f2c739a1b1761399ed8cbc76428f8ff708",
@@ -275904,6 +277511,56 @@
       "acl_external_dependency": false,
       "skip_runtime_checks": true,
       "driver_sha256": "893b4e9491fd771cef3ea98b2182b8b04c906a503b4317c6dc50d69973b1dca7",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      }
+    },
+    {
+      "id": "tree_path_coverage",
+      "libraries": [
+        "Graph/Tree_Path_Coverage.cpp"
+      ],
+      "driver": "Verify/current/drivers/tree_path_coverage_main.cpp",
+      "title": "G - As far as possible",
+      "problem_url": "https://atcoder.jp/contests/abc369/tasks/abc369_g",
+      "selection_reason": "指定した頂点を根から往復する最短の歩道は、根と各頂点を結ぶパスの辺を2回ずつ通る。頂点数ごとの最大被覆重みを2倍して答える。",
+      "coverage": [
+        "非負の重み付き木",
+        "選ぶ頂点数ごとの最大値",
+        "32ビットに収まらない重みの合計"
+      ],
+      "limitations": "頂点の利得を加える場合、各個数で最適な頂点の復元、任意の根と例外は独立参照テストで確認する。",
+      "samples": [
+        {
+          "input": "5\n1 2 3\n2 3 5\n2 4 2\n1 5 3\n",
+          "output": "16\n22\n26\n26\n26\n",
+          "source": "https://atcoder.jp/contests/abc369/tasks/abc369_g",
+          "origin": "ABC369 G 公式入力例1。"
+        },
+        {
+          "input": "3\n1 2 1000000000\n2 3 1000000000\n",
+          "output": "4000000000\n4000000000\n4000000000\n",
+          "source": "https://atcoder.jp/contests/abc369/tasks/abc369_g",
+          "origin": "ABC369 G 公式入力例2。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "group": "tree_path_coverage_20261227",
+      "source_hashes": {
+        "Graph/Tree_Path_Coverage.cpp": "36ab3d6bd741c60bf341620e51da578f8bd0523690e8ba0f3daf89e0f6ef90aa"
+      },
+      "submission_sha256": "2c3e1dd447565437cf8c46044acced13a7ebac6d3b13510eceaae2af0138eb12",
+      "submission": "Verify/current/submissions/tree_path_coverage.cpp",
+      "bytes": 18761,
+      "judge_status": "未提出",
+      "acl_external_dependency": false,
+      "skip_runtime_checks": true,
+      "driver_sha256": "a19995337552cad9245b6cebc902514ea5b4570e7cfaa771961ee777d679e203",
       "support_source_hashes": {
         "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
       },

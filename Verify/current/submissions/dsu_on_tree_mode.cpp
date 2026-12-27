@@ -1,5 +1,5 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: ac86dd9bce3ef40684b690676ea7a6a6dac7896d70ac6ba163048e022acaf196
+// Verify-SHA256: ea67389527c1f3270e71176e2b72c0419e6ad6e3d9f8e765e81c179f6ea793cd
 // Verify: https://atcoder.jp/contests/abc454/tasks/abc454_g
 // Submission: https://atcoder.jp/contests/abc454/submissions/81518621
 
@@ -8,12 +8,14 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/dsu_on_tree.md
 //
 // API一覧
-// DsuOnTree(parents): 親配列の森を前処理。頂点は0始まり。根の親は-1。O(n)時間・領域。
-// DsuOnTree(intervals): 構築済みのSubtreeIntervalsを共有して前処理。O(n)時間・追加領域。
+// DsuOnTree(parents): 頂点数 n<=INT_MAX の森を親配列から構築。頂点は0始まり、根の親は-1。
+// DsuOnTree(intervals): 構築済みのSubtreeIntervalsから構築。どちらもO(n+1)時間・追加領域。
 // size(): 頂点数。O(1)。
-// run(add,remove,answer): answer(v)でvの部分木全体が登録されるようにadd(u), remove(u)を呼ぶ。
-//   呼び出し前後の集合は空。頂点ごとにanswerを1回呼ぶ。走査順は規定しない。
-//   add/removeは逆操作。コールバックがO(1)なら O(n log(n+1)) 時間、O(1) 追加領域。
+// run(add,remove,answer): add(u)で頂点を追加し、remove(u)でその頂点の分を取り消す。
+// run_with_reset(add,reset,answer): 取り消しの代わりにreset()で集計全体を空にする。
+//   どちらもanswer(v)ではvの部分木全体が登録済み。各頂点で1回呼び、順序は規定しない。
+//   呼び出し前後は空。各コールバックがO(1)ならO(1+n log(n+1))時間、O(1)追加領域。
+// 同梱のSubtreeIntervals: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/subtree_intervals.md
 
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
@@ -170,8 +172,77 @@ class DsuOnTree
 {
 public:
     explicit DsuOnTree(std::span<const int> parents)
-        : DsuOnTree(SubtreeIntervals(parents))
     {
+        const int n = detail::checked_subtree_interval_size(parents.size());
+        for (int v = 0; v < n; ++v)
+        {
+            if (parents[v] < -1 || parents[v] >= v)
+            {
+                // 親が先に現れない場合は、閉路と範囲も検査する既存のDFSを使う。
+                *this = DsuOnTree(SubtreeIntervals(parents));
+                return;
+            }
+        }
+
+        // 親が先なら、逆順に集計するだけで部分木の大きさと重い子を求められる。
+        struct Subtree
+        {
+            int size = 1;
+            int heavy = -1;
+        };
+        std::vector<Subtree> info(n);
+        for (int v = n; v > 0;)
+        {
+            --v;
+            const int p = parents[v];
+            if (p != -1)
+            {
+                auto &parent = info[p];
+                parent.size += info[v].size;
+                if (parent.heavy == -1 || info[parent.heavy].size <= info[v].size)
+                {
+                    parent.heavy = v;
+                }
+            }
+        }
+
+        order_.resize(n);
+        steps_.resize(n);
+        int next_root = 0;
+        for (int v = 0; v < n; ++v)
+        {
+            const int p = parents[v];
+            const auto [count, heavy] = info[v];
+            const bool keep = count < 0;
+            const int length = keep ? -count : count;
+            int first;
+            if (p == -1)
+            {
+                first = next_root;
+                next_root += length;
+            }
+            else if (keep)
+            {
+                first = info[p].heavy;
+            }
+            else
+            {
+                info[p].size -= length;
+                first = info[p].size;
+            }
+            const int end = first + length;
+            int light_begin = first + 1;
+            if (heavy != -1)
+            {
+                light_begin += info[heavy].size;
+                info[heavy].size = -info[heavy].size;
+            }
+            order_[first] = v;
+            steps_[first] = {light_begin, keep ? ~end : end};
+            // 配置済みの頂点では、sizeを軽い子に割り当てる区間の右端に、
+            // heavyを重い子の開始位置に使う。重い子には大きさの符号で印を付ける。
+            info[v] = {end, first + 1};
+        }
     }
 
     explicit DsuOnTree(SubtreeIntervals intervals)
@@ -239,6 +310,19 @@ public:
     template <typename Add, typename Remove, typename Answer>
     void run(Add &&add, Remove &&remove, Answer &&answer) const
     {
+        traverse<false>(add, remove, answer);
+    }
+
+    template <typename Add, typename Reset, typename Answer>
+    void run_with_reset(Add &&add, Reset &&reset, Answer &&answer) const
+    {
+        traverse<true>(add, reset, answer);
+    }
+
+private:
+    template <bool ResetAll, typename Add, typename Clear, typename Answer>
+    void traverse(Add &add, Clear &clear, Answer &answer) const
+    {
         // 逆順では軽い部分木を先に処理し、親の直前に重い部分木の集計だけが残る。
         for (int i = size(); i > 0;)
         {
@@ -254,15 +338,21 @@ public:
             std::invoke(answer, vertex);
             if (step.end >= 0)
             {
-                for (int j = i; j < end; ++j)
+                if constexpr (ResetAll)
                 {
-                    std::invoke(remove, order_[j]);
+                    std::invoke(clear);
+                }
+                else
+                {
+                    for (int j = i; j < end; ++j)
+                    {
+                        std::invoke(clear, order_[j]);
+                    }
                 }
             }
         }
     }
 
-private:
     struct Step
     {
         int light_begin;
@@ -559,7 +649,6 @@ inline VerifyOutput verify_out;
 #endif
 
 
-#include <algorithm>
 #include <cstdint>
 #include <vector>
 
@@ -600,38 +689,43 @@ int main()
         }
     }
     const sirkit::DsuOnTree tree(parent);
-    std::vector<int> frequency(n), buckets(n + 1);
-    int maximum = 0;
+    struct Frequency
+    {
+        int generation = 0;
+        int count = 0;
+    };
+    std::vector<Frequency> frequency(n);
+    int generation = 1, maximum = 0, modes = 0;
     auto add = [&](int v)
     {
-        int &f = frequency[color[v]];
-        if (f != 0)
+        auto &entry = frequency[color[v]];
+        if (entry.generation != generation)
         {
-            --buckets[f];
+            entry = {generation, 0};
         }
-        ++buckets[++f];
-        maximum = std::max(maximum, f);
+        if (++entry.count > maximum)
+        {
+            maximum = entry.count;
+            modes = 1;
+        }
+        else if (entry.count == maximum)
+        {
+            ++modes;
+        }
     };
-    auto remove = [&](int v)
+    auto reset = [&]
     {
-        int &f = frequency[color[v]];
-        const int old = f--;
-        --buckets[old];
-        if (f != 0)
-        {
-            ++buckets[f];
-        }
-        if (old == maximum && buckets[old] == 0)
-        {
-            --maximum;
-        }
+        // 次の集計で初めて使う色だけを、追加時に初期化する。
+        ++generation;
+        maximum = 0;
+        modes = 0;
     };
     constexpr std::uint64_t kMod = 998244353;
     std::uint64_t sum = 0;
-    tree.run(add, remove, [&](int v)
+    tree.run_with_reset(add, reset, [&](int v)
     {
         const int vertex = v + 1;
-        sum = (sum + static_cast<std::uint64_t>(maximum ^ vertex) * (buckets[maximum] ^ vertex)) % kMod;
+        sum = (sum + static_cast<std::uint64_t>(maximum ^ vertex) * (modes ^ vertex)) % kMod;
     });
     verify_out << sum << '\n';
 }

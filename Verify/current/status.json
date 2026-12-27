@@ -4487,6 +4487,31 @@
       }
     },
     {
+      "id": "directed_postman_route",
+      "title": "G - Automaton Testing",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc486/tasks/abc486_g",
+      "libraries": [
+        "Graph/Directed_Postman_Route.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Directed_Postman_Route.cpp": "ed54ac1eb569be486131b4335876f6a9ec6ca393c1ed51e5d63c48a9f2cef9d2"
+      },
+      "submission": "Verify/current/submissions/directed_postman_route.cpp",
+      "submission_sha256": "d132571db5115a2c776222d7cf41a3f03401dde7ed019dd87f63beff8eba30cd",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc486/submissions/81725530",
+        "submission_sha256": "d132571db5115a2c776222d7cf41a3f03401dde7ed019dd87f63beff8eba30cd",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 34
+      }
+    },
+    {
       "id": "directed_return_distances",
       "title": "E - Come Back Quickly",
       "status": "current_ac",
@@ -4839,6 +4864,31 @@
       }
     },
     {
+      "id": "dominance_chain_cover",
+      "title": "G - Catch All Apples",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc457/tasks/abc457_g",
+      "libraries": [
+        "Algorithm/Dominance_Chain_Cover.cpp"
+      ],
+      "source_hashes": {
+        "Algorithm/Dominance_Chain_Cover.cpp": "fecb6b1377f7c2b8a0b9f2cb2743b82c3ba1b7fd188c186df1e600d6fde8de52"
+      },
+      "submission": "Verify/current/submissions/dominance_chain_cover.cpp",
+      "submission_sha256": "b5e4033ddb7b7ff552527930ba7c04d8892b1b0ad922d18757390e2a2e8d8082",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc457/submissions/81725319",
+        "submission_sha256": "b5e4033ddb7b7ff552527930ba7c04d8892b1b0ad922d18757390e2a2e8d8082",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 19
+      }
+    },
+    {
       "id": "dominance_counts",
       "title": "Jealous Two",
       "status": "current_ac",
@@ -4944,51 +4994,47 @@
     {
       "id": "dsu_on_tree_count_descendants",
       "title": "E - Count Descendants",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc202/tasks/abc202_e",
       "libraries": [
         "Graph/DSU_On_Tree.cpp"
       ],
       "source_hashes": {
-        "Graph/DSU_On_Tree.cpp": "b4fceaf7b189b6555e3ddf2c970c245728270c2e0445e3c1caf8c5b64929fece"
+        "Graph/DSU_On_Tree.cpp": "911657c5e5f65632673abcbef1aef65065b719e6cc0b5bdb7212070e35688a79"
       },
       "submission": "Verify/current/submissions/dsu_on_tree_count_descendants.cpp",
-      "submission_sha256": "2b2f4df0a0633d0d1b91fb946e673cf75dcecce7ee5c9be5d3f1e4bb4d9c96f3",
-      "submission_required": false,
+      "submission_sha256": "d26cf89888b6ca134c100692b9e2e9906c506909b454d571a85f7169edcb8e82",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://atcoder.jp/contests/abc202/submissions/81518619",
-        "submission_sha256": "2b2f4df0a0633d0d1b91fb946e673cf75dcecce7ee5c9be5d3f1e4bb4d9c96f3",
-        "source_match": "atcoder_user_confirmed",
-        "time_ms": 45
+        "submission_sha256": "2b2f4df0a0633d0d1b91fb946e673cf75dcecce7ee5c9be5d3f1e4bb4d9c96f3"
       }
     },
     {
       "id": "dsu_on_tree_mode",
       "title": "G - Mode in the Subtree",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc454/tasks/abc454_g",
       "libraries": [
         "Graph/DSU_On_Tree.cpp"
       ],
       "source_hashes": {
-        "Graph/DSU_On_Tree.cpp": "b4fceaf7b189b6555e3ddf2c970c245728270c2e0445e3c1caf8c5b64929fece"
+        "Graph/DSU_On_Tree.cpp": "911657c5e5f65632673abcbef1aef65065b719e6cc0b5bdb7212070e35688a79"
       },
       "submission": "Verify/current/submissions/dsu_on_tree_mode.cpp",
-      "submission_sha256": "a4de3b598370d271bf8bdd1d852e50b2be4195578b3dd7a5eb85bc636a977651",
-      "submission_required": false,
+      "submission_sha256": "d5dacfb17b0331ea82458712cdda69d762a09ca43c1071ac4a28af5d560a2440",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://atcoder.jp/contests/abc454/submissions/81518621",
-        "submission_sha256": "a4de3b598370d271bf8bdd1d852e50b2be4195578b3dd7a5eb85bc636a977651",
-        "source_match": "atcoder_user_confirmed",
-        "time_ms": 1000
+        "submission_sha256": "a4de3b598370d271bf8bdd1d852e50b2be4195578b3dd7a5eb85bc636a977651"
       }
     },
     {
@@ -5206,6 +5252,24 @@
       }
     },
     {
+      "id": "dynamic_deadline_scheduling",
+      "title": "Dynamic Scheduling",
+      "status": "unsubmitted",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc363/tasks/abc363_g",
+      "libraries": [
+        "DataStructure/Dynamic_Deadline_Scheduling.cpp"
+      ],
+      "source_hashes": {
+        "DataStructure/Dynamic_Deadline_Scheduling.cpp": "33585dbd1b1d4294afaa71c3d1d76bcae9d22c88692baf8a877cd1a61becd519"
+      },
+      "submission": "Verify/current/submissions/dynamic_deadline_scheduling.cpp",
+      "submission_sha256": "9f808c2115e1274d56411a5500c6b8b386f8369523e6350b7298294c37547a1d",
+      "submission_required": true,
+      "submission_exists": true,
+      "submission_in_sync": true
+    },
+    {
       "id": "dynamic_edge_products",
       "title": "AOJ 3509",
       "status": "current_ac",
@@ -5342,6 +5406,24 @@
       "submission": "Verify/current/submissions/dynamic_hash_local.cpp",
       "submission_sha256": "e0937f5fa8ec98931be34e2e434a8ca7a54477aea268264ed1a3d79b07074ba8",
       "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true
+    },
+    {
+      "id": "dynamic_interval_extremum",
+      "title": "Retroactive Range Chmax",
+      "status": "unsubmitted",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc342/tasks/abc342_g",
+      "libraries": [
+        "DataStructure/Dynamic_Interval_Extremum.cpp"
+      ],
+      "source_hashes": {
+        "DataStructure/Dynamic_Interval_Extremum.cpp": "f1d646ad3fccb459e1693b9b248c72c269ffb1db5be4f6f810fd343db08195d4"
+      },
+      "submission": "Verify/current/submissions/dynamic_interval_extremum.cpp",
+      "submission_sha256": "922df5746366500d33ca4cd2df5b44e8ce788e4112317866c31d34938cbb2535",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true
     },
@@ -6102,6 +6184,32 @@
       }
     },
     {
+      "id": "euclidean_mst_3d",
+      "title": "Euclidean MST",
+      "status": "current_ac",
+      "judge": "judge.yosupo.jp",
+      "problem_url": "https://judge.yosupo.jp/problem/euclidean_mst",
+      "libraries": [
+        "Geometry/Euclidean_MST_3D.cpp"
+      ],
+      "source_hashes": {
+        "Geometry/Euclidean_MST_3D.cpp": "5f5370aa98b5e0d9a5c888a854870d81f8f8e4dea2b2c34eeb8a41d468fa07bd"
+      },
+      "submission": "Verify/current/submissions/euclidean_mst_3d.cpp",
+      "submission_sha256": "7ef344b51a5e2663aa27a072f994270768fc483eeee1cc7489a62e1444f4e989",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://judge.yosupo.jp/submission/427697",
+        "submission_sha256": "631ac9d7491922c9a808591beae7874429f99c602f0817b0379e2f7da72b2881",
+        "uploaded_source_sha256": "cf220d9c7f5814dece65f26610ccdc2a4eff017679e1bf49247a1665f1529050",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 322.0
+      }
+    },
+    {
       "id": "eulerian_trail_decomposition",
       "title": "Incomplete Shuffle",
       "status": "current_ac",
@@ -6637,6 +6745,31 @@
       }
     },
     {
+      "id": "floor_sum_sqrt",
+      "title": "G - Simple Math ?",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc488/tasks/abc488_g",
+      "libraries": [
+        "Math/Floor_Sum_Sqrt.cpp"
+      ],
+      "source_hashes": {
+        "Math/Floor_Sum_Sqrt.cpp": "47afd47be6bbdf56d8450ccdff1475cc4217cd062dd1a877b393286ab2144647"
+      },
+      "submission": "Verify/current/submissions/floor_sum_sqrt.cpp",
+      "submission_sha256": "dc65944608975d0e46f2d4e47f39cbc6cf211ccc140e2258d72390f55467711d",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc488/submissions/81725329",
+        "submission_sha256": "dc65944608975d0e46f2d4e47f39cbc6cf211ccc140e2258d72390f55467711d",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 73
+      }
+    },
+    {
       "id": "floyd_warshall",
       "title": "D - バスと避けられない運命",
       "status": "current_ac",
@@ -7052,6 +7185,31 @@
         "url": "https://atcoder.jp/contests/abc308/submissions/80443084",
         "submission_sha256": null,
         "uploaded_source_sha256": null
+      }
+    },
+    {
+      "id": "fractional_vertex_cover",
+      "title": "Graph Problem 2026",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc461/tasks/abc461_g",
+      "libraries": [
+        "Graph/Fractional_Vertex_Cover.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Fractional_Vertex_Cover.cpp": "dedd49d05ad05fdd3b33b9b16d9439e09f47ef83ac9412f6560b8c01cdf8e0e7"
+      },
+      "submission": "Verify/current/submissions/fractional_vertex_cover.cpp",
+      "submission_sha256": "b2870f92edd57df1aec571b56571b19905022509bad9d5ecc6d75287bc0c4c0f",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc461/submissions/81725344",
+        "submission_sha256": "b2870f92edd57df1aec571b56571b19905022509bad9d5ecc6d75287bc0c4c0f",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 12
       }
     },
     {
@@ -8136,6 +8294,31 @@
       "submission_in_sync": true
     },
     {
+      "id": "gomory_hu_tree",
+      "title": "浮気予防",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc010/tasks/abc010_4",
+      "libraries": [
+        "Graph/Gomory_Hu_Tree.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Gomory_Hu_Tree.cpp": "60b26881434f5e72b58692325f9ba566d1da52ce61882d4daf2b928498447052"
+      },
+      "submission": "Verify/current/submissions/gomory_hu_tree.cpp",
+      "submission_sha256": "fb593bcb3391df002f6e9e20d2ffc8a453592cba743c3a1df14d36eeda10b3fb",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc010/submissions/81725359",
+        "submission_sha256": "fb593bcb3391df002f6e9e20d2ffc8a453592cba743c3a1df14d36eeda10b3fb",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 3
+      }
+    },
+    {
       "id": "graph_isomorphism_abc232_c",
       "title": "C - Graph Isomorphism",
       "status": "current_ac",
@@ -8333,6 +8516,31 @@
         "submission_sha256": "5879b74ac0246ad6fc9d9d9be94be5843a9f692699b5b5d28d50d4f6c25f4681",
         "source_match": "atcoder_user_confirmed",
         "time_ms": 45
+      }
+    },
+    {
+      "id": "grouped_isotonic_regression",
+      "title": "G - Line of 8 Colors",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc490/tasks/abc490_g",
+      "libraries": [
+        "Algorithm/Grouped_Isotonic_Regression.cpp"
+      ],
+      "source_hashes": {
+        "Algorithm/Grouped_Isotonic_Regression.cpp": "13f7e9b705d5f7a14a92418247eeee6836eef0d8e0418d82416af475a3dca5f6"
+      },
+      "submission": "Verify/current/submissions/grouped_isotonic_regression.cpp",
+      "submission_sha256": "8fee3ba20a6bd1c9f41ea6f9b250c91b4bb2fe4136b40a84a41a924218443a7c",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc490/submissions/81725532",
+        "submission_sha256": "8fee3ba20a6bd1c9f41ea6f9b250c91b4bb2fe4136b40a84a41a924218443a7c",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 117
       }
     },
     {
@@ -8997,19 +9205,19 @@
         "Graph/Incremental_APSP.cpp"
       ],
       "source_hashes": {
-        "Graph/Incremental_APSP.cpp": "5c2ef00e773d728a60b1103469f9741636fe389283c158e2c0366361799bfa5e"
+        "Graph/Incremental_APSP.cpp": "fb07875042ba660137fc2e97b49aa6115d0f66401b67123d3964859d6a9c772e"
       },
       "submission": "Verify/current/submissions/incremental_apsp.cpp",
-      "submission_sha256": "ad25dadbac402afba3208236854c0417b49e629fe2b66a6273a910448df632af",
+      "submission_sha256": "d8a605ab3ee35f9e0f3f083cbc47bd69d9994a4cf766bfa611ba5b6454dc6f25",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc375/submissions/81385772",
-        "submission_sha256": "ad25dadbac402afba3208236854c0417b49e629fe2b66a6273a910448df632af",
+        "url": "https://atcoder.jp/contests/abc375/submissions/81725540",
+        "submission_sha256": "d8a605ab3ee35f9e0f3f083cbc47bd69d9994a4cf766bfa611ba5b6454dc6f25",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 18
+        "time_ms": 15
       }
     },
     {
@@ -11589,19 +11797,19 @@
         "Graph/Min_Cost_Flow.cpp"
       ],
       "source_hashes": {
-        "Graph/Min_Cost_Flow.cpp": "190e6c91505bc6eac1f93e992f314c482393d7395a03ecd73a589424c281182f"
+        "Graph/Min_Cost_Flow.cpp": "c312aa60b36988aeb9b61c2da8ded319924484722f27aae423e316f594b08634"
       },
       "submission": "Verify/current/submissions/min_cost_flow_grid.cpp",
-      "submission_sha256": "63e534ca50a46e0d33c850149f82c7f04d52aeb8aa4998e0cfdc9c9c14be616e",
+      "submission_sha256": "783f13b0a461633beab2a27cfb25af24634f83bfd09b4954bfba158320b309f6",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/practice2/submissions/81193702",
-        "submission_sha256": "63e534ca50a46e0d33c850149f82c7f04d52aeb8aa4998e0cfdc9c9c14be616e",
+        "url": "https://atcoder.jp/contests/practice2/submissions/81725378",
+        "submission_sha256": "783f13b0a461633beab2a27cfb25af24634f83bfd09b4954bfba158320b309f6",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 20
+        "time_ms": 15
       }
     },
     {
@@ -11850,27 +12058,25 @@
     {
       "id": "minimum_steiner_tree",
       "title": "Minimum Steiner Tree",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "judge.yosupo.jp",
       "problem_url": "https://judge.yosupo.jp/problem/minimum_steiner_tree",
       "libraries": [
         "Graph/Steiner_Tree.cpp"
       ],
       "source_hashes": {
-        "Graph/Steiner_Tree.cpp": "155b61126571e68a772db1338caa331a165a5a0bec3314083e63d1875051bbd7"
+        "Graph/Steiner_Tree.cpp": "a0b8cce41acf043ea85aa76788f5210b368b2ff8727bc86ee4ec4a32b141ccdb"
       },
       "submission": "Verify/current/submissions/minimum_steiner_tree.cpp",
-      "submission_sha256": "f6c7bb8e3f277fea2e44749b9a5dbeb6a38e0b1a15c019dc8d0d51c3e291aec9",
-      "submission_required": false,
+      "submission_sha256": "0873294b5f17cc6649f7783ec0b0c677a0ebb476de56c6df22c98a64a4f5b1c5",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://judge.yosupo.jp/submission/419868",
         "submission_sha256": "f6c7bb8e3f277fea2e44749b9a5dbeb6a38e0b1a15c019dc8d0d51c3e291aec9",
-        "uploaded_source_sha256": "356376988fca6975ffb8e8952f83bd6a6217b5c8e77a07958525bed3342aabf1",
-        "source_match": "exact",
-        "time_ms": 42.0
+        "uploaded_source_sha256": "356376988fca6975ffb8e8952f83bd6a6217b5c8e77a07958525bed3342aabf1"
       }
     },
     {
@@ -13188,6 +13394,42 @@
         "source_match": "atcoder_user_confirmed",
         "time_ms": 1
       }
+    },
+    {
+      "id": "ordered_label_cut",
+      "title": "Grid Coloring 2",
+      "status": "unsubmitted",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc347/tasks/abc347_g",
+      "libraries": [
+        "Graph/Ordered_Label_Cut.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Ordered_Label_Cut.cpp": "45b24db38f0819b45d3340d4733bb7e3ee22c0d8ada745e81bbbeed826f1c480"
+      },
+      "submission": "Verify/current/submissions/ordered_label_cut.cpp",
+      "submission_sha256": "6e85193de52f39f9e580bbbc58f8c2f183f532e14d789c78436ebc84fc4541c1",
+      "submission_required": true,
+      "submission_exists": true,
+      "submission_in_sync": true
+    },
+    {
+      "id": "ordered_label_cut_threshold",
+      "title": "Unlock Achievement",
+      "status": "unsubmitted",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc326/tasks/abc326_g",
+      "libraries": [
+        "Graph/Ordered_Label_Cut.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Ordered_Label_Cut.cpp": "45b24db38f0819b45d3340d4733bb7e3ee22c0d8ada745e81bbbeed826f1c480"
+      },
+      "submission": "Verify/current/submissions/ordered_label_cut_threshold.cpp",
+      "submission_sha256": "12f4613ebc4af49c51e3239e6873188d7a7a7b8a0459ad168c67bf6f0d26660e",
+      "submission_required": true,
+      "submission_exists": true,
+      "submission_in_sync": true
     },
     {
       "id": "ordered_multiset_extrema",
@@ -15455,6 +15697,26 @@
       }
     },
     {
+      "id": "prefix_pair_mo",
+      "title": "G - Abs Sum",
+      "status": "unsubmitted",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc384/tasks/abc384_g",
+      "libraries": [
+        "Algorithm/Prefix_Pair_Mo.cpp",
+        "DataStructure/Fenwick_Tree.cpp"
+      ],
+      "source_hashes": {
+        "Algorithm/Prefix_Pair_Mo.cpp": "6366437e8fdad4e6def0a0de49c2960a637725593e8d39742df12582aad3283f",
+        "DataStructure/Fenwick_Tree.cpp": "f67065956bdc0d17486557465aeb40cd5644709d733ce94a22776253d011e00f"
+      },
+      "submission": "Verify/current/submissions/prefix_pair_mo.cpp",
+      "submission_sha256": "efdc0585c9cda2f9c2065c6475ab0880bad9784211d5118427d77b2724403307",
+      "submission_required": true,
+      "submission_exists": true,
+      "submission_in_sync": true
+    },
+    {
       "id": "prefix_substring_lcs",
       "title": "Prefix-Substring LCS",
       "status": "current_ac",
@@ -16236,6 +16498,31 @@
         "submission_sha256": "c5edf34499d7f6d4c9bf44fc8b311c7837e7a79bac88080915027650078d7918",
         "source_match": "atcoder_user_confirmed",
         "time_ms": 16
+      }
+    },
+    {
+      "id": "range_knapsack",
+      "title": "Range Knapsack Query",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc426/tasks/abc426_g",
+      "libraries": [
+        "Algorithm/Range_Knapsack.cpp"
+      ],
+      "source_hashes": {
+        "Algorithm/Range_Knapsack.cpp": "4493f3440383bf3b18ac152a1a01136a0f4909f5ba7400a45dc9761fd5adb5a1"
+      },
+      "submission": "Verify/current/submissions/range_knapsack.cpp",
+      "submission_sha256": "073b194bb47595eb5e4162f5ea625a4c3824f0fb4d1caeb41e12424b06cdfbab",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc426/submissions/81725381",
+        "submission_sha256": "073b194bb47595eb5e4162f5ea625a4c3824f0fb4d1caeb41e12424b06cdfbab",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 132
       }
     },
     {
@@ -17280,6 +17567,28 @@
       }
     },
     {
+      "id": "segment_tree_divide_conquer",
+      "title": "Dynamic Graph Vertex Add Component Sum",
+      "status": "unsubmitted",
+      "judge": "judge.yosupo.jp",
+      "problem_url": "https://judge.yosupo.jp/problem/dynamic_graph_vertex_add_component_sum",
+      "libraries": [
+        "Algorithm/Segment_Tree_Divide_Conquer.cpp",
+        "DataStructure/rollback-union-find.cpp",
+        "DataStructure/Hash_map.cpp"
+      ],
+      "source_hashes": {
+        "Algorithm/Segment_Tree_Divide_Conquer.cpp": "472f9bbff52c1f34a087da0c35d12525e6b471b14a1a22808d56cb62b21a342d",
+        "DataStructure/rollback-union-find.cpp": "146b415abea0ccef7edab8d6a9d065a0eeaf6f58b8966291fd30851439667fee",
+        "DataStructure/Hash_map.cpp": "75533ff71557e7f5d6eef035f953f14e85afdd6dc5cd4400ba3c466aa1f61e23"
+      },
+      "submission": "Verify/current/submissions/segment_tree_divide_conquer.cpp",
+      "submission_sha256": "e3f7bb2433ee6cb23508b4453431781649d4e4132b684355b68aae5169cdd8b0",
+      "submission_required": true,
+      "submission_exists": true,
+      "submission_in_sync": true
+    },
+    {
       "id": "sharp_p_subset_sum",
       "title": "Counting Subset Sum",
       "status": "current_ac",
@@ -18203,6 +18512,42 @@
         "source_match": "atcoder_user_confirmed",
         "time_ms": 146
       }
+    },
+    {
+      "id": "steiner_tree_extension",
+      "title": "Last Major City",
+      "status": "unsubmitted",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc364/tasks/abc364_g",
+      "libraries": [
+        "Graph/Steiner_Tree_Extension.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Steiner_Tree_Extension.cpp": "7d3eda61859ec5157995e9d825ff993877201a770a24b9fb6f01b71a0cba1826"
+      },
+      "submission": "Verify/current/submissions/steiner_tree_extension.cpp",
+      "submission_sha256": "c4921a30d2fd30a43ef1185bb43ad200cfec9ed957b91d9c88ca488b602cc670",
+      "submission_required": true,
+      "submission_exists": true,
+      "submission_in_sync": true
+    },
+    {
+      "id": "steiner_tree_extension_pair",
+      "title": "Minimum Steiner Tree 2",
+      "status": "unsubmitted",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc395/tasks/abc395_g",
+      "libraries": [
+        "Graph/Steiner_Tree_Extension.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Steiner_Tree_Extension.cpp": "7d3eda61859ec5157995e9d825ff993877201a770a24b9fb6f01b71a0cba1826"
+      },
+      "submission": "Verify/current/submissions/steiner_tree_extension_pair.cpp",
+      "submission_sha256": "b38315c60dd4f3fab6f9bdaf88f2ca0146c1aab050aad204302a944e797e6df8",
+      "submission_required": true,
+      "submission_exists": true,
+      "submission_in_sync": true
     },
     {
       "id": "stern_brocot_tree",
@@ -19869,26 +20214,24 @@
     {
       "id": "trapezoid_count",
       "title": "E - Trapezium",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc418/tasks/abc418_e",
       "libraries": [
         "Geometry/Trapezoid_Count.cpp"
       ],
       "source_hashes": {
-        "Geometry/Trapezoid_Count.cpp": "9a19eaba983cf94a6fc1f14d07e47bc8257f3c18d7a05cd85f3bafd20cc015c8"
+        "Geometry/Trapezoid_Count.cpp": "1c4bcf0987f32b4c5809fb026cf96c7e9448b33762dff7bfa1790e61e88951a3"
       },
       "submission": "Verify/current/submissions/trapezoid_count.cpp",
-      "submission_sha256": "153b1d4ecb8af3bbca25ffb1c0e4720b270db84d923fb2d5686e8aec52957bb1",
-      "submission_required": false,
+      "submission_sha256": "3c859831a06f17adb78f8629e87cff2de0b7222aff13faa281a54ca59f73e924",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://atcoder.jp/contests/abc418/submissions/81219624",
-        "submission_sha256": "153b1d4ecb8af3bbca25ffb1c0e4720b270db84d923fb2d5686e8aec52957bb1",
-        "source_match": "atcoder_user_confirmed",
-        "time_ms": 589
+        "submission_sha256": "153b1d4ecb8af3bbca25ffb1c0e4720b270db84d923fb2d5686e8aec52957bb1"
       }
     },
     {
@@ -20172,26 +20515,24 @@
     {
       "id": "tree_mo",
       "title": "Frequency Query on Tree",
-      "status": "current_ac",
+      "status": "source_changed",
       "judge": "atcoder.jp",
       "problem_url": "https://atcoder.jp/contests/abc477/tasks/abc477_g",
       "libraries": [
         "Graph/Tree_Mo.cpp"
       ],
       "source_hashes": {
-        "Graph/Tree_Mo.cpp": "28ddb7453964cd0033547cc375e44158e1f134dbb5bd519e7bda4b2ddf1d6b70"
+        "Graph/Tree_Mo.cpp": "128b88647934f4aa7be1ba28b2de5b9caef891fc17aa59604bd5cc7beb59a41d"
       },
       "submission": "Verify/current/submissions/tree_mo.cpp",
-      "submission_sha256": "66ed7c28c68e8e122ea8ea5d5ef6bb24fa9340036489b450a43fc7c56602926c",
-      "submission_required": false,
+      "submission_sha256": "7c4dbbfa28606538a062f18efb0b57f31b7cdb327d90a4b4b0ddf13501dfd89a",
+      "submission_required": true,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
         "url": "https://atcoder.jp/contests/abc477/submissions/81219765",
-        "submission_sha256": "66ed7c28c68e8e122ea8ea5d5ef6bb24fa9340036489b450a43fc7c56602926c",
-        "source_match": "atcoder_user_confirmed",
-        "time_ms": 677
+        "submission_sha256": "66ed7c28c68e8e122ea8ea5d5ef6bb24fa9340036489b450a43fc7c56602926c"
       }
     },
     {
@@ -20322,6 +20663,24 @@
         "source_match": "atcoder_user_confirmed",
         "time_ms": 179
       }
+    },
+    {
+      "id": "tree_path_coverage",
+      "title": "G - As far as possible",
+      "status": "unsubmitted",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc369/tasks/abc369_g",
+      "libraries": [
+        "Graph/Tree_Path_Coverage.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Tree_Path_Coverage.cpp": "36ab3d6bd741c60bf341620e51da578f8bd0523690e8ba0f3daf89e0f6ef90aa"
+      },
+      "submission": "Verify/current/submissions/tree_path_coverage.cpp",
+      "submission_sha256": "2c3e1dd447565437cf8c46044acced13a7ebac6d3b13510eceaae2af0138eb12",
+      "submission_required": true,
+      "submission_exists": true,
+      "submission_in_sync": true
     },
     {
       "id": "tree_path_difference_coloring",
@@ -22318,10 +22677,10 @@
     }
   ],
   "counts": {
-    "current_ac": 798,
-    "source_changed": 17,
+    "current_ac": 801,
+    "source_changed": 22,
     "tests_changed": 0,
-    "unsubmitted": 0,
+    "unsubmitted": 9,
     "non_ac": 0,
     "local_only": 72
   },

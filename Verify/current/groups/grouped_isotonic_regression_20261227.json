@@ -1,0 +1,46 @@
+{
+  "entries": [
+    {
+      "id": "grouped_isotonic_regression",
+      "libraries": [
+        "Algorithm/Grouped_Isotonic_Regression.cpp"
+      ],
+      "driver": "Verify/current/drivers/grouped_isotonic_regression_main.cpp",
+      "title": "G - Line of 8 Colors",
+      "problem_url": "https://atcoder.jp/contests/abc490/tasks/abc490_g",
+      "selection_reason": "色の順序を固定して、各色の位置のずれをまとめた絶対誤差の和を単調制約の下で最小にする。",
+      "coverage": [
+        "観測値の組ごとの平行移動",
+        "並べ替えた組に対する照会",
+        "絶対誤差の最小値"
+      ],
+      "limitations": "復元した値の最適性、同じ組の再利用、64ビット整数の境界は独立参照テストで確認する。",
+      "samples": [
+        {
+          "input": "4\n1 1\n10 2\n2 2\n9 1\n",
+          "output": "14\n",
+          "source": "https://atcoder.jp/contests/abc490/tasks/abc490_g",
+          "origin": "ABC490 G 公式入力例1。"
+        },
+        {
+          "input": "5\n7 3\n0 8\n6 3\n1 8\n8 3\n",
+          "output": "0\n",
+          "source": "https://atcoder.jp/contests/abc490/tasks/abc490_g",
+          "origin": "ABC490 G 公式入力例2。"
+        },
+        {
+          "input": "12\n8 5\n1 1\n17 1\n0 3\n7 8\n13 3\n6 1\n4 5\n14 1\n9 3\n15 1\n10 5\n",
+          "output": "37\n",
+          "source": "https://atcoder.jp/contests/abc490/tasks/abc490_g",
+          "origin": "ABC490 G 公式入力例3。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc490/submissions/81725416",
+        "https://atcoder.jp/contests/abc490/submissions/81725532"
+      ]
+    }
+  ]
+}

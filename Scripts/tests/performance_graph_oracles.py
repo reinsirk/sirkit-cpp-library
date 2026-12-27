@@ -419,6 +419,126 @@ def _tree_marked_diameter(rows):
     return output
 
 
+def _ordered_label_cut(rows):
+    n, = rows[0]
+    assert 1 <= n <= 20 and len(rows) == n + 1 and all(len(row) == n for row in rows[1:])
+    grid = [x for row in rows[1:] for x in row]
+    assert all(0 <= x <= 5 for x in grid)
+    free = [i for i, x in enumerate(grid) if x == 0]
+    edges = [(i, i + 1) for i in range(n * n) if (i + 1) % n]
+    edges += [(i, i + n) for i in range(n * (n - 1))]
+    best, count, answer = float("inf"), 0, None
+    for values in product(range(6), repeat=len(free)):
+        for i, x in zip(free, values):
+            grid[i] = x
+        score = sum((grid[i] - grid[j])**2 for i, j in edges)
+        if score < best:
+            best, count, answer = score, 1, grid.copy()
+        elif score == best:
+            count += 1
+    assert count == 1
+    return answer
+
+
+def _tree_path_coverage(rows):
+    n, = rows[0]
+    edges = rows[1:]
+    assert 2 <= n <= 200000 and len(edges) == n - 1
+    assert all(1 <= u < v <= n and 1 <= w <= 10**9 for u, v, w in edges)
+    graph = _tree(n, [(u, v) for u, v, _ in edges])
+    _distances(graph, 0)
+    # Deleting an edge separates some vertices from 1. A closed walk must cross
+    # that edge twice exactly when the chosen set meets the separated side.
+    cuts = []
+    for a, b, weight in edges:
+        seen = {0}
+        pending = [0]
+        while pending:
+            u = pending.pop()
+            for v in graph[u]:
+                if v not in seen and {u + 1, v + 1} != {a, b}:
+                    seen.add(v)
+                    pending.append(v)
+        cuts.append((sum(1 << i for i in range(n) if i not in seen), weight))
+    best = [0] * (n + 1)
+    for chosen in range(1, 1 << n):
+        size = chosen.bit_count()
+        cost = 2 * sum(weight for side, weight in cuts if chosen & side)
+        best[size] = max(best[size], cost)
+    return best[1:]
+
+
+def _steiner_tree_extension(rows):
+    n, m, k = rows[0]
+    edges = rows[1:]
+    assert 2 <= n <= 4000 and n - 1 <= m == len(edges) <= 8000 and 2 <= k <= min(n, 10)
+    assert all(1 <= u < v <= n and 1 <= w <= 10**9 for u, v, w in edges)
+    best = [float("inf")] * (n - k + 1)
+    fixed = set(range(1, k))
+    for mask in range(1 << m):
+        graph = [[] for _ in range(n + 1)]
+        cost = 0
+        for i, (u, v, w) in enumerate(edges):
+            if mask >> i & 1:
+                graph[u].append(v)
+                graph[v].append(u)
+                cost += w
+        seen = {1}
+        pending = [1]
+        while pending:
+            for v in graph[pending.pop()]:
+                if v not in seen:
+                    pending.append(v)
+                    seen.add(v)
+        if fixed <= seen:
+            for v in seen - fixed:
+                best[v - k] = min(best[v - k], cost)
+    assert max(best) < float("inf")
+    return best
+
+
+def _directed_postman_route(rows):
+    # BFS over current vertex and a mask of traversed arcs.
+    assert rows[0] == [1]
+    n, = rows[1]
+    arcs = rows[2:]
+    assert 1 <= n == len(arcs) <= 2000 and all(len(r) == 2 and min(r) >= 1 and max(r) <= n for r in arcs)
+    queue = deque([(0, 0, 0)])
+    seen = {(0, 0)}
+    while queue:
+        u, mask, length = queue.popleft()
+        if mask == (1 << (2 * n)) - 1:
+            return [length]
+        for j, v in enumerate(arcs[u]):
+            nxt = (v - 1, mask | (1 << (2 * u + j)))
+            if nxt not in seen:
+                seen.add(nxt)
+                queue.append((*nxt, length + 1))
+    return [-1]
+
+
+def _fractional_vertex_cover(rows):
+    n, m = rows[0]
+    edges = {tuple(e) for e in rows[1:]}
+    assert 1 <= n <= 50000 and 0 <= m == len(edges) == len(rows) - 1 <= 50000
+    assert all(1 <= u < v <= n for u, v in edges)
+    return [1013 * max(sum(x) for x in product(range(3), repeat=n)
+                       if all(x[u - 1] + x[v - 1] <= 2 for u, v in edges))]
+
+
+def _gomory_hu_tree(rows):
+    n, g, m = rows[0]
+    targets, edges = rows[1], rows[2:]
+    assert 1 <= n <= 100 and 0 <= g == len(targets) == len(set(targets)) < n
+    assert all(0 < vertex < n for vertex in targets)
+    assert len(edges) == len(set(map(tuple, edges))) == m and all(0 <= u < v < n for u, v in edges)
+    best = m + g
+    for mask in range(1, 1 << n, 2):
+        side = [mask >> v & 1 for v in range(n)]
+        best = min(best, sum(side[v] for v in targets) + sum(side[u] != side[v] for u, v in edges))
+    return [best]
+
+
 def independent(plan, data):
     if plan["verify_id"] == "vertex_deletion_components":
         return str(_vertex_deletion_components(data))
@@ -429,6 +549,12 @@ def independent(plan, data):
     if plan["verify_id"] == "shortest_nonzero_paths":
         return " ".join(map(str, _shortest_nonzero_paths(data)))
     oracle = {
+        "ordered_label_cut": _ordered_label_cut,
+        "tree_path_coverage": _tree_path_coverage,
+        "steiner_tree_extension": _steiner_tree_extension,
+        "directed_postman_route": _directed_postman_route,
+        "fractional_vertex_cover": _fractional_vertex_cover,
+        "gomory_hu_tree": _gomory_hu_tree,
         "automaton_shortest_path_hopscotch": _automaton_shortest_path_hopscotch,
         "subtree_edge_add_distances": _subtree_edge_add_distances,
         "tree_path_difference_road": _tree_path_difference_road,

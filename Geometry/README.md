@@ -16,6 +16,7 @@
 | [Minkowski_Sum.cpp](Minkowski_Sum.cpp) | [G - Division Point Hull](../Verify/current/submissions/minkowski_sum.cpp) |
 | [Convex_Layers.cpp](Convex_Layers.cpp) | [Convex Layers](../Verify/current/submissions/convex_layers.cpp) |
 | [Euclidean_MST.cpp](Euclidean_MST.cpp) | [Euclidean MST](../Verify/current/submissions/euclidean_mst.cpp) |
+| [Euclidean_MST_3D.cpp](Euclidean_MST_3D.cpp) | [Euclidean MST](../Verify/current/submissions/euclidean_mst_3d.cpp) |
 | [Count_Points_In_Triangle.cpp](Count_Points_In_Triangle.cpp) | [Count Points in Triangles](../Verify/current/submissions/count_points_in_triangle.cpp) |
 | [All_Furthest_Neighbors.cpp](All_Furthest_Neighbors.cpp) | [All Furthest Neighbors](../Verify/current/submissions/all_furthest_neighbors.cpp) |
 

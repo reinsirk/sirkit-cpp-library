@@ -1,0 +1,62 @@
+{
+  "entries": [
+    {
+      "id": "gomory_hu_tree",
+      "libraries": [
+        "Graph/Gomory_Hu_Tree.cpp"
+      ],
+      "driver": "Verify/current/drivers/gomory_hu_tree_main.cpp",
+      "title": "浮気予防",
+      "problem_url": "https://atcoder.jp/contests/abc010/tasks/abc010_4",
+      "selection_reason": "対象者全員に新しい頂点をつなぎ、全ての辺の容量を1にする。頂点0と新しい頂点の最小カット値が必要な操作の最小回数になる。",
+      "coverage": [
+        "GomoryHuTree",
+        "min_cut",
+        "容量1の無向グラフの最小カット値"
+      ],
+      "limitations": "出力は1組の最小カット値に限る。全点対の値と分割の復元、重みの分布、多重辺、容量の上限は独立参照テストで確認する。",
+      "samples": [
+        {
+          "input": "4 2 3\n2 3\n0 1\n1 2\n1 3\n",
+          "output": "1\n",
+          "source": "https://atcoder.jp/contests/abc010/tasks/abc010_4",
+          "origin": "ABC010 D 公式入力例1。"
+        },
+        {
+          "input": "4 1 4\n3\n0 1\n0 2\n1 3\n2 3\n",
+          "output": "1\n",
+          "source": "https://atcoder.jp/contests/abc010/tasks/abc010_4",
+          "origin": "ABC010 D 公式入力例2。"
+        },
+        {
+          "input": "10 3 11\n7 8 9\n0 1\n0 2\n0 3\n0 4\n1 5\n2 5\n5 6\n6 7\n6 8\n3 9\n4 9\n",
+          "output": "2\n",
+          "source": "https://atcoder.jp/contests/abc010/tasks/abc010_4",
+          "origin": "ABC010 D 公式入力例3。"
+        },
+        {
+          "input": "6 2 6\n4 5\n0 1\n0 2\n1 3\n2 3\n3 4\n3 5\n",
+          "output": "2\n",
+          "source": "https://atcoder.jp/contests/abc010/tasks/abc010_4",
+          "origin": "ABC010 D 公式入力例4。"
+        },
+        {
+          "input": "4 3 3\n1 2 3\n1 2\n1 3\n2 3\n",
+          "output": "0\n",
+          "source": "https://atcoder.jp/contests/abc010/tasks/abc010_4",
+          "origin": "ABC010 D 公式入力例5。"
+        },
+        {
+          "input": "1 0 0\n\n",
+          "output": "0\n",
+          "origin": "対象者がいない最小の入力。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc010/submissions/81725359"
+      ]
+    }
+  ]
+}

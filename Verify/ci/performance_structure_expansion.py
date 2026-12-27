@@ -7,6 +7,8 @@ from itertools import combinations
 from math import fsum, gcd, hypot
 
 LIBRARY_VERIFY_IDS = {
+    "DataStructure/Dynamic_Deadline_Scheduling.cpp": "dynamic_deadline_scheduling",
+    "DataStructure/Dynamic_Interval_Extremum.cpp": "dynamic_interval_extremum",
     "Algorithm/Dynamic_LIS.cpp": "dynamic_lis_edits",
     "Algorithm/Subset_Sum_Table.cpp": "subset_sum_table_count",
     "DataStructure/Dynamic_Two_Machine_Interval_Scheduling.cpp": "dynamic_two_machine_interval_scheduling_utpc2012_h",
@@ -55,6 +57,16 @@ LIBRARY_VERIFY_IDS = {
 }
 
 PROFILES = {
+    "dynamic_deadline_scheduling": (
+        ("moved_deadline", {"n": 100000, "q": 100000}, {"n": 9, "q": 24},
+         "Moving one deadline earlier overfills that prefix by one. Drop its least profitable job."),
+        ("crowded_day", {"n": 100000, "q": 100000}, {"n": 10, "q": 31},
+         "One shared deadline and two profit values. Count high-profit jobs up to the number of available days.")),
+    "dynamic_interval_extremum": (
+        ("nested", {"n": 200000, "q": 200000}, {"n": 28, "q": 40},
+         "Later intervals are narrower and heavier. The maximum covering index follows from the two boundary distances."),
+        ("crossing", {"n": 200000, "q": 200000}, {"n": 24, "q": 48},
+         "Crossing intervals have nondecreasing values. Probe inside the last surviving one after each update.")),
     "dynamic_lis_edits": (
         ("insert_and_erase", {"n": 32768, "q": 2048}, {"n": 16, "q": 36},
          "Inserting an odd value between consecutive even values keeps the sequence increasing."),
@@ -287,6 +299,10 @@ PROFILES = {
 }
 
 VALIDITY = {
+    "dynamic_deadline_scheduling": "ABC363 G. 1<=N,Q<=100000, job indices and deadlines in [1,N], profits in [1,10^9].",
+    "dynamic_interval_extremum": (
+        "ABC342 G. 1<=N,Q<=200000, values in [1,10^9], valid 1-based inclusive intervals and point queries. "
+        "Cancel each update at most once."),
     "dynamic_lis_edits": "Signed 64-bit values. Zero-based edits stay within capacity and use valid positions.",
     "subset_sum_table_count": "TDPC A. At most 100 scores from 1 through 100.",
     "dynamic_two_machine_interval_scheduling_utpc2012_h": (
@@ -335,6 +351,79 @@ VALIDITY = {
         "H*W<=1e6, Q<=10000; Q<=100 when H*W<=250000; valid inclusive coordinates and int32 nonnegative values.",
     "union_find_order_statistics_rank": "N,Q<=200000; vertex IDs in[1,N] and ranks in[1,10].",
 }
+
+
+def deadline_cases(scenario, dims, inp, out):
+    n, q = dims["n"], dims["q"]
+    inp.line(n, q)
+    if scenario == "crowded_day":
+        slots = n // 2
+        profits = [10**9] * slots + [1] * slots
+        high = slots
+        inp.line(*([slots] * n))
+        inp.line(*profits)
+        for i in range(q):
+            job = 8191 * i % n
+            profits[job] = 10**9 + 1 - profits[job]
+            high += 1 if profits[job] == 10**9 else -1
+            inp.line(job + 1, slots, profits[job])
+            out.line(slots + min(slots, high) * (10**9 - 1))
+        return
+    # Initially the job due on day d has the smallest profit in the first d days.
+    profits = [10**9 - i * (10**9 // n) for i in range(n)]
+    total = sum(profits)
+    inp.line(*range(1, n + 1))
+    inp.line(*profits)
+    for i in range(q // 2):
+        job = 2 + 8191 * i % (n - 1)
+        day = 1 + 7907 * i % (job - 1)
+        profit = (1, 10**9, profits[day - 1], 1 + 999983 * i % 10**9)[i % 4]
+        inp.line(job, day, profit)
+        out.line(total - profits[job - 1] + max(0, profit - profits[day - 1]))
+        inp.line(job, job, profits[job - 1])
+        out.line(total)
+
+
+def interval_extremum_cases(scenario, dims, inp, out):
+    n, q = dims["n"], dims["q"]
+    initial = [1 + i * 999983 % 10**9 for i in range(n)]
+    inp.line(n)
+    inp.line(*initial)
+    inp.line(q)
+    count = q // 4
+    if scenario == "nested":
+        for i in range(2 * count):
+            if i < count:
+                active = i + 1
+                inp.line(1, active, n + 1 - active, 10**9 - count + active)
+            else:
+                active = 2 * count - 1 - i
+                inp.line(2, 2 * active + 1)
+            x = 1 + 8191 * i % n
+            index = min(x, n + 1 - x, active)
+            inp.line(3, x)
+            out.line(max(initial[x - 1], 10**9 - count + index if index else 0))
+        return
+    # Alternately erase a large index and a permuted small one, retaining ties.
+    intervals = [(1 + 8191 * i % (n // 2), n - 7919 * i % (n // 2), 1 + i // 2 * (2 * 10**9 // count))
+                 for i in range(count)]
+    alive = [True] * count
+    last = -1
+    for i in range(2 * count):
+        if i < count:
+            last = i
+            inp.line(1, *intervals[i])
+        else:
+            step = i - count
+            index = count - 1 - step // 2 if step % 2 == 0 else 7907 * (step // 2) % (count // 2)
+            inp.line(2, 2 * index + 1)
+            alive[index] = False
+            while last >= 0 and not alive[last]:
+                last -= 1
+        left, right, value = intervals[last] if last >= 0 else (1, n, 0)
+        x = left + 10007 * i % (right - left + 1)
+        inp.line(3, x)
+        out.line(max(initial[x - 1], value))
 
 
 def dynamic_lis_cases(scenario, dims, inp, out):
@@ -1344,6 +1433,8 @@ def zobrist_hash_cases(scenario, dims, inp, out):
 
 
 _GENERATORS = {
+    "dynamic_deadline_scheduling": deadline_cases,
+    "dynamic_interval_extremum": interval_extremum_cases,
     "dynamic_lis_edits": dynamic_lis_cases,
     "subset_sum_table_count": subset_sum_cases,
     "dynamic_two_machine_interval_scheduling_utpc2012_h": two_machine_cases,

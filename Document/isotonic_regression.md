@@ -156,6 +156,7 @@ auto fit = sirkit::isotonic_regression_l1(
 
 - 各位置から始まる区間の平均の最大値を求めるには、右から順に `push` し、その直後に `blocks().back().mean()` を読みます。[ABC341 G](https://atcoder.jp/contests/abc341/tasks/abc341_g) の解法です。
 - 整数列を狭義増加に直す最小の絶対誤差は、各値から添字を引いて非減少の問題に変換すると求まります。復元した列には添字を足し戻します。[AWC0100 N](https://atcoder.jp/contests/awc0100/tasks/awc0100_n) で使っています。
+- 1か所に複数の観測値があるときは、[組ごとの絶対誤差を最小にする単調回帰](grouped_isotonic_regression.md)を使えます。
 - 前の値から動かせる範囲の指定や、別の費用関数との合成には [Slope Trick](slope_trick.md) と [重み付き Slope Trick](weighted_slope_trick.md) が使えます。
 
 [実装](../Algorithm/Isotonic_Regression.cpp) ・ [使用例全体](../Examples/isotonic_regression_example.cpp)
