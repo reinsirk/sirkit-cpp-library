@@ -9,5 +9,7 @@ int main()
     const auto b = tree.add_segment(a, 0, 3, {0, 2});
     std::cout << *tree.get(a, 1) << '\n'; // 7
     std::cout << *tree.get(b, 1) << '\n'; // 2
-    std::cout << *tree.get(b, 3) << '\n'; // 11
+    // bだけを別の木に写す。右端の3では、最初の直線だけが有効。
+    const auto [copy, version] = tree.snapshot(b);
+    std::cout << *copy.get(version, 3) << '\n'; // 11
 }

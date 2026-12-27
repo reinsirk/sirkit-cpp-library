@@ -74,6 +74,7 @@ public:
     struct Node {
     private:
         friend class PersistentArray;
+        friend struct PersistentUnionFind;
         union TrivialContent {
             std::array<Node*, width> children;
             std::array<T, width> values;
@@ -333,20 +334,18 @@ public:
     int root(int i) const { return find(i); }
     int size(int i, Version r) const { return -find_with_size(i, r).second; }
     int size(int i) const { return size(i, version_); }
-    bool same(int i, int j, Version r) const {
-        check_version(r); arr.check_index(i); arr.check_index(j);
+    bool same(int i, int j, Version r) const
+    {
+        check_version(r);
+        arr.check_index(i);
+        arr.check_index(j);
         if (i == j) return true;
-        auto [a, b] = arr.get_two_unchecked(r, i, j);
-        // 代表まで上らず、同じ頂点へ到達した時点で連結と分かる。
-        while (a >= 0 && b >= 0) {
-            i = a; j = b;
-            if (i == j) return true;
-            const auto values = arr.get_two_existing(r, i, j);
-            a = values.first; b = values.second;
-        }
-        while (a >= 0) { i = a; if (i == j) return true; a = arr.get_existing(r, i); }
-        while (b >= 0) { j = b; if (i == j) return true; b = arr.get_existing(r, j); }
-        return i == j;
+        // 16分木でよく使う深さでは桁ごとのシフトを定数にする。
+        static_assert(PersistentArray<int>::width == 16);
+        if (arr.levels_ == 4) return connected(i, j, r, std::integral_constant<int, 4>{});
+        if (arr.levels_ == 3) return connected(i, j, r, std::integral_constant<int, 3>{});
+        if (arr.levels_ == 2) return connected(i, j, r, std::integral_constant<int, 2>{});
+        return connected(i, j, r, arr.levels_);
     }
     bool same(int i, int j) const { return same(i, j, version_); }
     bool issame(int i, int j, Version r) const { return same(i, j, r); }
@@ -393,6 +392,58 @@ private:
         while (value >= 0) { i = value; value = arr.get_existing(r, i); }
         return i;
     }
+
+    // 初回だけ疎な経路を調べる。片方でも未確保ならその頂点は孤立している。
+    // 一度親に進めば、その親も結合時に書き込まれているので両経路とも存在する。
+    template<bool initial, class Depth>
+    static std::pair<int, int> parents(Version r, unsigned i, unsigned j, Depth depth)
+    {
+        Node *left = r;
+        Node *right = r;
+        for (int d = depth; d > 0; --d)
+        {
+            left = left->children()[(i >> (4 * d)) & 15];
+            right = right->children()[(j >> (4 * d)) & 15];
+            if constexpr (initial)
+            {
+                if (!left || !right) return {-1, -1};
+            }
+        }
+        return {left->values()[i & 15], right->values()[j & 15]};
+    }
+
+    template<class Depth>
+    static bool connected(int i, int j, Version r, Depth depth)
+    {
+        auto [a, b] = parents<true>(r, i, j, depth);
+        if (a == -1 || b == -1) return false;
+        // 両方に親がある間は、2本の経路を同時にたどる。
+        while ((a | b) >= 0)
+        {
+            if (a == b) return true;
+            i = a;
+            j = b;
+            const auto values = parents<false>(r, i, j, depth);
+            a = values.first;
+            b = values.second;
+        }
+        // 一方の根を j に固定し、もう一方だけを上る。
+        if (a < 0)
+        {
+            a = b;
+            j = i;
+        }
+        while (a >= 0)
+        {
+            if (a == j) return true;
+            Node *node = r;
+            const auto index = static_cast<unsigned>(a);
+            for (int d = depth; d > 0; --d) node = node->children()[(index >> (4 * d)) & 15];
+            a = node->values()[index & 15];
+        }
+        return false;
+    }
+
     void check_version([[maybe_unused]] Version r) const {
 #ifndef SKIP_RUNTIME_CHECKS
         if (!r && size() != 0) throw std::invalid_argument("PersistentUnionFind: null version");

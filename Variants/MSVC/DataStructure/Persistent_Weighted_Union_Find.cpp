@@ -75,6 +75,7 @@ public:
     struct Node {
     private:
         friend class PersistentArray;
+        friend struct PersistentUnionFind;
         union TrivialContent {
             std::array<Node*, width> children;
             std::array<T, width> values;

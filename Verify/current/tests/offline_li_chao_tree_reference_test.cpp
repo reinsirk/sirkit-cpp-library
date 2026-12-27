@@ -212,10 +212,120 @@ void check_immutable_values()
     assert(result[3] && result[3]->value == 4);
 }
 
+void check_overlapping_lifetimes()
+{
+    struct Score
+    {
+        const int value;
+        bool operator<(const Score &other) const
+        {
+            return value < other.value;
+        }
+    };
+    struct Checked
+    {
+        int first, last;
+        std::unique_ptr<int> slope;
+        int offset;
+
+        Score operator()(int x) const
+        {
+            assert(first <= x && x < last);
+            return {*slope * x + offset};
+        }
+    };
+    struct Span
+    {
+        int begin, end, first, last, slope, offset;
+    };
+    // 先頭と末尾に空の期間を残す。照会の途中で、終了時刻が違う関数が重なる。
+    const std::vector<Span> spans{
+        {91, 995, -1, 40, 2, 1}, {91, 893, 20, 31, 0, -13}, {91, 992, 15, 15, 0, -99}, {92, 440, 0, 31, 1, -24}, {92, 440, 3, 18, 0, 5}, {95, 725, 6, 31, -1, 1}, {128, 384, 0, 31, 1, 0}, {134, 261, 4, 10, 0, -62}, {146, 274, 2, 27, 2, -50}, {198, 334, 7, 28, -3, 49}, {200, 717, -5, 30, 0, -15}, {201, 887, 15, 15, 0, -100}, {206, 743, 20, 25, 1, -63}, {432, 609, -1, 36, 1, -29}, {461, 610, 0, 23, -3, 44}, {608, 763, 0, 31, 3, -40}, {800, 806, 7, 23, 3, -90}, {875, 990, 27, 31, -2, 36}};
+    sirkit::OfflineLiChaoTree<int, Checked> tree;
+    std::vector<std::optional<int>> expected;
+    const auto verify = [&]
+    {
+        const auto result = tree.solve();
+        assert(result.size() == expected.size());
+        for (std::size_t j = 0; j < expected.size(); ++j)
+        {
+            assert(result[j].has_value() == expected[j].has_value());
+            if (expected[j])
+            {
+                assert(result[j]->value == *expected[j]);
+            }
+        }
+    };
+    for (int t = 0; t < 1014; ++t)
+    {
+        const int x = t * 19 % 31;
+        std::optional<int> best;
+        for (std::size_t j = 0; j < spans.size(); ++j)
+        {
+            const auto [begin, end, first, last, a, b] = spans[j];
+            if (t == begin)
+            {
+                auto id = tree.add_segment(first, last, {first, last, std::make_unique<int>(a), b});
+                assert(id == j);
+            }
+            if (t == end)
+            {
+                tree.erase(j);
+            }
+            if (begin <= t && t < end && first <= x && x < last)
+            {
+                const int y = a * x + b;
+                if (!best || y < *best)
+                {
+                    best = y;
+                }
+            }
+        }
+        tree.query(x);
+        expected.push_back(best);
+        if (t % 64 == 0 || t % 64 == 63)
+        {
+            verify();
+        }
+    }
+    verify();
+    tree.add_line({0, 31, std::make_unique<int>(4), -13});
+    for (int x = 0; x < 31; ++x)
+    {
+        tree.query(x);
+        expected.push_back(4 * x - 13);
+    }
+    verify();
+}
+
+void check_period_boundaries()
+{
+    Tree lines;
+    std::vector<std::optional<std::int64_t>> expected;
+    lines.add_line({0, 10000});
+    for (int length : {7, 8, 9, 63, 64, 65, 127, 128, 129, 255, 256})
+    {
+        const auto first = lines.add_line({1, -100});
+        const auto second = lines.add_line({-1, 0});
+        for (int x = 0; x < length; ++x)
+        {
+            lines.query(x);
+            expected.emplace_back(std::min(x - 100, -x));
+        }
+        lines.erase(first);
+        lines.erase(second);
+        lines.query(-1);
+        expected.emplace_back(10000);
+    }
+    assert(lines.solve() == expected);
+}
+
 int main()
 {
     check_limits();
     check_independent();
+    check_period_boundaries();
+    check_overlapping_lifetimes();
     check_immutable_values();
 
     auto function = [slope = std::make_unique<std::int64_t>(3)](std::int64_t x)

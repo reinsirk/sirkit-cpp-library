@@ -106,6 +106,7 @@ MERGED_BUNDLES = {
         ("DataStructure/Wavelet_Matrix.cpp", "ウェーブレット行列"),
         ("Algorithm/Radix_sort.cpp", "基数ソート"),
     ),
+    "DataStructure/Persistent_Li_Chao_Tree.cpp": (("Algorithm/Radix_sort.cpp", "基数ソート"),),
     "Graph/Sparse_Grid_Components.cpp": (("Algorithm/Radix_sort.cpp", "基数ソート"),),
     "String/Approximate_Tandem_Repeats.cpp": (
         ("String/Suffix_Array.cpp", "接尾辞配列"),
