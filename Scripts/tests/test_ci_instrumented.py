@@ -72,13 +72,13 @@ class UnitTests(unittest.TestCase):
     def test_registry_supplement_selects_only_its_own_source(self):
         name = self.entry["libraries"][0]
         old = {"format": 1, "tests": {"single_test.cpp": [name]}}
-        new = {**old, "gcc_line_tests": ["single_test.cpp"]}
         registry = self.root / ci.COVERAGE_TESTS
         registry.parent.mkdir(parents=True)
-        registry.write_text(json.dumps(new))
         previous = subprocess.CompletedProcess([], 0, stdout=json.dumps(old).encode())
         with patch.object(ci.subprocess, "run", return_value=previous):
-            self.assertEqual(ci.registry_affected_sources("base", self.root), {name})
+            for key in ("gcc_line_tests", "clang_gnu23_tests"):
+                registry.write_text(json.dumps({**old, key: ["single_test.cpp"]}))
+                self.assertEqual(ci.registry_affected_sources("base", self.root), {name})
 
     def test_coverage_registration_uses_driver_include_order_and_tracks_support(self):
         registry = self.root / ci.COVERAGE_TESTS
@@ -154,6 +154,22 @@ class UnitTests(unittest.TestCase):
         registry.write_text(json.dumps({**value, "clang_unchecked_tests": [name]}))
         with self.assertRaisesRegex(ValueError, "検査省略Clang計測"):
             ci.coverage_tests(self.root)
+        registry.write_text(json.dumps({**value, "clang_gnu23_tests": [name]}))
+        with self.assertRaisesRegex(ValueError, "GNU\\+\\+23"):
+            ci.coverage_tests(self.root)
+
+    def test_gnu23_supplement_requires_registered_unique_tests(self):
+        registry = self.root / ci.COVERAGE_TESTS
+        registry.parent.mkdir(parents=True)
+        name = "alternate_test.cpp"
+        value = {"format": 1, "tests": {name: self.entry["libraries"]}}
+        registry.write_text(json.dumps({**value, "clang_gnu23_tests": [name]}))
+        test, _ = ci.coverage_tests(self.root)
+        self.assertTrue(test["clang_gnu23_coverage"])
+        for invalid in (name, ["unknown_test.cpp"], [name, name], [None]):
+            registry.write_text(json.dumps({**value, "clang_gnu23_tests": invalid}))
+            with self.assertRaisesRegex(ValueError, "GNU\\+\\+23"):
+                ci.coverage_tests(self.root)
 
     def test_only_original_library_paths_are_allowed(self):
         for name in ("Fast/GCC/Algorithm/x.cpp", "Variants/Clang/Algorithm/x.cpp",
@@ -703,6 +719,37 @@ int main() {
             row, = json.loads((output / "coverage.json").read_text())["files"]
             self.assertEqual({branch[0]: branch[4:] for branch in row["branches"]},
                              {3: [True, True], 5: [True, True]})
+
+    def test_gnu23_adds_checked_coverage_and_keeps_strict_cpp23(self):
+        compiler, profdata, cov = toolchain(True)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            entry = fixture(root, body="""int instrumented(int x) {
+#ifdef __STRICT_ANSI__
+    return x > 0 ? 1 : 0;
+#else
+    return x < 1 ? 0 : 1;
+#endif
+}
+""")
+            entry["samples"].append({"input": "0\n", "output": "0\n"})
+            entry["clang_gnu23_coverage"] = True
+            output = root / "result"
+            report = ci.run([entry], root=root, output=output, mode="coverage", compiler=compiler,
+                            llvm_profdata=profdata, llvm_cov=cov)
+            self.assertEqual(report["status"], "PASS", report)
+            main, = report["results"]
+            alternate = main["clang_gnu23_coverage"]
+            for build, flag in ((main, "-std=c++23"), (alternate, "-std=gnu++23")):
+                self.assertIn(flag, build["command"])
+                self.assertIn("-UNDEBUG", build["command"])
+                self.assertIn("-USKIP_RUNTIME_CHECKS", build["command"])
+                self.assertTrue(all(sample["profile_written"] for sample in build["samples"]))
+            self.assertIn("GNU++23", ci.summary_markdown(report))
+            row, = json.loads((output / "coverage.json").read_text())["files"]
+            self.assertEqual({branch[0]: branch[4:] for branch in row["branches"]},
+                             {3: [True, True], 5: [True, True]})
+            self.assertTrue(all(dict(row["lines"])[i] for i in (3, 5)))
 
     def test_compiler_folded_branches_are_distinct_from_unexecuted_runtime_conditions(self):
         compiler, profdata, cov = (shutil.which(tool + "-18") for tool in ("clang++", "llvm-profdata", "llvm-cov"))

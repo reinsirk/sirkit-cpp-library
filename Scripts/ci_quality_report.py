@@ -369,6 +369,14 @@ def collect_instrumented(value: dict, root: Path, entries: dict, append) -> None
         entries = {**entries, **tests}
     if any(not isinstance(x, str) or x not in entries for x in identifiers):
         raise ReportError("計測に未知のIDがあります")
+    coverage_scope = None
+    if mode == "coverage" and "scope_sources" in value:
+        sources = text_list(value["scope_sources"])
+        coverage_scope = set(sources)
+        selected = {name for identifier in identifiers for name in entries[identifier]["libraries"]}
+        if (len(coverage_scope) != len(sources) or not coverage_scope <= selected
+                or not coverage_scope <= library_hashes.keys()):
+            raise ReportError("差分カバレッジの対象原本が重複しているか、計測対象と一致しません")
     value["_gcc_line_sources"] = {
         library for identifier in identifiers if entries[identifier].get("gcc_line_coverage")
         for library in entries[identifier]["libraries"]
@@ -414,6 +422,7 @@ def collect_instrumented(value: dict, root: Path, entries: dict, append) -> None
             if supplemental is not None and not gcc_expected:
                 raise ReportError("GCC行計測の対象が登録と一致しません")
         for setting, flag in (("clang_unchecked_coverage", "-DSKIP_RUNTIME_CHECKS"),
+                              ("clang_gnu23_coverage", "-std=gnu++23"),
                               ("x86_avx2_coverage", "-mavx2"),
                               ("x86_binary128_coverage", "-mlong-double-128")):
             alternate = row.get(setting)
@@ -430,6 +439,14 @@ def collect_instrumented(value: dict, root: Path, entries: dict, append) -> None
                     or not required_flags <= set(alternate_command)
                     or not isinstance(alternate_samples, list) or len(alternate_samples) != len(row["samples"])):
                 raise ReportError("Clang補足計測のビルド・実行環境の記録が不正です")
+            if setting == "clang_gnu23_coverage":
+                checked_flags(alternate_command)
+                execution = text_list(alternate.get("execution_command"))
+                expected = [flag if arg == "-std=c++23" else arg for arg in command[:-1]]
+                if ([arg for arg in command if arg.startswith("-std=")] != ["-std=c++23"]
+                        or command[-2] != "-o" or len(execution) != 1 or execution[0] == command[-1]
+                        or alternate_command != [*expected, execution[0]]):
+                    raise ReportError("C++23とGNU++23のビルド・実行環境の記録が不正です")
             if setting == "x86_avx2_coverage":
                 checked_flags(alternate_command)
                 execution = text_list(alternate.get("execution_command"))
@@ -454,7 +471,7 @@ def collect_instrumented(value: dict, root: Path, entries: dict, append) -> None
             if not isinstance(sample, dict) or type(sample.get("passed")) is not bool or type(sample.get("returncode")) is not int:
                 raise ReportError("計測結果のsampleが不正です")
             ok &= sample["passed"] and sample["returncode"] == 0
-            if target == "i386":
+            if target == "i386" or (mode == "coverage" and entry.get("clang_gnu23_coverage")):
                 ok &= sample.get("profile_written") is True
             baseline = sample.get("x86_baseline")
             if mode == "coverage" and entry.get("x86_baseline_coverage"):
@@ -464,7 +481,7 @@ def collect_instrumented(value: dict, root: Path, entries: dict, append) -> None
                     raise ReportError("登録したx86代替経路の実測記録がありません")
             elif baseline is not None:
                 raise ReportError("x86代替経路の計測対象が登録と一致しません")
-        if row["status"] == "PASS" and not ok:
+        if (value["status"] == "PASS" or row["status"] == "PASS") and not ok:
             raise ReportError("計測結果の集約PASSと実行結果が一致しません")
         status = "STALE" if changed else "PASS" if ok else "FAIL"
         for library in entry["libraries"]:
@@ -475,6 +492,9 @@ def collect_instrumented(value: dict, root: Path, entries: dict, append) -> None
                 append(library, "failure", dict(id=row["id"], driver=entry["driver"], status=status,
                        scope=scope, command=command, compiler=value.get("tools", {}).get("compiler"),
                        source_mismatches=sorted(set(changed))))
+            # 共通部品を補うために実行した原本は、差分の coverage.json には載らない。
+            if coverage_scope is not None and library not in coverage_scope:
+                continue
             metrics = coverage_metrics(value, library, root) if mode == "coverage" and ok and not changed else None
             actual_status = status
             if mode == "coverage" and ok and not changed:
@@ -487,6 +507,8 @@ def collect_instrumented(value: dict, root: Path, entries: dict, append) -> None
                 scope = "i386（32ビット）で実行したcheckedテスト"
             if row.get("clang_unchecked_coverage") is not None:
                 scope = "検査有効・検査省略のClangビルドを別々に実行して原本の到達を集計"
+            if row.get("clang_gnu23_coverage") is not None:
+                scope += "。検査有効のClangでC++23とGNU++23を別々に実行"
             if row.get("x86_avx2_coverage") is not None:
                 scope += "。AVX2を指定したClangビルドもQEMUで実行"
             if row.get("x86_binary128_coverage") is not None:

@@ -94,6 +94,12 @@ def coverage_tests(root: Path) -> list[dict]:
             or len(set(clang_unchecked_tests)) != len(clang_unchecked_tests)
             or set(clang_unchecked_tests) & set(i386_tests)):
         raise ValueError("検査省略Clang計測の対象テストが不正です")
+    clang_gnu23_tests = value.get("clang_gnu23_tests", [])
+    if (not isinstance(clang_gnu23_tests, list)
+            or any(not isinstance(name, str) or name not in value["tests"] for name in clang_gnu23_tests)
+            or len(set(clang_gnu23_tests)) != len(clang_gnu23_tests)
+            or set(clang_gnu23_tests) & set(i386_tests)):
+        raise ValueError("GNU++23補足計測の対象テストが不正です")
     x86_avx2_tests = value.get("x86_avx2_tests", [])
     if (not isinstance(x86_avx2_tests, list)
             or any(not isinstance(name, str) or name not in value["tests"] for name in x86_avx2_tests)
@@ -138,6 +144,8 @@ def coverage_tests(root: Path) -> list[dict]:
             entry["gcc_unchecked_line_coverage"] = True
         if name in clang_unchecked_tests:
             entry["clang_unchecked_coverage"] = True
+        if name in clang_gnu23_tests:
+            entry["clang_gnu23_coverage"] = True
         if name in x86_avx2_tests:
             entry["x86_avx2_coverage"] = True
         if name in x86_binary128_tests:
@@ -185,7 +193,7 @@ def registry_affected_sources(base: str, root: Path) -> set[str] | None:
         return None
     old = json.loads(previous.stdout)
     new = json.loads((root / COVERAGE_TESTS).read_text(encoding="utf-8"))
-    lists = {"gcc_line_tests", "gcc_unchecked_line_tests", "clang_unchecked_tests", "i386_tests",
+    lists = {"gcc_line_tests", "gcc_unchecked_line_tests", "clang_unchecked_tests", "clang_gnu23_tests", "i386_tests",
              "x86_avx2_tests", "x86_binary128_tests", "x86_baseline_tests"}
     if any(old.get(key) != new.get(key)
            for key in (old.keys() | new.keys()) - lists - {"tests", "failure_tests", "support"}):
@@ -875,6 +883,9 @@ def summary_markdown(report: dict) -> str:
     if "scope_sources" in report:
         lines += ["", f"差分検査の対象原本: {len(report['scope_sources'])}件。"]
     if report["mode"] == "coverage":
+        gnu23 = sum("clang_gnu23_coverage" in row for row in report["results"])
+        if gnu23:
+            lines.append(f"GNU++23でも検査を有効にして追加計測したIDは{gnu23}件です。")
         gate = report.get("coverage_gate")
         lines += ["", "ビルド・入力照合・計測: " + report.get("execution_status", "running")]
         if gate:
@@ -1235,6 +1246,14 @@ def run(entries: list[dict], *, root: Path, output: Path, mode: str, compiler: s
                             alternate_command = [compiler, *options, "-std=c++23", *flags, str(alternate_source),
                                                  *include_flags, "-DSKIP_RUNTIME_CHECKS", "-o", str(alternate_binary)]
                             alternate, row["clang_unchecked_coverage"] = run_clang_supplement(
+                                entry, output, alternate_binary, alternate_command, [str(alternate_binary)], entry_sources,
+                                llvm_profdata, llvm_cov, commands, timeout, compile_timeout)
+                            measured = coverage_union([measured, alternate])
+                        if entry.get("clang_gnu23_coverage"):
+                            alternate_binary = work / (label + "_clang_gnu23")
+                            alternate_command = [compiler, *options, "-std=gnu++23", *flags, str(source),
+                                                 *include_flags, "-o", str(alternate_binary)]
+                            alternate, row["clang_gnu23_coverage"] = run_clang_supplement(
                                 entry, output, alternate_binary, alternate_command, [str(alternate_binary)], entry_sources,
                                 llvm_profdata, llvm_cov, commands, timeout, compile_timeout)
                             measured = coverage_union([measured, alternate])
