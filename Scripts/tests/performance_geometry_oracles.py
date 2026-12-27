@@ -100,6 +100,24 @@ def lattice_polygon_grid_count(data):
     return str(points - n)
 
 
+def area_bisectors(data):
+    from math import hypot
+    lines = data.splitlines()
+    n = int(lines[0])
+    vertices = [tuple(map(int, row.split())) for row in lines[1:]]
+    assert 3 <= n == len(vertices) <= 5000 and n % 2 == 0
+    assert all(0 <= x <= 100000 for point in vertices for x in point)
+    assert len({(x + u, y + v) for (x, y), (u, v) in zip(vertices, vertices[n // 2:])}) == 1
+    # On these inputs, the minimum width and the diameter are both halving chords.
+    widths = []
+    for (x, y), (u, v) in zip(vertices, vertices[1:] + vertices[:1]):
+        normal = [a * (v - y) - b * (u - x) for a, b in vertices]
+        assert normal.count(max(normal)) == 2
+        widths.append((max(normal) - min(normal)) / hypot(v - y, u - x))
+    largest = max(hypot(x - u, y - v) for x, y in vertices for u, v in vertices)
+    return f"{min(widths):.12f} {largest:.12f}"
+
+
 def polygon_chords(data):
     lines = data.splitlines()
     n, q = map(int, lines[0].split())
@@ -198,6 +216,7 @@ def independent(plan, data):
         "kd_tree_point_extractor": debris_bfs,
         "lattice_polygon_typical90": lattice_polygon_grid_count,
         "manhattan_nearest_neighbors": manhattan_minima,
+        "polygon_area_bisectors": area_bisectors,
         "polygon_chord_moments": polygon_chords,
         "static_cuboid_sum_box_in_box": cuboid_containment,
     }

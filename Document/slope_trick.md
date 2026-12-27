@@ -250,4 +250,8 @@ SlopeTrick& operator=(SlopeTrick&& other) noexcept;
 
 **計算量:** 保持する配列・ノードのコピーと旧内容の破棄に比例。ムーブ構築とは異なり、代入では旧内容の解放費用も含みます。
 
+## 関連するライブラリ
+
+整数列を非減少や非増加に直すときは、[単調回帰](isotonic_regression.md) の `isotonic_regression_l1` で絶対誤差の最小値と最適な列をまとめて求められます。二乗誤差に対しては同じファイルの `isotonic_regression` を使います。
+
 [アルゴリズム解説](algorithms/slope_trick.md)

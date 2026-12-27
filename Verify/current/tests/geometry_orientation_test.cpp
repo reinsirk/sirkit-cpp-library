@@ -13,6 +13,7 @@ using namespace sirkit;
 #include <limits>
 #include <random>
 #include <stdexcept>
+#include <type_traits>
 #include <vector>
 
 namespace {
@@ -76,6 +77,23 @@ template<class T> void floating() {
     }
 }
 
+template<class T> void integer_point_distance() {
+    if constexpr (std::is_integral_v<T>) {
+        using P = ::sirkit::geo::Point<T, T>;
+        const auto lo = std::numeric_limits<T>::lowest(), hi = std::numeric_limits<T>::max();
+        const P a{hi, lo}, b{T(hi - 3), T(lo + 4)};
+        require(a.dist(b) == 5 && ::sirkit::geo::distance(b, a) == 5);
+        require(a.dist(a) == 0);
+        const auto span = static_cast<long double>(std::numeric_limits<std::make_unsigned_t<T>>::max());
+        require(a.dist(P{lo, lo}) == span && P{hi, hi}.dist(a) == span);
+        // 最初に長さ1の差が丸めで失われる、隣り合う整数を選ぶ。
+        if constexpr (std::numeric_limits<T>::digits > std::numeric_limits<long double>::digits) {
+            constexpr T x = T{1} << std::numeric_limits<long double>::digits;
+            require(P{x, 0}.dist(P{x + 1, 0}) == 1);
+        }
+    }
+}
+
 void rotation_and_normalization() {
     using IntegerPoint = ::sirkit::geo::PointI;
     const IntegerPoint point{3, 4};
@@ -111,6 +129,10 @@ int main() {
     using P=::sirkit::geo::Point<std::int64_t,std::int64_t>;
     check(P{0,0},P{3000000000,-3000000000},P{3000000000,3000000000});
     floating<float>(); floating<double>(); floating<long double>();
+    integer_point_distance<std::int64_t>();
+#if defined(__SIZEOF_INT128__)
+    integer_point_distance<__int128_t>();
+#endif
     rotation_and_normalization();
     std::cout << "PASS checks=" << checks << " outside_contract=" << outside_contract << '\n';
 }

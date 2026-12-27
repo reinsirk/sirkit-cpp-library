@@ -272,6 +272,15 @@ def _grouping(plan, data):
     return str(best(0, 0))
 
 
+def _or_sum(plan, data):
+    head, first, second = data.splitlines()
+    n = int(head)
+    a, b = [list(map(int, line.split())) for line in (first, second)]
+    assert 2 <= n == plan["dimensions"]["n"] == len(a) == len(b) <= 500000
+    assert all(0 <= x <= 31 for x in a + b)
+    return str(max(sum(a[(i + t) % n] | b[i] for i in range(n)) for t in range(n)))
+
+
 def _abc_subsequences(plan, data):
     text = data.strip()
     assert 1 <= len(text) == plan["dimensions"]["n"] <= 100000
@@ -1250,6 +1259,7 @@ def independent(plan, data):
         "hamiltonian_route_abc180_e": _hamiltonian_route,
         "nonadjacent_selection_abc218_h": _nonadjacent_selection,
         "min_sum_subset_convolution_dp_u": _grouping,
+        "complex_dft_abc291_g": _or_sum,
         "modint_abc104_d": _abc_subsequences,
         "matrix_permanent_dp_o": _matrix_permanent,
         "exact_cover_abc345_d": _exact_cover,

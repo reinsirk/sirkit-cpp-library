@@ -95,7 +95,7 @@ Polygon random_boundary(std::mt19937 &random)
     {
         std::ranges::reverse(boundary);
     }
-    std::ranges::rotate(boundary, boundary.begin() + random() % boundary.size());
+    std::ranges::rotate(boundary, boundary.begin() + static_cast<Polygon::difference_type>(random() % boundary.size()));
     if (random() % 2 == 0)
     {
         boundary.push_back(boundary.front());
@@ -144,6 +144,16 @@ int main()
     assert((sirkit::minkowski_sum(Polygon{{1, 0}, {-1, 0}}, Polygon{{0, 2}, {0, -2}}) ==
             Polygon{{-1, -2}, {1, -2}, {1, 2}, {-1, 2}}));
 
+    // 辺の途中から時計回りに進み、最後に同じ中間点へ戻る。
+    const Polygon clockwise{{2, 0}, {0, 0}, {0, 3}, {2, 3}, {4, 3}, {4, 0}, {2, 0}};
+    const Polygon vertical{{7, 4}, {7, 2}, {7, 8}, {7, 4}};
+    const Polygon rectangle{{7, 2}, {11, 2}, {11, 11}, {7, 11}};
+    assert(sirkit::minkowski_sum(clockwise, vertical) == rectangle);
+    assert(sirkit::minkowski_sum(vertical, clockwise) == rectangle);
+    const Polygon point(5, {7, 2});
+    assert(sirkit::minkowski_sum(clockwise, point) == reference_sum(clockwise, point));
+    assert((sirkit::minkowski_sum(point, point) == Polygon{{14, 4}}));
+
     constexpr auto hi = std::numeric_limits<std::int64_t>::max();
     constexpr auto lo = std::numeric_limits<std::int64_t>::min();
     constexpr std::int64_t width = std::numeric_limits<std::uint32_t>::max();
@@ -155,6 +165,18 @@ int main()
     const Polygon diagonal{{0, 0}, {width, width}};
     assert((sirkit::minkowski_sum(diagonal, anti_diagonal) ==
             Polygon{{width, 0}, {2 * width, width}, {width, 2 * width}, {0, width}}));
+    // 絶対値が2^63を超える2つの積の差が±1。左右を反転すると負の積どうしになる。
+    for (const auto sign : {-1, 1})
+    {
+        const Point a{sign * width, width - 1}, b{sign * (width - 1), width - 2};
+        const Point sum{a.first + b.first, a.second + b.second};
+        const Polygon expected{{0, 0}, sign > 0 ? b : a, sum, sign > 0 ? a : b};
+        assert(sirkit::minkowski_sum(Polygon{a, {0, 0}}, Polygon{{0, 0}, b}) == expected);
+        const Polygon thin{a, b, {0, 0}, a};
+        const Polygon doubled{{0, 0}, {2 * expected[1].first, 2 * expected[1].second},
+                              {2 * expected[3].first, 2 * expected[3].second}};
+        assert(sirkit::minkowski_sum(thin, thin) == doubled);
+    }
     assert((sirkit::minkowski_sum(std::array{Point{hi, lo}}, std::array{Point{0, 0}}) == Polygon{{hi, lo}}));
     expect_overflow({{hi, 0}}, {{1, 0}});
     expect_overflow({{0, lo}}, {{0, -1}});
@@ -165,6 +187,7 @@ int main()
     expect_invalid({{0, 0}, {2, 2}, {0, 2}, {2, 0}});
     expect_invalid({{0, 0}, {1, 0}, {3, 2}, {2, 3}, {1, 0}});
     expect_invalid({{0, 0}, {4, 0}, {1, 1}, {4, 4}, {0, 4}});
+    expect_invalid({{0, 0}, {1, 0}, {0, 1}, {0, 0}, {1, 0}, {0, 1}});
 #endif
 
     std::mt19937 random(271414);
@@ -183,6 +206,6 @@ int main()
         chain.emplace_back(x, x * x);
         doubled.emplace_back(2 * x, 2 * x * x);
     }
-    std::ranges::rotate(doubled, doubled.begin() + doubled.size() / 2);
+    std::ranges::rotate(doubled, doubled.begin() + static_cast<Polygon::difference_type>(doubled.size() / 2));
     assert(sirkit::minkowski_sum(chain, chain) == doubled);
 }

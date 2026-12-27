@@ -1,0 +1,37 @@
+{
+  "entries": [
+    {
+      "id": "interval_schedule_queries",
+      "libraries": [
+        "Algorithm/Interval_Scheduling.cpp"
+      ],
+      "driver": "Verify/current/drivers/interval_schedule_queries_main.cpp",
+      "title": "区間スケジューリングクエリ",
+      "problem_url": "https://atcoder.jp/contests/utpc2012/tasks/utpc2012_08",
+      "selection_reason": "固定した仕事のうち、各人の時間帯に収まる仕事を重ならないように選べる最大個数を一括で求める。",
+      "coverage": [
+        "StaticIntervalScheduling",
+        "max_counts",
+        "端点で接する区間と包含関係"
+      ],
+      "samples": [
+        {
+          "input": "5 4\n0 20\n30 40\n20 30\n10 25\n25 40\n10 30\n0 40\n20 40\n0 30\n",
+          "output": "1\n3\n2\n2\n",
+          "source": "https://atcoder.jp/contests/utpc2012/tasks/utpc2012_08",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "6 6\n-4 -1\n-2 1\n0 3\n2 5\n-4 -1\n-4 5\n-4 3\n-2 3\n-4 5\n-1 2\n-4 -1\n-2 5\n",
+          "output": "2\n1\n2\n0\n1\n2\n",
+          "origin": "独自例。次の仕事をたどる二つの鎖が交互に並ぶ場合と、重複や包含のある場合を調べる。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/utpc2012/submissions/81714627"
+      ],
+      "stamp_submission": "line"
+    }
+  ]
+}

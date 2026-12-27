@@ -11,7 +11,7 @@
 | `Polygon.cpp` | 面積・周長・内外判定・凸包・重心、`convex_cut`、整列済み点列用の`sirkit::convex_hull_sorted` |
 | `Circle.cpp` | `Circle`、`circumcircle`、円盤の内外判定、円と直線・線分・円の交点 |
 | [Rectangle_Union_Area.cpp](Rectangle_Union_Area.cpp) | [Area of Union of Rectangles](../Verify/current/submissions/rectangle_union_area.cpp) |
-| [Furthest_Pair.cpp](Furthest_Pair.cpp) | [Furthest Pair of Points](../Verify/current/submissions/furthest_pair.cpp) |
+| [Furthest_Pair.cpp](Furthest_Pair.cpp) | [順不同の点列の最遠点対](../Document/furthest_pair.md)・[Furthest Pair of Points](../Verify/current/submissions/furthest_pair.cpp) |
 | [Minimum_Enclosing_Circle.cpp](Minimum_Enclosing_Circle.cpp) | [Minimum Enclosing Circle](../Verify/current/submissions/minimum_enclosing_circle.cpp) |
 | [Minkowski_Sum.cpp](Minkowski_Sum.cpp) | [G - Division Point Hull](../Verify/current/submissions/minkowski_sum.cpp) |
 | [Convex_Layers.cpp](Convex_Layers.cpp) | [Convex Layers](../Verify/current/submissions/convex_layers.cpp) |
@@ -41,7 +41,7 @@ int main() {
 
 ## 型と前提
 
-- `Point<T,C>` の座標型はT、内積・外積・差・積の計算型はCです。整数座標では途中計算もCに収まる必要があります。
+- `Point<T,C>` の座標型はT、内積・外積・差・積の計算型はCです。整数座標では途中計算もCに収めます。`geo::convex_hull` と `sirkit::convex_hull_sorted` は符号付き64ビット以下の整数座標なら、両端の差や外積がCを超える場合も使えます。
 - `PointI/PointD/PointLD` はそれぞれ `int64_t/double/long double` 座標、交点・重心は `RealPoint`（long double）です。
 - 整数座標のCは、利用できればGCC／Clangの128ビット拡張、その他ではint64_tです。`SIRKIT_FORCE_STANDARD_ARITHMETIC` または既存の `GEO_DISABLE_INT128` で後者を選べます。
 - 座標と通常の座標演算の結果は有限とし、`Epsilon` のabs/relには有限の非負値を指定します。整数の向きや線分は厳密に判定し、実数の判定には指定の許容幅を使います。全座標を検査する走査は行いません。
@@ -52,7 +52,7 @@ int main() {
 
 ## 編集と生成
 
-`components/` が共通部品の編集元です。配布用の5ファイルは直接編集せず、次で同期します。
+`components/` が共通部品の編集元です。配布用の各ファイルは直接編集せず、次で同期します。
 
 ```sh
 python3 Scripts/generate_geometry.py
@@ -71,15 +71,16 @@ python3 Scripts/generate_geometry.py --check
 | [angle_sort.cpp](angle_sort.cpp) | 偏角順の比較・ソート |
 | [Manhattan_MST.cpp](Manhattan_MST.cpp) | [マンハッタン最小全域木](../Document/manhattan_mst.md) |
 | [Rectangle_Sum.cpp](Rectangle_Sum.cpp) | [長方形内の重みの和](../Document/rectangle_sum.md) |
-| `Convex_Polygon_Locator.cpp` | [内外判定の説明](../Document/convex_polygon_locator.md)・[ABC296 G - Polygon and Points](../Verify/current/submissions/convex_polygon_locator.cpp) |
+| [Convex_Polygon_Locator.cpp](Convex_Polygon_Locator.cpp) | [凸性・内外判定、接線、最近点、内積と外積の極値、直線との交差、直径と幅](../Document/convex_polygon_locator.md)・[ABC296 G - Polygon and Points](../Verify/current/submissions/convex_polygon_locator.cpp) |
 | `Orthogonal_Polygon_Coverage.cpp` | [直交多角形の被覆数](../Document/orthogonal_polygon_coverage.md)・[ABC211 F - Rectilinear Polygons](../Verify/current/submissions/orthogonal_polygon_coverage.cpp) |
 | `Kd_Tree_Point_Extractor.cpp` | [説明](../Document/kd_tree_point_extractor.md)・[AWC0163 E - Traveling to the Space Station](../Verify/current/submissions/kd_tree_point_extractor.cpp) |
 | `Manhattan_Nearest_Neighbors.cpp` | [説明](../Document/manhattan_nearest_neighbors.md)・[ABC283 F - Permutation Distance](../Verify/current/submissions/manhattan_nearest_neighbors.cpp) |
 | `Static_Cuboid_Sum.cpp` | [説明](../Document/static_cuboid_sum.md)・[ABC309 F - Box in Box](../Verify/current/submissions/static_cuboid_sum_box_in_box.cpp) |
 | `Disk_Lattice_Points.cpp` | [説明](../Document/disk_lattice_points.md)・[Circle Lattice Points](../Verify/current/submissions/disk_lattice_points_abc191_d.cpp) |
 | `Lattice_Polygon.cpp` | [説明](../Document/lattice_polygon.md)・[典型90 041 - Piles in AtCoder Farm](../Verify/current/submissions/lattice_polygon_typical90.cpp) |
-| `Polygon_Chord_Moments.cpp` | [説明](../Document/polygon_chord_moments.md)・[ABC472 F - Centroid of a Slice](../Verify/current/submissions/polygon_chord_moments.cpp) |
-| `Half_Plane_Intersection.cpp` | [説明](../Document/half_plane_intersection.md)・[PAST 2021-12 N - 共通部分](../Verify/current/submissions/half_plane_intersection.cpp) |
+| [Polygon_Area_Bisectors.cpp](Polygon_Area_Bisectors.cpp) | [指定点を通る面積二等分線と二等分する弦の長さの範囲](../Document/polygon_area_bisectors.md)・[AOJ 1394](../Verify/current/submissions/polygon_area_bisectors.cpp) |
+| [Polygon_Chord_Moments.cpp](Polygon_Chord_Moments.cpp) | [弦で切った面積と重心、面積比に近い対角線、直線の左側の面積](../Document/polygon_chord_moments.md)・[ABC472 F - Centroid of a Slice](../Verify/current/submissions/polygon_chord_moments.cpp) |
+| [Half_Plane_Intersection.cpp](Half_Plane_Intersection.cpp) | [半平面・凸多角形の共通部分と格子点の判定](../Document/half_plane_intersection.md)・[PAST 2021-12 N - 共通部分](../Verify/current/submissions/half_plane_intersection.cpp) |
 | `Circle_Polygon_Intersection.cpp` | [説明](../Document/circle_polygon_intersection.md)・[AOJ CGL_7_H - Intersection of a Circle and a Polygon](../Verify/current/submissions/circle_polygon_intersection.cpp) |
 | `L1_Origin_Line_Fit.cpp` | [説明](../Document/l1_origin_line_fit.md)・[G - Tuning](../Verify/current/submissions/l1_origin_line_fit.cpp) |
 | `Integer_Geometry_3D.cpp` | [説明](../Document/integer_geometry_3d.md)・[No.622 点と三角柱の内外判定](../Verify/current/submissions/triangular_prism_position.cpp)<br>[No.132 点と平面との距離](../Verify/current/submissions/point_plane_distance_sum.cpp) |

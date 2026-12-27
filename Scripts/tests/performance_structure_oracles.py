@@ -49,6 +49,21 @@ def distinct_scores(lines):
     return [len(sums)]
 
 
+def two_machine_schedule(lines):
+    (n, q), *rows = [list(map(int, line.split())) for line in lines]
+    assert 1 <= n <= 100000 and 1 <= q <= 100000 and len(rows) == n + q
+    assert all(-10**9 <= start < end <= 10**9 for start, end in rows)
+    result = []
+    for left, right in rows[n:]:
+        end, count = left, 0
+        for a, b in sorted(rows[:n], key=lambda job: job[1]):
+            if end <= a and b <= right:
+                count += 1
+                end = b
+        result.append(count)
+    return result
+
+
 def vacation_schedule(lines):
     (n, m, q), *rows = [list(map(int, line.split())) for line in lines]
     assert len(rows) == m + q and all(1 <= start <= end <= n for start, end in rows)
@@ -750,6 +765,7 @@ def delaunay_triangulation_reference_brute(lines):
 _MODELS = {
     "dynamic_lis_edits": dynamic_lis,
     "subset_sum_table_count": distinct_scores,
+    "dynamic_two_machine_interval_scheduling_utpc2012_h": two_machine_schedule,
     "dynamic_interval_scheduling_ndpc2026_e": vacation_schedule,
     "partially_persistent_union_find_stamp_rally": stamp_rally,
     "graph_isomorphism_abc232_c": graph_isomorphism,

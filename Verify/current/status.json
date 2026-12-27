@@ -1837,20 +1837,20 @@
         "Geometry/Circle_Tangents.cpp"
       ],
       "source_hashes": {
-        "Geometry/Circle_Tangents.cpp": "867bf542b2742ec03cd14206f477a34b7a91e9a10e16c438193ba270490e173a"
+        "Geometry/Circle_Tangents.cpp": "735eb397018edf4ac9bf23f9bf6e70e9f9a73800da188de51ace0ef511d2b699"
       },
       "submission": "Verify/current/submissions/circle_tangents_yuki3344.cpp",
-      "submission_sha256": "a92becf6fdc5670c656203b1d11ab18bf567331f52fbfbb36b87db84cf57d12b",
+      "submission_sha256": "5575c462e2e8daf5cee79bcf9e1ff7343fbf36b716d64a19eaa748ca282ca430",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1202820",
-        "submission_sha256": "a92becf6fdc5670c656203b1d11ab18bf567331f52fbfbb36b87db84cf57d12b",
-        "uploaded_source_sha256": "654933e8a41190f7031aa92be7da24a044c55a9b87aeac04bf0875748d83fe34",
+        "url": "https://yukicoder.me/submissions/1208658",
+        "submission_sha256": "5575c462e2e8daf5cee79bcf9e1ff7343fbf36b716d64a19eaa748ca282ca430",
+        "uploaded_source_sha256": "ee022ebad9a12c32baada02d50c683733cf9d363cd997748fcbefcd363819ba0",
         "source_match": "exact",
-        "time_ms": 123
+        "time_ms": 126
       }
     },
     {
@@ -1996,6 +1996,31 @@
         "submission_sha256": "4ee00c92c48acd3365674155cc6095c3aca9626f5e433d522eba7891bb3047a6",
         "source_match": "atcoder_user_confirmed",
         "time_ms": 12
+      }
+    },
+    {
+      "id": "complex_dft_abc291_g",
+      "title": "G - OR Sum",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc291/tasks/abc291_g",
+      "libraries": [
+        "Math/Complex_DFT.cpp"
+      ],
+      "source_hashes": {
+        "Math/Complex_DFT.cpp": "17a233cea6e93649efe98832fa160eaf5badd4952a9aab872282017294c251b7"
+      },
+      "submission": "Verify/current/submissions/complex_dft_abc291_g.cpp",
+      "submission_sha256": "82db351bd64d0e4f549db2e3d0ab42d41615d985e7e0992ec845ecae04956f6a",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc291/submissions/81714379",
+        "submission_sha256": "82db351bd64d0e4f549db2e3d0ab42d41615d985e7e0992ec845ecae04956f6a",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 202
       }
     },
     {
@@ -2303,6 +2328,59 @@
       }
     },
     {
+      "id": "convex_polygon_check",
+      "title": "ABC266 C - Convex Quadrilateral",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc266/tasks/abc266_c",
+      "libraries": [
+        "Geometry/Convex_Polygon_Locator.cpp"
+      ],
+      "source_hashes": {
+        "Geometry/Convex_Polygon_Locator.cpp": "abe4261d786d3bb3aa601411c2126772dac9e50bd76891af9339b55a438b0917"
+      },
+      "submission": "Verify/current/submissions/convex_polygon_check.cpp",
+      "submission_sha256": "f95b97764ca97a9fe736f0bf3e92f41b0f8f6636a9fa25053ca71297bcbf5de8",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc266/submissions/81715638",
+        "submission_sha256": "f95b97764ca97a9fe736f0bf3e92f41b0f8f6636a9fa25053ca71297bcbf5de8",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 1
+      }
+    },
+    {
+      "id": "convex_polygon_diameter",
+      "title": "Furthest Pair of Points",
+      "status": "current_ac",
+      "judge": "judge.yosupo.jp",
+      "problem_url": "https://judge.yosupo.jp/problem/furthest_pair",
+      "libraries": [
+        "Geometry/Convex_Polygon_Locator.cpp",
+        "Geometry/Polygon.cpp"
+      ],
+      "source_hashes": {
+        "Geometry/Convex_Polygon_Locator.cpp": "abe4261d786d3bb3aa601411c2126772dac9e50bd76891af9339b55a438b0917",
+        "Geometry/Polygon.cpp": "62e962069248f6b036790bf6804ade44384bbb6c85738aaf9e788c79e71ff907"
+      },
+      "submission": "Verify/current/submissions/convex_polygon_diameter.cpp",
+      "submission_sha256": "8f284819bfa9fedd294643ce9d0564dce4a0cb3f2c8621be66156be6819fc0bf",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://judge.yosupo.jp/submission/427515",
+        "submission_sha256": "2bbb96bf9392fe00518c206b08e13548f4c9bf7baa40872ede950dd19b9d2c92",
+        "uploaded_source_sha256": "cdbe49a044bffd54e63db846e0968dda3f49f5d898f8247aa2b86b46bd58cc9c",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 41.0
+      }
+    },
+    {
       "id": "convex_polygon_locator",
       "title": "ABC296 G - Polygon and Points",
       "status": "current_ac",
@@ -2312,19 +2390,73 @@
         "Geometry/Convex_Polygon_Locator.cpp"
       ],
       "source_hashes": {
-        "Geometry/Convex_Polygon_Locator.cpp": "8abc6eb5d58b7d843726ba663f60df02256c4f068b8ae819f7a61845cd5f2b72"
+        "Geometry/Convex_Polygon_Locator.cpp": "abe4261d786d3bb3aa601411c2126772dac9e50bd76891af9339b55a438b0917"
       },
       "submission": "Verify/current/submissions/convex_polygon_locator.cpp",
-      "submission_sha256": "9209ba51eb1411fa9a52276047f87e728018119a8a5de783d64a430caea682be",
+      "submission_sha256": "6d39754b56a80fca82fb5c51e2ecc573d54df2be78fd639a39b18677ec90382d",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc296/submissions/81119339",
-        "submission_sha256": "9209ba51eb1411fa9a52276047f87e728018119a8a5de783d64a430caea682be",
+        "url": "https://atcoder.jp/contests/abc296/submissions/81715639",
+        "submission_sha256": "6d39754b56a80fca82fb5c51e2ecc573d54df2be78fd639a39b18677ec90382d",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 50
+        "time_ms": 52
+      }
+    },
+    {
+      "id": "convex_polygon_tangents",
+      "title": "ABC286 Ex - Don't Swim",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc286/tasks/abc286_h",
+      "libraries": [
+        "Geometry/Convex_Polygon_Locator.cpp"
+      ],
+      "source_hashes": {
+        "Geometry/Convex_Polygon_Locator.cpp": "abe4261d786d3bb3aa601411c2126772dac9e50bd76891af9339b55a438b0917"
+      },
+      "submission": "Verify/current/submissions/convex_polygon_tangents.cpp",
+      "submission_sha256": "931903c9297b61060a3b98a12682521b56145abc56d04c42c2592e2844286d03",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc286/submissions/81715642",
+        "submission_sha256": "931903c9297b61060a3b98a12682521b56145abc56d04c42c2592e2844286d03",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 8
+      }
+    },
+    {
+      "id": "convex_polygon_translations",
+      "title": "ABC251 G - Intersection of Polygons",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc251/tasks/abc251_g",
+      "libraries": [
+        "Geometry/Convex_Polygon_Locator.cpp",
+        "Geometry/Polygon.cpp",
+        "Geometry/Half_Plane_Intersection.cpp"
+      ],
+      "source_hashes": {
+        "Geometry/Convex_Polygon_Locator.cpp": "abe4261d786d3bb3aa601411c2126772dac9e50bd76891af9339b55a438b0917",
+        "Geometry/Polygon.cpp": "62e962069248f6b036790bf6804ade44384bbb6c85738aaf9e788c79e71ff907",
+        "Geometry/Half_Plane_Intersection.cpp": "a0050c07f82d9db263c5b3e74527f9fc95ba63d3b9aab3245075258f86a74356"
+      },
+      "submission": "Verify/current/submissions/convex_polygon_translations.cpp",
+      "submission_sha256": "11d192210837ee52ccb62bdb5a50f442a3595654adf55a8141c421cec3c587f0",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc251/submissions/81715648",
+        "submission_sha256": "11d192210837ee52ccb62bdb5a50f442a3595654adf55a8141c421cec3c587f0",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 25
       }
     },
     {
@@ -2724,18 +2856,18 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/coverage_geometry_circle_in_diamond_full.cpp",
-      "submission_sha256": "f8c234c9aaaee1069ba38bcb5156b291384647f9e07e77f0778d06070add97bd",
+      "submission_sha256": "80fb1ed27104fc677071c93d05937e2afefa8f7d5ae40535ef8952826aaee8b7",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1202874",
-        "submission_sha256": "f8c234c9aaaee1069ba38bcb5156b291384647f9e07e77f0778d06070add97bd",
-        "uploaded_source_sha256": "e3017f45df929a31b4a2ec758ac2707b1d3ac7b6a72a9f3a8a211a14e5c93a27",
+        "url": "https://yukicoder.me/submissions/1208659",
+        "submission_sha256": "80fb1ed27104fc677071c93d05937e2afefa8f7d5ae40535ef8952826aaee8b7",
+        "uploaded_source_sha256": "c26abefc4881a0a30c7ab524611ce073aba0c55699ad33628d1ae11b0129ea6c",
         "source_match": "exact",
         "time_ms": 1
       }
@@ -2751,21 +2883,21 @@
         "Geometry/Line_Segment.cpp"
       ],
       "source_hashes": {
-        "Geometry/Polygon.cpp": "fc45ff428984856a7b985e67ce022964c802b3acebac7289b2a6932efb907f34",
-        "Geometry/Line_Segment.cpp": "ee719c87637a8978d47917a27cd41b00a070a046fcf6e594532f7e51de6bbd5b"
+        "Geometry/Polygon.cpp": "62e962069248f6b036790bf6804ade44384bbb6c85738aaf9e788c79e71ff907",
+        "Geometry/Line_Segment.cpp": "e10e177d6ff40ce72cc52c613d831e6309dbfbaba7838ed68f39680eb5386e21"
       },
       "submission": "Verify/current/submissions/coverage_geometry_circle_in_diamond_split.cpp",
-      "submission_sha256": "ae979099b48bc960e4c5821040cf2e44cf61315a8ef06aa67c5c64fef80e4ffa",
+      "submission_sha256": "0741f29373d6c73260f3fdf3eb24ac8fc52663bf751d4487f650562aecc0d267",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1202876",
-        "submission_sha256": "ae979099b48bc960e4c5821040cf2e44cf61315a8ef06aa67c5c64fef80e4ffa",
-        "uploaded_source_sha256": "6bfbd7b2f6b2b183041f833b7eaf971a3c9f9a166780ca2ee1bb207333470495",
+        "url": "https://yukicoder.me/submissions/1208660",
+        "submission_sha256": "0741f29373d6c73260f3fdf3eb24ac8fc52663bf751d4487f650562aecc0d267",
+        "uploaded_source_sha256": "179e0222e2188ea979c9057d4826c22bc6979e18a9a8704f54f683d1d87ec6e5",
         "source_match": "exact",
-        "time_ms": 1
+        "time_ms": 2
       }
     },
     {
@@ -2778,20 +2910,20 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/coverage_geometry_coin_overlap_full.cpp",
-      "submission_sha256": "d217ab1dcb1a108258051348e95fc78fb671fdcb195cba24553fffebdb238b8d",
+      "submission_sha256": "6c45a6d52be1ffdbc65e3c2efaf311da75989b6b9e30236a9def77a0102ac9a9",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1202877",
-        "submission_sha256": "d217ab1dcb1a108258051348e95fc78fb671fdcb195cba24553fffebdb238b8d",
-        "uploaded_source_sha256": "1d3fd1811a498f99faa43bb88fa9b0a1d21caaeb5594e2b2092350ee346e0043",
+        "url": "https://yukicoder.me/submissions/1208661",
+        "submission_sha256": "6c45a6d52be1ffdbc65e3c2efaf311da75989b6b9e30236a9def77a0102ac9a9",
+        "uploaded_source_sha256": "254347ba4bcd0b04fefc4c05cdc531d7e72e5403f70954d145121070963c48cb",
         "source_match": "exact",
-        "time_ms": 17
+        "time_ms": 16
       }
     },
     {
@@ -2804,18 +2936,18 @@
         "Geometry/Circle.cpp"
       ],
       "source_hashes": {
-        "Geometry/Circle.cpp": "9b2a2b67de1acaf8187133240c8b0f13ad64bbd0b69843786fa9a061671a4d94"
+        "Geometry/Circle.cpp": "032c57c12efae907bffd1bd752b5203ce8448a4abbb5d21b1c32546bc6122b35"
       },
       "submission": "Verify/current/submissions/coverage_geometry_coin_overlap_split.cpp",
-      "submission_sha256": "0253df9ba1b7303e42f5c2718182d817dd744a4f93d37211b45ae1742a25ecb2",
+      "submission_sha256": "efb312c3372e2fef84f071adb853a0a75d23bbafe9846ad40356709c4111fe88",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1202878",
-        "submission_sha256": "0253df9ba1b7303e42f5c2718182d817dd744a4f93d37211b45ae1742a25ecb2",
-        "uploaded_source_sha256": "54ea13106825fdfe325cf0dc0242a02ca49edd7285a943658bd636efbdf000cb",
+        "url": "https://yukicoder.me/submissions/1208644",
+        "submission_sha256": "efb312c3372e2fef84f071adb853a0a75d23bbafe9846ad40356709c4111fe88",
+        "uploaded_source_sha256": "499d84b97dc66f832ded98942b383bfdd90214a65bab15af7284d91f9c24c122",
         "source_match": "exact",
         "time_ms": 17
       }
@@ -2830,18 +2962,18 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/coverage_geometry_convex_polygon_area_full.cpp",
-      "submission_sha256": "96cd61056e09d64741bb1dd5e3e5a1632849d1e010a42f0656399f3149141737",
+      "submission_sha256": "be50532e958c3744d3d6d438b523db364478f2d9642a01dacb83c8e1501e0441",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1202879",
-        "submission_sha256": "96cd61056e09d64741bb1dd5e3e5a1632849d1e010a42f0656399f3149141737",
-        "uploaded_source_sha256": "a2304b61331bbd5ec5eb70e0aefc2c285d8c5a9b5a4173fc199180c004756bdf",
+        "url": "https://yukicoder.me/submissions/1208662",
+        "submission_sha256": "be50532e958c3744d3d6d438b523db364478f2d9642a01dacb83c8e1501e0441",
+        "uploaded_source_sha256": "87c34e1ade548168dc4fb1b0f62bc73471d0b0bc67aedad8e5e839e0e0109f4b",
         "source_match": "exact",
         "time_ms": 1
       }
@@ -2856,18 +2988,18 @@
         "Geometry/Polygon.cpp"
       ],
       "source_hashes": {
-        "Geometry/Polygon.cpp": "fc45ff428984856a7b985e67ce022964c802b3acebac7289b2a6932efb907f34"
+        "Geometry/Polygon.cpp": "62e962069248f6b036790bf6804ade44384bbb6c85738aaf9e788c79e71ff907"
       },
       "submission": "Verify/current/submissions/coverage_geometry_convex_polygon_area_split.cpp",
-      "submission_sha256": "c9c1eb01d7a237713ae4efd0b689b316f83b1592b4b78413188beffd3997e7fa",
+      "submission_sha256": "6b89264ad35a76343098cdd9173491482a0dd9d15c0f08e25ecdf72a919b5a69",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1202880",
-        "submission_sha256": "c9c1eb01d7a237713ae4efd0b689b316f83b1592b4b78413188beffd3997e7fa",
-        "uploaded_source_sha256": "1c963b41a753d04ab5c4d1f120762f126231dfe7a4246c5752d9df7bc4db9843",
+        "url": "https://yukicoder.me/submissions/1208663",
+        "submission_sha256": "6b89264ad35a76343098cdd9173491482a0dd9d15c0f08e25ecdf72a919b5a69",
+        "uploaded_source_sha256": "7366319ac4854cc8a1ab48df3da285b28c82b84aea0ac89f2044acbbbdee96fa",
         "source_match": "exact",
         "time_ms": 1
       }
@@ -2908,18 +3040,18 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/coverage_geometry_orientation_stabbing_full.cpp",
-      "submission_sha256": "fa4a79d05940a0e615ac2c26811390bd6a06bf27cbaee7a8f366172e3f8de1d3",
+      "submission_sha256": "95b55422ea5e6f8f33b74d5834ae2e44349f51e07a90612e9c301b043ac5f5e7",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1202888",
-        "submission_sha256": "fa4a79d05940a0e615ac2c26811390bd6a06bf27cbaee7a8f366172e3f8de1d3",
-        "uploaded_source_sha256": "19485e5c97397e1967339a59e26deb2206c3b07caac6a26b476e9107858a8ddb",
+        "url": "https://yukicoder.me/submissions/1208664",
+        "submission_sha256": "95b55422ea5e6f8f33b74d5834ae2e44349f51e07a90612e9c301b043ac5f5e7",
+        "uploaded_source_sha256": "9c07b95735d2655c81dfba03abefc3e6b74bd98c468e066360ec1bc80d02d0c1",
         "source_match": "exact",
         "time_ms": 17
       }
@@ -2934,18 +3066,18 @@
         "Geometry/Point.cpp"
       ],
       "source_hashes": {
-        "Geometry/Point.cpp": "048921f684ac0575475637c0e374a71ef18b1404523acf99d2132412e6eac27f"
+        "Geometry/Point.cpp": "80701a67f975d6a2a8f877651b15d7060850ae81b4ebe04a9e3fb06e9057bade"
       },
       "submission": "Verify/current/submissions/coverage_geometry_orientation_stabbing_split.cpp",
-      "submission_sha256": "7655fe39b96158ee512fdb135cefd44d4cd4db626c99d427eb69b30c41e05822",
+      "submission_sha256": "cada94afa9be9aa6d57c5373dfc19ab294c159987b80579dedf4943cb817bed2",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1202889",
-        "submission_sha256": "7655fe39b96158ee512fdb135cefd44d4cd4db626c99d427eb69b30c41e05822",
-        "uploaded_source_sha256": "fa7893d225a2e3d17d50be780225d0307127096ab24022f39a6b597876058c45",
+        "url": "https://yukicoder.me/submissions/1208648",
+        "submission_sha256": "cada94afa9be9aa6d57c5373dfc19ab294c159987b80579dedf4943cb817bed2",
+        "uploaded_source_sha256": "af80a4adb6aabfabac6032f0b56ed2a37ff6782ec7d3fe00f318f9eebb2132e7",
         "source_match": "exact",
         "time_ms": 17
       }
@@ -2960,18 +3092,18 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/coverage_geometry_parabola_polygon_area_full.cpp",
-      "submission_sha256": "a4004ccbe53c9c79f0fa5f42d484bd60359e7d61dbb9c0e38cb6d9903ea657c0",
+      "submission_sha256": "2e43768212aada5d23e3b976a96a3bbee740060f6cf995da0c868ac41b4ec8a0",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1202892",
-        "submission_sha256": "a4004ccbe53c9c79f0fa5f42d484bd60359e7d61dbb9c0e38cb6d9903ea657c0",
-        "uploaded_source_sha256": "1d332581480717edb5afd87854b451443fecfc0a395cc0034ab5ec4a14c2944b",
+        "url": "https://yukicoder.me/submissions/1208665",
+        "submission_sha256": "2e43768212aada5d23e3b976a96a3bbee740060f6cf995da0c868ac41b4ec8a0",
+        "uploaded_source_sha256": "46789352449d6f7ab0eb29ac8e919c2d58b2c15b076870079403ae30b2c8c032",
         "source_match": "exact",
         "time_ms": 2
       }
@@ -2986,18 +3118,18 @@
         "Geometry/Polygon.cpp"
       ],
       "source_hashes": {
-        "Geometry/Polygon.cpp": "fc45ff428984856a7b985e67ce022964c802b3acebac7289b2a6932efb907f34"
+        "Geometry/Polygon.cpp": "62e962069248f6b036790bf6804ade44384bbb6c85738aaf9e788c79e71ff907"
       },
       "submission": "Verify/current/submissions/coverage_geometry_parabola_polygon_area_split.cpp",
-      "submission_sha256": "fe08eea8b870b732d213de0e3d6d63d75c313b9a8142570241a039e89c9f750a",
+      "submission_sha256": "66936464cf8d92ec38215831b9664f721936165f88b5422dbdf69f4283b3a1d4",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1202893",
-        "submission_sha256": "fe08eea8b870b732d213de0e3d6d63d75c313b9a8142570241a039e89c9f750a",
-        "uploaded_source_sha256": "0e763d2c8fabef27398f8327c2ca3e386c2c1b523724144bfc0586d75bea38ef",
+        "url": "https://yukicoder.me/submissions/1208666",
+        "submission_sha256": "66936464cf8d92ec38215831b9664f721936165f88b5422dbdf69f4283b3a1d4",
+        "uploaded_source_sha256": "e0c3545fd41b9740d0f5e207ffa58f13bee1c645d53997bceaa8342e118d63ef",
         "source_match": "exact",
         "time_ms": 2
       }
@@ -3012,18 +3144,18 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/coverage_geometry_segment_stabbing_full.cpp",
-      "submission_sha256": "83fadac875c95bb35b01b6eb048f3c9f4ea99ae1410db0da9668edefb52a5cc4",
+      "submission_sha256": "4a775251662add0b1294b6f9bf3ec70263847349896779ad7193c137a751fb12",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1202896",
-        "submission_sha256": "83fadac875c95bb35b01b6eb048f3c9f4ea99ae1410db0da9668edefb52a5cc4",
-        "uploaded_source_sha256": "8d8ae8d827395d58dee075d8802c5352bd84261b36b073219d3a04fe1f059b5e",
+        "url": "https://yukicoder.me/submissions/1208667",
+        "submission_sha256": "4a775251662add0b1294b6f9bf3ec70263847349896779ad7193c137a751fb12",
+        "uploaded_source_sha256": "826d509df09bfb6ff8ef92de33de4b73be27051b0923b8299a539e697b4d127b",
         "source_match": "exact",
         "time_ms": 27
       }
@@ -3038,18 +3170,18 @@
         "Geometry/Line_Segment.cpp"
       ],
       "source_hashes": {
-        "Geometry/Line_Segment.cpp": "ee719c87637a8978d47917a27cd41b00a070a046fcf6e594532f7e51de6bbd5b"
+        "Geometry/Line_Segment.cpp": "e10e177d6ff40ce72cc52c613d831e6309dbfbaba7838ed68f39680eb5386e21"
       },
       "submission": "Verify/current/submissions/coverage_geometry_segment_stabbing_split.cpp",
-      "submission_sha256": "de37205a9b2e8fa9e63396d6d45df3762ad818c39a6c7b2384c6877f2e73fbd9",
+      "submission_sha256": "b77498b8f81284f64f1e7dbb038dcdc3a528888564b3e87f833726737d03ee86",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1202897",
-        "submission_sha256": "de37205a9b2e8fa9e63396d6d45df3762ad818c39a6c7b2384c6877f2e73fbd9",
-        "uploaded_source_sha256": "280012fe2cf62750e50decc31a8c0ce608aa7d752200e04a8c51cbddf5fcce35",
+        "url": "https://yukicoder.me/submissions/1208668",
+        "submission_sha256": "b77498b8f81284f64f1e7dbb038dcdc3a528888564b3e87f833726737d03ee86",
+        "uploaded_source_sha256": "4d5d1fc31cfc729efa676832d713827016c92fb632e2e6eac9c9e3137568f24e",
         "source_match": "exact",
         "time_ms": 27
       }
@@ -5566,6 +5698,31 @@
       }
     },
     {
+      "id": "dynamic_two_machine_interval_scheduling_utpc2012_h",
+      "title": "区間スケジューリングクエリ",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/utpc2012/tasks/utpc2012_08",
+      "libraries": [
+        "DataStructure/Dynamic_Two_Machine_Interval_Scheduling.cpp"
+      ],
+      "source_hashes": {
+        "DataStructure/Dynamic_Two_Machine_Interval_Scheduling.cpp": "d112fbfafc0928d3d7a72fcae8e222dea7d7474ca611c61d46ef699232e925b2"
+      },
+      "submission": "Verify/current/submissions/dynamic_two_machine_interval_scheduling_utpc2012_h.cpp",
+      "submission_sha256": "4eb40865cb7c4e20d85ac90379d034aa2fbc3b1d06fc5c144924db157c5ebfc1",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/utpc2012/submissions/81714565",
+        "submission_sha256": "4eb40865cb7c4e20d85ac90379d034aa2fbc3b1d06fc5c144924db157c5ebfc1",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 518
+      }
+    },
+    {
       "id": "dynamic_union_find",
       "title": "Unionfind",
       "status": "current_ac",
@@ -7008,20 +7165,20 @@
         "Geometry/Furthest_Pair.cpp"
       ],
       "source_hashes": {
-        "Geometry/Furthest_Pair.cpp": "0f6e2525fa74b201723f94aab0de117e3b37c2e9493e7b52269947ed473b937a"
+        "Geometry/Furthest_Pair.cpp": "76010eba37b594892122a187fecb0020167648cc77f5375170d37ea2b367be6f"
       },
       "submission": "Verify/current/submissions/furthest_pair.cpp",
-      "submission_sha256": "137f609ceef6287e89a09e9f7f646bcd9aef69d5d8ef53ac5c1b0ee75104c113",
+      "submission_sha256": "ec0aee12e984c71b3f1a42b6212ddb53fd42b947725f84d86b266117e23f7264",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/419850",
-        "submission_sha256": "137f609ceef6287e89a09e9f7f646bcd9aef69d5d8ef53ac5c1b0ee75104c113",
-        "uploaded_source_sha256": "ec09dc5ffce176ff4e72066d71a7cd19ff2ee16eedf4cfa7d060decb26df657b",
-        "source_match": "exact",
-        "time_ms": 80.0
+        "url": "https://judge.yosupo.jp/submission/427494",
+        "submission_sha256": "ffdf70e2595580762e1ce27d85e001f674fbd9d512865a20d181cc0df408d4d6",
+        "uploaded_source_sha256": "2b2cc77421e7240fb76782243a89c0d8f38c0a50d081c1346a34ac0add81c65e",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 43.0
       }
     },
     {
@@ -7138,10 +7295,10 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/geometry_area_full.cpp",
-      "submission_sha256": "772492fa530031f12fcb782443231af65cc4084829b8528ebf3c8c644c0e8ddd",
+      "submission_sha256": "cc2b73a4a2cb455ab7fa1e94e5cec2c329d235bcb61f7f56d046399ead048ae6",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7156,10 +7313,10 @@
         "Geometry/Polygon.cpp"
       ],
       "source_hashes": {
-        "Geometry/Polygon.cpp": "fc45ff428984856a7b985e67ce022964c802b3acebac7289b2a6932efb907f34"
+        "Geometry/Polygon.cpp": "62e962069248f6b036790bf6804ade44384bbb6c85738aaf9e788c79e71ff907"
       },
       "submission": "Verify/current/submissions/geometry_area_split.cpp",
-      "submission_sha256": "4a3cb17e2626f1a96086a5d3dae41931f51d3b1a39661495420042e72900a380",
+      "submission_sha256": "c01591b82b43da00a2d9035093751240d8cb8052e4e0f3171421d5d5e2c0b130",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7174,10 +7331,10 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/geometry_circle_circle_full.cpp",
-      "submission_sha256": "057a5ca6baac0cad7adba3243dcd350fcaebbc37326614af05c909fe104e89ad",
+      "submission_sha256": "3a143045f6a3dc83050333a8521dccf6ec56a0aef5c93dbad8a8cccfcb0b2690",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7192,10 +7349,10 @@
         "Geometry/Circle.cpp"
       ],
       "source_hashes": {
-        "Geometry/Circle.cpp": "9b2a2b67de1acaf8187133240c8b0f13ad64bbd0b69843786fa9a061671a4d94"
+        "Geometry/Circle.cpp": "032c57c12efae907bffd1bd752b5203ce8448a4abbb5d21b1c32546bc6122b35"
       },
       "submission": "Verify/current/submissions/geometry_circle_circle_split.cpp",
-      "submission_sha256": "6bb66d4a90dbb8ab4abca8de18ce5edc4354ae49f7767c54ab9cc1bb4ae562ad",
+      "submission_sha256": "d1814ef376be0619a5e0af4fcdd55d1c6102609c5d3c36a6c6ab658a90b42100",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7210,10 +7367,10 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/geometry_circle_line_full.cpp",
-      "submission_sha256": "d362d971c44a160d275700dc5f9dcf0fbc58e87d0107cde24135736e658f92cf",
+      "submission_sha256": "e972cb9c54dd499a072cfa275eb3a6d8ad28cf041feaa17bd6029d532c1bce8c",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7228,10 +7385,10 @@
         "Geometry/Circle.cpp"
       ],
       "source_hashes": {
-        "Geometry/Circle.cpp": "9b2a2b67de1acaf8187133240c8b0f13ad64bbd0b69843786fa9a061671a4d94"
+        "Geometry/Circle.cpp": "032c57c12efae907bffd1bd752b5203ce8448a4abbb5d21b1c32546bc6122b35"
       },
       "submission": "Verify/current/submissions/geometry_circle_line_split.cpp",
-      "submission_sha256": "7b681f76efe7476b8e27fcf4fd99534dfa15770ab338cf9ceab2bca2a4092188",
+      "submission_sha256": "cc29890978a150faafb7d951af05d6d0a23a5ce7592a4bb6db233db6e9386622",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7246,17 +7403,17 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/geometry_circle_relation_full.cpp",
-      "submission_sha256": "ffed6917839a76446b7da983132e30abbd514ba20aa4d42978ae2fae7eb19be6",
+      "submission_sha256": "a7a2f55e26a88d17ddde1efc1e7984c9530d6f84cdf6858288636fff21aabdfb",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/math-and-algorithm/submissions/81228173",
-        "submission_sha256": "ffed6917839a76446b7da983132e30abbd514ba20aa4d42978ae2fae7eb19be6",
+        "url": "https://atcoder.jp/contests/math-and-algorithm/submissions/81715706",
+        "submission_sha256": "a7a2f55e26a88d17ddde1efc1e7984c9530d6f84cdf6858288636fff21aabdfb",
         "source_match": "atcoder_user_confirmed",
         "time_ms": 1
       }
@@ -7271,17 +7428,17 @@
         "Geometry/Circle.cpp"
       ],
       "source_hashes": {
-        "Geometry/Circle.cpp": "9b2a2b67de1acaf8187133240c8b0f13ad64bbd0b69843786fa9a061671a4d94"
+        "Geometry/Circle.cpp": "032c57c12efae907bffd1bd752b5203ce8448a4abbb5d21b1c32546bc6122b35"
       },
       "submission": "Verify/current/submissions/geometry_circle_relation_split.cpp",
-      "submission_sha256": "bf630fa6942d7f383ee41b6d04aace397a7334a1ae6652bc63c2eda09d017983",
+      "submission_sha256": "e913d99c8d6ece437bd64e6e5649a7a831ecb535f100207ab7aebdc98bf4f953",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/math-and-algorithm/submissions/81228178",
-        "submission_sha256": "bf630fa6942d7f383ee41b6d04aace397a7334a1ae6652bc63c2eda09d017983",
+        "url": "https://atcoder.jp/contests/math-and-algorithm/submissions/81714582",
+        "submission_sha256": "e913d99c8d6ece437bd64e6e5649a7a831ecb535f100207ab7aebdc98bf4f953",
         "source_match": "atcoder_user_confirmed",
         "time_ms": 1
       }
@@ -7296,19 +7453,19 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/geometry_contains_atcoder_full.cpp",
-      "submission_sha256": "0ed052346f109b151c537fe54eddd867f23d3a2a9d37c1504e7a03e3797796c5",
+      "submission_sha256": "715b02828d0fc412681156737caefb74078269183a521208be734c0076b6d812",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/math-and-algorithm/submissions/81228184",
-        "submission_sha256": "0ed052346f109b151c537fe54eddd867f23d3a2a9d37c1504e7a03e3797796c5",
+        "url": "https://atcoder.jp/contests/math-and-algorithm/submissions/81715711",
+        "submission_sha256": "715b02828d0fc412681156737caefb74078269183a521208be734c0076b6d812",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 5
+        "time_ms": 4
       }
     },
     {
@@ -7321,19 +7478,19 @@
         "Geometry/Polygon.cpp"
       ],
       "source_hashes": {
-        "Geometry/Polygon.cpp": "fc45ff428984856a7b985e67ce022964c802b3acebac7289b2a6932efb907f34"
+        "Geometry/Polygon.cpp": "62e962069248f6b036790bf6804ade44384bbb6c85738aaf9e788c79e71ff907"
       },
       "submission": "Verify/current/submissions/geometry_contains_atcoder_split.cpp",
-      "submission_sha256": "e2204e16ed99f4b619b1dedeeac382d67b7cd81a3144e3e1ab273a6e5c26b50a",
+      "submission_sha256": "08993757f2cd1d58f882640f1041bf835f9d03b4d9c6608278dadbf8a369190e",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/math-and-algorithm/submissions/81228196",
-        "submission_sha256": "e2204e16ed99f4b619b1dedeeac382d67b7cd81a3144e3e1ab273a6e5c26b50a",
+        "url": "https://atcoder.jp/contests/math-and-algorithm/submissions/81715717",
+        "submission_sha256": "08993757f2cd1d58f882640f1041bf835f9d03b4d9c6608278dadbf8a369190e",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 5
+        "time_ms": 4
       }
     },
     {
@@ -7346,10 +7503,10 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/geometry_contains_full.cpp",
-      "submission_sha256": "c914fa0ddcf0bfce5718f7c14b17acde666b6c2290d74a44758323b53b18aa7b",
+      "submission_sha256": "80d2ea647694dd111a0f7a4de5de8a8e0d157c3d77989b18518ad542bea6a65e",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7364,10 +7521,10 @@
         "Geometry/Polygon.cpp"
       ],
       "source_hashes": {
-        "Geometry/Polygon.cpp": "fc45ff428984856a7b985e67ce022964c802b3acebac7289b2a6932efb907f34"
+        "Geometry/Polygon.cpp": "62e962069248f6b036790bf6804ade44384bbb6c85738aaf9e788c79e71ff907"
       },
       "submission": "Verify/current/submissions/geometry_contains_split.cpp",
-      "submission_sha256": "d8b8be81dff6b1290c38e28641828a812d0843ef951bcaa2000affecfdfc85e7",
+      "submission_sha256": "f0c1f421683c49a57d9d2a555e3b3a3d9b2beb05cac63381d7641c8ddccdbcaa",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7382,10 +7539,10 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/geometry_convex_cut_full.cpp",
-      "submission_sha256": "a467f0ef5b0a75d856815236bf5e05c800bd398588925f9eb7c8f490d4dc296b",
+      "submission_sha256": "215835e9ef543d99edb7bf7472525e1670c2aafafa8a520fa862d7d0e3bbfdd0",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7400,10 +7557,10 @@
         "Geometry/Polygon.cpp"
       ],
       "source_hashes": {
-        "Geometry/Polygon.cpp": "fc45ff428984856a7b985e67ce022964c802b3acebac7289b2a6932efb907f34"
+        "Geometry/Polygon.cpp": "62e962069248f6b036790bf6804ade44384bbb6c85738aaf9e788c79e71ff907"
       },
       "submission": "Verify/current/submissions/geometry_convex_cut_split.cpp",
-      "submission_sha256": "ccba46c85b1c77646cec2dc21c02817dc00cea12510f2893ca4904b1d4a08334",
+      "submission_sha256": "75e3d1202a8404d841a3b4fbc3138d5b87064d6bcfbe4d8b58a2bdd7e8617a86",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7418,20 +7575,20 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/geometry_convex_hull_full.cpp",
-      "submission_sha256": "b6bc9c907f555b460712f140d43b5f60234fc770ea520527dae00be09dcbebf8",
+      "submission_sha256": "4b475510b48e13c7d80a56e705ae1d1ec66071d4bedab63e99cddd3e91a750f5",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/421080",
-        "submission_sha256": "b6bc9c907f555b460712f140d43b5f60234fc770ea520527dae00be09dcbebf8",
-        "uploaded_source_sha256": "081e2d15c8f7057bf0d989c7b0588a7d97da863c4ac647cf619d8a91471463c7",
-        "source_match": "exact",
-        "time_ms": 51.0
+        "url": "https://judge.yosupo.jp/submission/427516",
+        "submission_sha256": "de16d9caaa49176bf1c77460d8f23b0e44aabd0b773d51ec74fef187229a9a48",
+        "uploaded_source_sha256": "b6e02c7f63de44ceea37194d7e30acb37e46cee901570be26df599693fa2cd14",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 46.0
       }
     },
     {
@@ -7444,20 +7601,20 @@
         "Geometry/Polygon.cpp"
       ],
       "source_hashes": {
-        "Geometry/Polygon.cpp": "fc45ff428984856a7b985e67ce022964c802b3acebac7289b2a6932efb907f34"
+        "Geometry/Polygon.cpp": "62e962069248f6b036790bf6804ade44384bbb6c85738aaf9e788c79e71ff907"
       },
       "submission": "Verify/current/submissions/geometry_convex_hull_split.cpp",
-      "submission_sha256": "89434504c188ff3fa15be20304fb649cd01fee44d0d4f05f6102538559a1882d",
+      "submission_sha256": "6f60e63ad9b02e55ae8ad2fa08afaa2d77a0dbdcfb49c01df9bb06f09d053ba6",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://judge.yosupo.jp/submission/421081",
-        "submission_sha256": "89434504c188ff3fa15be20304fb649cd01fee44d0d4f05f6102538559a1882d",
-        "uploaded_source_sha256": "8ce93a513ce21af05828ee573c7f3965131330d0e3184720087e200ad44b34d3",
-        "source_match": "exact",
-        "time_ms": 50.0
+        "url": "https://judge.yosupo.jp/submission/427517",
+        "submission_sha256": "271d9d861f4c51317893bb3ceb2a230fc8a85929bd279cf90a4bc3065b8c0417",
+        "uploaded_source_sha256": "77e27a968a84c60f8ac290099b995e6b4fddc99d5d62fe883d9cf05b3573f791",
+        "source_match": "generated_preamble_metadata_normalized",
+        "time_ms": 45.0
       }
     },
     {
@@ -7470,10 +7627,10 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/geometry_orientation_atcoder_full.cpp",
-      "submission_sha256": "e92be5fce1289aa4b63ed9f5d77cadeba0e7eac02476f50cef3ac3272e88692a",
+      "submission_sha256": "33ef3c900d1d2a2775c2fc886a5cc9f4eab38628973f94bc81db2901e42d165e",
       "submission_required": false,
       "submission_policy": {
         "kind": "reference",
@@ -7501,10 +7658,10 @@
         "Geometry/Point.cpp"
       ],
       "source_hashes": {
-        "Geometry/Point.cpp": "048921f684ac0575475637c0e374a71ef18b1404523acf99d2132412e6eac27f"
+        "Geometry/Point.cpp": "80701a67f975d6a2a8f877651b15d7060850ae81b4ebe04a9e3fb06e9057bade"
       },
       "submission": "Verify/current/submissions/geometry_orientation_atcoder_split.cpp",
-      "submission_sha256": "0661849e1c74a6f0c8ec6904421cda1756f279e76db67aaaf0a52a2745ec262c",
+      "submission_sha256": "afa0051e5338095693bac8415c3f11630ce3728da52e7d10fb5d4e7f10e4c45b",
       "submission_required": false,
       "submission_policy": {
         "kind": "reference",
@@ -7532,10 +7689,10 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/geometry_orientation_full.cpp",
-      "submission_sha256": "e0da04f380acc0e30fd3b595fbcaf0510a56496c72a5ca45f1b92d2397cc54ca",
+      "submission_sha256": "57d3ba17a53b518373b03e26d0dafcf2ca021d5686475f2c23226a1b59dfa86d",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7550,10 +7707,10 @@
         "Geometry/Point.cpp"
       ],
       "source_hashes": {
-        "Geometry/Point.cpp": "048921f684ac0575475637c0e374a71ef18b1404523acf99d2132412e6eac27f"
+        "Geometry/Point.cpp": "80701a67f975d6a2a8f877651b15d7060850ae81b4ebe04a9e3fb06e9057bade"
       },
       "submission": "Verify/current/submissions/geometry_orientation_split.cpp",
-      "submission_sha256": "a3fdb785bd9061c37e074ec4e8e26a686415808e7d509196b5ab1a28bab24c8e",
+      "submission_sha256": "1bc1e94c0708ec2a927ccdfcc0b992e05e1be965d26d76e24d63ec808e18458d",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7568,17 +7725,17 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/geometry_point_segment_distance_full.cpp",
-      "submission_sha256": "28ec6cceaaebf55e46b750f1ef454790bd8667bc6c58344c9918b1bfc121e640",
+      "submission_sha256": "096b2549ffc67038d2f8facd73fe683fc32fc2d55d8e5c9c2a2998000dc5090a",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/math-and-algorithm/submissions/81228254",
-        "submission_sha256": "28ec6cceaaebf55e46b750f1ef454790bd8667bc6c58344c9918b1bfc121e640",
+        "url": "https://atcoder.jp/contests/math-and-algorithm/submissions/81715726",
+        "submission_sha256": "096b2549ffc67038d2f8facd73fe683fc32fc2d55d8e5c9c2a2998000dc5090a",
         "source_match": "atcoder_user_confirmed",
         "time_ms": 1
       }
@@ -7593,19 +7750,19 @@
         "Geometry/Line_Segment.cpp"
       ],
       "source_hashes": {
-        "Geometry/Line_Segment.cpp": "ee719c87637a8978d47917a27cd41b00a070a046fcf6e594532f7e51de6bbd5b"
+        "Geometry/Line_Segment.cpp": "e10e177d6ff40ce72cc52c613d831e6309dbfbaba7838ed68f39680eb5386e21"
       },
       "submission": "Verify/current/submissions/geometry_point_segment_distance_split.cpp",
-      "submission_sha256": "d9df5bca5e823fab40e5a8a360af47a0af6821c956a70a76a615772703de7509",
+      "submission_sha256": "c6c4039b4eb752bf713673f075baacb96a3c2f15f72dd4cb9fba1cddb1c076ef",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/math-and-algorithm/submissions/81228262",
-        "submission_sha256": "d9df5bca5e823fab40e5a8a360af47a0af6821c956a70a76a615772703de7509",
+        "url": "https://atcoder.jp/contests/math-and-algorithm/submissions/81715728",
+        "submission_sha256": "c6c4039b4eb752bf713673f075baacb96a3c2f15f72dd4cb9fba1cddb1c076ef",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 1
+        "time_ms": 2
       }
     },
     {
@@ -7618,10 +7775,10 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/geometry_projection_full.cpp",
-      "submission_sha256": "8c3b9093ad0c1c1f7d0e1fe950b4c8f5ae2b7966dbe914a07fd38508c4a0d22f",
+      "submission_sha256": "a9ee697f712f20c94e1f91efe79da7299dda62add4f501eee78d9c41dc1fb265",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7636,10 +7793,10 @@
         "Geometry/Line_Segment.cpp"
       ],
       "source_hashes": {
-        "Geometry/Line_Segment.cpp": "ee719c87637a8978d47917a27cd41b00a070a046fcf6e594532f7e51de6bbd5b"
+        "Geometry/Line_Segment.cpp": "e10e177d6ff40ce72cc52c613d831e6309dbfbaba7838ed68f39680eb5386e21"
       },
       "submission": "Verify/current/submissions/geometry_projection_split.cpp",
-      "submission_sha256": "ffaccd2eda1e20f72c64fbc68ee35e8b4c3fc426792053a4fa51b58d0a3af75f",
+      "submission_sha256": "fa187542bfa4d9bda6b61730eb8501f43fc8f6da6898a003beffd196dcc48d7e",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7654,10 +7811,10 @@
         "Geometry/Circle.cpp"
       ],
       "source_hashes": {
-        "Geometry/Circle.cpp": "9b2a2b67de1acaf8187133240c8b0f13ad64bbd0b69843786fa9a061671a4d94"
+        "Geometry/Circle.cpp": "032c57c12efae907bffd1bd752b5203ce8448a4abbb5d21b1c32546bc6122b35"
       },
       "submission": "Verify/current/submissions/geometry_reference_circle.cpp",
-      "submission_sha256": "27f4076fe26e136ec473c170c2c85070ce6fa984f7311525ab5a08c3a0507fb9",
+      "submission_sha256": "69b99111c1247757b7e19f89d8e1d69249a0684ed0429074d74716683fe897a5",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7672,10 +7829,10 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/geometry_reference_full.cpp",
-      "submission_sha256": "febe38d760e3bbe6f20f9b2b4478e7acde8e9e9f971326768806f7f0525f1ab1",
+      "submission_sha256": "965557342218953bfbf0f4121e9c0c51270afaa0dea7d9e89a6aa8441521fb85",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7690,10 +7847,10 @@
         "Geometry/Line_Segment.cpp"
       ],
       "source_hashes": {
-        "Geometry/Line_Segment.cpp": "ee719c87637a8978d47917a27cd41b00a070a046fcf6e594532f7e51de6bbd5b"
+        "Geometry/Line_Segment.cpp": "e10e177d6ff40ce72cc52c613d831e6309dbfbaba7838ed68f39680eb5386e21"
       },
       "submission": "Verify/current/submissions/geometry_reference_line.cpp",
-      "submission_sha256": "4a0d0742e7c759b73eee4e10a3f51019509dbca389a5f8805c4e44cb2868c4be",
+      "submission_sha256": "e92ffac956d9f4bee8331fb33f2348ab2e5ae14b29c0defbcc077b7fc4113e9c",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7708,10 +7865,10 @@
         "Geometry/Point.cpp"
       ],
       "source_hashes": {
-        "Geometry/Point.cpp": "048921f684ac0575475637c0e374a71ef18b1404523acf99d2132412e6eac27f"
+        "Geometry/Point.cpp": "80701a67f975d6a2a8f877651b15d7060850ae81b4ebe04a9e3fb06e9057bade"
       },
       "submission": "Verify/current/submissions/geometry_reference_point.cpp",
-      "submission_sha256": "ec547cc28373c30a5da9498eeb5cb2bf5c059bed3b5f4c4a4ea1dcd691c09291",
+      "submission_sha256": "5def4aa4623c5e0e3477a33f3fd58628b4b5ddcf72ab114d51c9f511c5e53be1",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7726,10 +7883,10 @@
         "Geometry/Polygon.cpp"
       ],
       "source_hashes": {
-        "Geometry/Polygon.cpp": "fc45ff428984856a7b985e67ce022964c802b3acebac7289b2a6932efb907f34"
+        "Geometry/Polygon.cpp": "62e962069248f6b036790bf6804ade44384bbb6c85738aaf9e788c79e71ff907"
       },
       "submission": "Verify/current/submissions/geometry_reference_polygon.cpp",
-      "submission_sha256": "97eb721780f86c740dfab195d305d85bb20a22c118099f6c74aa95250fbb4090",
+      "submission_sha256": "b7cb05bdc76206cbb614cfad35289eb55e29567596940d0373c8a52f88c0d9da",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7744,10 +7901,10 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/geometry_reflection_full.cpp",
-      "submission_sha256": "be9ec61d2108985179edd8a2b786bc194b6656e38571eda014d6bca9d3c7e77f",
+      "submission_sha256": "8cb4258fc9125508a57320bb7d7c1e393947b3bed23e3ab877edca6c85ec3674",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7762,10 +7919,10 @@
         "Geometry/Line_Segment.cpp"
       ],
       "source_hashes": {
-        "Geometry/Line_Segment.cpp": "ee719c87637a8978d47917a27cd41b00a070a046fcf6e594532f7e51de6bbd5b"
+        "Geometry/Line_Segment.cpp": "e10e177d6ff40ce72cc52c613d831e6309dbfbaba7838ed68f39680eb5386e21"
       },
       "submission": "Verify/current/submissions/geometry_reflection_split.cpp",
-      "submission_sha256": "35df0065beeec6b497a12756db5d5e41dc3f663ea997b1a6c26f67ab10801cdc",
+      "submission_sha256": "6a64ea7fa67b142e0d669eaea28b05a6faf8a2d6c39e95cdc3106cb419ce749a",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7780,10 +7937,10 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/geometry_segment_distance_full.cpp",
-      "submission_sha256": "31af7e0c613e22102edd691de05b6cbf6d35fa226209f43236f2475bbbadd2b7",
+      "submission_sha256": "a853de24a6b183033fe877aa08d38c02eb0a8efb4a52a19b2c8faceef1ae8ab0",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7798,10 +7955,10 @@
         "Geometry/Line_Segment.cpp"
       ],
       "source_hashes": {
-        "Geometry/Line_Segment.cpp": "ee719c87637a8978d47917a27cd41b00a070a046fcf6e594532f7e51de6bbd5b"
+        "Geometry/Line_Segment.cpp": "e10e177d6ff40ce72cc52c613d831e6309dbfbaba7838ed68f39680eb5386e21"
       },
       "submission": "Verify/current/submissions/geometry_segment_distance_split.cpp",
-      "submission_sha256": "9fafd492aa7bbf28e38d5eabf0d1ce2d6e3cd56556a0de06be81556b089ef5b2",
+      "submission_sha256": "159a1908d5006f202ec4e9ab8e19962033e1d1b86fdf69d762a6e1ff52a7bd9e",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7816,17 +7973,17 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/geometry_segment_intersection_atcoder_full.cpp",
-      "submission_sha256": "fe02f118edfe88b70b1e68f59a5a85bc27511be2e9d918a07e6194563d2b6b43",
+      "submission_sha256": "d1f5414964e3d55b097bfa828f74fc3df110672d9a11151f2d8719a1057d1afa",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/math-and-algorithm/submissions/81228269",
-        "submission_sha256": "fe02f118edfe88b70b1e68f59a5a85bc27511be2e9d918a07e6194563d2b6b43",
+        "url": "https://atcoder.jp/contests/math-and-algorithm/submissions/81715730",
+        "submission_sha256": "d1f5414964e3d55b097bfa828f74fc3df110672d9a11151f2d8719a1057d1afa",
         "source_match": "atcoder_user_confirmed",
         "time_ms": 1
       }
@@ -7841,17 +7998,17 @@
         "Geometry/Line_Segment.cpp"
       ],
       "source_hashes": {
-        "Geometry/Line_Segment.cpp": "ee719c87637a8978d47917a27cd41b00a070a046fcf6e594532f7e51de6bbd5b"
+        "Geometry/Line_Segment.cpp": "e10e177d6ff40ce72cc52c613d831e6309dbfbaba7838ed68f39680eb5386e21"
       },
       "submission": "Verify/current/submissions/geometry_segment_intersection_atcoder_split.cpp",
-      "submission_sha256": "6c662b5a5b4a4615808894a6ae9f94f35037e02a780c547b1db9aeb4ffe5da8c",
+      "submission_sha256": "8df0cdaa0fae1da1c86fb8c2381011916ae261a0724f1209df7a09cafceba711",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/math-and-algorithm/submissions/81228286",
-        "submission_sha256": "6c662b5a5b4a4615808894a6ae9f94f35037e02a780c547b1db9aeb4ffe5da8c",
+        "url": "https://atcoder.jp/contests/math-and-algorithm/submissions/81715732",
+        "submission_sha256": "8df0cdaa0fae1da1c86fb8c2381011916ae261a0724f1209df7a09cafceba711",
         "source_match": "atcoder_user_confirmed",
         "time_ms": 1
       }
@@ -7866,10 +8023,10 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/geometry_segment_intersection_full.cpp",
-      "submission_sha256": "841ff7439da5fcbae0a412a3c2bcd713a7ca58b8be652725271b0c5286d7f01f",
+      "submission_sha256": "d16f795a98caa37d004c3b517f3d7e75624e06b90cbd07714914e68cfec797d2",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7884,10 +8041,10 @@
         "Geometry/Line_Segment.cpp"
       ],
       "source_hashes": {
-        "Geometry/Line_Segment.cpp": "ee719c87637a8978d47917a27cd41b00a070a046fcf6e594532f7e51de6bbd5b"
+        "Geometry/Line_Segment.cpp": "e10e177d6ff40ce72cc52c613d831e6309dbfbaba7838ed68f39680eb5386e21"
       },
       "submission": "Verify/current/submissions/geometry_segment_intersection_split.cpp",
-      "submission_sha256": "f17dba7091ce98b56afe14dc5d365bb8d9fa7f7af99ae26158cf3da3988b6186",
+      "submission_sha256": "8933cfe3a81087d06b2a0f72be9d299de40392d3a7dd64807befe8fd97bcd513",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true
@@ -7902,17 +8059,17 @@
         "Geometry/geometory.cpp"
       ],
       "source_hashes": {
-        "Geometry/geometory.cpp": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375"
+        "Geometry/geometory.cpp": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271"
       },
       "submission": "Verify/current/submissions/geometry_triangle_area_full.cpp",
-      "submission_sha256": "faff19ece93c9df3d530874a33a270dd95e45202c9bb094a7c922fd86c91fe54",
+      "submission_sha256": "917a48671b23a638f98ebbbeb3c1f725ea59d8b5186a985ec2ec29f93c300f07",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc002/submissions/81228296",
-        "submission_sha256": "faff19ece93c9df3d530874a33a270dd95e45202c9bb094a7c922fd86c91fe54",
+        "url": "https://atcoder.jp/contests/abc002/submissions/81715733",
+        "submission_sha256": "917a48671b23a638f98ebbbeb3c1f725ea59d8b5186a985ec2ec29f93c300f07",
         "source_match": "atcoder_user_confirmed",
         "time_ms": 1
       }
@@ -7927,17 +8084,17 @@
         "Geometry/Polygon.cpp"
       ],
       "source_hashes": {
-        "Geometry/Polygon.cpp": "fc45ff428984856a7b985e67ce022964c802b3acebac7289b2a6932efb907f34"
+        "Geometry/Polygon.cpp": "62e962069248f6b036790bf6804ade44384bbb6c85738aaf9e788c79e71ff907"
       },
       "submission": "Verify/current/submissions/geometry_triangle_area_split.cpp",
-      "submission_sha256": "e303a5ee0a786183140a835a7fd3dd0f784628b3b452dc11e1e15166f93b30ca",
+      "submission_sha256": "259ebc028e902c79d1a383016809f7252025d25eaf150fe8fedee648e1179724",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc002/submissions/81228305",
-        "submission_sha256": "e303a5ee0a786183140a835a7fd3dd0f784628b3b452dc11e1e15166f93b30ca",
+        "url": "https://atcoder.jp/contests/abc002/submissions/81715735",
+        "submission_sha256": "259ebc028e902c79d1a383016809f7252025d25eaf150fe8fedee648e1179724",
         "source_match": "atcoder_user_confirmed",
         "time_ms": 1
       }
@@ -8214,19 +8371,19 @@
         "Geometry/Half_Plane_Intersection.cpp"
       ],
       "source_hashes": {
-        "Geometry/Half_Plane_Intersection.cpp": "eae1e1cedc89e5942f10a2abcf750e569c0db2b209a817bfe9a90aca1212bcdd"
+        "Geometry/Half_Plane_Intersection.cpp": "a0050c07f82d9db263c5b3e74527f9fc95ba63d3b9aab3245075258f86a74356"
       },
       "submission": "Verify/current/submissions/half_plane_intersection.cpp",
-      "submission_sha256": "7e0d76482387e342d8bd846978b0d66f005e5cd7a83fbcffedb4d6c1ad4f716b",
+      "submission_sha256": "d9b56a6dd53860b61e9cf06b325308dd9531332b94185aa9d30ae60a16f14c36",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/past202112-open/submissions/81192850",
-        "submission_sha256": "7e0d76482387e342d8bd846978b0d66f005e5cd7a83fbcffedb4d6c1ad4f716b",
+        "url": "https://atcoder.jp/contests/past202112-open/submissions/81714613",
+        "submission_sha256": "d9b56a6dd53860b61e9cf06b325308dd9531332b94185aa9d30ae60a16f14c36",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 2
+        "time_ms": 1
       }
     },
     {
@@ -9174,19 +9331,19 @@
         "Algorithm/Interval_Scheduling.cpp"
       ],
       "source_hashes": {
-        "Algorithm/Interval_Scheduling.cpp": "a0efdb2c46fc2f2bef09ff73114dfc7cd9c4f67b6d01ddb0df71eab386ce72b3"
+        "Algorithm/Interval_Scheduling.cpp": "6129865a7f4fbed8908b752010ad6b46e0664b4a5afa14b2cc01c2df7d1aa7a2"
       },
       "submission": "Verify/current/submissions/interval_schedule_max_count.cpp",
-      "submission_sha256": "dc3edda1fe5d83255fe4da3a91d4ea29f5aee52d0e06a6506827ff1345ad8e2a",
+      "submission_sha256": "94d80a4f2809eadfc5befd9683edac405ca66a2039ceefd92e3e49d2d7c8cddc",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/math-and-algorithm/submissions/81193301",
-        "submission_sha256": "dc3edda1fe5d83255fe4da3a91d4ea29f5aee52d0e06a6506827ff1345ad8e2a",
+        "url": "https://atcoder.jp/contests/math-and-algorithm/submissions/81714617",
+        "submission_sha256": "94d80a4f2809eadfc5befd9683edac405ca66a2039ceefd92e3e49d2d7c8cddc",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 39
+        "time_ms": 19
       }
     },
     {
@@ -9199,19 +9356,44 @@
         "Algorithm/Interval_Scheduling.cpp"
       ],
       "source_hashes": {
-        "Algorithm/Interval_Scheduling.cpp": "a0efdb2c46fc2f2bef09ff73114dfc7cd9c4f67b6d01ddb0df71eab386ce72b3"
+        "Algorithm/Interval_Scheduling.cpp": "6129865a7f4fbed8908b752010ad6b46e0664b4a5afa14b2cc01c2df7d1aa7a2"
       },
       "submission": "Verify/current/submissions/interval_schedule_max_weight.cpp",
-      "submission_sha256": "e208f96b8817367c363a1e51ee8d642421203039dabdd2b76e59e8ea57b3b02d",
+      "submission_sha256": "5a879f46b7557733e31eee1c3e2d77f392c7b7b5a4ce3496fdc56b86d15848ac",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/awc0133/submissions/81193302",
-        "submission_sha256": "e208f96b8817367c363a1e51ee8d642421203039dabdd2b76e59e8ea57b3b02d",
+        "url": "https://atcoder.jp/contests/awc0133/submissions/81714621",
+        "submission_sha256": "5a879f46b7557733e31eee1c3e2d77f392c7b7b5a4ce3496fdc56b86d15848ac",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 86
+        "time_ms": 28
+      }
+    },
+    {
+      "id": "interval_schedule_queries",
+      "title": "区間スケジューリングクエリ",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/utpc2012/tasks/utpc2012_08",
+      "libraries": [
+        "Algorithm/Interval_Scheduling.cpp"
+      ],
+      "source_hashes": {
+        "Algorithm/Interval_Scheduling.cpp": "6129865a7f4fbed8908b752010ad6b46e0664b4a5afa14b2cc01c2df7d1aa7a2"
+      },
+      "submission": "Verify/current/submissions/interval_schedule_queries.cpp",
+      "submission_sha256": "7a4a71f0a7c2369c69dde8aaee64e0c72f11648008de80aa6259dd7f5070bbba",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/utpc2012/submissions/81714627",
+        "submission_sha256": "7a4a71f0a7c2369c69dde8aaee64e0c72f11648008de80aa6259dd7f5070bbba",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 16
       }
     },
     {
@@ -9341,6 +9523,56 @@
         "submission_sha256": "9ae67cd67f463ddb56e1c895248a2722c1be43df67813fb273c38f883ab00fee",
         "source_match": "atcoder_user_confirmed",
         "time_ms": 48
+      }
+    },
+    {
+      "id": "isotonic_regression",
+      "title": "G - Highest Ratio",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc341/tasks/abc341_g",
+      "libraries": [
+        "Algorithm/Isotonic_Regression.cpp"
+      ],
+      "source_hashes": {
+        "Algorithm/Isotonic_Regression.cpp": "99ddbefeca6161983225ccbf06196fee149fc51d7c1a827b7572e3e271c104e3"
+      },
+      "submission": "Verify/current/submissions/isotonic_regression.cpp",
+      "submission_sha256": "2d93951583d81e40071fc222458984bb9a68e9fef7d4feab678c55dde66a28d0",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc341/submissions/81715741",
+        "submission_sha256": "2d93951583d81e40071fc222458984bb9a68e9fef7d4feab678c55dde66a28d0",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 21
+      }
+    },
+    {
+      "id": "isotonic_regression_l1",
+      "title": "N - 株価の補正",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/awc0100/tasks/awc0100_n",
+      "libraries": [
+        "Algorithm/Isotonic_Regression.cpp"
+      ],
+      "source_hashes": {
+        "Algorithm/Isotonic_Regression.cpp": "99ddbefeca6161983225ccbf06196fee149fc51d7c1a827b7572e3e271c104e3"
+      },
+      "submission": "Verify/current/submissions/isotonic_regression_l1.cpp",
+      "submission_sha256": "f66ab934ebf8879051c3966717dd34aa7d997c08edd108a705e3dd4f3ed9ddf4",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/awc0100/submissions/81715740",
+        "submission_sha256": "f66ab934ebf8879051c3966717dd34aa7d997c08edd108a705e3dd4f3ed9ddf4",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 16
       }
     },
     {
@@ -9839,19 +10071,19 @@
       ],
       "source_hashes": {
         "Geometry/Lattice_Polygon.cpp": "5c8ff73825aaf84b2ad3182f5ff7b13d3f067e85e4c78441799ce561237b10cd",
-        "Geometry/Polygon.cpp": "fc45ff428984856a7b985e67ce022964c802b3acebac7289b2a6932efb907f34"
+        "Geometry/Polygon.cpp": "62e962069248f6b036790bf6804ade44384bbb6c85738aaf9e788c79e71ff907"
       },
       "submission": "Verify/current/submissions/lattice_polygon_typical90.cpp",
-      "submission_sha256": "d47422710692444080a9769d6d68e0518aea5beba237432a21e168f5c8949709",
+      "submission_sha256": "1e751bf96e41c7a4b3c9366623f0adf1f2908a782aa953ac23a0c05475db40e2",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/typical90/submissions/81193483",
-        "submission_sha256": "d47422710692444080a9769d6d68e0518aea5beba237432a21e168f5c8949709",
+        "url": "https://atcoder.jp/contests/typical90/submissions/81715747",
+        "submission_sha256": "1e751bf96e41c7a4b3c9366623f0adf1f2908a782aa953ac23a0c05475db40e2",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 12
+        "time_ms": 10
       }
     },
     {
@@ -11652,21 +11884,20 @@
         "Geometry/Polygon.cpp"
       ],
       "source_hashes": {
-        "Geometry/Minkowski_Sum.cpp": "8111f9e5ee2e55c6f5575c863aa501ffc52d6798d9570a0f027e3aa1fa57c6f9",
-        "Geometry/Polygon.cpp": "fc45ff428984856a7b985e67ce022964c802b3acebac7289b2a6932efb907f34"
+        "Geometry/Minkowski_Sum.cpp": "1495340dbbf21c2b4894c9af328c8fe78265ca1de57dd673d50b66dc59727a56",
+        "Geometry/Polygon.cpp": "62e962069248f6b036790bf6804ade44384bbb6c85738aaf9e788c79e71ff907"
       },
       "submission": "Verify/current/submissions/minkowski_sum.cpp",
-      "submission_sha256": "955d7c778b0512d836cc1d7b75403c7ce3ee7f47b863dd2b2689633340df74b1",
+      "submission_sha256": "581ae971ee1f3c27972271fea9fe42745bcb932dfbc4b3fe09b0ee274f7b8cd4",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc478/submissions/81105361",
-        "submission_sha256": "955d7c778b0512d836cc1d7b75403c7ce3ee7f47b863dd2b2689633340df74b1",
-        "uploaded_source_sha256": "553eae65afb565841ce244c2da85509b5fa2be1e0ff42543004e79ece8b1c44d",
-        "source_match": "exact",
-        "time_ms": 233
+        "url": "https://atcoder.jp/contests/abc478/submissions/81715753",
+        "submission_sha256": "581ae971ee1f3c27972271fea9fe42745bcb932dfbc4b3fe09b0ee274f7b8cd4",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 215
       }
     },
     {
@@ -14174,18 +14405,18 @@
         "Geometry/Circle_Tangents.cpp"
       ],
       "source_hashes": {
-        "Geometry/Circle_Tangents.cpp": "867bf542b2742ec03cd14206f477a34b7a91e9a10e16c438193ba270490e173a"
+        "Geometry/Circle_Tangents.cpp": "735eb397018edf4ac9bf23f9bf6e70e9f9a73800da188de51ace0ef511d2b699"
       },
       "submission": "Verify/current/submissions/point_circle_tangents_yuki735.cpp",
-      "submission_sha256": "05de0cb1e09d44185db64cc8fff05fbaa581e9edfc112d05e9c3e976f6a4df47",
+      "submission_sha256": "4a547d47c1697842fcfd2ee0fa51288b4267c981814f1bbe7d7c5d2b821871c1",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://yukicoder.me/submissions/1203222",
-        "submission_sha256": "05de0cb1e09d44185db64cc8fff05fbaa581e9edfc112d05e9c3e976f6a4df47",
-        "uploaded_source_sha256": "1cd9958246bc9bd8ef9dcac3b3bec4cf8ed03fcac8113fa1fad0f58cc16702de",
+        "url": "https://yukicoder.me/submissions/1208669",
+        "submission_sha256": "4a547d47c1697842fcfd2ee0fa51288b4267c981814f1bbe7d7c5d2b821871c1",
+        "uploaded_source_sha256": "9abf81b0638225e30e9648f236d06d98ca03e4a4bb9e273136315be3b797882a",
         "source_match": "exact",
         "time_ms": 1
       }
@@ -14397,6 +14628,57 @@
       }
     },
     {
+      "id": "polygon_area_bisectors",
+      "title": "AOJ 1394 - Fair Chocolate-Cutting",
+      "status": "current_ac",
+      "judge": "onlinejudge.u-aizu.ac.jp",
+      "problem_url": "https://onlinejudge.u-aizu.ac.jp/problems/1394",
+      "libraries": [
+        "Geometry/Polygon_Area_Bisectors.cpp"
+      ],
+      "source_hashes": {
+        "Geometry/Polygon_Area_Bisectors.cpp": "f143ed059ad84d6d2335eea852da0a6ba3044dc2256e5cb05edf674b1a8786d2"
+      },
+      "submission": "Verify/current/submissions/polygon_area_bisectors.cpp",
+      "submission_sha256": "e49ba381abbdc8205da0822f9f57ecda120e4dc7e28b328d0059568e15d11665",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://onlinejudge.u-aizu.ac.jp/solutions/problem/1394/review/11875838/reinsirk/C++23",
+        "submission_sha256": "e49ba381abbdc8205da0822f9f57ecda120e4dc7e28b328d0059568e15d11665",
+        "uploaded_source_sha256": "966745714f996a1214efe45bd0c785fd198c6699c19ef922db5ff9abe1e73bd6",
+        "source_match": "exact",
+        "time_ms": 0
+      }
+    },
+    {
+      "id": "polygon_area_chord",
+      "title": "ABC250 F - One Fourth",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc250/tasks/abc250_f",
+      "libraries": [
+        "Geometry/Polygon_Chord_Moments.cpp"
+      ],
+      "source_hashes": {
+        "Geometry/Polygon_Chord_Moments.cpp": "9d9ed4e7f6de0c406676700edbf788f8b76614cd81692dff66955ecfe50a1905"
+      },
+      "submission": "Verify/current/submissions/polygon_area_chord.cpp",
+      "submission_sha256": "b639656c792e94a5b0f39cd428b68054b2ac4335b86824f82d8a07573067ee4d",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc250/submissions/81714685",
+        "submission_sha256": "b639656c792e94a5b0f39cd428b68054b2ac4335b86824f82d8a07573067ee4d",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 7
+      }
+    },
+    {
       "id": "polygon_chord_moments",
       "title": "ABC472 F - Centroid of a Slice",
       "status": "current_ac",
@@ -14406,19 +14688,45 @@
         "Geometry/Polygon_Chord_Moments.cpp"
       ],
       "source_hashes": {
-        "Geometry/Polygon_Chord_Moments.cpp": "1dc39c676bf77e8356b8814d8169122194dbac9e46b28c57e9cc316a4843a936"
+        "Geometry/Polygon_Chord_Moments.cpp": "9d9ed4e7f6de0c406676700edbf788f8b76614cd81692dff66955ecfe50a1905"
       },
       "submission": "Verify/current/submissions/polygon_chord_moments.cpp",
-      "submission_sha256": "62d4bf2d8ef664cf1f46d26713148c5beafbd3da20e9403e9d8fd7b63474b8f3",
+      "submission_sha256": "0a20342cd95826b2b331ddf201ea5601cf5275017c7028867c3d209a15614222",
       "submission_required": false,
       "submission_exists": true,
       "submission_in_sync": true,
       "judgement": {
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc472/submissions/81194541",
-        "submission_sha256": "62d4bf2d8ef664cf1f46d26713148c5beafbd3da20e9403e9d8fd7b63474b8f3",
+        "url": "https://atcoder.jp/contests/abc472/submissions/81714690",
+        "submission_sha256": "0a20342cd95826b2b331ddf201ea5601cf5275017c7028867c3d209a15614222",
         "source_match": "atcoder_user_confirmed",
-        "time_ms": 141
+        "time_ms": 139
+      }
+    },
+    {
+      "id": "polygon_cut_area",
+      "title": "AOJ CGL_4_C - Convex Cut",
+      "status": "current_ac",
+      "judge": "onlinejudge.u-aizu.ac.jp",
+      "problem_url": "https://onlinejudge.u-aizu.ac.jp/problems/CGL_4_C",
+      "libraries": [
+        "Geometry/Polygon_Chord_Moments.cpp"
+      ],
+      "source_hashes": {
+        "Geometry/Polygon_Chord_Moments.cpp": "9d9ed4e7f6de0c406676700edbf788f8b76614cd81692dff66955ecfe50a1905"
+      },
+      "submission": "Verify/current/submissions/polygon_cut_area.cpp",
+      "submission_sha256": "0ac82b4804184d88af639b834ff862d17464d7aabdbe00914636477b9d2664f7",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://onlinejudge.u-aizu.ac.jp/solutions/problem/CGL_4_C/review/11875843/reinsirk/C++23",
+        "submission_sha256": "0ac82b4804184d88af639b834ff862d17464d7aabdbe00914636477b9d2664f7",
+        "uploaded_source_sha256": "dcb71241e3d942f8bfa7a62af8598493f7d8f4d9da0cc3136d6cf0d929af22df",
+        "source_match": "exact",
+        "time_ms": 0
       }
     },
     {
@@ -22010,7 +22318,7 @@
     }
   ],
   "counts": {
-    "current_ac": 786,
+    "current_ac": 798,
     "source_changed": 17,
     "tests_changed": 0,
     "unsubmitted": 0,

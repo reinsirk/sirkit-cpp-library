@@ -13,6 +13,13 @@ def _answers(values):
     return " ".join(map(str, values))
 
 
+def _isotonic_regression(rows):
+    n = int(rows[0])
+    a = _bytes_as_ints(rows[1])
+    assert 1 <= n == len(a) <= 200000 and all(1 <= x <= 1000000 for x in a)
+    return _answers(max(sum(a[i:j]) / (j - i) for j in range(i + 1, n + 1)) for i in range(n))
+
+
 def _interval_schedule(rows):
     n, _ = _bytes_as_ints(rows[0])
     jobs = [_bytes_as_ints(row) for row in rows[1:n + 1]]
@@ -1282,6 +1289,7 @@ _CHECKS = {
     "edit_alignment_sequence_matching": _edit_alignment,
     "adjacent_swap_distance": _adjacent_swap,
     "interval_lis": _interval_lis,
+    "isotonic_regression": _isotonic_regression,
     "interval_schedule_max_weight": _interval_schedule,
     "lis_count": _lis_count,
     "modular_pair_sum_order": _modular_pair_sum,

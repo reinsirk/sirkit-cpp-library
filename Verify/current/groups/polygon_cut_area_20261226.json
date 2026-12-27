@@ -1,0 +1,45 @@
+{
+  "entries": [
+    {
+      "id": "polygon_cut_area",
+      "libraries": [
+        "Geometry/Polygon_Chord_Moments.cpp"
+      ],
+      "driver": "Verify/current/drivers/polygon_cut_area_main.cpp",
+      "title": "AOJ CGL_4_C - Convex Cut",
+      "problem_url": "https://onlinejudge.u-aizu.ac.jp/problems/CGL_4_C",
+      "selection_reason": "同じ凸多角形に対して複数の有向直線を指定し、それぞれの左側に残る面積を cut_area で求める。",
+      "coverage": [
+        "直線の向きを逆にしたときの両側の面積",
+        "辺上の中間点と重なる直線、頂点を通る直線、交わらない直線",
+        "座標の上限付近で切り取る小さな三角形"
+      ],
+      "samples": [
+        {
+          "input": "4\n1 1\n4 1\n4 3\n1 3\n2\n2 0 2 4\n2 4 2 0\n",
+          "output": "2.00000000\n4.00000000\n",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/CGL_4_C",
+          "origin": "AOJ公式入力例。"
+        },
+        {
+          "input": "6\n0 0\n2 0\n4 0\n4 3\n2 3\n0 3\n6\n0 0 4 0\n4 0 0 0\n0 0 4 3\n2 -1 2 4\n-1 0 -1 3\n0 2 1 2\n",
+          "output": "12\n0\n6\n6\n0\n4\n",
+          "origin": "独自例。上下の辺に中間点を加えた長方形を、辺、対角線、縦線、横線で切る。"
+        },
+        {
+          "input": "4\n-10000 -10000\n10000 -10000\n10000 10000\n-10000 10000\n2\n10000 9999 9999 10000\n9999 10000 10000 9999\n",
+          "output": "399999999.5\n0.5\n",
+          "origin": "独自例。正方形の右上から直角を挟む2辺の長さが1の三角形を切り取る。"
+        }
+      ],
+      "sample_checker": "float",
+      "absolute_tolerance": 1e-05,
+      "relative_tolerance": 0.0,
+      "acl_required": false,
+      "submission_urls": [
+        "https://onlinejudge.u-aizu.ac.jp/solutions/problem/CGL_4_C/review/11875843/reinsirk/C++23"
+      ],
+      "stamp_submission": "line"
+    }
+  ]
+}

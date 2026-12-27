@@ -8,6 +8,7 @@ LIBRARY_VERIFY_IDS = {
     "Algorithm/Bounded_Zigzag_Subsequence.cpp": "bounded_zigzag_subsequence",
     "Algorithm/Coordinate_Compression.cpp": "coordinate_compression",
     "Algorithm/Interval_LIS.cpp": "interval_lis",
+    "Algorithm/Isotonic_Regression.cpp": "isotonic_regression",
     "Algorithm/Interval_Scheduling.cpp": "interval_schedule_max_weight",
     "Algorithm/LIS_Statistics.cpp": "lis_count",
     "Algorithm/Modular_Pair_Sum_Order.cpp": "modular_pair_sum_order",
@@ -384,6 +385,13 @@ PROFILES = {
          "Every interval contains 1 through n, so choosing the index in each one gives length n."),
         ("decreasing_singletons", {"n": 100000}, {"n": 30},
          "The only permitted values are decreasing, so the longest increasing subsequence has length one.")),
+    "isotonic_regression": (
+        ("all_suffixes", {"n": 200000}, {"n": 31},
+         "The sequence increases by one. Each maximum uses the entire suffix."),
+        ("singleton_optima", {"n": 200000}, {"n": 31},
+         "Strictly decreasing values force the stack to hold one block per position."),
+        ("equal_pair_averages", {"n": 200000}, {"n": 32},
+         "Low and high values alternate. Equal averages merge repeatedly into a single block.")),
     "interval_schedule_max_weight": (
         ("disjoint_slots", {"n": 200000}, {"n": 10},
          "All singleton slots are distinct, so every request can be accepted."),
@@ -581,6 +589,7 @@ VALIDITY = {
     "edit_alignment_sequence_matching": "1<=N,M<=1000 and all sequence elements are in [1,10^9].",
     "adjacent_swap_distance": "2<=N<=200000 and both integer arrays have all values in 0..10^9.",
     "interval_lis": "1<=N<=100000 and intervals satisfy 1<=left<=right<=100000.",
+    "isotonic_regression": "1<=N<=200000; 1<=A[i]<=1000000.",
     "interval_schedule_max_weight": "1<=N,T<=200000; inclusive integer slots in 1..T; profits in 1..10^9.",
     "lis_count": "1<=N<=200000; all input values are integers in [-10^9,10^9].",
     "fixed_link_monge_shortest_path_baseball": "1<=K<=N<=50000; unit weights give 1<=sum(P)<=50000.",
@@ -634,6 +643,24 @@ def _interval_lis(inp, out, n: int, scenario: str) -> None:
         for i in range(n, 0, -1):
             inp.line(i, i)
         out.line(1)
+
+
+def _isotonic_regression(inp, out, n: int, scenario: str) -> None:
+    inp.line(n)
+    if scenario == "all_suffixes":
+        inp.line(*range(1, n + 1))
+        for i in range(1, n + 1):
+            out.line((i + n) / 2)
+    elif scenario == "singleton_optima":
+        inp.line(*range(n, 0, -1))
+        for x in range(n, 0, -1):
+            out.line(x)
+    else:
+        assert n % 2 == 0
+        inp.line(*([1, 1000000] * (n // 2)))
+        for _ in range(n // 2):
+            out.line(500000.5)
+            out.line(1000000)
 
 
 def _intervals(inp, out, n: int, scenario: str) -> None:
@@ -1981,6 +2008,7 @@ _GENERATORS = {
     "edit_alignment_sequence_matching": _edit_alignment,
     "adjacent_swap_distance": _adjacent_swap,
     "interval_lis": _interval_lis,
+    "isotonic_regression": _isotonic_regression,
     "interval_schedule_max_weight": _intervals,
     "lis_count": _lis_count,
     "modular_pair_sum_order": _modular_pair_sum,

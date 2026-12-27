@@ -9,6 +9,7 @@ from math import fsum, gcd, hypot
 LIBRARY_VERIFY_IDS = {
     "Algorithm/Dynamic_LIS.cpp": "dynamic_lis_edits",
     "Algorithm/Subset_Sum_Table.cpp": "subset_sum_table_count",
+    "DataStructure/Dynamic_Two_Machine_Interval_Scheduling.cpp": "dynamic_two_machine_interval_scheduling_utpc2012_h",
     "DataStructure/Dynamic_Interval_Scheduling.cpp": "dynamic_interval_scheduling_ndpc2026_e",
     "DataStructure/Partially_Persistent_Union_Find.cpp": "partially_persistent_union_find_stamp_rally",
     "Graph/Graph_Isomorphism.cpp": "graph_isomorphism_abc232_c",
@@ -64,6 +65,11 @@ PROFILES = {
          "Either take 99 or omit it. Each choice gives n distinct sums in its own residue class modulo 100."),
         ("permuted_scores", {"n": 100}, {"n": 10},
          "The numbers 1 through n cover all sums from zero to n(n+1)/2 regardless of order.")),
+    "dynamic_two_machine_interval_scheduling_utpc2012_h": (
+        ("crossing_chain", {"n": 100000, "q": 100000}, {"n": 21, "q": 40},
+         "Jobs of length two start at consecutive integers. Each window packs floor(width/2) jobs."),
+        ("nested_endpoints", {"n": 100000, "q": 100000}, {"n": 24, "q": 40},
+         "All jobs contain the shortest one, which can be selected exactly when that job fits.")),
     "dynamic_interval_scheduling_ndpc2026_e": (
         ("overlapping_dominoes", {"n": 200000, "q": 200000}, {"n": 24, "q": 40},
          "All two-day events are available, so the maximum is half the window length rounded down."),
@@ -283,6 +289,8 @@ PROFILES = {
 VALIDITY = {
     "dynamic_lis_edits": "Signed 64-bit values. Zero-based edits stay within capacity and use valid positions.",
     "subset_sum_table_count": "TDPC A. At most 100 scores from 1 through 100.",
+    "dynamic_two_machine_interval_scheduling_utpc2012_h": (
+        "UTPC 2012 H. 1<=N,Q<=100000 and nonempty half-open intervals in [-10^9,10^9]."),
     "dynamic_interval_scheduling_ndpc2026_e": "NDPC E. N, M and Q up to 200000, nonempty inclusive windows.",
     "partially_persistent_union_find_stamp_rally": "AGC002 D. Simple connected graph, n,m,q<=100000, x<y and 3<=z<=n.",
     "graph_isomorphism_abc232_c": "ABC232 C. Two simple undirected graphs, n<=8, equal edge counts, ordered endpoints.",
@@ -362,6 +370,23 @@ def subset_sum_cases(scenario, dims, inp, out):
     else:
         inp.line(*((37 * i) % n + 1 for i in range(n)))
         out.line(n * (n + 1) // 2 + 1)
+
+
+def two_machine_cases(scenario, dims, inp, out):
+    n, q = dims["n"], dims["q"]
+    chain = scenario == "crossing_chain"
+    inp.line(n, q)
+    for i in reversed(range(n)):
+        if chain:
+            inp.line(i - n // 2, i - n // 2 + 2)
+        else:
+            inp.line(-i, i + 1)
+    for i in range(q):
+        a = (8191 * i) % (n + 1) - n // 2
+        b = (997 * i + 5) % (n + 1) - n // 2
+        left, right = min(a, b), max(a, b) + 1
+        inp.line(left, right)
+        out.line((right - left) // 2 if chain else int(left <= 0 < right))
 
 
 def schedule_cases(scenario, dims, inp, out):
@@ -1321,6 +1346,7 @@ def zobrist_hash_cases(scenario, dims, inp, out):
 _GENERATORS = {
     "dynamic_lis_edits": dynamic_lis_cases,
     "subset_sum_table_count": subset_sum_cases,
+    "dynamic_two_machine_interval_scheduling_utpc2012_h": two_machine_cases,
     "dynamic_interval_scheduling_ndpc2026_e": schedule_cases,
     "partially_persistent_union_find_stamp_rally": persistent_stamp_cases,
     "graph_isomorphism_abc232_c": isomorphism_cases,

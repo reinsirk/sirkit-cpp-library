@@ -14,4 +14,6 @@ auto area = triangle_area(a,b,c);         // 6
 
 Verifyは[C - 直訴](https://atcoder.jp/contests/abc002/tasks/abc002_3)。一般多角形・空や退化・符号付き面積・追加APIは独立ローカル検査で補う。
 
+整数座標の凸多角形を直線で切り、片側の面積だけを繰り返し求めるときは [PolygonChordMoments の `cut_area`](polygon_chord_moments.md#直線の左側に残る面積) が使える。先に交点の座標を浮動小数点数に丸めると、細長い部分の面積で誤差が大きくなることがある。`cut_area` は整数の外積と辺の分割比から面積を求める。
+
 [アルゴリズム解説](algorithms/geometry_area.md)

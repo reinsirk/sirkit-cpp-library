@@ -61,7 +61,7 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 
 - [区間加算後の数列の識別と復元](range_add_state_ids.md)
 - [動的Fenwick Tree](dynamic_fenwick.md)
-- [動的区間スケジューリング](dynamic_interval_scheduling.md)
+- [動的区間スケジューリング](dynamic_interval_scheduling.md)・[2台に割り当てる場合](dynamic_two_machine_interval_scheduling.md)
 - [動的2次元Fenwick Tree](dynamic_fenwick_2d.md)
 - [動的Li Chao Tree](dynamic_li_chao.md)
 - [動的Union Find](dynamic_union_find.md)
@@ -91,7 +91,7 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 - [操作ごとの結合回数を抑える固定容量キュー（DABA Lite）](daba_lite.md)
 - [Link Cut Tree](link_cut_tree.md)
 - [双対セグメント木](dual_segment_tree.md)
-- [Slope Trick](slope_trick.md)
+- [Slope Trick](slope_trick.md)・[重み付き版](weighted_slope_trick.md)
 - [DynamicBitset](dynamic_bitset.md)
 - [両端優先度付きキュー](double_ended_priority_queue.md)
 - [長方形加算と点取得](offline_rectangle_add_point_get.md)
@@ -124,6 +124,7 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 - [エラトステネスの篩](prime_sieve.md)
 - [64ビット素数判定](primality.md)
 - [NTTと素数法畳み込み](ntt.md)
+- [任意長の複素離散フーリエ変換](complex_dft.md)
 - [64ビット整数の因数分解](pollard_rho.md)
 - [形式的冪級数と多項式](formal_power_series.md)
 - [XOR基底](xor_basis.md)
@@ -189,6 +190,10 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 ## 幾何
 
 - [凸包](convex_hull.md)
+- [凸多角形の内外判定・接線・交差・直径と幅](convex_polygon_locator.md)
+- [半平面と凸多角形の共通部分](half_plane_intersection.md)
+- [弦や直線で切った面積と重心](polygon_chord_moments.md)
+- [凸多角形の面積を二等分する線分](polygon_area_bisectors.md)
 - [最近点対](nearest_two_points.md)
 - [円の交差](geometry_circle_intersection.md)
 - [点の内外判定](geometry_point_location.md)
@@ -209,6 +214,8 @@ APIは`sirkit`内です。短いコード例ではmain側の`using namespace sir
 
 ## その他のアルゴリズム
 
+- [区間スケジューリングと時間帯ごとの最大件数](interval_scheduling.md)
+- [単調回帰（PAVA と絶対誤差の最小化）](isotonic_regression.md)
 - [最長増加部分列（LIS）の長さ・復元・個数・位置別の候補](lis.md)
 - [挿入・削除・置換ができる最長増加部分列](dynamic_lis.md)
   - [固定した列の区間LIS](static_range_lis.md)・[一点更新と区間の広義LIS](range_nondecreasing_subsequence.md)

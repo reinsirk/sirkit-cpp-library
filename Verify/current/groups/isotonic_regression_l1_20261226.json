@@ -1,0 +1,52 @@
+{
+  "entries": [
+    {
+      "id": "isotonic_regression_l1",
+      "libraries": [
+        "Algorithm/Isotonic_Regression.cpp"
+      ],
+      "driver": "Verify/current/drivers/isotonic_regression_l1_main.cpp",
+      "title": "N - 株価の補正",
+      "problem_url": "https://atcoder.jp/contests/awc0100/tasks/awc0100_n",
+      "selection_reason": "各日の株価から日の添字を引くと、整数の狭義増加条件は非減少条件に変わる。補正前後の差は変わらないので、絶対誤差の和の最小値が求める費用になる。",
+      "coverage": [
+        "isotonic_regression_l1",
+        "重みを省略した非減少の単調回帰",
+        "最小費用"
+      ],
+      "limitations": "重み付きの列、非増加、最適解の復元、費用のオーバーフローは専用テストで調べる。",
+      "samples": [
+        {
+          "input": "5\n5 3 2 4 5\n",
+          "output": "6\n",
+          "source": "https://atcoder.jp/contests/awc0100/tasks/awc0100_n",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "7\n3 3 3 3 3 3 3\n",
+          "output": "12\n",
+          "source": "https://atcoder.jp/contests/awc0100/tasks/awc0100_n",
+          "origin": "AtCoder公式入力例2。"
+        },
+        {
+          "input": "10\n10 1 12 3 14 5 16 7 18 9\n",
+          "output": "50\n",
+          "source": "https://atcoder.jp/contests/awc0100/tasks/awc0100_n",
+          "origin": "AtCoder公式入力例3。"
+        },
+        {
+          "input": "4\n1 3 7 10\n",
+          "output": "0\n",
+          "origin": "独自例。初めから狭義増加の列では補正が不要。"
+        }
+      ],
+      "sample_checker": "tokens",
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/awc0100/submissions/81714859",
+        "https://atcoder.jp/contests/awc0100/submissions/81715740"
+      ],
+      "stamp_submission": "line"
+    }
+  ]
+}

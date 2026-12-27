@@ -1,6 +1,15 @@
 {
   "format": 1,
   "files": {
+    "Algorithm/Isotonic_Regression.cpp": {
+      "sha256": "99ddbefeca6161983225ccbf06196fee149fc51d7c1a827b7572e3e271c104e3",
+      "regions": [
+        {"line": 156, "reason": "#else は前処理指令だけの行。標準演算と拡張整数の処理はそれぞれのテストで実行した。"},
+        {"line": 178, "reason": "#else は前処理指令だけの行。標準演算と拡張整数の処理はそれぞれのテストで実行した。"},
+        {"line": 208, "reason": "#else は前処理指令だけの行。標準演算と拡張整数の処理はそれぞれのテストで実行した。"},
+        {"line": 210, "reason": "コメントだけの行で、実行時の文はない。"}
+      ]
+    },
     "Algorithm/Pair_Sum_Order.cpp": {
       "sha256": "9000cf9bddef2f5bb46ae5b7a54150e10822d6624dc256e84c91a8f45904083d",
       "regions": [
@@ -374,15 +383,33 @@
       ]
     },
     "Geometry/Circle.cpp": {
-      "sha256": "9b2a2b67de1acaf8187133240c8b0f13ad64bbd0b69843786fa9a061671a4d94",
+      "sha256": "032c57c12efae907bffd1bd752b5203ce8448a4abbb5d21b1c32546bc6122b35",
       "regions": [
-        {"line": 357, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
-        {"line": 391, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
-        {"line": 403, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"}
+        {"line": 365, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
+        {"line": 399, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
+        {"line": 411, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"}
+      ]
+    },
+    "Geometry/Half_Plane_Intersection.cpp": {
+      "sha256": "a0050c07f82d9db263c5b3e74527f9fc95ba63d3b9aab3245075258f86a74356",
+      "regions": [
+        {"line": 175, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 219, "reason": "空行のため実行時の文はない。"},
+        {"line": 228, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 238, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 256, "reason": "空行のため実行時の文はない。"},
+        {"line": 267, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 326, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 406, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 411, "reason": "#else は前処理指令だけの行。標準演算と拡張整数の処理はそれぞれのテストで実行した。"},
+        {"line": 475, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 501, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 544, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 595, "reason": "コメントだけの行で、実行時の文はない。"}
       ]
     },
     "Geometry/Line_Segment.cpp": {
-      "sha256": "ee719c87637a8978d47917a27cd41b00a070a046fcf6e594532f7e51de6bbd5b",
+      "sha256": "e10e177d6ff40ce72cc52c613d831e6309dbfbaba7838ed68f39680eb5386e21",
       "regions": [
         {"line": 81, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
         {"line": 82, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
@@ -392,7 +419,7 @@
       ]
     },
     "Geometry/Point.cpp": {
-      "sha256": "048921f684ac0575475637c0e374a71ef18b1404523acf99d2132412e6eac27f",
+      "sha256": "80701a67f975d6a2a8f877651b15d7060850ae81b4ebe04a9e3fb06e9057bade",
       "regions": [
         {"line": 55, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
         {"line": 56, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
@@ -402,13 +429,14 @@
       ]
     },
     "Geometry/Polygon.cpp": {
-      "sha256": "fc45ff428984856a7b985e67ce022964c802b3acebac7289b2a6932efb907f34",
+      "sha256": "62e962069248f6b036790bf6804ade44384bbb6c85738aaf9e788c79e71ff907",
       "regions": [
-        {"line": 80, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
-        {"line": 81, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
         {"line": 82, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
         {"line": 83, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
-        {"line": 84, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"}
+        {"line": 84, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
+        {"line": 85, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
+        {"line": 86, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
+        {"line": 457, "reason": "#else は前処理指令だけの行。標準演算と拡張整数の処理はそれぞれのテストで実行した。"}
       ]
     },
     "Geometry/angle_sort.cpp": {
@@ -425,16 +453,17 @@
       ]
     },
     "Geometry/geometory.cpp": {
-      "sha256": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375",
+      "sha256": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271",
       "regions": [
-        {"line": 1032, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
-        {"line": 1066, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
-        {"line": 1078, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
-        {"line": 116, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
-        {"line": 117, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
         {"line": 118, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
         {"line": 119, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
-        {"line": 120, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"}
+        {"line": 120, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
+        {"line": 121, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
+        {"line": 122, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
+        {"line": 949, "reason": "#else は前処理指令だけの行。標準演算と拡張整数の処理はそれぞれのテストで実行した。"},
+        {"line": 1306, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
+        {"line": 1340, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
+        {"line": 1352, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"}
       ]
     },
     "Graph/Bellman-Ford.cpp": {

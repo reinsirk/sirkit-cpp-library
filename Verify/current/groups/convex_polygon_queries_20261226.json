@@ -1,0 +1,163 @@
+{
+  "entries": [
+    {
+      "id": "convex_polygon_check",
+      "libraries": [
+        "Geometry/Convex_Polygon_Locator.cpp"
+      ],
+      "driver": "Verify/current/drivers/convex_polygon_check_main.cpp",
+      "title": "ABC266 C - Convex Quadrilateral",
+      "problem_url": "https://atcoder.jp/contests/abc266/tasks/abc266_c",
+      "selection_reason": "4頂点の順に渡した単純四角形について、すべての内角が180度未満かを判定する。",
+      "coverage": [
+        "is_convex_polygon",
+        "凹四角形の棄却"
+      ],
+      "samples": [
+        {
+          "input": "0 0\n1 0\n1 1\n0 1\n",
+          "output": "Yes\n",
+          "source": "https://atcoder.jp/contests/abc266/tasks/abc266_c",
+          "origin": "公式入力例1。"
+        },
+        {
+          "input": "0 0\n1 1\n-1 0\n1 -1\n",
+          "output": "No\n",
+          "source": "https://atcoder.jp/contests/abc266/tasks/abc266_c",
+          "origin": "公式入力例2。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc266/submissions/81714381",
+        "https://atcoder.jp/contests/abc266/submissions/81715638"
+      ],
+      "stamp_submission": "line"
+    },
+    {
+      "id": "convex_polygon_tangents",
+      "libraries": [
+        "Geometry/Convex_Polygon_Locator.cpp"
+      ],
+      "driver": "Verify/current/drivers/convex_polygon_tangents_main.cpp",
+      "title": "ABC286 Ex - Don't Swim",
+      "problem_url": "https://atcoder.jp/contests/abc286/tasks/abc286_h",
+      "selection_reason": "線分が凸多角形の内部を通るとき、両端からの接点と辺の長さを使って外側を回る最短距離を計算する。",
+      "coverage": [
+        "convex_polygon_view",
+        "segment_intersection",
+        "through_interior",
+        "tangents",
+        "辺に沿う最短経路"
+      ],
+      "samples": [
+        {
+          "input": "4\n1 1\n3 1\n3 3\n1 3\n0 2\n5 2\n",
+          "output": "5.65028153987288474496\n",
+          "source": "https://atcoder.jp/contests/abc286/tasks/abc286_h",
+          "origin": "公式入力例1。"
+        },
+        {
+          "input": "3\n0 0\n2 0\n1 10\n3 7\n10 3\n",
+          "output": "8.06225774829854965279\n",
+          "source": "https://atcoder.jp/contests/abc286/tasks/abc286_h",
+          "origin": "公式入力例2。"
+        },
+        {
+          "input": "4\n0 0\n2 0\n2 2\n0 2\n-1 0\n3 0\n",
+          "output": "4\n",
+          "origin": "独自例。線分がちょうど辺を含む場合はそのまま直進できる。"
+        }
+      ],
+      "sample_checker": "float",
+      "absolute_tolerance": 1e-06,
+      "relative_tolerance": 1e-06,
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc286/submissions/81714409",
+        "https://atcoder.jp/contests/abc286/submissions/81715642"
+      ],
+      "stamp_submission": "line"
+    },
+    {
+      "id": "convex_polygon_translations",
+      "libraries": [
+        "Geometry/Convex_Polygon_Locator.cpp",
+        "Geometry/Polygon.cpp",
+        "Geometry/Half_Plane_Intersection.cpp"
+      ],
+      "driver": "Verify/current/drivers/convex_polygon_translations_main.cpp",
+      "title": "ABC251 G - Intersection of Polygons",
+      "problem_url": "https://atcoder.jp/contests/abc251/tasks/abc251_g",
+      "selection_reason": "平行移動量の凸包上で各辺の外向き法線との内積を最小化する。移動した全多角形に含まれる条件を辺ごとにまとめ、半平面の共通部分に各点が入るかを判定する。",
+      "coverage": [
+        "convex_hull",
+        "convex_polygon_view",
+        "dot_extrema",
+        "HalfPlaneIndex::contains",
+        "平行移動の共通部分に境界を含む判定"
+      ],
+      "samples": [
+        {
+          "input": "5\n-2 -3\n0 -2\n1 0\n0 2\n-2 1\n2\n0 1\n1 0\n6\n0 0\n1 0\n0 1\n1 1\n-1 -1\n-1 -2\n",
+          "output": "Yes\nNo\nYes\nYes\nYes\nNo\n",
+          "source": "https://atcoder.jp/contests/abc251/tasks/abc251_g",
+          "origin": "公式入力例1。"
+        },
+        {
+          "input": "10\n45 100\n-60 98\n-95 62\n-95 28\n-78 -41\n-54 -92\n-8 -99\n87 -94\n98 23\n87 91\n5\n-57 -40\n-21 -67\n25 39\n-30 25\n39 -20\n16\n4 5\n-34 -8\n-63 53\n78 84\n19 -16\n64 9\n-13 7\n13 53\n-20 4\n2 -7\n3 18\n-12 10\n-69 -93\n2 9\n27 64\n-92 -100\n",
+          "output": "Yes\nYes\nNo\nNo\nYes\nNo\nYes\nNo\nYes\nYes\nYes\nYes\nNo\nYes\nNo\nNo\n",
+          "source": "https://atcoder.jp/contests/abc251/tasks/abc251_g",
+          "origin": "公式入力例2。"
+        },
+        {
+          "input": "3\n0 0\n4 0\n0 4\n3\n0 0\n2 0\n1 0\n3\n2 2\n1 1\n3 0\n",
+          "output": "Yes\nNo\nYes\n",
+          "origin": "独自例。移動量が一直線上に並び、共通部分の辺に乗る点を含む。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc251/submissions/81714419",
+        "https://atcoder.jp/contests/abc251/submissions/81715648"
+      ],
+      "stamp_submission": "line"
+    },
+    {
+      "id": "convex_polygon_diameter",
+      "libraries": [
+        "Geometry/Convex_Polygon_Locator.cpp",
+        "Geometry/Polygon.cpp"
+      ],
+      "driver": "Verify/current/drivers/convex_polygon_diameter_main.cpp",
+      "title": "Furthest Pair of Points",
+      "problem_url": "https://judge.yosupo.jp/problem/furthest_pair",
+      "selection_reason": "点集合の凸包を作り、回転キャリパー法で直径を達成する2頂点を求めて入力上の添字を返す。全点一致時は異なる2添字を返す。",
+      "coverage": [
+        "convex_hull",
+        "convex_polygon_view",
+        "diameter",
+        "全点一致と共線の点集合"
+      ],
+      "samples": [
+        {
+          "input": "4\n5\n-1 -1\n-6 4\n-9 -7\n2 5\n-7 6\n2\n1 2\n3 4\n3\n1 1\n1 1\n1 1\n2\n-1000000000 1000000000\n1000000000 -1000000000\n",
+          "output": "2 3\n0 1\n0 1\n0 1\n",
+          "source": "https://judge.yosupo.jp/problem/furthest_pair",
+          "origin": "公式入力例1。"
+        },
+        {
+          "input": "2\n4\n0 0\n-1 -1\n1 1\n-1 -1\n3\n2 3\n-1 0\n3 0\n",
+          "output": "1 2\n0 1\n",
+          "origin": "独自例。共線で端点が重複する点集合と三角形。"
+        }
+      ],
+      "acl_required": false,
+      "submission_urls": [
+        "https://judge.yosupo.jp/submission/427493",
+        "https://judge.yosupo.jp/submission/427515"
+      ],
+      "stamp_submission": "line"
+    }
+  ]
+}

@@ -17,6 +17,10 @@
 - 重みの合計を最大にするには [Weighted_Monotone_Matching.cpp](Weighted_Monotone_Matching.cpp) に添字・値・重みの組を渡します。
 - 増加してから減少する最長の山型部分列を復元するなら [Longest_Bitonic_Subsequence.cpp](Longest_Bitonic_Subsequence.cpp) です。
 
+## 単調回帰
+
+[Isotonic_Regression.cpp](Isotonic_Regression.cpp) は、入力順を保って値を直し、非減少列や非増加列を作ります。二乗誤差を最小にする PAVA は1個ずつ追加でき、絶対誤差の和を最小にする関数では最適な整数列も返します。[使い方](../Document/isotonic_regression.md)・[使用例](../Examples/isotonic_regression_example.cpp)
+
 ## ナップサック・部分和・区間の集計
 
 - [Knapsack.cpp](Knapsack.cpp) は個数制限付きナップサックを解きます。0/1ナップサックには価値を添字にする方法と、重さと価値の候補を絞る方法も使えます。[重さと価値に応じた選び方](../Document/knapsack.md)
@@ -55,7 +59,8 @@
 | [Dynamic_LIS.cpp](Dynamic_LIS.cpp) | [挿入・削除・置換後のLIS長（ローカル検証）](../Verify/current/submissions/dynamic_lis_edits.cpp) |
 | [Concave_Min_Plus_Convolution.cpp](Concave_Min_Plus_Convolution.cpp) | [Min Plus Convolution (Concave and Arbitrary)](../Verify/current/submissions/min_plus_convolution_concave_arbitrary.cpp) |
 | [Common_Interval_Decomposition.cpp](Common_Interval_Decomposition.cpp) | [Common Interval Decomposition Tree](../Verify/current/submissions/common_interval_decomposition_tree.cpp) |
-| [Interval_Scheduling.cpp](Interval_Scheduling.cpp) | [Meeting Room Reservation](../Verify/current/submissions/interval_schedule_max_weight.cpp)<br>[Interval Scheduling Problem](../Verify/current/submissions/interval_schedule_max_count.cpp) |
+| [Interval_Scheduling.cpp](Interval_Scheduling.cpp) | [Meeting Room Reservation](../Verify/current/submissions/interval_schedule_max_weight.cpp)<br>[Interval Scheduling Problem](../Verify/current/submissions/interval_schedule_max_count.cpp)<br>[UTPC 2012 H - 区間スケジューリングクエリ](../Verify/current/submissions/interval_schedule_queries.cpp) |
+| [Isotonic_Regression.cpp](Isotonic_Regression.cpp) | [ABC341 G - Highest Ratio](../Verify/current/submissions/isotonic_regression.cpp)<br>[AWC0100 N - 株価の補正](../Verify/current/submissions/isotonic_regression_l1.cpp) |
 | [Parallel_Binary_Search.cpp](Parallel_Binary_Search.cpp) | [Stamp Rally](../Verify/current/submissions/parallel_binary_search_stamp_rally.cpp) |
 | [Range_Mex.cpp](Range_Mex.cpp) | [Mex Min](../Verify/current/submissions/range_mex_min.cpp)<br>[Mex Ranges](../Verify/current/submissions/subarray_mex_histogram.cpp) |
 | [Rollback_LIS.cpp](Rollback_LIS.cpp) | [LIS on Tree](../Verify/current/submissions/rollback_lis_tree.cpp) |

@@ -135,7 +135,13 @@ def main() -> int:
         headers, pieces = load_sources(options.components_dir)
         failures = []
         for relative, roots in TARGETS.items():
-            content = "// SPDX-License-Identifier: CC0-1.0\n" + headers + "\n"
+            content = "// SPDX-License-Identifier: CC0-1.0\n"
+            if "convex_polygon_locator" in roots:
+                content += "// 参考（凸多角形の単調性と回転キャリパー法）: https://info.atcoder.jp/entry/algorithm_lectures/convex_polygon\n"
+                content += "#include <span>\n"
+            if "polygon" in roots:
+                content += "#include <bit>\n"
+            content += headers + "\n"
             content += "\n".join(pieces[name] for name in dependency_order(roots))
             content = render_api_overview(content, DOCUMENTS[relative])
             content = wrap_source(content)
