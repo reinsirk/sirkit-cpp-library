@@ -1,0 +1,48 @@
+{
+  "entries": [
+    {
+      "id": "isotonic_regression",
+      "libraries": [
+        "Algorithm/Isotonic_Regression.cpp"
+      ],
+      "driver": "Verify/current/drivers/isotonic_regression_main.cpp",
+      "title": "G - Highest Ratio",
+      "problem_url": "https://atcoder.jp/contests/abc341/tasks/abc341_g",
+      "selection_reason": "列を右から1個ずつ追加して非減少の単調回帰を行う。末尾ブロックの平均が、今回追加した位置を左端とする区間の平均の最大値になる。",
+      "coverage": [
+        "IntegerPAVA",
+        "push",
+        "blocks",
+        "quotient_remainder",
+        "平均の比較と複数ブロックの併合"
+      ],
+      "limitations": "重み付きの列、非増加、実数入力、各位置への展開は専用テストで調べる。",
+      "samples": [
+        {
+          "input": "5\n1 1 4 5 3\n",
+          "output": "2.80000000\n3.33333333\n4.50000000\n5.00000000\n3.00000000\n",
+          "source": "https://atcoder.jp/contests/abc341/tasks/abc341_g",
+          "origin": "AtCoder公式入力例1。"
+        },
+        {
+          "input": "3\n999999 1 1000000\n",
+          "output": "999999.00000000\n500000.50000000\n1000000.00000000\n",
+          "source": "https://atcoder.jp/contests/abc341/tasks/abc341_g",
+          "origin": "AtCoder公式入力例2。"
+        },
+        {
+          "input": "7\n2 2 2 2 2 2 2\n",
+          "output": "2\n2\n2\n2\n2\n2\n2\n",
+          "origin": "独自例。同じ平均が続く。"
+        }
+      ],
+      "sample_checker": "float",
+      "acl_required": false,
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc341/submissions/81714862",
+        "https://atcoder.jp/contests/abc341/submissions/81715741"
+      ],
+      "stamp_submission": "line"
+    }
+  ]
+}

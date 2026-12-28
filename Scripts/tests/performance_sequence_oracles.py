@@ -13,6 +13,264 @@ def _answers(values):
     return " ".join(map(str, values))
 
 
+def _interval_set_intersections(rows):
+    n, m = _bytes_as_ints(rows[0])
+    assert 2 <= n <= 200000 and 2 <= m <= 200000
+    events = [_bytes_as_ints(s) for s in rows[1:m + 1]]
+    q = int(rows[m + 1])
+    assert 1 <= q == len(rows) - m - 2 <= 200000
+    answers = []
+    for row in rows[m + 2:]:
+        a, b = _bytes_as_ints(row)
+        assert 1 <= a < b <= n
+        last, total = 0, 0
+        inside = set()
+        for t, person in events:
+            assert last < t <= 10**9 and 1 <= person <= n
+            if a in inside and b in inside:
+                total += t - last
+            inside.symmetric_difference_update({person})
+            last = t
+        assert not inside
+        answers.append(total)
+    return _answers(answers)
+
+
+def _lcs_automaton(rows):
+    n, m = _bytes_as_ints(rows[0])
+    pattern = rows[1]
+    assert 1 <= n == len(pattern) <= 10 and 1 <= m <= 100
+    assert all("a" <= c <= "z" for c in pattern)
+    # Explicit sets of common subsequences, independently of any LCS length recurrence.
+    possible = {""}
+    for c in pattern:
+        possible |= {s + c for s in possible}
+    dp = {frozenset([""]): 1}
+    for _ in range(m):
+        updated = {}
+        for common, ways in dp.items():
+            for c in "abcdefghijklmnopqrstuvwxyz":
+                dest = common.union(s + c for s in common if s + c in possible)
+                updated[dest] = updated.get(dest, 0) + ways
+        dp = updated
+    result = [0] * (n + 1)
+    for common, ways in dp.items():
+        result[max(map(len, common))] += ways
+    return _answers(x % 998244353 for x in result)
+
+
+def _extrema_partition(rows):
+    n = int(rows[0])
+    values = _bytes_as_ints(rows[1])
+    assert 2 <= n == len(values) <= 200000 and all(1 <= x <= 10**9 for x in values)
+    dp = [0, 10**30]
+    for right in range(2, n + 1):
+        dp.append(min(dp[left] + max(values[left:right]) - min(values[left:right])
+                      for left in range(right - 1)))
+    return str(dp[n])
+
+
+def _approximate_tandem_repeats(rows):
+    n = int(rows[0])
+    values = _bytes_as_ints(rows[1])
+    assert 2 <= n == len(values) <= 200000 and all(1 <= x <= 10**9 for x in values)
+    return str(sum(sum(values[i] != values[i + d] for i in range(l, l + d)) == 1
+                   for l in range(n) for d in range(1, (n - l) // 2 + 1)))
+
+
+def _bounded_linear_equation(rows):
+    n, a, b, c, t = _bytes_as_ints(rows[0])
+    assert 1 <= n <= 10**6 and 1 <= min(a, b, c) <= max(a, b, c) <= 10**9 and 1 <= t <= 3 * 10**15
+    return str(sum(a * i + b * j + c * k == t for i, j, k in product(range(1, n + 1), repeat=3)))
+
+
+def _convolution_recurrence(rows):
+    n, m, t = _bytes_as_ints(rows[0])
+    assert 2 <= n <= 10 and 1 <= t <= 40000 and 1 <= m <= 10 and len(rows) == 1 + 2 * m
+    edges = {}
+    for i in range(m):
+        u, v = _bytes_as_ints(rows[1 + 2 * i])
+        assert 1 <= u < v <= n and (u, v) not in edges
+        w = _bytes_as_ints(rows[2 + 2 * i])
+        assert len(w) == t and all(0 <= x < 998244353 for x in w)
+        edges[u, v] = w
+    dp = [[0] * (n + 1) for _ in range(t + 1)]
+    dp[0][1] = 1
+    for time in range(t):
+        for (u, v), w in edges.items():
+            for delay in range(1, t - time + 1):
+                dp[time + delay][v] += dp[time][u] * w[delay - 1]
+                dp[time + delay][u] += dp[time][v] * w[delay - 1]
+    return str(dp[t][1] % 998244353)
+
+
+def _inverse_manacher(rows):
+    n = int(rows[0])
+    a = _bytes_as_ints(rows[1])
+    assert 1 <= n == len(a) <= 200000 and all(0 <= x <= min(i, n - 1 - i) for i, x in enumerate(a))
+    for word in product(range(1, n + 1), repeat=n):
+        for i, required in enumerate(a):
+            r = 0
+            while i > r and i + r + 1 < n and word[i - r - 1] == word[i + r + 1]:
+                r += 1
+            if r != required:
+                break
+        else:
+            return "Yes " + _answers(word)
+    return "No"
+
+
+def _end_edit_dictionary(rows):
+    assert 1 <= int(rows[0]) == len(rows) - 1 <= 200000
+    assert sum(map(len, rows[1:])) <= 200000
+    previous = [""]
+    result = []
+    for word in rows[1:]:
+        assert word and all("a" <= ch <= "z" for ch in word)
+        best = len(word)
+        for original in previous:
+            common = 0
+            while common < min(len(word), len(original)) and word[common] == original[common]:
+                common += 1
+            best = min(best, len(word) + len(original) - 2 * common)
+        result.append(best)
+        previous.append(word)
+    return _answers(result)
+
+
+def _range_threshold_pairing(rows):
+    n = int(rows[0])
+    a = _bytes_as_ints(rows[1])
+    assert 2 <= n == len(a) <= 200000 and 1 <= a[0] and a[-1] <= 10**9 and a == sorted(a)
+    assert 1 <= int(rows[2]) == len(rows) - 3 <= 200000
+
+    # Enumerate all matchings, without assuming that the two blocks are disjoint.
+    def solve(values):
+        if len(values) < 2:
+            return 0
+        best = solve(values[1:])
+        for j in range(1, len(values)):
+            if 2 * values[0] <= values[j]:
+                best = max(best, 1 + solve(values[1:j] + values[j+1:]))
+        return best
+
+    answers = []
+    for query in rows[3:]:
+        l, r = _bytes_as_ints(query)
+        assert 1 <= l < r <= n
+        answers.append(str(solve(a[l-1:r])))
+    return " ".join(answers)
+
+
+def _grid_list_colorings(rows):
+    h, w = _bytes_as_ints(rows[0])
+    given = "".join(rows[1:])
+    assert 1 <= h * w == len(given) <= 200 and set(given) <= set("123?")
+    grid = list(given)
+
+    def solve(i):
+        if i == len(grid):
+            return 1
+        choices = "123" if given[i] == "?" else given[i]
+        total = 0
+        for ch in choices:
+            if (i % w and grid[i - 1] == ch) or (i >= w and grid[i - w] == ch):
+                continue
+            grid[i] = ch
+            total += solve(i + 1)
+        return total
+
+    return str(solve(0) % 998244353)
+
+
+def _lis_point_replacements(rows):
+    n = int(rows[0])
+    a = _bytes_as_ints(rows[1])
+    assert 1 <= n == len(a) <= 200000 and all(1 <= x <= 10**9 for x in a)
+    # Only comparisons with input values affect a subsequence.
+    candidates = {x + delta for x in a for delta in (-1, 0, 1)}
+    answer = 0
+    for i in range(n):
+        for x in candidates:
+            b = a[:i] + [x] + a[i + 1:]
+            lengths = []
+            for j, value in enumerate(b):
+                lengths.append(1 + max((lengths[k] for k in range(j) if b[k] < value), default=0))
+            answer = max(answer, max(lengths))
+    return str(answer)
+
+
+def _prefix_pair_mo(rows):
+    n, k = int(rows[0]), int(rows[3])
+    a, b = _bytes_as_ints(rows[1]), _bytes_as_ints(rows[2])
+    assert 1 <= n == len(a) == len(b) <= 100000 and 1 <= k == len(rows) - 4 <= 10000
+    assert all(0 <= value <= 2 * 10**8 for value in a + b)
+    result = []
+    for row in rows[4:]:
+        x, y = _bytes_as_ints(row)
+        assert 1 <= x <= n and 1 <= y <= n
+        result.append(sum(abs(u - v) for u in a[:x] for v in b[:y]))
+    return _answers(result)
+
+
+def _range_knapsack(rows):
+    n = int(rows[0])
+    items = [_bytes_as_ints(row) for row in rows[1:n + 1]]
+    assert 1 <= n <= 20000 and all(1 <= w <= 500 and 1 <= v <= 10**9 for w, v in items)
+    assert 1 <= int(rows[n + 1]) == len(rows) - n - 2 <= 200000
+    result = []
+    for row in rows[n + 2:]:
+        l, r, c = _bytes_as_ints(row)
+        assert 1 <= l <= r <= n and 1 <= c <= 500
+        dp = [0] * (c + 1)
+        for weight, value in items[l - 1:r]:
+            for j in range(c, weight - 1, -1):
+                dp[j] = max(dp[j], dp[j - weight] + value)
+        result.append(dp[c])
+    return _answers(result)
+
+
+def _dominance_chain_cover(rows):
+    points = [tuple(_bytes_as_ints(r)) for r in rows[1:]]
+    assert 1 <= int(rows[0]) == len(points) == len(set(points)) <= 300000
+    assert all(0 <= a <= 300000 for p in points for a in p)
+    # Enumerate the largest set of mutually incompatible catches.
+    for k in range(len(points), 0, -1):
+        for part in combinations(points, k):
+            if all(abs(x - y) > abs(t - s) for (t, x), (s, y) in combinations(part, 2)):
+                return str(k)
+
+
+def _grouped_isotonic_regression(rows):
+    points = [_bytes_as_ints(row) for row in rows[1:]]
+    assert 1 <= int(rows[0]) == len(points) == len({x for x, _ in points}) <= 200000
+    assert all(0 <= x <= 10**9 and 1 <= c <= 8 for x, c in points)
+    groups = {}
+    for x, c in sorted(points):
+        groups.setdefault(c, []).append(x)
+    # Enumerate left endpoints directly, keeping occupied integer positions disjoint.
+    n = len(points)
+    upper = max(x for x, _ in points) + n
+    best = 10**30
+    for order in permutations(groups.values()):
+        dp = {-n: 0}
+        for group in order:
+            nxt = {}
+            for start in range(-n, upper + 1):
+                prior = min((v for pos, v in dp.items() if pos <= start), default=10**30)
+                nxt[start + len(group)] = prior + sum(abs(start + i - x) for i, x in enumerate(group))
+            dp = nxt
+        best = min(best, min(dp.values()))
+    return str(best)
+
+
+def _isotonic_regression(rows):
+    n = int(rows[0])
+    a = _bytes_as_ints(rows[1])
+    assert 1 <= n == len(a) <= 200000 and all(1 <= x <= 1000000 for x in a)
+    return _answers(max(sum(a[i:j]) / (j - i) for j in range(i + 1, n + 1)) for i in range(n))
+
+
 def _interval_schedule(rows):
     n, _ = _bytes_as_ints(rows[0])
     jobs = [_bytes_as_ints(row) for row in rows[1:n + 1]]
@@ -1224,6 +1482,21 @@ def _edit_alignment(lines):
 
 
 _CHECKS = {
+    "bounded_linear_equation": _bounded_linear_equation,
+    "convolution_recurrence": _convolution_recurrence,
+    "inverse_manacher": _inverse_manacher,
+    "end_edit_dictionary": _end_edit_dictionary,
+    "range_threshold_pairing": _range_threshold_pairing,
+    "grid_list_colorings": _grid_list_colorings,
+    "lis_point_replacements": _lis_point_replacements,
+    "extrema_partition": _extrema_partition,
+    "approximate_tandem_repeats": _approximate_tandem_repeats,
+    "lcs_automaton": _lcs_automaton,
+    "interval_set_intersections": _interval_set_intersections,
+    "prefix_pair_mo": _prefix_pair_mo,
+    "range_knapsack": _range_knapsack,
+    "dominance_chain_cover": _dominance_chain_cover,
+    "grouped_isotonic_regression": _grouped_isotonic_regression,
     "radix_select": _median,
     "small_sort": _median,
     "sorted_matrix_selection": _sorted_matrix_selection,
@@ -1282,6 +1555,7 @@ _CHECKS = {
     "edit_alignment_sequence_matching": _edit_alignment,
     "adjacent_swap_distance": _adjacent_swap,
     "interval_lis": _interval_lis,
+    "isotonic_regression": _isotonic_regression,
     "interval_schedule_max_weight": _interval_schedule,
     "lis_count": _lis_count,
     "modular_pair_sum_order": _modular_pair_sum,

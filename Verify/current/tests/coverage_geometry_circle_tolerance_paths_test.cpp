@@ -6,12 +6,26 @@
 
 #include <cassert>
 #include <cmath>
+#include <cstdint>
 #include <limits>
 #include <stdexcept>
+#include <type_traits>
 #include <vector>
 
 namespace {
 using namespace sirkit::geo;
+
+template<class T>
+void translated_radius() {
+    if constexpr (std::is_integral_v<T>) {
+        // 整数での平行移動は半径を変えない。各座標を先に実数にすると差が消え得る。
+        constexpr T x = std::numeric_limits<T>::max(), y = std::numeric_limits<T>::lowest();
+        const Point<T, T> center{x, y}, boundary{T(x - 3), T(y + 4)};
+        const Circle circle{{0, 0}, center.dist(boundary)};
+        assert(circle.radius == 5);
+        assert(contains(circle, {-3, 4}, Epsilon{0, 0}) == Location::Boundary);
+    }
+}
 
 template<class Operation>
 void rejects(Operation operation) {
@@ -26,6 +40,10 @@ void rejects(Operation operation) {
 
 int main() {
     using namespace sirkit::geo;
+    translated_radius<std::int64_t>();
+#if defined(__SIZEOF_INT128__)
+    translated_radius<__int128_t>();
+#endif
     const PointI p{3, 4}, origin{0, 0}, raised{3, 5};
     assert(p.dist(origin) == 5);
     assert((origin.orient(PointI{1, 0}, PointI{0, 1}) == 1));

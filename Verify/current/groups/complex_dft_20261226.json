@@ -1,0 +1,40 @@
+{
+  "entries": [
+    {
+      "id": "complex_dft_abc291_g",
+      "libraries": [
+        "Math/Complex_DFT.cpp"
+      ],
+      "driver": "Verify/current/drivers/complex_dft_abc291_g_main.cpp",
+      "title": "G - OR Sum",
+      "problem_url": "https://atcoder.jp/contests/abc291/tasks/abc291_g",
+      "selection_reason": "各ビットが両方の列で 0 になる位置の個数を、全シフトについて巡回畳み込みで求める。任意長の複素DFTとその逆変換を使う。",
+      "coverage": [
+        "ComplexDFT",
+        "forward",
+        "inverse",
+        "同じ長さの変換を反復する巡回畳み込み"
+      ],
+      "limitations": "各周波数の値と並び順、数値誤差、空列、コピーと移動は専用テストで調べる。",
+      "samples": [
+        {
+          "input": "3\n0 1 3\n0 2 3\n",
+          "output": "8\n",
+          "source": "https://atcoder.jp/contests/abc291/tasks/abc291_g",
+          "origin": "ABC291 G 公式例1"
+        },
+        {
+          "input": "5\n1 6 1 4 3\n0 6 4 0 1\n",
+          "output": "23\n",
+          "source": "https://atcoder.jp/contests/abc291/tasks/abc291_g",
+          "origin": "ABC291 G 公式例2"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc291/submissions/81714379"
+      ]
+    }
+  ]
+}

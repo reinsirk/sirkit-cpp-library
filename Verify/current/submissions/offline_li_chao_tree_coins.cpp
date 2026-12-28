@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 74e8f4fbc9c6bd08684fb448c8f8cf386a8fd5b10d99e5638f09dcd1f3274407
+// Verify-SHA256: 3bb20d1a514b3dcdc77483e27032c8151778c8520d07b73f81fcd329c0868c2a
 // Verify: https://atcoder.jp/contests/iroha2019-day4/tasks/iroha2019_day4_l
-// Submission: https://atcoder.jp/contests/iroha2019-day4/submissions/81193817
+// Submission: https://atcoder.jp/contests/iroha2019-day4/submissions/81729431
 
 // Library: DataStructure/Offline_Li_Chao_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -127,77 +127,153 @@ public:
 
     [[nodiscard]] std::vector<std::optional<value_type>> solve() const
     {
-        if (queries_.empty())
+        const auto q = queries_.size();
+        std::vector<std::optional<value_type>> answers(q);
+        if (q == 0)
         {
-            return {};
-        }
-        const std::size_t capacity = std::vector<std::size_t>().max_size();
-        const std::size_t base = detail::offline_li_chao_time_base(queries_.size(), capacity);
-        std::vector<std::size_t> offsets(2 * base + 1);
-        visit_intervals(base, [&](std::size_t node, id_type)
-                        {
-                            detail::offline_li_chao_add_count(offsets[node + 1], 1, capacity);
-                        });
-        for (std::size_t node = 1; node < offsets.size(); ++node)
-        {
-            detail::offline_li_chao_add_count(offsets[node], offsets[node - 1], capacity);
-        }
-        std::vector<id_type> ids(offsets.back());
-        {
-            auto cursor = offsets;
-            visit_intervals(base, [&](std::size_t node, id_type id)
-                            {
-                                ids[cursor[node]++] = id;
-                            });
+            return answers;
         }
 
-        auto coordinates = queries_;
-        std::ranges::sort(coordinates);
-        coordinates.erase(std::unique(coordinates.begin(), coordinates.end()), coordinates.end());
-        const auto index = [&](const X &x)
-        {
-            return static_cast<std::size_t>(std::ranges::lower_bound(coordinates, x) - coordinates.begin());
-        };
-        std::vector<std::pair<std::size_t, std::size_t>> domains;
-        domains.reserve(functions_.size());
+        // 短い期間は時間木を使わずに照会点で直接比べる。
+        std::size_t begin = q, end = 0;
+
         for (const auto &record : functions_)
         {
-            domains.push_back(record.domain ? std::pair{index(record.domain->first), index(record.domain->second)}
-                                            : std::pair{std::size_t{0}, coordinates.size()});
-        }
-        SpatialTree storage(functions_, coordinates);
-        // 時間木の葉を左からたどり、照会順に結果を追加する。
-        std::vector<std::optional<value_type>> answers;
-        answers.reserve(queries_.size());
-        const auto search = [&](const auto &visit, std::size_t node) -> void
-        {
-            if (node >= base && node - base >= queries_.size())
+            const auto last = std::min(record.finish, q);
+            if (last - record.start < kShort)
             {
-                return;
-            }
-            const auto before = storage.snapshot();
-            for (auto position = offsets[node]; position < offsets[node + 1]; ++position)
-            {
-                const auto id = ids[position];
-                const auto [left, right] = domains[id];
-                if (left < right)
-                {
-                    storage.add(left, right, id);
-                }
-            }
-            if (node >= base)
-            {
-                const auto time = node - base;
-                answers.push_back(storage.get_min(index(queries_[time])));
+                direct(record, record.start, last, answers);
             }
             else
             {
-                visit(visit, 2 * node);
-                visit(visit, 2 * node + 1);
+                begin = std::min(begin, record.start);
+                end = std::max(end, last);
             }
-            storage.roll_back(before);
+        }
+        if (begin == q)
+        {
+            return answers;
+        }
+
+        std::vector<X> coordinates(queries_.begin() + begin, queries_.begin() + end);
+        if (!std::ranges::is_sorted(coordinates))
+        {
+            std::ranges::sort(coordinates);
+        }
+        coordinates.erase(std::unique(coordinates.begin(), coordinates.end()), coordinates.end());
+        const auto index = [&](const X &x)
+        {
+            if (!(coordinates.front() < x))
+            {
+                return std::size_t{0};
+            }
+            if (coordinates.back() < x)
+            {
+                return coordinates.size();
+            }
+            auto offset = std::size_t{0};
+            for (auto n = coordinates.size(); n > 1; n -= n / 2)
+            {
+                const auto step = n / 2;
+                offset += (coordinates[offset + step] < x) ? step : 0;
+            }
+            return offset + 1;
         };
-        search(search, 1);
+        std::vector<std::size_t> points;
+        points.reserve(end - begin);
+        for (auto t = begin; t < end; ++t)
+        {
+            points.push_back(index(queries_[t]));
+        }
+
+        SpatialTree tree(functions_, coordinates);
+        const auto answer = [&](std::size_t t)
+        {
+            tree.query(points[t - begin], answers[t]);
+        };
+        std::vector<Range> middle;
+        // 最初から有効な関数は、消える時刻ごとにつないで逆順に処理する。
+        std::vector<id_type> heads(end - begin + 1, kEmpty), next(functions_.size());
+        // 時間順の走査では、同時に消える関数だけを一緒に扱う。
+        // 終了時刻の違う関数が重なるときは短い区間を直接評価し、残りを時間木へ送る。
+        auto time = begin, until = begin;
+        for (id_type id = 0; id < functions_.size(); ++id)
+        {
+            const auto &record = functions_[id];
+            const auto last = std::min(record.finish, q);
+            if (last - record.start < kShort)
+            {
+                continue;
+            }
+            if (record.start == begin)
+            {
+                next[id] = heads[last - begin];
+                heads[last - begin] = id;
+                continue;
+            }
+            if (record.start < until && last != until && last - record.start < 2 * kBlock)
+            {
+                direct(record, record.start, last, answers);
+                continue;
+            }
+            const auto left = record.domain ? index(record.domain->first) : 0;
+            const auto right = record.domain ? index(record.domain->second) : coordinates.size();
+            if (left == right)
+            {
+                continue;
+            }
+            if (record.start >= until || last == until)
+            {
+                // 次の組を始める前に、今の組の照会を済ませて一括で戻す。
+                if (last != until)
+                {
+                    while (time < until)
+                    {
+                        answer(time++);
+                    }
+                    tree.restart(last != end);
+                    time = record.start;
+                    until = last;
+                }
+                while (time < record.start)
+                {
+                    answer(time++);
+                }
+                tree.add(left, right, id);
+            }
+            else
+            {
+                const auto a = (record.start + kBlock - 1) / kBlock;
+                const auto b = last / kBlock;
+                direct(record, record.start, a * kBlock, answers);
+                direct(record, b * kBlock, last, answers);
+                middle.push_back({id, left, right, a, b});
+            }
+        }
+        while (time < until)
+        {
+            answer(time++);
+        }
+        tree.reset(false);
+        for (auto t = end; t > begin; --t)
+        {
+            for (auto id = heads[t - begin]; id != kEmpty; id = next[id])
+            {
+                const auto &domain = functions_[id].domain;
+                const auto left = domain ? index(domain->first) : 0;
+                const auto right = domain ? index(domain->second) : coordinates.size();
+                if (left != right)
+                {
+                    tree.add(left, right, id);
+                }
+            }
+            answer(t - 1);
+        }
+        if (!middle.empty())
+        {
+            tree.reset(true);
+            solve_blocks(tree, middle, end / kBlock, answer);
+        }
         return answers;
     }
 
@@ -220,8 +296,21 @@ private:
     {
     public:
         SpatialTree(const std::vector<Record> &records, const std::vector<X> &coordinates)
-            : records_(records), x_(coordinates), nodes_(4 * coordinates.size(), kEmpty)
+            : records_(records), x_(coordinates), base_(std::bit_ceil(coordinates.size())), nodes_(2 * base_, kEmpty)
         {
+        }
+
+        void restart(bool rollback)
+        {
+            roll_back(0);
+            rollback_ = rollback;
+        }
+
+        void reset(bool rollback)
+        {
+            journal_.clear();
+            std::ranges::fill(nodes_, kEmpty);
+            rollback_ = rollback;
         }
 
         [[nodiscard]] std::size_t snapshot() const noexcept
@@ -241,37 +330,39 @@ private:
 
         void add(std::size_t first, std::size_t last, id_type id)
         {
-            add_segment(1, 0, x_.size(), first, last, id);
+            // 完全二分木の余りの葉には最後の照会座標を割り当てる。
+            if (last == x_.size())
+            {
+                if (first == 0)
+                {
+                    add_line(1, 0, base_, id);
+                    return;
+                }
+                last = base_;
+            }
+            auto a = base_ + first, b = base_ + last;
+            for (std::size_t width = 1; a < b; width *= 2, a /= 2, b /= 2)
+            {
+                if (a & 1)
+                {
+                    add_line(a++, first, first + width, id);
+                    first += width;
+                }
+                if (b & 1)
+                {
+                    add_line(--b, last - width, last, id);
+                    last -= width;
+                }
+            }
         }
 
-        [[nodiscard]] std::optional<value_type> get_min(std::size_t point) const
+        void query(std::size_t point, std::optional<value_type> &best) const
         {
-            std::optional<value_type> best;
-            std::size_t node = 1, left = 0, right = x_.size();
-            for (;;)
+            for (auto node = base_ + point; node; node /= 2)
             {
                 if (nodes_[node] != kEmpty)
                 {
-                    auto candidate = eval(nodes_[node], point);
-                    if (!best || candidate < *best)
-                    {
-                        best.emplace(std::move(candidate));
-                    }
-                }
-                if (right - left == 1)
-                {
-                    return best;
-                }
-                const auto middle = left + (right - left) / 2;
-                node *= 2;
-                if (point < middle)
-                {
-                    right = middle;
-                }
-                else
-                {
-                    left = middle;
-                    ++node;
+                    consider(best, eval(nodes_[node], point));
                 }
             }
         }
@@ -279,12 +370,15 @@ private:
     private:
         [[nodiscard]] value_type eval(id_type id, std::size_t point) const
         {
-            return records_[id].function(x_[point]);
+            return records_[id].function(x_[std::min(point, x_.size() - 1)]);
         }
 
         void write(std::size_t node, id_type id)
         {
-            journal_.emplace_back(node, nodes_[node]);
+            if (rollback_)
+            {
+                journal_.emplace_back(node, nodes_[node]);
+            }
             nodes_[node] = id;
         }
 
@@ -324,58 +418,118 @@ private:
             }
         }
 
-        void add_segment(std::size_t node, std::size_t left, std::size_t right,
-                         std::size_t first, std::size_t last, id_type id)
-        {
-            if (first <= left && right <= last)
-            {
-                add_line(node, left, right, id);
-                return;
-            }
-            const auto middle = left + (right - left) / 2;
-            if (first < middle)
-            {
-                add_segment(2 * node, left, middle, first, last, id);
-            }
-            if (middle < last)
-            {
-                add_segment(2 * node + 1, middle, right, first, last, id);
-            }
-        }
-
         const std::vector<Record> &records_;
         const std::vector<X> &x_;
+        std::size_t base_;
+        bool rollback_ = false;
         std::vector<id_type> nodes_;
         std::vector<std::pair<std::size_t, id_type>> journal_;
     };
+
+    static constexpr std::size_t kBlock = 64;
+    static constexpr std::size_t kShort = 8;
+
+    struct Range
+    {
+        id_type id;
+        std::size_t left, right, first, last;
+    };
+
+    static void consider(std::optional<value_type> &best, value_type candidate)
+    {
+        if (!best || candidate < *best)
+        {
+            best.emplace(std::move(candidate));
+        }
+    }
+
+    void direct(const Record &record, std::size_t first, std::size_t last, std::vector<std::optional<value_type>> &answers) const
+    {
+        for (auto t = first; t < last; ++t)
+        {
+            const auto &x = queries_[t];
+            if (!record.domain || (!(x < record.domain->first) && x < record.domain->second))
+            {
+                consider(answers[t], record.function(x));
+            }
+        }
+    }
+
+    // 時間木の葉は kBlock 個の連続した照会。端数は direct で処理済み。
+    template <class Answer>
+    static void solve_blocks(SpatialTree &tree, const std::vector<Range> &ranges, std::size_t blocks, Answer answer)
+    {
+        const auto capacity = std::vector<std::size_t>().max_size();
+        const auto base = detail::offline_li_chao_time_base(blocks, capacity);
+        std::vector<std::size_t> offsets(2 * base + 1);
+        const auto split = [&](const Range &r, auto visit)
+        {
+            auto l = base + r.first, h = base + r.last;
+            for (; l < h; l /= 2, h /= 2)
+            {
+                if (l & 1)
+                {
+                    visit(l++);
+                }
+                if (h & 1)
+                {
+                    visit(--h);
+                }
+            }
+        };
+        for (const auto &r : ranges)
+        {
+            split(r, [&](auto node)
+                  {
+                      detail::offline_li_chao_add_count(offsets[node], 1, capacity);
+                  });
+        }
+        for (std::size_t i = 1; i < offsets.size(); ++i)
+        {
+            detail::offline_li_chao_add_count(offsets[i], offsets[i - 1], capacity);
+        }
+        // 累積した終端を右から埋める。処理後の offsets は各節点の先頭を指す。
+        std::vector<std::size_t> ids(offsets.back());
+        for (auto i = ranges.size(); i > 0; --i)
+        {
+            split(ranges[i - 1], [&](auto node)
+                  {
+                      ids[--offsets[node]] = i - 1;
+                  });
+        }
+
+        const auto search = [&](const auto &visit, std::size_t node) -> void
+        {
+            const auto before = tree.snapshot();
+            for (auto i = offsets[node]; i < offsets[node + 1]; ++i)
+            {
+                const auto &r = ranges[ids[i]];
+                tree.add(r.left, r.right, r.id);
+            }
+            if (node < base)
+            {
+                visit(visit, 2 * node);
+                visit(visit, 2 * node + 1);
+            }
+            // 区間を割り当てた葉だけが有効な照会範囲内にある。
+            else if (tree.snapshot() != 0)
+            {
+                const auto first = (node - base) * kBlock;
+                for (auto t = first; t < first + kBlock; ++t)
+                {
+                    answer(t);
+                }
+            }
+            tree.roll_back(before);
+        };
+        search(search, 1);
+    }
 
     id_type add(Function function, std::optional<std::pair<X, X>> domain)
     {
         const auto id = functions_.size();
         functions_.push_back({std::move(function), std::move(domain), queries_.size(), kOngoing});
         return id;
-    }
-
-    template <class Visitor>
-    void visit_intervals(std::size_t base, Visitor visit) const
-    {
-        for (id_type id = 0; id < functions_.size(); ++id)
-        {
-            const auto &record = functions_[id];
-            auto left = base + record.start;
-            auto right = base + (record.finish == kOngoing ? queries_.size() : record.finish);
-            for (; left < right; left /= 2, right /= 2)
-            {
-                if (left & 1)
-                {
-                    visit(left++, id);
-                }
-                if (right & 1)
-                {
-                    visit(--right, id);
-                }
-            }
-        }
     }
 
     std::vector<Record> functions_;

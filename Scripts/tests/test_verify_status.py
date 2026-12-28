@@ -49,6 +49,11 @@ class VerifyStatusTest(unittest.TestCase):
     def row(self):
         return status.build_status(self.root)["entries"][0]
 
+    def manifest_status(self):
+        with status.repository(self.root):
+            entry, = status.prepare_verify.prepare(check=False)
+            return entry["judge_status"]
+
     def cli(self, *args):
         return subprocess.run([sys.executable, str(Path(status.__file__)), "--root", str(self.root), *args],
                               capture_output=True, text=True)
@@ -58,6 +63,7 @@ class VerifyStatusTest(unittest.TestCase):
         self.journal([old])
         row = self.row()
         self.assertEqual(row["status"], "tests_changed")
+        self.assertNotEqual(self.manifest_status(), "AC")
         self.assertTrue(row["submission_required"])
         self.assertNotIn("time_ms", row["judgement"])
         self.journal([self.record(is_latest=True, history=[old])])
@@ -273,6 +279,7 @@ class VerifyStatusTest(unittest.TestCase):
         record["matched_current_generation"] = True
         self.journal([record])
         self.assertEqual(self.row()["status"], "source_changed")
+        self.assertNotEqual(self.manifest_status(), "AC")
         self.assertNotIn("time_ms", self.row()["judgement"])
 
     def test_library_driver_and_io_changes_require_resubmission(self):
@@ -357,6 +364,7 @@ class VerifyStatusTest(unittest.TestCase):
                               {"reason": "old record", "record": self.record()}]
         self.journal([current])
         self.assertEqual(self.row()["status"], "current_ac")
+        self.assertEqual(self.manifest_status(), "AC")
 
     def test_other_id_history_is_not_evidence(self):
         current = self.record()
@@ -372,6 +380,7 @@ class VerifyStatusTest(unittest.TestCase):
         record["url"] = "https://atcoder.jp/contests/example/submissions/123"
         self.journal([record])
         self.assertEqual(self.row()["status"], "source_changed")
+        self.assertNotEqual(self.manifest_status(), "AC")
 
     def test_matching_non_ac_is_not_overridden_by_old_ac(self):
         current = self.record()
@@ -379,6 +388,7 @@ class VerifyStatusTest(unittest.TestCase):
         current["history"] = [self.record()]
         self.journal([current])
         self.assertEqual(self.row()["status"], "non_ac")
+        self.assertEqual(self.manifest_status(), "WA")
 
     def test_no_hash_ac_remains_unconfirmed(self):
         record = self.record()
@@ -391,6 +401,25 @@ class VerifyStatusTest(unittest.TestCase):
         record.pop("url")
         self.journal([record])
         self.assertEqual(self.row()["status"], "source_changed")
+        self.assertNotEqual(self.manifest_status(), "AC")
+
+    def test_manifest_accepts_a_verified_submission_url_annotation_but_not_a_body_change(self):
+        self.entry["stamp_submission"] = "line"
+        proof = status.preamble_source_proof(self.source().replace(b"\n", b"\r\n"))
+        record = self.record(uploaded_source_sha256=proof["uploaded_source_sha256"],
+                             source_normalization_proofs=[proof])
+        self.entry["submission_urls"] = [record["url"]]
+        self.group([self.entry])
+        self.assertNotEqual(record["submission_sha256"], status.digest(self.source()))
+        self.journal([dict(record, source_normalization_proofs=[])])
+        self.assertNotEqual(self.manifest_status(), "AC")
+        self.journal([record])
+        self.assertEqual(self.row()["status"], "current_ac")
+        self.assertEqual(self.manifest_status(), "AC")
+
+        self.write("DataStructure/example.cpp", "int library_value = 2;\n")
+        self.assertEqual(self.row()["status"], "source_changed")
+        self.assertNotEqual(self.manifest_status(), "AC")
 
     def test_normalization_requires_uploaded_proof_and_narrow_scope(self):
         source = self.source()

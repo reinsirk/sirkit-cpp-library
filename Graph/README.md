@@ -10,16 +10,20 @@
 | [Bellman-Ford.cpp](Bellman-Ford.cpp) | [E - Coins Respawn](../Verify/current/submissions/bellman_ford.cpp) |
 | [Bellman-Ford_SFPA.cpp](Bellman-Ford_SFPA.cpp) | [E - Coins Respawn](../Verify/current/submissions/spfa.cpp) |
 | [Dijkstra.cpp](Dijkstra.cpp) | [Shortest Path](../Verify/current/submissions/dijkstra.cpp) |
+| [Sparse_Grid_Components.cpp](Sparse_Grid_Components.cpp) | [ABC413 G - Big Banned Grid](../Verify/current/submissions/sparse_grid_components.cpp) |
 | [Floyd-Warshall.cpp](Floyd-Warshall.cpp) | [D - バスと避けられない運命](../Verify/current/submissions/floyd_warshall.cpp) |
 | [LCA.cpp](LCA.cpp) | [Lowest Common Ancestor](../Verify/current/submissions/lca.cpp) |
 | [Project_Selection.cpp](Project_Selection.cpp) | [040 - Get More Money（★7）](../Verify/current/submissions/project_selection.cpp) |
+| [Ordered_Label_Cut.cpp](Ordered_Label_Cut.cpp) | [ABC347 G - Grid Coloring 2](../Verify/current/submissions/ordered_label_cut.cpp)・[ABC326 G - Unlock Achievement](../Verify/current/submissions/ordered_label_cut_threshold.cpp) |
 | [Topological.cpp](Topological.cpp) | [G - Longest Path](../Verify/current/submissions/topological.cpp)・[D - Restricted Permutation](../Verify/current/submissions/topological_lexicographical.cpp) |
+| [Windowed_Topological_Order.cpp](Windowed_Topological_Order.cpp) | [ABC304 Ex - Constrained Topological Sort](../Verify/current/submissions/windowed_topological_order.cpp) |
 | [Low_Link.cpp](Low_Link.cpp) | [Two-Edge-Connected Components](../Verify/current/submissions/low_link_two_edge.cpp)・[Biconnected Components](../Verify/current/submissions/low_link_biconnected.cpp) |
 | [Eulerian_Trail.cpp](Eulerian_Trail.cpp) | [Eulerian Trail (Directed)](../Verify/current/submissions/eulerian_trail_directed.cpp)・[Eulerian Trail (Undirected)](../Verify/current/submissions/eulerian_trail_undirected.cpp) |
 | [Min_Cost_Flow.cpp](Min_Cost_Flow.cpp) | [E - MinCostFlow](../Verify/current/submissions/min_cost_flow_grid.cpp) |
 | [Pruefer_Code.cpp](Pruefer_Code.cpp) | [Construct Highway](../Verify/current/submissions/pruefer_code.cpp) |
 | [Centroid_Decomposition.cpp](Centroid_Decomposition.cpp) | [Balanced Tree](../Verify/current/submissions/centroid_decomposition.cpp) |
 | [Bipartite_Matching.cpp](Bipartite_Matching.cpp) | [Bipartite Matching](../Verify/current/submissions/bipartite_matching.cpp) |
+| [Fractional_Vertex_Cover.cpp](Fractional_Vertex_Cover.cpp) | [ABC461 G - Graph Problem 2026](../Verify/current/submissions/fractional_vertex_cover.cpp) |
 | [Rerooting_DP.cpp](Rerooting_DP.cpp) | [Tree Path Composite Sum](../Verify/current/submissions/rerooting_dp.cpp) |
 | [Offline_Dynamic_Connectivity.cpp](Offline_Dynamic_Connectivity.cpp) | [Dynamic Graph Vertex Add Component Sum](../Verify/current/submissions/offline_dynamic_connectivity.cpp) |
 | [Functional_Graph.cpp](Functional_Graph.cpp) | [E - Permute K times](../Verify/current/submissions/functional_graph.cpp) |
@@ -35,6 +39,7 @@
 | [Rooted_Tree_Isomorphism.cpp](Rooted_Tree_Isomorphism.cpp) | [Rooted Tree Isomorphism Classification](../Verify/current/submissions/rooted_tree_isomorphism_classification.cpp) |
 | [Zero_One_BFS.cpp](Zero_One_BFS.cpp) | [D - Wizard in Maze](../Verify/current/submissions/zero_one_bfs_wizard.cpp) |
 | [Steiner_Tree.cpp](Steiner_Tree.cpp) | [Minimum Steiner Tree](../Verify/current/submissions/minimum_steiner_tree.cpp) |
+| [Steiner_Tree_Extension.cpp](Steiner_Tree_Extension.cpp) | [ABC364 G - Last Major City](../Verify/current/submissions/steiner_tree_extension.cpp)・[ABC395 G - Minimum Steiner Tree 2](../Verify/current/submissions/steiner_tree_extension_pair.cpp) |
 | [Enumerate_Cliques.cpp](Enumerate_Cliques.cpp) | [Enumerate Cliques](../Verify/current/submissions/enumerate_cliques.cpp) |
 | [Minimum_Directed_Spanning_Tree.cpp](Minimum_Directed_Spanning_Tree.cpp) | [Directed MST](../Verify/current/submissions/directedmst.cpp) |
 | [K_Shortest_Walks.cpp](K_Shortest_Walks.cpp) | [K Shortest Walk](../Verify/current/submissions/k_shortest_walk.cpp) |
@@ -47,6 +52,7 @@
 | [Bipartite_Edge_Coloring.cpp](Bipartite_Edge_Coloring.cpp) | [Bipartite Edge Coloring](../Verify/current/submissions/bipartite_edge_coloring.cpp) |
 | [ST_Numbering.cpp](ST_Numbering.cpp) | [ST Numbering](../Verify/current/submissions/st_numbering.cpp) |
 | [Global_Min_Cut.cpp](Global_Min_Cut.cpp) | [独立参照テスト](../Verify/current/submissions/global_min_cut_reference.cpp) |
+| [Gomory_Hu_Tree.cpp](Gomory_Hu_Tree.cpp) | [ABC010 D - 浮気予防](../Verify/current/submissions/gomory_hu_tree.cpp) |
 | [Incremental_SCC.cpp](Incremental_SCC.cpp) | [Incremental SCC](../Verify/current/submissions/incremental_scc.cpp) |
 | [Incremental_Minimum_Spanning_Forest.cpp](Incremental_Minimum_Spanning_Forest.cpp) | [Incremental Minimum Spanning Forest](../Verify/current/submissions/incremental_minimum_spanning_forest.cpp) |
 | [Minimum_Diameter_Spanning_Tree.cpp](Minimum_Diameter_Spanning_Tree.cpp) | [Minimum Diameter Spanning Tree](../Verify/current/submissions/minimum_diameter_spanning_tree.cpp) |
@@ -92,6 +98,8 @@
 | [Tree_Nearest_Marked.cpp](Tree_Nearest_Marked.cpp) | [Semifinal Stage](../Verify/current/submissions/tree_nearest_marked.cpp) |
 | [Tree_Path_Affine_Sum.cpp](Tree_Path_Affine_Sum.cpp) | [Point Set Tree Path Composite Sum](../Verify/current/submissions/tree_path_affine_sum.cpp)<br>[Point Set Tree Path Composite Sum (Fixed Root)](../Verify/current/submissions/tree_path_affine_sum_fixed_root.cpp) |
 | [Virtual_Tree.cpp](Virtual_Tree.cpp) | [Submit Your Solution](../Verify/current/submissions/virtual_tree_distance_product.cpp)<br>[Sum of Tree Distance](../Verify/current/submissions/virtual_tree_color_distance.cpp) |
+| [Terminal_Subtree_Counts.cpp](Terminal_Subtree_Counts.cpp) | [ABC340 G - Leaf Color](../Verify/current/submissions/terminal_subtree_counts.cpp) |
+| [Connected_Spanning_Subgraphs.cpp](Connected_Spanning_Subgraphs.cpp) | [ABC213 G - Connectivity 2](../Verify/current/submissions/connected_spanning_subgraphs.cpp) |
 | [Block_Cut_Forest.cpp](Block_Cut_Forest.cpp) | [Typical Path Problem](../Verify/current/submissions/block_cut_forest.cpp) |
 | [Dynamic_Star_Min_Cut.cpp](Dynamic_Star_Min_Cut.cpp) | [Global Minimum Cut of Dynamic Star Augmented Graph](../Verify/current/submissions/dynamic_star_min_cut.cpp) |
 | [Offline_DAG_Reachability.cpp](Offline_DAG_Reachability.cpp) | [059 - Many Graph Queries](../Verify/current/submissions/offline_dag_reachability.cpp) |
@@ -99,9 +107,11 @@
 | [MST_Sensitivity.cpp](MST_Sensitivity.cpp) | [Jamming and Communication Network](../Verify/current/submissions/mst_sensitivity_delete.cpp)<br>[Variable Spanning Trees](../Verify/current/submissions/mst_sensitivity_force.cpp) |
 | [Shortest_Path_Edge_Usage.cpp](Shortest_Path_Edge_Usage.cpp) | [Road Blocked 2](../Verify/current/submissions/shortest_path_edge_usage.cpp) |
 | [Tree_Mo.cpp](Tree_Mo.cpp) | [Frequency Query on Tree](../Verify/current/submissions/tree_mo.cpp) |
+| [Tree_Path_Coverage.cpp](Tree_Path_Coverage.cpp) | [ABC369 G - As far as possible](../Verify/current/submissions/tree_path_coverage.cpp) |
 | [Functional_Graph_Fold.cpp](Functional_Graph_Fold.cpp) | [Putting Candies](../Verify/current/submissions/functional_graph_fold.cpp)<br>[Moving Piece](../Verify/current/submissions/functional_graph_fold_max_prefix.cpp) |
 | [Undirected_Pseudoforest.cpp](Undirected_Pseudoforest.cpp) | [Well-defined Path Queries on a Namori](../Verify/current/submissions/undirected_pseudoforest.cpp)<br>[Unicyclic Components](../Verify/current/submissions/undirected_pseudoforest_components.cpp) |
 | [Near_Tree_Distances.cpp](Near_Tree_Distances.cpp) | [Shortest Distance Query](../Verify/current/submissions/near_tree_distances.cpp) |
+| [Near_Tree_Simple_Paths.cpp](Near_Tree_Simple_Paths.cpp) | [ABC419 G - Count Simple Paths 2](../Verify/current/submissions/near_tree_simple_paths.cpp) |
 | [Shortest_Weighted_Cycle.cpp](Shortest_Weighted_Cycle.cpp) | [Two Type Min Cost Cycle](../Verify/current/submissions/shortest_weighted_cycle.cpp)<br>[Cycle](../Verify/current/submissions/shortest_weighted_cycle_through.cpp) |
 | [Bipartite_Coloring.cpp](Bipartite_Coloring.cpp) | [Good Tuple Problem](../Verify/current/submissions/bipartite_coloring.cpp)<br>[Installation of Wi-Fi Access Points](../Verify/current/submissions/bipartite_coloring_vertex_cover.cpp) |
 | [Neighborhood_Assignment.cpp](Neighborhood_Assignment.cpp) | [Propagation](../Verify/current/submissions/neighborhood_assignment.cpp) |
@@ -123,6 +133,7 @@
 | [Dynamic_Color_Component_Sum.cpp](Dynamic_Color_Component_Sum.cpp) | [Vertex Flip Query](../Verify/current/submissions/dynamic_color_component_sum.cpp) |
 | [Dynamic_Tree_Distances.cpp](Dynamic_Tree_Distances.cpp) | [Distance Queries on a Tree](../Verify/current/submissions/dynamic_tree_distances.cpp) |
 | [Reachability_Chain_Cover.cpp](Reachability_Chain_Cover.cpp) | [Colorful Graph](../Verify/current/submissions/reachability_chain_cover.cpp)<br>[Only One Product Name](../Verify/current/submissions/product_name_chain_cover.cpp) |
+| [Weighted_Antichain.cpp](Weighted_Antichain.cpp) | [ABC354 G - Select Strings](../Verify/current/submissions/weighted_antichain.cpp) |
 | [DAG_Grundy.cpp](DAG_Grundy.cpp) | [Dividing Game](../Verify/current/submissions/dag_grundy.cpp) |
 | [Directed_Game.cpp](Directed_Game.cpp) | [Shiritori](../Verify/current/submissions/directed_game.cpp) |
 | [Hamiltonian_Route.cpp](Hamiltonian_Route.cpp) | [Traveling Salesman among Aerial Cities](../Verify/current/submissions/hamiltonian_route_abc180_e.cpp)<br>[Traveling Salesman Problem](../Verify/current/submissions/hamiltonian_route_aoj_dpl_2_a.cpp) |
@@ -133,6 +144,7 @@
 | [Palindromic_Shortest_Paths.cpp](Palindromic_Shortest_Paths.cpp) | [Palindromic Shortest Path](../Verify/current/submissions/palindromic_shortest_paths.cpp)<br>[Construct a Palindrome](../Verify/current/submissions/palindromic_shortest_paths_undirected.cpp) |
 | [Two_Nearest_Source_Groups.cpp](Two_Nearest_Source_Groups.cpp) | [Foreign Friends](../Verify/current/submissions/two_nearest_source_groups.cpp)<br>[Hit and Away](../Verify/current/submissions/two_nearest_source_groups_unit.cpp) |
 | [Topological_Order_Counter.cpp](Topological_Order_Counter.cpp) | [徒競走](../Verify/current/submissions/topological_order_counter.cpp) |
+| [Simple_Cycle_Counts.cpp](Simple_Cycle_Counts.cpp) | [ABC411 G - Count Cycles](../Verify/current/submissions/simple_cycle_counts.cpp) |
 | [LCM_Spanning_Tree.cpp](LCM_Spanning_Tree.cpp) | [MST on LCM Graph](../Verify/current/submissions/lcm_spanning_tree_yuki3827.cpp) |
 | [K_Shortest_Simple_Paths.cpp](K_Shortest_Simple_Paths.cpp) | [電柱 / Pole (Hard)](../Verify/current/submissions/k_shortest_simple_paths.cpp) |
 | [Equal_Tree_Path_Partition.cpp](Equal_Tree_Path_Partition.cpp) | [Path Decomposition of a Tree](../Verify/current/submissions/equal_tree_path_partition.cpp) |
@@ -172,6 +184,7 @@
 | [Round_Robin_Schedule.cpp](Round_Robin_Schedule.cpp) | [Symmetric Matrix](../Verify/current/submissions/round_robin_schedule_arc208_d.cpp) |
 | [Tree_Edge_Color_Path_Counts.cpp](Tree_Edge_Color_Path_Counts.cpp) | [No.1002 Twotone](../Verify/current/submissions/tree_edge_color_path_counts.cpp) |
 | [Chinese_Postman_Route.cpp](Chinese_Postman_Route.cpp) | [E - Snow Plow Routing](../Verify/current/submissions/chinese_postman_route.cpp) |
+| [Directed_Postman_Route.cpp](Directed_Postman_Route.cpp) | [ABC486 G - Automaton Testing](../Verify/current/submissions/directed_postman_route.cpp) |
 | [Short_Simple_Path.cpp](Short_Simple_Path.cpp) | [五輪ピック](../Verify/current/submissions/short_simple_path_yuki408.cpp) |
 | [Superincreasing_Path_Queries.cpp](Superincreasing_Path_Queries.cpp) | [No.1600 Many Shortest Path Problems](../Verify/current/submissions/superincreasing_path_queries.cpp) |
 | [Tree_Backedge_Absorption.cpp](Tree_Backedge_Absorption.cpp) | [E - Tree and Back Edges](../Verify/current/submissions/tree_backedge_absorption.cpp) |

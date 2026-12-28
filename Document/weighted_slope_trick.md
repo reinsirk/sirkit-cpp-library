@@ -109,4 +109,8 @@ Evaluator &operator=(Evaluator other) noexcept;
 
 [使用例](../Examples/weighted_slope_trick_example.cpp)・[Selling Cars の Verify](../Verify/current/submissions/weighted_slope_trick_selling_cars.cpp)・[Nyaan の参考実装](https://nyaannyaan.github.io/library/data-structure/slope-trick-weighted.hpp)
 
+## 関連するライブラリ
+
+整数列を非減少や非増加に直すときは、[単調回帰](isotonic_regression.md) の `isotonic_regression_l1` で絶対誤差の最小値と最適な列をまとめて求められます。二乗誤差に対しては同じファイルの `isotonic_regression` を使います。
+
 [アルゴリズム解説](algorithms/weighted_slope_trick.md)

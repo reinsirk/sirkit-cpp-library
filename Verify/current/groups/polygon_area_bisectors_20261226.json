@@ -1,0 +1,52 @@
+{
+  "entries": [
+    {
+      "id": "polygon_area_bisectors",
+      "libraries": [
+        "Geometry/Polygon_Area_Bisectors.cpp"
+      ],
+      "driver": "Verify/current/drivers/polygon_area_bisectors_main.cpp",
+      "title": "AOJ 1394 - Fair Chocolate-Cutting",
+      "problem_url": "https://onlinejudge.u-aizu.ac.jp/problems/1394",
+      "selection_reason": "凸多角形の面積を二等分する線分の長さの最小値と最大値を求める。線分の端点は辺の途中にも置ける。",
+      "coverage": [
+        "length_range で最短と最長の両方を計算",
+        "平行な辺がある正方形",
+        "辺の途中で最短となる三角形",
+        "辺の長さに大きな差がある六角形"
+      ],
+      "samples": [
+        {
+          "input": "4\n0 0\n10 0\n10 10\n0 10\n",
+          "output": "10\n14.142135623730950488\n",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/1394",
+          "origin": "AOJ公式入力例1。"
+        },
+        {
+          "input": "3\n0 0\n6 0\n3 10\n",
+          "output": "4.2426406871192851464\n10.0\n",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/1394",
+          "origin": "AOJ公式入力例2。"
+        },
+        {
+          "input": "5\n0 0\n99999 20000\n100000 70000\n33344 63344\n1 50000\n",
+          "output": "54475.580091580027976\n120182.57592539864775\n",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/1394",
+          "origin": "AOJ公式入力例3。"
+        },
+        {
+          "input": "6\n100 350\n101 349\n6400 3440\n6400 3441\n1200 7250\n1199 7249\n",
+          "output": "4559.2050019027964982\n6216.7174287968524227\n",
+          "source": "https://onlinejudge.u-aizu.ac.jp/problems/1394",
+          "origin": "AOJ公式入力例4。"
+        }
+      ],
+      "sample_checker": "float",
+      "acl_required": false,
+      "submission_urls": [
+        "https://onlinejudge.u-aizu.ac.jp/solutions/problem/1394/review/11875838/reinsirk/C++23"
+      ],
+      "stamp_submission": "line"
+    }
+  ]
+}

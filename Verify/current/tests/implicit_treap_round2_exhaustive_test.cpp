@@ -1,40 +1,172 @@
 // SPDX-License-Identifier: CC0-1.0
-namespace sirkit {}
-using namespace sirkit;
 #ifndef HEADER
 #define HEADER "../../../DataStructure/implicit_treap.cpp"
 #endif
 #include HEADER
-#include <cassert>
+
+#include <algorithm>
+#include <array>
+#include <cstdint>
 #include <iostream>
-#include <numeric>
-#include <string>
-struct Txt {std::string s;};
-Txt concatenate(Txt a,Txt b){a.s+=b.s;return a;}
-Txt text_empty(){return{};}
-Txt text_apply(int f,Txt x){for(char& c:x.s)c=char('a'+(c-'a'+f)%26);return x;}
-int text_compose(int f,int g){return(f+g)%26;}
-int text_id(){return 0;}
-using Tree=indexed_implicit_treap<Txt,concatenate,text_empty,int,text_apply,text_compose,text_id>;
-struct Item{int id;std::string s;};
-std::string fold(const std::vector<Item>& a,int l,int r){std::string s;for(int i=l;i<r;++i)s+=a[i].s;return s;}
-void verify(Tree& t,const std::vector<Item>& a){
- assert(t.size()==int(a.size()));assert(t.all_prod().s==fold(a,0,int(a.size())));
- // ID lookup first exercises ancestors while delayed flags may still be present.
- for(int i=0;i<int(a.size());++i){assert(t.position_of(a[i].id)==i);assert(t.get_id(i)==a[i].id);assert(t.get_by_id(a[i].id).s==a[i].s);}
- auto values=t.to_vector();assert(values.size()==a.size());for(int i=0;i<int(a.size());++i)assert(values[i].s==a[i].s);
- for(int i=0;i<=int(a.size());++i){assert(t.prod(0,i).s==fold(a,0,i));assert(t.prod(i,int(a.size())).s==fold(a,i,int(a.size())));}
+#include <stdexcept>
+#include <vector>
+
+namespace
+{
+// 0 は空き、1..23 は文字。長さ 8 以下の列を切ったり、つないだりする。
+// ID なしでは 64 バイトに収まるノード、ID 付きでは親リンクを持つノードを使う。
+using Word = std::array<std::uint8_t, 8>;
+using Table = std::array<std::uint8_t, 24>;
+
+void check(bool ok)
+{
+    if (!ok) throw std::runtime_error("implicit treap: interval or ID mismatch");
 }
-int main(){std::uint64_t cases=0;
- for(int n=0;n<=32;++n)for(int phase=0;phase<2;++phase){
-  Tree base;std::vector<Item>a;
-  for(int i=0;i<n;++i){std::string s(1,char('a'+i%26));base.insert_at_with_id(i,3*i,{s});a.push_back({3*i,s});}
-  if(phase&&n){base.apply(0,n,1);for(auto&x:a)x.s=text_apply(1,{x.s}).s;base.reverse(0,n);std::reverse(a.begin(),a.end());base.apply(n/3,2*n/3,2);for(int i=n/3;i<2*n/3;++i)a[i].s=text_apply(2,{a[i].s}).s;}
-  for(int l=0;l<=n;++l)for(int r=l;r<=n;++r){
-   {Tree t=base;auto ref=a;t.reverse(l,r);std::reverse(ref.begin()+l,ref.begin()+r);verify(t,ref);++cases;}
-   {Tree t=base;auto ref=a;auto expected=fold(a,l,r);auto actual=t.erase_prod(l,r);assert(actual.s==expected);for(int i=l;i<r;++i)assert(!t.contains_id(a[i].id));ref.erase(ref.begin()+l,ref.begin()+r);verify(t,ref);++cases;}
-   for(int m=l;m<=r;++m){Tree t=base;auto ref=a;t.rotate(l,m,r);std::rotate(ref.begin()+l,ref.begin()+m,ref.begin()+r);verify(t,ref);++cases;}
-  }
- }
- std::cout<<cases<<" exhaustive noncommutative reversal/rotation/erase cases passed\n";
+
+Word concat(Word a, Word b)
+{
+    std::size_t i = 0;
+    while (i < a.size() && a[i] != 0) ++i;
+    for (auto x : b)
+    {
+        if (x == 0) break;
+        check(i < a.size());
+        a[i++] = x;
+    }
+    return a;
+}
+
+Word empty_word() { return {}; }
+
+Word replace(Table f, Word word)
+{
+    for (auto& x : word) x = f[x];
+    return word;
+}
+
+Table compose(Table f, Table g)
+{
+    for (auto& x : g) x = f[x];
+    return g;
+}
+
+Table table(int a, int b)
+{
+    Table result{};
+    for (int i = 1; i <= 23; ++i)
+    {
+        result[i] = static_cast<std::uint8_t>((a * (i - 1) + b) % 23 + 1);
+    }
+    return result;
+}
+
+Table identity() { return table(1, 0); }
+
+template<bool indexed>
+using Tree = sirkit::lazy_implicit_treap<Word, concat, empty_word, Table, replace, compose, identity, false, indexed>;
+
+struct Entry
+{
+    int id;
+    std::uint8_t value;
+};
+
+Word slice(const std::vector<Entry>& model, int l, int r)
+{
+    Word expected{};
+    for (int i = l; i < r; ++i) expected[i - l] = model[i].value;
+    return expected;
+}
+
+template<bool indexed>
+void verify(Tree<indexed>& tree, const std::vector<Entry>& model)
+{
+    const int n = static_cast<int>(model.size());
+    check(tree.size() == n && tree.all_prod() == slice(model, 0, n));
+    if constexpr (indexed)
+    {
+        // 位置の照会を終えるまで、反転や作用を get で伝播させない。
+        for (int i = 0; i < n; ++i) check(tree.position_of(model[i].id) == i);
+        for (int i = 0; i < n; ++i) check(tree.get_id(i) == model[i].id);
+    }
+    auto values = tree.to_vector();
+    for (int i = 0; i < n; ++i) check(values[i] == Word{model[i].value});
+}
+
+template<bool indexed>
+std::size_t exercise()
+{
+    std::size_t count = 0;
+    for (int n = 0; n <= 8; ++n)
+    {
+        Tree<indexed> base{Word{}};
+        std::vector<Entry> initial;
+        for (int i = 0; i < n; ++i)
+        {
+            const int pos = i % 2 ? 0 : i;
+            const Entry e{2 * i + 1, static_cast<std::uint8_t>(i + 1)};
+            if constexpr (indexed) base.insert_at_with_id(pos, e.id, Word{e.value});
+            else base.insert_at(pos, Word{e.value});
+            initial.insert(initial.begin() + pos, e);
+        }
+        // 二つの区間を独立に選び、交差・包含・非交差・空区間を全て試す。
+        for (int l = 0; l <= n; ++l) for (int r = l; r <= n; ++r)
+        {
+            auto pending = base;
+            auto before = initial;
+            pending.apply(0, n, table(5, 9));
+            pending.reverse(l, r);
+            pending.apply(l, r, table(3, 4));
+            pending.reverse(0, n);
+            for (auto& e : before) e.value = table(5, 9)[e.value];
+            std::reverse(before.begin() + l, before.begin() + r);
+            for (int i = l; i < r; ++i) before[i].value = table(3, 4)[before[i].value];
+            std::reverse(before.begin(), before.end());
+
+            for (int a = 0; a <= n; ++a) for (int b = a; b <= n; ++b)
+            {
+                auto tree = pending;
+                auto model = before;
+                tree.reverse(a, b);
+                tree.apply(0, n, table(2, 7));
+                std::reverse(model.begin() + a, model.begin() + b);
+                for (auto& e : model) e.value = table(2, 7)[e.value];
+                check(tree.all_prod() == slice(model, 0, n));
+                if constexpr (indexed)
+                {
+                    for (int i = 0; i < n; ++i) check(tree.position_of(model[i].id) == i);
+                }
+
+                auto other = tree;
+                other.erase(l, r);
+                check(tree.erase_prod(l, r) == slice(model, l, r));
+                if constexpr (indexed)
+                {
+                    for (int i = l; i < r; ++i)
+                    {
+                        check(tree.position_of(model[i].id) == -1 && !other.contains_id(model[i].id));
+                    }
+                }
+                const int reuse = l < r ? model[l].id : -1;
+                model.erase(model.begin() + l, model.begin() + r);
+                verify(other, model);
+                if (l < r)
+                {
+                    if constexpr (indexed) tree.insert_at_with_id(l, reuse, Word{23});
+                    else tree.insert_at(l, Word{23});
+                    model.insert(model.begin() + l, Entry{reuse, 23});
+                }
+                verify(tree, model);
+                ++count;
+            }
+        }
+    }
+    return count;
+}
+} // namespace
+
+int main()
+{
+    const auto cases = exercise<false>() + exercise<true>();
+    std::cout << cases << " overlapping interval and lazy reversal checks passed\n";
 }

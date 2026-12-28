@@ -1,6 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
+// Verify-SHA256: de998e00137f4a4755ade06bd1bed7bd2738d94b3bf27c46de4a30d0e6e8fef6
 // Verify: https://judge.yosupo.jp/problem/persistent_queue
-// Submission: https://judge.yosupo.jp/submission/419631
+// Submission: https://judge.yosupo.jp/submission/427849
 
 // Library: DataStructure/Persistent_Array.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -68,6 +69,7 @@ public:
     struct Node {
     private:
         friend class PersistentArray;
+        friend struct PersistentUnionFind;
         union TrivialContent {
             std::array<Node*, width> children;
             std::array<T, width> values;

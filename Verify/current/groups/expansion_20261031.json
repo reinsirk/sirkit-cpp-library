@@ -513,7 +513,8 @@
         "https://judge.yosupo.jp/submission/416522",
         "https://judge.yosupo.jp/submission/417261",
         "https://judge.yosupo.jp/submission/421130",
-        "https://judge.yosupo.jp/submission/422850"
+        "https://judge.yosupo.jp/submission/422850",
+        "https://judge.yosupo.jp/submission/427826"
       ],
       "gcc_optimization": "O3,unroll-loops",
       "stamp_submission": "line"
@@ -547,7 +548,8 @@
         "https://judge.yosupo.jp/submission/416523",
         "https://judge.yosupo.jp/submission/417262",
         "https://judge.yosupo.jp/submission/421129",
-        "https://judge.yosupo.jp/submission/422849"
+        "https://judge.yosupo.jp/submission/422849",
+        "https://judge.yosupo.jp/submission/427825"
       ],
       "gcc_optimization": "O3",
       "stamp_submission": "line"
@@ -596,9 +598,10 @@
       "reference_url": "https://info.atcoder.jp/entry/algorithm_lectures/index",
       "evidence_url": "https://judge.yosupo.jp/problem/range_kth_smallest",
       "coverage": [
-        "kth_smallest"
+        "kth_smallest",
+        "kth_smallest_batch"
       ],
-      "limitations": "416581は現行通常版のAC139ms。提出時の本体/main/共通IOは本文と照合済み。通常版は再提出不要。派生版のオンライン判定へ転記しない。",
+      "limitations": "符号なし32ビット整数の列を一括照会する。符号付き整数や値域の両端は補足テストで確認する。",
       "samples": [
         {
           "input": "5 3\n1 4 0 1 3\n0 5 2\n1 3 1\n3 4 0\n",
@@ -612,7 +615,8 @@
         "https://judge.yosupo.jp/submission/416581",
         "https://judge.yosupo.jp/submission/417266",
         "https://judge.yosupo.jp/submission/421137",
-        "https://judge.yosupo.jp/submission/424998"
+        "https://judge.yosupo.jp/submission/424998",
+        "https://judge.yosupo.jp/submission/427828"
       ],
       "gcc_optimization": "O3"
     },
@@ -628,9 +632,10 @@
       "reference_url": "https://info.atcoder.jp/entry/algorithm_lectures/index",
       "evidence_url": "https://judge.yosupo.jp/problem/static_range_frequency",
       "coverage": [
-        "rank"
+        "rank",
+        "rank_batch"
       ],
-      "limitations": "416580は現行通常版のAC312ms。提出時の本体/main/共通IOは本文と照合済み。通常版は再提出不要。派生版のオンライン判定へ転記しない。",
+      "limitations": "符号なし32ビット整数の列を一括照会する。符号付き整数や値域の両端は補足テストで確認する。",
       "samples": [
         {
           "input": "5 5\n1 4 0 1 3\n0 5 1\n1 3 1\n3 4 1\n2 2 0\n0 5 8\n",
@@ -644,7 +649,8 @@
         "https://judge.yosupo.jp/submission/416580",
         "https://judge.yosupo.jp/submission/417265",
         "https://judge.yosupo.jp/submission/421136",
-        "https://judge.yosupo.jp/submission/424997"
+        "https://judge.yosupo.jp/submission/424997",
+        "https://judge.yosupo.jp/submission/427827"
       ],
       "gcc_optimization": "O3"
     },
@@ -820,7 +826,8 @@
       "sample_checker": "min_cost_flow_grid",
       "acl_required": false,
       "submission_urls": [
-        "https://atcoder.jp/contests/practice2/submissions/81193702"
+        "https://atcoder.jp/contests/practice2/submissions/81193702",
+        "https://atcoder.jp/contests/practice2/submissions/81725378"
       ],
       "stamp_submission": "line"
     },
@@ -1484,9 +1491,9 @@
       "selection_reason": "Library Checkerで直接対応問題を確認できず、k回遷移を直接使うAtCoder問題を選択。",
       "coverage": [
         "build",
-        "kth_successor"
+        "kth_successors"
       ],
-      "limitations": "新規・未提出。他API・所有・例外保証・境界と長鎖は独立ローカル補足。",
+      "limitations": "頂点ごとの照会、到達可能性、例外時の動作、長い鎖は補助テストで調べる。",
       "samples": [
         {
           "input": "7 3\n5 2 6 3 1 4 6\n1 2 3 5 7 9 11\n",
@@ -1509,7 +1516,8 @@
       ],
       "acl_required": false,
       "submission_urls": [
-        "https://atcoder.jp/contests/abc367/submissions/81192774"
+        "https://atcoder.jp/contests/abc367/submissions/81192774",
+        "https://atcoder.jp/contests/abc367/submissions/81728752"
       ],
       "stamp_submission": "line"
     },

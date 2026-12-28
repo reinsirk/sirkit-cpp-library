@@ -368,6 +368,35 @@ def submission_action(rule: dict | None, source_sha256: str) -> dict:
             **({"replacements": list(rule["replacements"])} if rule["kind"] == "reference" else {})}
 
 
+def judge_source(entry: dict, source: bytes, record: dict | None) -> tuple[str, dict | None, str | None]:
+    """検証済みの履歴から現行ソースと一致する判定と照合方法を返す。"""
+    problem = entry.get("problem_url")
+    if not problem:
+        return "local_only", None, None
+    safe_url(problem)
+    host = urlsplit(problem).hostname
+    name = entry["id"]
+    candidates = history(record) if record else []
+    for candidate in candidates:
+        if candidate.get("id", name) != name or not candidate.get("url"):
+            continue
+        safe_url(candidate["url"])
+        if (prepare_verify.ONLINE_JUDGE_NAMES.get(urlsplit(candidate["url"]).hostname)
+                != prepare_verify.ONLINE_JUDGE_NAMES.get(host)):
+            continue
+        match = source_match(candidate, source)
+        if not match:
+            continue
+        if candidate["status"] != "AC":
+            return "non_ac", candidate, match
+        if host == "judge.yosupo.jp" and candidate.get("is_latest") is False:
+            return "tests_changed", candidate, match
+        return "current_ac", candidate, match
+    if any(r["status"] == "AC" for r in candidates):
+        return "source_changed", None, None
+    return ("non_ac" if candidates else "unsubmitted"), None, None
+
+
 def build_status(root: Path) -> dict:
     journal = root / "Verify/current/judgements.json"
     data = json.loads(journal.read_text()) if journal.exists() else {"entries": []}
@@ -385,38 +414,8 @@ def build_status(root: Path) -> dict:
             source, hashes = prepare_verify.render(entry)
             problem = entry.get("problem_url")
             host = urlsplit(problem).hostname if problem else None
-            if problem:
-                safe_url(problem)
             record = by_id.get(name)
-            candidates = history(record) if record else []
-            match = None
-            matched = None
-            for candidate in candidates:
-                if candidate.get("id", name) != name:
-                    continue
-                # 別問題の記録をこの提出の根拠にしない。
-                if candidate.get("url"):
-                    safe_url(candidate["url"])
-                    if (prepare_verify.ONLINE_JUDGE_NAMES.get(urlsplit(candidate["url"]).hostname)
-                            != prepare_verify.ONLINE_JUDGE_NAMES.get(host)):
-                        continue
-                match = source_match(candidate, source) if candidate.get("url") else None
-                if match:
-                    matched = candidate
-                    break
-            if not problem:
-                status = "local_only"
-            elif (matched and matched["status"] == "AC" and host == "judge.yosupo.jp"
-                  and matched.get("is_latest") is False):
-                status = "tests_changed"
-            elif matched:
-                status = "current_ac" if matched["status"] == "AC" else "non_ac"
-            elif any(r["status"] == "AC" for r in candidates):
-                status = "source_changed"
-            elif candidates:
-                status = "non_ac"
-            else:
-                status = "unsubmitted"
+            status, matched, match = judge_source(entry, source, record)
             row = dict(id=name, title=entry.get("title", name), status=status,
                        judge=host or "local", problem_url=problem,
                        libraries=entry["libraries"], source_hashes=hashes,

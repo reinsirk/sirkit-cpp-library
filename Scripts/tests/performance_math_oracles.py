@@ -7,7 +7,7 @@ from fractions import Fraction
 from functools import cache
 from functools import lru_cache
 from itertools import combinations, permutations, product
-from math import comb, factorial, gcd, lcm
+from math import comb, factorial, gcd, isqrt, lcm
 
 
 def _multivariate_fps_composition(plan, data):
@@ -270,6 +270,15 @@ def _grouping(plan, data):
         return result
 
     return str(best(0, 0))
+
+
+def _or_sum(plan, data):
+    head, first, second = data.splitlines()
+    n = int(head)
+    a, b = [list(map(int, line.split())) for line in (first, second)]
+    assert 2 <= n == plan["dimensions"]["n"] == len(a) == len(b) <= 500000
+    assert all(0 <= x <= 31 for x in a + b)
+    return str(max(sum(a[(i + t) % n] | b[i] for i in range(n)) for t in range(n)))
 
 
 def _abc_subsequences(plan, data):
@@ -1202,8 +1211,17 @@ def _extended_gcd(plan, data):
     return "0 1"
 
 
+def _floor_sum_sqrt(plan, data):
+    q, *params = map(int, data.split())
+    assert 1 <= q <= 200000 and 2 * q == len(params)
+    assert all(1 <= x <= 10**9 for x in params)
+    return " ".join(str(sum(isqrt(a * i * i) for i in range(1, n + 1)) % 998244353)
+                    for n, a in zip(params[::2], params[1::2]))
+
+
 def independent(plan, data):
     oracles = {
+        "floor_sum_sqrt": _floor_sum_sqrt,
         "extended_gcd_abc340_f": _extended_gcd,
         "subset_xor_square_range_yuki3792": _subset_xor_square_range,
         "josephus_survivor_aoj0085": _josephus_survivor,
@@ -1250,6 +1268,7 @@ def independent(plan, data):
         "hamiltonian_route_abc180_e": _hamiltonian_route,
         "nonadjacent_selection_abc218_h": _nonadjacent_selection,
         "min_sum_subset_convolution_dp_u": _grouping,
+        "complex_dft_abc291_g": _or_sum,
         "modint_abc104_d": _abc_subsequences,
         "matrix_permanent_dp_o": _matrix_permanent,
         "exact_cover_abc345_d": _exact_cover,

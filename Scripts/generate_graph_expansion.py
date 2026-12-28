@@ -61,6 +61,10 @@ BUNDLES = {
         Component("Graph/Bellman-Ford.cpp", "GRAPH_TYPES"),
         Component("Graph/Bellman-Ford.cpp", "BELLMAN_FORD"),
     ),
+    "Directed_Postman_Route": (
+        Component("Graph/Min_Cost_Flow.cpp", "MIN_COST_FLOW_CAPACITY", 0),
+        Component("Graph/Min_Cost_Flow.cpp", "MIN_COST_FLOW"),
+    ),
     "Directed_Return_Distances": (
         Component("Graph/SCC.cpp", "UNWEIGHTED_GRAPH"),
         Component("Graph/SCC.cpp", "SCC_DETAIL"),
@@ -76,6 +80,13 @@ BUNDLES = {
         Component("DataStructure/Fenwick_Tree.cpp", "FENWICK_TREE"),
     ),
     "Eulerian_Trail_Decomposition": (Component("Graph/Eulerian_Trail.cpp", "EULERIAN_TRAIL"),),
+    "Fractional_Vertex_Cover": (Component("Graph/Bipartite_Matching.cpp", "BIPARTITE_MATCHING"),),
+    "Gomory_Hu_Tree": (
+        Component("Graph/Low_Link.cpp", "UNWEIGHTED_GRAPH"),
+        Component("Graph/Low_Link.cpp", "UNDIRECTED_LOW_LINK"),
+        Component("Graph/Max_Flow.cpp", "MAX_FLOW_CAPACITY", 0),
+        Component("Graph/Max_Flow.cpp", "MAX_FLOW"),
+    ),
     "Grid_Slide_Distances": (Component("Graph/Grid_Stride_Distances.cpp", "GRID_STRIDE_LAYOUT"),),
     "Incident_Label_Spanning_Tree": (Component("DataStructure/union_find.cpp", "UNION_FIND"),),
     "Incremental_APSP": (
@@ -100,7 +111,11 @@ BUNDLES = {
         Component("Graph/Max_Flow.cpp", "MAX_FLOW_CAPACITY", 0),
         Component("Graph/Max_Flow.cpp", "MAX_FLOW", 2),
     ),
-    "Near_Tree_Distances": (Component("Graph/Undirected_Pseudoforest.cpp", "UNDIRECTED_PSEUDOFOREST"),),
+    "Near_Tree_Distances": (),
+    "Ordered_Label_Cut": (
+        Component("Graph/Project_Selection.cpp", "PROJECT_SELECTION_CAPACITY", 0),
+        Component("Graph/Project_Selection.cpp", "TWO_VARIABLE_SUBMODULAR_OPT"),
+    ),
     "Range_Edge_Graph": (Component("Graph/Dijkstra.cpp", "GRAPH_TYPES"),),
     "Reachability_Chain_Cover": (Component("Graph/SCC.cpp", "SCC_DETAIL"),),
     "Shortest_Walk_Counts": (Component("Graph/Shortest_Path_Edge_Usage.cpp", "SHORTEST_PATH_DISTANCE"),),

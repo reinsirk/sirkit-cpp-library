@@ -419,6 +419,236 @@ def _tree_marked_diameter(rows):
     return output
 
 
+def _ordered_label_cut(rows):
+    n, = rows[0]
+    assert 1 <= n <= 20 and len(rows) == n + 1 and all(len(row) == n for row in rows[1:])
+    grid = [x for row in rows[1:] for x in row]
+    assert all(0 <= x <= 5 for x in grid)
+    free = [i for i, x in enumerate(grid) if x == 0]
+    edges = [(i, i + 1) for i in range(n * n) if (i + 1) % n]
+    edges += [(i, i + n) for i in range(n * (n - 1))]
+    best, count, answer = float("inf"), 0, None
+    for values in product(range(6), repeat=len(free)):
+        for i, x in zip(free, values):
+            grid[i] = x
+        score = sum((grid[i] - grid[j])**2 for i, j in edges)
+        if score < best:
+            best, count, answer = score, 1, grid.copy()
+        elif score == best:
+            count += 1
+    assert count == 1
+    return answer
+
+
+def _tree_path_coverage(rows):
+    n, = rows[0]
+    edges = rows[1:]
+    assert 2 <= n <= 200000 and len(edges) == n - 1
+    assert all(1 <= u < v <= n and 1 <= w <= 10**9 for u, v, w in edges)
+    graph = _tree(n, [(u, v) for u, v, _ in edges])
+    _distances(graph, 0)
+    # Deleting an edge separates some vertices from 1. A closed walk must cross
+    # that edge twice exactly when the chosen set meets the separated side.
+    cuts = []
+    for a, b, weight in edges:
+        seen = {0}
+        pending = [0]
+        while pending:
+            u = pending.pop()
+            for v in graph[u]:
+                if v not in seen and {u + 1, v + 1} != {a, b}:
+                    seen.add(v)
+                    pending.append(v)
+        cuts.append((sum(1 << i for i in range(n) if i not in seen), weight))
+    best = [0] * (n + 1)
+    for chosen in range(1, 1 << n):
+        size = chosen.bit_count()
+        cost = 2 * sum(weight for side, weight in cuts if chosen & side)
+        best[size] = max(best[size], cost)
+    return best[1:]
+
+
+def _steiner_tree_extension(rows):
+    n, m, k = rows[0]
+    edges = rows[1:]
+    assert 2 <= n <= 4000 and n - 1 <= m == len(edges) <= 8000 and 2 <= k <= min(n, 10)
+    assert all(1 <= u < v <= n and 1 <= w <= 10**9 for u, v, w in edges)
+    best = [float("inf")] * (n - k + 1)
+    fixed = set(range(1, k))
+    for mask in range(1 << m):
+        graph = [[] for _ in range(n + 1)]
+        cost = 0
+        for i, (u, v, w) in enumerate(edges):
+            if mask >> i & 1:
+                graph[u].append(v)
+                graph[v].append(u)
+                cost += w
+        seen = {1}
+        pending = [1]
+        while pending:
+            for v in graph[pending.pop()]:
+                if v not in seen:
+                    pending.append(v)
+                    seen.add(v)
+        if fixed <= seen:
+            for v in seen - fixed:
+                best[v - k] = min(best[v - k], cost)
+    assert max(best) < float("inf")
+    return best
+
+
+def _directed_postman_route(rows):
+    # BFS over current vertex and a mask of traversed arcs.
+    assert rows[0] == [1]
+    n, = rows[1]
+    arcs = rows[2:]
+    assert 1 <= n == len(arcs) <= 2000 and all(len(r) == 2 and min(r) >= 1 and max(r) <= n for r in arcs)
+    queue = deque([(0, 0, 0)])
+    seen = {(0, 0)}
+    while queue:
+        u, mask, length = queue.popleft()
+        if mask == (1 << (2 * n)) - 1:
+            return [length]
+        for j, v in enumerate(arcs[u]):
+            nxt = (v - 1, mask | (1 << (2 * u + j)))
+            if nxt not in seen:
+                seen.add(nxt)
+                queue.append((*nxt, length + 1))
+    return [-1]
+
+
+def _fractional_vertex_cover(rows):
+    n, m = rows[0]
+    edges = {tuple(e) for e in rows[1:]}
+    assert 1 <= n <= 50000 and 0 <= m == len(edges) == len(rows) - 1 <= 50000
+    assert all(1 <= u < v <= n for u, v in edges)
+    return [1013 * max(sum(x) for x in product(range(3), repeat=n)
+                       if all(x[u - 1] + x[v - 1] <= 2 for u, v in edges))]
+
+
+def _gomory_hu_tree(rows):
+    n, g, m = rows[0]
+    targets, edges = rows[1], rows[2:]
+    assert 1 <= n <= 100 and 0 <= g == len(targets) == len(set(targets)) < n
+    assert all(0 < vertex < n for vertex in targets)
+    assert len(edges) == len(set(map(tuple, edges))) == m and all(0 <= u < v < n for u, v in edges)
+    best = m + g
+    for mask in range(1, 1 << n, 2):
+        side = [mask >> v & 1 for v in range(n)]
+        best = min(best, sum(side[v] for v in targets) + sum(side[u] != side[v] for u, v in edges))
+    return [best]
+
+
+def _near_tree_simple_paths(rows):
+    n, m = rows[0]
+    assert 2 <= n <= 200000 and n - 1 <= m == len(rows) - 1 <= n + 20
+    graph = [set() for _ in range(n)]
+    for u, v in rows[1:]:
+        assert 1 <= u < v <= n and v - 1 not in graph[u - 1]
+        graph[u - 1].add(v - 1)
+        graph[v - 1].add(u - 1)
+    assert all(x >= 0 for x in _distances(graph, 0))
+    result = [0] * (n - 1)
+
+    def visit(v, used):
+        if v == n - 1:
+            result[len(used) - 2] += 1
+            return
+        for w in graph[v] - used:
+            visit(w, used | {w})
+
+    visit(0, {0})
+    return result
+
+
+def _windowed_topological_order(rows):
+    n, m = rows[0]
+    assert 2 <= n <= 200000 and 0 <= m <= 400000 and len(rows) == n + m + 1
+    edges = rows[1:1 + m]
+    assert len({tuple(edge) for edge in edges}) == m
+    outgoing = [0] * n
+    for u, v in edges:
+        assert 1 <= u <= n and 1 <= v <= n and u != v
+        outgoing[u - 1] |= 1 << (v - 1)
+    windows = rows[m + 1:]
+    assert all(1 <= l <= r <= n for l, r in windows)
+
+    @cache
+    def solve(mask):
+        if not mask:
+            return ()
+        rank = mask.bit_count()
+        choices = []
+        for v, (l, r) in enumerate(windows):
+            if mask >> v & 1 and l <= rank <= r and not (outgoing[v] & mask):
+                prefix = solve(mask ^ (1 << v))
+                if prefix is not None:
+                    choices.append(prefix + (v,))
+        # Each fixture must have a unique answer for exact comparison.
+        assert len(choices) <= 1
+        return choices[0] if choices else None
+
+    order = solve((1 << n) - 1)
+    assert order is not None
+    return ["Yes"] + [order.index(v) + 1 for v in range(n)]
+
+
+def _simple_cycle_counts(rows):
+    n, m = rows[0]
+    assert 2 <= n <= 20 and 2 <= m == len(rows) - 1 <= 200000
+    edges = [[] for _ in range(n)]
+    for eid, (i, j) in enumerate(rows[1:]):
+        assert 1 <= i < j <= n
+        edges[i - 1].append((j - 1, eid))
+        edges[j - 1].append((i - 1, eid))
+
+    def paths(first, v, seen, last):
+        ans = 0
+        for u, eid in edges[v]:
+            if eid == last:
+                continue
+            if u == first:
+                ans += 1
+            elif u > first and u not in seen:
+                ans += paths(first, u, seen | {u}, eid)
+        return ans
+
+    directed = sum(paths(v, v, {v}, -1) for v in range(n))
+    assert directed % 2 == 0
+    return [directed // 2 % 998244353]
+
+
+def _sparse_grid_components(rows):
+    h, w, k = rows[0]
+    blocked = {tuple(pair) for pair in rows[1:]}
+    assert 1 <= h <= 200000 and 1 <= w <= 200000 and len(blocked) == k == len(rows) - 1 <= 200000
+    assert all(1 <= i <= h and 1 <= j <= w for i, j in blocked)
+    assert (1, 1) not in blocked and (h, w) not in blocked
+    reached = {(1, 1)}
+    queue = list(reached)
+    for i, j in queue:
+        for v in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+            if 1 <= v[0] <= h and 1 <= v[1] <= w and v not in blocked and v not in reached:
+                reached.add(v)
+                queue.append(v)
+    return ["Yes" if (h, w) in reached else "No"]
+
+
+def _weighted_antichain(rows):
+    n = int(rows[0])
+    words = rows[1:n + 1]
+    weights = list(map(int, rows[n + 1].split()))
+    assert 1 <= len(words) == len(weights) == n <= 100
+    assert sum(map(len, words)) <= 5000 and all(s and s.isascii() and s.isalpha() and s.islower() for s in words)
+    assert all(1 <= w <= 10**9 for w in weights)
+    best = 0
+    for mask in range(1 << n):
+        choice = [i for i in range(n) if mask >> i & 1]
+        if not any(words[i] in words[j] for i in choice for j in choice if i != j):
+            best = max(best, sum(weights[i] for i in choice))
+    return [best]
+
+
 def independent(plan, data):
     if plan["verify_id"] == "vertex_deletion_components":
         return str(_vertex_deletion_components(data))
@@ -429,6 +659,17 @@ def independent(plan, data):
     if plan["verify_id"] == "shortest_nonzero_paths":
         return " ".join(map(str, _shortest_nonzero_paths(data)))
     oracle = {
+        "weighted_antichain": _weighted_antichain,
+        "simple_cycle_counts": _simple_cycle_counts,
+        "sparse_grid_components": _sparse_grid_components,
+        "near_tree_simple_paths": _near_tree_simple_paths,
+        "windowed_topological_order": _windowed_topological_order,
+        "ordered_label_cut": _ordered_label_cut,
+        "tree_path_coverage": _tree_path_coverage,
+        "steiner_tree_extension": _steiner_tree_extension,
+        "directed_postman_route": _directed_postman_route,
+        "fractional_vertex_cover": _fractional_vertex_cover,
+        "gomory_hu_tree": _gomory_hu_tree,
         "automaton_shortest_path_hopscotch": _automaton_shortest_path_hopscotch,
         "subtree_edge_add_distances": _subtree_edge_add_distances,
         "tree_path_difference_road": _tree_path_difference_road,
@@ -508,6 +749,8 @@ def independent(plan, data):
         "range_edge_graph_express": _range_edge,
         "reachability_chain_cover": _reachability_chain_cover,
         "time_dependent_paths_latest": _time_dependent_paths_latest,
+        "connected_spanning_subgraphs": _connected_spanning_subgraphs,
+        "terminal_subtree_counts": _terminal_subtree_counts,
         "topological_order_counter": _topological_order_counter,
         "tree_nearest_marked": _nearest_marked,
         "tree_distance_layers": _tree_distance_layers,
@@ -526,7 +769,7 @@ def independent(plan, data):
         "dynamic_steiner_subtree": _dynamic_steiner,
     }[plan["verify_id"]]
     rows = data.splitlines()
-    if plan["verify_id"] not in ("directed_game", "grid_slide_distances", "grid_stride_distances", "lower_bound_flow"):
+    if plan["verify_id"] not in ("directed_game", "grid_slide_distances", "grid_stride_distances", "lower_bound_flow", "weighted_antichain"):
         rows = [list(map(int, line.split())) for line in rows]
     return " ".join(map(str, oracle(rows)))
 
@@ -2464,6 +2707,42 @@ def _k_shortest_simple_paths(rows):
     answer = sorted(distances)[:k]
     answer += [-1] * (k - len(answer))
     return [format(value, "g") for value in answer]
+
+
+def _connected_spanning_subgraphs(rows):
+    (n, m), *edges = rows
+    assert 2 <= n <= 17 and len(edges) == m and len(set(map(tuple, edges))) == m
+    assert all(1 <= u < v <= n for u, v in edges)
+    result = [0] * (n - 1)
+    for mask in range(1 << m):
+        adj = [[] for _ in range(n + 1)]
+        for i, (u, v) in enumerate(edges):
+            if mask >> i & 1:
+                adj[u].append(v)
+                adj[v].append(u)
+        seen, stack = {1}, [1]
+        while stack:
+            for v in adj[stack.pop()]:
+                if v not in seen:
+                    seen.add(v)
+                    stack.append(v)
+                    result[v - 2] += 1
+    return [count % 998244353 for count in result]
+
+
+def _terminal_subtree_counts(rows):
+    (n,), colors, *edges = rows
+    assert 1 <= n == len(colors) <= 200000 and all(1 <= v <= n for v in colors)
+    assert all(1 <= u < v <= n for u, v in edges)
+    adj = _tree(n, edges)
+    result = 0
+    for mask in range(1, 1 << n):
+        vertices = [i for i in range(n) if mask >> i & 1]
+        degrees = {i: sum(mask >> j & 1 for j in adj[i]) for i in vertices}
+        # The induced subgraph is a forest. It is connected exactly at |V|-1 edges.
+        if sum(degrees.values()) == 2 * (len(vertices) - 1):
+            result += len({colors[i] for i in vertices if degrees[i] <= 1}) == 1
+    return [result % 998244353]
 
 
 def _topological_order_counter(rows):

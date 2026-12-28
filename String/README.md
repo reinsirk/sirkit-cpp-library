@@ -10,12 +10,14 @@
 | --- | --- |
 | [RollingHash.cpp](RollingHash.cpp) | [Z Algorithm](../Verify/current/submissions/rolling_hash.cpp) |
 | [Trie.cpp](Trie.cpp) | [C - gacha](../Verify/current/submissions/trie_dictionary.cpp) |
+| [End_Edit_Dictionary.cpp](End_Edit_Dictionary.cpp) | [ABC377 G - Edit to Match](../Verify/current/submissions/end_edit_dictionary.cpp) |
 | [Aho_Corasick.cpp](Aho_Corasick.cpp) | [Aho Corasick](../Verify/current/submissions/aho_corasick.cpp)・[G - Count Substring Query](../Verify/current/submissions/aho_corasick_counts.cpp) |
 | [Suffix_Automaton.cpp](Suffix_Automaton.cpp) | [Number of Substrings](../Verify/current/submissions/suffix_automaton.cpp)・[Longest Common Substring](../Verify/current/submissions/suffix_automaton_lcs.cpp) |
 | [Palindromic_Tree.cpp](Palindromic_Tree.cpp) | [Eertree](../Verify/current/submissions/palindromic_tree.cpp) |
 | [Lyndon_Factorization.cpp](Lyndon_Factorization.cpp) | [Lyndon Factorization](../Verify/current/submissions/lyndon_factorization.cpp) |
 | [Prefix_Function.cpp](Prefix_Function.cpp) | [String Matching](../Verify/current/submissions/kmp_string_matching.cpp) |
 | [Longest_Common_Subsequence.cpp](Longest_Common_Subsequence.cpp) | [F - LCS](../Verify/current/submissions/lcs_sequence.cpp) |
+| [LCS_Automaton.cpp](LCS_Automaton.cpp) | [ABC391 G - Many LCS](../Verify/current/submissions/lcs_automaton.cpp) |
 | [Edit_Distance.cpp](Edit_Distance.cpp) | [F - Operate K](../Verify/current/submissions/bounded_edit_distance.cpp)・[Edit Distance](../Verify/current/submissions/edit_distance.cpp) |
 | [Run_Enumerate.cpp](Run_Enumerate.cpp) | [Run Enumerate](../Verify/current/submissions/run_enumerate.cpp) |
 | [Wildcard_Pattern_Matching.cpp](Wildcard_Pattern_Matching.cpp) | [Wildcard Pattern Matching](../Verify/current/submissions/wildcard_pattern_matching.cpp) |
@@ -37,7 +39,9 @@
 | --- | --- |
 | [Z_Algorithm.cpp](Z_Algorithm.cpp) | [Z Algorithm](../Verify/current/submissions/z_algorithm.cpp) |
 | [Manacher.cpp](Manacher.cpp) | [Enumerate Palindromes](../Verify/current/submissions/manacher.cpp) |
+| [Inverse_Manacher.cpp](Inverse_Manacher.cpp) | [ABC349 G - Palindrome Construction](../Verify/current/submissions/inverse_manacher.cpp) |
 | [Suffix_Array.cpp](Suffix_Array.cpp) | [Suffix Array](../Verify/current/submissions/suffix_array.cpp)・[Number of Substrings](../Verify/current/submissions/suffix_array_substrings.cpp) |
+| [Approximate_Tandem_Repeats.cpp](Approximate_Tandem_Repeats.cpp) | [ABC485 G - Similar Adjacent Subarrays](../Verify/current/submissions/approximate_tandem_repeats.cpp) |
 | [Concatenated_Pattern_Count.cpp](Concatenated_Pattern_Count.cpp) | [SEARCH in the Text Editor](../Verify/current/submissions/concatenated_pattern_count.cpp) |
 | [Cyclic_Rotation.cpp](Cyclic_Rotation.cpp) | [String Shifting](../Verify/current/submissions/cyclic_rotation.cpp) |
 | [Dynamic_Palindrome.cpp](Dynamic_Palindrome.cpp) | [Palindrome Query](../Verify/current/submissions/dynamic_palindrome.cpp) |

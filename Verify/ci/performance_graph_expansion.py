@@ -8,6 +8,19 @@ from math import comb, factorial
 import random
 
 LIBRARY_VERIFY_IDS = {
+    "Graph/Connected_Spanning_Subgraphs.cpp": "connected_spanning_subgraphs",
+    "Graph/Terminal_Subtree_Counts.cpp": "terminal_subtree_counts",
+    "Graph/Weighted_Antichain.cpp": "weighted_antichain",
+    "Graph/Simple_Cycle_Counts.cpp": "simple_cycle_counts",
+    "Graph/Sparse_Grid_Components.cpp": "sparse_grid_components",
+    "Graph/Near_Tree_Simple_Paths.cpp": "near_tree_simple_paths",
+    "Graph/Windowed_Topological_Order.cpp": "windowed_topological_order",
+    "Graph/Ordered_Label_Cut.cpp": "ordered_label_cut",
+    "Graph/Tree_Path_Coverage.cpp": "tree_path_coverage",
+    "Graph/Steiner_Tree_Extension.cpp": "steiner_tree_extension",
+    "Graph/Directed_Postman_Route.cpp": "directed_postman_route",
+    "Graph/Fractional_Vertex_Cover.cpp": "fractional_vertex_cover",
+    "Graph/Gomory_Hu_Tree.cpp": "gomory_hu_tree",
     "Algorithm/Interval_Cover_Subsets.cpp": "interval_cover_subsets",
     "DataStructure/Component_Add_Union_Find.cpp": "component_add_union_find",
     "Graph/Affine_Walk_Ranges.cpp": "affine_walk_ranges",
@@ -109,6 +122,71 @@ LIBRARY_VERIFY_IDS = {
 }
 
 PROFILES = {
+    "connected_spanning_subgraphs": (
+        ("path", {"n": 17}, {"n": 5},
+         "Keep the entire path from 1 to v. The remaining edges are arbitrary."),
+        ("clique", {"n": 17}, {"n": 5},
+         "Count labeled connected graphs by size and subtract cases where the component of vertex 1 omits v.")),
+    "terminal_subtree_counts": (
+        ("star", {"n": 200000}, {"n": 10},
+         "A common color on a star. Either take the center with any leaf subset, or one leaf."),
+        ("alternating", {"n": 200000}, {"n": 11},
+         "Every connected subset of a path is an interval. Its endpoints must have equal parity.")),
+    "weighted_antichain": (
+        ("two_chains", {"n": 100}, {"n": 10},
+         "Words of only a and words of only b form two incomparable chains. Choose the heaviest in each chain."),
+        ("complete_bipartite", {"n": 100}, {"n": 9},
+         "Every long word contains every one-letter word. Within each length the words are distinct.")),
+    "simple_cycle_counts": (
+        ("parallel_ring", {"n": 20}, {"n": 7},
+         "Either take two copies of one edge, or take one edge from each bundle all around the ring."),
+        ("square_path", {"n": 20}, {"n": 9},
+         "Edges of steps one and two. A cycle spans a contiguous interval of at least three vertices, with a unique route up to reversal.")),
+    "sparse_grid_components": (
+        ("anti_diagonal", {"n": 200000}, {"n": 19},
+         "Each move changes row plus column by one. The forbidden sum separates the corners."),
+        ("free_border", {"n": 200000}, {"n": 20},
+         "Unsorted interior obstacles leave the top row and rightmost column open.")),
+    "near_tree_simple_paths": (
+        ("serial_triangles", {"n": 200000}, {"n": 15},
+         "Choose for each disjoint path segment whether to bypass its middle vertex. Counts are binomial."),
+        ("fan_shortcuts", {"n": 200000}, {"n": 11},
+         "After leaving vertex 1 a simple path can only advance along the chain. Each first step gives a distinct length.")),
+    "windowed_topological_order": (
+        ("forced_chain", {"n": 200000}, {"n": 15},
+         "Unit steps force the natural order. All length-two arcs respect this order."),
+        ("nested_deadlines", {"n": 200000}, {"n": 17},
+         "One vertex is forced to rank 1 and the next to rank 2, continuing to the unique reverse order.")),
+    "ordered_label_cut": (
+        ("pinned_ramps", {"n": 20}, {"n": 3},
+         "Successive anchors differ by their separation. Unit steps are uniquely optimal in each row."),
+        ("checkerboard", {"n": 20}, {"n": 3},
+         "Free cells are independent. Each has a unique nearest integer to the mean of its fixed neighbors.")),
+    "tree_path_coverage": (
+        ("shared_trunk", {"n": 200000}, {"n": 11},
+         "Visit the common trunk once in each direction and then the K heaviest available spokes."),
+        ("complete_binary", {"n": 131071}, {"n": 15},
+         "Spreading leaves by reversed binary indices covers min(K,2^d) edges at every depth d.")),
+    "steiner_tree_extension": (
+        ("path_chords", {"n": 4000, "m": 8000, "k": 10}, {"n": 7, "m": 11, "k": 4},
+         "The path from vertex 1 to the extra terminal contains every fixed terminal. Chords cost more."),
+        ("hub_chords", {"n": 4000, "m": 8000, "k": 10}, {"n": 7, "m": 11, "k": 4},
+         "Every chord can be replaced by its two cheaper spokes. Each terminal other than the hub needs its spoke.")),
+    "directed_postman_route": (
+        ("ring_with_resets", {"n": 2000}, {"n": 6},
+         "Each non-start vertex needs one extra arrival. Its shortest path from the start follows the ring."),
+        ("open_trail", {"n": 2000}, {"n": 5},
+         "A cycle, loops, and one extra arc from 1 to N admit an open Euler trail.")),
+    "fractional_vertex_cover": (
+        ("odd_cycle", {"n": 49999}, {"n": 7},
+         "Summing all edge inequalities bounds the answer. Equal vertex weights attain equality."),
+        ("star", {"n": 50000}, {"n": 8},
+         "Weight zero at the center and 2026 on each leaf maximizes the total.")),
+    "gomory_hu_tree": (
+        ("complete", {"n": 100}, {"n": 9},
+         "Every vertex except 0 is a target. Direct edges attain the upper bound from the degree of 0."),
+        ("bridge", {"n": 100}, {"n": 8},
+         "Two cycles joined by a single bridge. Removing it separates all targets from vertex 0.")),
     "tree_heap_orderings": (
         ("maximum_path_binomial_interleavings", {"n": 200000}, {"n": 11},
          "For root i, the left and right paths are fixed chains; their interleavings form one binomial row."),
@@ -627,10 +705,23 @@ PROFILES = {
 }
 
 VALIDITY = {
+    "connected_spanning_subgraphs": "ABC213 G. 2<=N<=17, a simple undirected graph with edges 1<=u<v<=N.",
+    "terminal_subtree_counts": "ABC340 G. 1<=N<=200000, 1<=color<=N, a tree with endpoints 1<=u<v<=N.",
+    "weighted_antichain": "ABC354 G. 1<=N<=100 lowercase words of total length at most 5000. Positive weights up to 10^9.",
+    "simple_cycle_counts": "ABC411 G. 2<=N<=20, 2<=M<=200000, undirected edges with 1<=u<v<=N. Parallel edges allowed.",
+    "sparse_grid_components": "ABC413 G. H=W=N<=200000, K<=200000 distinct obstacles excluding both opposite corners; four neighbors.",
+    "near_tree_simple_paths": "ABC419 G. Connected simple undirected graph with 2<=N<=200000, N-1<=M<=N+20 and 1<=U<V<=N.",
+    "windowed_topological_order": "ABC304 Ex. 2<=N<=200000, 0<=M<=400000 distinct arcs with no loops, inclusive rank bounds in [1,N].",
+    "ordered_label_cut": "ABC347 G. 1<=N<=20, N by N integers in [0,5].",
+    "tree_path_coverage": "ABC369 G. Tree with 2<=N<=200000, 1<=U<V<=N, edge lengths in [1,10^9].",
+    "steiner_tree_extension": "ABC364 G. Connected, 2<=N<=4000, N-1<=M<=8000, 2<=K<=min(10,N), 1<=A<B<=N, costs in [1,10^9].",
+    "directed_postman_route": "ABC486 G. One case, N<=2000, two outgoing arcs per vertex.",
+    "fractional_vertex_cover": "ABC461 G. Simple graph, N,M<=50000.",
+    "gomory_hu_tree": "ABC010 D. Simple graph, N<=100, targets exclude vertex 0.",
     "tree_heap_orderings": "2<=N<=200000; the input is a connected undirected tree, as in ABC160 F.",
     "difference_constraints": "3<=N=M<=2000, valid distinct pair constraints and coordinates, as in PAST21 O.",
     "tree_walk_orientation": "2<=N<=2000, 1<=M<=2000; connected tree with distinct endpoints per walk, as in AGC025 E.",
-    "vertex_deletion_components": "2<=H,W<=1000, at least one green cell; as in ABC334 G.",
+    "vertex_deletion_components": "1<=H,W<=1000, at least one green cell; as in ABC334 G.",
     "subsequence_shortest_paths": "2<=N<=200000, M=K=N and all edge weights positive; as in ABC271 E.",
     "tournament_strong_counts": "1<=N<=200000; one uniformly random tournament on N labels, as in Paken Camp 2025 Day 1 P.",
     "tournament_component_sums": "1<=N<=30, 0<=M<=N(N-1)/2; as in ARC163 D.",
@@ -2522,12 +2613,273 @@ def _resource_constrained_paths(inp, out, n, m, full_purse):
         out.line(10**9 if full_purse else 51 * v)
 
 
+def _ordered_label_cut(inp, out, n, scenario):
+    inp.line(n)
+    if scenario == "pinned_ramps":
+        row = [5 - abs(j % 8 - 4) for j in range(n)]
+        fixed = [x if j % 4 == 0 or j == n - 1 else 0 for j, x in enumerate(row)]
+        for _ in range(n):
+            inp.line(*fixed)
+            out.line(*row)
+        return
+    for i in range(n):
+        label = 1 if i % 2 == 0 else 5
+        row = [label if (i + j) % 2 == 0 else 0 for j in range(n)]
+        inp.line(*row)
+        vertical = (i > 0) + (i + 1 < n)
+        for j in range(n):
+            if row[j] == 0:
+                horizontal = (j > 0) + (j + 1 < n)
+                total = horizontal * label + vertical * (6 - label)
+                degree = horizontal + vertical
+                row[j] = (total + degree // 2) // degree
+        out.line(*row)
+
+
+def _tree_path_coverage(inp, out, n, scenario):
+    inp.line(n)
+    if scenario == "shared_trunk":
+        hub = n // 2
+        weights = [1 + i * 999983 % 10**9 for i in range(n - hub)]
+        for i in range(1, hub):
+            inp.line(i, i + 1, 10**9)
+        for i, weight in enumerate(weights, hub + 1):
+            inp.line(hub, i, weight)
+        total = (hub - 1) * 10**9
+        for weight in sorted(weights, reverse=True):
+            total += weight
+            out.line(2 * total)
+        for _ in range(hub):
+            out.line(2 * total)
+        return
+    # Level d contains 2^d edges. Its contribution stops increasing after that many leaves.
+    levels = n.bit_length() - 1
+    weights = [10**9 // d for d in range(1, levels + 1)]
+    for v in range(2, n + 1):
+        inp.line(v // 2, v, weights[v.bit_length() - 2])
+    total, gain = 0, sum(weights)
+    for k in range(1, n + 1):
+        total += gain
+        out.line(2 * total)
+        if k >= 2 and k & (k - 1) == 0:
+            gain -= weights[k.bit_length() - 2]
+
+
+def _steiner_tree_extension(inp, out, n, m, k, scenario):
+    inp.line(n, m, k)
+    path = scenario == "path_chords"
+    weights = [0] + [1 + i * 999983 % 300000000 for i in range(1, n)] + [0]
+    for i in range(1, n):
+        inp.line(i, i + 1 if path else n, weights[i])
+    # A chord bypasses at most three tree edges, each costing at most 3*10^8.
+    remaining = m - n + 1
+    for gap in ((2, 3) if path else (1, 2)):
+        for u in range(1, n + int(path) - gap):
+            if remaining == 0:
+                break
+            inp.line(u, u + gap, 10**9)
+            remaining -= 1
+    assert remaining == 0
+    total = sum(weights[1:k])
+    for v in range(k, n + 1):
+        if path:
+            out.line(total)
+            total += weights[v]
+        else:
+            out.line(total + weights[v])
+
+
+def _directed_postman_route(inp, out, n, scenario):
+    inp.line(1)
+    inp.line(n)
+    reset = scenario == "ring_with_resets"
+    for v in range(n):
+        # One ring edge, plus a reset to the start or a single extra arc and loops.
+        inp.line((v + 1) % n + 1, 1 if reset else n if v == 0 else v + 1)
+    out.line(2 * n + (n * (n - 1) // 2 if reset else 0))
+
+
+def _fractional_vertex_cover(inp, out, n, scenario):
+    if scenario == "odd_cycle":
+        inp.line(n, n)
+        for v in range(1, n):
+            inp.line(v, v + 1)
+        inp.line(1, n)
+        out.line(1013 * n)
+    else:
+        inp.line(n, n - 1)
+        for v in range(2, n + 1):
+            inp.line(1, v)
+        out.line(2026 * (n - 1))
+
+
+def _gomory_hu_tree(inp, out, n, scenario):
+    if scenario == "complete":
+        inp.line(n, n - 1, n * (n - 1) // 2)
+        inp.line(*range(1, n))
+        for u in range(n):
+            for v in range(u + 1, n):
+                inp.line(u, v)
+        out.line(n - 1)
+    else:
+        cut = n // 2
+        inp.line(n, n - cut, n + 1)
+        inp.line(*range(cut, n))
+        for begin, end in ((0, cut), (cut, n)):
+            for v in range(begin, end - 1):
+                inp.line(v, v + 1)
+            inp.line(begin, end - 1)
+        inp.line(cut - 1, cut)
+        out.line(1)
+
+
+def _near_tree_simple_paths(inp, out, n, scenario):
+    triangles = scenario == "serial_triangles"
+    k = min(21, (n - 1) // 2 if triangles else n - 2)
+    inp.line(n, n - 1 + k)
+    for i in range(1, n):
+        inp.line(i, i + 1)
+    for i in range(k):
+        if triangles:
+            inp.line(2 * i + 1, 2 * i + 3)
+        else:
+            inp.line(1, i + 3)
+    counts = [0] * (n - 1)
+    for saved in range(k + 1):
+        counts[-1 - saved] = comb(k, saved) if triangles else 1
+    out.line(*counts)
+
+
+def _windowed_topological_order(inp, out, n, scenario):
+    chain = scenario == "forced_chain"
+    inp.line(n, 2 * n - 3 if chain else 0)
+    if chain:
+        for length in (1, 2):
+            for v in range(1, n - length + 1):
+                inp.line(v, v + length)
+    for v in range(n):
+        inp.line(1, n if chain else n - v)
+    out.line("Yes")
+    out.line(*(range(1, n + 1) if chain else range(n, 0, -1)))
+
+
+def _simple_cycle_counts(inp, out, n, scenario):
+    if scenario == "parallel_ring":
+        multiplicity = 10000 if n == 20 else 3
+        inp.line(n, multiplicity * n)
+        for _ in range(multiplicity):
+            for u in range(1, n):
+                inp.line(u, u + 1)
+            inp.line(1, n)
+        out.line((n * comb(multiplicity, 2) + multiplicity ** n) % 998244353)
+    else:
+        inp.line(n, 2 * n - 3)
+        for i in range(1, n):
+            for j in range(i + 1, min(n, i + 2) + 1):
+                inp.line(i, j)
+        out.line(comb(n - 1, 2))
+
+
+def _sparse_grid_components(inp, out, n, scenario):
+    if scenario == "anti_diagonal":
+        inp.line(n, n, n)
+        for i in range(n):
+            inp.line(i + 1, n - i)
+        out.line("No")
+    else:
+        inp.line(n, n, n - 2)
+        for i in range(n - 3, -1, -1):
+            inp.line(i + 2, 2 + i * 65537 % (n - 2))
+        out.line("Yes")
+
+
+def _weighted_antichain(inp, out, n, scenario):
+    inp.line(n)
+    weights = [1000000000 - i * 196613 % 1234567 for i in range(n)]
+    if scenario == "complete_bipartite":
+        split = n // 5 if n > 10 else 3
+        letters = "abcdefghijklmnopqrstuvwxyz"
+        words = list(letters[:split])
+        words.extend(letters[:split] + letters[i // 26] + letters[i % 26] for i in range(n - split))
+        answer = max(sum(weights[:split]), sum(weights[split:]))
+    else:
+        words = [ch * (i // 2 + 1) for ch in "ab" for i in range(n // 2)]
+        answer = max(weights[:n // 2]) + max(weights[n // 2:])
+    for word in words:
+        inp.line(word)
+    inp.line(*weights)
+    out.line(answer)
+
+
+def _connected_spanning_subgraphs(inp, out, n, scenario):
+    from math import comb
+
+    if scenario == "path":
+        inp.line(n, n - 1)
+        for v in range(2, n + 1):
+            inp.line(v - 1, v)
+            out.line(1 << (n - v))
+        return
+
+    inp.line(n, comb(n, 2))
+    for v in range(2, n + 1):
+        for u in range(1, v):
+            inp.line(u, v)
+    total = [1 << comb(i, 2) for i in range(n + 1)]
+    connected = [0]
+    for i in range(1, n + 1):
+        disconnected = sum(comb(i - 1, j - 1) * connected[j] * total[i - j] for j in range(1, i))
+        connected.append(total[i] - disconnected)
+    separate = sum(comb(n - 2, j - 1) * connected[j] * total[n - j] for j in range(1, n))
+    for _ in range(n - 1):
+        out.line((total[n] - separate) % 998244353)
+
+
+def _terminal_subtree_counts(inp, out, n, scenario):
+    star = scenario == "star"
+    inp.line(n)
+    inp.line(*(1 if star else 1 + i % 2 for i in range(n)))
+    for v in range(2, n + 1):
+        inp.line(1 if star else v - 1, v)
+    if star:
+        out.line((pow(2, n - 1, 998244353) + n - 1) % 998244353)
+    else:
+        a, b = n // 2, (n + 1) // 2
+        out.line((a * (a + 1) // 2 + b * (b + 1) // 2) % 998244353)
+
+
 def generate(plan: dict, inp, out) -> None:
     identifier = plan["verify_id"]
     scenario = plan["scenario"]
     dimensions = plan["dimensions"]
     n = dimensions["n"]
-    if identifier == "automaton_shortest_path_hopscotch":
+    if identifier == "connected_spanning_subgraphs":
+        _connected_spanning_subgraphs(inp, out, n, scenario)
+    elif identifier == "terminal_subtree_counts":
+        _terminal_subtree_counts(inp, out, n, scenario)
+    elif identifier == "weighted_antichain":
+        _weighted_antichain(inp, out, n, scenario)
+    elif identifier == "simple_cycle_counts":
+        _simple_cycle_counts(inp, out, n, scenario)
+    elif identifier == "sparse_grid_components":
+        _sparse_grid_components(inp, out, n, scenario)
+    elif identifier == "near_tree_simple_paths":
+        _near_tree_simple_paths(inp, out, n, scenario)
+    elif identifier == "windowed_topological_order":
+        _windowed_topological_order(inp, out, n, scenario)
+    elif identifier == "ordered_label_cut":
+        _ordered_label_cut(inp, out, n, scenario)
+    elif identifier == "tree_path_coverage":
+        _tree_path_coverage(inp, out, n, scenario)
+    elif identifier == "steiner_tree_extension":
+        _steiner_tree_extension(inp, out, n, dimensions["m"], dimensions["k"], scenario)
+    elif identifier == "directed_postman_route":
+        _directed_postman_route(inp, out, n, scenario)
+    elif identifier == "fractional_vertex_cover":
+        _fractional_vertex_cover(inp, out, n, scenario)
+    elif identifier == "gomory_hu_tree":
+        _gomory_hu_tree(inp, out, n, scenario)
+    elif identifier == "automaton_shortest_path_hopscotch":
         wrong_residue = scenario == "reachable_goal_with_wrong_residue"
         m = dimensions["m"]
         inp.line(n, m)

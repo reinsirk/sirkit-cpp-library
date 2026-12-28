@@ -5,8 +5,69 @@ class DsuOnTree
 {
 public:
     explicit DsuOnTree(std::span<const int> parents)
-        : DsuOnTree(SubtreeIntervals(parents))
     {
+        const int n = detail::checked_subtree_interval_size(parents.size());
+        // 親が先に現れない場合や添字が範囲外の場合は、閉路も検査するDFSに任せる。
+        int invalid = 0;
+        for (int v = 0; v < n; ++v)
+        {
+            invalid |= parents[v] < -1 || parents[v] >= v;
+        }
+        if (invalid)
+        {
+            *this = DsuOnTree(SubtreeIntervals(parents));
+            return;
+        }
+
+        // 逆順に部分木の大きさを集める。最大の子は大きさだけを記録し、次の走査で決める。
+        struct Subtree
+        {
+            int size = 1;
+            int largest = 0;
+        };
+        std::vector<Subtree> info(n);
+        for (int v = n; v > 0;)
+        {
+            --v;
+            const int p = parents[v];
+            if (p != -1)
+            {
+                auto &parent = info[p];
+                const int count = info[v].size;
+                parent.size += count;
+                parent.largest = std::max(parent.largest, count);
+            }
+        }
+
+        order_.resize(n);
+        steps_.resize(n);
+        int next_root = 0;
+        for (int v = 0; v < n; ++v)
+        {
+            const int p = parents[v];
+            const int count = info[v].size;
+            bool keep = false;
+            int first;
+            if (p == -1)
+            {
+                first = next_root;
+                next_root += count;
+            }
+            else
+            {
+                // 重い子の区間は [next, light_begin)。同じ大きさの子が複数なら最初の子が使う。
+                auto &[right, next] = info[p];
+                keep = next != 0 && steps_[next - 1].light_begin - next == count;
+                right -= keep ? 0 : count;
+                first = keep ? next : right;
+                next = keep ? 0 : next;
+            }
+            const int end = first + count;
+            order_[first] = v;
+            steps_[first] = {first + 1 + info[v].largest, keep ? ~end : end};
+            // 配置後の2項は軽い子に割り当てる区間の右端と、重い子の開始位置（使用後は0）。
+            info[v] = {end, first + 1};
+        }
     }
 
     explicit DsuOnTree(SubtreeIntervals intervals)
@@ -74,6 +135,19 @@ public:
     template <typename Add, typename Remove, typename Answer>
     void run(Add &&add, Remove &&remove, Answer &&answer) const
     {
+        traverse<false>(add, remove, answer);
+    }
+
+    template <typename Add, typename Reset, typename Answer>
+    void run_with_reset(Add &&add, Reset &&reset, Answer &&answer) const
+    {
+        traverse<true>(add, reset, answer);
+    }
+
+private:
+    template <bool ResetAll, typename Add, typename Clear, typename Answer>
+    void traverse(Add &add, Clear &clear, Answer &answer) const
+    {
         // 逆順では軽い部分木を先に処理し、親の直前に重い部分木の集計だけが残る。
         for (int i = size(); i > 0;)
         {
@@ -89,15 +163,21 @@ public:
             std::invoke(answer, vertex);
             if (step.end >= 0)
             {
-                for (int j = i; j < end; ++j)
+                if constexpr (ResetAll)
                 {
-                    std::invoke(remove, order_[j]);
+                    std::invoke(clear);
+                }
+                else
+                {
+                    for (int j = i; j < end; ++j)
+                    {
+                        std::invoke(clear, order_[j]);
+                    }
                 }
             }
         }
     }
 
-private:
     struct Step
     {
         int light_begin;

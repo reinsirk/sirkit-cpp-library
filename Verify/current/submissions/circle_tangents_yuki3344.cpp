@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://yukicoder.me/problems/no/3344
-// Submission: https://yukicoder.me/submissions/1202820
+// Submission: https://yukicoder.me/submissions/1208658
 
 // Library: Geometry/Circle_Tangents.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -162,7 +162,15 @@ struct Point {
         C dx = C(x) - C(p.x), dy = C(y) - C(p.y);
         return dx * dx + dy * dy;
     }
+    // 各座標を丸めると近い2点が重なる場合は、両端の差も収まる符号なし型で先に引く。
     Real dist(const Point& p) const {
+        if constexpr (std::is_integral_v<T> && std::numeric_limits<T>::digits > std::numeric_limits<Real>::digits) {
+            using U = std::make_unsigned_t<T>;
+            const auto diff = [](T a, T b) -> U {
+                return U(std::max(a, b)) - U(std::min(a, b));
+            };
+            return std::hypot(Real(diff(x, p.x)), Real(diff(y, p.y)));
+        }
         return std::hypot(Real(x) - Real(p.x), Real(y) - Real(p.y));
     }
     constexpr C orient(const Point& b, const Point& c) const {

@@ -7,6 +7,7 @@ from decimal import Decimal
 from math import comb, factorial, gcd, isqrt
 
 LIBRARY_VERIFY_IDS = {
+    "Math/Floor_Sum_Sqrt.cpp": "floor_sum_sqrt",
     "Math/Extended_Gcd.cpp": "extended_gcd_abc340_f",
     "DataStructure/Subset_Xor_Square_Range.cpp": "subset_xor_square_range_yuki3792",
     "Algorithm/Josephus.cpp": "josephus_survivor_aoj0085",
@@ -53,6 +54,7 @@ LIBRARY_VERIFY_IDS = {
     "Graph/Hamiltonian_Route.cpp": "hamiltonian_route_abc180_e",
     "Algorithm/Nonadjacent_Selection.cpp": "nonadjacent_selection_abc218_h",
     "Math/Min_Sum_Subset_Convolution.cpp": "min_sum_subset_convolution_dp_u",
+    "Math/Complex_DFT.cpp": "complex_dft_abc291_g",
     "Math/ModInt.cpp": "modint_abc104_d",
     "Math/Matrix_Permanent.cpp": "matrix_permanent_dp_o",
     "Algorithm/Exact_Cover.cpp": "exact_cover_abc345_d",
@@ -72,6 +74,11 @@ LIBRARY_VERIFY_IDS = {
     "Math/Mixed_Radix.cpp": "permutation_rank_decimal_yuki696",
 }
 PROFILES = {
+    "floor_sum_sqrt": (
+        ("integer_roots", {"q": 200000, "limit": 1000000000}, {"q": 29, "limit": 27},
+         "An integral root times the triangular number."),
+        ("irrational_roots", {"q": 200000, "limit": 1000000000}, {"q": 37, "limit": 71},
+         "The Beatty complement of sqrt(2) gives a recurrence with exact integer square roots.")),
     "extended_gcd_abc340_f": (
         ("long_euclidean_chain", {"steps": 79}, {"steps": 8},
          "Consecutive Fibonacci numbers scaled by three have gcd 3, so no triangle has area 1."),
@@ -318,6 +325,11 @@ PROFILES = {
          "Equal-magnitude scores reduce to signs. Pair adjacent vertices to collect all positive edges."),
         ("coprime_clusters", {"n": 16}, {"n": 8},
          "Group by residue modulo three to collect every positive edge and no negative edge without a common factor.")),
+    "complex_dft_abc291_g": (
+        ("shifted_complement", {"n": 500000}, {"n": 23},
+         "One nonzero rotation pairs every 5-bit value with its complement, attaining the upper bound."),
+        ("constant_mask", {"n": 262145}, {"n": 17},
+         "Every rotation gives the same sum at one more than a power of two.")),
     "modint_abc104_d": (
         ("all_wildcards", {"n": 100000}, {"n": 7},
          "Each triple fixes three letters, leaving every other wildcard free."),
@@ -416,6 +428,7 @@ PROFILES = {
          "The first three values reversed have just two nonzero Lehmer digits and rank 1+2(n-1)!+(n-2)!.")),
 }
 VALIDITY = {
+    "floor_sum_sqrt": "ABC488 G. T<=200000, N and A in [1,10^9].",
     "extended_gcd_abc340_f": "Integer coordinates in [-10^17, 10^17] with at least one nonzero.",
     "subset_xor_square_range_yuki3792": "1<=N,Q<=500000; values in [0,2^30); point sets and nonempty range queries.",
     "josephus_survivor_aoj0085": "At most 50 datasets, 1<=n,m<=999, followed by 0 0.",
@@ -461,6 +474,7 @@ VALIDITY = {
     "hamiltonian_route_abc180_e": "2<=n<=17; all 3D points distinct; each coordinate in [-1e6,1e6].",
     "nonadjacent_selection_abc218_h": "2<=n<=200000; 1<=red<n; 1<=each edge reward<=1e9.",
     "min_sum_subset_convolution_dp_u": "1<=n<=16; symmetric matrix with zero diagonal and entries in [-1e9,1e9].",
+    "complex_dft_abc291_g": "ABC291 G. 2<=n<=500000 and two length-n integer arrays in [0,31].",
     "modint_abc104_d": "1<=n<=100000; letters A,B,C and at least one question mark.",
     "matrix_permanent_dp_o": "1<=n<=21; square binary matrix.",
     "exact_cover_abc345_d": "1<=n<=7; 1<=all board and tile dimensions<=10.",
@@ -770,6 +784,19 @@ def _grouping(plan, inp, out):
     for i in range(n):
         inp.line(*(0 if i == j else reward if groups[i] == groups[j] else -10**9 for j in range(n)))
     out.line(reward * sum(comb(groups.count(g), 2) for g in set(groups)))
+
+
+def _or_sum(plan, inp, out):
+    n = plan["dimensions"]["n"]
+    values = [(i * 23 ^ (i * 71 >> 7) ^ (i >> 11)) & 31 for i in range(n)]
+    inp.line(n)
+    inp.line(*values)
+    if plan["scenario"] == "shifted_complement":
+        inp.line(*(31 ^ values[(i + n // 3) % n] for i in range(n)))
+        out.line(31 * n)
+    else:
+        inp.line(*([13] * n))
+        out.line(sum(x | 13 for x in values))
 
 
 def _abc_subsequences(plan, inp, out):
@@ -1726,8 +1753,29 @@ def _extended_gcd(plan, inp, out):
         out.line(0, 1)
 
 
+def _floor_sum_sqrt(plan, inp, out):
+    q, limit = (plan["dimensions"][key] for key in ("q", "limit"))
+    inp.line(q)
+    for i in range(q):
+        n = limit - i % min(257, limit)
+        if plan["scenario"] == "integer_roots":
+            root = 1 + (i * 11939) % 31622
+            inp.line(n, root * root)
+            total = root * n * (n + 1) // 2
+        else:
+            inp.line(n, 2)
+            # Complementary Beatty sequences for sqrt(2) and sqrt(2)+2.
+            total, sign = 0, 1
+            while n:
+                m = isqrt(2 * n * n) - n
+                total += sign * (n * m + n * (n + 1) // 2 - m * (m + 1) // 2)
+                n, sign = m, -sign
+        out.line(total % 998244353)
+
+
 def generate(plan, inp, out):
     generators = {
+        "floor_sum_sqrt": _floor_sum_sqrt,
         "extended_gcd_abc340_f": _extended_gcd,
         "subset_xor_square_range_yuki3792": _subset_xor_square_range,
         "josephus_survivor_aoj0085": _josephus_survivor,
@@ -1774,6 +1822,7 @@ def generate(plan, inp, out):
         "hamiltonian_route_abc180_e": _hamiltonian_route,
         "nonadjacent_selection_abc218_h": _nonadjacent_selection,
         "min_sum_subset_convolution_dp_u": _grouping,
+        "complex_dft_abc291_g": _or_sum,
         "modint_abc104_d": _abc_subsequences,
         "matrix_permanent_dp_o": _matrix_permanent,
         "exact_cover_abc345_d": _exact_cover,

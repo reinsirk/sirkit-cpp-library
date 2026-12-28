@@ -1,0 +1,50 @@
+{
+  "entries": [
+    {
+      "id": "dynamic_interval_extremum",
+      "libraries": [
+        "DataStructure/Dynamic_Interval_Extremum.cpp"
+      ],
+      "driver": "Verify/current/drivers/dynamic_interval_extremum_main.cpp",
+      "title": "Retroactive Range Chmax",
+      "problem_url": "https://atcoder.jp/contests/abc342/tasks/abc342_g",
+      "selection_reason": "区間の更新とその取り消しを、値を持つ区間の追加とIDによる削除で表す。各点の現在値は、残った区間のうちその点を含むものの最大値と初期値の大きい方になる。",
+      "reference_url": "https://atcoder.jp/contests/abc342/editorial/9373",
+      "coverage": [
+        "DynamicIntervalExtremum<int>::insert",
+        "erase(id) による任意の操作の取り消し",
+        "query(i) による最大値の取得と空の判定"
+      ],
+      "limitations": "正の値の最大値を使う。最小値、負数、同値のID、空区間、コピー、例外時の動作は補足テストで確認する。",
+      "samples": [
+        {
+          "input": "6\n2 7 1 8 2 8\n15\n3 1\n3 3\n3 4\n1 1 5 4\n3 1\n3 3\n3 4\n1 3 6 9\n3 1\n3 3\n3 4\n2 4\n3 1\n3 3\n3 4\n",
+          "output": "2\n1\n8\n4\n4\n8\n4\n9\n9\n2\n9\n9\n",
+          "source": "https://atcoder.jp/contests/abc342/tasks/abc342_g",
+          "origin": "ABC342 G 公式入力例1。"
+        },
+        {
+          "input": "24\n721 78 541 256 970 478 370 467 344 542 43 166 619 17 592 222 983 729 338 747 62 452 815 838\n35\n3 10\n3 8\n3 8\n3 13\n3 9\n1 1 17 251\n3 3\n3 19\n3 13\n3 22\n3 1\n3 15\n3 18\n3 10\n3 15\n1 16 19 883\n1 8 23 212\n3 5\n3 13\n2 6\n3 15\n1 5 18 914\n2 17\n3 20\n1 23 23 56\n3 13\n2 25\n3 13\n3 13\n3 10\n2 16\n1 17 22 308\n3 19\n3 17\n3 7\n",
+          "output": "542\n467\n467\n619\n344\n541\n338\n619\n452\n721\n592\n729\n542\n592\n970\n619\n592\n747\n914\n914\n914\n914\n338\n983\n914\n",
+          "source": "https://atcoder.jp/contests/abc342/tasks/abc342_g",
+          "origin": "ABC342 G 公式入力例2。"
+        },
+        {
+          "input": "1\n3\n11\n3 1\n1 1 1 7\n1 1 1 7\n1 1 1 5\n2 3\n3 1\n2 2\n3 1\n2 4\n3 1\n3 1\n",
+          "output": "3\n7\n5\n3\n3\n",
+          "origin": "独自例。重複した最大値を追加順と逆に消し、次点と初期値に戻る様子を確認する。"
+        },
+        {
+          "input": "5\n9 1 1 1 9\n12\n1 1 5 2\n1 2 3 8\n1 4 5 5\n3 1\n3 3\n3 4\n2 1\n2 3\n3 3\n3 4\n2 2\n3 2\n",
+          "output": "9\n8\n5\n8\n1\n1\n",
+          "origin": "独自例。長さが2のべきでない列で、全体と左右の区間を消す。境界の両側と大きな初期値を確認する。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc342/submissions/81728741"
+      ]
+    }
+  ]
+}

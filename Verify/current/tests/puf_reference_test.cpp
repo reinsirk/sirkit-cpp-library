@@ -111,7 +111,61 @@ template<int shift>static void array_cases(){
     expect<std::out_of_range>([&]{(void)assigned.get(-1);});expect<std::out_of_range>([&]{(void)assigned.get(n);});expect<std::out_of_range>([&]{assigned.update(n,3);});Array foreign(n);expect<std::invalid_argument>([&]{assigned.restore(foreign.root);});expect<std::invalid_argument>([&]{(void)assigned.get(foreign.root,0);});expect<std::invalid_argument>([&]{assigned.update(foreign.root,0,3);});
 #endif
 }
+// 16分木の高さが変わる前後で、旧版と分岐版の連結性を総当たりする。
+// 頂点番号を散らし、未確保の経路と確保済みの葉に残る孤立点の両方を使う。
+static void same_depth_boundaries()
+{
+    for (int n : {16, 17, 255, 256, 257, 4095, 4096, 4097, 65535, 65536, 65537,
+                  1048575, 1048576, 1048577, std::numeric_limits<int>::max()})
+    {
+        PersistentUnionFind uf(n);
+        std::vector<int> vertices{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
+        for (int v : {16, 17, 256, 257, 4096, 4097, 65536, 65537, 1048576, n - 2, n - 1})
+        {
+            if (v < n && std::find(vertices.begin(), vertices.end(), v) == vertices.end())
+                vertices.push_back(v);
+        }
+        const int count = static_cast<int>(vertices.size());
+        std::vector<PersistentUnionFind::Version> versions{uf.version()};
+        std::vector<Model> models{Model(count)};
+        auto join = [&](int a, int b, std::size_t base)
+        {
+            auto next = models[base];
+            require(uf.unite(vertices[a], vertices[b], versions[base]) == next.merge(a, b));
+            versions.push_back(uf.version());
+            models.push_back(std::move(next));
+        };
+
+        // 同じ大きさの別成分、深さの違う頂点、途中で親が一致する頂点を作る。
+        for (int width = 1; width < 16; width *= 2)
+            for (int i = 0; i < 16; i += 2 * width) join(i, i + width, versions.size() - 1);
+        for (int i = 16; i < count; ++i) join(i, i % 16, versions.size() - 1);
+        join(0, count - 1, 1);
+        join(count - 1, 7, 0);
+        join(7, 11, versions.size() - 1);
+        for (std::size_t v = 0; v < versions.size(); ++v)
+        {
+            uf.restore(versions[v]);
+            for (int a = 0; a < count; ++a)
+                for (int b = 0; b < count; ++b)
+                {
+                    const bool equal = models[v].same(a, b);
+                    require(uf.same(vertices[a], vertices[b]) == equal);
+                    require(uf.issame(vertices[b], vertices[a], versions[v]) == equal);
+                }
+        }
+#ifndef SKIP_RUNTIME_CHECKS
+        // 同じ頂点や孤立点の早期終了より前に、版と両方の添字を検査する。
+        PersistentUnionFind foreign(n);
+        expect<std::invalid_argument>([&] { (void)uf.same(0, 0, foreign.version()); });
+        expect<std::out_of_range>([&] { (void)uf.same(n, n); });
+        expect<std::out_of_range>([&] { (void)uf.same(0, n, versions.front()); });
+#endif
+    }
+}
+
 int main(){
+    same_depth_boundaries();
     const auto maximum=std::numeric_limits<std::size_t>::max();
     ::sirkit::detail::CheckPersistentArrayNodeCount(maximum-1);
     bool node_limit=false;

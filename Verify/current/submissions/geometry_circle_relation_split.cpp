@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: f0af4c3047a56b545e0bda6d4a8e2d4e59c6e0d5a8859d9d0434734a9cacf2b2
+// Verify-SHA256: ddb4e2ff90c19014c478c4a6cdc6f0e5801609b112647365cdedefd1fa5882e1
 // Verify: https://atcoder.jp/contests/math-and-algorithm/tasks/math_and_algorithm_ag
-// Submission: https://atcoder.jp/contests/math-and-algorithm/submissions/81228178
+// Submission: https://atcoder.jp/contests/math-and-algorithm/submissions/81714582
 
 // Library: Geometry/Circle.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -160,7 +160,15 @@ struct Point {
         C dx = C(x) - C(p.x), dy = C(y) - C(p.y);
         return dx * dx + dy * dy;
     }
+    // 各座標を丸めると近い2点が重なる場合は、両端の差も収まる符号なし型で先に引く。
     Real dist(const Point& p) const {
+        if constexpr (std::is_integral_v<T> && std::numeric_limits<T>::digits > std::numeric_limits<Real>::digits) {
+            using U = std::make_unsigned_t<T>;
+            const auto diff = [](T a, T b) -> U {
+                return U(std::max(a, b)) - U(std::min(a, b));
+            };
+            return std::hypot(Real(diff(x, p.x)), Real(diff(y, p.y)));
+        }
         return std::hypot(Real(x) - Real(p.x), Real(y) - Real(p.y));
     }
     constexpr C orient(const Point& b, const Point& c) const {

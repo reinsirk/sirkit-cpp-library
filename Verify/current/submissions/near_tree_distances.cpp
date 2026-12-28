@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 5fd0e2a68d40129997ac7a55700c7bfc26bfe59ba3c7937083bf399aa8364942
+// Verify-SHA256: c39bfeadac4d0303c0bc60ac03ccd4371c36fa9195340bb2634b6a3858ec0ad3
 // Verify: https://atcoder.jp/contests/past202104-open/tasks/past202104_o
-// Submission: https://atcoder.jp/contests/past202104-open/submissions/81193780
+// Submission: https://atcoder.jp/contests/past202104-open/submissions/81728777
 
 // Library: Graph/Near_Tree_Distances.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -12,15 +12,16 @@
 //   成分iの頂点数をn_i、辺数をm_i、余分な辺数をk_i=m_i-n_i+1とする。
 //   時間O(sum_i((k_i+1)(n_i+m_i)))、領域O(m+sum_i((k_i+1)n_i))。
 // size(): 頂点数。O(1)。
-// distance(u,v): 最短路の辺数。非連結なら-1。同じ成分iならO(k_i+log(n_i+1))、非連結ならO(1)。
+// distance(u,v): 最短路の辺数。非連結なら-1。同じ成分iならO(k_i+1)、k_i<=17または非連結ならO(1)。
 
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
-#include <optional>
+#include <limits>
 #include <span>
 #include <stdexcept>
 #include <utility>
@@ -29,294 +30,45 @@
 
 // SIRKIT_NAMESPACE_OPEN_V1
 namespace sirkit {
-#ifndef SIRKIT_UNDIRECTED_PSEUDOFOREST_DEFINED
-#define SIRKIT_UNDIRECTED_PSEUDOFOREST_DEFINED
-
-class UndirectedPseudoforest
-{
-    struct Arc
-    {
-        int to;
-        int id;
-    };
-
-public:
-    struct Cycle
-    {
-        std::span<const int> vertices;
-        std::span<const int> edge_ids;
-    };
-
-    static std::optional<UndirectedPseudoforest> build(int n, std::span<const std::pair<int, int>> edges)
-    {
-        if (n < 0)
-        {
-            throw std::length_error("UndirectedPseudoforest: negative size");
-        }
-        if (edges.size() > static_cast<std::size_t>(n))
-        {
-            return std::nullopt;
-        }
-        UndirectedPseudoforest result(n);
-        std::vector<std::vector<Arc>> adjacency(n);
-        for (std::size_t id = 0; id < edges.size(); ++id)
-        {
-            const auto &[u, v] = edges[id];
-#ifndef SKIP_RUNTIME_CHECKS
-            result.check_vertex(u);
-            result.check_vertex(v);
-#endif
-            adjacency[u].push_back({v, static_cast<int>(id)});
-            adjacency[v].push_back({u, static_cast<int>(id)});
-        }
-
-        std::vector<std::size_t> degree(n);
-        std::vector<int> peeled;
-        peeled.reserve(n);
-        for (int v = 0; v < n; ++v)
-        {
-            degree[v] = adjacency[v].size();
-            if (degree[v] <= 1)
-            {
-                peeled.push_back(v);
-            }
-        }
-        for (std::size_t i = 0; i < peeled.size(); ++i)
-        {
-            const int v = peeled[i];
-            degree[v] = 0;
-            for (const Arc &arc : adjacency[v])
-            {
-                if (degree[arc.to] != 0)
-                {
-                    result.parent_[v] = arc.to;
-                    if (--degree[arc.to] == 1)
-                    {
-                        peeled.push_back(arc.to);
-                    }
-                    break;
-                }
-            }
-        }
-        if (std::ranges::any_of(degree, [](std::size_t d)
-                                {
-                                    return d > 2;
-                                }))
-        {
-            return std::nullopt;
-        }
-        result.build_cycles(adjacency, degree);
-        result.build_attachment_trees(peeled);
-        return result;
-    }
-
-    [[nodiscard]] int size() const noexcept
-    {
-        return static_cast<int>(parent_.size());
-    }
-
-    [[nodiscard]] int component_count() const noexcept
-    {
-        return tree_count_ + cycle_count();
-    }
-
-    [[nodiscard]] int cycle_count() const noexcept
-    {
-        return static_cast<int>(cycle_offsets_.size() - 1);
-    }
-
-    [[nodiscard]] int component(int v) const
-    {
-        check_vertex(v);
-        return component_[v];
-    }
-
-    [[nodiscard]] int root(int v) const
-    {
-        check_vertex(v);
-        return root_[v];
-    }
-
-    [[nodiscard]] int depth(int v) const
-    {
-        check_vertex(v);
-        return depth_[v];
-    }
-
-    [[nodiscard]] int cycle_id(int v) const
-    {
-        return cycle_id_[root(v)];
-    }
-
-    [[nodiscard]] Cycle cycle(int id) const
-    {
-#ifndef SKIP_RUNTIME_CHECKS
-        if (id < 0 || id >= cycle_count())
-        {
-            throw std::out_of_range("UndirectedPseudoforest: invalid cycle");
-        }
-#endif
-        const auto first = cycle_offsets_[id];
-        const auto length = cycle_offsets_[id + 1] - first;
-        return {std::span(cycle_vertices_).subspan(first, length),
-                std::span(cycle_edges_).subspan(first, length)};
-    }
-
-    [[nodiscard]] bool unique_path(int u, int v) const
-    {
-        return root(u) == root(v);
-    }
-
-    [[nodiscard]] int distance(int u, int v) const
-    {
-        if (component(u) != component(v))
-        {
-            return -1;
-        }
-        const int a = root_[u];
-        const int b = root_[v];
-        if (a != b)
-        {
-            const int length = static_cast<int>(cycle(cycle_id_[a]).vertices.size());
-            const int along = std::abs(position_[a] - position_[b]);
-            return depth_[u] + depth_[v] + std::min(along, length - along);
-        }
-        const int lca = attachment_lca(u, v);
-        return (depth_[u] - depth_[lca]) + (depth_[v] - depth_[lca]);
-    }
-
-private:
-    explicit UndirectedPseudoforest(int n)
-        : parent_(n, -1), root_(n, -1), depth_(n), head_(n), component_(n),
-          cycle_id_(n, -1), position_(n), cycle_offsets_{0}
-    {
-    }
-
-    void build_cycles(const std::vector<std::vector<Arc>> &adjacency, const std::vector<std::size_t> &degree)
-    {
-        for (int start = 0; start < size(); ++start)
-        {
-            if (degree[start] == 0 || root_[start] != -1)
-            {
-                continue;
-            }
-            const int id = cycle_count();
-            const auto begin = cycle_offsets_.back();
-            int vertex = start;
-            int last_edge = -1;
-            do
-            {
-                root_[vertex] = vertex;
-                head_[vertex] = vertex;
-                component_[vertex] = start;
-                cycle_id_[vertex] = id;
-                position_[vertex] = static_cast<int>(cycle_vertices_.size() - begin);
-                cycle_vertices_.push_back(vertex);
-                // A core vertex has exactly two incident arcs. Use the other edge to advance.
-                const auto arc = std::ranges::find_if(adjacency[vertex], [&](const Arc &e)
-                                                      {
-                                                          return degree[e.to] != 0 && e.id != last_edge;
-                                                      });
-                last_edge = arc->id;
-                cycle_edges_.push_back(last_edge);
-                vertex = arc->to;
-            } while (vertex != start);
-            cycle_offsets_.push_back(cycle_vertices_.size());
-        }
-    }
-
-    void build_attachment_trees(const std::vector<int> &peeled)
-    {
-        std::vector<int> subtree(size(), 1);
-        std::vector<int> heavy(size(), -1);
-        for (const int v : peeled)
-        {
-            const int p = parent_[v];
-            if (p != -1)
-            {
-                subtree[p] += subtree[v];
-                if (heavy[p] == -1 || subtree[heavy[p]] < subtree[v])
-                {
-                    heavy[p] = v;
-                }
-            }
-        }
-        for (auto it = peeled.rbegin(); it != peeled.rend(); ++it)
-        {
-            const int v = *it;
-            const int p = parent_[v];
-            if (p == -1)
-            {
-                root_[v] = head_[v] = component_[v] = v;
-                ++tree_count_;
-            }
-            else
-            {
-                root_[v] = root_[p];
-                component_[v] = component_[p];
-                head_[v] = heavy[p] == v ? head_[p] : v;
-                depth_[v] = depth_[p] + 1;
-            }
-        }
-    }
-
-    [[nodiscard]] int attachment_lca(int u, int v) const
-    {
-        while (head_[u] != head_[v])
-        {
-            if (depth_[head_[u]] < depth_[head_[v]])
-            {
-                std::swap(u, v);
-            }
-            u = parent_[head_[u]];
-        }
-        return depth_[u] < depth_[v] ? u : v;
-    }
-
-    void check_vertex(int v) const
-    {
-#ifndef SKIP_RUNTIME_CHECKS
-        if (v < 0 || v >= size())
-        {
-            throw std::out_of_range("UndirectedPseudoforest: invalid vertex");
-        }
-#else
-        static_cast<void>(v);
-#endif
-    }
-
-    int tree_count_ = 0;
-    std::vector<int> parent_;
-    std::vector<int> root_;
-    std::vector<int> depth_;
-    std::vector<int> head_;
-    std::vector<int> component_;
-    std::vector<int> cycle_id_;
-    std::vector<int> position_;
-    std::vector<std::size_t> cycle_offsets_;
-    std::vector<int> cycle_vertices_;
-    std::vector<int> cycle_edges_;
-};
-
-#endif
-
 #ifndef SIRKIT_NEAR_TREE_DISTANCES_DEFINED
 #define SIRKIT_NEAR_TREE_DISTANCES_DEFINED
 
 class NearTreeDistances
 {
-    using Adjacency = std::vector<std::vector<int>>;
+    static constexpr int kJunctionLimit = 32;
 
+    // Equal (path,offset) pairs identify a single attachment tree. Negative
+    // path IDs distinguish trees and isolated cycles without a table lookup.
     struct Location
     {
-        int component = -1;
+        int path = -1;
         int offset = 0;
+        int depth = 0;
+        unsigned label = 0;
+        unsigned levels = 0;
+    };
+
+    // base indexes the first matrix row. A negative first marks a hub table,
+    // whose length is the number of hubs. A negative base marks a cycle.
+    struct Path
+    {
+        int base;
+        int first;
+        int last;
+        int length;
     };
 
 public:
     NearTreeDistances(int n, std::span<const std::pair<int, int>> edges)
-        : vertices_(checked_size(n)), tree_(prepare(edges))
+        : vertices_(checked_size(n)), head_depth_(n)
     {
+        std::vector<Node> nodes(n);
+        Adjacency graph(edges, nodes, *this);
+        std::vector<int> order;
+        order.reserve(n);
+        peel(nodes, order);
+        prepare_components(graph, nodes, order);
+        label_trees(nodes, order);
     }
 
     [[nodiscard]] int size() const noexcept
@@ -328,22 +80,48 @@ public:
     {
         check_vertex(from);
         check_vertex(to);
-        const auto a = vertices_[from];
-        const auto b = vertices_[to];
-        if (a.component != b.component)
+        const auto &a = vertices_[from];
+        const auto &b = vertices_[to];
+        if (a.path == b.path)
+        {
+            if (a.offset == b.offset)
+            {
+                return tree_distance(a, b);
+            }
+            const int direct = std::abs(a.offset - b.offset);
+            if (a.path < 0)
+            {
+                const int length = paths_[-1 - a.path].length;
+                return a.depth + b.depth + std::min(direct, length - direct);
+            }
+            const auto &p = paths_[a.path];
+            if (p.first < 0)
+            {
+                return distance_via_hubs(a, b, p);
+            }
+            const int shortcut = rows_[p.base + p.first][p.last];
+            const auto around = static_cast<std::int64_t>(p.length - direct) + shortcut;
+            return static_cast<int>(std::min<std::int64_t>(direct, around)) + a.depth + b.depth;
+        }
+        if (a.path < 0 || b.path < 0)
         {
             return -1;
         }
-        int answer = tree_.distance(from, to);
-        for (const auto &distance : from_hub_[a.component])
+        const auto &p = paths_[a.path];
+        const auto &q = paths_[b.path];
+        if (p.base != q.base)
         {
-            const auto through_hub = static_cast<std::int64_t>(distance[a.offset]) + distance[b.offset];
-            if (through_hub < answer)
-            {
-                answer = static_cast<int>(through_hub);
-            }
+            return -1;
         }
-        return answer;
+        const auto via = [&](int junction)
+        {
+            const auto &row = rows_[p.base + junction];
+            const auto left = static_cast<std::int64_t>(row[q.first]) + b.offset;
+            const auto right = static_cast<std::int64_t>(row[q.last]) + q.length - b.offset;
+            return std::min(left, right);
+        };
+        const auto best = std::min(a.offset + via(p.first), p.length - a.offset + via(p.last));
+        return static_cast<int>(best) + a.depth + b.depth;
     }
 
 private:
@@ -368,94 +146,472 @@ private:
 #endif
     }
 
-    std::vector<int> bfs(const Adjacency &graph, int source, std::size_t n, std::vector<int> &pending) const
+    struct Node
     {
-        std::vector<int> distance(n, -1);
-        pending.clear();
-        pending.push_back(source);
-        distance[vertices_[source].offset] = 0;
-        for (std::size_t i = 0; i < pending.size(); ++i)
+        int degree = 0;
+        int work = 0; // Neighbor XOR, then non-tree degree or preorder cursor.
+        int parent = -1;
+        int total = 1;
+    };
+
+    // Drop loops and repeated neighbors before computing degrees.
+    struct Adjacency
+    {
+        std::vector<std::size_t> offsets;
+        std::vector<int> ends;
+
+        Adjacency(std::span<const std::pair<int, int>> edges, std::vector<Node> &nodes, const NearTreeDistances &owner)
+            : offsets(nodes.size() + 1)
         {
-            const int u = pending[i];
-            const int next_distance = distance[vertices_[u].offset] + 1;
-            for (const int v : graph[u])
+            for (const auto &[u, v] : edges)
             {
-                int &value = distance[vertices_[v].offset];
-                if (value == -1)
+                owner.check_vertex(u);
+                owner.check_vertex(v);
+                if (u != v)
                 {
-                    value = next_distance;
-                    pending.push_back(v);
+                    ++offsets[u];
+                    ++offsets[v];
                 }
             }
+            for (std::size_t i = 1; i < offsets.size(); ++i)
+            {
+                offsets[i] += offsets[i - 1];
+            }
+            ends.resize(offsets.back());
+            for (auto it = edges.rbegin(); it != edges.rend(); ++it)
+            {
+                const auto &[u, v] = *it;
+                if (u != v)
+                {
+                    ends[--offsets[u]] = v;
+                    ends[--offsets[v]] = u;
+                }
+            }
+            std::size_t write = 0;
+            for (int u = 0; u < owner.size(); ++u)
+            {
+                const auto start = offsets[u];
+                offsets[u] = write;
+                for (auto j = start; j < offsets[u + 1]; ++j)
+                {
+                    const int v = ends[j];
+                    if (nodes[v].parent != u)
+                    {
+                        nodes[v].parent = u;
+                        ends[write++] = v;
+                        ++nodes[u].degree;
+                        nodes[u].work ^= v;
+                    }
+                }
+            }
+            offsets.back() = write;
+            for (auto &node : nodes)
+            {
+                node.parent = -1;
+            }
         }
-        return distance;
+
+        std::span<const int> operator[](int u) const
+        {
+            return std::span<const int>(ends).subspan(offsets[u], offsets[u + 1] - offsets[u]);
+        }
+    };
+
+    // The XOR of the neighbors left in the core reveals the sole neighbor of a leaf.
+    static void peel(std::vector<Node> &nodes, std::vector<int> &order)
+    {
+        for (int start = 0; start < static_cast<int>(nodes.size()); ++start)
+        {
+            int u = start;
+            while (nodes[u].degree == 1)
+            {
+                int p = nodes[u].work;
+                if (nodes[p].degree == 1 && nodes[p].total < nodes[u].total)
+                {
+                    std::swap(u, p);
+                }
+                nodes[u].degree = 0;
+                nodes[u].parent = p;
+                order.push_back(u);
+                --nodes[p].degree;
+                nodes[p].work ^= u;
+                nodes[p].total += nodes[u].total;
+                u = p;
+            }
+        }
     }
 
-    UndirectedPseudoforest prepare(std::span<const std::pair<int, int>> edges)
+    void prepare_components(Adjacency &graph, std::vector<Node> &nodes, std::vector<int> &order)
     {
-        const int n = size();
-        Adjacency graph(n);
-        for (const auto &[u, v] : edges)
+        std::vector<int> component, junctions, pending;
+        // Start each BFS where the smallest original vertex enters the core.
+        // A zero marker means a component without a core.
+        for (auto it = order.rbegin(); it != order.rend(); ++it)
         {
-#ifndef SKIP_RUNTIME_CHECKS
-            check_vertex(u);
-            check_vertex(v);
-#endif
-            graph[u].push_back(v);
-            graph[v].push_back(u);
+            const int p = nodes[*it].parent;
+            vertices_[*it].depth = nodes[p].degree ? p + 1 : vertices_[p].depth;
         }
-        std::vector<std::pair<int, int>> tree;
-        tree.reserve(n);
-        std::vector<int> parent(n, -1);
-        std::vector<bool> hub(n);
-        std::vector<int> vertices;
-        vertices.reserve(n);
-        std::vector<int> pending;
-        for (int root = 0; root < n; ++root)
+        for (int start = 0; start < size(); ++start)
         {
-            if (vertices_[root].component != -1)
+            const int root = nodes[start].degree ? start : vertices_[start].depth - 1;
+            if (root < 0 || vertices_[root].path != -1)
             {
                 continue;
             }
-            const int component = static_cast<int>(from_hub_.size());
-            auto &rows = from_hub_.emplace_back();
-            vertices.clear();
-            vertices.push_back(root);
-            vertices_[root] = {component, 0};
-            for (std::size_t i = 0; i < vertices.size(); ++i)
+            component.clear();
+            junctions.clear();
+            component.push_back(root);
+            vertices_[root].path = -2;
+            for (std::size_t i = 0; i < component.size(); ++i)
             {
-                const int u = vertices[i];
+                const int u = component[i];
+                if (nodes[u].degree > 2)
+                {
+                    junctions.push_back(u);
+                }
                 for (const int v : graph[u])
                 {
-                    if (vertices_[v].component == -1)
+                    if (nodes[v].degree && vertices_[v].path == -1)
                     {
-                        vertices_[v] = {component, static_cast<int>(vertices.size())};
-                        tree.emplace_back(u, v);
-                        parent[v] = u;
-                        vertices.push_back(v);
+                        vertices_[v].path = -2;
+                        vertices_[v].depth = vertices_[u].depth + 1;
+                        nodes[v].parent = u;
+                        component.push_back(v);
                     }
                 }
             }
-
-            // A hub at either endpoint covers a non-tree edge. Loops and extra copies of a tree edge are redundant.
-            for (const int u : vertices)
+            // For a larger table also require at most one cell per remaining vertex.
+            const std::uint64_t r = junctions.size();
+            if (r > kJunctionLimit && r * r > component.size())
             {
-                for (const int v : graph[u])
+                prepare_hubs(graph, nodes, component, pending, order);
+                continue;
+            }
+            for (const int v : component)
+            {
+                nodes[v].parent = -1;
+            }
+            if (junctions.empty())
+            {
+                prepare_cycle(nodes, component);
+            }
+            else
+            {
+                prepare_paths(graph, nodes, junctions);
+            }
+        }
+    }
+
+    void prepare_cycle(const std::vector<Node> &nodes, const std::vector<int> &component)
+    {
+        const int id = static_cast<int>(paths_.size());
+        const int length = static_cast<int>(component.size());
+        paths_.push_back({-1, 0, 0, length});
+        int prev = component[1], u = component[0];
+        for (int i = 0; i < length; ++i)
+        {
+            vertices_[u].path = id;
+            vertices_[u].offset = i;
+            const int next = nodes[u].work ^ prev;
+            prev = u;
+            u = next;
+        }
+    }
+
+    // A junction lies on a path of length zero. Other paths can return to the same junction.
+    void prepare_paths(const Adjacency &graph, const std::vector<Node> &nodes, const std::vector<int> &junctions)
+    {
+        const int base = static_cast<int>(rows_.size());
+        const int count = static_cast<int>(junctions.size());
+        for (int i = 0; i < count; ++i)
+        {
+            const int u = junctions[i];
+            vertices_[u].path = static_cast<int>(paths_.size());
+            paths_.push_back({base, i, i, 0});
+            rows_.emplace_back(count, std::numeric_limits<int>::max())[i] = 0;
+        }
+        for (int i = 0; i < count; ++i)
+        {
+            const int u = junctions[i];
+            for (const int v : graph[u])
+            {
+                if (!nodes[v].degree || (nodes[v].degree == 2 && vertices_[v].path != -2))
                 {
-                    if (u < v && parent[u] != v && parent[v] != u && !hub[u] && !hub[v])
-                    {
-                        hub[u] = true;
-                        rows.push_back(bfs(graph, u, vertices.size(), pending));
-                    }
+                    continue;
+                }
+                int prev = u, cur = v, length = 1;
+                while (nodes[cur].degree == 2)
+                {
+                    vertices_[cur].path = static_cast<int>(paths_.size());
+                    vertices_[cur].offset = length;
+                    const int next = nodes[cur].work ^ prev;
+                    prev = cur;
+                    cur = next;
+                    ++length;
+                }
+                const int j = paths_[vertices_[cur].path].first;
+                if (length > 1)
+                {
+                    paths_.push_back({base, i, j, length});
+                }
+                rows_[base + j][i] = rows_[base + i][j] = std::min(rows_[base + i][j], length);
+            }
+        }
+        for (int k = 0; k < count; ++k)
+        {
+            for (int i = 0; i < count; ++i)
+            {
+                auto &row = rows_[base + i];
+                const auto &via = rows_[base + k];
+                const auto d = static_cast<unsigned>(row[k]);
+                if (d == static_cast<unsigned>(std::numeric_limits<int>::max()))
+                {
+                    continue;
+                }
+                for (int j = 0; j < count; ++j)
+                {
+                    row[j] = static_cast<int>(std::min(static_cast<unsigned>(row[j]), d + via[j]));
                 }
             }
         }
-        return UndirectedPseudoforest::build(n, tree).value();
+    }
+
+    // A non-tree edge needs a hub at just one endpoint. Try both the smaller
+    // index and the higher non-tree degree, then retain the smaller cover.
+    std::vector<int> choose_hubs(Adjacency &graph, std::vector<Node> &nodes, const std::vector<int> &component, std::vector<std::span<const int>> &links)
+    {
+        const int id = static_cast<int>(paths_.size());
+        const int count = static_cast<int>(component.size());
+        for (int i = 0; i < count; ++i)
+        {
+            const int u = component[i];
+            vertices_[u].path = id;
+            vertices_[u].offset = i;
+            int degree = 0;
+            for (const int v : graph[u])
+            {
+                if (nodes[v].degree && nodes[v].parent != u && nodes[u].parent != v)
+                {
+                    ++degree;
+                }
+            }
+            nodes[u].work = degree;
+        }
+        std::vector<int> hubs;
+        std::vector<bool> lower(count);
+        std::size_t budget = 0;
+        // Compact each row in place and remap neighbors to core indices.
+        for (const int u : component)
+        {
+            auto neighbors = std::span<int>(graph.ends).subspan(graph.offsets[u], nodes[u].degree);
+            int used = 0;
+            for (const int v : graph[u])
+            {
+                if (!nodes[v].degree)
+                {
+                    continue;
+                }
+                neighbors[used++] = vertices_[v].offset;
+                if (u >= v || nodes[v].parent == u || nodes[u].parent == v)
+                {
+                    continue;
+                }
+                if (!lower[vertices_[u].offset] && !lower[vertices_[v].offset])
+                {
+                    lower[vertices_[u].offset] = true;
+                    ++budget;
+                }
+                if (nodes[u].work >= 0 && nodes[v].work >= 0)
+                {
+                    const int h = nodes[u].work >= nodes[v].work ? u : v;
+                    nodes[h].work = -1;
+                    hubs.push_back(vertices_[h].offset);
+                }
+            }
+            links[vertices_[u].offset] = neighbors;
+        }
+        if (hubs.size() > budget)
+        {
+            hubs.clear();
+            for (int i = 0; i < count; ++i)
+            {
+                if (lower[i])
+                {
+                    hubs.push_back(i);
+                }
+            }
+        }
+        return hubs;
+    }
+
+    // BFS writes columns, while queries read rows. Transpose four columns
+    // together, subtracting the core depth to offset the spanning tree depth.
+    void prepare_hubs(Adjacency &graph, std::vector<Node> &nodes, const std::vector<int> &component, std::vector<int> &pending, std::vector<int> &order)
+    {
+        const int base = static_cast<int>(rows_.size());
+        const int count = static_cast<int>(component.size());
+        std::vector<std::span<const int>> links(count);
+        const auto hubs = choose_hubs(graph, nodes, component, links);
+        for (int i = 0; i < count; ++i)
+        {
+            rows_.emplace_back(hubs.size());
+        }
+
+        const std::size_t width = std::min<std::size_t>(hubs.size(), 4);
+        std::vector<std::vector<int>> block(width);
+        for (auto &row : block)
+        {
+            row.resize(count);
+        }
+        for (std::size_t first = 0; first < hubs.size(); first += width)
+        {
+            const auto active = std::min(width, hubs.size() - first);
+            for (std::size_t j = 0; j < active; ++j)
+            {
+                auto &distance = block[j];
+                std::fill(distance.begin(), distance.end(), -1);
+                const int hub = hubs[first + j];
+                pending.clear();
+                pending.push_back(hub);
+                distance[hub] = 0;
+                for (std::size_t i = 0; i < pending.size(); ++i)
+                {
+                    const int a = pending[i];
+                    const int next = distance[a] + 1;
+                    for (const int b : links[a])
+                    {
+                        if (distance[b] < 0)
+                        {
+                            distance[b] = next;
+                            pending.push_back(b);
+                        }
+                    }
+                }
+            }
+            for (int i = 0; i < count; ++i)
+            {
+                auto &row = rows_[base + i];
+                const int depth = vertices_[component[i]].depth;
+                for (std::size_t j = 0; j < active; ++j)
+                {
+                    row[first + j] = block[j][i] - depth;
+                }
+            }
+        }
+        paths_.push_back({base, -1, -1, static_cast<int>(hubs.size())});
+        for (int i = count - 1; i > 0; --i)
+        {
+            const int v = component[i];
+            order.push_back(v);
+            nodes[nodes[v].parent].total += nodes[v].total;
+        }
+    }
+
+    [[nodiscard]] int distance_via_hubs(const Location &a, const Location &b, const Path &p) const
+    {
+        const auto &x = rows_[p.base + a.offset];
+        const auto &y = rows_[p.base + b.offset];
+        // Each adjusted distance plus the endpoint depth is in [0,n-1].
+        // Their sum fits unsigned even when a row entry is negative.
+        const auto depth = static_cast<unsigned>(a.depth) + b.depth;
+        auto best = static_cast<unsigned>(tree_distance(a, b));
+        for (int i = 0; i < p.length; ++i)
+        {
+            best = std::min(best, depth + x[i] + y[i]);
+        }
+        return static_cast<int>(best);
+    }
+
+    static unsigned lowbit(unsigned value)
+    {
+        return value & (0U - value);
+    }
+
+    // Schieber-Vishkin labels. Subtrees receive consecutive 1-based preorder intervals.
+    void label_trees(std::vector<Node> &nodes, const std::vector<int> &order)
+    {
+        const auto label = [&](int u, int start)
+        {
+            auto &x = vertices_[u];
+            auto &node = nodes[u];
+            node.work = start;
+            const unsigned end = static_cast<unsigned>(start) + node.total - 1;
+            const unsigned high = std::bit_floor((start ^ end) | 1U);
+            x.label = end & (0U - high);
+            x.levels = lowbit(x.label);
+        };
+        int next_tree = -1 - static_cast<int>(paths_.size());
+        int cursor = 0;
+        for (int u = 0; u < size(); ++u)
+        {
+            if (nodes[u].parent < 0)
+            {
+                label(u, cursor + 1);
+                cursor += nodes[u].total;
+                vertices_[u].depth = 0;
+                if (!nodes[u].degree)
+                {
+                    vertices_[u].path = next_tree--;
+                }
+                else if (paths_[vertices_[u].path].base < 0)
+                {
+                    vertices_[u].path = -1 - vertices_[u].path;
+                }
+            }
+        }
+        for (auto it = order.rbegin(); it != order.rend(); ++it)
+        {
+            const int u = *it, p = nodes[u].parent;
+            label(u, nodes[p].work + 1);
+            nodes[p].work += nodes[u].total;
+            auto &x = vertices_[u];
+            const auto &parent = vertices_[p];
+            x.depth = parent.depth + 1;
+            if (!nodes[u].degree)
+            {
+                x.path = parent.path;
+                x.offset = parent.offset;
+            }
+            x.levels |= parent.levels;
+            if (x.label != parent.label)
+            {
+                head_depth_[x.label - 1] = parent.depth;
+            }
+        }
+    }
+
+    // The highest differing bit bounds the common chain from below.
+    // Enter it at each vertex's own depth or at the parent of the next chain.
+    int tree_distance(const Location &a, const Location &b) const
+    {
+        if (a.label == b.label)
+        {
+            return std::abs(a.depth - b.depth);
+        }
+        if ((a.depth | b.depth) <= 1)
+        {
+            return a.depth + b.depth;
+        }
+        const unsigned fork = std::bit_floor(a.label ^ b.label);
+        const unsigned h = lowbit(a.levels & b.levels & (0U - fork));
+        const auto entry = [&](const Location &x)
+        {
+            const unsigned lower = x.levels & (h - 1);
+            if (!lower)
+            {
+                return x.depth;
+            }
+            const unsigned w = std::bit_floor(lower);
+            return head_depth_[((x.label & (0U - w)) | w) - 1];
+        };
+        const int depth = std::min(entry(a), entry(b));
+        return (a.depth - depth) + (b.depth - depth);
     }
 
     std::vector<Location> vertices_;
-    std::vector<std::vector<std::vector<int>>> from_hub_;
-    UndirectedPseudoforest tree_;
+    std::vector<int> head_depth_;
+    std::vector<Path> paths_;
+    std::vector<std::vector<int>> rows_;
 };
 
 #endif

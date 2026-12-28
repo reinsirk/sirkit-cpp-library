@@ -8,10 +8,11 @@
       "driver": "Verify/current/drivers/dsu_on_tree_mode_main.cpp",
       "title": "G - Mode in the Subtree",
       "problem_url": "https://atcoder.jp/contests/abc454/tasks/abc454_g",
-      "selection_reason": "部分木の各色の出現回数と同率最頻色数を、各頂点の追加・削除で集計する。",
+      "selection_reason": "部分木ごとに各色の出現回数を集計し、最多の出現回数とその回数を持つ色の数を求める。",
       "coverage": [
         "最大250万頂点",
         "同率最頻色の数",
+        "集計を空にした後の色の再利用",
         "生成入力を復元"
       ],
       "samples": [
@@ -37,7 +38,9 @@
       "acl_required": false,
       "submission_urls": [
         "https://atcoder.jp/contests/abc454/submissions/81191860",
-        "https://atcoder.jp/contests/abc454/submissions/81518621"
+        "https://atcoder.jp/contests/abc454/submissions/81518621",
+        "https://atcoder.jp/contests/abc454/submissions/81728735",
+        "https://atcoder.jp/contests/abc454/submissions/81729029"
       ],
       "stamp_submission": "line"
     },
@@ -66,7 +69,9 @@
       "acl_required": false,
       "submission_urls": [
         "https://atcoder.jp/contests/abc202/submissions/81191504",
-        "https://atcoder.jp/contests/abc202/submissions/81518619"
+        "https://atcoder.jp/contests/abc202/submissions/81518619",
+        "https://atcoder.jp/contests/abc202/submissions/81728732",
+        "https://atcoder.jp/contests/abc202/submissions/81729028"
       ],
       "stamp_submission": "line"
     }

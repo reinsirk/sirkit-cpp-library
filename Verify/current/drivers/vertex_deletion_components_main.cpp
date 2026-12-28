@@ -56,7 +56,7 @@ int main()
             left = above[col] = current;
         }
     }
-    const auto report = sirkit::vertex_deletion_components(n, edges);
+    const auto report = sirkit::vertex_deletion_component_counts(n, edges);
     const auto total = std::accumulate(report.after_deleting.begin(), report.after_deleting.end(), std::uint64_t{0});
     verify_out << total % kMod * power(n, kMod - 2) % kMod << '\n';
 }

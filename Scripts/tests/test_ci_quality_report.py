@@ -743,7 +743,7 @@ class QualityTests(unittest.TestCase):
         self.write(registry, {"format": 1, "tests": {name: ["Graph/B.cpp"]}})
         self.assertEqual(self.aggregate(value)["input_report_status"], "FAIL")
 
-    def test_only_registered_failure_fixtures_count_and_require_a_successful_checked_run(self):
+    def negative_coverage(self):
         value = self.instrumented("coverage")
         name = "negative_test.cpp"
         driver = "Verify/current/tests/" + name
@@ -754,11 +754,57 @@ class QualityTests(unittest.TestCase):
                               "failure_tests": {self.library: name}})
         value["all_source_hashes"].update({registry: self.hash(registry), driver: self.hash(driver),
                                            other: self.hash(other)})
+        value["library_source_hashes"][other] = self.hash(other)
         value["source_hashes_after"] = deepcopy(value["all_source_hashes"])
         identifier = "coverage_test_negative_test"
         value["selected_ids"] = [identifier]
         row = value["results"][0]
         row.update(id=identifier, driver=driver, driver_sha256=self.hash(driver), coverage_test="assertions")
+        return value, driver, other
+
+    def test_scoped_coverage_keeps_failure_evidence_for_unmeasured_libraries(self):
+        value, driver, other = self.negative_coverage()
+        self.write("artifacts/one/coverage.json", {
+            "format": 1, "type": "sirkit.source-coverage-union", "files": [{
+                "filename": other, "lines": [[1, True]], "branches": [],
+                "summary": {"lines": {"count": 1, "covered": 1}, "branches": {"count": 0, "covered": 0}},
+            }],
+        })
+        report = self.aggregate(dict(value, scope_sources=[other]))
+        self.assertEqual(report["input_report_status"], "PASS", report["errors"])
+        self.assertEqual(self.category(report, "coverage", other)["status"], "PASS")
+        self.assertEqual(self.category(report, "coverage"), {"status": "UNAVAILABLE", "evidence": []})
+        self.assertEqual(self.category(report, "failure")["status"], "PASS")
+        self.assertEqual(self.category(report, "failure")["evidence"][0]["driver"], driver)
+        for missing in (value, dict(value, scope_sources=[self.library, other])):
+            report = self.aggregate(missing)
+            self.assertEqual(report["input_report_status"], "FAIL")
+            self.assertEqual(self.category(report, "coverage")["status"], "FAIL")
+
+    def test_passing_report_cannot_hide_failed_measurement(self):
+        value = self.instrumented("coverage")
+        value["scope_sources"] = [self.library]
+        value["results"][0]["status"] = "FAIL"
+        report = self.aggregate(value)
+        self.assertEqual(report["input_report_status"], "FAIL")
+        self.assertTrue(report["errors"])
+
+    def test_coverage_rejects_invalid_scope_for_nonempty_runs(self):
+        value = self.instrumented("coverage")
+        other = "Graph/B.cpp"
+        for field in ("library_source_hashes", "all_source_hashes", "source_hashes_after"):
+            value[field][other] = self.hash(other)
+        for scope in ([], [self.library, self.library], [other], [1], self.library, None):
+            with self.subTest(scope=scope):
+                report = self.aggregate(dict(value, scope_sources=scope))
+                self.assertEqual(report["input_report_status"], "FAIL")
+                self.assertTrue(report["errors"])
+        del value["library_source_hashes"][self.library]
+        self.assertTrue(self.aggregate(dict(value, scope_sources=[self.library]))["errors"])
+
+    def test_only_registered_failure_fixtures_count_and_require_a_successful_checked_run(self):
+        value, driver, other = self.negative_coverage()
+        row = value["results"][0]
         self.assertEqual(self.category(quality.aggregate(self.root, []), "failure")["status"], "UNAVAILABLE")
 
         report = self.aggregate(value)
@@ -875,33 +921,62 @@ class QualityTests(unittest.TestCase):
         row["gcc_line_coverage"] = row.pop("gcc_unchecked_line_coverage")
         self.assertEqual(self.aggregate(value)["input_report_status"], "FAIL")
 
-    def test_clang_unchecked_coverage_requires_two_successful_builds_and_profiles(self):
+    def clang_supplement(self, setting):
         value = self.instrumented("coverage")
-        name = "unchecked_test.cpp"
+        name = "alternate_test.cpp"
         driver = "Verify/current/tests/" + name
         registry = quality.ci_instrumented.COVERAGE_TESTS
         self.write(driver, "int main() {}\n")
-        self.write(registry, {"format": 1, "tests": {name: [self.library]}, "clang_unchecked_tests": [name]})
+        self.write(registry, {"format": 1, "tests": {name: [self.library]}, setting: [name]})
         value["all_source_hashes"].update({registry: self.hash(registry), driver: self.hash(driver)})
         value["source_hashes_after"] = deepcopy(value["all_source_hashes"])
-        identifier = "coverage_test_unchecked_test"
+        identifier = "coverage_test_alternate_test"
         value["selected_ids"] = [identifier]
         row = value["results"][0]
         row.update(id=identifier, driver=driver, driver_sha256=self.hash(driver), coverage_test="assertions")
-        row["clang_unchecked_coverage"] = {
-            "command": [*row["command"], "-DSKIP_RUNTIME_CHECKS"],
-            "samples": [{"index": 0, "returncode": 0, "passed": True, "profile_written": True}],
-        }
         self.write("artifacts/one/coverage.json", {
             "format": 1, "type": "sirkit.source-coverage-union", "files": [{
                 "filename": self.library, "lines": [[1, True]], "branches": [],
                 "summary": {"lines": {"count": 1, "covered": 1}, "branches": {"count": 0, "covered": 0}},
             }],
         })
+        return value, row
+
+    def test_clang_unchecked_coverage_requires_two_successful_builds_and_profiles(self):
+        value, row = self.clang_supplement("clang_unchecked_tests")
+        row["clang_unchecked_coverage"] = {
+            "command": [*row["command"], "-DSKIP_RUNTIME_CHECKS"],
+            "samples": [{"index": 0, "returncode": 0, "passed": True, "profile_written": True}],
+        }
         report = self.aggregate(value)
         self.assertEqual(self.category(report, "coverage")["status"], "PASS", report["errors"])
         row["clang_unchecked_coverage"]["samples"][0]["profile_written"] = False
         self.assertEqual(self.aggregate(value)["input_report_status"], "FAIL")
+
+    def test_gnu23_requires_two_distinct_checked_builds_and_profiles(self):
+        value, row = self.clang_supplement("clang_gnu23_tests")
+        row["samples"][0].update(index=0, profile_written=True)
+        row["clang_gnu23_coverage"] = {
+            "command": [*row["command"], "-std=gnu++23", "-o", "gnu"],
+            "execution_command": ["gnu"], "samples": deepcopy(row["samples"]),
+        }
+        row["command"].extend(["-std=c++23", "-o", "strict"])
+        report = self.aggregate(value)
+        self.assertEqual(self.category(report, "coverage")["status"], "PASS", report["errors"])
+        for mutation in (lambda row, alt: row.pop("clang_gnu23_coverage"),
+                         lambda row, alt: row["samples"][0].update(profile_written=False),
+                         lambda row, alt: row["command"].remove("-std=c++23"),
+                         lambda row, alt: alt["command"].remove("-std=gnu++23"),
+                         lambda row, alt: alt["command"].insert(1, "-DSKIP_RUNTIME_CHECKS"),
+                         lambda row, alt: alt["command"].insert(1, "-DNDEBUG"),
+                         lambda row, alt: alt["command"].insert(1, "-std=c++23"),
+                         lambda row, alt: alt.update(execution_command=["strict"]),
+                         lambda row, alt: alt["samples"][0].update(profile_written=False),
+                         lambda row, alt: alt["samples"][0].update(returncode=1)):
+            changed = deepcopy(value)
+            main = changed["results"][0]
+            mutation(main, main["clang_gnu23_coverage"])
+            self.assertEqual(self.aggregate(changed)["input_report_status"], "FAIL")
 
     def test_coverage_requires_registered_proof_and_raw_counters_for_each_exclusion(self):
         value = self.instrumented("coverage")

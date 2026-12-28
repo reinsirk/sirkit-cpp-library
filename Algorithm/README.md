@@ -17,6 +17,10 @@
 - 重みの合計を最大にするには [Weighted_Monotone_Matching.cpp](Weighted_Monotone_Matching.cpp) に添字・値・重みの組を渡します。
 - 増加してから減少する最長の山型部分列を復元するなら [Longest_Bitonic_Subsequence.cpp](Longest_Bitonic_Subsequence.cpp) です。
 
+## 単調回帰
+
+[Isotonic_Regression.cpp](Isotonic_Regression.cpp) は、入力順を保って値を直し、非減少列や非増加列を作ります。二乗誤差を最小にする PAVA は1個ずつ追加でき、絶対誤差の和を最小にする関数では最適な整数列も返します。[使い方](../Document/isotonic_regression.md)・[使用例](../Examples/isotonic_regression_example.cpp)
+
 ## ナップサック・部分和・区間の集計
 
 - [Knapsack.cpp](Knapsack.cpp) は個数制限付きナップサックを解きます。0/1ナップサックには価値を添字にする方法と、重さと価値の候補を絞る方法も使えます。[重さと価値に応じた選び方](../Document/knapsack.md)
@@ -36,11 +40,13 @@
 | [Heap_Selection.cpp](Heap_Selection.cpp) | [D - Cake 123](../Verify/current/submissions/heap_selection.cpp) |
 | [Extremum_Search.cpp](Extremum_Search.cpp) | [Freefall](../Verify/current/submissions/extremum_search.cpp) |
 | [LIS.cpp](LIS.cpp) | [Longest Increasing Subsequence](../Verify/current/submissions/lis.cpp)<br>[ABC354 F - Useless for LIS](../Verify/current/submissions/lis_candidates.cpp) |
+| [Dominance_Chain_Cover.cpp](Dominance_Chain_Cover.cpp) | [ABC457 G - Catch All Apples](../Verify/current/submissions/dominance_chain_cover.cpp) |
 | [Radix_sort.cpp](Radix_sort.cpp) | [Counting Sort](../Verify/current/submissions/radix_sort.cpp) |
 | [next_combination.cpp](next_combination.cpp) | [E - Modulo MST](../Verify/current/submissions/next_combination.cpp) |
 | [rotate.cpp](rotate.cpp) | [B - Coloring Matrix](../Verify/current/submissions/matrix_rotate.cpp) |
 | [Mo.cpp](Mo.cpp) | [Static Range Count Distinct](../Verify/current/submissions/mo.cpp)・[Point Set Range Frequency](../Verify/current/submissions/mo_updates.cpp) |
 | [Mo_2D.cpp](Mo_2D.cpp) | [ABC278 E - Grid Filling](../Verify/current/submissions/mo_2d_grid_filling.cpp) |
+| [Prefix_Pair_Mo.cpp](Prefix_Pair_Mo.cpp) | [ABC384 G - Abs Sum](../Verify/current/submissions/prefix_pair_mo.cpp) |
 | [Prefix_Sum.cpp](Prefix_Sum.cpp) | [Static Range Sum](../Verify/current/submissions/prefix_sum.cpp) |
 | [Prefix_Sum_ND.cpp](Prefix_Sum_ND.cpp) | [ABC106 D - AtCoder Express 2](../Verify/current/submissions/prefix_sum_2d.cpp)<br>[ABC366 D - Cuboid Sum Query](../Verify/current/submissions/prefix_sum_3d.cpp) |
 | [Monge_Optimization.cpp](Monge_Optimization.cpp) | [凸・任意のmin-plus畳み込み](../Verify/current/submissions/min_plus_convex_arbitrary.cpp)・[凸・凸のmin-plus畳み込み](../Verify/current/submissions/min_plus_convex_convex.cpp) |
@@ -50,12 +56,21 @@
 | [Three_Sum.cpp](Three_Sum.cpp) | [B03 - Supermarket 1](../Verify/current/submissions/three_sum_tessoku_b03.cpp) |
 | [Subset_Sum_Table.cpp](Subset_Sum_Table.cpp) | [A - コンテスト](../Verify/current/submissions/subset_sum_table_count.cpp)<br>[B18 - Subset Sum with Restoration](../Verify/current/submissions/subset_sum_table_restore.cpp) |
 | [Knapsack.cpp](Knapsack.cpp) | [D - Knapsack 1](../Verify/current/submissions/knapsack_01.cpp)・[D - Choosing Souvenirs](../Verify/current/submissions/knapsack_bounded_exact.cpp) |
+| [Range_Knapsack.cpp](Range_Knapsack.cpp) | [ABC426 G - Range Knapsack Query](../Verify/current/submissions/range_knapsack.cpp) |
+| [Range_Threshold_Pairing.cpp](Range_Threshold_Pairing.cpp) | [ABC388 G - Simultaneous Kagamimochi 2](../Verify/current/submissions/range_threshold_pairing.cpp) |
+| [Extrema_Partition.cpp](Extrema_Partition.cpp) | [ABC480 G - Zonal Score Minimization](../Verify/current/submissions/extrema_partition.cpp) |
+| [Grid_List_Colorings.cpp](Grid_List_Colorings.cpp) | [ABC379 G - Count Grid 3-coloring](../Verify/current/submissions/grid_list_colorings.cpp) |
+| [Segment_Tree_Divide_Conquer.cpp](Segment_Tree_Divide_Conquer.cpp) | [Dynamic Graph Vertex Add Component Sum](../Verify/current/submissions/segment_tree_divide_conquer.cpp) |
 | [Static_Range_LIS.cpp](Static_Range_LIS.cpp) | [Static Range LIS Query](../Verify/current/submissions/static_range_lis_query.cpp) |
+| [LIS_Point_Replacements.cpp](LIS_Point_Replacements.cpp) | [ABC360 G - Suitable Edit for LIS](../Verify/current/submissions/lis_point_replacements.cpp) |
 | [Rectangle_LIS.cpp](Rectangle_LIS.cpp) | [Static Range LIS Query](../Verify/current/submissions/rectangle_lis_static.cpp)・[F - Prefix LIS Query](../Verify/current/submissions/rectangle_lis_abc393_f.cpp) |
 | [Dynamic_LIS.cpp](Dynamic_LIS.cpp) | [挿入・削除・置換後のLIS長（ローカル検証）](../Verify/current/submissions/dynamic_lis_edits.cpp) |
 | [Concave_Min_Plus_Convolution.cpp](Concave_Min_Plus_Convolution.cpp) | [Min Plus Convolution (Concave and Arbitrary)](../Verify/current/submissions/min_plus_convolution_concave_arbitrary.cpp) |
 | [Common_Interval_Decomposition.cpp](Common_Interval_Decomposition.cpp) | [Common Interval Decomposition Tree](../Verify/current/submissions/common_interval_decomposition_tree.cpp) |
-| [Interval_Scheduling.cpp](Interval_Scheduling.cpp) | [Meeting Room Reservation](../Verify/current/submissions/interval_schedule_max_weight.cpp)<br>[Interval Scheduling Problem](../Verify/current/submissions/interval_schedule_max_count.cpp) |
+| [Interval_Scheduling.cpp](Interval_Scheduling.cpp) | [Meeting Room Reservation](../Verify/current/submissions/interval_schedule_max_weight.cpp)<br>[Interval Scheduling Problem](../Verify/current/submissions/interval_schedule_max_count.cpp)<br>[UTPC 2012 H - 区間スケジューリングクエリ](../Verify/current/submissions/interval_schedule_queries.cpp) |
+| [Interval_Set_Intersections.cpp](Interval_Set_Intersections.cpp) | [ABC365 G - AtCoder Office](../Verify/current/submissions/interval_set_intersections.cpp) |
+| [Isotonic_Regression.cpp](Isotonic_Regression.cpp) | [ABC341 G - Highest Ratio](../Verify/current/submissions/isotonic_regression.cpp)<br>[AWC0100 N - 株価の補正](../Verify/current/submissions/isotonic_regression_l1.cpp) |
+| [Grouped_Isotonic_Regression.cpp](Grouped_Isotonic_Regression.cpp) | [ABC490 G - Line of 8 Colors](../Verify/current/submissions/grouped_isotonic_regression.cpp) |
 | [Parallel_Binary_Search.cpp](Parallel_Binary_Search.cpp) | [Stamp Rally](../Verify/current/submissions/parallel_binary_search_stamp_rally.cpp) |
 | [Range_Mex.cpp](Range_Mex.cpp) | [Mex Min](../Verify/current/submissions/range_mex_min.cpp)<br>[Mex Ranges](../Verify/current/submissions/subarray_mex_histogram.cpp) |
 | [Rollback_LIS.cpp](Rollback_LIS.cpp) | [LIS on Tree](../Verify/current/submissions/rollback_lis_tree.cpp) |

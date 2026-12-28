@@ -1,6 +1,36 @@
 {
   "format": 1,
   "files": {
+    "Graph/Functional_Graph.cpp": {
+      "sha256": "19fe600849ddb1521a2b457b4ee53c90dcafb572ac3f5a542489dc0f939585a0",
+      "regions": [
+        {"line": 307, "reason": "行全体が説明コメントで、実行される文はない。"},
+        {"line": 352, "reason": "空行で、実行される文はない。"}
+      ]
+    },
+    "Graph/Topological_Order_Counter.cpp": {
+      "sha256": "305f20346e2e3a48ab80ff184e99dcadce26310823d86925a1bc36e99d65021b",
+      "regions": [
+        {"line": 190, "reason": "行全体が説明コメントで、実行される文はない。"},
+        {"line": 201, "reason": "行全体が説明コメントで、実行される文はない。"}
+      ]
+    },
+    "String/LCS_Automaton.cpp": {
+      "sha256": "95b7eedc9551b3d67ac7252c6554e8fa3c01ed1a5b65c6868ad7443ab2e8c7d3",
+      "regions": [
+        {"line": 204, "reason": "#else は前処理指令だけの行。続く文は検査を省略したテストでも実測した。"},
+        {"line": 248, "reason": "行全体が説明コメントで、実行される文はない。"}
+      ]
+    },
+    "Algorithm/Isotonic_Regression.cpp": {
+      "sha256": "99ddbefeca6161983225ccbf06196fee149fc51d7c1a827b7572e3e271c104e3",
+      "regions": [
+        {"line": 156, "reason": "#else は前処理指令だけの行。標準演算と拡張整数の処理はそれぞれのテストで実行した。"},
+        {"line": 178, "reason": "#else は前処理指令だけの行。標準演算と拡張整数の処理はそれぞれのテストで実行した。"},
+        {"line": 208, "reason": "#else は前処理指令だけの行。標準演算と拡張整数の処理はそれぞれのテストで実行した。"},
+        {"line": 210, "reason": "コメントだけの行で、実行時の文はない。"}
+      ]
+    },
     "Algorithm/Pair_Sum_Order.cpp": {
       "sha256": "9000cf9bddef2f5bb46ae5b7a54150e10822d6624dc256e84c91a8f45904083d",
       "regions": [
@@ -170,10 +200,10 @@
       ]
     },
     "String/Shortest_Common_Superstring.cpp": {
-      "sha256": "29b5db07252501dee35eaec43f425f1fa07116ed03d0bc4e4f0c580ff472d350",
+      "sha256": "c44205c6ff45be8bf14d3db43ce7861340c814f165044d24422d4d44a3027343",
       "regions": [
         {
-          "line": 70,
+          "line": 76,
           "reason": "同梱したPrefix_Function内の空行で、実行される文がない。未使用の関数が残る翻訳単位でのみClangがDAを出力する。"
         }
       ]
@@ -345,11 +375,14 @@
       ]
     },
     "DataStructure/persistent-union-find.cpp": {
-      "sha256": "ef310018d73e9a9949f9660646178235bc837f3164275860198577f6f40a5eec",
+      "sha256": "58be495c510828cc95d5e0047a7a67eaaa130f8726dabd4136b08a3e95557284",
       "regions": [
-        {"line": 397, "reason": "直前にreturnする関数の閉じ波括弧。この関数の局所値は整数のみで、終了時の破棄処理はない。"},
-        {"line": 378, "reason": "条件はコンパイル時に確定し、実行される本体は後続行にある。"},
-        {"line": 342, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"}
+        {"line": 396, "reason": "直前にreturnする関数の閉じ波括弧。この関数の局所値は整数のみで、終了時の破棄処理はない。"},
+        {"line": 377, "reason": "条件はコンパイル時に確定し、実行される本体は後続行にある。"},
+        {"line": 345, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
+        {"line": 409, "reason": "条件はコンパイル時に確定し、実行される本体は後続行にある。"},
+        {"line": 422, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
+        {"line": 432, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"}
       ]
     },
     "DataStructure/rollback-union-find.cpp": {
@@ -374,15 +407,33 @@
       ]
     },
     "Geometry/Circle.cpp": {
-      "sha256": "9b2a2b67de1acaf8187133240c8b0f13ad64bbd0b69843786fa9a061671a4d94",
+      "sha256": "032c57c12efae907bffd1bd752b5203ce8448a4abbb5d21b1c32546bc6122b35",
       "regions": [
-        {"line": 357, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
-        {"line": 391, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
-        {"line": 403, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"}
+        {"line": 365, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
+        {"line": 399, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
+        {"line": 411, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"}
+      ]
+    },
+    "Geometry/Half_Plane_Intersection.cpp": {
+      "sha256": "a0050c07f82d9db263c5b3e74527f9fc95ba63d3b9aab3245075258f86a74356",
+      "regions": [
+        {"line": 175, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 219, "reason": "空行のため実行時の文はない。"},
+        {"line": 228, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 238, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 256, "reason": "空行のため実行時の文はない。"},
+        {"line": 267, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 326, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 406, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 411, "reason": "#else は前処理指令だけの行。標準演算と拡張整数の処理はそれぞれのテストで実行した。"},
+        {"line": 475, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 501, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 544, "reason": "コメントだけの行で、実行時の文はない。"},
+        {"line": 595, "reason": "コメントだけの行で、実行時の文はない。"}
       ]
     },
     "Geometry/Line_Segment.cpp": {
-      "sha256": "ee719c87637a8978d47917a27cd41b00a070a046fcf6e594532f7e51de6bbd5b",
+      "sha256": "e10e177d6ff40ce72cc52c613d831e6309dbfbaba7838ed68f39680eb5386e21",
       "regions": [
         {"line": 81, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
         {"line": 82, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
@@ -392,7 +443,7 @@
       ]
     },
     "Geometry/Point.cpp": {
-      "sha256": "048921f684ac0575475637c0e374a71ef18b1404523acf99d2132412e6eac27f",
+      "sha256": "80701a67f975d6a2a8f877651b15d7060850ae81b4ebe04a9e3fb06e9057bade",
       "regions": [
         {"line": 55, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
         {"line": 56, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
@@ -402,13 +453,14 @@
       ]
     },
     "Geometry/Polygon.cpp": {
-      "sha256": "fc45ff428984856a7b985e67ce022964c802b3acebac7289b2a6932efb907f34",
+      "sha256": "62e962069248f6b036790bf6804ade44384bbb6c85738aaf9e788c79e71ff907",
       "regions": [
-        {"line": 80, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
-        {"line": 81, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
         {"line": 82, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
         {"line": 83, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
-        {"line": 84, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"}
+        {"line": 84, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
+        {"line": 85, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
+        {"line": 86, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
+        {"line": 457, "reason": "#else は前処理指令だけの行。標準演算と拡張整数の処理はそれぞれのテストで実行した。"}
       ]
     },
     "Geometry/angle_sort.cpp": {
@@ -425,16 +477,17 @@
       ]
     },
     "Geometry/geometory.cpp": {
-      "sha256": "5ddc748db35d56642c5e952832e086adab8a976512bc1df736ea007823a81375",
+      "sha256": "5e4fdb153961d538bc0366e2843d36902df28221e3f65476306be073b492c271",
       "regions": [
-        {"line": 1032, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
-        {"line": 1066, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
-        {"line": 1078, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
-        {"line": 116, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
-        {"line": 117, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
         {"line": 118, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
         {"line": 119, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
-        {"line": 120, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"}
+        {"line": 120, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
+        {"line": 121, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
+        {"line": 122, "reason": "if constevalの本体とその区切り。実行時には選ばれず、正・負・負のゼロはcoverage_geometry_circle_contains_test.cppのstatic_assertで定数評価を確認する。"},
+        {"line": 949, "reason": "#else は前処理指令だけの行。標準演算と拡張整数の処理はそれぞれのテストで実行した。"},
+        {"line": 1306, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
+        {"line": 1340, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
+        {"line": 1352, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"}
       ]
     },
     "Graph/Bellman-Ford.cpp": {
@@ -983,11 +1036,18 @@
       ]
     },
     "String/Suffix_Array.cpp": {
-      "sha256": "40fb2082b2d6c9e5a7c49b95451c60aef028a3e75512ee13e24d96948a8852da",
+      "sha256": "9a9f6f675e8b806bd2c948d8faeb173fd3215c9a7be06f5a3f530529b194e822",
       "regions": [
-        {"line": 260, "reason": "Clangの生トークンで行頭の条件付き前処理指令と確認済み。実行前に評価され、この行には実行時の文がない。"},
-        {"line": 261, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
-        {"region": [278, 34, 278, 48], "side": "false", "reason": "前提の接尾辞配列ではiの接尾辞がjより辞書順で前。Kasaiのlengthは共通接頭辞長を超えない。iの文字がまだ残る時点でjだけ尽きるならjはiの真の接頭辞となり、辞書順に反する。"}
+        {"line": 393, "reason": "説明コメントだけの行。Clang 18 の生の字句列を確認した。"},
+        {"line": 484, "reason": "説明コメントだけの行。Clang 18 の生の字句列を確認した。"},
+        {"line": 494, "reason": "if constexpr の条件だけの行。コンパイル時に決まり、実行する本体は別に測る。"},
+        {"line": 497, "reason": "文字列用の if constexpr のブロックを閉じる括弧だけの行。"},
+        {"line": 498, "reason": "if constexpr の else だけの行。整数列用の本体は別に測る。"},
+        {"line": 629, "reason": "説明コメントだけの行。Clang 18 の生の字句列を確認した。"},
+        {"line": 645, "reason": "if constexpr の条件だけの行。コンパイル時に決まり、実行する本体は別に測る。"},
+        {"line": 647, "reason": "説明コメントだけの行。Clang 18 の生の字句列を確認した。"},
+        {"line": 648, "reason": "説明コメントだけの行。Clang 18 の生の字句列を確認した。"},
+        {"line": 658, "reason": "説明コメントだけの行。Clang 18 の生の字句列を確認した。"}
       ]
     },
     "String/Trie.cpp": {

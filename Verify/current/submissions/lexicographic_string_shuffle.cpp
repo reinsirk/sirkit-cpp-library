@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 34149c02345ee162e07571b2334c2cff23b491afa8bdeceaf54db1201c3e5b1a
+// Verify-SHA256: 81f6e0b027b43f9c950c6444b8c16634327812df589faf857cdb7413edf55a2b
 // Verify: https://yukicoder.me/problems/no/205
-// Submission: https://yukicoder.me/submissions/1205240
+// Submission: https://yukicoder.me/submissions/1208744
 
 // Library: String/Lexicographic_String_Shuffle.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -13,31 +13,35 @@
 // 総長と空でない文字列数の和はINT_MAX-2以下。超過はチェック有効時にlength_error。
 //
 // [同梱の接尾辞配列]
-// build_suffix_array(const std::string&)/build_suffix_array(string_view): 符号なしバイトの辞書順で接尾辞の開始位置を返す。空接尾辞は含めない。
-// C文字列のsuffix_array(char*/const char*)も可。終端あり・nullptr不可。文字列を複製しない。
-// build_suffix_array(vector<int>, upper): 全要素0..upperの整数列。SA-ISでO(n+upper)時間・領域。
-// build_suffix_array<T>(const vector<T>&): Tの<で圧縮して構築。負数/uint64_t最大値も可、O(n log n)時間・O(n)領域。
-// upperは0以上INT_MAX-1未満。文字列版はO(n)時間・領域。全版で列長はINT_MAX-1未満、空なら{}。返却添字はint。
-// build_lcp_array(const string&,sa)/build_lcp_array<T>(const vector<T>&,sa): 隣り合う接尾辞の共通接頭辞長を返す。n<2なら{}、それ以外はn-1個。O(n)時間・領域。
-// 追加のlcp_array(sequence,sa)はstring_view/array等にも対応。
-// lcp_arrayのsaはsの正しい接尾辞配列が前提。既定検査はサイズ・添字・重複を確認し、辞書順までは再検査しない。
-// SuffixArrayEqualRange(s,sa,pattern): patternを接頭辞に持つ接尾辞のsa内半開区間を返す。
-// 検索はO((m+1)log(n+1))時間・追加O(1)。string_view版は符号なしバイト順、整数vector版はTの順序。
-// 各比較/添字アクセスがO(1)の場合の計算量。Tの<は一貫した順序が前提。
-// 空patternは全接尾辞に一致。検索はsaの妥当性を全走査せず、実際に参照する添字だけ検査する。
+// n は列長、m は検索パターンの長さ。列長と upper は 0 以上 INT_MAX-1 未満。
+// build_suffix_array(string/string_view) は空接尾辞を除いた開始位置を符号なしバイト順に返す。
+// build_suffix_array(char*/const char*) は終端が必要で nullptr は不可。各 O(n+1) 時間・領域。
+// build_suffix_array(vector<int>, upper) は 0..upper の整数列を扱う。O(n+1) 時間・領域。
+// build_suffix_array<T>(const vector<T>&) は < の狭義弱順序で整列。負数・uint64_t の最大値も可。
+// 整数型は O(n+1) 時間、一般の型は O(n log(n+1)+1) 時間。領域は O(n+1)。返却添字は int。
+// build_lcp_array(string, sa) と build_lcp_array<T>(vector<T>, sa) は隣り合う接尾辞の共通接頭辞長を返す。
+// build_lcp_array(sequence, sa) は string_view や array にも対応。n < 2 なら空、ほかは n-1 個。O(n+1) 時間・領域。
+// SuffixArrayEqualRange(s, sa, pattern) は pattern で始まる接尾辞の sa 内の半開区間を返す。
+// string_view は符号なしバイト順、整数 vector は値の順序。空の pattern は全接尾辞と一致。
+// 検索は O((m+1) log(n+2)) 時間・追加 O(1)。各比較・添字アクセスを O(1) とする。
+// sa は正しい接尾辞配列を渡す。既定ではサイズと参照した添字を検査し、LCP 構築時は重複も検査する。
+// SKIP_RUNTIME_CHECKS を定義しても列長と upper の範囲は検査する。
 
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
+#include <array>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <memory>
+#include <numeric>
 #include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -46,246 +50,633 @@
 namespace sirkit {
 #ifndef SIRKIT_SUFFIX_ARRAY_DETAIL_DEFINED
 #define SIRKIT_SUFFIX_ARRAY_DETAIL_DEFINED
-namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_REWRITE_END_V1*/ {
-inline void suffix_length_check(std::size_t n) {
+namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_REWRITE_END_V1*/
+{
+inline void suffix_length_check(std::size_t n)
+{
     if (n >= static_cast<std::size_t>(std::numeric_limits<int>::max() - 1))
+    {
         throw std::length_error("build_suffix_array: sequence too long");
+    }
 }
 
 // 正の整数列に一意な終端0を付けた列を扱う。再帰先にも終端0を残す。
-template<class Symbol> std::vector<int> suffix_induced(std::span<const Symbol> symbols, int alphabet) {
+template <class Symbol>
+std::vector<int> suffix_induced(std::span<const Symbol> symbols, int alphabet)
+{
     const int n = static_cast<int>(symbols.size());
-    if (n == 1) return {0};
-    // 0=L型、1=S型、3=LMS。隣接2位置の型を決めてから境界印を重ねる。
-    std::vector<std::uint8_t> small(n);
-    std::vector<int> selected;
-    selected.reserve(static_cast<std::size_t>(n / 2));
-    std::vector<int> starts(static_cast<std::size_t>(alphabet) + 1), ends(starts.size());
-    ++ends[symbols[n - 1]];
-    small[n - 1] = 1;
-    for (int i = n - 2; i >= 0; --i) {
-        ++ends[symbols[i]];
-        small[i] = symbols[i] < symbols[i + 1] ||
-            (symbols[i] == symbols[i + 1] && small[i + 1]);
-        if (!small[i] && small[i + 1]) { small[i + 1] |= 2; selected.push_back(i + 1); }
-    }
-    std::reverse(selected.begin(), selected.end());
-    int total = 0;
-    for (int symbol = 0; symbol <= alphabet; ++symbol) {
-        starts[symbol] = total; total += ends[symbol]; ends[symbol] = total;
-    }
-    std::vector<int> suffixes(n, -1), cursor(ends.size());
-    const auto induce = [&](const std::vector<int>& order, bool clear) {
-        if (clear) std::fill(suffixes.begin(), suffixes.end(), -1);
-        cursor = ends;
-        for (auto it = order.rbegin(); it != order.rend(); ++it)
-            suffixes[--cursor[symbols[*it]]] = *it;
-        cursor = starts;
-        for (int slot = 0; slot < n; ++slot) {
-            const int before = suffixes[slot] - 1;
-            if (before >= 0 && !small[before])
-                suffixes[cursor[symbols[before]]++] = before;
+    std::vector<int> suffixes(n);
+    const auto less = [&](int a, int b)
+    {
+        // LMS が少なくても、一致部分が長いと文字ごとの比較を繰り返す。等しい範囲をまとめて進める。
+        constexpr int kChunk = 64;
+        while (n - std::max(a, b) >= kChunk && std::equal(symbols.begin() + a, symbols.begin() + a + kChunk, symbols.begin() + b))
+        {
+            a += kChunk;
+            b += kChunk;
         }
-        cursor = ends;
-        for (int slot = n - 1; slot >= 0; --slot) {
-            const int before = suffixes[slot] - 1;
-            if (before >= 0 && small[before])
-                suffixes[--cursor[symbols[before]]] = before;
-        }
+        return std::lexicographical_compare(symbols.begin() + a, symbols.end(), symbols.begin() + b, symbols.end());
     };
-    induce(selected, false);
-    const int count = static_cast<int>(selected.size());
-    // LMSが終端だけなら、再誘導しても同じ順序になる。
-    if (count == 1) return suffixes;
-    std::vector<int> reduced(count);
-    // LMSは隣接しないため位置/2が一意。LMSの欄だけ設定・参照する。
-    auto selected_id = std::make_unique_for_overwrite<int[]>(static_cast<std::size_t>((n + 1) / 2));
-    for (int i = 0; i < count; ++i) selected_id[selected[i] / 2] = i;
-    int previous = -1, name = -1;
-    for (int position : suffixes) {
-        if ((small[position] & 2) == 0) continue;
-        bool different = previous < 0;
-        if (!different) {
-            int offset = 0;
-            for (;;) {
-                if (symbols[position + offset] != symbols[previous + offset] ||
-                    small[position + offset] != small[previous + offset]) {
-                    different = true; break;
+    constexpr int kDirectSortLimit = 16;
+    if (n <= kDirectSortLimit)
+    {
+        std::iota(suffixes.begin(), suffixes.end(), 0);
+        std::sort(suffixes.begin(), suffixes.end(), less);
+        return suffixes;
+    }
+    // 先頭 12 記号が次に現れる位置を周期の候補とし、列全体での一致を確かめる。
+    // さらに短い周期があれば接頭辞がもっと手前に現れるため、一致すれば最小周期が分かる。
+    constexpr int kProbe = 12;
+    static_assert(kDirectSortLimit / 4 + kProbe <= kDirectSortLimit);
+    const auto limit = symbols.begin() + (n - 1) / 4 + kProbe;
+    const auto hit = std::search(symbols.begin() + 1, limit, symbols.begin(), symbols.begin() + kProbe);
+    const int period = static_cast<int>(hit - symbols.begin());
+    if (hit != limit && std::equal(symbols.begin(), symbols.end() - 1 - period, hit))
+    {
+        // 長さ period 以上で同じ位相の接尾辞は短い順に連続する。
+        const auto tail = suffix_induced(symbols.last(2 * period), alphabet);
+        int written = 0;
+        for (int i : tail)
+        {
+            int p = n - 2 * period + i;
+            suffixes[written++] = p;
+            if (i < period)
+            {
+                for (p -= period; p >= 0; p -= period)
+                {
+                    suffixes[written++] = p;
                 }
-                // 種別フラグが一致済みなので、両方が同時に次のLMSへ達する。
-                if (offset > 0 && (small[position + offset] & 2)) break;
-                ++offset;
             }
         }
-        if (different) ++name;
-        reduced[selected_id[position / 2]] = name;
-        previous = position;
+        return suffixes;
     }
-    selected_id.reset();
-    const bool distinct_names = name + 1 == count;
-    auto reduced_order = distinct_names ? std::vector<int>(count) : suffix_induced(std::span<const int>(reduced), name);
-    if (distinct_names) {
-        for (int i = 0; i < count; ++i) reduced_order[reduced[i]] = i;
+
+    // type[i+1] のビット 0 が S 型、ビット 1 が LMS。type[0] は左端の番兵。
+    auto type = std::make_unique_for_overwrite<std::uint8_t[]>(static_cast<std::size_t>(n) + 1);
+    // 右から LMS 位置を詰める。仮の書き込み用に先頭を 1 要素余分に確保する。
+    auto storage = std::make_unique_for_overwrite<int[]>(static_cast<std::size_t>(n / 2) + 1);
+    int *const end = storage.get() + n / 2 + 1;
+    int *selected = end;
+    std::vector<int> boundary(static_cast<std::size_t>(alphabet) + 2);
+    int next = 1;
+    type[0] = 0;
+    ++boundary[1]; // 終端の 0
+    for (int i = n - 2; i >= 0; --i)
+    {
+        ++boundary[symbols[i] + 1];
+        // 等しいときだけ右隣の型を引き継ぐ。最大記号は INT_MAX-1 以下。
+        const int current = symbols[i] < symbols[i + 1] + next;
+        const int lms = next & (1 - current);
+        type[i + 2] = static_cast<std::uint8_t>(next + 2 * lms);
+        selected[-1] = i + 1;
+        selected -= lms;
+        next = current;
     }
-    for (int& position : reduced_order) position = selected[position];
-    induce(reduced_order, true);
+    type[1] = static_cast<std::uint8_t>(next);
+    const int count = static_cast<int>(end - selected);
+    if (count == 1)
+    {
+        // 終端以外に LMS がなければ、S 型の昇順列と L 型の降順列を両端から併合できる。
+        int left = 0, right = n - 1;
+        for (int &p : suffixes)
+        {
+            p = symbols[left] < symbols[right] ? left++ : right--;
+        }
+        return suffixes;
+    }
+    int distinct = 0;
+    for (std::size_t i = 1; i < boundary.size(); ++i)
+    {
+        distinct += boundary[i] != 0;
+        boundary[i] += boundary[i - 1];
+    }
+    if (distinct == n)
+    {
+        for (int i = 0; i < n; ++i)
+        {
+            suffixes[boundary[symbols[i]]] = i;
+        }
+        return suffixes;
+    }
+    std::vector<int> cursor(boundary.size() - 1);
+    const auto induce = [&](const int *order)
+    {
+        std::copy_n(boundary.data() + 1, cursor.size(), cursor.data());
+        for (int i = count - 1; i >= 0; --i)
+        {
+            const int p = order[i];
+            suffixes[--cursor[symbols[p]]] = p;
+        }
+        // 直前が L 型なら正の位置、S 型ならビット反転した負値。0 は空欄か先頭位置。
+        std::copy_n(boundary.data(), cursor.size(), cursor.data());
+        for (int slot = 0; slot < n; ++slot)
+        {
+            if (suffixes[slot] > 0)
+            {
+                const int p = suffixes[slot] - 1;
+                suffixes[cursor[symbols[p]]++] = p ^ -(type[p] & 1);
+            }
+        }
+        std::copy_n(boundary.data() + 1, cursor.size(), cursor.data());
+        for (int slot = n - 1; slot >= 0; --slot)
+        {
+            if (suffixes[slot] < 0)
+            {
+                suffixes[slot] = ~suffixes[slot];
+                const int p = suffixes[slot] - 1;
+                suffixes[--cursor[symbols[p]]] = p ^ -(type[p] & 1);
+            }
+        }
+    };
+    if (count <= kDirectSortLimit)
+    {
+        std::sort(selected, selected + count, less);
+        induce(selected);
+        return suffixes;
+    }
+
+    // 短い LMS 部分列を記号の組として直接符号化できるか判定する。
+    int gap = 0;
+    for (int i = 0; i + 1 < count; ++i)
+    {
+        gap = std::max(gap, selected[i + 1] - selected[i]);
+    }
+    // 間隔が一定なら終点は次の組の先頭に任せ、可変長のときは終点まで比較する。
+    const int include_end = static_cast<std::int64_t>(gap) * (count - 1) != n - 1 - selected[0];
+    std::array<int, std::numeric_limits<int>::digits + 1> power;
+    power[0] = 1;
+    int digits = 0;
+    while (digits < gap + include_end && power[digits] <= count / distinct)
+    {
+        power[digits + 1] = power[digits] * distinct;
+        ++digits;
+    }
+    int name; // 縮約した列の最大記号。再帰が不要なときは -1。
+    if (digits == gap + include_end)
+    {
+        name = 0;
+        cursor[0] = 0;
+        int rank = 0;
+        for (int symbol = 1; symbol <= alphabet; ++symbol)
+        {
+            rank += boundary[symbol + 1] != boundary[symbol];
+            cursor[symbol] = rank;
+        }
+        for (int i = 0; i + 1 < count; ++i)
+        {
+            const int left = selected[i], right = selected[i + 1];
+            int code = 0;
+            for (int p = left; p < right + include_end; ++p)
+            {
+                code = code * distinct + cursor[symbols[p]];
+            }
+            // 一方だけが次の LMS に達したら、短い方が S 型なので大きい。残り桁を最大値で埋める。
+            suffixes[i] = (code + 1) * power[gap - (right - left)] - 1;
+            name = std::max(name, suffixes[i]);
+        }
+        suffixes[count - 1] = 0;
+    }
+    else
+    {
+        induce(selected);
+        // LMS は隣り合わない。前半に整列済みの位置、後半に位置 / 2 を添字とする番号を置く。
+        int written = 0;
+        for (int p : suffixes)
+        {
+            suffixes[written] = p;
+            written += type[p + 1] >> 1;
+        }
+        // 番号の前に長さを格納する。両端まで記号が一致すれば、終点の S 型から逆に型も一致する。
+        int *names = suffixes.data() + n / 2;
+        name = 0;
+        for (int i = 0; i + 1 < count; ++i)
+        {
+            names[selected[i] / 2] = selected[i + 1] - selected[i] + 1;
+        }
+        names[(n - 1) / 2] = 0;
+        int previous_length = 1;
+        for (int i = 1; i < count; ++i)
+        {
+            const int p = suffixes[i], previous = suffixes[i - 1], length = names[p / 2];
+            if (length != previous_length || !std::equal(symbols.begin() + p, symbols.begin() + p + length, symbols.begin() + previous))
+            {
+                ++name;
+            }
+            names[p / 2] = name;
+            previous_length = length;
+        }
+        if (name + 1 != count)
+        {
+            for (int i = 0; i < count; ++i)
+            {
+                suffixes[i] = names[selected[i] / 2];
+            }
+        }
+        else
+        {
+            name = -1;
+        }
+    }
+    // 再帰で得た添字をその場で元の位置に直し、最後の誘導に使う。
+    std::vector<int> order;
+    if (name >= 0)
+    {
+        order = suffix_induced(std::span<const int>(suffixes.data(), count), name);
+        for (int &p : order)
+        {
+            p = selected[p];
+        }
+    }
+    else
+    {
+        std::copy_n(suffixes.data(), count, selected);
+    }
+    std::fill(suffixes.begin(), suffixes.end(), 0);
+    induce(order.empty() ? selected : order.data());
     return suffixes;
 }
 
-inline std::vector<int> suffix_string(std::string_view s) {
-    /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_length_check(s.size());
-    auto encoded = std::make_unique_for_overwrite<std::uint16_t[]>(s.size() + 1);
-    encoded[s.size()] = 0;
-    for (std::size_t i = 0; i < s.size(); ++i) encoded[i] = static_cast<std::uint16_t>(static_cast<unsigned char>(s[i]) + 1);
-    auto result = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_induced(std::span<const std::uint16_t>(encoded.get(), s.size() + 1), 256);
+template <class Symbol>
+std::vector<int> suffix_result(std::span<const Symbol> encoded, int alphabet)
+{
+    auto result = suffix_induced(encoded, alphabet);
     result.erase(result.begin());
     return result;
 }
 
-template <class Sequence, class Pattern, class Convert>
-std::pair<int, int> suffix_search(const Sequence& s, const std::vector<int>& sa,
-                                 const Pattern& pattern, Convert convert) {
+template <class T>
+std::vector<int> suffix_by_rank(const std::vector<T> &s, std::vector<int> &encoded, std::vector<int> positions)
+{
+    const int n = static_cast<int>(s.size());
+    if (positions.empty())
+    {
+        positions.resize(n);
+        std::iota(positions.begin(), positions.end(), 0);
+        std::sort(positions.begin(), positions.end(), [&](int a, int b)
+                  {
+                      return s[a] < s[b];
+                  });
+    }
+    int alphabet = 0;
+    for (int i = 0; i < n; ++i)
+    {
+        if (i == 0 || s[positions[i - 1]] < s[positions[i]])
+        {
+            ++alphabet;
+        }
+        encoded[positions[i]] = alphabet;
+    }
+    if (alphabet == n)
+    {
+        return positions;
+    }
+    std::vector<int>().swap(positions); // 接尾辞配列の構築前に添字の作業領域を返す。
+    return suffix_result(std::span<const int>(encoded), alphabet);
+}
+
+template <class T>
+    requires(!std::integral<T>)
+std::vector<int> suffix_vector(const std::vector<T> &s, int)
+{
+    suffix_length_check(s.size());
+    std::vector<int> encoded(s.size() + 1);
+    return suffix_by_rank(s, encoded, {});
+}
+
+template <std::integral T>
+std::vector<int> suffix_vector(const std::vector<T> &s, [[maybe_unused]] int upper)
+{
+    suffix_length_check(s.size());
+    if (s.empty())
+    {
+        return {};
+    }
+    const int n = static_cast<int>(s.size());
+    std::vector<int> positions, encoded(s.size() + 1);
+    T lo = s[0], hi = s[0];
+    for (T x : s)
+    {
+        lo = std::min(lo, x);
+        hi = std::max(hi, x);
+    }
+#ifndef SKIP_RUNTIME_CHECKS
+    if (upper >= 0 && (lo < T{0} || hi > static_cast<T>(upper))) // 上限なしは -1。
+    {
+        throw std::out_of_range("build_suffix_array: symbol");
+    }
+#endif
+    using U = std::make_unsigned_t<std::conditional_t<std::same_as<T, bool>, unsigned char, T>>; // 両端にまたがる差も符号なしで計算。
+    const auto offset = [lo](T x)
+    {
+        return static_cast<U>(static_cast<U>(x) - static_cast<U>(lo));
+    };
+    const U width = offset(hi);
+    if (width == static_cast<unsigned>(n - 1))
+    {
+        int i = 0; // 連続値の順列なら、先頭要素の順に添字を並べる。
+        for (; i < n; ++i)
+        {
+            int &slot = encoded[static_cast<std::size_t>(offset(s[i]))];
+            if (slot != 0)
+            {
+                break;
+            }
+            slot = i + 1;
+        }
+        if (i == n)
+        {
+            encoded.pop_back();
+            for (int &slot : encoded)
+            {
+                --slot;
+            }
+            return encoded;
+        }
+    }
+    if (width <= static_cast<unsigned>(std::max(n - 1, 255)))
+    {
+        int alphabet = static_cast<int>(width) + 1;
+        if (alphabet > std::max(n / 2, 256))
+        {
+            // 離れた値が少数だけ混じっても、大きなバケットを再帰中に保持しない。
+            std::vector<int> rank(alphabet);
+            for (T x : s)
+            {
+                rank[static_cast<std::size_t>(offset(x))] = 1;
+            }
+            alphabet = 0;
+            for (int &v : rank)
+            {
+                alphabet += v;
+                v = alphabet;
+            }
+            for (int i = 0; i < n; ++i)
+            {
+                encoded[i] = rank[static_cast<std::size_t>(offset(s[i]))];
+            }
+        }
+        else
+        {
+            for (int i = 0; i < n; ++i)
+            {
+                encoded[i] = static_cast<int>(offset(s[i])) + 1;
+            }
+        }
+        return suffix_result(std::span<const int>(encoded), alphabet);
+    }
+    constexpr int kBits = 11; // 疎な整数列では添字を下位桁から安定に並べる。
+    constexpr int kBuckets = 1 << kBits;
+    if (n >= kBuckets)
+    {
+        positions.resize(n);
+        std::iota(positions.begin(), positions.end(), 0);
+        int *src = positions.data();
+        int *dst = encoded.data();
+        U remaining = width;
+        for (int shift = 0; remaining; shift += kBits)
+        {
+            std::array<int, kBuckets> cursor{};
+            const auto digit = [&](T x)
+            {
+                return (offset(x) >> shift) & (kBuckets - 1);
+            };
+            for (T x : s)
+            {
+                ++cursor[digit(x)];
+            }
+            int sum = 0;
+            for (int &bucket : cursor)
+            {
+                const int count = bucket;
+                bucket = sum;
+                sum += count;
+            }
+            for (int i = 0; i < n; ++i)
+            {
+                const int p = src[i];
+                dst[cursor[digit(s[p])]++] = p;
+            }
+            std::swap(src, dst);
+            remaining = static_cast<U>(remaining >> kBits);
+        }
+        if (src != positions.data())
+        {
+            std::copy_n(src, n, positions.begin());
+        }
+    }
+    return suffix_by_rank(s, encoded, std::move(positions));
+}
+
+inline std::vector<int> suffix_string(std::string_view s)
+{
+    /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_length_check(s.size());
+    auto encoded = std::make_unique_for_overwrite<std::uint16_t[]>(s.size() + 1);
+    encoded[s.size()] = 0;
+    for (std::size_t i = 0; i < s.size(); ++i)
+    {
+        encoded[i] = static_cast<std::uint16_t>(static_cast<unsigned char>(s[i]) + 1);
+    }
+    return suffix_result(std::span<const std::uint16_t>(encoded.get(), s.size() + 1), 256);
+}
+
+template <class Sequence>
+std::pair<int, int> suffix_search(const Sequence &s, const std::vector<int> &sa, const Sequence &pattern)
+{
     suffix_length_check(s.size());
 #ifndef SKIP_RUNTIME_CHECKS
-    if (sa.size() != s.size()) throw std::invalid_argument("SuffixArrayEqualRange: size");
+    if (sa.size() != s.size())
+    {
+        throw std::invalid_argument("SuffixArrayEqualRange: size");
+    }
 #endif
-    const auto compare = [&](int slot) {
+    // 接尾辞をパターンの長さで打ち切る。一致を見つけたら、その左右で両端を探す。
+    const auto compare = [&](int slot)
+    {
         const int position = sa[slot];
 #ifndef SKIP_RUNTIME_CHECKS
         if (position < 0 || static_cast<std::size_t>(position) >= s.size())
+        {
             throw std::out_of_range("SuffixArrayEqualRange: suffix index");
-#endif
-        std::size_t offset = 0;
-        const std::size_t remaining = s.size() - static_cast<std::size_t>(position);
-        while (offset < pattern.size() && offset < remaining) {
-            const auto a = convert(s[static_cast<std::size_t>(position) + offset]);
-            const auto b = convert(pattern[offset]);
-            if (a < b) return -1;
-            if (b < a) return 1;
-            ++offset;
         }
-        return offset == pattern.size() ? 0 : -1;
+#endif
+        if constexpr (std::same_as<Sequence, std::string_view>)
+        {
+            return s.substr(position, pattern.size()).compare(pattern);
+        }
+        else
+        {
+            const std::size_t limit = std::min(s.size() - static_cast<std::size_t>(position), pattern.size());
+            const auto first = s.begin() + position;
+            if (limit <= 16 || !std::equal(first, first + limit, pattern.begin()))
+            {
+                const auto [a, b] = std::mismatch(first, first + limit, pattern.begin());
+                if (a != first + limit)
+                {
+                    return *a < *b ? -1 : 1;
+                }
+            }
+            return limit == pattern.size() ? 0 : -1;
+        }
     };
     int first = 0, last = static_cast<int>(sa.size());
-    while (first < last) {
-        const int middle = first + (last - first) / 2;
-        if (compare(middle) < 0) first = middle + 1; else last = middle;
+    if (pattern.empty())
+    {
+        return {first, last};
     }
-    const int lower = first;
-    last = static_cast<int>(sa.size());
-    while (first < last) {
+    while (first < last)
+    {
         const int middle = first + (last - first) / 2;
-        if (compare(middle) <= 0) first = middle + 1; else last = middle;
+        const int cmp = compare(middle);
+        if (cmp < 0)
+        {
+            first = middle + 1;
+        }
+        else if (cmp > 0)
+        {
+            last = middle;
+        }
+        else
+        {
+            int left = middle, right = middle + 1;
+            while (first < left)
+            {
+                const int mid = first + (left - first) / 2;
+                if (compare(mid) < 0)
+                {
+                    first = mid + 1;
+                }
+                else
+                {
+                    left = mid;
+                }
+            }
+            while (right < last)
+            {
+                const int mid = right + (last - right) / 2;
+                if (compare(mid) <= 0)
+                {
+                    right = mid + 1;
+                }
+                else
+                {
+                    last = mid;
+                }
+            }
+            return {first, last};
+        }
     }
-    return {lower, first};
+    return {first, first};
 }
 }
 #endif
 
 #ifndef SIRKIT_SUFFIX_ARRAY_DEFINED
 #define SIRKIT_SUFFIX_ARRAY_DEFINED
-inline std::vector<int> build_suffix_array(const std::string& s) {
+inline std::vector<int> build_suffix_array(const std::string &s)
+{
     return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_string(s);
 }
-template<class View> requires std::same_as<View, std::string_view>
-std::vector<int> build_suffix_array(View s) {
+template <class View>
+    requires std::same_as<View, std::string_view>
+std::vector<int> build_suffix_array(View s)
+{
     return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_string(s);
 }
-template<class Char> requires (std::same_as<Char, char> || std::same_as<Char, const char>)
-std::vector<int> build_suffix_array(Char* s) {
+template <class Char>
+    requires(std::same_as<Char, char> || std::same_as<Char, const char>)
+std::vector<int> build_suffix_array(Char *s)
+{
 #ifndef SKIP_RUNTIME_CHECKS
-    if (s == nullptr) throw std::invalid_argument("build_suffix_array: null text");
+    if (s == nullptr)
+    {
+        throw std::invalid_argument("build_suffix_array: null text");
+    }
 #endif
     return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_string(std::string_view(s));
 }
 
-inline std::vector<int> build_suffix_array(const std::vector<int>& s, int upper) {
-    /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_length_check(s.size());
+inline std::vector<int> build_suffix_array(const std::vector<int> &s, int upper)
+{
     if (upper < 0 || upper >= std::numeric_limits<int>::max() - 1)
+    {
         throw std::length_error("build_suffix_array: alphabet too large");
-    std::vector<int> encoded(s.size() + 1);
-    for (std::size_t i = 0; i < s.size(); ++i) {
-#ifndef SKIP_RUNTIME_CHECKS
-        if (s[i] < 0 || s[i] > upper) throw std::out_of_range("build_suffix_array: symbol");
-#endif
-        encoded[i] = s[i] + 1;
     }
-    auto result = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_induced(std::span<const int>(encoded), upper + 1);
-    result.erase(result.begin());
-    return result;
+    return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_vector(s, upper);
 }
 
 template <class T>
-std::vector<int> build_suffix_array(const std::vector<T>& s) {
-    /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_length_check(s.size());
-    // 先頭要素の同値類がn個なら、その順序だけで接尾辞順が決まる。
-    if constexpr (std::integral<T>) {
-        std::vector<T> alphabet = s;
-        std::sort(alphabet.begin(), alphabet.end());
-        alphabet.erase(std::unique(alphabet.begin(), alphabet.end()), alphabet.end());
-        if (alphabet.size() == s.size()) {
-            std::vector<int> result(s.size());
-            for (std::size_t i = 0; i < s.size(); ++i)
-                result[std::lower_bound(alphabet.begin(), alphabet.end(), s[i]) - alphabet.begin()] = static_cast<int>(i);
-            return result;
-        }
-        std::vector<int> encoded(s.size() + 1);
-        for (std::size_t i = 0; i < s.size(); ++i)
-            encoded[i] = static_cast<int>(std::lower_bound(alphabet.begin(), alphabet.end(), s[i]) - alphabet.begin()) + 1;
-        auto result = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_induced(std::span<const int>(encoded), static_cast<int>(alphabet.size()));
-        result.erase(result.begin());
-        return result;
-    } else {
-        std::vector<int> positions(s.size()), encoded(s.size() + 1);
-        for (std::size_t i = 0; i < s.size(); ++i) positions[i] = static_cast<int>(i);
-        std::sort(positions.begin(), positions.end(), [&](int a, int b) { return s[a] < s[b]; });
-        int alphabet = 0;
-        for (std::size_t i = 0; i < positions.size(); ++i) {
-            if (i == 0 || s[positions[i - 1]] < s[positions[i]]) ++alphabet;
-            encoded[positions[i]] = alphabet;
-        }
-        if (alphabet == static_cast<int>(s.size())) return positions;
-        auto result = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_induced(std::span<const int>(encoded), alphabet);
-        result.erase(result.begin());
-        return result;
-    }
+std::vector<int> build_suffix_array(const std::vector<T> &s)
+{
+    return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_vector(s, -1);
 }
 #endif
 
 #ifndef SIRKIT_LCP_ARRAY_IMPL_DEFINED
 #define SIRKIT_LCP_ARRAY_IMPL_DEFINED
-namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_REWRITE_END_V1*/ {
-template <class Sequence>
-std::vector<int> suffix_lcp(const Sequence& s, const std::vector<int>& sa) {
+namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_REWRITE_END_V1*/
+{
+template <bool Bulk, class Sequence>
+std::vector<int> suffix_lcp(const Sequence &s, const std::vector<int> &sa)
+{
     /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_length_check(s.size());
 #ifndef SKIP_RUNTIME_CHECKS
-    if (sa.size() != s.size()) throw std::invalid_argument("build_lcp_array: size");
+    if (sa.size() != s.size())
+    {
+        throw std::invalid_argument("build_lcp_array: size");
+    }
 #endif
     const int n = static_cast<int>(s.size());
-    if (n == 0) return {};
-#ifndef SKIP_RUNTIME_CHECKS
-    std::vector<int> rank(s.size(), -1);
-#else
-    // 妥当なsaの順列から全要素を設定してから参照する。
-    auto rank = std::make_unique_for_overwrite<int[]>(s.size());
-#endif
-    for (int i = 0; i < n; ++i) {
-#ifndef SKIP_RUNTIME_CHECKS
-        if (sa[i] < 0 || sa[i] >= n || rank[sa[i]] != -1)
-            throw std::invalid_argument("build_lcp_array: suffix permutation");
-#endif
-        rank[sa[i]] = i;
+    if (n == 0)
+    {
+        return {};
     }
-    if (n < 2) return {};
+    auto prev = std::make_unique_for_overwrite<int[]>(s.size());
+#ifndef SKIP_RUNTIME_CHECKS
+    std::fill_n(prev.get(), n, -1);
+#endif
+    // prev[i] を辞書順で直前の位置にし、参照が済んだところから一致長に置き換える。
+    int previous = n;
+    for (int i = 0; i < n; ++i)
+    {
+        const int p = sa[i];
+#ifndef SKIP_RUNTIME_CHECKS
+        if (p < 0 || p >= n || prev[p] != -1)
+        {
+            throw std::invalid_argument("build_lcp_array: suffix permutation");
+        }
+#endif
+        prev[p] = previous;
+        previous = p;
+    }
+    int start = 0, length = 0;
+    const int p = prev[0];
+    if constexpr (Bulk)
+    {
+        // 列全体の辞書順直前が真の接頭辞なら、その開始位置 p は最小周期。
+        // 長さ 2p 以上の接尾辞では、直前はちょうど p 要素右の接尾辞になる。
+        if (p <= n / 2 && std::equal(s.begin() + p, s.end(), s.begin()))
+        {
+            start = n - 2 * p + 1;
+            length = p - 1; // 直前に一致した p 要素から先頭を除く。
+        }
+    }
+    for (int i = start; i < n; ++i)
+    {
+        const int j = prev[i];
+        // 辞書順の先頭では j == n。引き継ぐ一致長も上限も 0 になる。
+        const int limit = n - std::max(i, j);
+        while (length < limit && s[i + length] == s[j + length])
+        {
+            ++length;
+        }
+        prev[i] = length;
+        length -= length != 0;
+    }
     std::vector<int> lcp(static_cast<std::size_t>(n - 1));
-    int length = 0;
-    for (int i = 0; i < n; ++i) {
-        const int order = rank[i];
-        if (order + 1 == n) { length = 0; continue; }
-        const int j = sa[order + 1];
-        while (length < n - i && length < n - j && s[i + length] == s[j + length]) ++length;
-        lcp[order] = length;
-        if (length != 0) --length;
+    for (int i = 0; i + 1 < n; ++i)
+    {
+        const int pos = sa[i + 1];
+        lcp[i] = pos < start ? n - p - pos : prev[pos];
     }
     return lcp;
 }
@@ -294,30 +685,35 @@ std::vector<int> suffix_lcp(const Sequence& s, const std::vector<int>& sa) {
 
 #ifndef SIRKIT_LCP_ARRAY_DEFINED
 #define SIRKIT_LCP_ARRAY_DEFINED
-template<class T>
-std::vector<int> build_lcp_array(const std::vector<T>& s, const std::vector<int>& sa) {
-    return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_lcp(s, sa);
+template <class T>
+std::vector<int> build_lcp_array(const std::vector<T> &s, const std::vector<int> &sa)
+{
+    return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_lcp<std::integral<T>>(s, sa);
 }
-inline std::vector<int> build_lcp_array(const std::string& s, const std::vector<int>& sa) {
-    return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_lcp(s, sa);
+inline std::vector<int> build_lcp_array(const std::string &s, const std::vector<int> &sa)
+{
+    return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_lcp<true>(s, sa);
 }
-template<class Sequence>
-    requires requires(const Sequence& s) { s.size(); s[0] == s[0]; }
-std::vector<int> build_lcp_array(const Sequence& s, const std::vector<int>& sa) {
-    return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_lcp(s, sa);
+template <class Sequence>
+    requires requires(const Sequence &s) { s.size(); s[0] == s[0]; }
+std::vector<int> build_lcp_array(const Sequence &s, const std::vector<int> &sa)
+{
+    return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_lcp<std::same_as<Sequence, std::string_view>>(s, sa);
 }
 #endif
 
 #ifndef SIRKIT_SUFFIX_ARRAY_EQUAL_RANGE_DEFINED
 #define SIRKIT_SUFFIX_ARRAY_EQUAL_RANGE_DEFINED
-inline std::pair<int, int> SuffixArrayEqualRange(std::string_view s, const std::vector<int>& sa,
-                                               std::string_view pattern) {
-    return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_search(s, sa, pattern, [](char c) { return static_cast<unsigned char>(c); });
+inline std::pair<int, int> SuffixArrayEqualRange(std::string_view s, const std::vector<int> &sa,
+                                                 std::string_view pattern)
+{
+    return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_search(s, sa, pattern);
 }
 template <std::integral T>
-std::pair<int, int> SuffixArrayEqualRange(const std::vector<T>& s, const std::vector<int>& sa,
-                                       const std::vector<T>& pattern) {
-    return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_search(s, sa, pattern, [](T value) { return value; });
+std::pair<int, int> SuffixArrayEqualRange(const std::vector<T> &s, const std::vector<int> &sa,
+                                          const std::vector<T> &pattern)
+{
+    return /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::suffix_search(s, sa, pattern);
 }
 #endif
 

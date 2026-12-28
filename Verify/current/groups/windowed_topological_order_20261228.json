@@ -1,0 +1,39 @@
+{
+  "entries": [
+    {
+      "id": "windowed_topological_order",
+      "libraries": [
+        "Graph/Windowed_Topological_Order.cpp"
+      ],
+      "driver": "Verify/current/drivers/windowed_topological_order_main.cpp",
+      "title": "Constrained Topological Sort",
+      "problem_url": "https://atcoder.jp/contests/abc304/tasks/abc304_h",
+      "selection_reason": "各頂点の順位を指定された範囲に収め、すべての有向辺の向きに従う順列を求める。",
+      "coverage": [
+        "各頂点に許された順位の範囲",
+        "有向辺による先行関係",
+        "実現可能な順位の出力と閉路の検出"
+      ],
+      "limitations": "公式例は掲載された出力と照合する。複数解の妥当性と、閉路がなくても順位を割り当てられない場合はローカルで検査する。",
+      "samples": [
+        {
+          "input": "5 4\n1 5\n2 1\n2 5\n4 3\n1 5\n1 3\n3 4\n1 3\n4 5\n",
+          "output": "Yes\n3 1 4 2 5\n",
+          "source": "https://atcoder.jp/contests/abc304/tasks/abc304_h",
+          "origin": "ABC304 Ex 公式入力例1。"
+        },
+        {
+          "input": "2 2\n1 2\n2 1\n1 2\n1 2\n",
+          "output": "No\n",
+          "source": "https://atcoder.jp/contests/abc304/tasks/abc304_h",
+          "origin": "ABC304 Ex 公式入力例2。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc304/submissions/81728839"
+      ]
+    }
+  ]
+}

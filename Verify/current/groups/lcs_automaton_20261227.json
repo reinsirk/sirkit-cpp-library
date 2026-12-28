@@ -1,0 +1,46 @@
+{
+  "entries": [
+    {
+      "id": "lcs_automaton",
+      "libraries": [
+        "String/LCS_Automaton.cpp",
+        "Math/ModInt.cpp"
+      ],
+      "driver": "Verify/current/drivers/lcs_automaton_main.cpp",
+      "title": "Many LCS",
+      "problem_url": "https://atcoder.jp/contests/abc391/tasks/abc391_g",
+      "selection_reason": "固定文字列とのLCS長ごとに、英小文字で作れる長さMの文字列の個数を求める。",
+      "coverage": [
+        "英小文字26種類の遷移表の作成",
+        "同じ遷移先を持つ文字の集約",
+        "LCS長別の個数を998244353で割った余り"
+      ],
+      "limitations": "全256種類のバイト、空文字列、長さ64の固定文字列、状態数の上限、接頭辞ごとのLCS長はローカルで検査する。",
+      "samples": [
+        {
+          "input": "2 2\nab\n",
+          "output": "576 99 1\n",
+          "source": "https://atcoder.jp/contests/abc391/tasks/abc391_g",
+          "origin": "ABC391 G 公式入力例1。"
+        },
+        {
+          "input": "3 4\naaa\n",
+          "output": "390625 62500 3750 101\n",
+          "source": "https://atcoder.jp/contests/abc391/tasks/abc391_g",
+          "origin": "ABC391 G 公式入力例2。"
+        },
+        {
+          "input": "7 50\natcoder\n",
+          "output": "309810541 226923474 392073062 146769908 221445233 435648037 862664208 238437587\n",
+          "source": "https://atcoder.jp/contests/abc391/tasks/abc391_g",
+          "origin": "ABC391 G 公式入力例3。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc391/submissions/81728759"
+      ]
+    }
+  ]
+}

@@ -3,11 +3,27 @@
 from __future__ import annotations
 
 LIBRARY_VERIFY_IDS = {
+    "Math/Bounded_Linear_Equation.cpp": "bounded_linear_equation",
+    "Math/Convolution_Recurrence.cpp": "convolution_recurrence",
+    "String/Inverse_Manacher.cpp": "inverse_manacher",
+    "String/End_Edit_Dictionary.cpp": "end_edit_dictionary",
+    "Algorithm/Range_Threshold_Pairing.cpp": "range_threshold_pairing",
+    "Algorithm/Grid_List_Colorings.cpp": "grid_list_colorings",
+    "Algorithm/LIS_Point_Replacements.cpp": "lis_point_replacements",
+    "Algorithm/Extrema_Partition.cpp": "extrema_partition",
+    "String/Approximate_Tandem_Repeats.cpp": "approximate_tandem_repeats",
+    "Algorithm/Interval_Set_Intersections.cpp": "interval_set_intersections",
+    "String/LCS_Automaton.cpp": "lcs_automaton",
+    "Algorithm/Prefix_Pair_Mo.cpp": "prefix_pair_mo",
+    "Algorithm/Range_Knapsack.cpp": "range_knapsack",
+    "Algorithm/Dominance_Chain_Cover.cpp": "dominance_chain_cover",
+    "Algorithm/Grouped_Isotonic_Regression.cpp": "grouped_isotonic_regression",
     "Algorithm/Adjacent_Swap_Distance.cpp": "adjacent_swap_distance",
     "Algorithm/Cyclic_Inversion_Statistics.cpp": "cyclic_rotation_inversions_adjacent_swaps",
     "Algorithm/Bounded_Zigzag_Subsequence.cpp": "bounded_zigzag_subsequence",
     "Algorithm/Coordinate_Compression.cpp": "coordinate_compression",
     "Algorithm/Interval_LIS.cpp": "interval_lis",
+    "Algorithm/Isotonic_Regression.cpp": "isotonic_regression",
     "Algorithm/Interval_Scheduling.cpp": "interval_schedule_max_weight",
     "Algorithm/LIS_Statistics.cpp": "lis_count",
     "Algorithm/Modular_Pair_Sum_Order.cpp": "modular_pair_sum_order",
@@ -98,6 +114,81 @@ _MEDIAN_PROFILES = (
 _MEDIAN_BOUNDS = "1<=N<=1000, all values are integers in [-1000,1000]."
 
 PROFILES = {
+    "bounded_linear_equation": (
+        ("unit_coefficients", {"n": 1000000}, {"n": 11},
+         "After shifting origins, the sum is N-1, so no upper bound cuts the simplex."),
+        ("coprime", {"n": 1000000}, {"n": 12},
+         "Reduce modulo the repeated coefficient to fix the middle variable. The other two sum to N+1.")),
+    "convolution_recurrence": (
+        ("geometric_cycle", {"n": 40000}, {"n": 13},
+         "On a cycle all delay coefficients double. For times after the first, take twice the previous column plus its neighbors."),
+        ("one_two", {"n": 40000}, {"n": 10},
+         "A single pair with delays one and two. The last step flips the endpoint.")),
+    "inverse_manacher": (
+        ("all_equal", {"n": 200000}, {"n": 6},
+         "Maximal radii are realized by the least symbol at every position."),
+        ("adjacent_pairs", {"n": 200000}, {"n": 6},
+         "Radius zero forbids equality at distance two. Each parity alternates starting from one.")),
+    "end_edit_dictionary": (
+        ("alphabet", {"n": 200000}, {"n": 30},
+         "Only the first occurrence of each single character has positive distance."),
+        ("long_stem", {"n": 500}, {"n": 8},
+         "Each word has a fixed stem and two base-26 digits. A new first digit costs four edits.")),
+    "range_threshold_pairing": (
+        ("consecutive", {"n": 200000}, {"n": 12},
+         "Successive integers. In a pair of two extreme blocks the last pair is the tightest."),
+        ("plateaus", {"n": 200000}, {"n": 12},
+         "Two equal-size groups of 1 and 2. Pairing takes one item from each group.")),
+    "grid_list_colorings": (
+        ("open_square", {"n": 14}, {"n": 3},
+         "All cells are free. Counts come from transferring all compatible rows independently."),
+        ("one_row", {"n": 200}, {"n": 11},
+         "On a single row, the first cell has three choices and every later cell has two.")),
+    "lis_point_replacements": (
+        ("decreasing_pairs", {"n": 200000}, {"n": 16},
+         "Take the second value in each decreasing pair and replace the first entry by one. At most one extra element is possible."),
+        ("repeated_blocks", {"n": 200000}, {"n": 16},
+         "Two copies of the same permutation on disjoint increasing ranges double its LIS. A final duplicate can extend it by one.")),
+    "extrema_partition": (
+        ("alternating_limits", {"n": 200000}, {"n": 53},
+         "Each admissible block contains both extremes. Taking the whole array pays their difference once."),
+        ("equal_pairs", {"n": 200000}, {"n": 46},
+         "Two copies per value give a feasible partition of cost zero, which is a lower bound.")),
+    "approximate_tandem_repeats": (
+        ("one_changed", {"n": 200000}, {"n": 51},
+         "At period d, count length 2d windows that contain the unique exceptional position."),
+        ("distinct_values", {"n": 200000}, {"n": 39},
+         "Any two positions differ. Exactly the N-1 periods of length one contribute.")),
+    "interval_set_intersections": (
+        ("staggered_shifts", {"n": 500, "rounds": 200, "q": 200000}, {"n": 12, "rounds": 4, "q": 83},
+         "Everyone stays for N ticks in each round. Subtract the arrival offset from N for the overlap."),
+        ("serial_visitors", {"n": 200000, "rounds": 50000, "q": 200000}, {"n": 28, "rounds": 17, "q": 47},
+         "Each guest overlaps with the host for one tick and never meets the next guest.")),
+    "lcs_automaton": (
+        ("distinct_letters", {"n": 10, "m": 100}, {"n": 6, "m": 7},
+         "Count by the full vector of prefix LCS lengths. Ordinary dynamic programming gives the next row."),
+        ("one_letter", {"n": 10, "m": 100}, {"n": 4, "m": 8},
+         "The LCS length counts occurrences of a single letter, capped at the pattern length.")),
+    "prefix_pair_mo": (
+        ("interleaved_ranks", {"n": 100000, "k": 10000}, {"n": 17, "k": 32},
+         "Even and odd progressions interleave. The absolute differences on each side sum to perfect squares."),
+        ("two_values", {"n": 100000, "k": 10000}, {"n": 16, "k": 29},
+         "Count unequal pairs using the number of occurrences of each extreme in the two prefixes.")),
+    "range_knapsack": (
+        ("rising_values", {"n": 20000, "q": 200000, "period": 32}, {"n": 15, "q": 24, "period": 6},
+         "Unit weights with increasing values. Take the largest values in the interval."),
+        ("complete_weights", {"n": 20000, "q": 200000, "period": 32}, {"n": 17, "q": 30, "period": 6},
+         "Every interval contains all weights from 1 to period and fills its capacity exactly.")),
+    "dominance_chain_cover": (
+        ("time_layers", {"n": 300000, "width": 500}, {"n": 12, "width": 3},
+         "Distinct positions at one time need separate chains. Connect equal positions across times."),
+        ("same_time", {"n": 300000, "width": 300000}, {"n": 9, "width": 9},
+         "All catches are simultaneous, each in a different position.")),
+    "grouped_isotonic_regression": (
+        ("interleaved", {"colors": 8, "length": 25000}, {"colors": 3, "length": 4},
+         "Translations of the same sorted list admit an ordered assignment and one pooled median."),
+        ("separated", {"colors": 8, "length": 25000}, {"colors": 3, "length": 5},
+         "Each color can attain its independent median cost without crossing another color.")),
     "radix_select": _MEDIAN_PROFILES,
     "small_sort": _MEDIAN_PROFILES,
     "sorted_matrix_selection": (
@@ -384,6 +475,13 @@ PROFILES = {
          "Every interval contains 1 through n, so choosing the index in each one gives length n."),
         ("decreasing_singletons", {"n": 100000}, {"n": 30},
          "The only permitted values are decreasing, so the longest increasing subsequence has length one.")),
+    "isotonic_regression": (
+        ("all_suffixes", {"n": 200000}, {"n": 31},
+         "The sequence increases by one. Each maximum uses the entire suffix."),
+        ("singleton_optima", {"n": 200000}, {"n": 31},
+         "Strictly decreasing values force the stack to hold one block per position."),
+        ("equal_pair_averages", {"n": 200000}, {"n": 32},
+         "Low and high values alternate. Equal averages merge repeatedly into a single block.")),
     "interval_schedule_max_weight": (
         ("disjoint_slots", {"n": 200000}, {"n": 10},
          "All singleton slots are distinct, so every request can be accepted."),
@@ -523,6 +621,21 @@ PROFILES = {
 }
 
 VALIDITY = {
+    "bounded_linear_equation": "ABC315 G. 1<=N<=10^6, 1<=A,B,C<=10^9, 1<=X<=3*10^15, and all variables in [1,N].",
+    "convolution_recurrence": "ABC213 H. 2<=N<=10, 1<=M<=10 distinct undirected pairs, 1<=T<=40000 and weights modulo 998244353.",
+    "inverse_manacher": "ABC349 G. 1<=N<=200000, requested radii exclude the center and stay inside the sequence.",
+    "end_edit_dictionary": "ABC377 G. At most 200000 nonempty lowercase words, total length at most 200000.",
+    "range_threshold_pairing": "ABC388 G. Sorted values in [1,10^9], 2<=N<=200000, Q=N inclusive intervals with at least two positions.",
+    "grid_list_colorings": "ABC379 G. A rectangle of area at most 200, unknown cells or colors in 1..3. Count modulo 998244353.",
+    "lis_point_replacements": "ABC360 G. Replace one element by any integer. 1<=N<=200000 and every input value is between 1 and 10^9.",
+    "extrema_partition": "ABC480 G. 2<=N<=200000, values in [1,10^9], every block has length at least two.",
+    "approximate_tandem_repeats": "ABC485 G. 2<=N<=200000, values in [1,10^9], exactly one mismatch between adjacent equal-length intervals.",
+    "interval_set_intersections": "ABC365 G. 2<=N,M<=200000, strictly increasing timestamps in [1,10^9], even toggles per person, 1<=Q<=200000 and 1<=A<B<=N.",
+    "lcs_automaton": "ABC391 G. 1<=N<=10, 1<=M<=100, fixed pattern of N lowercase letters, counts modulo 998244353.",
+    "prefix_pair_mo": "ABC384 G. 1<=N<=100000, 1<=K<=10000, both length-N arrays in [0,2*10^8], 1<=X,Y<=N.",
+    "range_knapsack": "ABC426 G. N<=20000, Q<=200000, W,C in [1,500], V in [1,10^9].",
+    "dominance_chain_cover": "ABC457 G. N<=300000, distinct (T,X) in [0,300000]^2.",
+    "grouped_isotonic_regression": "ABC490 G. N<=200000, distinct coordinates in [0,10^9], colors in [1,8].",
     "radix_select": _MEDIAN_BOUNDS,
     "small_sort": _MEDIAN_BOUNDS,
     "sorted_matrix_selection": "1<=N<=30000, 1<=K<=N*N, both length-N arrays contain integers in [1,10^9].",
@@ -581,6 +694,7 @@ VALIDITY = {
     "edit_alignment_sequence_matching": "1<=N,M<=1000 and all sequence elements are in [1,10^9].",
     "adjacent_swap_distance": "2<=N<=200000 and both integer arrays have all values in 0..10^9.",
     "interval_lis": "1<=N<=100000 and intervals satisfy 1<=left<=right<=100000.",
+    "isotonic_regression": "1<=N<=200000; 1<=A[i]<=1000000.",
     "interval_schedule_max_weight": "1<=N,T<=200000; inclusive integer slots in 1..T; profits in 1..10^9.",
     "lis_count": "1<=N<=200000; all input values are integers in [-10^9,10^9].",
     "fixed_link_monge_shortest_path_baseball": "1<=K<=N<=50000; unit weights give 1<=sum(P)<=50000.",
@@ -634,6 +748,99 @@ def _interval_lis(inp, out, n: int, scenario: str) -> None:
         for i in range(n, 0, -1):
             inp.line(i, i)
         out.line(1)
+
+
+def _prefix_pair_mo(inp, out, n, k, scenario):
+    def squares(t):
+        return t * (t + 1) * (2 * t + 1) // 6
+
+    inp.line(n)
+    high = 2 * 10**8
+    scale = high // (2 * n - 1)
+    interleaved = scenario == "interleaved_ranks"
+    if interleaved:
+        inp.line(*(2 * i * scale for i in range(n)))
+        inp.line(*((2 * i + 1) * scale for i in range(n)))
+    else:
+        inp.line(*(high if i % 3 == 0 else 0 for i in range(1, n + 1)))
+        inp.line(*(high if i % 4 else 0 for i in range(1, n + 1)))
+    inp.line(k)
+    corners = [(1, 1), (n, 1), (1, n), (n, n)]
+    for i in range(k):
+        x, y = corners[i] if i < len(corners) else (1 + 8191 * i % n, 1 + 104729 * i % n)
+        inp.line(x, y)
+        if interleaved:
+            # If x <= y each even 2*i contributes i^2 + (y-i)^2 in units of scale.
+            # Otherwise each odd 2*j+1 contributes (j+1)^2 + (x-1-j)^2.
+            gap = y - x if x <= y else x - y - 1
+            out.line(scale * (squares(x - 1) + squares(y) - squares(gap)))
+        else:
+            a, b = x // 3, y - y // 4
+            out.line(high * (a * (y - b) + (x - a) * b))
+
+
+def _range_knapsack(inp, out, n, q, period, scenario):
+    inp.line(n)
+    unit = scenario == "rising_values"
+    for i in range(1, n + 1):
+        w = 1 if unit else (i - 1) % period + 1
+        inp.line(w, i * 40000 if unit else w * 10000000)
+    inp.line(q)
+    for i in range(q):
+        width = 1 if unit else period
+        left = 1 + (131 * i) % (n - width + 1)
+        right = left + width - 1 + (2027 * i) % (n - left - width + 2)
+        capacity = 1 + (i * 113) % min(500, period * (period + 1) // 2)
+        inp.line(left, right, capacity)
+        count = min(right - left + 1, capacity)
+        out.line((2 * right - count + 1) * count // 2 * 40000 if unit else capacity * 10000000)
+
+
+def _dominance_chain_cover(inp, out, n, width, scenario):
+    inp.line(n)
+    if scenario == "same_time":
+        for i in range(n):
+            inp.line(n, (i * 10007) % n)
+        out.line(n)
+    else:
+        # Events in each time layer occupy all positions. Matching equal positions suffices.
+        for i in range(n):
+            j = (i * 10007) % n
+            inp.line(j // width * width, j % width)
+        out.line(width)
+
+
+def _grouped_isotonic_regression(inp, out, colors, length, scenario):
+    n = colors * length
+    inp.line(n)
+    mixed = scenario == "interleaved"
+    for x in range(n - 1, -1, -1):
+        inp.line(x if mixed else 3 * x, 1 + (x % colors if mixed else x // length))
+    if mixed:
+        # Matching shifted copies of one progression in sorted order is optimal.
+        # Their adjusted centers decrease, so they pool. Reflection about zero pairs all errors.
+        out.line(sum(abs((colors - 1) * j - (length - 1) * c)
+                     for c in range(colors) for j in range(length)))
+    else:
+        out.line(colors * 2 * (length ** 2 // 4))
+
+
+def _isotonic_regression(inp, out, n: int, scenario: str) -> None:
+    inp.line(n)
+    if scenario == "all_suffixes":
+        inp.line(*range(1, n + 1))
+        for i in range(1, n + 1):
+            out.line((i + n) / 2)
+    elif scenario == "singleton_optima":
+        inp.line(*range(n, 0, -1))
+        for x in range(n, 0, -1):
+            out.line(x)
+    else:
+        assert n % 2 == 0
+        inp.line(*([1, 1000000] * (n // 2)))
+        for _ in range(n // 2):
+            out.line(500000.5)
+            out.line(1000000)
 
 
 def _intervals(inp, out, n: int, scenario: str) -> None:
@@ -1922,7 +2129,218 @@ def _edit_alignment(inp, out, n, scenario):
         out.line(2)
 
 
+def _interval_set_intersections(inp, out, n, rounds, q, scenario):
+    if scenario == "serial_visitors":
+        inp.line(n, 4 * rounds)
+        for i in range(rounds):
+            for offset, guest in enumerate((1, i + 2, 1, i + 2), 1):
+                inp.line(4 * i + offset, guest)
+        inp.line(q)
+        for i in range(q):
+            guest = 2 + (i // 2) % rounds
+            if i % 2 == 0:
+                inp.line(1, guest)
+                out.line(1)
+            else:
+                inp.line(guest, guest + 1)
+                out.line(0)
+        return
+
+    inp.line(n, 2 * rounds * n)
+    for tick in range(2 * rounds * n):
+        inp.line(tick + 1, tick % n + 1)
+    inp.line(q)
+    a, b = 1, 2
+    for _ in range(q):
+        inp.line(a, b)
+        out.line(rounds * (n - (b - a)))
+        b += 1
+        if b > n:
+            a = a + 1 if a + 1 < n else 1
+            b = a + 1
+
+
+def _lcs_automaton(inp, out, n, m, scenario):
+    from math import comb
+
+    mod = 998244353
+    inp.line(n, m)
+    answer = [0] * (n + 1)
+    if scenario == "one_letter":
+        inp.line("a" * n)
+        for hits in range(m + 1):
+            answer[min(hits, n)] += comb(m, hits) * pow(25, m - hits, mod)
+    else:
+        pattern = "abcdefghijklmnopqrstuvwxyz"[:n]
+        inp.line(pattern)
+        transitions = {}
+        dp = {(0,) * (n + 1): 1}
+        for _ in range(m):
+            updated = {}
+            for row, count in dp.items():
+                if row not in transitions:
+                    successors = {row: 26 - n}
+                    for letter in pattern:
+                        nxt = [0]
+                        for j, c in enumerate(pattern, 1):
+                            nxt.append(max(row[j], nxt[-1], row[j - 1] + (letter == c)))
+                        key = tuple(nxt)
+                        successors[key] = successors.get(key, 0) + 1
+                    transitions[row] = successors
+                for dest, ways in transitions[row].items():
+                    updated[dest] = (updated.get(dest, 0) + count * ways) % mod
+            dp = updated
+        for row, count in dp.items():
+            answer[row[-1]] += count
+    out.line(*(value % mod for value in answer))
+
+
+def _extrema_partition(inp, out, n, scenario):
+    inp.line(n)
+    if scenario == "equal_pairs":
+        inp.line(*(1 + (i // 2 * 65537) % 1000000000 for i in range(n)))
+        out.line(0)
+    else:
+        inp.line(*(1 if i % 2 else 1000000000 for i in range(n)))
+        out.line(999999999)
+
+
+def _approximate_tandem_repeats(inp, out, n, scenario):
+    inp.line(n)
+    if scenario == "distinct_values":
+        inp.line(*range(1, n + 1))
+        out.line(n - 1)
+    else:
+        p = n // 2
+        inp.line(*(1 + (i == p) for i in range(n)))
+        out.line(sum(min(p, n - 2 * d) - max(0, p - 2 * d + 1) + 1
+                     for d in range(1, n // 2 + 1)))
+
+
+def _grid_list_colorings(inp, out, n, scenario):
+    mod = 998244353
+    if scenario == "one_row":
+        inp.line(1, n)
+        inp.line("?" * n)
+        out.line(3 * pow(2, n - 1, mod) % mod)
+        return
+    # Counted independently by enumerating adjacent compatible proper rows.
+    counts = {3: 246, 14: 285497475}
+    inp.line(n, n)
+    for _ in range(n):
+        inp.line("?" * n)
+    out.line(counts[n])
+
+
+def _lis_point_replacements(inp, out, n, scenario):
+    inp.line(n)
+    if scenario == "decreasing_pairs":
+        inp.line(*(i // 2 * 4 + 4 - i % 2 for i in range(n)))
+        out.line(n // 2 + 1)
+    else:
+        # Decreasing blocks use disjoint increasing value ranges. Both copies end
+        # at a block boundary, with a duplicate reserved for the replacement.
+        half = (n - 2) // 2
+        width = 137 if n > 100 else 3
+        values = [1 + i // width * width + width - i % width for i in range(half)]
+        second = [a + n for a in values]
+        inp.line(*values, *second, second[-1], second[-1])
+        out.line(2 * ((half + width - 1) // width) + 1)
+
+
+def _range_threshold_pairing(inp, out, n, scenario):
+    consecutive = scenario == "consecutive"
+    inp.line(n)
+    inp.line(*(range(1, n + 1) if consecutive else [1] * (n // 2) + [2] * (n - n // 2)))
+    inp.line(n)
+    for i in range(n):
+        # Interleave short, long, and full spans.
+        left = 1 + (i * 48271) % (n - 1)
+        right = left + 1 + (i * 32771) % (n - left)
+        if i % 7 == 0:
+            right = n
+        inp.line(left, right)
+        if consecutive:
+            # For k pairs, 2*(left+k-1) <= right and the blocks must be disjoint.
+            out.line(max(0, min((right - left + 1) // 2, right // 2 - left + 1)))
+        else:
+            out.line(max(0, min(n // 2 - left + 1, right - n // 2)))
+
+
+def _bounded_linear_equation(inp, out, n, scenario):
+    if scenario == "unit_coefficients":
+        inp.line(n, 1, 1, 1, n + 2)
+        out.line(n * (n + 1) // 2)
+    else:
+        a, b = 999999937, 999999929
+        inp.line(n, a, b, a, a * (n + 1) + b * (n // 2 + 1))
+        out.line(n)
+
+
+def _convolution_recurrence(inp, out, n, scenario):
+    if scenario == "one_two":
+        inp.line(2, 1, n)
+        inp.line(1, 2)
+        inp.line(1, 1, *([0] * (n - 2)))
+        previous, current = (0, 0), (1, 0)
+        for _ in range(n):
+            previous, current = current, ((previous[1] + current[1]) % 998244353,
+                                          (previous[0] + current[0]) % 998244353)
+        out.line(current[0])
+        return
+    inp.line(10, 10, n)
+    weights = [1]
+    for _ in range(1, n):
+        weights.append(2 * weights[-1] % 998244353)
+    for u in range(1, 11):
+        inp.line(*sorted((u, 1 + u % 10)))
+        inp.line(*weights)
+    row = [0, 1] + [0] * 7 + [1]
+    for _ in range(1, n):
+        row = [(2 * row[i] + row[i - 1] + row[(i + 1) % 10]) % 998244353 for i in range(10)]
+    out.line(row[0])
+
+
+def _inverse_manacher(inp, out, n, scenario):
+    inp.line(n)
+    if scenario == "all_equal":
+        inp.line(*(min(i, n - 1 - i) for i in range(n)))
+        out.line("Yes")
+        out.line(*([1] * n))
+    else:
+        inp.line(*([0] * n))
+        out.line("Yes")
+        out.line(*(1 + (i // 2) % 2 for i in range(n)))
+
+
+def _end_edit_dictionary(inp, out, n, scenario):
+    inp.line(n)
+    for i in range(n):
+        digit = chr(97 + i % 26)
+        if scenario == "alphabet":
+            inp.line(digit)
+            out.line(int(i < 26))
+        else:
+            inp.line("a" * 398 + chr(97 + i // 26) + digit)
+            out.line(400 if i == 0 else 4 if i % 26 == 0 else 2)
+
+
 _GENERATORS = {
+    "bounded_linear_equation": _bounded_linear_equation,
+    "convolution_recurrence": _convolution_recurrence,
+    "inverse_manacher": _inverse_manacher,
+    "end_edit_dictionary": _end_edit_dictionary,
+    "range_threshold_pairing": _range_threshold_pairing,
+    "grid_list_colorings": _grid_list_colorings,
+    "lis_point_replacements": _lis_point_replacements,
+    "extrema_partition": _extrema_partition,
+    "approximate_tandem_repeats": _approximate_tandem_repeats,
+    "interval_set_intersections": _interval_set_intersections,
+    "lcs_automaton": _lcs_automaton,
+    "prefix_pair_mo": _prefix_pair_mo,
+    "range_knapsack": _range_knapsack,
+    "dominance_chain_cover": _dominance_chain_cover,
+    "grouped_isotonic_regression": _grouped_isotonic_regression,
     "radix_select": _median,
     "small_sort": _median,
     "sorted_matrix_selection": _sorted_matrix_selection,
@@ -1981,6 +2399,7 @@ _GENERATORS = {
     "edit_alignment_sequence_matching": _edit_alignment,
     "adjacent_swap_distance": _adjacent_swap,
     "interval_lis": _interval_lis,
+    "isotonic_regression": _isotonic_regression,
     "interval_schedule_max_weight": _intervals,
     "lis_count": _lis_count,
     "modular_pair_sum_order": _modular_pair_sum,

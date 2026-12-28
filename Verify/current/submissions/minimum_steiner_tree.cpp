@@ -1,6 +1,6 @@
 #define SKIP_RUNTIME_CHECKS
 // Verify: https://judge.yosupo.jp/problem/minimum_steiner_tree
-// Submission: https://judge.yosupo.jp/submission/419868
+// Submission: https://judge.yosupo.jp/submission/427821
 
 // Library: Graph/Steiner_Tree.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -13,7 +13,9 @@
 // SteinerTree{cost,edge_ids}: 費用と、選んだ辺の入力位置。順序は任意。
 // 指定頂点の重複を除き、0個または1個なら費用0と空の辺列。連結不能ならnullopt。
 // 費用がint64_tの上限を超えるとoverflow_error。自己辺・多重辺可。
-// 異なる指定頂点がk≥2個ならb=k−1、Tを重複込みの指定数として、時間O(T+3^b*n+2^b*(n+m)*log(n+m+1))、領域O(2^b*n+m)。
+// 頂点数n、辺数m、重複込みの指定数T、異なる指定頂点数k。k≤1なら時間O(T+1)、追加領域O(1)。
+// k≥2ならb=k−1として、時間O(T+3^b*n+2^b*(n+m)*log(n+m+1))、追加領域O(2^b*n+m)。
+// SIRKIT_DISABLE_SIMDでAVX2向けの処理とCPU判定を除外する。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
@@ -22,7 +24,9 @@
 #include <cstdint>
 #include <functional>
 #include <limits>
+#include <numeric>
 #include <optional>
+#include <queue>
 #include <span>
 #include <stdexcept>
 #include <utility>
@@ -30,15 +34,18 @@
 
 // SIRKIT_NAMESPACE_OPEN_V1
 namespace sirkit {
-#ifndef SIRKIT_STEINER_TREE_DEFINED
-#define SIRKIT_STEINER_TREE_DEFINED
-
+#ifndef SIRKIT_STEINER_TREE_EDGE_DEFINED
+#define SIRKIT_STEINER_TREE_EDGE_DEFINED
 struct SteinerTreeEdge
 {
     int from;
     int to;
     std::int64_t weight;
 };
+#endif
+
+#ifndef SIRKIT_STEINER_TREE_DEFINED
+#define SIRKIT_STEINER_TREE_DEFINED
 
 struct SteinerTree
 {
@@ -55,6 +62,17 @@ inline std::optional<SteinerTree> minimum_steiner_tree(
     }
     if (terminals.empty())
     {
+        return SteinerTree{0, {}};
+    }
+    const int root = terminals.front();
+    if (std::ranges::adjacent_find(terminals, std::not_equal_to<>{}) == terminals.end())
+    {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (root < 0 || root >= n)
+        {
+            throw std::out_of_range("minimum_steiner_tree: terminal out of range");
+        }
+#endif
         return SteinerTree{0, {}};
     }
     const auto vertex_count = static_cast<std::size_t>(n);
@@ -74,10 +92,6 @@ inline std::optional<SteinerTree> minimum_steiner_tree(
             distinct.push_back(vertex);
         }
     }
-    if (distinct.size() == 1)
-    {
-        return SteinerTree{0, {}};
-    }
 
     using Mask = std::size_t;
     using Cost = std::uint64_t;
@@ -88,14 +102,8 @@ inline std::optional<SteinerTree> minimum_steiner_tree(
         throw std::length_error("minimum_steiner_tree: too many terminals for a subset mask");
     }
     const Mask subset_count = Mask{1} << variable_count;
-    struct Choice
-    {
-        std::size_t value = 0;
-        bool via_edge = false;
-    };
     std::vector<Cost> dp;
-    std::vector<Choice> trace;
-    if (subset_count > std::min(dp.max_size(), trace.max_size()) / vertex_count)
+    if (subset_count > dp.max_size() / vertex_count)
     {
         throw std::length_error("minimum_steiner_tree: subset tables are too large");
     }
@@ -105,10 +113,9 @@ inline std::optional<SteinerTree> minimum_steiner_tree(
         int to;
         std::size_t id;
     };
-    std::vector<std::vector<Arc>> graph(vertex_count);
-    for (std::size_t id = 0; id < edges.size(); ++id)
+    std::vector<std::size_t> offsets(vertex_count + 1);
+    for (const auto &[from, to, weight] : edges)
     {
-        const auto &[from, to, weight] = edges[id];
 #ifndef SKIP_RUNTIME_CHECKS
         if (from < 0 || from >= n || to < 0 || to >= n)
         {
@@ -119,146 +126,291 @@ inline std::optional<SteinerTree> minimum_steiner_tree(
             throw std::invalid_argument("minimum_steiner_tree: negative edge weight");
         }
 #endif
-        graph[from].push_back({to, id});
-        graph[to].push_back({from, id});
+        ++offsets[from];
+        ++offsets[to];
+    }
+    // 各頂点の隣接辺の末尾を求め、末尾から詰めて先頭位置に戻す。
+    std::partial_sum(offsets.begin(), offsets.end(), offsets.begin());
+    std::vector<Arc> arcs(offsets.back());
+    for (std::size_t id = 0; id < edges.size(); ++id)
+    {
+        const auto &[from, to, weight] = edges[id];
+        arcs[--offsets[from]] = {to, id};
+        arcs[--offsets[to]] = {from, id};
+    }
+    const auto neighbors = [&](int v)
+    {
+        return std::span<const Arc>(arcs).subspan(offsets[v], offsets[v + 1] - offsets[v]);
+    };
+
+    // 根から幅優先順に並べて、端点が連結かを先に確認する。復元後も同じ探索で木を取り出す。
+    std::vector<int> order;
+    std::vector<unsigned char> selected(edges.size());
+    SteinerTree result{};
+    const auto traverse = [&](bool record)
+    {
+        std::fill(reached.begin(), reached.end(), 0);
+        reached[root] = 1;
+        order.assign(1, root);
+        for (std::size_t i = 0; i < order.size(); ++i)
+        {
+            for (const auto &[to, id] : neighbors(order[i]))
+            {
+                if (!reached[to] && (!record || selected[id]))
+                {
+                    reached[to] = 1;
+                    order.push_back(to);
+                    if (record)
+                    {
+                        result.edge_ids.push_back(id);
+                    }
+                }
+            }
+        }
+    };
+    traverse(false);
+    for (int terminal : distinct)
+    {
+        if (!reached[terminal])
+        {
+            return std::nullopt;
+        }
     }
 
-    const auto state_count = subset_count * vertex_count;
-    dp.assign(state_count, kUnreachable);
-    trace.resize(state_count);
-    using QueueEntry = std::pair<Cost, int>;
-    std::vector<QueueEntry> queue;
-    constexpr std::greater<QueueEntry> kGreater{};
+    // 木に近いグラフでは幅優先順を使い、辺が多ければ隣接リストを連続して読む。
+    if (edges.size() >= vertex_count)
+    {
+        order.resize(vertex_count);
+        std::iota(order.begin(), order.end(), 0);
+    }
+
+    // aにもう1行b（合流）または有限の距離（経路の延長）を足し、費用を更新する。
+    struct Row
+    {
+        static void update(Cost *row, const Cost *a, const Cost *b, Cost distance, std::size_t width)
+        {
+            for (std::size_t v = 0; v < width; ++v)
+            {
+                // 無限大同士の和が0に戻っても最上位ビットを残す。
+                const Cost sum = b ? (a[v] + b[v]) | ((a[v] | b[v]) & kUnreachable) : a[v] + distance;
+                row[v] = std::min(row[v], sum);
+            }
+        }
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(__i386__))
+#if defined(__GNUC__) && !defined(__clang__)
+        [[gnu::target("avx2"), gnu::optimize("O3")]]
+#else
+        [[gnu::target("avx2")]]
+#endif
+        static void update_avx2(Cost *row, const Cost *a, const Cost *b, Cost distance, std::size_t width)
+        {
+            update(row, a, b, distance, width);
+        }
+#endif
+    };
+    auto update = Row::update;
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && (defined(__x86_64__) || defined(__i386__))
+    const bool use_avx2 = n >= 16 ? static_cast<bool>(__builtin_cpu_supports("avx2")) : false;
+    if (use_avx2)
+    {
+        update = Row::update_avx2;
+    }
+#endif
+
+    // n²がDP表に収まり、各行をO(m)で更新できる場合は全点対距離を共有する。
+    Cost minimum_weight = kUnreachable;
+    std::vector<Cost> distance;
+    if (vertex_count <= subset_count && vertex_count * vertex_count / 16 <= edges.size())
+    {
+        distance.assign(vertex_count * vertex_count, kUnreachable);
+        for (int v = 0; v < n; ++v)
+        {
+            auto *row = distance.data() + vertex_count * v;
+            row[v] = 0;
+            for (const auto &[to, id] : neighbors(v))
+            {
+                const Cost weight = static_cast<Cost>(edges[id].weight);
+                row[to] = std::min(row[to], weight);
+                minimum_weight = std::min(minimum_weight, weight);
+            }
+        }
+        for (int via = 0; via < n; ++via)
+        {
+            const auto *from = distance.data() + vertex_count * via;
+            for (int v = 0; v < n; ++v)
+            {
+                auto *row = distance.data() + vertex_count * v;
+                if (row[via] != kUnreachable)
+                {
+                    update(row, from, nullptr, row[via], vertex_count);
+                }
+            }
+        }
+    }
+
+    dp.assign(subset_count * vertex_count, kUnreachable);
+    using Entry = std::pair<Cost, int>;
+    std::priority_queue<Entry, std::vector<Entry>, std::greater<>> heap;
+    std::vector<int> queue, next_queue;
     for (Mask mask = 1; mask < subset_count; ++mask)
     {
-        const auto base = mask * vertex_count;
+        auto *row = dp.data() + mask * vertex_count;
         if (std::has_single_bit(mask))
         {
-            dp[base + distinct[std::countr_zero(mask) + 1]] = 0;
+            const auto source = distinct[std::countr_zero(mask) + 1];
+            if (!distance.empty())
+            {
+                std::copy_n(distance.data() + source * vertex_count, vertex_count, row);
+                continue;
+            }
+            row[source] = 0;
+            heap.emplace(0, source);
         }
         else
         {
-            // 子集合対の片側に最下位ビットを固定し、各分割を一度だけ試す。
-            const Mask pivot = Mask{1} << std::countr_zero(mask);
-            const Mask rest = mask ^ pivot;
-            for (Mask part = (rest - 1) & rest;; part = (part - 1) & rest)
+            // 数値の大きい側だけを列挙し、各分割を一度ずつ試す。
+            for (Mask left = (mask - 1) & mask; left > (mask ^ left); left = (left - 1) & mask)
             {
-                const Mask left = part | pivot;
-                const auto left_base = left * vertex_count;
-                const auto right_base = (mask ^ left) * vertex_count;
-                for (std::size_t v = 0; v < vertex_count; ++v)
+                const auto *a = dp.data() + left * vertex_count;
+                const auto *b = dp.data() + (mask ^ left) * vertex_count;
+                update(row, a, b, 0, vertex_count);
+            }
+            if (!distance.empty())
+            {
+                // 最小費用の始点から先に延ばす。どの辺を1本足しても上限以上なら改善はない。
+                const auto source = std::min_element(row, row + vertex_count);
+                if (*source == kUnreachable)
                 {
-                    const auto first = dp[left_base + v];
-                    const auto second = dp[right_base + v];
-                    if (first != kUnreachable && second != kUnreachable)
+                    continue;
+                }
+                update(row, distance.data() + (source - row) * vertex_count, nullptr, *source, vertex_count);
+                const Cost upper = *std::max_element(row, row + vertex_count);
+                for (int v = 0; v < n; ++v)
+                {
+                    if (row[v] + minimum_weight < upper)
                     {
-                        // 有限値は最大INT64_MAX。2つ足してもuint64_tに収まる。
-                        const auto merged = first + second;
-                        if (merged < dp[base + v])
+                        update(row, distance.data() + v * vertex_count, nullptr, row[v], vertex_count);
+                    }
+                }
+                continue;
+            }
+
+            // 各周で改善した頂点を次の周で逆順に処理する。途中で費用が下がっても次の登録は一度だけ。
+            constexpr int kPassLimit = 6;
+            std::fill(reached.begin(), reached.end(), 1);
+            queue = order;
+            for (int pass = 0; pass < kPassLimit && !queue.empty(); ++pass)
+            {
+                next_queue.clear();
+                for (auto it = queue.rbegin(); it != queue.rend(); ++it)
+                {
+                    const int v = *it;
+                    reached[v] = 0;
+                    const Cost cost = row[v];
+                    for (const auto &[to, id] : neighbors(v))
+                    {
+                        const Cost next = cost + static_cast<Cost>(edges[id].weight);
+                        if (next < row[to])
                         {
-                            dp[base + v] = merged;
-                            trace[base + v] = {left, false};
+                            row[to] = next;
+                            if (!reached[to])
+                            {
+                                reached[to] = 1;
+                                next_queue.push_back(to);
+                            }
                         }
                     }
                 }
-                if (part == 0)
-                {
-                    break;
-                }
+                queue.swap(next_queue);
             }
-        }
-
-        queue.clear();
-        for (int v = 0; v < n; ++v)
-        {
-            if (dp[base + v] != kUnreachable)
+            for (int v : queue)
             {
-                queue.emplace_back(dp[base + v], v);
+                heap.emplace(row[v], v);
             }
         }
-        std::make_heap(queue.begin(), queue.end(), kGreater);
-        while (!queue.empty())
+        // まだ隣接辺に反映していない更新だけを始点にする。
+        while (!heap.empty())
         {
-            std::pop_heap(queue.begin(), queue.end(), kGreater);
-            const auto [cost, vertex] = queue.back();
-            queue.pop_back();
-            if (cost != dp[base + vertex])
+            const auto [cost, v] = heap.top();
+            heap.pop();
+            if (cost != row[v])
             {
                 continue;
             }
-            for (const auto &[to, id] : graph[vertex])
+            for (const auto &[to, id] : neighbors(v))
             {
-                const auto next_cost = cost + static_cast<Cost>(edges[id].weight);
-                if (next_cost < dp[base + to])
+                const Cost next = cost + static_cast<Cost>(edges[id].weight);
+                if (next < row[to])
                 {
-                    dp[base + to] = next_cost;
-                    trace[base + to] = {id, true};
-                    queue.emplace_back(next_cost, to);
-                    std::push_heap(queue.begin(), queue.end(), kGreater);
+                    row[to] = next;
+                    heap.emplace(next, to);
                 }
             }
         }
     }
 
     const Mask all = subset_count - 1;
-    const int root = distinct.front();
     const auto best = dp[all * vertex_count + root];
-    const bool representable = best != kUnreachable;
-    std::vector<unsigned char> selected(edges.size(), static_cast<unsigned char>(!representable));
-    if (representable)
+    if (best == kUnreachable)
     {
-        std::vector<std::pair<Mask, int>> pending{{all, root}};
-        while (!pending.empty())
-        {
-            const auto [mask, vertex] = pending.back();
-            pending.pop_back();
-            const auto choice = std::exchange(trace[mask * vertex_count + vertex], Choice{});
-            if (choice.via_edge)
-            {
-                selected[choice.value] = 1;
-                const auto &edge = edges[choice.value];
-                const int from = edge.to == vertex ? edge.from : edge.to;
-                pending.emplace_back(mask, from);
-            }
-            else if (choice.value != 0)
-            {
-                pending.emplace_back(choice.value, vertex);
-                pending.emplace_back(mask ^ choice.value, vertex);
-            }
-        }
+        throw std::overflow_error("minimum_steiner_tree: minimum cost does not fit int64_t");
     }
+    result.cost = static_cast<std::int64_t>(best);
 
-    // 復元した辺の和集合から木を取り出す。有限解がなければ元グラフで到達性を調べる。
-    std::fill(reached.begin(), reached.end(), 0);
-    reached[root] = 1;
-    std::vector<int> order{root};
-    SteinerTree result{representable ? static_cast<std::int64_t>(best) : 0, {}};
-    for (std::size_t i = 0; i < order.size(); ++i)
+    // 最適費用と一致する合流点か単一の指定頂点まで、辺を逆にたどる。
+    // 重み0の閉路を避けるため、同じ部分集合の探索で各頂点を一度だけ訪ねる。
+    std::vector<std::size_t> previous(vertex_count);
+    std::vector<std::pair<Mask, int>> pending{{all, root}};
+    while (!pending.empty())
     {
-        for (const auto &[to, id] : graph[order[i]])
+        const auto [mask, start] = pending.back();
+        pending.pop_back();
+        const auto *row = dp.data() + mask * vertex_count;
+        const auto is_source = [&](int v)
         {
-            if (selected[id] && !reached[to])
+            if (std::has_single_bit(mask))
             {
-                reached[to] = 1;
-                order.push_back(to);
-                if (representable)
+                return v == distinct[std::countr_zero(mask) + 1];
+            }
+            for (Mask left = (mask - 1) & mask; left > (mask ^ left); left = (left - 1) & mask)
+            {
+                // 復元中の費用は有限。各部分集合の最小費用はそれ以下で、和はuint64_tに収まる。
+                const Cost a = dp[left * vertex_count + v], b = dp[(mask ^ left) * vertex_count + v];
+                if (a + b == row[v])
                 {
-                    result.edge_ids.push_back(id);
+                    pending.emplace_back(left, v);
+                    pending.emplace_back(mask ^ left, v);
+                    return true;
                 }
             }
-        }
-    }
-    if (!representable)
-    {
-        if (std::ranges::all_of(distinct, [&](int terminal)
-                                {
-                                    return reached[terminal] != 0;
-                                }))
+            return false;
+        };
+
+        std::fill(previous.begin(), previous.end(), edges.size());
+        previous[start] = edges.size() + 1;
+        queue.assign(1, start);
+        int v = start;
+        for (std::size_t i = 0; !is_source(v);)
         {
-            throw std::overflow_error("minimum_steiner_tree: minimum cost does not fit int64_t");
+            for (const auto &[to, id] : neighbors(v))
+            {
+                if (previous[to] == edges.size() && row[to] + static_cast<Cost>(edges[id].weight) == row[v])
+                {
+                    previous[to] = id;
+                    queue.push_back(to);
+                }
+            }
+            v = queue[++i];
         }
-        return std::nullopt;
+        while (v != start)
+        {
+            const auto id = previous[v];
+            selected[id] = 1;
+            const auto &edge = edges[id];
+            v = edge.to == v ? edge.from : edge.to;
+        }
     }
+    traverse(true);
     return result;
 }
 

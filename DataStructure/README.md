@@ -12,6 +12,7 @@ HashMapの削除とiteratorの計算量は[HashMapの説明](../Document/hash_ma
 | ファイル | 対応する検証 |
 | --- | --- |
 | [Dynamic_Interval_Scheduling.cpp](Dynamic_Interval_Scheduling.cpp) | [E - Summer Vacation](../Verify/current/submissions/dynamic_interval_scheduling_ndpc2026_e.cpp)・[動的な区間の選び方](../Document/dynamic_interval_scheduling.md) |
+| [Dynamic_Deadline_Scheduling.cpp](Dynamic_Deadline_Scheduling.cpp) | [ABC363 G - Dynamic Scheduling](../Verify/current/submissions/dynamic_deadline_scheduling.cpp) |
 | [Wide_Prefix_Sum.cpp](Wide_Prefix_Sum.cpp) | [Point Add Range Sum](../Verify/current/submissions/wide_prefix_sum.cpp) |
 | [Binary_Trie.cpp](Binary_Trie.cpp) | [Set Xor-Min](../Verify/current/submissions/binary_trie.cpp) |
 | [Compressed_Binary_Trie.cpp](Compressed_Binary_Trie.cpp) | [Set Xor-Min（圧縮版）](../Verify/current/submissions/compressed_binary_trie.cpp) |
@@ -34,10 +35,12 @@ HashMapの削除とiteratorの計算量は[HashMapの説明](../Document/hash_ma
 | [union_find_w.cpp](union_find_w.cpp) | [Unionfind with Potential](../Verify/current/submissions/weighted_union_find.cpp) |
 | [Persistent_Segment_Tree.cpp](Persistent_Segment_Tree.cpp) | [Point Add Range Sum](../Verify/current/submissions/persistent_segment_tree.cpp) |
 | [Segment_Tree_Beats.cpp](Segment_Tree_Beats.cpp) | [Range Chmin Chmax Add Range Sum](../Verify/current/submissions/segment_tree_beats.cpp) |
+| [Range_Assign_Divide_Sum.cpp](Range_Assign_Divide_Sum.cpp) | [ABC256 Ex - I like Query Problem](../Verify/current/submissions/range_assign_divide_sum.cpp) |
 | [Sliding_Window_Aggregation.cpp](Sliding_Window_Aggregation.cpp) | [Queue Operate All Composite](../Verify/current/submissions/sliding_window_aggregation.cpp) |
 | [DABA_Lite.cpp](DABA_Lite.cpp) | [Queue Operate All Composite](../Verify/current/submissions/daba_lite.cpp) |
 | [Link_Cut_Tree.cpp](Link_Cut_Tree.cpp) | [Dynamic Tree Vertex Add Path Sum](../Verify/current/submissions/link_cut_tree.cpp)・[Dynamic Tree Vertex Set Path Composite](../Verify/current/submissions/link_cut_tree_composite.cpp)・[Range Affine Range Sum](../Verify/current/submissions/link_cut_tree_affine.cpp) |
 | [Dual_Segment_Tree.cpp](Dual_Segment_Tree.cpp) | [Range Affine Point Get](../Verify/current/submissions/dual_segment_tree.cpp) |
+| [Dynamic_Interval_Extremum.cpp](Dynamic_Interval_Extremum.cpp) | [ABC342 G - Retroactive Range Chmax](../Verify/current/submissions/dynamic_interval_extremum.cpp) |
 | [Slope_Trick.cpp](Slope_Trick.cpp) | [Absolute Minima](../Verify/current/submissions/slope_trick.cpp) |
 | [Dynamic_Bitset.cpp](Dynamic_Bitset.cpp) | [Matrix Product (Mod 2)](../Verify/current/submissions/dynamic_bitset.cpp)・[G - Triangle](../Verify/current/submissions/dynamic_bitset_triangle.cpp)・[A - コンテスト](../Verify/current/submissions/dynamic_bitset_shift_or.cpp) |
 | [Double_Ended_Priority_Queue.cpp](Double_Ended_Priority_Queue.cpp) | [Double-Ended Priority Queue](../Verify/current/submissions/double_ended_priority_queue.cpp) |
@@ -95,6 +98,7 @@ Union Findの代表・経路圧縮・初期化は[説明](../Document/union_find
 | [Sparse_Table.cpp](Sparse_Table.cpp) | [Static RMQ](../Verify/current/submissions/sparse_table.cpp) |
 | [Disjoint_Sparse_Table.cpp](Disjoint_Sparse_Table.cpp) | [Static RMQ](../Verify/current/submissions/disjoint_sparse_table.cpp) |
 | [Wavelet_Matrix.cpp](Wavelet_Matrix.cpp) | [Range Kth Smallest](../Verify/current/submissions/wavelet_kth.cpp)・[Static Range Frequency](../Verify/current/submissions/wavelet_frequency.cpp) |
+| [Orthogonal_Range_Index.cpp](Orthogonal_Range_Index.cpp) | [ABC324 G - Generate Arrays](../Verify/current/submissions/orthogonal_range_index.cpp)・[ABC233 Ex - Manhattan Christmas Tree](../Verify/current/submissions/orthogonal_range_index_manhattan.cpp) |
 | [Dynamic_Wavelet_Matrix.cpp](Dynamic_Wavelet_Matrix.cpp) | [Point Set Range Frequency（動的ウェーブレット行列）](../Verify/current/submissions/dynamic_wavelet_matrix_frequency.cpp)<br>[ABC241 D - Sequence Query（動的ウェーブレット行列）](../Verify/current/submissions/dynamic_wavelet_matrix_order_statistics.cpp) |
 | [Indexed_Priority_Queue.cpp](Indexed_Priority_Queue.cpp) | [Shortest Path（ID付き優先度付きキュー）](../Verify/current/submissions/indexed_priority_queue_shortest_path.cpp) |
 | [Interval_Set.cpp](Interval_Set.cpp) | [Range Insert & Point Mex](../Verify/current/submissions/interval_set_range_mex.cpp) |

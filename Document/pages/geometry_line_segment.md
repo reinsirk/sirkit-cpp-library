@@ -89,7 +89,7 @@ template<class T, class C> RealPoint projection(const Point<T, C>& p, const Line
 
 直線への射影を返します。
 
-**制約:** 直線の方向はlong doubleへの変換後も非零。中間値は計算型内。
+**制約:** 直線の2点は相異なり、座標は有限。中間値が `long double` に収まること。
 
 **計算量:** O(1)。
 
@@ -101,7 +101,7 @@ template<class T, class C> RealPoint reflection(const Point<T, C>& p, const Line
 
 直線に関する対称点を返します。
 
-**制約:** 直線の方向はlong doubleへの変換後も非零。中間値は計算型内。
+**制約:** 直線の2点は相異なり、座標は有限。中間値が `long double` に収まること。
 
 **計算量:** O(1)。
 
@@ -559,9 +559,11 @@ auto distance = geo::distance(geo::PointI{2, 3}, s); // 3
 
 ## 前提
 
-点の座標型・計算型の前提は[Point](geometry_point.md)と同じです。整数の交差判定は、差・積などが計算型に収まる範囲で厳密です。返す交点・射影・最近点・距離は`long double`による近似です。
+座標型・計算型の前提は[Point](geometry_point.md)と同じです。整数座標では、差や積などが計算型に収まる範囲で交差を厳密に判定します。交点・射影・最近点・距離の返り値は `long double` による近似値です。
 
-直線を受ける射影・対称点・距離・交点計算では、`long double`へ変換した後も方向が非零であることが必要です。零長線分の最近点はその端点、点との距離は端点までの距離です。
+直線の2点は異なる座標を指定してください。線分の両端が一致する場合、最近点はその端点で、点との距離は端点までの距離です。
+
+整数座標の有効桁数が `long double` の精度を超える場合、射影・最近点・距離の計算では座標の差を整数で求めてから変換します。返り値の座標には丸め誤差が残るため、距離だけが必要なら `distance` を直接呼んでください。
 
 詳しくは[交差判定と戻り値](../geometry_segment_intersection.md)・[距離と近似計算](../geometry_point_segment_distance.md)を参照してください。
 

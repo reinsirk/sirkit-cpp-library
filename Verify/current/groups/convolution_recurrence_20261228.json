@@ -1,0 +1,55 @@
+{
+  "entries": [
+    {
+      "id": "convolution_recurrence",
+      "libraries": [
+        "Math/Convolution_Recurrence.cpp"
+      ],
+      "driver": "Verify/current/drivers/convolution_recurrence_main.cpp",
+      "title": "Stroll",
+      "problem_url": "https://atcoder.jp/contests/abc213/tasks/abc213_h",
+      "selection_reason": "各地点を 1 つの状態とし、道の長さ別の本数を両方向の遷移で共有する。出発時刻だけ自宅に 1 を加え、指定した時刻の帰宅数を得る。",
+      "reference_url": "https://atcoder.jp/contests/abc213/editorial/2416",
+      "coverage": [
+        "ConvolutionTransition",
+        "convolution_recurrence"
+      ],
+      "limitations": "入力例は短い。再帰と巡回畳み込み、自己遷移、重複、異なる長さの係数列と時刻ごとの加算は補助テストでも照合する。",
+      "samples": [
+        {
+          "input": "3 2 2\n1 2\n1 0\n1 3\n2 0\n",
+          "output": "5\n",
+          "source": "https://atcoder.jp/contests/abc213/tasks/abc213_h",
+          "origin": "ABC213 H 公式入力例1。"
+        },
+        {
+          "input": "3 3 4\n1 2\n3 0 0 0\n1 3\n0 1 0 0\n2 3\n2 0 0 0\n",
+          "output": "130\n",
+          "source": "https://atcoder.jp/contests/abc213/tasks/abc213_h",
+          "origin": "ABC213 H 公式入力例2。"
+        },
+        {
+          "input": "2 1 5\n1 2\n31415 92653 58979 32384 62643\n",
+          "output": "844557977\n",
+          "source": "https://atcoder.jp/contests/abc213/tasks/abc213_h",
+          "origin": "ABC213 H 公式入力例3。"
+        },
+        {
+          "input": "2 1 1\n1 2\n1\n",
+          "output": "0\n",
+          "origin": "1 歩では帰れない。"
+        },
+        {
+          "input": "2 1 4\n1 2\n0 3 0 0\n",
+          "output": "9\n",
+          "origin": "長さ 2 の往復で 3 通りずつの道を選ぶ。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc213/submissions/81729025"
+      ]
+    }
+  ]
+}

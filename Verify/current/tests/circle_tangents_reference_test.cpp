@@ -5,15 +5,54 @@
 #include <cassert>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <random>
 #include <stdexcept>
+#include <type_traits>
 
 namespace
 {
 using sirkit::geo::Circle;
 using sirkit::geo::CircleTangent;
 using sirkit::geo::RealPoint;
+
+template<class Operation>
+void Rejects(Operation operation)
+{
+    try
+    {
+        operation();
+    }
+    catch (const std::domain_error &)
+    {
+        return;
+    }
+    assert(false);
+}
+
+template<class T>
+void CheckTranslatedTangents()
+{
+    if constexpr (std::is_integral_v<T>)
+    {
+        // 大きな座標から半径と中心からの距離を求め、接線の長さが4になることを調べる。
+        constexpr T x = std::numeric_limits<T>::lowest();
+        const sirkit::geo::Point<T, T> center{x, 0}, boundary{T(x + 3), 0}, outside{T(x + 5), 0};
+        const Circle circle{{0, 0}, boundary.dist(center)};
+        const RealPoint point{outside.dist(center), 0};
+        const auto lines = sirkit::geo::point_circle_tangents(circle, point, {0, 0});
+        assert(lines.size() == 2);
+        assert(lines[0].first != lines[1].first);
+        assert(lines[0].normal.cross(point) * lines[1].normal.cross(point) < 0);
+        for (const auto &line : lines)
+        {
+            assert(line.first != line.second);
+            assert(std::abs(line.first.dist(line.second) - 4) < 1e-12L);
+            assert(line.first.normalized().dist(line.normal) < 1e-12L);
+        }
+    }
+}
 
 void CheckLine(const CircleTangent &line, Circle a, Circle b)
 {
@@ -77,6 +116,12 @@ void Check(Circle a, int dx, int dy, int next_radius)
 
 int main()
 {
+    CheckTranslatedTangents<std::int64_t>();
+#if defined(__SIZEOF_INT128__)
+    CheckTranslatedTangents<__int128_t>();
+#endif
+    Rejects([] { (void)RealPoint{}.normalized(); });
+    Rejects([] { (void)(RealPoint{1, 0} / 0.0L); });
     const Circle unit{{0, 0}, 1};
     const auto close_point = sirkit::geo::point_circle_tangents(unit, {1 - 1e-13L, 0});
     assert(close_point.size() == 1 && close_point[0].first == (RealPoint{1, 0}));
@@ -103,31 +148,15 @@ int main()
     }
 #ifndef SKIP_RUNTIME_CHECKS
     const auto inf = std::numeric_limits<long double>::infinity();
-    for (const Circle &invalid : {Circle{{0, 0}, 0}, Circle{{0, 0}, -1}, Circle{{inf, 0}, 1}})
+    for (const Circle &invalid : {Circle{{0, 0}, 0}, Circle{{0, 0}, -1}, Circle{{inf, 0}, 1},
+                                  Circle{{0, inf}, 1}, Circle{{0, 0}, inf}})
     {
-        bool rejected = false;
-        try
-        {
-            (void)sirkit::geo::circle_tangents(unit, invalid);
-        }
-        catch (const std::domain_error &)
-        {
-            rejected = true;
-        }
-        assert(rejected);
+        Rejects([&] { (void)sirkit::geo::circle_tangents(unit, invalid); });
     }
     for (const RealPoint &point : {RealPoint{inf, 0}, RealPoint{0, inf}})
     {
-        bool rejected = false;
-        try
-        {
-            (void)sirkit::geo::point_circle_tangents(unit, point);
-        }
-        catch (const std::domain_error &)
-        {
-            rejected = true;
-        }
-        assert(rejected);
+        Rejects([&] { (void)sirkit::geo::point_circle_tangents(unit, point); });
+        Rejects([&] { (void)point.normalized(); });
     }
 #endif
 }

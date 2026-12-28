@@ -462,7 +462,7 @@ template<class T, class C> long double distance(const Point<T, C>& p, const Segm
 template<class T, class C> long double distance(const Segment<T, C>& s, const Segment<T, C>& t, Epsilon eps = {});
 ```
 
-2点、点と直線・線分、または線分同士の距離を返します。
+2点、点と直線・線分、または線分同士の距離を返します。整数座標の有効桁数が `long double` の精度を超えるときは、射影・最近点・距離の計算で座標の差を整数として求めてから変換します。最近点の座標には丸め誤差が残るため、距離だけが必要なら `distance` を直接呼んでください。
 
 **制約:** 直線の2点は相異なること。零長線分は可。計算型で中間値を表せること。
 
@@ -500,7 +500,7 @@ template<class T, class C> RealPoint projection(const Point<T, C>& p, const Line
 
 直線への射影を返します。
 
-**制約:** 直線の方向はlong doubleへの変換後も非零。中間値は計算型内。
+**制約:** 直線の2点は相異なり、座標は有限。中間値が `long double` に収まること。
 
 **計算量:** O(1)。
 
@@ -512,7 +512,7 @@ template<class T, class C> RealPoint reflection(const Point<T, C>& p, const Line
 
 直線に関する対称点を返します。
 
-**制約:** 直線の方向はlong doubleへの変換後も非零。中間値は計算型内。
+**制約:** 直線の2点は相異なり、座標は有限。中間値が `long double` に収まること。
 
 **計算量:** O(1)。
 
@@ -599,11 +599,11 @@ Location contains(const Circle& c, const RealPoint& p, Epsilon eps = {});
 template<class T, class C> std::vector<Point<T, C>> convex_hull(std::vector<Point<T, C>> points, Epsilon eps = {});
 ```
 
-辞書順最小点から反時計回りの凸包を返します。
+辞書順最小点から反時計回りに凸包の頂点を返します。同じ点は1回だけ残し、辺上の途中の点は除きます。
 
-**制約:** 共通の型・入力条件を満たすこと。
+**制約**　符号付き64ビット以下の整数座標は全域で使えます。それ以外は[凸包の座標条件](../convex_hull.md#座標の範囲と許容誤差)に従います。
 
-**計算量:** O(N log(N+1))時間・O(N)領域。
+**計算量**　符号付き64ビット以下の整数座標なら $O(N+1)$ 時間、その他は $O((N+1)\log(N+2))$ 時間です。領域は $O(N+1)$ です。
 
 ### convex_hull_sorted
 
@@ -611,11 +611,11 @@ template<class T, class C> std::vector<Point<T, C>> convex_hull(std::vector<Poin
 template<class T, class C> std::vector<geo::Point<T, C>> convex_hull_sorted(std::vector<geo::Point<T, C>> points, geo::Epsilon eps = {});
 ```
 
-辞書順整列済みのgeo::Pointから反時計回りの凸包を返す。
+整列済みの点列から `geo::convex_hull` と同じ順で頂点を返します。
 
-**制約:** 入力は座標の辞書順で非減少。
+**制約**　座標の範囲は `geo::convex_hull` と同じです。点列は辞書順で非減少に並べます。通常版では順序が崩れていると `std::invalid_argument` を送出します。
 
-**計算量:** O(N)。
+**計算量**　$O(N+1)$ 時間・領域です。
 
 ### geo::centroid
 
@@ -635,7 +635,9 @@ template<class T, class C> std::optional<RealPoint> centroid(const std::vector<P
 template<class T, class C> std::vector<RealPoint> convex_cut(const std::vector<Point<T, C>>& poly, const Line<T, C>& line, Epsilon eps = {});
 ```
 
-凸多角形と直線の左側との共通部分を返します。
+凸多角形のうち、直線の左側に残る部分を境界も含めて頂点列で返します。辺と直線が交差するときは、直線に近い方の端点から補間します。`RealPoint` の座標は丸められるため、非常に近い交点が同じ座標になることがあります。
+
+整数座標の凸多角形で、頂点列が不要なら [`cut_area`](../polygon_chord_moments.md#直線の左側に残る面積) で面積を求められます。直線との共通部分が空か、1点か、線分かを判定するには [ConvexPolygonLocator](../convex_polygon_locator.md) の `line_intersection` が返す `count` を使います。どちらも前処理後は各照会に対数時間で答えられます。
 
 **制約:** 周回順の凸多角形と非零長の直線。
 

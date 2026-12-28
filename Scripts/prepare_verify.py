@@ -323,6 +323,26 @@ def stamped_profile_source(entry: dict, profile: str) -> bytes:
     return stamped
 
 
+def manifest_judge_status(entry: dict, source: bytes, record: dict) -> str:
+    # update_verify_status からも render を呼ぶため、判定欄を作るときだけ読み込む。
+    if __package__:
+        from . import update_verify_status as status
+    else:
+        import update_verify_status as status
+
+    # 履歴の旧形式を展開して照合し、manifest の judge_record には原文を残す。
+    result, matched, _ = status.judge_source(entry, source, status.records_from([record])[0])
+    if result == "tests_changed":
+        return status.LABELS[result]
+    if matched:
+        return matched["status"]
+    if record.get("submission_sha256") is None:
+        return ("要再提出（ソース変更、旧提出は" + record["status"] + "・未照合）"
+                if record.get("needs_resubmission")
+                else record["status"] + "（提出ソース未照合）")
+    return "要再提出（ソース変更）"
+
+
 def prepare(check: bool) -> list[dict]:
     journal = judgement_records()
     if not check:
@@ -340,12 +360,7 @@ def prepare(check: bool) -> list[dict]:
         record = journal.get(entry["id"])
         status = "未提出"
         if record:
-            if record.get("submission_sha256") is None:
-                status = ("要再提出（ソース変更、旧提出は" + record["status"] + "・未照合）"
-                          if record.get("needs_resubmission")
-                          else record["status"] + "（提出ソース未照合）")
-            else:
-                status = record["status"] if record["submission_sha256"] == digest(data) else "要再提出（ソース変更）"
+            status = manifest_judge_status(entry, data, record)
             entry["judge_record"] = record
         entry.update(source_hashes=hashes, submission_sha256=digest(data),
                      submission=str(output.relative_to(ROOT)), bytes=len(data),

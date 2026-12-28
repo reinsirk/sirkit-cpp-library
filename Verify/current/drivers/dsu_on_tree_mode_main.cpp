@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "Verify/current/common/fast_io.hpp"
 
-#include <algorithm>
 #include <cstdint>
 #include <vector>
 
@@ -42,38 +41,43 @@ int main()
         }
     }
     const sirkit::DsuOnTree tree(parent);
-    std::vector<int> frequency(n), buckets(n + 1);
-    int maximum = 0;
+    struct Frequency
+    {
+        int generation = 0;
+        int count = 0;
+    };
+    std::vector<Frequency> frequency(n);
+    int generation = 1, maximum = 0, modes = 0;
     auto add = [&](int v)
     {
-        int &f = frequency[color[v]];
-        if (f != 0)
+        auto &entry = frequency[color[v]];
+        if (entry.generation != generation)
         {
-            --buckets[f];
+            entry = {generation, 0};
         }
-        ++buckets[++f];
-        maximum = std::max(maximum, f);
+        if (++entry.count > maximum)
+        {
+            maximum = entry.count;
+            modes = 1;
+        }
+        else if (entry.count == maximum)
+        {
+            ++modes;
+        }
     };
-    auto remove = [&](int v)
+    auto reset = [&]
     {
-        int &f = frequency[color[v]];
-        const int old = f--;
-        --buckets[old];
-        if (f != 0)
-        {
-            ++buckets[f];
-        }
-        if (old == maximum && buckets[old] == 0)
-        {
-            --maximum;
-        }
+        // 次の集計で初めて使う色だけを、追加時に初期化する。
+        ++generation;
+        maximum = 0;
+        modes = 0;
     };
     constexpr std::uint64_t kMod = 998244353;
     std::uint64_t sum = 0;
-    tree.run(add, remove, [&](int v)
+    tree.run_with_reset(add, reset, [&](int v)
     {
         const int vertex = v + 1;
-        sum = (sum + static_cast<std::uint64_t>(maximum ^ vertex) * (buckets[maximum] ^ vertex)) % kMod;
+        sum = (sum + static_cast<std::uint64_t>(maximum ^ vertex) * (modes ^ vertex)) % kMod;
     });
     verify_out << sum << '\n';
 }

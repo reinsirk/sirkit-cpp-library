@@ -4,6 +4,7 @@
 from math import gcd, hypot, pi, sqrt
 
 LIBRARY_VERIFY_IDS = {
+    "Geometry/Radius_Pairs.cpp": "radius_pairs",
     "Geometry/Circle_Tangents.cpp": "circle_tangents_yuki3344",
     "Geometry/Orthogonal_Polygon_Coverage.cpp": "orthogonal_polygon_coverage",
     "Geometry/Circle_Polygon_Intersection.cpp": "circle_polygon_intersection",
@@ -12,10 +13,16 @@ LIBRARY_VERIFY_IDS = {
     "Geometry/Kd_Tree_Point_Extractor.cpp": "kd_tree_point_extractor",
     "Geometry/Lattice_Polygon.cpp": "lattice_polygon_typical90",
     "Geometry/Manhattan_Nearest_Neighbors.cpp": "manhattan_nearest_neighbors",
+    "Geometry/Polygon_Area_Bisectors.cpp": "polygon_area_bisectors",
     "Geometry/Polygon_Chord_Moments.cpp": "polygon_chord_moments",
     "Geometry/Static_Cuboid_Sum.cpp": "static_cuboid_sum_box_in_box",
 }
 PROFILES = {
+    "radius_pairs": (
+        ("horizontal_neighbors", {"n": 200000}, {"n": 19},
+         "Consecutive integer points with radius two. Each has the next one or two points as neighbors."),
+        ("separated_pairs", {"n": 200000}, {"n": 30},
+         "Distinct cells have a gap greater than five. Points within a cell lie exactly five units apart.")),
     "circle_tangents_yuki3344": (
         ("near_contact_parallel_centers", {"n": 200000}, {"n": 17},
          "Centers are one unit farther apart than the combined radii, with moving common y coordinates."),
@@ -53,6 +60,11 @@ PROFILES = {
          "The convex hull is a diagonal segment with one lattice point per integer coordinate."),
         ("all_points_on_strict_hull", {"quarter": 25000}, {"quarter": 4},
          "Each primitive-direction edge is on the convex hull. Compute the Pick count from the Python shoelace sum and edge gcds.")),
+    "polygon_area_bisectors": (
+        ("symmetric_lattice_hull", {"quarter": 1250, "stretch": 1}, {"quarter": 7, "stretch": 1},
+         "A centrally symmetric polygon with a bisecting chord through every pair of opposite vertices."),
+        ("elongated_lattice_hull", {"quarter": 300, "stretch": 10}, {"quarter": 9, "stretch": 37},
+         "Every bisecting line passes through the center, so the two lengths are twice its least and greatest boundary distances.")),
     "polygon_chord_moments": (
         ("narrow_triangular_slices", {"quarter": 7500, "q": 200000}, {"quarter": 6, "q": 27},
          "Each cut leaves a triangle, whose centroid is the arithmetic mean of its three vertices."),
@@ -70,6 +82,7 @@ PROFILES = {
          "A concave orthogonal polygon keeps three full quadrants inside the disk.")),
 }
 VALIDITY = {
+    "radius_pairs": "ABC234 Ex. 1<=N<=200000, 1<=K<=1500000000, integer coordinates in [0,10^9], at most 400000 output pairs.",
     "circle_tangents_yuki3344": "1<=T<=200000, integer center coordinates in [-100,100], 0<r1<=r2<=100, circles are strictly separated.",
     "orthogonal_polygon_coverage": "N,Q<=100000, total vertices <=400000; valid rectangles within[0,1e5]^2.",
     "convex_polygon_locator": "N,Q<=200000; distinct edges turn strictly left; coordinates lie in[-1e9,1e9].",
@@ -77,6 +90,7 @@ VALIDITY = {
     "manhattan_nearest_neighbors": "2<=N<=200000. P is a permutation of 1..N.",
     "static_cuboid_sum_box_in_box": "2<=N<=200000; all three side lengths are in [1,10^9].",
     "lattice_polygon_typical90": "3<=N<=100000; all pairs are distinct, with coordinates in [0,10^9].",
+    "polygon_area_bisectors": "3<=N<=5000; strictly convex CCW polygon, integer coordinates in [0,100000].",
     "polygon_chord_moments": "4<=N<=30000, Q<=200000; strict CCW integer convex polygon in [-500000,500000]^2 and nonadjacent query endpoints.",
     "half_plane_intersection": "3<=N,M<=1000; both CCW vertex sequences are convex and all coordinates are in [0,30000].",
     "circle_polygon_intersection": "3<=N<=100, 1<=R<=100; simple CCW polygon with integer coordinates in [-100,100].",
@@ -208,6 +222,21 @@ def lattice_polygon_cases(plan, inp, out):
     out.line((area_twice + boundary) // 2 + 1 - len(points))
 
 
+def area_bisector_cases(plan, inp, out):
+    d = plan["dimensions"]
+    centered = lattice_polygon(d["quarter"], d["stretch"])
+    inp.line(len(centered))
+    for x, y in centered:
+        assert max(abs(x), abs(y)) <= 100000
+        inp.line(50000 + x // 2, 50000 + y // 2)
+    # Each coordinate has constant parity. The unscaled polygon supplies doubled offsets.
+    edges = zip(centered, centered[1:] + centered[:1])
+    shortest = min(abs(x * v - y * u) / hypot(u - x, v - y) for (x, y), (u, v) in edges)
+    longest = max(hypot(x, y) for x, y in centered)
+    out.line(f"{shortest:.12f}")
+    out.line(f"{longest:.12f}")
+
+
 def chord_moment_cases(plan, inp, out):
     dims = plan["dimensions"]
     polygon = [(x // 2 + 57000, y // 2 - 61000) for x, y in lattice_polygon(dims["quarter"], 1)]
@@ -314,8 +343,31 @@ def circle_polygon_cases(plan, inp, out):
     out.line(f"{pi * (radius * radius * fraction):.12f}")
 
 
+def radius_pairs_cases(plan, inp, out):
+    n = plan["dimensions"]["n"]
+    if plan["scenario"] == "horizontal_neighbors":
+        inp.line(n, 2)
+        for i in range(n):
+            inp.line(i, 0)
+        out.line(2 * n - 3)
+        for i in range(1, n):
+            for j in range(i + 1, min(n, i + 2) + 1):
+                out.line(i, j)
+    else:
+        half = n // 2
+        inp.line(n, 5)
+        for shift in (0, 1):
+            for i in range(half):
+                cell = i * 65537 % half
+                inp.line(cell % 1000 * 10 + 3 * shift, cell // 1000 * 10 + 4 * shift)
+        out.line(half)
+        for i in range(1, half + 1):
+            out.line(i, i + half)
+
+
 def generate(plan, inp, out):
     generators = {
+        "radius_pairs": radius_pairs_cases,
         "circle_tangents_yuki3344": circle_tangents_cases,
         "convex_polygon_locator": convex_polygon_cases,
         "circle_polygon_intersection": circle_polygon_cases,
@@ -324,6 +376,7 @@ def generate(plan, inp, out):
         "kd_tree_point_extractor": point_extraction_cases,
         "lattice_polygon_typical90": lattice_polygon_cases,
         "manhattan_nearest_neighbors": manhattan_neighbor_cases,
+        "polygon_area_bisectors": area_bisector_cases,
         "polygon_chord_moments": chord_moment_cases,
         "static_cuboid_sum_box_in_box": cuboid_cases,
     }

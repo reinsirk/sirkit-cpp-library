@@ -9,6 +9,92 @@ from math import fsum, gcd, hypot
 import re
 
 
+def range_assign_divide_sum(lines):
+    n, q = map(int, lines[0].split())
+    values = list(map(int, lines[1].split()))
+    assert 1 <= n == len(values) <= 500000 and 1 <= q == len(lines) - 2 <= 100000
+    assert all(1 <= x <= 100000 for x in values)
+    for line in lines[2:]:
+        kind, l, r, *rest = map(int, line.split())
+        assert 1 <= l <= r <= n
+        if kind == 3:
+            assert not rest
+            yield sum(values[l - 1:r])
+        else:
+            x, = rest
+            assert kind in (1, 2) and (2 if kind == 1 else 1) <= x <= 100000
+            for i in range(l - 1, r):
+                values[i] = values[i] // x if kind == 1 else x
+
+
+def orthogonal_range_index(lines):
+    n, q = int(lines[0]), int(lines[2])
+    groups = [list(map(int, lines[1].split()))]
+    assert 1 <= n <= 200000 and sorted(groups[0]) == list(range(1, n + 1))
+    assert 1 <= q == len(lines) - 3 <= 200000
+    for line in lines[3:]:
+        kind, s, x = map(int, line.split())
+        assert kind in (1, 2) and 0 <= s < len(groups) and 0 <= x <= n
+        values = groups[s]
+        if kind == 1:
+            groups[s], tail = values[:x], values[x:]
+        else:
+            groups[s], tail = [v for v in values if v <= x], [v for v in values if v > x]
+        groups.append(tail)
+        yield len(tail)
+
+
+def deadline_schedule(lines):
+    n, q = map(int, lines[0].split())
+    deadlines = list(map(int, lines[1].split()))
+    profits = list(map(int, lines[2].split()))
+    assert 1 <= n == len(deadlines) == len(profits) <= 100000 and 1 <= q == len(lines) - 3 <= 100000
+    assert all(1 <= d <= n for d in deadlines) and all(1 <= p <= 10**9 for p in profits)
+    result = []
+    for line in lines[3:]:
+        job, d, p = map(int, line.split())
+        assert 1 <= job <= n and 1 <= d <= n and 1 <= p <= 10**9
+        deadlines[job - 1] = d
+        profits[job - 1] = p
+        # For a subset of profitable jobs, take them in earliest-deadline order.
+        best = 0
+        for used in range(1, n + 1):
+            for chosen in combinations(range(n), used):
+                due = sorted(deadlines[i] for i in chosen)
+                if all(day <= limit for day, limit in enumerate(due, 1)):
+                    best = max(best, sum(profits[i] for i in chosen))
+        result.append(best)
+    return result
+
+
+def interval_extremum(lines):
+    n = int(lines[0])
+    initial = list(map(int, lines[1].split()))
+    q = int(lines[2])
+    assert 1 <= n == len(initial) <= 200000 and 1 <= q == len(lines) - 3 <= 200000
+    assert all(1 <= value <= 10**9 for value in initial)
+    active, result = {}, []
+    for i, line in enumerate(lines[3:], 1):
+        op, *args = map(int, line.split())
+        if op == 1:
+            left, right, value = args
+            assert 1 <= left <= right <= n and 1 <= value <= 10**9
+            active[i] = (left, right, value)
+        elif op == 2:
+            index, = args
+            assert index in active
+            del active[index]
+        else:
+            x, = args
+            assert op == 3 and 1 <= x <= n
+            current = initial[x - 1]
+            for left, right, value in active.values():
+                if left <= x <= right:
+                    current = max(current, value)
+            result.append(current)
+    return result
+
+
 def dynamic_lis(lines):
     n, q, capacity = map(int, lines[0].split())
     a = list(map(int, lines[1].split()))
@@ -47,6 +133,21 @@ def distinct_scores(lines):
     for x in scores:
         sums |= {s + x for s in sums}
     return [len(sums)]
+
+
+def two_machine_schedule(lines):
+    (n, q), *rows = [list(map(int, line.split())) for line in lines]
+    assert 1 <= n <= 100000 and 1 <= q <= 100000 and len(rows) == n + q
+    assert all(-10**9 <= start < end <= 10**9 for start, end in rows)
+    result = []
+    for left, right in rows[n:]:
+        end, count = left, 0
+        for a, b in sorted(rows[:n], key=lambda job: job[1]):
+            if end <= a and b <= right:
+                count += 1
+                end = b
+        result.append(count)
+    return result
 
 
 def vacation_schedule(lines):
@@ -748,8 +849,13 @@ def delaunay_triangulation_reference_brute(lines):
 
 
 _MODELS = {
+    "orthogonal_range_index": orthogonal_range_index,
+    "range_assign_divide_sum": range_assign_divide_sum,
+    "dynamic_deadline_scheduling": deadline_schedule,
+    "dynamic_interval_extremum": interval_extremum,
     "dynamic_lis_edits": dynamic_lis,
     "subset_sum_table_count": distinct_scores,
+    "dynamic_two_machine_interval_scheduling_utpc2012_h": two_machine_schedule,
     "dynamic_interval_scheduling_ndpc2026_e": vacation_schedule,
     "partially_persistent_union_find_stamp_rally": stamp_rally,
     "graph_isomorphism_abc232_c": graph_isomorphism,

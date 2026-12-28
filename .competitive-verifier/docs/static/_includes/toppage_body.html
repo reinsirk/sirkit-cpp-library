@@ -3,12 +3,13 @@
 {% include code-version-picker.html %}
 <section aria-labelledby="quick-start">
   <h2 id="quick-start">使い方</h2>
-  <p>選んだライブラリのコードを解答に貼り付け、その後に <code>using namespace sirkit;</code> を書くと、ライブラリ名を <code>sirkit::</code> なしで使えます。</p>
+  <p>解答の先頭に、使いたいライブラリのコードを貼り付けます。続けて <code>using namespace sirkit;</code> と書くと、型名や関数名の前の <code>sirkit::</code> を省略できます。</p>
+  <p>次は Fenwick Tree を使う例です。長さ 5 の配列を 0 で初期化し、先頭の要素に 1 を加えます。</p>
   <pre><code class="language-cpp">using namespace sirkit;
 
 int main() {
-    fenwick_tree&lt;int&gt; tree(5);
+    FenwickTree&lt;int&gt; tree(5);
     tree.add(0, 1);
 }</code></pre>
-  <p>この例では Fenwick Tree のコードを先に貼り付けます。ライブラリが使う自作部品は各ファイルに含まれています。</p>
+  <p>他の Sirkit ライブラリに依存する場合も、必要なコードは同じファイルに含まれています。</p>
 </section>

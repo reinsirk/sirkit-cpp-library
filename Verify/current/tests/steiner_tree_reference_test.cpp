@@ -153,6 +153,69 @@ int main()
     assert(boundary && boundary->cost == kMax);
     check_tree(3, wide, endpoints, *boundary);
 
+    // 重み0の閉路と自己辺を含む。複数の最短路・分割から、どの指定点を根にしても木を復元できる。
+    const std::array<sirkit::SteinerTreeEdge, 10> cycles{{{0, 1, 0}, {1, 2, 0}, {2, 0, 0}, {1, 1, 0}, {2, 3, kMax - 2}, {3, 4, 2}, {2, 5, 0}, {5, 0, 0}, {4, 4, 0}, {4, 2, kMax}}};
+    std::array terminals{0, 1, 3, 4, 5};
+    do
+    {
+        const auto answer = sirkit::minimum_steiner_tree(7, cycles, terminals);
+        assert(answer && answer->cost == kMax);
+        check_tree(7, cycles, terminals, *answer);
+    } while (std::ranges::next_permutation(terminals).found);
+
+    // どの2点間の距離も表せるが、3点を結ぶ木は上限を超える。孤立点が指定された場合は連結不能。
+    const std::array<sirkit::SteinerTreeEdge, 3> spokes{{{0, 3, kMax / 2}, {1, 3, kMax / 2}, {2, 3, kMax / 2}}};
+    for (int n : {4, 20})
+    {
+        expect_error<std::overflow_error>([&]()
+                                          {
+                                              sirkit::minimum_steiner_tree(n, spokes, std::array{0, 1, 2});
+                                          });
+    }
+    assert(!sirkit::minimum_steiner_tree(5, spokes, std::array{0, 1, 2, 4}));
+
+    // 全点対距離と隣接リストを切り替える境界の両側。直線上の距離なので両端間の距離が最適値。
+    for (const int n : {15, 16, 17, 32, 33})
+    {
+        std::vector<sirkit::SteinerTreeEdge> dense;
+        for (int v = 0; v < n; ++v)
+        {
+            for (int u = 0; u < v; ++u)
+            {
+                dense.push_back({u, v, v - u});
+            }
+        }
+        const std::array required{0, 3, n - 1, 8, 7, 12, 0};
+        const auto answer = sirkit::minimum_steiner_tree(n, dense, required);
+        assert(answer && answer->cost == n - 1);
+        check_tree(n, dense, required, *answer);
+        std::erase_if(dense, [](const auto &edge)
+                      {
+                          return edge.to != edge.from + 1;
+                      });
+        const auto chain = sirkit::minimum_steiner_tree(n, dense, required);
+        assert(chain && chain->cost == n - 1 && chain->edge_ids.size() == dense.size());
+        check_tree(n, dense, required, *chain);
+    }
+
+    // 頂点番号が交互に増減する道。緩和の周回上限に達した後もヒープで残りの距離を確定する。
+    {
+        constexpr int kVertices = 65;
+        std::vector<sirkit::SteinerTreeEdge> path;
+        int previous = 0;
+        for (int i = 1; i < kVertices; ++i)
+        {
+            const int next = i % 2 == 0 ? i / 2 : kVertices - 1 - i / 2;
+            path.push_back({previous, next, 1});
+            previous = next;
+        }
+        path.push_back({0, 64, 7});
+        const std::array required{0, 31, 32, 33, 34};
+        const auto answer = sirkit::minimum_steiner_tree(kVertices, path, required);
+        assert(answer && answer->cost == kVertices - 1);
+        check_tree(kVertices, path, required, *answer);
+    }
+
     std::mt19937 random(591347);
     for (int trial = 0; trial < 1400; ++trial)
     {
@@ -219,6 +282,11 @@ int main()
             [&]()
             {
                 sirkit::minimum_steiner_tree(3, {}, {&bad, 1});
+            });
+        expect_error<std::out_of_range>(
+            [&]()
+            {
+                sirkit::minimum_steiner_tree(3, {}, std::array{1, bad});
             });
     }
     for (const auto bad : {sirkit::SteinerTreeEdge{-1, 0, 0}, {3, 0, 0}, {0, -1, 0}, {0, 3, 0}})

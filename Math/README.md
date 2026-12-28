@@ -39,6 +39,8 @@
 | [Modular_Arithmetic.cpp](Modular_Arithmetic.cpp) | [Sqrt Mod](../Verify/current/submissions/modular_sqrt.cpp)・[050 - Power](../Verify/current/submissions/modular_power.cpp)・[E - Throne](../Verify/current/submissions/linear_congruence.cpp)・[E - Oversleeping](../Verify/current/submissions/chinese_remainder.cpp) |
 | [Extended_Gcd.cpp](Extended_Gcd.cpp) | [S = 1](../Verify/current/submissions/extended_gcd_abc340_f.cpp) |
 | [Floor_Sum.cpp](Floor_Sum.cpp) | [Sum of Floor of Linear](../Verify/current/submissions/floor_sum.cpp)・[Min of Mod of Linear](../Verify/current/submissions/min_of_mod_of_linear.cpp) |
+| [Floor_Sum_Sqrt.cpp](Floor_Sum_Sqrt.cpp) | [ABC488 G - Simple Math ?](../Verify/current/submissions/floor_sum_sqrt.cpp) |
+| [Bounded_Linear_Equation.cpp](Bounded_Linear_Equation.cpp) | [ABC315 G - Ai + Bj + Ck = X](../Verify/current/submissions/bounded_linear_equation.cpp) |
 | [Floor_Quotients.cpp](Floor_Quotients.cpp) | [Enumerate Quotients](../Verify/current/submissions/enumerate_quotients.cpp) |
 | [Integer_Root.cpp](Integer_Root.cpp) | [Kth Root Integer](../Verify/current/submissions/kth_root_integer.cpp) |
 | [Stern_Brocot_Tree.cpp](Stern_Brocot_Tree.cpp) | [Stern–Brocot Tree](../Verify/current/submissions/stern_brocot_tree.cpp)・[Rational Approximation](../Verify/current/submissions/rational_approximation.cpp) |
@@ -107,6 +109,7 @@
 | [Floor_Path_Product.cpp](Floor_Path_Product.cpp) | [ABC429 G - Sum of Pow of Mod of Linear](../Verify/current/submissions/floor_path_product_abc429_g.cpp) |
 | [Floor_Sum_Moments.cpp](Floor_Sum_Moments.cpp) | [ABC402 G - Sum of Prod of Mod of Linear](../Verify/current/submissions/floor_sum_moments_abc402_g.cpp) |
 | [Relaxed_Convolution.cpp](Relaxed_Convolution.cpp) | [ABC315 Ex - Typical Convolution Problem](../Verify/current/submissions/relaxed_convolution_abc315_ex.cpp) |
+| [Convolution_Recurrence.cpp](Convolution_Recurrence.cpp) | [ABC213 H - Stroll](../Verify/current/submissions/convolution_recurrence.cpp) |
 | [Mixed_Radix.cpp](Mixed_Radix.cpp) | [No.696 square1001 and Permutation 5](../Verify/current/submissions/permutation_rank_decimal_yuki696.cpp) |
 | [Convolution_Wrap64.cpp](Convolution_Wrap64.cpp) | [Convolution (Mod 2^64)](../Verify/current/submissions/convolution_mod_2_64.cpp) |
 | [Cyclic_Multivariate_Convolution.cpp](Cyclic_Multivariate_Convolution.cpp) | [Multidimensional Convolution (Circular)](../Verify/current/submissions/multivariate_convolution_cyclic.cpp) |

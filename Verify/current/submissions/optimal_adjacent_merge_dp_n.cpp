@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 111d84bc2e686ca1f26f829ce7ce982dc6558e1b7ed1fc03c913b66a68b48499
+// Verify-SHA256: 1c39f3a93c237b7fa4d7642e265f406622efdf4c8e215342503ae1304b963d64
 // Verify: https://atcoder.jp/contests/dp/tasks/dp_n
-// Submission: https://atcoder.jp/contests/dp/submissions/81193838
+// Submission: https://atcoder.jp/contests/dp/submissions/81729432
 
 // Library: Algorithm/Optimal_Adjacent_Merge.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -90,6 +90,7 @@
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
+#include <exception>
 #include <limits>
 #include <memory>
 #include <stdexcept>
@@ -322,12 +323,10 @@ class lazy_implicit_treap {
             }
         }
     }
+    // 端で切るなら、遅延作用を残したまま部分木全体を返せる。空の木では k = 0。
     std::pair<int, int> split(int p, int k) {
-        if (p < 0) return {-1, -1};
-        if constexpr (compact_nodes_) {
-            if (k == 0) return {-1, p};
-            if (k == length(p)) return {p, -1};
-        }
+        if (k == 0) return {-1, p};
+        if (k == length(p)) return {p, -1};
         push(p);
         const int left_size = length(nodes_[p].left);
         if (k <= left_size) {
@@ -455,6 +454,28 @@ class lazy_implicit_treap {
         pull(p);
         return p;
     }
+    // [l, r) を切り離し、その根を返す。残りの列の根を p に書き戻す。
+    // 両端が同じ子にある間はその子だけをたどり、帰りに一度だけ集約し直す。
+    int detach_range(int& p, int l, int r) {
+        if (l == 0 && r == length(p)) return std::exchange(p, -1);
+        push(p);
+        auto& n = nodes_[p];
+        const int k = length(n.left);
+        if (r <= k || l > k) {
+            const int removed = r <= k ? detach_range(n.left, l, r)
+                                       : detach_range(n.right, l - k - 1, r - k - 1);
+            pull(p);
+            return removed;
+        }
+        auto [a, b] = split(n.left, l);
+        auto [c, d] = split(n.right, r - k - 1);
+        n.left = b;
+        n.right = c;
+        pull(p);
+        const int removed = p;
+        p = merge(a, d);
+        return removed;
+    }
     void release(int p) {
         if (p < 0) return;
         release(nodes_[p].left);
@@ -494,6 +515,51 @@ class lazy_implicit_treap {
                 n.backward.value = op(op(backward(n.right), n.value), backward(n.left));
         } else pull(p);
     }
+    // x を位置 l で A|B、y を位置 r で C|D に区切ったとき、
+    // A + reverse(C) と reverse(B) + D の根を返す。境界の経路は各一度だけたどる。
+    // 優先度の高い根がどちらの列に入るかを決め、その根の片方の子だけを再帰に渡す。
+    std::pair<int, int> reverse_sides(int x, int l, int y, int r) {
+        if (l == 0 && r == length(y)) {
+            flip(x);
+            flip(y);
+            return {y, x};
+        }
+        if (r == 0 && l == length(x)) return {x, y};
+        if (y < 0 || (x >= 0 && first_has_priority(x, y))) {
+            push(x);
+            auto& u = nodes_[x];
+            const int k = length(u.left);
+            if (l > k) {
+                auto [a, b] = reverse_sides(u.right, l - k - 1, y, r);
+                u.right = a;
+                pull(x);
+                return {x, b};
+            }
+            // x は B に属する。右の子を反転した列が reverse(B) の先頭に来る。
+            auto [a, b] = reverse_sides(u.left, l, y, r);
+            u.left = u.right;
+            flip(u.left);
+            u.right = b;
+            pull(x);
+            return {a, x};
+        }
+        push(y);
+        auto& v = nodes_[y];
+        const int k = length(v.left);
+        if (r <= k) {
+            auto [c, d] = reverse_sides(x, l, v.left, r);
+            v.left = d;
+            pull(y);
+            return {c, y};
+        }
+        // y は C に属する。左の子を反転した列が reverse(C) の末尾に来る。
+        auto [c, d] = reverse_sides(x, l, v.right, r - k - 1);
+        v.right = v.left;
+        flip(v.right);
+        v.left = c;
+        pull(y);
+        return {y, d};
+    }
     // 対象の可換集約は、並べ替えても部分木全体の値と要素数が変わらない。
     void reverse_range(int p, int l, int r) {
         if (l == 0 && r == length(p)) { flip(p); return; }
@@ -502,12 +568,9 @@ class lazy_implicit_treap {
         if (r <= k) reverse_range(nodes_[p].left, l, r);
         else if (l > k) reverse_range(nodes_[p].right, l - k - 1, r - k - 1);
         else {
-            auto [a, b] = split(nodes_[p].left, l);
-            auto [c, d] = split(nodes_[p].right, r - k - 1);
-            flip(b);
-            flip(c);
-            nodes_[p].left = merge(a, c);
-            nodes_[p].right = merge(b, d);
+            auto [left, right] = reverse_sides(nodes_[p].left, l, nodes_[p].right, r - k - 1);
+            nodes_[p].left = left;
+            nodes_[p].right = right;
         }
         if constexpr (!compact_nodes_ || !commutative_) pull(p);
     }
@@ -630,15 +693,6 @@ class lazy_implicit_treap {
     }
     int id_node(int element_id) const requires (TrackIds) {
         return element_id >= 0 && static_cast<std::size_t>(element_id) < ids_.slots.size() ? ids_.slots[element_id] : -1;
-    }
-    int subtree_offset(int p) requires (TrackIds) {
-        const int parent = nodes_[p].link.parent;
-        int offset = parent < 0 ? 0 : subtree_offset(parent);
-        // 祖先の反転を先に伝えてから、現在の左右関係を読む。
-        if (parent >= 0 && nodes_[parent].right == p)
-            offset += length(nodes_[parent].left) + 1;
-        push(p);
-        return offset;
     }
     int require_id_position(int element_id) requires (TrackIds) {
         const int pos = position_of(element_id);
@@ -781,10 +835,7 @@ public:
         if (l < 0 || l > r || r > size()) return;
 #endif
         if (l == r) return;
-        auto [a, bc] = split(root_, l);
-        auto [b, c] = split(bc, r - l);
-        root_ = merge(a, c);
-        release(b);
+        release(detach_range(root_, l, r));
         reset_root_parent();
     }
     S erase_prod(int l, int r) {
@@ -792,8 +843,16 @@ public:
         if (l == r) return identity_value();
         if constexpr (!(std::is_nothrow_copy_constructible_v<S> && std::is_nothrow_move_constructible_v<S>)) {
             S result = query(root_, l, r);
-            erase(l, r);
-            return result;
+            // 戻り値を作る途中でも例外が起こりうる。構築が済んだ時だけ区間を削除する。
+            struct EraseOnSuccess {
+                lazy_implicit_treap& tree;
+                int left, right;
+                int depth = std::uncaught_exceptions();
+                ~EraseOnSuccess() noexcept(false) {
+                    if (std::uncaught_exceptions() == depth) tree.erase(left, right);
+                }
+            } erase_on_success{*this, l, r};
+            return S(std::move(result));
         } else {
             if (r - l == 1) {
                 int removed = -1;
@@ -802,11 +861,9 @@ public:
                 reset_root_parent();
                 return result;
             }
-            auto [a, bc] = split(root_, l);
-            auto [b, c] = split(bc, r - l);
-            S result = nodes_[b].forward;
-            root_ = merge(a, c);
-            release(b);
+            const int removed = detach_range(root_, l, r);
+            S result = nodes_[removed].forward;
+            release(removed);
             reset_root_parent();
             return result;
         }
@@ -871,8 +928,16 @@ public:
     int position_of(int element_id) requires (TrackIds) {
         const int p = id_node(element_id);
         if (p < 0) return -1;
-        const int offset = subtree_offset(p);
-        return offset + length(nodes_[p].left);
+        // ID 付きの木では flip が左右の子を直ちに交換する。親の反転が未伝播なら、
+        // 子の中での順位だけを反転してから、親の中での順位へ変換する。
+        int rank = length(nodes_[p].left);
+        for (int child = p;;) {
+            const int up = nodes_[child].link.parent;
+            if (up < 0) return rank;
+            if (nodes_[up].reversed) rank = length(child) - rank - 1;
+            if (nodes_[up].right == child) rank += length(up) - length(child);
+            child = up;
+        }
     }
     int get_id(int pos) requires (TrackIds) {
         check_position(pos);

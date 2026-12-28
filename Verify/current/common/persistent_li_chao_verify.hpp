@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: CC0-1.0
 #include <cstdint>
+#include <tuple>
 #include <utility>
 #include <vector>
 
-template <bool Segments>
+template <bool Segments, class Tree = sirkit::PersistentLiChaoTree<std::int64_t>>
 int VerifyPersistentLiChao()
 {
     using T = std::int64_t;
-    using Tree = sirkit::PersistentLiChaoTree<T>;
     struct Operation
     {
-        Tree::Line line{};
+        typename Tree::Line line{};
         T first{};
         T last{};
         bool query = false;
@@ -51,7 +51,7 @@ int VerifyPersistentLiChao()
     }
 
     Tree tree(std::move(coordinates));
-    Tree::Version current;
+    typename Tree::Version current;
     for (const auto &op : operations)
     {
         if (!op.query)
@@ -59,6 +59,14 @@ int VerifyPersistentLiChao()
             if constexpr (Segments)
             {
                 current = tree.add_segment(current, op.first, op.last, op.line);
+                // 照会は常に最新版に対して行う。履歴を分離できる木では、古い版を定期的に解放する。
+                if constexpr (requires { tree.node_count(); tree.snapshot(current); })
+                {
+                    if (tree.node_count() >= (1u << 22))
+                    {
+                        std::tie(tree, current) = tree.snapshot(current);
+                    }
+                }
             }
             else
             {

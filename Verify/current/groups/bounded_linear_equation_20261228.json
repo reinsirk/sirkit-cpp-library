@@ -1,0 +1,55 @@
+{
+  "entries": [
+    {
+      "id": "bounded_linear_equation",
+      "libraries": [
+        "Math/Bounded_Linear_Equation.cpp"
+      ],
+      "driver": "Verify/current/drivers/bounded_linear_equation_main.cpp",
+      "title": "Ai + Bj + Ck = X (1 <= i, j, k <= N)",
+      "problem_url": "https://atcoder.jp/contests/abc315/tasks/abc315_g",
+      "selection_reason": "各変数を 1 から始まる範囲から 0 始まりに移し、範囲付き一次方程式の解数を求める。",
+      "reference_url": "https://atcoder.jp/contests/abc315/editorial/7003",
+      "coverage": [
+        "BoundedLinearVariable",
+        "count_bounded_linear_solutions"
+      ],
+      "limitations": "係数が 0 の場合、変数ごとに上限が違う場合、2 変数版、64 ビットの上限付近は補助テストで調べる。",
+      "samples": [
+        {
+          "input": "5 3 1 5 15\n",
+          "output": "3\n",
+          "source": "https://atcoder.jp/contests/abc315/tasks/abc315_g",
+          "origin": "ABC315 G 公式入力例1。"
+        },
+        {
+          "input": "1 1 1 1 1\n",
+          "output": "0\n",
+          "source": "https://atcoder.jp/contests/abc315/tasks/abc315_g",
+          "origin": "ABC315 G 公式入力例2。"
+        },
+        {
+          "input": "100000 31415 92653 58979 1000000000\n",
+          "output": "2896\n",
+          "source": "https://atcoder.jp/contests/abc315/tasks/abc315_g",
+          "origin": "ABC315 G 公式入力例3。"
+        },
+        {
+          "input": "1000000 1 1 1 1000002\n",
+          "output": "500000500000\n",
+          "origin": "変数から 1 を引くと 999999 の 3 分割。上限の外に解はない。"
+        },
+        {
+          "input": "3 10 4 6 27\n",
+          "output": "0\n",
+          "origin": "左辺は常に偶数。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc315/submissions/81729020"
+      ]
+    }
+  ]
+}

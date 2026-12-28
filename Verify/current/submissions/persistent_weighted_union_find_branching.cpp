@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 4559e393b9b38fadeef98b76094879242f3890af76a11aa8265899d226a87f35
+// Verify-SHA256: c3635d074f36a090185343aae2dcba350d300c5b46a839a331ae046e08a66a01
 // Verify: https://atcoder.jp/contests/awc0100/tasks/awc0100_m
-// Submission: https://atcoder.jp/contests/awc0100/submissions/81194489
+// Submission: https://atcoder.jp/contests/awc0100/submissions/81729437
 
 // Library: DataStructure/Persistent_Weighted_Union_Find.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -83,6 +83,7 @@ public:
     struct Node {
     private:
         friend class PersistentArray;
+        friend struct PersistentUnionFind;
         union TrivialContent {
             std::array<Node*, width> children;
             std::array<T, width> values;

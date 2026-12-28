@@ -1,0 +1,66 @@
+{
+  "entries": [
+    {
+      "id": "end_edit_dictionary",
+      "libraries": [
+        "String/End_Edit_Dictionary.cpp"
+      ],
+      "driver": "Verify/current/drivers/end_edit_dictionary_main.cpp",
+      "title": "Edit to Match",
+      "problem_url": "https://atcoder.jp/contests/abc377/tasks/abc377_g",
+      "selection_reason": "末尾の編集費用が最小の登録語を検索し、同じ語をそのまま追加する操作を繰り返す。",
+      "reference_url": "https://atcoder.jp/contests/abc377/editorial/11244",
+      "coverage": [
+        "空文字列の登録と既存の辞書への問い合わせ",
+        "末尾への追加と末尾からの削除の最小回数",
+        "検索直後の追加、重複、分岐する接頭辞"
+      ],
+      "limitations": "問題の操作費用はともに1で、英小文字だけを扱う。異なる費用、任意のバイト、登録IDや共通接頭辞長、空の辞書、コピーと移動は補足テストで扱う。",
+      "samples": [
+        {
+          "input": "3\nsnuke\nsnuki\nsnuuk\n",
+          "output": "5\n2\n4\n",
+          "source": "https://atcoder.jp/contests/abc377/tasks/abc377_g",
+          "origin": "ABC377 G 公式入力例1。"
+        },
+        {
+          "input": "3\nabc\narc\nagc\n",
+          "output": "3\n3\n3\n",
+          "source": "https://atcoder.jp/contests/abc377/tasks/abc377_g",
+          "origin": "ABC377 G 公式入力例2。"
+        },
+        {
+          "input": "8\nat\natatat\nattat\naatatatt\nattattat\nttatta\ntta\ntt\n",
+          "output": "2\n4\n3\n8\n3\n6\n3\n1\n",
+          "source": "https://atcoder.jp/contests/abc377/tasks/abc377_g",
+          "origin": "ABC377 G 公式入力例3。"
+        },
+        {
+          "input": "1\nx\n",
+          "output": "1\n",
+          "origin": "独自例。最初の語を空文字列へ変換する。"
+        },
+        {
+          "input": "5\nabcde\nabcde\nab\nabcdef\nax\n",
+          "output": "5\n0\n2\n1\n2\n",
+          "origin": "独自例。重複、既存の語の接頭辞、末尾への追加と削除を扱う。"
+        },
+        {
+          "input": "4\nabcdezzzzz\nabc\nabcdex\nabcdef\n",
+          "output": "10\n3\n3\n2\n",
+          "origin": "独自例。共通接頭辞が最長の語よりも、短い登録語が近くなる。"
+        },
+        {
+          "input": "7\nzero\nzer\nzebra\nza\nzebra\na\nz\n",
+          "output": "4\n1\n4\n2\n0\n1\n1\n",
+          "origin": "独自例。登録語の分岐と先頭の一致しない語を混ぜる。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc377/submissions/81729034"
+      ]
+    }
+  ]
+}

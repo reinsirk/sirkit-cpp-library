@@ -1,0 +1,56 @@
+{
+  "entries": [
+    {
+      "id": "radius_pairs",
+      "libraries": [
+        "Geometry/Radius_Pairs.cpp"
+      ],
+      "driver": "Verify/current/drivers/radius_pairs_main.cpp",
+      "title": "Enumerate Pairs",
+      "problem_url": "https://atcoder.jp/contests/abc234/tasks/abc234_h",
+      "selection_reason": "平面上で指定した距離以下になる点対を、入力順の添字の組で全て列挙する。重複座標と辞書順も含めて結果を直接照合できる。",
+      "reference_url": "https://atcoder.jp/contests/abc234/editorial/3235",
+      "coverage": [
+        "geo::radius_pairs による距離の判定と添字対の列挙",
+        "同じ座標にある複数の点の区別",
+        "辞書順に並べた全出力"
+      ],
+      "limitations": "問題の座標は非負で半径は正。負の座標、半径0、64ビットの境界、コールバックでの打ち切りは補足テストで確認する。",
+      "samples": [
+        {
+          "input": "6 5\n2 0\n2 2\n3 4\n0 0\n5 5\n8 3\n",
+          "output": "9\n1 2\n1 3\n1 4\n2 3\n2 4\n2 5\n3 4\n3 5\n5 6\n",
+          "source": "https://atcoder.jp/contests/abc234/tasks/abc234_h",
+          "origin": "ABC234 Ex 公式入力例1。"
+        },
+        {
+          "input": "2 1414213562\n0 0\n1000000000 1000000000\n",
+          "output": "0\n",
+          "source": "https://atcoder.jp/contests/abc234/tasks/abc234_h",
+          "origin": "ABC234 Ex 公式入力例2。"
+        },
+        {
+          "input": "10 150\n300 300\n300 400\n300 500\n400 300\n400 400\n400 400\n400 500\n500 300\n500 400\n500 500\n",
+          "output": "29\n1 2\n1 4\n1 5\n1 6\n2 3\n2 4\n2 5\n2 6\n2 7\n3 5\n3 6\n3 7\n4 5\n4 6\n4 8\n4 9\n5 6\n5 7\n5 8\n5 9\n5 10\n6 7\n6 8\n6 9\n6 10\n7 9\n7 10\n8 9\n9 10\n",
+          "source": "https://atcoder.jp/contests/abc234/tasks/abc234_h",
+          "origin": "ABC234 Ex 公式入力例3。"
+        },
+        {
+          "input": "1 1\n999999999 1000000000\n",
+          "origin": "独自例。点が1個のときは組がない。",
+          "output": "0\n"
+        },
+        {
+          "input": "7 5\n8 4\n5 0\n4 0\n9 0\n0 0\n4 5\n7 3\n",
+          "origin": "独自例。半径とちょうど同じ距離の点と、横・縦の差が半径以内でも距離が半径を超える点を含む。",
+          "output": "14\n1 2\n1 4\n1 6\n1 7\n2 3\n2 4\n2 5\n2 7\n3 4\n3 5\n3 6\n3 7\n4 7\n6 7\n"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc234/submissions/81728795"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "entries": [
+    {
+      "id": "range_knapsack",
+      "libraries": [
+        "Algorithm/Range_Knapsack.cpp"
+      ],
+      "driver": "Verify/current/drivers/range_knapsack_main.cpp",
+      "title": "Range Knapsack Query",
+      "problem_url": "https://atcoder.jp/contests/abc426/tasks/abc426_g",
+      "selection_reason": "区間と容量が照会ごとに異なる0/1ナップサックの最大価値を、照会順にすべて出力する。",
+      "coverage": [
+        "区間の両端と容量の指定",
+        "品物1個の区間、何も選べない場合、全品が入る場合",
+        "32ビット符号付き整数を超える最大価値"
+      ],
+      "limitations": "空区間、容量0、重さ0、負の価値と64ビットの境界は独立参照テストで確認する。",
+      "samples": [
+        {
+          "input": "4\n3 4\n5 8\n1 2\n2 3\n3\n1 4 7\n2 4 10\n1 2 2\n",
+          "output": "11\n13\n0\n",
+          "source": "https://atcoder.jp/contests/abc426/tasks/abc426_g",
+          "origin": "ABC426 G 公式入力例1。"
+        },
+        {
+          "input": "8\n167 430302156\n22 623690081\n197 476190629\n176 24979445\n22 877914575\n247 211047202\n232 822804784\n25 628894325\n8\n6 8 176\n3 5 80\n1 7 310\n4 8 368\n4 5 218\n3 4 431\n4 6 228\n1 1 239\n",
+          "output": "628894325\n877914575\n2324409440\n2329613684\n902894020\n501170074\n902894020\n430302156\n",
+          "source": "https://atcoder.jp/contests/abc426/tasks/abc426_g",
+          "origin": "ABC426 G 公式入力例2。"
+        }
+      ],
+      "acl_required": false,
+      "stamp_submission": "line",
+      "submission_urls": [
+        "https://atcoder.jp/contests/abc426/submissions/81725381"
+      ]
+    }
+  ]
+}

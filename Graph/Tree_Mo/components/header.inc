@@ -9,7 +9,7 @@
 // run_edges(...): 辺を集計。addとeraseの引数は入力順の辺番号。頂点版では頂点番号。
 // answer(照会番号)は集計がパスに一致したとき呼ぶ。外部集計は開始時に空、正常終了時も空。
 // 各パス上の順序は保持しない。n頂点q照会で、幅bなら入れ替えO(qb+n(n/b+1)+q)回。
-// ほかに照会の整列O(q log(q+1))時間と作業領域O(n+q)。幅0で自動。
+// ほかにO(n+q log(q+1))時間とO(n+q)領域。幅0で自動。照会間は端点をつなぐパスだけを歩く。
 // callback中に本体を変更しない。callbackの例外では外部集計を巻き戻さない。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
@@ -22,6 +22,7 @@
 #include <memory>
 #include <span>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 #include <vector>
 

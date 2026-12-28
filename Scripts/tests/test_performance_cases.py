@@ -39,6 +39,9 @@ class PerformanceCaseTests(unittest.TestCase):
             if identifier == "multivariate_fps_composition":
                 self.assertCountEqual([p["scenario"] for p in plans],
                                       ["one_wide_axis", "balanced_square", "binary_axes"])
+            elif identifier == "isotonic_regression":
+                self.assertCountEqual([p["scenario"] for p in plans],
+                                      ["all_suffixes", "singleton_optima", "equal_pair_averages"])
             else:
                 self.assertEqual(len(plans), 2, library)
             for p in plans:
