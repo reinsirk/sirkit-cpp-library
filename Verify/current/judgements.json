@@ -121125,54 +121125,130 @@
     },
     {
       "id": "johnson_shortest_paths",
-      "status": "AC",
-      "url": "https://yukicoder.me/submissions/1203202",
-      "url_kind": "submission",
-      "checked_at_utc": "2026-12-01T19:49:53.721458+00:00",
-      "source_match_method": "generated_preamble_metadata_normalized",
-      "evidence_kind": "public_submission_page",
-      "uploaded_source_sha256": "1dc13988a3b9e9dcecf4e3b90ae64f31c7f65a9b74c19625942d425446242d6a",
-      "submission_sha256": "6895d5474fbe20ca66719f28cc0009c9d68804dd7d8d699f836b3bdfdbfc85c3",
-      "matched_current_generation": true,
+      "problem_url": "https://yukicoder.me/problems/no/1344",
       "source_hashes": {
-        "Graph/Johnson_Shortest_Paths.cpp": "7b7201dafd2c7ccbcc466a0a6cb2b97366377658c2bbac19d2ca83284b9d784c"
+        "Graph/Johnson_Shortest_Paths.cpp": "0284c3e268fb918c5897c69a0fd75e1ccd25e4dc248b1ee71660fa68ec1c89f4"
       },
       "driver_sha256": "46e7477a6b7c678b7fe984825f1d25240ce74ab40e1b61ad11246d1850d9761a",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "submission_sha256": "ad43c4f3e0f92e13b9a22d4b661df28419a37f72d56efcfb79d559e2973775c5",
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "status": "AC",
+      "url": "https://yukicoder.me/submissions/1208861",
+      "url_kind": "submission",
+      "checked_at_utc": "2026-12-29T16:17:32.396414+00:00",
+      "matched_current_generation": true,
+      "submitted_stamp_sha256": "2d4ccd8cb5b62df911fdf09ca9922191394f449e43019b7a3a679d2708a7c0ee",
+      "evidence_kind": "public_submission_page",
+      "source_match_method": "generated_preamble_metadata_normalized",
+      "uploaded_source_sha256": "86934412e3996f360e7beac6805a40590033c9ed88f5d0b07d6dca78b3c910dd",
+      "response_sha256": "c9090163b5b5a55116ce507e899bec11b04e5e5119ec45b2ab176d7f517c6340",
       "source_normalization_proofs": [
         {
-          "normalization": "generated-preamble-metadata-v2",
-          "uploaded_source_sha256": "1dc13988a3b9e9dcecf4e3b90ae64f31c7f65a9b74c19625942d425446242d6a",
-          "normalized_source_sha256": "b9e1fbead7e3b1233bfc579425ec7bf06f5ddde0a5892d5d1fb68f0f6a75f322"
+          "normalization": "generated-preamble-stamp-v1",
+          "uploaded_source_sha256": "86934412e3996f360e7beac6805a40590033c9ed88f5d0b07d6dca78b3c910dd",
+          "normalized_source_sha256": "c1187dfda67bf0de5a620b0fd93f5eb5ebd4aad2086d48c68dfd31c6e2884901"
         }
       ],
       "language": "C++23",
-      "submission_time": "2026-11-30T03:46:31+09:00",
-      "code_bytes": 16391,
-      "response_sha256": "2062a372866867ca70cb6f567626175fe4faa9c529f84d48c6b825708db4c121",
-      "time_ms": 24
+      "submission_time": "2026-12-30T01:13:08+09:00",
+      "time_ms": 7,
+      "memory_kb": 9916,
+      "code_bytes": 31308,
+      "history": [
+        {
+          "id": "johnson_shortest_paths",
+          "status": "AC",
+          "url": "https://yukicoder.me/submissions/1203202",
+          "url_kind": "submission",
+          "checked_at_utc": "2026-12-01T19:49:53.721458+00:00",
+          "source_match_method": "generated_preamble_metadata_normalized",
+          "evidence_kind": "public_submission_page",
+          "uploaded_source_sha256": "1dc13988a3b9e9dcecf4e3b90ae64f31c7f65a9b74c19625942d425446242d6a",
+          "submission_sha256": "6895d5474fbe20ca66719f28cc0009c9d68804dd7d8d699f836b3bdfdbfc85c3",
+          "matched_current_generation": true,
+          "source_hashes": {
+            "Graph/Johnson_Shortest_Paths.cpp": "7b7201dafd2c7ccbcc466a0a6cb2b97366377658c2bbac19d2ca83284b9d784c"
+          },
+          "driver_sha256": "46e7477a6b7c678b7fe984825f1d25240ce74ab40e1b61ad11246d1850d9761a",
+          "source_normalization_proofs": [
+            {
+              "normalization": "generated-preamble-metadata-v2",
+              "uploaded_source_sha256": "1dc13988a3b9e9dcecf4e3b90ae64f31c7f65a9b74c19625942d425446242d6a",
+              "normalized_source_sha256": "b9e1fbead7e3b1233bfc579425ec7bf06f5ddde0a5892d5d1fb68f0f6a75f322"
+            }
+          ],
+          "language": "C++23",
+          "submission_time": "2026-11-30T03:46:31+09:00",
+          "code_bytes": 16391,
+          "response_sha256": "2062a372866867ca70cb6f567626175fe4faa9c529f84d48c6b825708db4c121",
+          "time_ms": 24
+        }
+      ]
     },
     {
       "id": "johnson_shortest_paths_matrix",
-      "status": "AC",
-      "url": "https://onlinejudge.u-aizu.ac.jp/solutions/problem/GRL_1_C/review/11803202/reinsirk/C++23",
-      "url_kind": "submission",
-      "checked_at_utc": "2026-12-01T19:49:53.721458+00:00",
-      "source_match_method": "aoj_review_final_lf_generated_preamble_metadata_normalized",
-      "evidence_kind": "public_judge_api",
-      "uploaded_source_sha256": "e89b7258626b985bc50986010c278df49b648a5914f2fa1d7c78962398c398ac",
-      "submission_sha256": "652f28ff0d8d1ed297c6776b561b70934434eb52204543a0a055a3754fbb14a2",
-      "matched_current_generation": true,
+      "problem_url": "https://onlinejudge.u-aizu.ac.jp/problems/GRL_1_C",
       "source_hashes": {
-        "Graph/Johnson_Shortest_Paths.cpp": "7b7201dafd2c7ccbcc466a0a6cb2b97366377658c2bbac19d2ca83284b9d784c"
+        "Graph/Johnson_Shortest_Paths.cpp": "0284c3e268fb918c5897c69a0fd75e1ccd25e4dc248b1ee71660fa68ec1c89f4"
       },
       "driver_sha256": "e2f5ff27f133b1abf3b9d66d72ac7b0c3e46efcc6ceb8836194ca5440c36f1ac",
+      "support_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "submission_sha256": "f9e21e23c0e90713ead658ebefa9186b88e7cdb6fbb1bc6bc70fd2c63d6ce5a9",
+      "io_mode": "shared_fast_io",
+      "io_source_hashes": {
+        "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+      },
+      "status": "AC",
+      "url": "https://onlinejudge.u-aizu.ac.jp/solutions/problem/GRL_1_C/review/11883150/reinsirk/C++23",
+      "url_kind": "submission",
+      "checked_at_utc": "2026-12-29T16:21:27.612306+00:00",
+      "source_match_method": "aoj_review_final_lf_generated_preamble_metadata_normalized",
+      "evidence_kind": "public_judge_api",
+      "matched_current_generation": true,
+      "submitted_stamp_sha256": "c61cb3dcd03e3a1a736a243fe4436ca93757aab0303128d435e2f925e6fd1650",
+      "uploaded_source_sha256": "4c5297994c48a495f2caeb1c3f41d6f1cf8a9501dc2c405adfbc9c6424275e65",
       "language": "C++23",
-      "submission_time": "2026-11-29T18:46:12.772000+00:00",
-      "code_bytes": 16570,
+      "submission_time": "2026-12-29T16:19:39.283000+00:00",
+      "code_bytes": 19165,
       "time_ms": 0,
-      "memory_kib": 3224,
-      "response_sha256": "54ab6cb023772091bae48e796e73170d7547e0d86dc75e8891e1eb6373d3e918",
-      "source_response_sha256": "6307db696c5e73162e39f964f02ea92f9b3fccea1e137bd0e0d00fe497df76d6"
+      "memory_kib": 3112,
+      "accuracy": "50/50",
+      "score": 100,
+      "response_sha256": "e07615b8d3dc0c40287a87a65df8cc6cb02a8ff1423380a890e089ef165f1be1",
+      "source_response_sha256": "376416397742a92a32d22519709f701d3259ce0d43c265b7867f7f2f76dfb863",
+      "history": [
+        {
+          "id": "johnson_shortest_paths_matrix",
+          "status": "AC",
+          "url": "https://onlinejudge.u-aizu.ac.jp/solutions/problem/GRL_1_C/review/11803202/reinsirk/C++23",
+          "url_kind": "submission",
+          "checked_at_utc": "2026-12-01T19:49:53.721458+00:00",
+          "source_match_method": "aoj_review_final_lf_generated_preamble_metadata_normalized",
+          "evidence_kind": "public_judge_api",
+          "uploaded_source_sha256": "e89b7258626b985bc50986010c278df49b648a5914f2fa1d7c78962398c398ac",
+          "submission_sha256": "652f28ff0d8d1ed297c6776b561b70934434eb52204543a0a055a3754fbb14a2",
+          "matched_current_generation": true,
+          "source_hashes": {
+            "Graph/Johnson_Shortest_Paths.cpp": "7b7201dafd2c7ccbcc466a0a6cb2b97366377658c2bbac19d2ca83284b9d784c"
+          },
+          "driver_sha256": "e2f5ff27f133b1abf3b9d66d72ac7b0c3e46efcc6ceb8836194ca5440c36f1ac",
+          "language": "C++23",
+          "submission_time": "2026-11-29T18:46:12.772000+00:00",
+          "code_bytes": 16570,
+          "time_ms": 0,
+          "memory_kib": 3224,
+          "response_sha256": "54ab6cb023772091bae48e796e73170d7547e0d86dc75e8891e1eb6373d3e918",
+          "source_response_sha256": "6307db696c5e73162e39f964f02ea92f9b3fccea1e137bd0e0d00fe497df76d6"
+        }
+      ]
     },
     {
       "status": "AC",

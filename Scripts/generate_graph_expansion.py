@@ -100,7 +100,7 @@ BUNDLES = {
         Component("Graph/Floyd-Warshall.cpp", "FLOYD_WARSHALL"),
     ),
     "Incremental_Bridges": (Component("DataStructure/union_find.cpp", "UNION_FIND"),),
-    "Johnson_Shortest_Paths": (Component("Graph/Shortest_Path_Edge_Usage.cpp", "SHORTEST_PATH_DISTANCE"),),
+    "Johnson_Shortest_Paths": (Component("Graph/SCC.cpp", "SCC_DETAIL"),),
     "K_Shortest_Simple_Paths": (Component("Graph/Shortest_Path_Edge_Usage.cpp", "SHORTEST_PATH_DISTANCE"),),
     "Kruskal_Reconstruction_Tree": (
         *LCA_COMPONENTS,

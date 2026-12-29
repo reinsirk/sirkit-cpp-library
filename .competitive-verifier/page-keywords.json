@@ -357,7 +357,7 @@
   "Graph/Incremental_Minimum_Spanning_Forest.cpp": ["辺追加最小全域木", "追加型MST", "動的最小全域木", "動的最小全域森", "incremental MST", "edge insertion"],
   "Graph/Incremental_SCC.cpp": ["追加型SCC", "辺追加強連結成分", "併合時刻", "動的強連結性", "incremental strongly connected components", "offline edge insertion"],
   "Graph/Incremental_Weighted_Forest.cpp": ["辺追加の森", "動的直径", "incremental weighted forest", "online tree diameter", "small-to-large", "重み付き経路距離", "Union Path Query"],
-  "Graph/Johnson_Shortest_Paths.cpp": ["Johnson algorithm", "APSP", "negative edge", "sparse graph", "ジョンソン法", "全点対最短路", "負辺", "負閉路", "疎グラフ", "ポテンシャル"],
+  "Graph/Johnson_Shortest_Paths.cpp": ["Johnson algorithm", "JohnsonShortestPaths", "強連結成分", "SCC", "単一始点最短路", "SSSP", "APSP", "negative edge", "sparse graph", "ジョンソン法", "全点対最短路", "負辺", "負閉路", "疎グラフ", "ポテンシャル"],
   "Graph/K_Shortest_Simple_Paths.cpp": ["K shortest simple paths", "loopless path", "Yen algorithm", "K本の最短単純路", "単純路列挙", "第K最短路", "イェン法", "ダイクストラ"],
   "Graph/K_Shortest_Walks.cpp": ["K番目の最短路", "K最短ウォーク", "第K最短経路", "経路長列挙", "k shortest walks", "k shortest paths with repetitions"],
   "Graph/Kruskal_Reconstruction_Tree.cpp": ["Kruskal 再構築木", "Kruskal 復元木", "併合木", "Kruskal reconstruction tree", "ボトルネック経路", "しきい値", "最大全域木", "Dense Buildings"],
