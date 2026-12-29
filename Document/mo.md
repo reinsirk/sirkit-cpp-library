@@ -1,6 +1,6 @@
 # Mo 法による区間と長方形の集計
 
-[Mo.cpp](../Algorithm/Mo.cpp) は問い合わせを並べ替え、要素の追加・削除が少なくなる順に処理します。値と集計状態は利用側で持ちます。
+[Mo.cpp](../Algorithm/Mo.cpp) は照会を並べ替え、要素の追加・削除が少なくなる順に処理します。値と集計状態は利用側で持ちます。
 
 - 固定した配列の区間には `Mo::run` を使います。最大値など、要素の削除が難しい集計には `Mo::run_rollback` が使えます。要素の追加と状態の保存・復元だけで区間を作ります。
 - 配列の点変更が途中に入るなら `MoWithUpdates` です。変更前後の値を保存し、変更を適用する処理と元に戻す処理を渡します。
@@ -10,7 +10,7 @@
 
 ## 1次元配列の API
 
-以下、Nは配列長、Qは照会数、Uは変更数、Bは使用ブロック幅、K=1+floor(N/B)です。
+配列の長さを $N$、照会数を $Q$、変更数を $U$、ブロック幅を $B$ とします。左端が $N$ の空区間も含めると、左端を置けるブロックの数は $K=1+\lfloor N/B\rfloor$ です。
 
 ### Mo
 
@@ -18,11 +18,11 @@
 explicit Mo(std::int32_t n = 0);
 ```
 
-長さnの静的な列への問い合わせを管理します。
+長さ `n` の固定した配列に対する照会を管理します。
 
-**制約:** n>=0。
+**制約:** `n >= 0`。
 
-**計算量:** O(1)。
+**計算量:** $O(1)$。
 
 ### MoWithUpdates
 
@@ -30,37 +30,37 @@ explicit Mo(std::int32_t n = 0);
 explicit MoWithUpdates(std::int32_t n = 0);
 ```
 
-点変更を含む長さnの列への問い合わせを管理します。
+長さ `n` の配列に対する照会と点変更を管理します。
 
-**制約:** n>=0。
+**制約:** `n >= 0`。
 
-**計算量:** O(1)。
+**計算量:** $O(1)$。
 
 ### add_query
 
 ```text
 std::size_t add_query(std::int32_t l, std::int32_t r);
-// MoWithUpdatesのみ
+// MoWithUpdates のみ
 std::size_t add_query(std::int32_t l, std::int32_t r, std::size_t time);
 ```
 
-半開区間[l,r)を登録し、追加順の要求IDを返します。更新版の2引数形は現在の変更数を時刻にします。
+半開区間 `[l, r)` の照会を登録し、登録順に 0 から振った ID を返します。更新版で `time` を省くと、直前までに登録した変更の数が照会の時刻になります。
 
-**制約:** 0<=l<=r<=length()、指定時刻は記録済みの変更数以下。
+**制約:** `0 <= l <= r <= length()`。指定した時刻は記録済みの変更数以下。
 
-**計算量:** 償却O(1)。
+**計算量:** 償却 $O(1)$。
 
 ### add_update
 
 ```text
-std::size_t add_update(std::int32_t pos); // MoWithUpdatesのみ
+std::size_t add_update(std::int32_t pos); // MoWithUpdates のみ
 ```
 
-変更位置を登録して変更IDを返します。旧値・新値は利用側で保存します。
+変更する位置を登録し、登録順に 0 から振った変更 ID を返します。変更前後の値は呼び出し側で保存します。
 
-**制約:** 0<=pos<length()。
+**制約:** `0 <= pos < length()`。
 
-**計算量:** 償却O(1)。
+**計算量:** 償却 $O(1)$。
 
 ### run（Mo）
 
@@ -72,11 +72,11 @@ Mo::Window run(AddLeft&& add_left, AddRight&& add_right, EraseLeft&& erase_left,
                EraseRight&& erase_right, Answer&& answer, std::int32_t b = 0) const;
 ```
 
-区間を伸縮してanswer(要求ID)を呼び、最後のWindow{left,right}を返します。左右共通／別々のcallbackを選べます。
+区間の両端を動かし、各照会の区間に合わせて `answer(id)` を呼びます。戻り値は最後の区間 `Window{left, right}` です。要素の追加・削除の処理は左右で分けることもできます。
 
-**制約:** 集計は空から開始し、callbackは後述の契約を満たすこと。b>=0、0は自動選択。
+**制約:** 空の集計から始め、後述の条件を満たすコールバックを渡します。幅 `b` は 0 以上で、0 なら自動で選びます。
 
-**計算量:** 並べ替えにO(Q log(Q+1)+log(N+1))時間・O(Q)領域。区間移動O(QB+NK+Q)回とcallbackの費用。
+**計算量:** 整列に $O(Q\log(Q+1)+\log(N+1))$ 時間、$O(Q)$ 領域を使います。追加と削除は計 $O(QB+NK+Q)$ 回、`answer` は $Q$ 回です。
 
 ### run_rollback
 
@@ -91,11 +91,11 @@ void run_rollback(AddLeft&& add_left, AddRight&& add_right, Snapshot&& snapshot,
                   std::int32_t b = 0) const;
 ```
 
-Moだけの巻き戻し版です。最大値や最頻値のように削除しにくい集計に使います。各照会で`snapshot()`、要素の追加、`answer(要求ID)`、`rollback()`の順に呼び、終了時の集計は空です。
+`Mo` で最大値や最頻値を求めるときなど、削除の処理が難しい場合に使えます。照会ごとに `snapshot()` で状態を保存し、不足分を追加して `answer(id)` を呼び、`rollback()` で元に戻します。終了時の集計は空です。
 
-**制約:** 集計は空から開始し、callbackは後述の契約を満たすこと。b>=0、0は自動選択でrunと同じ幅を使う。
+**制約:** 空の集計から始め、後述の条件を満たすコールバックを渡します。幅 `b` は 0 以上で、0 なら `Mo::run` と同じ幅を選びます。
 
-**計算量:** 並べ替えはrunと同じ。追加O(QB+NK+Q)回、snapshot・rollbackは各Q回、resetは最大K回とcallbackの費用。
+**計算量:** 整列は `Mo::run` と同じです。追加は計 $O(QB+NK+Q)$ 回、`snapshot`・`answer`・`rollback` は各 $Q$ 回、`reset` は最大 $K$ 回です。
 
 ### run（MoWithUpdates）
 
@@ -110,11 +110,11 @@ MoWithUpdates::State run(AddLeft&& add_left, AddRight&& add_right, EraseLeft&& e
                          std::int32_t b = 0) const;
 ```
 
-区間と時刻を動かし、最後のState{left,right,time}を返します。
+照会の時刻に合わせて変更を適用または取り消してから区間を動かし、`answer(id)` を呼びます。戻り値は最後の区間と時刻 `State{left, right, time}` です。
 
-**制約:** 集計は空、外部の値は時刻0。callbackは後述の契約を満たすこと。b>=0。
+**制約:** 集計は空にし、配列を変更前の状態に戻しておきます。後述の条件を満たすコールバックと 0 以上の幅 `b` を渡します。
 
-**計算量:** 並べ替えは静的版と同じ。移動O(QB+NK+UK²+Q)回とcallbackの費用。
+**計算量:** 整列は `Mo::run` と同じです。区間と時刻の移動は計 $O(QB+NK+UK^2+Q)$ 回、`answer` は $Q$ 回です。
 
 ### order
 
@@ -122,11 +122,15 @@ MoWithUpdates::State run(AddLeft&& add_left, AddRight&& add_right, EraseLeft&& e
 std::vector<std::size_t> order(std::int32_t b = 0) const;
 ```
 
-runの処理順の要求IDを返します。要求ID自体は変えません。
+`run` が照会を処理する順に ID を返します。登録した ID は変わりません。ブロック番号は 0 から始め、左端のブロック番号の昇順に処理します。
 
-**制約:** b>=0。
+- `Mo` では左端のブロック番号が偶数なら右端の昇順、奇数なら降順に並べます。
+- `MoWithUpdates` では同じ規則で右端のブロック番号を並べます。両端のブロック番号の組が同じなら、番号の和が偶数のときは時刻の昇順、奇数のときは降順に並べます。
+- ここまでで順序が決まらなければ、ID の昇順に並べます。`run_rollback` では右端の順序が常に昇順になるため、`order` と処理順が異なる場合があります。
 
-**計算量:** O(Q log(Q+1)+log(N+1))時間・O(Q)領域。
+**制約:** `b >= 0`。
+
+**計算量:** $O(Q\log(Q+1)+\log(N+1))$ 時間、$O(Q)$ 領域。
 
 ### block_size
 
@@ -134,11 +138,11 @@ runの処理順の要求IDを返します。要求ID自体は変えません。
 std::int32_t block_size(std::int32_t b = 0) const;
 ```
 
-処理に使う正のブロック幅を返します。引数bが0なら幅を自動で選びます。
+照会の整列に使うブロック幅を返します。`b` が正ならその値を使い、0 なら自動で選びます。
 
-**制約:** b>=0。
+**制約:** `b >= 0`。
 
-**計算量:** O(log(N+1))。
+**計算量:** $O(\log(N+1))$。
 
 ### length
 
@@ -150,7 +154,7 @@ std::int32_t length() const noexcept;
 
 **制約:** 追加の制約はありません。
 
-**計算量:** O(1)。
+**計算量:** $O(1)$。
 
 ### query_count
 
@@ -158,23 +162,23 @@ std::int32_t length() const noexcept;
 std::size_t query_count() const noexcept;
 ```
 
-問い合わせ数を返します。
+照会数を返します。
 
 **制約:** 追加の制約はありません。
 
-**計算量:** O(1)。
+**計算量:** $O(1)$。
 
 ### update_count
 
 ```text
-std::size_t update_count() const noexcept; // MoWithUpdatesのみ
+std::size_t update_count() const noexcept; // MoWithUpdates のみ
 ```
 
 変更数を返します。
 
 **制約:** 追加の制約はありません。
 
-**計算量:** O(1)。
+**計算量:** $O(1)$。
 
 ### empty
 
@@ -182,11 +186,11 @@ std::size_t update_count() const noexcept; // MoWithUpdatesのみ
 bool empty() const noexcept;
 ```
 
-問い合わせがなければtrueです。
+照会がなければ `true` を返します。変更だけを登録した状態でも `true` です。
 
 **制約:** 追加の制約はありません。
 
-**計算量:** O(1)。
+**計算量:** $O(1)$。
 
 ### query
 
@@ -197,9 +201,9 @@ MoWithUpdates::Query MoWithUpdates::query(std::size_t id) const;
 
 区間の両端を持つ `Mo::Query{left, right}` を値で返します。更新版の戻り値は時刻も含む `MoWithUpdates::Query{left, right, time}` です。
 
-**制約:** id<query_count()。
+**制約:** `id < query_count()`。
 
-**計算量:** O(1)。
+**計算量:** $O(1)$。
 
 ### queries
 
@@ -208,35 +212,35 @@ std::span<const Mo::Query> Mo::queries() const noexcept;
 std::span<const MoWithUpdates::Query> MoWithUpdates::queries() const noexcept;
 ```
 
-問い合わせ記録の読み取り専用viewを返します。
+登録した照会を読み取り専用の `std::span` で返します。
 
-**制約:** viewの寿命は後述の所有契約に従います。
+**制約:** 返した `std::span` の有効期間は後述します。
 
-**計算量:** O(1)。
+**計算量:** $O(1)$。
 
 ### update_position
 
 ```text
-std::int32_t update_position(std::size_t id) const; // MoWithUpdatesのみ
+std::int32_t update_position(std::size_t id) const; // MoWithUpdates のみ
 ```
 
-変更IDの位置を返します。
+変更 ID に対応する配列上の位置を返します。
 
-**制約:** id<update_count()。
+**制約:** `id < update_count()`。
 
-**計算量:** O(1)。
+**計算量:** $O(1)$。
 
 ### updates
 
 ```text
-std::span<const std::int32_t> updates() const noexcept; // MoWithUpdatesのみ
+std::span<const std::int32_t> updates() const noexcept; // MoWithUpdates のみ
 ```
 
-変更位置の読み取り専用viewを返します。
+登録した変更位置を読み取り専用の `std::span` で返します。
 
-**制約:** viewの寿命は後述の所有契約に従います。
+**制約:** 返した `std::span` の有効期間は後述します。
 
-**計算量:** O(1)。
+**計算量:** $O(1)$。
 
 ### reserve_queries
 
@@ -244,23 +248,23 @@ std::span<const std::int32_t> updates() const noexcept; // MoWithUpdatesのみ
 void reserve_queries(std::size_t cap);
 ```
 
-問い合わせ記録の容量を予約します。
+照会記録の容量を予約します。
 
-**制約:** 容量上限以下。
+**制約:** `cap` は記録を保持する `std::vector` の `max_size()` 以下。
 
-**計算量:** 再確保時O(Q)、確保済みならO(1)。
+**計算量:** 領域を再確保するときは $O(Q)$、確保済みなら $O(1)$。
 
 ### reserve_updates
 
 ```text
-void reserve_updates(std::size_t cap); // MoWithUpdatesのみ
+void reserve_updates(std::size_t cap); // MoWithUpdates のみ
 ```
 
 変更記録の容量を予約します。
 
-**制約:** 容量上限以下。
+**制約:** `cap` は記録を保持する `std::vector` の `max_size()` 以下。
 
-**計算量:** 再確保時O(U)、確保済みならO(1)。
+**計算量:** 領域を再確保するときは $O(U)$、確保済みなら $O(1)$。
 
 ### clear_requests
 
@@ -268,11 +272,11 @@ void reserve_updates(std::size_t cap); // MoWithUpdatesのみ
 void clear_requests() noexcept;
 ```
 
-長さを保ち全記録を消します。
+配列の長さを保ったまま、照会と変更の記録をすべて消します。
 
-**制約:** 取得済みIDとviewは無効になります。
+**制約:** 取得済みの ID と `std::span` は無効になります。
 
-**計算量:** O(Q+U+1)の上界。
+**計算量:** $O(Q+U+1)$ です。
 
 ### reset
 
@@ -280,11 +284,11 @@ void clear_requests() noexcept;
 void reset(std::int32_t n = 0);
 ```
 
-指定した長さで全記録を消して再初期化します。
+すべての記録を消し、長さ `n` で初期化します。
 
-**制約:** n>=0。
+**制約:** `n >= 0`。
 
-**計算量:** 旧記録の破棄を含めO(Q+U+1)の上界。
+**計算量:** 記録の破棄を含めて $O(Q+U+1)$ です。
 
 ### clear
 
@@ -292,11 +296,11 @@ void reset(std::int32_t n = 0);
 void clear() noexcept;
 ```
 
-長さ0・記録なしに戻します。
+すべての記録を消し、長さを 0 に戻します。
 
-**制約:** 取得済みIDとviewは無効になります。
+**制約:** 取得済みの ID と `std::span` は無効になります。
 
-**計算量:** O(Q+U+1)の上界。
+**計算量:** $O(Q+U+1)$ です。
 
 ### swap
 
@@ -309,7 +313,7 @@ void MoWithUpdates::swap(MoWithUpdates& other) noexcept;
 
 **制約:** 追加の制約はありません。
 
-**計算量:** O(1)。
+**計算量:** $O(1)$。
 
 ## 区間和と最大値の使用例
 
@@ -321,37 +325,65 @@ sirkit::Mo mo(4);
 const auto q = mo.add_query(1, 4);
 std::int64_t sum = 0;
 std::vector<std::int64_t> answers(mo.query_count());
-mo.run([&](std::int32_t i) { sum += a[i]; },
-       [&](std::int32_t i) { sum -= a[i]; },
+mo.run([&](std::int32_t i) { sum += a[static_cast<std::size_t>(i)]; },
+       [&](std::int32_t i) { sum -= a[static_cast<std::size_t>(i)]; },
        [&](std::size_t id) { answers[id] = sum; });
 assert(answers[q] == 16);
 std::int64_t best = 0, saved = 0;
-mo.run_rollback([&](std::int32_t i) { best = std::max(best, a[i]); },
+mo.run_rollback([&](std::int32_t i) { best = std::max(best, a[static_cast<std::size_t>(i)]); },
                 [&] { saved = best; }, [&] { best = saved; }, [&] { best = 0; },
                 [&](std::size_t id) { answers[id] = best; });
 assert(answers[q] == 8);
 ```
 
-## 更新版・巻き戻し版とcallback
+## コールバックの使い方
 
-時刻tは最初のt変更を適用した状態で、0が変更前です。更新版のrunには伸縮callbackに続けて`apply(change_id,left,right)`・`undo(change_id,left,right)`・answerを渡します。左右共通の形は`run(add,erase,apply,undo,answer,b=0)`です。変更対象が現在の区間内なら、古い寄与を除き、値を変更して新しい寄与を加えます。区間外なら値だけを変更します。
+`run` の開始位置は、最初に処理する区間の左端です。空の集計から始め、添字 `i` を受け取る次の操作を用意します。
 
-実行前に集計を空にし、更新版では配列を時刻0に戻しておきます。runは静的版でWindow{left,right}、更新版でState{left,right,time}を返します。外部の配列と集計には実行後の状態が残ります。要求がなければ全フィールドが0になり、更新callbackも呼びません。再実行前には利用側で初期状態へ戻してください。
+- `add_left(i)` と `add_right(i)` で、添字 `i` の要素を区間の左端または右端に追加します。
+- `erase_left(i)` と `erase_right(i)` で、添字 `i` の要素を左端または右端から除きます。左右の処理が同じなら、追加と削除をそれぞれ `add(i)` と `erase(i)` にまとめられます。
 
-巻き戻し版の`rollback()`は直前の`snapshot()`の状態へ戻します。保存は同時に1つだけで、snapshotは空またはblock右側だけを持つ状態で呼びます。`add_left(i)`は区間の左端へ、`add_right(i)`は右端へ追加します。`reset()`は右側を伸ばしたblockの処理後に呼び、集計を空へ戻します。各blockで1回以内なので、O(N)の初期化でも合計O(NK)です。answerはleft block、right昇順、要求IDの順に呼びます。
+### 更新版
 
-callbackはlvalueとして呼べる必要があり、保持・コピーはしません。実行中に本体を追加・clear・移動しないでください。作業領域はcallbackを呼ぶ前に確保します。callback例外では本体記録を維持しますが、外部状態は巻き戻しません。
+更新版では最初の `t` 回の変更を反映した状態を時刻 `t` とします。`apply(change_id, left, right)` では指定された変更を適用し、`undo(change_id, left, right)` では取り消します。変更する位置が現在の区間 `[left, right)` に含まれるときは、古い値を集計から除き、新しい値を加えます。区間外なら配列だけを書き換えます。
 
-## 計算量と前提
+### 巻き戻し版
 
-Nは配列長、Qは照会数、Uは変更数、Bはブロック幅、K=1+floor(N/B)です。並べ替えはO(Q log(Q+1)+log(N+1))時間・O(Q)領域。sort以外の区間移動・追加はO(QB+NK+Q)回で、更新版は時刻移動O(UK²)回が加わります。各callbackの費用は別途必要です。
+`run_rollback` では、照会 $[l,r)$ の左端 $l$ が属するブロックの右境界を $e$ とすると、要素を追加する順序は次のようになります。
 
-自動幅は1以上N以下で、N=0では1です。静的版と巻き戻し版はfloor(sqrt(2N²/max(1,Q)))を整数演算で求め、概ねO(N sqrt(Q)+Q)回の移動です。更新版は移動回数の見積り(2/3)QB+N²/(2B)+UN²/B²を最小にする幅で、Q=0を1として、4QB³≥3N²B+12UN²となる最小のBを倍精度の二分探索で求めます。N・Q・Uが同程度なら概ねO(N^(5/3))回です。自動幅が常に最適とは限りません。正のbで手動指定できます。
+- $r\le e$ なら、空の集計を `snapshot()` で保存し、$[l,r)$ の要素を左から順に `add_right(i)` で追加します。`add_left` は呼びません。空区間では `add_right` も呼びません。
+- $r>e$ なら、`add_right(i)` で右端を伸ばし、$[e,r)$ の集計を `snapshot()` で保存します。続いて $[l,e)$ の要素を右から順に `add_left(i)` で追加します。
 
-長さ・端点・変更位置・幅はint32_t、要求ID・変更ID・時刻はsize_tです。`0<=l<=r<=N`を守り、空区間も使えます。IDは並べ替えで変わらず、記録を消すと無効です。記録追加は償却O(1)、件数・記録取得はO(1)、reserveは再確保時O(Q)／O(U)です。
+`answer(id)` を呼んだ後、`rollback()` で直近の `snapshot()` の状態に戻します。右境界の先まで集計したブロックを処理し終えたら、`reset()` で集計を空にします。`reset()` はブロックごとに高々 1 回なので、1 回に $O(N)$ 時間かけても合計は $O(NK)$ です。
 
-コピーはO(Q+U)で独立、代入は失敗時に元内容を保持します。move・swapはO(1)、move元は長さ0で再利用できます。spanは正常な追加・容量変更・clear・代入・所有権移動まで有効で、確保失敗時は維持します。`SKIP_RUNTIME_CHECKS`で入力検査を省き、容量・自動幅・0除算回避の保護は維持します。
+### 実行後の状態と再実行
 
-主Verifyは[Static Range Count Distinct](https://judge.yosupo.jp/problem/static_range_count_distinct)、左右別callbackは[Static Range Inversions Query](https://judge.yosupo.jp/problem/static_range_inversions_query)、更新版は[Point Set Range Frequency](https://judge.yosupo.jp/problem/point_set_range_frequency)、巻き戻し版は[Static Range Mode Query](https://judge.yosupo.jp/problem/static_range_mode_query)です。
+`run` の終了後も、配列と集計は戻り値の区間・時刻に対応する状態のままです。再実行の前に集計を空にし、更新版では配列を時刻 0 に戻してください。照会が 0 件ならコールバックを呼ばず、戻り値の各フィールドは 0 になります。
+
+コールバックは左辺値として呼び出せるものを渡してください。受け取った添字や時刻は読み取りにだけ使い、後で必要な値はコピーしてください。ライブラリはコールバックをコピーせず、実行後に保持しません。実行中に本体を変更したり移動したりしないでください。ライブラリが使う作業領域は最初の呼び出しまでに確保します。コールバックが例外を送出しても本体の記録は残りますが、呼び出し側の状態は巻き戻しません。
+
+## ブロック幅の自動選択
+
+自動で選ぶ幅は $1$ 以上 $N$ 以下で、$N=0$ なら $1$ です。以下では $q=\max(1,Q)$ とします。
+
+- 静的版と巻き戻し版では $\lfloor\sqrt{2N^2/q}\rfloor$ を整数演算で求め、幅の範囲に収めます。区間の移動回数は $O(N\sqrt{Q}+Q)$ です。
+- 更新版では区間と時刻の移動にかかる費用を $(2/3)qB+N^2/(2B)+UN^2/B^2$ と見積もります。この式の導関数が 0 以上になる条件 $4qB^3\ge 3N^2B+12UN^2$ を満たす最小の幅を倍精度で二分探索します。該当する幅がなければ $N$ を使います。$N,Q,U$ が同程度なら移動回数は $O(N^{5/3})$ です。
+
+区間や時刻の移動 1 回にかかる時間はコールバックによって異なります。自動で選んだ幅が合わないときは、正の `b` を指定して調整できます。
+
+## 型と記録の有効期間
+
+長さ・端点・変更位置・幅の型は `std::int32_t`、照会 ID・変更 ID・時刻の型は `std::size_t` です。端点は `0 <= l <= r <= N` を満たす必要があり、空区間も使えます。記録を消すと対応する ID が無効になります。
+
+コピーは $O(Q+U+1)$ 時間で、コピー後の記録は互いに独立です。代入に失敗しても元の内容は残ります。移動と交換は $O(1)$ 時間です。移動元は長さ 0 になり、再利用できます。自分自身への代入では内容は変わりません。
+
+取得した `std::span` は、記録の追加・消去、容量の変更、代入、所有権の移動のいずれかが成功するまで使えます。領域確保に失敗しても無効にはなりません。
+
+長さや幅が負なら `std::invalid_argument`、区間・時刻・変更位置・ID が範囲外なら `std::out_of_range` を送出します。`SKIP_RUNTIME_CHECKS` を定義するとこれらの入力検査を省きます。容量や自動選択する幅の上限、ゼロ除算を避ける処理は変わりません。
+
+## 検証問題
+
+- 静的版は [Static Range Count Distinct](https://judge.yosupo.jp/problem/static_range_count_distinct) で検証しています。左右の追加・削除を分ける例は [Static Range Inversions Query](https://judge.yosupo.jp/problem/static_range_inversions_query) です。
+- 更新版は [Point Set Range Frequency](https://judge.yosupo.jp/problem/point_set_range_frequency)、巻き戻し版は [Static Range Mode Query](https://judge.yosupo.jp/problem/static_range_mode_query) で検証しています。
 
 [アルゴリズム解説](algorithms/mo.md)
