@@ -130,11 +130,211 @@ void CheckBlocks()
     {
         changes.insert(changes.end(), {4 * i, 4 * i + 1, 4 * i + 2});
     }
-    for (std::uint32_t i : {0, 22, 23, 24, 47})
+    for (std::uint32_t i : {0u, 22u, 23u, 24u, 47u})
     {
         changes.push_back(4 * i + 1);
         CheckToggles(19, 192, -77, 8, changes);
         changes.pop_back();
+    }
+}
+
+// 公差 -1 でちょうど1周期を調べる。各点が孤立していれば mex の総和は点の個数に等しい。
+void CheckDirectory()
+{
+    using U = std::uint32_t;
+    constexpr U kMax = std::numeric_limits<U>::max();
+    constexpr U n = 32768;
+    sirkit::ModularShiftMex wrapped(23, 23, -1);
+    for (const U x : {0u, 1u, 2u, 21u, 22u})
+    {
+        assert(wrapped.insert(x));
+    }
+    assert(wrapped.mex_at(12) == 0 && wrapped.mex_at(21) == 5);
+    for (const U groups : {0u, 1u, 2u, 3u, 128u, 1024u, 4096u, 32768u})
+    {
+        const U modulus = groups == 0 ? 3 * n + 1 : kMax;
+        sirkit::ModularShiftMex values(modulus, modulus, -1);
+        std::vector<U> points;
+        for (U i = 0; i < n; ++i)
+        {
+            // 索引が法全体を覆う場合、中央の一部を覆う場合、キーが少数の区画に集中する場合を作る。
+            U x = 1 + 3 * i;
+            if (groups == 1)
+            {
+                x += kMax / 2;
+            }
+            if (groups > 1 && groups != 3)
+            {
+                x = 1 + (kMax / groups) * (i % groups) + 3 * (i / groups);
+            }
+            points.push_back(x);
+            assert(values.insert(x));
+            assert(values.sum() == i + 1);
+        }
+        if (groups == 1)
+        {
+            // 索引の外側でもブロックを分け、後で再びまとめる。
+            for (U i = 0; i < n / 4; ++i)
+            {
+                assert(values.insert(1 + 3 * i));
+            }
+            for (U i = 0; i < n / 4; ++i)
+            {
+                assert(values.contains(1 + 3 * i));
+                assert(values.erase(1 + 3 * i));
+            }
+        }
+        auto copy = values;
+        values.clear();
+        assert(values.empty());
+        values = std::move(copy);
+        assert(copy.empty() && values.sum() == points.size());
+        for (const U x : points)
+        {
+            assert(values.contains(x) && !values.contains(x - 1));
+            assert(values.mex_at(x) == 1 && values.mex_at(x - 1) == 0);
+        }
+        std::ranges::sort(points);
+        for (std::size_t i = 1; i < points.size(); i += 2)
+        {
+            const U x = points[i - 1];
+            if (points[i] == x + 3)
+            {
+                // 長さ1の2区間を長さ4の1区間に結合してから戻す。
+                assert(values.insert(x + 1) && values.insert(x + 2));
+                assert(values.sum() == points.size() + 8 && values.mex_at(x) == 4);
+                assert(values.erase(x + 1) && values.erase(x + 2));
+                assert(values.sum() == points.size());
+            }
+        }
+        std::mt19937 random(412459);
+        std::shuffle(points.begin(), points.end(), random);
+        for (const U x : points)
+        {
+            assert(values.erase(x) && !values.contains(x));
+            assert(values.sum() == values.size());
+        }
+        assert(values.empty());
+    }
+}
+
+// 空集合では誤った位置を調べても 0 が返る。求めたい位置だけを埋めて、時刻と余りの境界を合わせる。
+void CheckClock()
+{
+    using U = std::uint32_t;
+    using I = std::int64_t;
+    constexpr U kMax = std::numeric_limits<U>::max();
+    constexpr I kLow = std::numeric_limits<I>::min();
+    constexpr I kHigh = std::numeric_limits<I>::max();
+    const auto residue = [](I x, U m)
+    {
+        return (x % m + m) % m;
+    };
+    for (const U m : {1u, 2u, 3u, 257u, 65535u, 65536u, 1u << 31, kMax - 4, kMax - 1, kMax})
+    {
+        for (const I step : {kLow, I{-1}, I{0}, I{1}, I{3}, kHigh})
+        {
+            for (const I phase : {kLow, I{0}, I{1}, kHigh})
+            {
+                sirkit::ModularShiftMex values(0, m, step, phase);
+                for (const U k : {0u, 1u, (1u << 31) - 1, 1u << 31, kMax - 1, kMax})
+                {
+                    const auto shifted = std::uint64_t{k} * static_cast<U>(residue(step, m)) +
+                                         static_cast<U>(residue(phase, m));
+                    const U x = (m - static_cast<U>(shifted % m)) % m;
+                    assert(values.mex_at(k) == 0);
+                    assert(values.insert(x));
+                    assert(values.mex_at(k) == 1 && values.sum() == 0);
+                    assert(values.erase(x));
+                }
+            }
+        }
+    }
+}
+
+// 離れた最後のブロックを分割・結合し、索引を作る境界を繰り返しまたぐ。
+void CheckDirectoryThreshold()
+{
+    using U = std::uint32_t;
+    constexpr U m = std::numeric_limits<U>::max();
+    constexpr U prefix = 47 * 511;
+    constexpr U far = m - 200;
+    sirkit::ModularShiftMex values(m, m, -1);
+    for (U i = 0; i < prefix; ++i)
+    {
+        assert(values.insert(4 * i));
+    }
+    for (U i = 0; i < 35; ++i)
+    {
+        assert(values.insert(far + 4 * i));
+    }
+    for (U repeat = 0; repeat < 8; ++repeat)
+    {
+        for (U i = 35; i < 49; ++i)
+        {
+            assert(values.insert(far + 4 * i));
+        }
+        assert(values.sum() == prefix + 49);
+        for (U i = 49; i > 35; --i)
+        {
+            assert(values.erase(far + 4 * (i - 1)));
+        }
+        assert(values.sum() == prefix + 35);
+        assert(values.contains(0) && values.contains(far));
+        assert(values.mex_at(far + 4 * 34) == 1 && values.mex_at(far + 4 * 35) == 0);
+    }
+}
+
+// 索引を作ってから1か所にキーを集中させ、再び散らばった分布に戻す。
+void CheckDirectoryConcentration()
+{
+    using U = std::uint32_t;
+    constexpr U m = std::numeric_limits<U>::max();
+    constexpr U n = 25000;
+    constexpr U center = U{1} << 31;
+    sirkit::ModularShiftMex values(m, m, -1);
+    for (U i = 0; i < n; ++i)
+    {
+        assert(values.insert(4 * (m / 100000) * i));
+    }
+    for (U i = 0; i < n; ++i)
+    {
+        assert(values.insert(center + 4 * i));
+    }
+    auto copy = values;
+    for (U i = 0; i < n; ++i)
+    {
+        const U x = center + 4 * i;
+        assert(values.contains(x) && values.mex_at(x) == 1);
+        assert(values.erase(x) && !values.contains(x));
+        assert(copy.contains(x) && copy.mex_at(x + 1) == 0);
+        assert(values.sum() == 2 * n - i - 1 && copy.sum() == 2 * n);
+    }
+}
+
+// 公差と法が互いに素なら、1周期の各点にちょうど1回到達する。
+// 総和の対象になる最後の時刻と対象外になる最初の時刻を32ビットの上端近くでも比較する。
+void CheckVisitBoundary()
+{
+    using U = std::uint32_t;
+    using W = std::uint64_t;
+    constexpr U m = std::numeric_limits<U>::max();
+    for (const U a : {1u, 2u, 1u << 16, 1u << 31, m - 1})
+    {
+        for (const U b : {0u, 1u, 1u << 31, m - 1})
+        {
+            for (const U count : {1u, 2u, 1u << 31, m - 2, m - 1})
+            {
+                sirkit::ModularShiftMex values(count, m, a, b);
+                for (const U k : {0u, count - 1, count, m - 1})
+                {
+                    const U x = (m - static_cast<U>((W{k} * a + b) % m)) % m;
+                    assert(values.insert(x));
+                    assert(values.mex_at(k) == 1 && values.sum() == (k < count));
+                    assert(values.erase(x));
+                }
+            }
+        }
     }
 }
 } // namespace
@@ -215,12 +415,17 @@ int main()
     }
 
     CheckBlocks();
+    CheckVisitBoundary();
+    CheckDirectoryThreshold();
+    CheckDirectoryConcentration();
+    CheckClock();
+    CheckDirectory();
     std::vector<std::uint32_t> changes;
     for (std::uint32_t i = 0; i < 257; ++i)
     {
         changes.push_back(i);
     }
-    for (std::uint32_t i : {0, 1, 15, 16, 17, 127, 128, 129, 240, 241, 242, 255, 256})
+    for (std::uint32_t i : {0u, 1u, 15u, 16u, 17u, 127u, 128u, 129u, 240u, 241u, 242u, 255u, 256u})
     {
         changes.insert(changes.end(), {i, i});
     }

@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 7a499011b66ee29a795af2d714ce79774f26e8468c5e769bab94f636313d742d
+// Verify-SHA256: 3d9b1998ba9b2bf017b7350ca150c88d84895ca3991acce889087fa385fbd4fc
 // Verify: https://atcoder.jp/contests/abc465/tasks/abc465_g
-// Submission: https://atcoder.jp/contests/abc465/submissions/81641133
+// Submission: https://atcoder.jp/contests/abc465/submissions/81752562
 
 // Library: Math/Modular_Shift_Mex.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -31,10 +31,12 @@
 #include <cstdint>
 #include <stdexcept>
 #include <utility>
+#include <cstddef>
 #include <functional>
 #include <iterator>
 #include <limits>
 #include <map>
+#include <memory>
 #include <type_traits>
 #include <vector>
 
@@ -161,15 +163,35 @@ class ModularShiftMex
         U32 modulus;
         U32 slope;
         U32 phase;
+        U64 rate = 0, initial = 0;
 
-        // 0が来る位置は first + stride*j。1周期でそこを訪れる時刻は (offset + inverse*j) mod period。
+        // value * 2^64 / modulus を切り上げる。商を上位と下位の32ビットずつ求める。
+        // value と modulus が等しければ、商は 2^64 なので下位64ビットは0になる。
+        static U64 Fraction(U32 value, U32 modulus) noexcept
+        {
+            const U64 top = U64{value} << 32;
+            const U64 bottom = ((top % modulus) << 32) + modulus - 1;
+            return ((top / modulus) << 32) + bottom / modulus;
+        }
+
+        // 位置の間隔は 2^64 / modulus > 2^32。切り上げ誤差は time + 1 未満なので
+        // 下位64ビットを取り、modulus を掛けた積の上位64ビットを読むと元の位置に戻る。
+        U32 Target(U32 time) const noexcept
+        {
+            const U64 rank = initial + rate * time;
+            const U64 upper = (rank >> 32) * modulus;
+            const U64 lower = (U64{U32(rank)} * modulus) >> 32;
+            return U32((upper + lower) >> 32);
+        }
+
+        // 0が来る位置は first + stride*j。訪れる時刻を周期で割り、Fraction と同じ目盛りで持つ。
         U32 stride = 0;
         U32 first = 0;
-        U32 period = 0;
         U32 cycles = 0;
-        U32 remainder = 0;
-        U32 inverse = 0;
-        U32 offset = 0;
+        U32 origin = 0;
+        U64 multiplier = 0;
+        U64 threshold = 0;
+        U64 offset = 0;
 
         void Prepare() noexcept
         {
@@ -188,25 +210,43 @@ class ModularShiftMex
                 y = next;
             }
             stride = a;
-            period = modulus / a;
+            rate = Fraction(modulus - slope, modulus);
+            initial = Fraction(modulus - phase, modulus);
+            const U32 period = modulus / a;
             cycles = count / period;
-            remainder = count % period;
             first = (modulus - phase) % a;
-            inverse = static_cast<U32>(x < 0 ? x + period : x);
-            offset = static_cast<U32>((U64{phase} + first) / a * inverse % period);
+            const U32 remainder = count % period;
+            if (remainder != 0)
+            {
+                const U32 inverse = static_cast<U32>(x < 0 ? x + period : x);
+                multiplier = Fraction(inverse, period);
+                const auto rank = static_cast<U32>((U64{phase} + first) / a * inverse % period);
+                offset = Fraction(rank, period);
+                threshold = Fraction(remainder, period);
+            }
+        }
+
+        // 位置と同じ誤差の評価により、切り上げた境界との比較で訪問の有無が分かる。
+        U64 Rank(U32 value) const noexcept
+        {
+            return value * multiplier + offset;
         }
 
         U32 Visits(U32 value) const noexcept
         {
             if (stride != 1)
             {
+                if (stride == modulus)
+                {
+                    return value == first ? count : 0;
+                }
                 if (value % stride != first)
                 {
                     return 0;
                 }
                 value /= stride;
             }
-            return cycles + (remainder != 0 && (U64{value} * inverse + offset) % period < remainder);
+            return cycles + (Rank(value) < threshold);
         }
 
         // 床関数和 F(t) のうち、境界 t によって変わる項だけを互除法の各段で評価する。
@@ -215,7 +255,6 @@ class ModularShiftMex
         {
             U32 step, height, bound;
         };
-        U32 origin = 0;
         std::vector<Row> rows{};
         U64 floor_at_origin = 0;
 
@@ -286,27 +325,24 @@ class ModularShiftMex
             }
             const U32 length = end - start;
             U32 result = length * cycles;
-            if (remainder == 0 || length == 0)
+            if (threshold == 0 || length == 0)
             {
                 return result;
             }
             constexpr U32 kDirectLimit = 16;
             if (length <= kDirectLimit)
             {
-                U64 index = (U64{start} * inverse + offset) % period;
+                U64 index = Rank(start);
+                const U64 delta = multiplier;
                 for (U32 i = 0; i < length; ++i)
                 {
-                    result += index < remainder;
-                    index += inverse;
-                    if (index >= period)
-                    {
-                        index -= period;
-                    }
+                    result += index < threshold;
+                    index += delta;
                 }
                 return result;
             }
             PrepareRows();
-            const U32 last = end == period ? origin + count : VariablePart(end * stride - 1);
+            const U32 last = end * stride == modulus ? origin + count : VariablePart(end * stride - 1);
             const U32 prior = start == 0 ? origin : VariablePart(start * stride - 1);
             return last - prior;
         }
@@ -341,7 +377,7 @@ class ModularShiftMex
         U64 MissingOne(U32 value, U32 point, U32 &left)
         {
             const U64 length = count;
-            if (remainder == 0)
+            if (threshold == 0)
             {
                 left = PointsBefore(value) * cycles;
                 return length * (modulus - stride) / 2 + length * ((U64{phase} + value) % stride);
@@ -372,28 +408,51 @@ class ModularShiftMex
 
         U32 Position(U32 value) const noexcept
         {
-            if (size == 0 || data[size - 1].start <= value)
+            if constexpr (Capacity == kLocalCapacity)
+            {
+                if (size == 0)
+                {
+                    return 0;
+                }
+            }
+            if (data[size - 1].start <= value)
             {
                 return size;
             }
-            U32 position = 0; // 求める個数は position 以上、position + span 以下。
-            for (U32 span = size - 1; span != 0; span >>= 1)
+            return Upper(data, size - 1, value);
+        }
+
+        static U32 Upper(const Run *data, U32 count, U32 value) noexcept
+        {
+            std::size_t position = 0; // 求める個数は position 以上、position + span 以下。
+            for (U32 span = count; span != 0; span >>= 1)
             {
-                const U32 next = position + (span + 1) / 2;
+                const auto next = position + (span + 1) / 2;
                 position = data[next - 1].start <= value ? next : position;
             }
-            return position;
+            return U32(position);
         }
 
         const Run *Containing(U32 value) const noexcept
         {
-            const U32 i = Position(value);
-            return i != 0 && data[i - 1].end > value ? data + i - 1 : nullptr;
+            if constexpr (Capacity == kLocalCapacity)
+            {
+                if (size == 0)
+                {
+                    return nullptr;
+                }
+            }
+            // 先頭より左なら先頭の区間を候補にし、後で範囲外と判定する。
+            const auto &run = data[Upper(data + 1, size - 1, value)];
+            return U32(value - run.start) < run.end - run.start ? &run : nullptr;
         }
 
         Run *Add(U32 i, Run run)
         {
-            std::move_backward(data + i, data + size, data + size + 1);
+            if (i < size)
+            {
+                std::move_backward(data + i, data + size, data + size + 1);
+            }
             ++size;
             data[i] = run;
             return data + i;
@@ -401,7 +460,10 @@ class ModularShiftMex
 
         void Remove(U32 i)
         {
-            std::move(data + i + 1, data + size, data + i);
+            if (i + 1 < size)
+            {
+                std::move(data + i + 1, data + size, data + i);
+            }
             --size;
         }
     };
@@ -410,11 +472,102 @@ class ModularShiftMex
     // キーを降順に並べると lower_bound(value) で value 以下の最大のキーが見つかる。
     using Blocks = std::map<U32, Block<kBlockCapacity>, std::greater<U32>>;
     using Iterator = Blocks::iterator;
-    struct Cursor
+
+    // キーの範囲を等幅に区切り、空でない区画には最大のキーの反復子を置く。
+    // 区画外や、候補を2個調べても答えが決まらない場合は辞書で検索する。
+    struct Directory
     {
-        Iterator node;
-        U32 index;
-        Run *before;
+        static constexpr U32 kBits = 13;
+        static constexpr U32 kSlots = 1u << kBits;
+        static constexpr U32 kMinBlocks = 512;
+        U32 shift, base;
+        U64 mask[kSlots / 64]{};
+        Iterator top[kSlots];
+        U32 frequency[kSlots / 64]{}; // 64区画ごとのキーの総数。
+
+        Directory(Blocks &blocks, U32 modulus)
+        {
+            // 最初のキーは常に0なので、実際の先頭区間と最後のキーから幅を決める。
+            const U32 lower = blocks.rbegin()->second.data[0].start;
+            const U32 upper = blocks.begin()->first;
+            const U32 bits = std::min(U32(std::bit_width(upper - lower)) + 3U, U32(std::bit_width(modulus - 1)));
+            shift = std::max(kBits, bits) - kBits;
+            const U64 width = U64{kSlots} << shift;
+            base = (modulus <= width || lower <= width / 2) ? 0 : U32(std::min<U64>(modulus - width, lower - width / 2));
+            for (auto it = blocks.begin(); it != blocks.end(); ++it)
+            {
+                Register(it);
+            }
+        }
+
+        U32 Bucket(U32 value) const noexcept
+        {
+            // base > 0 のときは base + 幅 <= modulus。左側の値も減算で区画外になる。
+            return U32(value - base) >> shift;
+        }
+
+        void Register(Iterator it) noexcept
+        {
+            const U32 i = Bucket(it->first);
+            if (i < kSlots)
+            {
+                const U64 bit = U64{1} << (i % 64);
+                auto &entry = mask[i / 64];
+                ++frequency[i / 64];
+                if ((entry & bit) == 0 || top[i]->first < it->first)
+                {
+                    entry |= bit;
+                    top[i] = it;
+                }
+            }
+        }
+
+        void Forget(Iterator it) noexcept
+        {
+            const U32 i = Bucket(it->first);
+            if (i >= kSlots)
+            {
+                return;
+            }
+            --frequency[i / 64];
+            if (top[i] != it)
+            {
+                return;
+            }
+            // キー0は付け替えも削除もしないので、降順の次のキーが必ずある。
+            const auto lower = std::next(it);
+            if (Bucket(lower->first) == i)
+            {
+                top[i] = lower;
+            }
+            else
+            {
+                mask[i / 64] &= ~(U64{1} << (i % 64));
+            }
+        }
+
+        template <class Map>
+        auto Find(Map &blocks, U32 value) const -> decltype(blocks.begin())
+        {
+            const U32 i = Bucket(value);
+            // 作成後にキーが集中した範囲では、索引を経由せずに辞書を引く。
+            if (i < kSlots && frequency[i / 64] <= 192)
+            {
+                const U64 bit = U64{1} << (i % 64);
+                const U64 earlier = mask[i / 64] & (bit | (bit - 1));
+                if (earlier != 0)
+                {
+                    // この区画と、その左にある同じ64区画内で、最後に現れるキーを調べる。
+                    auto it = top[(i & ~63u) + U32(std::bit_width(earlier) - 1)];
+                    // value < it->first なら it はキー0ではなく、次のキーがある。
+                    if (value >= it->first || value >= (++it)->first)
+                    {
+                        return it;
+                    }
+                }
+            }
+            return blocks.end();
+        }
     };
 
 public:
@@ -423,7 +576,15 @@ public:
     {
     }
 
-    ModularShiftMex(const ModularShiftMex &) = default;
+    ModularShiftMex(const ModularShiftMex &other)
+        : progression_(other.progression_), local_(other.local_), size_(other.size_), blocks_(other.blocks_), total_(other.total_), directory_attempted_(other.directory_attempted_)
+    {
+        // 辞書の反復子はコピー先で取り直す。
+        if (other.directory_)
+        {
+            directory_ = std::make_unique<Directory>(blocks_, progression_.modulus);
+        }
+    }
 
     ModularShiftMex(ModularShiftMex &&other) noexcept(std::is_nothrow_default_constructible_v<Blocks>)
         : progression_{other.progression_.count, other.progression_.modulus, other.progression_.slope, other.progression_.phase}
@@ -455,7 +616,16 @@ public:
     [[nodiscard]] bool contains(std::uint32_t value) const
     {
         Check(value);
-        return Containing(value) != nullptr;
+        if (!blocks_.empty())
+        {
+            return FindBlock(blocks_, value)->second.Containing(value) != nullptr;
+        }
+        if (WrappedRun())
+        {
+            const U32 end = local_.data[0].end;
+            return U32(value - end) >= local_.data[1].start - end;
+        }
+        return local_.Containing(value) != nullptr;
     }
 
     [[nodiscard]] std::uint32_t mex_at(std::uint32_t k) const noexcept
@@ -465,14 +635,21 @@ public:
         {
             return modulus;
         }
-        const auto shift = (U64{k} * progression_.slope + progression_.phase) % modulus;
-        const U32 target = shift == 0 ? 0 : modulus - static_cast<U32>(shift);
+        const U32 target = progression_.Target(k);
+        if (WrappedRun())
+        {
+            const U32 end = local_.data[0].end;
+            const U32 distance = U32(end - target + (target > end ? modulus : 0));
+            return distance <= size_ ? distance : 0;
+        }
         const auto *run = Containing(target);
         return run ? Length(target, run->end) : 0;
     }
 
     void clear() noexcept
     {
+        directory_.reset();
+        directory_attempted_ = false;
         blocks_.clear();
         local_.size = 0;
         size_ = 0;
@@ -482,25 +659,23 @@ public:
     bool insert(std::uint32_t value)
     {
         Check(value);
-        const auto where = Lookup(value);
-        if (where.before && where.before->end > value)
+        if (blocks_.empty())
         {
-            return false;
+            return InsertAt(value, local_, blocks_.end());
         }
-        InsertAt(value, where);
-        return true;
+        const auto node = FindBlock(blocks_, value);
+        return InsertAt(value, node->second, node);
     }
 
     bool erase(std::uint32_t value)
     {
         Check(value);
-        const auto where = Lookup(value);
-        if (!where.before || where.before->end <= value)
+        if (blocks_.empty())
         {
-            return false;
+            return EraseAt(value, local_, blocks_.end());
         }
-        EraseAt(value, where);
-        return true;
+        const auto node = FindBlock(blocks_, value);
+        return EraseAt(value, node->second, node);
     }
 
 private:
@@ -509,6 +684,8 @@ private:
         std::swap(progression_, other.progression_);
         std::swap(local_, other.local_);
         blocks_.swap(other.blocks_);
+        directory_.swap(other.directory_);
+        std::swap(directory_attempted_, other.directory_attempted_);
         std::swap(size_, other.size_);
         std::swap(total_, other.total_);
     }
@@ -532,9 +709,21 @@ private:
     }
 
     template <class Map>
-    static auto FindBlock(Map &blocks, U32 value)
+    auto FindBlock(Map &blocks, U32 value) const -> decltype(blocks.begin())
     {
-        return value >= blocks.begin()->first ? blocks.begin() : blocks.lower_bound(value);
+        if (value >= blocks.begin()->first)
+        {
+            return blocks.begin();
+        }
+        if (directory_)
+        {
+            const auto it = directory_->Find(blocks, value);
+            if (it != blocks.end())
+            {
+                return it;
+            }
+        }
+        return blocks.lower_bound(value);
     }
 
     const Run *Containing(U32 value) const noexcept
@@ -542,70 +731,81 @@ private:
         return blocks_.empty() ? local_.Containing(value) : FindBlock(blocks_, value)->second.Containing(value);
     }
 
-    Cursor Lookup(U32 value)
+    template <U32 Capacity>
+    Run *Add(Block<Capacity> &block, Iterator node, U32 i, Run run)
     {
-        if (blocks_.empty())
-        {
-            const U32 i = local_.Position(value);
-            return {blocks_.end(), i, i == 0 ? nullptr : local_.data + i - 1};
-        }
-        const auto node = FindBlock(blocks_, value);
-        const U32 i = node->second.Position(value);
-        return {node, i, i == 0 ? nullptr : node->second.data + i - 1};
+        return block.size < Capacity ? block.Add(i, run) : AddFull(node, i, run);
     }
 
     // 両端に追加し続けるときは、追加する側のブロックに空きを多く残す。
-    Run *Add(Iterator node, U32 i, Run run)
+    Run *AddFull(Iterator node, U32 i, Run run)
     {
         if (node == blocks_.end())
         {
-            if (local_.size < kLocalCapacity)
-            {
-                return local_.Add(i, run);
-            }
             node = blocks_.try_emplace(node, 0);
             std::copy_n(local_.data, kLocalCapacity, node->second.data);
             node->second.size = kLocalCapacity;
+            return node->second.Add(i, run);
         }
         auto &block = node->second;
-        if (block.size == kBlockCapacity)
+        U32 mid = kBlockCapacity / 2;
+        if (node == blocks_.begin() && i == kBlockCapacity)
         {
-            U32 mid = kBlockCapacity / 2;
-            if (node == blocks_.begin() && i == kBlockCapacity)
+            mid = kBlockCapacity - 1;
+        }
+        else if (node->first == 0 && i == 0)
+        {
+            mid = 1;
+        }
+        // 区画が埋まらず索引を見送った場合も、ブロック数が半減するまで試し直さない。
+        if (!directory_attempted_ && blocks_.size() == Directory::kMinBlocks)
+        {
+            auto cache = std::make_unique<Directory>(blocks_, progression_.modulus);
+            directory_attempted_ = true;
+            U32 occupied = 0;
+            for (U64 mask : cache->mask)
             {
-                mid = kBlockCapacity - 1;
+                occupied += U32(std::popcount(mask));
             }
-            else if (node->first == 0 && i == 0)
+            if (occupied >= 3 * Directory::kMinBlocks / 4)
             {
-                mid = 1;
+                directory_ = std::move(cache);
             }
-            auto &right = blocks_.try_emplace(node, block.data[mid].start)->second;
-            std::copy_n(block.data + mid, kBlockCapacity - mid, right.data);
-            right.size = kBlockCapacity - mid;
-            block.size = mid;
-            if (i > mid)
-            {
-                return right.Add(i - mid, run);
-            }
+        }
+        auto added = blocks_.try_emplace(node, block.data[mid].start);
+        if (directory_)
+        {
+            directory_->Register(added);
+        }
+        auto &right = added->second;
+        std::copy_n(block.data + mid, kBlockCapacity - mid, right.data);
+        right.size = kBlockCapacity - mid;
+        block.size = mid;
+        if (i > mid)
+        {
+            return right.Add(i - mid, run);
         }
         return block.Add(i, run);
     }
 
     void Rekey(Iterator it)
     {
+        if (directory_)
+        {
+            directory_->Forget(it);
+        }
         auto hint = std::next(it);
         auto node = blocks_.extract(it);
         node.key() = node.mapped().data[0].start;
-        blocks_.insert(hint, std::move(node));
+        auto added = blocks_.insert(hint, std::move(node));
+        if (directory_)
+        {
+            directory_->Register(added);
+        }
     }
 
     void Remove(Iterator node, U32 i, bool joined = false)
     {
-        if (node == blocks_.end())
-        {
-            local_.Remove(i);
-            return;
-        }
         auto &block = node->second;
         block.Remove(i);
         if (blocks_.size() == 1)
@@ -634,6 +834,15 @@ private:
         {
             std::copy_n(right.data, right.size, left.data + left.size);
             left.size = total;
+            if (directory_)
+            {
+                directory_->Forget(it);
+            }
+            if (blocks_.size() == Directory::kMinBlocks / 2)
+            {
+                directory_.reset();
+                directory_attempted_ = false;
+            }
             blocks_.erase(it);
             return;
         }
@@ -668,6 +877,12 @@ private:
         return last.data[last.size - 1];
     }
 
+    // 全体が法の境界をまたぐ1区間なら、右端までの距離だけで mex が分かる。
+    bool WrappedRun() const noexcept
+    {
+        return blocks_.empty() && local_.size == 2 && local_.data[0].start == 0 && local_.data[1].end == progression_.modulus;
+    }
+
     U32 Length(U32 value, U32 end) const noexcept
     {
         U32 length = end - value;
@@ -684,48 +899,73 @@ private:
         {
             left += Last().hits;
         }
-        return U64{left} * Length(value, end);
+        return left == 0 ? 0 : U64{left} * Length(value, end);
     }
 
-    void InsertAt(U32 value, Cursor where)
+    U64 AfterInsert(U32 start, U32 value, U32 end, U32 left) const noexcept
     {
-        auto [node, i, before] = where;
-        if (progression_.stride == 0)
+        const auto modulus = progression_.modulus;
+        return size_ + 1 == modulus ? U64{modulus} * progression_.count : total_ + Contribution(start, value, end, left);
+    }
+
+    template <U32 Capacity>
+    bool InsertAt(U32 value, Block<Capacity> &block, Iterator node)
+    {
+        const U32 i = block.Position(value);
+        auto *before = i ? block.data + i - 1 : nullptr;
+        if (before && before->end > value)
         {
-            progression_.Prepare();
+            return false;
+        }
+        if constexpr (Capacity == kLocalCapacity)
+        {
+            if (progression_.stride == 0)
+            {
+                progression_.Prepare();
+            }
         }
         auto next = node;
         U32 j = i;
-        if (node != blocks_.begin() && i == node->second.size)
+        auto *later = i < block.size ? block.data + i : nullptr;
+        if constexpr (Capacity == kBlockCapacity)
         {
-            next = std::prev(node);
-            j = 0;
+            if (!later && node != blocks_.begin())
+            {
+                next = std::prev(node);
+                j = 0;
+                later = next->second.data;
+            }
         }
-        auto *later = next == blocks_.end() ? (j < local_.size ? local_.data + j : nullptr)
-                                            : (j < next->second.size ? next->second.data + j : nullptr);
         const bool touch_left = before && before->end == value;
         const bool touch_right = later && later->start == value + 1;
         const U32 start = touch_left ? before->start : value;
         const U32 end = touch_right ? later->end : value + 1;
         const U32 left = (touch_left ? before->hits : 0) + progression_.Visits(value);
         const Run merged{start, end, left + (touch_right ? later->hits : 0)};
-        const auto modulus = progression_.modulus;
-        const auto next_total = size_ + 1 == modulus
-                                    ? U64{modulus} * progression_.count
-                                    : total_ + Contribution(start, value, end, left);
+        const auto next_total = AfterInsert(start, value, end, left);
         if (touch_right)
         {
             if (touch_left)
             {
                 *before = merged;
-                Remove(next, j, next != node);
+                if constexpr (Capacity == kLocalCapacity)
+                {
+                    block.Remove(j);
+                }
+                else
+                {
+                    Remove(next, j, next != node);
+                }
             }
             else
             {
                 *later = merged;
-                if (next != node)
+                if constexpr (Capacity == kBlockCapacity)
                 {
-                    Rekey(next);
+                    if (next != node)
+                    {
+                        Rekey(next);
+                    }
                 }
             }
         }
@@ -737,20 +977,30 @@ private:
             }
             else
             {
-                Add(node, i, merged);
+                Add(block, node, i, merged);
             }
-            if (next != node && next->first == value + 1)
+            if constexpr (Capacity == kBlockCapacity)
             {
-                Rekey(next); // 区間が右隣のキーまで伸びたので、キーを次の区間の始点へ戻す。
+                if (next != node && next->first == value + 1)
+                {
+                    Rekey(next); // 区間が右隣のキーまで伸びたので、キーを次の区間の始点へ戻す。
+                }
             }
         }
         ++size_;
         total_ = next_total;
+        return true;
     }
 
-    void EraseAt(U32 value, Cursor where)
+    template <U32 Capacity>
+    bool EraseAt(U32 value, Block<Capacity> &block, Iterator node)
     {
-        auto [node, i, before] = where;
+        const U32 i = block.Position(value);
+        if (i == 0 || block.data[i - 1].end <= value)
+        {
+            return false;
+        }
+        auto *before = block.data + i - 1;
         const auto [start, end, hits] = *before;
         const U32 point = hits == 0 || end - start == 1 ? hits : progression_.Visits(value);
         const U32 next = value + 1;
@@ -768,25 +1018,30 @@ private:
         const Run right{next, end, hits - left - point};
         if (start == value)
         {
-            if (end == next)
+            if (end != next)
             {
-                Remove(node, i - 1);
+                *before = right;
+            }
+            else if constexpr (Capacity == kLocalCapacity)
+            {
+                block.Remove(i - 1);
             }
             else
             {
-                *before = right;
+                Remove(node, i - 1);
             }
         }
         else
         {
             if (end != next)
             {
-                before = Add(node, i, right) - 1; // ブロックが分かれても左右の区間は隣り合う。
+                before = Add(block, node, i, right) - 1; // ブロックが分かれても左右の区間は隣り合う。
             }
             *before = {start, value, left};
         }
         --size_;
         total_ = next_total;
+        return true;
     }
 
     Progression progression_;
@@ -794,6 +1049,8 @@ private:
     U32 size_ = 0;
     Blocks blocks_;
     U64 total_ = 0;
+    std::unique_ptr<Directory> directory_;
+    bool directory_attempted_ = false;
 };
 
 #endif

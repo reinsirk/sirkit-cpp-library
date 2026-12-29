@@ -183,7 +183,7 @@
       ]
     },
     "Math/Tridiagonal_Matrix_Power.cpp": {
-      "sha256": "ce627df9567ca1217c86843a4a954ec8cd9f55b2d8f9d3a2d2a8e8e93aaaaf9f",
+      "sha256": "b4bb51560fdb433470f0bf30ebf2fefe468fee5afde69f3591239a026914b272",
       "regions": [
         {"line": 962, "reason": "同梱した連続線形漸化式の空行。実行時の文を持たないが、Clang 18が一部の翻訳単位で0回の行として報告する。"}
       ]
@@ -932,6 +932,14 @@
         {"line": 145, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
         {"line": 231, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
         {"line": 238, "reason": "Clangの生トークンで行頭の条件付き前処理指令と確認済み。実行前に評価され、この行には実行時の文がない。"}
+      ]
+    },
+    "Math/Modular_Shift_Mex.cpp": {
+      "sha256": "6abb6bf2be60afb233cae2e475944f3977d8ced09cc7d951ae5f278340451a35",
+      "regions": [
+        {"line": 432, "reason": "if constexpr の条件だけの行。Capacity はテンプレート引数で、実行時の分岐は内側の size == 0 で測る。"},
+        {"line": 439, "reason": "Clang のトークンでコメントだけの行と確認した。実行する文はない。"},
+        {"line": 576, "reason": "Clang のトークンでコメントだけの行と確認した。実行する文はない。"}
       ]
     },
     "Math/NTT.cpp": {

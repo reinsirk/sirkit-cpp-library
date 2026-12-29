@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "../../../Math/Tridiagonal_Matrix_Power.cpp"
 
+#include <algorithm>
 #include <array>
+#include <bit>
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
@@ -121,6 +123,30 @@ int main()
     assert(tridiagonal_power_first_column(kHuge, broken_lower, broken_diagonal, broken_upper) ==
            DensePower(kHuge, broken_lower, broken_diagonal, broken_upper));
 
+    // 二項係数の分子に法の倍数が入る。上対角は法を取ると消える。
+    for (auto width : {2u, 8u, 9u, 16u})
+    {
+        Diagonal down(width - 1, -7), diag(width, 13), up(width - 1, kMod);
+        diag.back() -= kMod;
+        down.back() = kLow;
+        for (auto k : {std::uint64_t{kMod - 1}, std::uint64_t{kMod}, std::uint64_t{kMod + 1}, kHuge})
+        {
+            assert(tridiagonal_power_first_column(k, down, diag, up) == DensePower(k, down, diag, up));
+        }
+        // 下対角だけが非零なら、左下に届いた次の 1 歩で全成分が 0 になる。
+        std::fill(diag.begin(), diag.end(), 0);
+        for (auto k : {width - 1, width})
+        {
+            assert(tridiagonal_power_first_column(k, down, diag, up) == Simulate(k, down, diag, up));
+        }
+        // 2 歩ずつ進めたときの端数と、最後の奇数行の境界条件。
+        std::fill(up.begin(), up.end(), kHigh);
+        for (auto k : {std::uint64_t{1}, kHuge - 1, kHuge})
+        {
+            assert(tridiagonal_power_first_column(k, down, diag, up) == DensePower(k, down, diag, up));
+        }
+    }
+
     std::mt19937_64 random(189016);
     for (int trial = 0; trial < 330; ++trial)
     {
@@ -136,7 +162,7 @@ int main()
         const auto power = trial % 2 == 0 ? random() : random() % 25;
         assert(tridiagonal_power_first_column(power, a, b, c) == DensePower(power, a, b, c));
     }
-    for (std::size_t n : {127u, 128u, 129u, 255u, 260u})
+    for (std::size_t n : {64u, 65u, 127u, 128u, 129u, 255u, 257u, 260u})
     {
         Diagonal a(n - 1), b(n), c(n - 1);
         for (auto *line : {&a, &b, &c})
@@ -146,10 +172,37 @@ int main()
                 value = static_cast<std::int64_t>(random() % 10001 + 1);
             }
         }
-        for (auto k : {n - 5, n + 1, 4 * n})
+        // 変換長を倍にする境界と、偶奇で係数を絞る方法を切り替える境界。
+        const auto threshold = 8 * std::bit_ceil(n);
+        for (auto k : {n - 5, n + 1, 4 * n, threshold - 1, threshold, threshold + 1})
         {
             assert(tridiagonal_power_first_column(k, a, b, c) == Simulate(k, a, b, c));
         }
+    }
+
+    // 区間の積の次数が低い場合と、片側だけ次数が高くなる場合を調べる。
+    for (int dense : {-1, 0, 1})
+    {
+        Diagonal a(255, -5), b(256), c(255);
+        b[0] = kHigh;
+        c[63] = c[127] = c[191] = kLow;
+        if (dense >= 0)
+        {
+            std::fill_n(b.begin() + 128 * dense, 128, 7);
+        }
+        assert(tridiagonal_power_first_column(2299, a, b, c) == Simulate(2299, a, b, c));
+        c[63] = c[127] = c[191] = 0;
+        assert(tridiagonal_power_first_column(2298, a, b, c) == Simulate(2298, a, b, c));
+    }
+
+    // 左上の 2 行 2 列のブロックは 2 乗で消え、残りは下への移動だけ。
+    // 高次の係数を取り出すと、区間に渡す係数がすべて 0 になる。
+    {
+        Diagonal a(127, 1), b(128), c(127);
+        b[0] = 1;
+        b[1] = c[0] = -1;
+        assert(tridiagonal_power_first_column(127, a, b, c) == Simulate(127, a, b, c));
+        assert(tridiagonal_power_first_column(128, a, b, c) == Coefficients(128));
     }
 
     bool mismatch = false;
