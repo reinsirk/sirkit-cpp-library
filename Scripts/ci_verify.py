@@ -12,11 +12,13 @@ import tempfile
 
 try:
     from . import package_revised_libraries, prepare_verify
+    from .generate_graph_expansion import BUNDLES as GRAPH_BUNDLES
     from .generate_shared_sources import COMPOSITE_BUNDLES, MERGED_BUNDLES
     from .ci_compile_profiles import VERIFY_COMPILE_PROFILES
 except ImportError:
     import package_revised_libraries
     import prepare_verify
+    from generate_graph_expansion import BUNDLES as GRAPH_BUNDLES
     from generate_shared_sources import COMPOSITE_BUNDLES, MERGED_BUNDLES
     from ci_compile_profiles import VERIFY_COMPILE_PROFILES
 
@@ -31,11 +33,9 @@ EMBEDDED_DEPENDENTS = {
     "Geometry/Euclidean_MST.cpp": {"Geometry/Delaunay_Triangulation.cpp"},
     "Algorithm/LIS.cpp": {"Algorithm/Longest_Bitonic_Subsequence.cpp"},
     "Geometry/Point.cpp": {"Geometry/Convex_Polygon_Locator.cpp"},
-    "DataStructure/Hierarchical_Bitset.cpp": {"DataStructure/Point_Set_Mex.cpp", "Graph/Dynamic_Color_Component_Sum.cpp"},
+    "DataStructure/Hierarchical_Bitset.cpp": {"DataStructure/Point_Set_Mex.cpp"},
     "DataStructure/Persistent_Array.cpp": {"DataStructure/Persistent_Weighted_Union_Find.cpp"},
     "DataStructure/Lazy_Segment_Tree.cpp": {"Algorithm/Weighted_Interval_Stabbing.cpp", "DataStructure/Binary_Range_Statistics.cpp"},
-    "Graph/Dijkstra.cpp": {"Graph/Range_Edge_Graph.cpp"},
-    "Graph/Cycle_Detection.cpp": {"Graph/Shortest_Weighted_Cycle.cpp", "Graph/Bipartite_Coloring.cpp"},
     "Math/Berlekamp_Massey.cpp": {"Math/Sparse_Matrix_Determinant.cpp"},
     "Math/Pollard_Rho.cpp": {"Math/Primitive_Root.cpp", "Math/Two_Square_Sum.cpp", "Math/Divisibility_Chains.cpp"},
     "Math/Zeta/Sieve.cpp": {"Math/Divisibility_Chains.cpp"},
@@ -66,10 +66,8 @@ EMBEDDED_DEPENDENTS = {
                      "Math/Newton_Basis.cpp", "Math/Consecutive_Linear_Recurrence.cpp"},
     "Math/Multivariate_Convolution.cpp": {"Math/Multivariate_FPS_Composition.cpp"},
     "Graph/SCC.cpp": {"Graph/Incremental_SCC.cpp"},
-    "Graph/Max_Flow.cpp": {"Graph/Min_Cost_B_Flow.cpp", "Graph/Lower_Bound_Flow.cpp"},
-    "Graph/Minimum_Spanning_Tree.cpp": {"Graph/MST_Sensitivity.cpp", "Graph/Kruskal_Reconstruction_Tree.cpp"},
     "DataStructure/implicit_treap.cpp": {"Algorithm/Interval_LIS.cpp", "Algorithm/Optimal_Adjacent_Merge.cpp"},
-    "Math/Set_Power_Series.cpp": {"Graph/Chromatic_Polynomial.cpp", "Math/Set_Series_Composition.cpp"},
+    "Math/Set_Power_Series.cpp": {"Math/Set_Series_Composition.cpp"},
     "Math/Big_Integer.cpp": {"Math/Mixed_Radix.cpp", "Math/Pairwise_Coprime_Progression.cpp",
                             "Algorithm/Multiset_Permutation.cpp"},
     "Math/Convolution.cpp": {"Math/Cyclic_Multivariate_Convolution.cpp", "Math/Permutation_Comparison_Count.cpp"},
@@ -97,22 +95,13 @@ EMBEDDED_DEPENDENTS = {
     "Math/Linear_Recurrence.cpp": {"String/Pattern_Avoidance.cpp"},
     "String/Prefix_Function.cpp": {"String/Pattern_Range_Occurrences.cpp", "String/Periodic_Pattern_Runs.cpp", "String/Pattern_Erasure.cpp", "String/String_Periods.cpp", "String/Shortest_Common_Superstring.cpp"},
     "String/Z_Algorithm.cpp": {"String/Cyclic_Xor_Matches.cpp", "String/Run_Length_Z.cpp"},
-    "DataStructure/union_find.cpp": {"Graph/Incremental_SCC.cpp", "Graph/Kruskal_Reconstruction_Tree.cpp",
-                                      "DataStructure/Union_Find_Order_Statistics.cpp", "Graph/LCM_Spanning_Tree.cpp",
-                                      "DataStructure/Successor_Set.cpp", "Graph/Hub_Sparse_Distances.cpp"},
-    "Graph/Centroid_Decomposition.cpp": {"Graph/Tree_Distance_Frequency.cpp", "Graph/Tree_Nearest_Marked.cpp"},
-    "Graph/Bellman-Ford.cpp": {"Graph/Difference_Constraints.cpp"},
-    "Graph/Linear_LCA.cpp": {"Graph/Tree_Walk_Orientation.cpp"},
-    "Graph/LCA.cpp": {"Graph/Dynamic_Steiner_Subtree.cpp", "Graph/Tree_Mo.cpp",
-                      "Graph/Kruskal_Reconstruction_Tree.cpp", "Graph/Tree_Marked_Diameter.cpp"},
-    "Algorithm/Mo.cpp": {"Graph/Tree_Mo.cpp"},
+    "DataStructure/union_find.cpp": {"Graph/Incremental_SCC.cpp", "DataStructure/Union_Find_Order_Statistics.cpp",
+                                     "Graph/LCM_Spanning_Tree.cpp", "DataStructure/Successor_Set.cpp",
+                                     "Graph/Hub_Sparse_Distances.cpp"},
+    "Graph/Centroid_Decomposition.cpp": {"Graph/Tree_Distance_Frequency.cpp"},
     "Algorithm/Range_Inversions.cpp": {"Algorithm/Adjacent_Swap_Distance.cpp"},
     "Algorithm/Adjacent_Swap_Distance.cpp": {"Algorithm/Adjacent_Swap_Parity.cpp"},
-    "Graph/Low_Link.cpp": {"Graph/Block_Cut_Forest.cpp"},
-    "Graph/Grid_Stride_Distances.cpp": {"Graph/Grid_Slide_Distances.cpp"},
-    "Math/Xor_Basis.cpp": {"Algorithm/Pair_Xor_Order.cpp", "Graph/Undirected_Xor_Walks.cpp"},
-    "Algorithm/Pair_Xor_Order.cpp": {"Graph/Undirected_Xor_Walks.cpp"},
-    "Graph/Undirected_Xor_Walks.cpp": {"Graph/Xor_Walk_Reachability.cpp"},
+    "Math/Xor_Basis.cpp": {"Algorithm/Pair_Xor_Order.cpp"},
     "Graph/Xor_Walk_Reachability.cpp": {"Graph/Undirected_Xor_Walks.cpp"},
     "Math/Formal_Power_Series.cpp": {"Math/Polynomial.cpp", "Math/Combinatorial_Sequences.cpp",
                                      "Math/Labeled_Tree_Matching_Counts.cpp", "Graph/Tournament_Strong_Counts.cpp",
@@ -125,6 +114,10 @@ EMBEDDED_DEPENDENTS = {
 for target, components in {**MERGED_BUNDLES, **COMPOSITE_BUNDLES}.items():
     for component, _ in components:
         EMBEDDED_DEPENDENTS.setdefault(component, set()).add(target)
+
+for name, bundle in GRAPH_BUNDLES.items():
+    for part in bundle:
+        EMBEDDED_DEPENDENTS.setdefault(part.origin, set()).add(f"Graph/{name}.cpp")
 
 
 def git_changed_paths(base: str, root: Path = ROOT) -> list[str]:

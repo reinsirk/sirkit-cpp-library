@@ -45,6 +45,8 @@ static void verify(Tree& tree){assert(tree.usable()&&tree.size()==12);assert(tre
 static void check_poison(Tree& tree,const std::vector<I>& values){
     assert(!tree.usable());
     try{tree.connected(0,0);assert(false);}catch(const std::logic_error&){}
+    try { tree.kth_on_path(0, 0, 0); assert(false); } catch (const std::logic_error&) {}
+    try { tree.kth_on_path(0, 1, values.size()); assert(false); } catch (const std::logic_error&) {}
     auto copy=tree;assert(!copy.usable());copy.clear();assert(copy.usable()&&copy.empty());
     auto moved=std::move(tree);assert(tree.empty()&&tree.usable()&&!moved.usable());
     moved.reset(values);assert(moved.usable()&&moved.size()==values.size()&&!moved.connected(0,1));
@@ -184,7 +186,17 @@ void action_failures(){
     assert(source.apply(0,7,ThrowAction(1)));int failures=0;
     for(int allowance=0;allowance<75;++allowance){
         auto target=source;ThrowAction action(3);ThrowAction::copies=allowance;bool failed=false;
-        try{target.apply(0,7,action);target.get(3);target.apply(1,6,action);}catch(const std::runtime_error&){failed=true;++failures;}
+        try {
+            target.apply(0, 7, action);
+            target.get(3);
+            target.apply(1, 6, action);
+            // 経路が重なる更新を合成し、回転を挟んで保留中の作用を伝える。
+            target.apply(6, 1, action);
+            target.make_root(4);
+            assert(target.find_root(0) == 4);
+            assert(target.kth_on_path(7, 0, 5) == 2);
+            assert(target.path_prod(0, 7) == 36 + 8 * 4 + 6 * 6);
+        } catch(const std::runtime_error&) { failed=true; ++failures; }
         ThrowAction::copies=-1;
         if(failed){assert(!target.usable());try{target.path_prod(0,7);assert(false);}catch(const std::logic_error&){}target.clear();assert(target.usable());target.reset(values);}
         assert(source.path_prod(0,7)==44);

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "../../../Graph/Dynamic_Steiner_Subtree.cpp"
 
+#include <algorithm>
 #include <array>
 #include <cassert>
 #include <queue>
@@ -128,6 +129,36 @@ void check_limits()
         caught = true;
     }
     assert(caught);
+    const auto expect_out_of_range = [](auto operation)
+    {
+        bool invalid = false;
+        try
+        {
+            operation();
+        }
+        catch (const std::out_of_range &)
+        {
+            invalid = true;
+        }
+        assert(invalid);
+    };
+    expect_out_of_range([&]()
+                        {
+                            static_cast<void>(tree.marked(0));
+                        });
+    expect_out_of_range([&]()
+                        {
+                            static_cast<void>(singleton.marked(-1));
+                        });
+    expect_out_of_range([&]()
+                        {
+                            singleton.set_marked(4);
+                        });
+    expect_out_of_range([&]()
+                        {
+                            singleton.toggle(-1);
+                        });
+    assert(singleton.steiner_vertices() == 3);
 #endif
 }
 
@@ -136,7 +167,7 @@ void check_random()
     std::mt19937 rng(3442);
     for (int test = 0; test < 190; ++test)
     {
-        const int n = 1 + static_cast<int>(rng() % 41);
+        const int n = 1 + static_cast<int>(rng() % 110);
         Edges edges;
         Graph graph(n);
         for (int v = 1; v < n; ++v)
@@ -171,6 +202,140 @@ void check_random()
     }
 }
 
+void check_rerooted_intervals(int n)
+{
+    // 1 の下に三つの枝を付ける。中央の枝を除くと先頭と末尾を結ぶ区間になる。
+    Edges edges{{0, 1}, {1, 2}, {2, 3}, {1, 4}, {4, 5}, {1, 6}, {6, 7}};
+    for (int v = 8; v < n; ++v)
+    {
+        edges.emplace_back(v - 1, v);
+    }
+    Tree tree(n, edges);
+    tree.set_marked(5);
+    assert(tree.steiner_vertices(1, 4) == 0);
+    tree.set_marked(7);
+    assert(tree.steiner_vertices(1, 5) == 1);
+    tree.set_marked(3);
+    assert(tree.steiner_vertices(1, 5) == 5);
+    assert(tree.steiner_vertices(1, 0) == 7);
+    tree.set_marked(0);
+    assert(tree.steiner_vertices(1, 4) == 6);
+    assert(!tree.toggle(5));
+    assert(tree.steiner_vertices(1, 4) == 6);
+    assert(tree.steiner_vertices(1, 7) == 4);
+    assert(tree.steiner_vertices(1, 3) == 4);
+    tree.set_marked(1);
+    assert(tree.steiner_vertices() == 6);
+    assert(!tree.toggle(1));
+    assert(tree.steiner_vertices() == 6);
+    assert(!tree.toggle(0));
+    assert(!tree.toggle(7));
+    assert(!tree.toggle(3));
+    assert(tree.steiner_vertices(1, 5) == 0);
+
+#ifndef SKIP_RUNTIME_CHECKS
+    for (const auto &[v, root] : std::array{std::pair{-1, 0}, std::pair{0, n}, std::pair{n, n}})
+    {
+        bool caught = false;
+        try
+        {
+            static_cast<void>(tree.steiner_vertices(v, root));
+        }
+        catch (const std::out_of_range &)
+        {
+            caught = true;
+        }
+        assert(caught);
+    }
+#endif
+}
+
+void check_word_boundaries()
+{
+    Tree saved(0, {});
+    for (const int n : {31, 32, 33, 63, 64, 65, 96})
+    {
+        Edges edges;
+        for (int i = 1; i < n; ++i)
+        {
+            edges.emplace_back(i - 1, i);
+        }
+        Tree tree(n, edges);
+        tree.set_marked(n - 1);
+        tree.set_marked(0);
+        assert(tree.steiner_vertices() == n);
+        assert(tree.steiner_vertices(1, 0) == 1);
+        assert(tree.steiner_vertices(n - 2, n - 1) == 1);
+        for (int i = n - 1; i >= 0; --i)
+        {
+            tree.set_marked(i);
+            assert(tree.steiner_vertices() == n);
+        }
+        for (int v = 0; v < n; ++v)
+        {
+            for (int root = 0; root < n; ++root)
+            {
+                const int want = root == v ? n : (root < v ? n - v : v + 1);
+                assert(tree.steiner_vertices(v, root) == want);
+            }
+        }
+        saved = tree;
+        assert(!tree.toggle(n - 1));
+        assert(tree.steiner_vertices() == n - 1);
+        assert(saved.marked(n - 1) && saved.steiner_vertices() == n);
+        Tree moved(std::move(tree));
+        assert(moved.size() == static_cast<std::size_t>(n));
+        assert(tree.size() == 0 && tree.steiner_vertices() == 0);
+        tree = std::move(moved);
+        assert(moved.size() == 0 && moved.steiner_vertices() == 0);
+        assert(tree.steiner_vertices() == n - 1);
+    }
+}
+
+void check_mark_boundaries()
+{
+    constexpr int kSize = 262'145;
+    constexpr std::array positions{0, 1, 62, 63, 64, 65, 4094, 4095, 4096, 4097,
+                                   131071, 131072, 262142, 262143, 262144};
+    Edges path;
+    path.reserve(kSize - 1);
+    for (int i = 1; i < kSize; ++i)
+    {
+        path.emplace_back(i - 1, i);
+    }
+    Tree tree(kSize, path);
+    std::array<bool, positions.size()> active{};
+    const auto compare = [&]()
+    {
+        for (int root : positions)
+        {
+            for (int v : positions)
+            {
+                int first = kSize, last = -1;
+                for (std::size_t i = 0; i < positions.size(); ++i)
+                {
+                    const int x = positions[i];
+                    if (active[i] && !(root < v && x < v) && !(root > v && x > v))
+                    {
+                        first = std::min(first, x);
+                        last = std::max(last, x);
+                    }
+                }
+                assert(tree.steiner_vertices(v, root) == (last < 0 ? 0 : last - first + 1));
+            }
+        }
+    };
+    for (std::size_t step = 0; step < 2 * positions.size(); ++step)
+    {
+        // 1 周目で全点を追加し、2 周目で空に戻す。
+        const std::size_t i = (7 * step) % positions.size();
+        active[i] = !active[i];
+        assert(tree.toggle(positions[i]) == active[i]);
+        compare();
+    }
+    assert(tree.steiner_vertices() == 0);
+}
+
 void check_long_path()
 {
     constexpr int kSize = 200'000;
@@ -197,4 +362,8 @@ int main()
     check_limits();
     check_random();
     check_long_path();
+    check_rerooted_intervals(8);
+    check_rerooted_intervals(128);
+    check_word_boundaries();
+    check_mark_boundaries();
 }

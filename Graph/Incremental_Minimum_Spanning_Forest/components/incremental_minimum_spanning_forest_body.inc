@@ -43,12 +43,14 @@ public:
 
 inline std::size_t incremental_msf_node_count(int n)
 {
+    // The 3:2 size test uses unsigned products. Keeping n <= 2^30
+    // (on a 32-bit int) also lets the signed size difference fit in int.
     constexpr auto kMaxNodes = static_cast<std::size_t>(std::numeric_limits<int>::max());
     if (n < 0 || static_cast<std::size_t>(n) > (kMaxNodes + 1) / 2)
     {
         throw std::length_error("IncrementalMinimumSpanningForest: vertex count exceeds capacity");
     }
-    return n == 0 ? 0 : static_cast<std::size_t>(n) * 2 - 1;
+    return static_cast<std::size_t>(n);
 }
 
 inline std::size_t take_incremental_msf_edge_id(std::size_t &edge_count)
@@ -71,8 +73,8 @@ class IncrementalMinimumSpanningForest
     {
         Weight weight = kMaximumWeight;
         int parent = -1;
-        int slot = kRootSlot;
         unsigned subtree_size = 1;
+        int slot = kRootSlot;
     };
 
     std::vector<Node> nodes_;
@@ -173,11 +175,13 @@ class IncrementalMinimumSpanningForest
         {
             // A proper ancestor has a strictly larger subtree, so the walk
             // from the smaller side cannot step past the common ancestor.
-            if (nodes_[first].subtree_size > nodes_[second].subtree_size)
+            const auto &left = nodes_[first], &right = nodes_[second];
+            const bool swap = left.subtree_size > right.subtree_size;
+            const auto &edge = swap ? right : left;
+            if (swap)
             {
                 std::swap(first, second);
             }
-            const auto &edge = nodes_[first];
             if (edge.parent < 0)
             {
                 return -1;
@@ -202,84 +206,99 @@ class IncrementalMinimumSpanningForest
 
     void stitch_disjoint(int first, int second, Node incoming) noexcept
     {
-        // The current nodes have exact sizes. Only their ancestors may still
-        // need the pending size changes from moves already performed.
-        int first_delta = 0;
-        int second_delta = 0;
+        // Compare sizes from before stitching. The two paths carry opposite
+        // changes. Apply each change only when leaving the vertex for good.
+        int delta = 0;
         for (;;)
         {
             while (heavier(incoming, nodes_[first]))
             {
-                first = nodes_[first].parent;
-                nodes_[first].subtree_size += first_delta;
+                auto &v = nodes_[first];
+                v.subtree_size += delta;
+                first = v.parent;
             }
             while (heavier(incoming, nodes_[second]))
             {
-                second = nodes_[second].parent;
-                nodes_[second].subtree_size += second_delta;
+                auto &v = nodes_[second];
+                v.subtree_size -= delta;
+                second = v.parent;
             }
-
             if (nodes_[first].subtree_size > nodes_[second].subtree_size)
             {
                 std::swap(first, second);
-                std::swap(first_delta, second_delta);
+                delta = -delta;
             }
             auto &child = nodes_[first];
-            auto &parent = nodes_[second];
             const auto previous = child;
-            const auto moved = static_cast<int>(child.subtree_size);
+            child.subtree_size += delta;
             child.weight = incoming.weight;
             child.slot = incoming.slot;
             child.parent = second;
-            parent.subtree_size += moved;
-            second_delta += moved;
+            // The second path now gains exactly the original size of first:
+            // -delta + (previous.subtree_size + delta).
+            delta = -static_cast<int>(previous.subtree_size);
             if (previous.parent < 0)
             {
-                adjust_ancestors(parent.parent, second_delta);
+                adjust_ancestors(second, -delta);
                 break;
             }
-            first_delta -= moved;
             first = previous.parent;
             incoming = previous;
-            nodes_[first].subtree_size += first_delta;
         }
     }
 
-    bool try_get_peak(int first, int second, Weight weight, int &peak, bool &reject) const noexcept
+    bool try_get_peak(int from, int to, Weight weight, int &peak, int &common) const noexcept
     {
-        // A rejection only needs the path between the endpoints. A replacement
-        // can also touch the ancestors above it, so certify those within the
-        // same budget before skipping rebalancing.
-        peak = -1;
-        reject = false;
+        // Bound the search before skipping rebalancing. A general cut and
+        // link can also touch ancestors above the path.
+        common = -1;
         int remaining = 16;
-        for (; first != second; --remaining)
+        const Node *a = &nodes_[from];
+        const Node *b = &nodes_[to];
+        const Node *best = nullptr;
+        for (; a != b; --remaining)
         {
-            if (remaining == 0)
+            if (!remaining)
             {
                 return false;
             }
-            if (nodes_[first].subtree_size > nodes_[second].subtree_size)
+            if (a->subtree_size > b->subtree_size)
             {
-                std::swap(first, second);
+                std::swap(a, b);
             }
-            const auto &edge = nodes_[first];
-            if (edge.parent < 0)
+            if (a->parent < 0)
             {
-                first = second;
-                peak = -1;
+                a = b;
+                best = nullptr;
                 break;
             }
-            if (peak < 0 || heavier(edge, nodes_[peak]))
+            if (!best || heavier(*a, *best))
             {
-                peak = first;
+                best = a;
             }
-            first = edge.parent;
+            a = &nodes_[a->parent];
         }
-        if (peak >= 0 && weight >= nodes_[peak].weight)
+        peak = best ? static_cast<int>(best - nodes_.data()) : -1;
+        int first = static_cast<int>(a - nodes_.data());
+        if (peak >= 0)
         {
-            reject = true;
-            return true;
+            if (weight >= nodes_[peak].weight)
+            {
+                return true;
+            }
+            // An edge between adjacent endpoints just loses weight.
+            // Otherwise, transfer a smaller endpoint subtree directly
+            // only if its new edge need not skip a lighter parent label.
+            if (peak == from || peak == to)
+            {
+                const int target = peak == from ? to : from;
+                const auto &x = nodes_[peak], &y = nodes_[target];
+                if (x.parent == target || (x.subtree_size <= y.subtree_size && weight <= y.weight))
+                {
+                    common = first;
+                    return true;
+                }
+            }
         }
         for (; first >= 0 && remaining > 0; --remaining)
         {
@@ -290,7 +309,7 @@ class IncrementalMinimumSpanningForest
 
 public:
     explicit IncrementalMinimumSpanningForest(int n)
-        : nodes_((detail::incremental_msf_node_count(n) + 1) / 2),
+        : nodes_(detail::incremental_msf_node_count(n)),
           edge_ids_(nodes_.size() - static_cast<std::size_t>(n != 0)), components_(n)
     {
     }
@@ -382,22 +401,45 @@ public:
             return insert_with_access(from, to, weight, id);
         }
 
+        // A singleton has no path to inspect. After balancing the other
+        // path, attach the singleton below the first heavier label.
+        const auto isolated = [&](int vertex)
+        {
+            return nodes_[vertex].parent < 0 && nodes_[vertex].subtree_size == 1;
+        };
+        if (isolated(from) || isolated(to))
+        {
+            if (!isolated(from))
+            {
+                std::swap(from, to);
+            }
+            rebalance_path(to);
+            const int slot = size() - components_;
+            const Node incoming{weight, -1, 1, slot};
+            while (heavier(incoming, nodes_[to]))
+            {
+                to = nodes_[to].parent;
+            }
+            nodes_[from] = {weight, to, 1, slot};
+            adjust_ancestors(to, 1);
+            edge_ids_[slot] = id;
+            --components_;
+            total_.add(weight);
+            return {id, true, std::nullopt};
+        }
+
         int maximum;
-        bool reject;
-        if (!try_get_peak(from, to, weight, maximum, reject))
+        int common;
+        if (!try_get_peak(from, to, weight, maximum, common))
         {
             rebalance_path(from);
             rebalance_path(to);
             maximum = maximum_on_path(from, to);
         }
-        if (reject)
-        {
-            return {id, false, std::nullopt};
-        }
         if (maximum < 0)
         {
             const auto slot = size() - components_;
-            stitch_disjoint(from, to, {weight, -1, slot});
+            stitch_disjoint(from, to, {weight, -1, 1, slot});
             edge_ids_[slot] = id;
             --components_;
             total_.add(weight);
@@ -412,9 +454,25 @@ public:
         const auto removed = std::exchange(edge_ids_[slot], id);
         total_.remove(edge.weight);
         total_.add(weight);
+        if (common >= 0)
+        {
+            // Only the two paths below their common ancestor change size.
+            const int target = maximum == from ? to : from;
+            for (int v = target; v != common; v = nodes_[v].parent)
+            {
+                nodes_[v].subtree_size += edge.subtree_size;
+            }
+            for (int v = edge.parent; v != common; v = nodes_[v].parent)
+            {
+                nodes_[v].subtree_size -= edge.subtree_size;
+            }
+            edge.weight = weight;
+            edge.parent = target;
+            return {id, true, removed};
+        }
         adjust_ancestors(edge.parent, -static_cast<int>(edge.subtree_size));
-        edge = {kMaximumWeight, -1, kRootSlot, edge.subtree_size};
-        stitch_disjoint(from, to, {weight, -1, slot});
+        edge = {kMaximumWeight, -1, edge.subtree_size, kRootSlot};
+        stitch_disjoint(from, to, {weight, -1, 1, slot});
         return {id, true, removed};
     }
 };

@@ -12,7 +12,7 @@
 // removed_edgeは置換した既存の辺番号、置換しない場合はnullopt。自己辺は不採用、多重辺可、同重みの辺は置換しない。
 // total_weight(): 森の重み合計。int64_t範囲外ではoverflow_error。以後も辺を追加できる。
 // size()/edge_count()/component_count(): 頂点数/追加済み辺数/現在の連結成分数。各O(1)。合計の照会もO(1)。
-// 森の辺に対応する枠だけを使い回す。頂点数は2n−1をintで表現できる範囲（n=0も可）。
+// 森の辺に対応する枠だけを使い回す。頂点数は0以上、(INT_MAX+1)/2以下（32ビットintなら2^30以下）。
 //
 // [同梱LinkCutTree]
 // 参考（スプレー木による動的木）: https://www.cs.cmu.edu/~sleator/papers/Self-Adjusting.htm
@@ -24,6 +24,7 @@
 // from_parents(values,parents,identity=T{},op=Op{},mapping=Mapping{},composition=Composition{}): 親列から森を線形時間で構築。根は-1。
 // 親列の長さ・添字・閉路を検査する。時間・追加領域はO(n+1)。
 // Tはcopyable、Opはconst呼出可能な結合演算、identityは左右の単位元。非可換でも可。演算・コピー等をO(1)とする。
+// Opの戻り値はTに暗黙変換できること。非可換のOpにpath_aggregateがあれば順・逆の積をまとめて求める。
 // 可換なOpにはCommutative=trueで逆順の集約を省ける。整数のstd::plus<T>では自動で省く。
 // 作用を使う場合はAction/Mapping/Compositionを指定。mapping(f,積,頂点数)、composition(new,old)はnewを後に作用。
 // 作用は全頂点へ同じように適用でき、積に分配し、反転と可換であること。値・演算の数値範囲も利用者の前提。
@@ -151,7 +152,9 @@ class LinkCutTree {
         reserve_nodes(values.size());
         for (std::size_t i = 0; i < size_; ++i) nodes_.emplace_back(values[i]);
     }
-    template<class Values> LinkCutTree(const Values& values, std::shared_ptr<const Config> config)
+    // reset 用の構築を、単位元に 0 を指定した公開コンストラクタと区別する。
+    struct ReuseConfig {};
+    template<class Values> LinkCutTree(ReuseConfig, const Values& values, std::shared_ptr<const Config> config)
         : config_(std::move(config)) { initialize(values); }
     LinkCutTree(std::shared_ptr<const Config> config, std::span<const T> values, std::span<const int> parents)
         : config_(std::move(config)) {
@@ -193,6 +196,10 @@ class LinkCutTree {
         try { return std::forward<Fn>(operation)(); }
         catch (...) { failed_ = true; throw; }
     }
+    // 単独の値と演算結果を条件演算子で選ぶ前に、戻り値を T にそろえる。
+    T combine(const T& first, const T& last) const {
+        return std::invoke(config_->op, first, last);
+    }
     void pull(int vertex) {
         auto& node = nodes_[vertex];
         const int left = node.child[0], right = node.child[1];
@@ -200,9 +207,8 @@ class LinkCutTree {
         if constexpr (builtin_sum) {
             node.forward = nodes_[left].forward + node.value + nodes_[right].forward;
         } else if constexpr (commutative) {
-            const auto& op = config_->op;
-            const T part = std::invoke(op, nodes_[left].forward, node.value);
-            node.forward = std::invoke(op, part, nodes_[right].forward);
+            const T part = combine(nodes_[left].forward, node.value);
+            node.forward = combine(part, nodes_[right].forward);
         } else if constexpr (requires {
             config_->op.path_aggregate(nodes_[left].forward, nodes_[left].backward, node.value,
                                        nodes_[right].forward, nodes_[right].backward);
@@ -212,10 +218,10 @@ class LinkCutTree {
             node.forward = std::move(forward);
             node.backward = std::move(backward);
         } else {
-            T forward = left == 0 ? node.value : std::invoke(config_->op, nodes_[left].forward, node.value);
-            if (right != 0) forward = std::invoke(config_->op, forward, nodes_[right].forward);
-            T backward = right == 0 ? node.value : std::invoke(config_->op, nodes_[right].backward, node.value);
-            if (left != 0) backward = std::invoke(config_->op, backward, nodes_[left].backward);
+            T forward = left == 0 ? node.value : combine(nodes_[left].forward, node.value);
+            if (right != 0) forward = combine(forward, nodes_[right].forward);
+            T backward = right == 0 ? node.value : combine(nodes_[right].backward, node.value);
+            if (left != 0) backward = combine(backward, nodes_[left].backward);
             node.forward = std::move(forward); node.backward = std::move(backward);
         }
     }
@@ -227,30 +233,47 @@ class LinkCutTree {
         if constexpr (!commutative) swap(node.forward, node.backward);
         node.flip();
     }
+    // 集約値は先に更新し、各頂点の値には push する時に保留分をまとめて適用する。
+    void append_action(Node& node, const Action& action) requires(has_action) {
+        if (node.lazy.pending) {
+            Action next = std::invoke(config_->composition, action, std::as_const(*node.lazy.pending));
+            *node.lazy.pending = std::move(next);
+        } else node.lazy.pending.emplace(action);
+    }
     void apply_node(int vertex, const Action& action) requires(has_action) {
         if (vertex == 0) return;
         auto& node = nodes_[vertex];
-        T value = std::invoke(config_->mapping, action, node.value, std::size_t{1});
-        T forward = std::invoke(config_->mapping, action, node.forward, node.count());
+        T forward = std::invoke(config_->mapping, action, std::as_const(node.forward), node.count());
         if constexpr (!commutative) {
-            T backward = std::invoke(config_->mapping, action, node.backward, node.count());
+            T backward = std::invoke(config_->mapping, action, std::as_const(node.backward), node.count());
             node.backward = std::move(backward);
         }
-        std::optional<Action> pending;
-        if (node.lazy.pending) pending.emplace(std::invoke(config_->composition, action, *node.lazy.pending));
-        else pending.emplace(action);
-        node.value = std::move(value);
         node.forward = std::move(forward);
-        node.lazy.pending = std::move(pending);
+        append_action(node, action);
     }
-    void push(int vertex) {
+#if defined(__GNUC__) || defined(__clang__)
+    [[gnu::always_inline]]
+#endif
+    void push(int vertex, int rotating_child = 0) {
         auto& node = nodes_[vertex];
         if (node.reversed()) {
             reverse(node.child[0]); reverse(node.child[1]); node.flip();
         }
         if constexpr (has_action) {
             if (node.lazy.pending) {
-                apply_node(node.child[0], *node.lazy.pending); apply_node(node.child[1], *node.lazy.pending);
+                const auto& action = *node.lazy.pending;
+                T value = std::invoke(config_->mapping, action, std::as_const(node.value), std::size_t{1});
+                node.value = std::move(value);
+                if (rotating_child != 0) {
+                    // この子は直後に push し、回転で集約値を作り直す。
+                    // 今の集約値は使わないので作用だけを渡し、もう一方の子は通常どおり更新する。
+                    const int other = node.child[node.child[0] == rotating_child];
+                    apply_node(other, action);
+                    append_action(nodes_[rotating_child], action);
+                } else {
+                    apply_node(node.child[0], action);
+                    apply_node(node.child[1], action);
+                }
                 node.lazy.pending.reset();
             }
         }
@@ -271,18 +294,21 @@ class LinkCutTree {
         auto &top = nodes_[vertex];
         auto &old = nodes_[previous];
         top.set_count(old.count());
-        top.forward = old.forward;
-        if constexpr (!commutative) top.backward = old.backward;
+        top.forward = std::move(old.forward);
+        if constexpr (!commutative) top.backward = std::move(old.backward);
     }
+    // 回転で子が変わる 2～3 頂点だけを上から順に push する。
+    // 補助木の根から下る途中ですでに push した経路なら、同じ伝播を繰り返さない。
+    template<bool AlreadyPushed = false>
     void splay(int vertex) {
-        // Tags above the rotated subtree still cover the same vertices.
-        // Push only the two or three nodes whose child links will change.
         while (nodes_[vertex].parent > 0) {
             const int parent = nodes_[vertex].parent;
             const int grandparent = nodes_[parent].parent;
             if (grandparent <= 0) {
-                push(parent);
-                push(vertex);
+                if constexpr (!AlreadyPushed) {
+                    push(parent, vertex);
+                    push(vertex);
+                }
                 const int side = nodes_[parent].child[1] == vertex;
                 transfer_aggregate(vertex, parent);
                 replace_auxiliary_top(vertex, parent);
@@ -291,9 +317,11 @@ class LinkCutTree {
                 pull(parent);
                 return;
             }
-            push(grandparent);
-            push(parent);
-            push(vertex);
+            if constexpr (!AlreadyPushed) {
+                push(grandparent, parent);
+                push(parent, vertex);
+                push(vertex);
+            }
             const int top_side = nodes_[grandparent].child[1] == parent;
             const int side = nodes_[parent].child[1] == vertex;
             transfer_aggregate(vertex, grandparent);
@@ -307,7 +335,7 @@ class LinkCutTree {
             pull(grandparent);
             pull(parent);
         }
-        push(vertex);
+        if constexpr (!AlreadyPushed) push(vertex);
     }
     void prefer(int vertex, int branch) {
         const int old = nodes_[vertex].child[1];
@@ -331,7 +359,7 @@ class LinkCutTree {
     int find_root_impl(int vertex) {
         access(vertex);
         for (;;) { push(vertex); if (nodes_[vertex].child[0] == 0) break; vertex = nodes_[vertex].child[0]; }
-        splay(vertex); return vertex;
+        splay<true>(vertex); return vertex;
     }
     // 合流点を補助木の根に置いたまま返す。右部分木が first へ、
     // 経路の親でつながった lower が last へ下る道。別成分なら {0, 0}。
@@ -382,8 +410,8 @@ public:
     std::size_t size() const noexcept { return size_; }
     bool empty() const noexcept { return size_ == 0; }
     bool usable() const noexcept { return !failed_; }
-    void reset(std::span<const T> values) { LinkCutTree replacement(values, config_); swap(replacement); }
-    void reset(const std::vector<T>& values) { LinkCutTree replacement(values, config_); swap(replacement); }
+    void reset(std::span<const T> values) { LinkCutTree replacement(ReuseConfig{}, values, config_); swap(replacement); }
+    void reset(const std::vector<T>& values) { LinkCutTree replacement(ReuseConfig{}, values, config_); swap(replacement); }
     void clear() noexcept {
         std::vector<Node>().swap(nodes_);
         size_ = 0; failed_ = false;
@@ -470,8 +498,8 @@ public:
             const auto& node = nodes_[middle];
             const int toward_first = node.child[1];
             T result = toward_first == 0 ? node.value :
-                std::invoke(config_->op, nodes_[toward_first].reverse_value(), node.value);
-            if (lower != 0) result = std::invoke(config_->op, result, nodes_[lower].forward);
+                combine(nodes_[toward_first].reverse_value(), node.value);
+            if (lower != 0) result = combine(result, nodes_[lower].forward);
             return result;
         });
     }
@@ -491,6 +519,8 @@ public:
     std::optional<int> kth_on_path(int first, int last, std::size_t k) {
         check_vertex(first); check_vertex(last);
         return operate([&]() -> std::optional<int> {
+            if (first == last) return k == 0 ? std::optional<int>(first) : std::nullopt;
+            if (k >= size_) return std::nullopt;
             const auto [middle, lower] = split_path(first + 1, last + 1);
             if (middle == 0) return std::nullopt;
             const int upper = nodes_[middle].child[1];
@@ -507,13 +537,13 @@ public:
                 push(current);
                 const auto count = nodes_[nodes_[current].child[side]].count();
                 if (k < count) current = nodes_[current].child[side];
-                else if (k == count) { splay(current); return current - 1; }
+                else if (k == count) { splay<true>(current); return current - 1; }
                 else { k -= count + 1; current = nodes_[current].child[side ^ 1]; }
             }
         });
     }
     void apply(int vertex, const Action& action) requires(has_action) {
-        transform(vertex, [&](const T& value) { return std::invoke(config_->mapping, action, value, std::size_t{1}); });
+        transform(vertex, [&](const T& value) -> T { return std::invoke(config_->mapping, action, value, std::size_t{1}); });
     }
     bool apply(int first, int last, const Action& action) requires(has_action) {
         if (first == last) {
@@ -527,7 +557,8 @@ public:
             auto& node = nodes_[middle];
             apply_node(node.child[1], action);
             apply_node(lower, action);
-            node.value = std::invoke(config_->mapping, action, node.value, std::size_t{1});
+            T updated = std::invoke(config_->mapping, action, std::as_const(node.value), std::size_t{1});
+            node.value = std::move(updated);
             pull(middle);
             return true;
         });
@@ -591,12 +622,14 @@ public:
 
 inline std::size_t incremental_msf_node_count(int n)
 {
+    // The 3:2 size test uses unsigned products. Keeping n <= 2^30
+    // (on a 32-bit int) also lets the signed size difference fit in int.
     constexpr auto kMaxNodes = static_cast<std::size_t>(std::numeric_limits<int>::max());
     if (n < 0 || static_cast<std::size_t>(n) > (kMaxNodes + 1) / 2)
     {
         throw std::length_error("IncrementalMinimumSpanningForest: vertex count exceeds capacity");
     }
-    return n == 0 ? 0 : static_cast<std::size_t>(n) * 2 - 1;
+    return static_cast<std::size_t>(n);
 }
 
 inline std::size_t take_incremental_msf_edge_id(std::size_t &edge_count)
@@ -619,8 +652,8 @@ class IncrementalMinimumSpanningForest
     {
         Weight weight = kMaximumWeight;
         int parent = -1;
-        int slot = kRootSlot;
         unsigned subtree_size = 1;
+        int slot = kRootSlot;
     };
 
     std::vector<Node> nodes_;
@@ -721,11 +754,13 @@ class IncrementalMinimumSpanningForest
         {
             // A proper ancestor has a strictly larger subtree, so the walk
             // from the smaller side cannot step past the common ancestor.
-            if (nodes_[first].subtree_size > nodes_[second].subtree_size)
+            const auto &left = nodes_[first], &right = nodes_[second];
+            const bool swap = left.subtree_size > right.subtree_size;
+            const auto &edge = swap ? right : left;
+            if (swap)
             {
                 std::swap(first, second);
             }
-            const auto &edge = nodes_[first];
             if (edge.parent < 0)
             {
                 return -1;
@@ -750,84 +785,99 @@ class IncrementalMinimumSpanningForest
 
     void stitch_disjoint(int first, int second, Node incoming) noexcept
     {
-        // The current nodes have exact sizes. Only their ancestors may still
-        // need the pending size changes from moves already performed.
-        int first_delta = 0;
-        int second_delta = 0;
+        // Compare sizes from before stitching. The two paths carry opposite
+        // changes. Apply each change only when leaving the vertex for good.
+        int delta = 0;
         for (;;)
         {
             while (heavier(incoming, nodes_[first]))
             {
-                first = nodes_[first].parent;
-                nodes_[first].subtree_size += first_delta;
+                auto &v = nodes_[first];
+                v.subtree_size += delta;
+                first = v.parent;
             }
             while (heavier(incoming, nodes_[second]))
             {
-                second = nodes_[second].parent;
-                nodes_[second].subtree_size += second_delta;
+                auto &v = nodes_[second];
+                v.subtree_size -= delta;
+                second = v.parent;
             }
-
             if (nodes_[first].subtree_size > nodes_[second].subtree_size)
             {
                 std::swap(first, second);
-                std::swap(first_delta, second_delta);
+                delta = -delta;
             }
             auto &child = nodes_[first];
-            auto &parent = nodes_[second];
             const auto previous = child;
-            const auto moved = static_cast<int>(child.subtree_size);
+            child.subtree_size += delta;
             child.weight = incoming.weight;
             child.slot = incoming.slot;
             child.parent = second;
-            parent.subtree_size += moved;
-            second_delta += moved;
+            // The second path now gains exactly the original size of first:
+            // -delta + (previous.subtree_size + delta).
+            delta = -static_cast<int>(previous.subtree_size);
             if (previous.parent < 0)
             {
-                adjust_ancestors(parent.parent, second_delta);
+                adjust_ancestors(second, -delta);
                 break;
             }
-            first_delta -= moved;
             first = previous.parent;
             incoming = previous;
-            nodes_[first].subtree_size += first_delta;
         }
     }
 
-    bool try_get_peak(int first, int second, Weight weight, int &peak, bool &reject) const noexcept
+    bool try_get_peak(int from, int to, Weight weight, int &peak, int &common) const noexcept
     {
-        // A rejection only needs the path between the endpoints. A replacement
-        // can also touch the ancestors above it, so certify those within the
-        // same budget before skipping rebalancing.
-        peak = -1;
-        reject = false;
+        // Bound the search before skipping rebalancing. A general cut and
+        // link can also touch ancestors above the path.
+        common = -1;
         int remaining = 16;
-        for (; first != second; --remaining)
+        const Node *a = &nodes_[from];
+        const Node *b = &nodes_[to];
+        const Node *best = nullptr;
+        for (; a != b; --remaining)
         {
-            if (remaining == 0)
+            if (!remaining)
             {
                 return false;
             }
-            if (nodes_[first].subtree_size > nodes_[second].subtree_size)
+            if (a->subtree_size > b->subtree_size)
             {
-                std::swap(first, second);
+                std::swap(a, b);
             }
-            const auto &edge = nodes_[first];
-            if (edge.parent < 0)
+            if (a->parent < 0)
             {
-                first = second;
-                peak = -1;
+                a = b;
+                best = nullptr;
                 break;
             }
-            if (peak < 0 || heavier(edge, nodes_[peak]))
+            if (!best || heavier(*a, *best))
             {
-                peak = first;
+                best = a;
             }
-            first = edge.parent;
+            a = &nodes_[a->parent];
         }
-        if (peak >= 0 && weight >= nodes_[peak].weight)
+        peak = best ? static_cast<int>(best - nodes_.data()) : -1;
+        int first = static_cast<int>(a - nodes_.data());
+        if (peak >= 0)
         {
-            reject = true;
-            return true;
+            if (weight >= nodes_[peak].weight)
+            {
+                return true;
+            }
+            // An edge between adjacent endpoints just loses weight.
+            // Otherwise, transfer a smaller endpoint subtree directly
+            // only if its new edge need not skip a lighter parent label.
+            if (peak == from || peak == to)
+            {
+                const int target = peak == from ? to : from;
+                const auto &x = nodes_[peak], &y = nodes_[target];
+                if (x.parent == target || (x.subtree_size <= y.subtree_size && weight <= y.weight))
+                {
+                    common = first;
+                    return true;
+                }
+            }
         }
         for (; first >= 0 && remaining > 0; --remaining)
         {
@@ -838,7 +888,7 @@ class IncrementalMinimumSpanningForest
 
 public:
     explicit IncrementalMinimumSpanningForest(int n)
-        : nodes_((detail::incremental_msf_node_count(n) + 1) / 2),
+        : nodes_(detail::incremental_msf_node_count(n)),
           edge_ids_(nodes_.size() - static_cast<std::size_t>(n != 0)), components_(n)
     {
     }
@@ -930,22 +980,45 @@ public:
             return insert_with_access(from, to, weight, id);
         }
 
+        // A singleton has no path to inspect. After balancing the other
+        // path, attach the singleton below the first heavier label.
+        const auto isolated = [&](int vertex)
+        {
+            return nodes_[vertex].parent < 0 && nodes_[vertex].subtree_size == 1;
+        };
+        if (isolated(from) || isolated(to))
+        {
+            if (!isolated(from))
+            {
+                std::swap(from, to);
+            }
+            rebalance_path(to);
+            const int slot = size() - components_;
+            const Node incoming{weight, -1, 1, slot};
+            while (heavier(incoming, nodes_[to]))
+            {
+                to = nodes_[to].parent;
+            }
+            nodes_[from] = {weight, to, 1, slot};
+            adjust_ancestors(to, 1);
+            edge_ids_[slot] = id;
+            --components_;
+            total_.add(weight);
+            return {id, true, std::nullopt};
+        }
+
         int maximum;
-        bool reject;
-        if (!try_get_peak(from, to, weight, maximum, reject))
+        int common;
+        if (!try_get_peak(from, to, weight, maximum, common))
         {
             rebalance_path(from);
             rebalance_path(to);
             maximum = maximum_on_path(from, to);
         }
-        if (reject)
-        {
-            return {id, false, std::nullopt};
-        }
         if (maximum < 0)
         {
             const auto slot = size() - components_;
-            stitch_disjoint(from, to, {weight, -1, slot});
+            stitch_disjoint(from, to, {weight, -1, 1, slot});
             edge_ids_[slot] = id;
             --components_;
             total_.add(weight);
@@ -960,9 +1033,25 @@ public:
         const auto removed = std::exchange(edge_ids_[slot], id);
         total_.remove(edge.weight);
         total_.add(weight);
+        if (common >= 0)
+        {
+            // Only the two paths below their common ancestor change size.
+            const int target = maximum == from ? to : from;
+            for (int v = target; v != common; v = nodes_[v].parent)
+            {
+                nodes_[v].subtree_size += edge.subtree_size;
+            }
+            for (int v = edge.parent; v != common; v = nodes_[v].parent)
+            {
+                nodes_[v].subtree_size -= edge.subtree_size;
+            }
+            edge.weight = weight;
+            edge.parent = target;
+            return {id, true, removed};
+        }
         adjust_ancestors(edge.parent, -static_cast<int>(edge.subtree_size));
-        edge = {kMaximumWeight, -1, kRootSlot, edge.subtree_size};
-        stitch_disjoint(from, to, {weight, -1, slot});
+        edge = {kMaximumWeight, -1, edge.subtree_size, kRootSlot};
+        stitch_disjoint(from, to, {weight, -1, 1, slot});
         return {id, true, removed};
     }
 };

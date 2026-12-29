@@ -13,14 +13,14 @@
 // API一覧
 // EulerTourTree: std::vectorを渡して要素型を推論できる。
 // EulerTourTree<T>(n,initial={}): n個の孤立頂点を作る。初期値を省略するとすべて0。O(n+1)時間・領域。
-// EulerTourTree<T>(n,initial,edges): 初期の森も指定できる。辺はpair<int,int>。O(n+m log(n+1))時間・O(n+1)領域。
+// EulerTourTree<T>(n,initial,edges): 無向の森の辺をpair<int,int>で一括指定。O(n+1)時間・領域。
 // size()/component_count(): 頂点数/連結成分数。各O(1)。頂点は[0,n)、空の森も可。
 // connected(u,v): 同じ成分か。link(u,v): 別成分なら辺を追加。cut(u,v): 辺があれば削除。
 // link/cutは森の辺を変更したときtrue。自己辺や既に連結な頂点をlinkするとfalse。
 // get(v)/add(v,delta): 点の値を読む/加算。component_sum(v)/component_add(v,delta): 成分の和/一括加算。
 // subtree_sum(v,p)/subtree_add(v,p,delta): 辺(v,p)から見たv側の和/一括加算。辺がなければnullopt/false。
-// 更新・照会は償却O(log(n+1))、再帰なし。照会も内部のsplayを行う。
-// T{}は加法の単位元。可換な+=とT(頂点数)との乗算を用い、途中結果もTで表現できること。
+// 更新・照会は再帰を使わず償却O(log(n+1))。一括加算を使う前のgetはO(1)。
+// T{}は加法の単位元。加算の順序は任意。d*T(k)はdをk回加えた値。途中結果もTで表せること。
 // 操作中のT{}・T(頂点数)の構築、演算、代入は例外を送出しないこと。
 // 3n−2をintで表せる範囲。コピーは独立でO(n+1)、移動・swapはO(1)。移動元は空の森。
 
@@ -44,42 +44,72 @@ namespace sirkit {
 template <class T = std::int64_t>
 class EulerTourTree
 {
+    // 頂点数はintに収まる。符号なし整数の最上位ビットで、子に未反映の加算を表す。
+    static constexpr unsigned kCountMask = std::numeric_limits<int>::max();
+    static constexpr unsigned kPending = kCountMask + 1;
+
     struct Node
     {
         int parent = 0;
         int child[2]{};
-        int count = 0;
+        unsigned count = 0;
         T value{}, sum{};
     };
 
-    struct Lazy
+    struct VertexTag
     {
         T value{};
-        bool pending = false;
     };
 
     using Edge = std::pair<int, int>;
 
-    // 多くの辺は片方の頂点の枠に収まる。両端の枠が埋まっていれば平衡木に置く。
+    // 各頂点に辺を2本まで記録する。両端の欄が埋まっているときだけ平衡木を使う。
     class DartIndex
     {
+        // vectorの要素は値初期化する。隣の頂点番号に1を足して保存し、空きは0で表す。
         struct Slot
         {
-            int peer = 0, dart = 0;
+            int peer_plus_one, dart;
         };
-        std::vector<Slot> incident_;
+
+        struct Incident
+        {
+            Slot slots[2];
+            int degree;
+        };
+
+        std::vector<Incident> incident_;
         std::map<Edge, int> extra_;
         std::size_t count_ = 0;
 
         Slot *find_inline(int u, int v) noexcept
         {
-            auto &slot = incident_[u];
-            return slot.dart != 0 && slot.peer == v ? &slot : nullptr;
+            for (auto &slot : incident_[u].slots)
+            {
+                if (slot.peer_plus_one == v + 1)
+                {
+                    return &slot;
+                }
+            }
+            return nullptr;
         }
 
+        bool place(int u, int v, int base) noexcept
+        {
+            for (auto &slot : incident_[u].slots)
+            {
+                if (slot.peer_plus_one == 0)
+                {
+                    slot = {v + 1, base};
+                    return true;
+                }
+            }
+            return false;
+        }
 
     public:
-        explicit DartIndex(std::size_t vertices = 0) : incident_(vertices)
+        explicit DartIndex(std::size_t vertices = 0)
+            : incident_(vertices)
         {
         }
 
@@ -95,21 +125,29 @@ class EulerTourTree
             return count_;
         }
 
+        // 初期の森で、探索中に初めて訪れたuとその親vの辺を登録する。
+        void insert_parent(int u, int v, int base) noexcept
+        {
+            incident_[u].slots[0] = {v + 1, base};
+            ++count_;
+            incident_[u].degree = 1;
+            ++incident_[v].degree;
+        }
+
         void insert(int u, int v, int base)
         {
-            if (incident_[u].dart == 0)
-            {
-                incident_[u] = {v, base};
-            }
-            else if (incident_[v].dart == 0)
-            {
-                incident_[v] = {u, base};
-            }
-            else
+            if (!place(u, v, base) && !place(v, u, base))
             {
                 extra_.emplace(std::minmax(u, v), base);
             }
             ++count_;
+            ++incident_[u].degree;
+            ++incident_[v].degree;
+        }
+
+        bool leaf(int v) const noexcept
+        {
+            return incident_[v].degree == 1;
         }
 
         int find(int u, int v) noexcept
@@ -133,32 +171,40 @@ class EulerTourTree
             {
                 slot = find_inline(v, u);
             }
+            int base;
             if (slot)
             {
-                const auto base = std::exchange(slot->dart, 0);
-                --count_;
-                return base;
+                base = slot->dart;
+                slot->peer_plus_one = 0;
             }
-            const auto it = extra_.find(std::minmax(u, v));
-            if (it == extra_.end())
+            else
             {
-                return 0;
+                if (extra_.empty())
+                {
+                    return 0;
+                }
+                const auto it = extra_.find(std::minmax(u, v));
+                if (it == extra_.end())
+                {
+                    return 0;
+                }
+                base = it->second;
+                extra_.erase(it);
             }
-            const auto base = it->second;
-            extra_.erase(it);
+            --incident_[u].degree;
+            --incident_[v].degree;
             --count_;
             return base;
         }
     };
 
-
     bool used_lazy_ = false;
     int vertices_ = 0;
     std::vector<Node> nodes_;
-    // 遅延操作でだけ読む値は、常にたどる子・親・部分木の和と別に持つ。
-    std::vector<Lazy> lazy_;
+    // 頂点は固有の値と加算量を分ける。辺の節点では空いているvalueを加算量に使う。
+    std::vector<VertexTag> lazy_;
     DartIndex darts_;
-    std::vector<int> available_, ancestors_;
+    std::vector<int> available_;
     std::size_t next_dart_ = 1;
 
     static std::size_t capacity(int n, std::size_t initial_size)
@@ -178,7 +224,6 @@ class EulerTourTree
     void reserve_work()
     {
         available_.reserve(static_cast<std::size_t>(std::max(vertices_ - 1, 0)));
-        ancestors_.reserve(nodes_.size());
     }
 
     void check_vertex([[maybe_unused]] int v) const
@@ -196,100 +241,122 @@ class EulerTourTree
         auto &node = nodes_[v];
         const auto &left = nodes_[node.child[0]];
         const auto &right = nodes_[node.child[1]];
-        node.count = left.count + right.count + static_cast<int>(v <= vertices_);
+        node.count = (left.count & kCountMask) + (right.count & kCountMask) + static_cast<unsigned>(v <= vertices_);
         node.sum = left.sum;
         node.sum += node.value;
         node.sum += right.sum;
     }
 
+    void defer_add(int v, const T &delta)
+    {
+        auto &node = nodes_[v];
+        node.value += delta;
+        if (v <= vertices_)
+        {
+            lazy_[v].value += delta;
+        }
+        node.count |= kPending;
+    }
+
     void apply(int v, const T &delta)
     {
         auto &node = nodes_[v];
-        if (node.count == 0)
+        if (node.count != 0)
         {
-            return;
+            node.sum += delta * T(static_cast<int>(node.count & kCountMask));
+            defer_add(v, delta);
         }
-        node.sum += delta * T(node.count);
-        if (v <= vertices_)
-        {
-            node.value += delta;
-        }
-        lazy_[v].value += delta;
-        lazy_[v].pending = true;
     }
 
-    void push(int v)
+    template <bool Path = false>
+    void push(int v, int down = 0)
     {
         auto &node = nodes_[v];
-        auto &tag = lazy_[v];
-        if (tag.pending)
+        if ((node.count & kPending) != 0)
         {
-            apply(node.child[0], tag.value);
-            apply(node.child[1], tag.value);
-            tag = Lazy{};
+            node.count &= kCountMask;
+            auto &delta = v <= vertices_ ? lazy_[v].value : node.value;
+            if constexpr (!Path)
+            {
+                apply(node.child[0], delta);
+                apply(node.child[1], delta);
+            }
+            else
+            {
+                // 経路上の子downは、この直後に回転して和を更新する。反対側だけ先に和を直す。
+                apply(node.child[node.child[0] == down], delta);
+                defer_add(down, delta);
+            }
+            const T identity{};
+            delta = identity;
         }
     }
 
-    void rotate(int v)
+    void promote(int v, int previous)
     {
-        const int parent = nodes_[v].parent;
-        const int grand = nodes_[parent].parent;
-        const int side = nodes_[parent].child[1] == v;
-        const int middle = nodes_[v].child[side ^ 1];
-        if (grand != 0)
+        // 回転後の根は、この部分木の個数と和をそのまま受け継ぐ。
+        const auto &old = nodes_[previous];
+        const int above = old.parent;
+        auto &node = nodes_[v];
+        node.parent = above;
+        node.count = old.count;
+        node.sum = old.sum;
+        if (above != 0)
         {
-            nodes_[grand].child[nodes_[grand].child[1] == parent] = v;
+            auto &top = nodes_[above];
+            top.child[top.child[1] == previous] = v;
         }
-        nodes_[v].parent = grand;
+    }
+
+    void attach(int v, int parent, int side)
+    {
+        const int middle = std::exchange(nodes_[v].child[side ^ 1], parent);
         nodes_[parent].child[side] = middle;
-        if (middle != 0)
-        {
-            nodes_[middle].parent = parent;
-        }
-        nodes_[v].child[side ^ 1] = parent;
+        nodes_[middle].parent = parent; // 番兵0の親は参照しない。
         nodes_[parent].parent = v;
     }
 
-    void rotate_pair(int v, int p, int g)
+    template <bool LazyTree>
+    void splay_impl(int v, int stop)
     {
         auto &node = nodes_[v];
-        auto &parent = nodes_[p];
-        auto &grand = nodes_[g];
-        const int parent_side = parent.child[1] == v;
-        const int grand_side = grand.child[1] == p;
-        const int upper = grand.parent;
-        if (upper != 0)
+        if (node.parent == stop)
         {
-            auto &above = nodes_[upper];
-            above.child[above.child[1] == g] = v;
+            if constexpr (LazyTree)
+            {
+                push(v);
+            }
+            return;
         }
-        node.parent = upper;
-
-        // 番兵の親は探索に使わない。移る部分木が空でも同じ手順で付け替える。
-        if (parent_side == grand_side)
+        // 1回の回転で動く部分木全体の範囲は変わらない。外側の加算は後で伝えられる。
+        while (node.parent != stop)
         {
-            const int nearer = parent.child[grand_side ^ 1];
-            const int farther = node.child[grand_side ^ 1];
-            grand.child[grand_side] = nearer;
-            nodes_[nearer].parent = g;
-            parent.child[grand_side] = farther;
-            nodes_[farther].parent = p;
-            parent.child[grand_side ^ 1] = g;
-            grand.parent = p;
-            node.child[grand_side ^ 1] = p;
-            parent.parent = v;
-        }
-        else
-        {
-            const int towards_parent = node.child[grand_side];
-            const int towards_grand = node.child[parent_side];
-            parent.child[parent_side] = towards_parent;
-            nodes_[towards_parent].parent = p;
-            grand.child[grand_side] = towards_grand;
-            nodes_[towards_grand].parent = g;
-            node.child[grand_side] = p;
-            node.child[parent_side] = g;
-            grand.parent = parent.parent = v;
+            const int p = node.parent;
+            const int g = nodes_[p].parent;
+            const int side = nodes_[p].child[1] == v;
+            if constexpr (LazyTree)
+            {
+                if (g != stop)
+                {
+                    push<true>(g, p);
+                }
+                push<true>(p, v);
+                push(v);
+            }
+            if (g == stop)
+            {
+                promote(v, p);
+                attach(v, p, side);
+                pull(p);
+                return;
+            }
+            const int other = nodes_[g].child[1] == p;
+            promote(v, g);
+            attach(v, p, side);
+            // 同じ向きならgはpの子、逆向きならgはvの子になる。
+            attach(side == other ? p : v, g, other);
+            pull(g);
+            pull(p);
         }
     }
 
@@ -297,32 +364,12 @@ class EulerTourTree
     {
         if (used_lazy_)
         {
-            ancestors_.clear();
-            for (int at = v; at != stop; at = nodes_[at].parent)
-            {
-                ancestors_.push_back(at);
-            }
-            for (auto it = ancestors_.rbegin(); it != ancestors_.rend(); ++it)
-            {
-                push(*it);
-            }
+            splay_impl<true>(v, stop);
         }
-        while (nodes_[v].parent != stop)
+        else
         {
-            const int parent = nodes_[v].parent, grand = nodes_[parent].parent;
-            if (grand == stop)
-            {
-                rotate(v);
-                pull(parent);
-            }
-            else
-            {
-                rotate_pair(v, parent, grand);
-                pull(grand);
-                pull(parent);
-            }
+            splay_impl<false>(v, stop);
         }
-        pull(v);
     }
 
     int concatenate(int left, int right)
@@ -372,17 +419,15 @@ class EulerTourTree
         int first, second, entry, exit;
     };
 
-    Subtree subtree_nodes(int v, int parent)
+    Subtree subtree_nodes(int v, int parent, int base)
     {
-        const auto base = darts_.find(v, parent);
-        if (base == 0)
-        {
-            return {};
-        }
         const int entry = base + static_cast<int>(parent > v);
         const int exit = base + static_cast<int>(v > parent);
-        splay(entry);
-        splay(exit, entry);
+        if (used_lazy_ || nodes_[entry].parent != 0 || nodes_[exit].parent != entry)
+        {
+            splay(entry);
+            splay(exit, entry);
+        }
         // 往路と復路の間を切り出す。配列の末尾をまたぐ場合は二つの部分木に分かれる。
         const auto first = nodes_[exit].child[0];
         const auto second = nodes_[entry].child[1] == exit ? 0 : nodes_[entry].child[1];
@@ -391,38 +436,44 @@ class EulerTourTree
 
     int build_tour(std::span<const int> order, int parent)
     {
-        if (order.empty())
-        {
-            return 0;
-        }
         const auto middle = order.size() / 2;
         const auto index = order[middle];
         auto &node = nodes_[index];
         node.parent = parent;
-        node.child[0] = build_tour(order.first(middle), index);
-        node.child[1] = build_tour(order.subspan(middle + 1), index);
-        pull(index);
+        if (middle != 0)
+        {
+            node.child[0] = build_tour(order.first(middle), index);
+            if (order.size() > 2)
+            {
+                node.child[1] = build_tour(order.subspan(middle + 1), index);
+            }
+            pull(index);
+        }
         return index;
     }
 
     void build_edges(std::span<const Edge> edges)
     {
-        if (!edges.empty() && edges.size() >= static_cast<std::size_t>(vertices_))
+        if (edges.empty())
+        {
+            return;
+        }
+        if (edges.size() >= static_cast<std::size_t>(vertices_))
         {
             throw std::invalid_argument("EulerTourTree: too many forest edges");
         }
         // 各成分の巡回順を列挙してから、中央の要素を選んで平衡なsplay木を作る。
         struct Arc
         {
-            int vertex, dart, next;
+            int vertex, next;
         };
         std::vector<int> head(vertices_, -1);
         std::vector<Arc> arcs;
         arcs.reserve(2 * edges.size());
-        const auto add = [&](int from, int to, int dart)
+        const auto add = [&](int from, int to)
         {
             const auto index = static_cast<int>(arcs.size());
-            arcs.push_back({to, dart, head[from]});
+            arcs.push_back({to, head[from]});
             head[from] = index;
         };
         const auto base = static_cast<int>(next_dart_);
@@ -430,12 +481,12 @@ class EulerTourTree
         {
             check_vertex(u);
             check_vertex(v);
-            const auto dart = static_cast<int>(next_dart_);
-            next_dart_ += 2;
-            darts_.insert(u, v, dart);
-            add(u, v, dart + static_cast<int>(u > v));
-            add(v, u, dart + static_cast<int>(v > u));
+            // 小さい番号から大きい番号への辺を先に置く。逆向きの添字は下位1ビットだけ違う。
+            const auto [a, b] = std::minmax(u, v);
+            add(a, b);
+            add(b, a);
         }
+        next_dart_ += arcs.size();
 
         std::vector<int> order;
         order.reserve(3 * edges.size() + 1);
@@ -444,46 +495,48 @@ class EulerTourTree
             int next, incoming;
         };
         std::vector<Frame> stack;
-        std::vector<bool> visited(vertices_);
+        stack.reserve(edges.size() + 1);
+        // 隣接リストの先頭をスタックへ移したら、空のリスト(-1)と区別して訪問済みにする。
+        constexpr int kSeen = -2;
         for (int root = 0; root < vertices_; ++root)
         {
-            if (head[root] == -1 || visited[root])
+            if (head[root] < 0)
             {
                 continue;
             }
             order.clear();
             order.push_back(root + 1);
-            visited[root] = true;
-            stack.push_back({head[root], 0});
+            stack.push_back({std::exchange(head[root], kSeen), -1});
             while (!stack.empty())
             {
                 auto &frame = stack.back();
                 if (frame.next == -1)
                 {
-                    if (frame.incoming != 0)
+                    if (frame.incoming != -1)
                     {
-                        order.push_back(frame.incoming);
+                        order.push_back(base + frame.incoming);
                     }
                     stack.pop_back();
                     continue;
                 }
-                const auto arc = arcs[frame.next];
+                const int index = frame.next;
+                const auto arc = arcs[index];
                 frame.next = arc.next;
-                if (arc.dart == frame.incoming)
+                if (index == frame.incoming)
                 {
                     continue;
                 }
 #ifndef SKIP_RUNTIME_CHECKS
-                if (visited[arc.vertex])
+                if (head[arc.vertex] == kSeen)
                 {
                     throw std::invalid_argument("EulerTourTree: the edges must form a forest");
                 }
 #endif
-                visited[arc.vertex] = true;
-                order.push_back(arc.dart);
+                order.push_back(base + index);
                 order.push_back(arc.vertex + 1);
-                const auto opposite = base + ((arc.dart - base) ^ 1);
-                stack.push_back({head[arc.vertex], opposite});
+                const auto opposite = index ^ 1;
+                darts_.insert_parent(arc.vertex, arcs[opposite].vertex, base + (index & ~1));
+                stack.push_back({std::exchange(head[arc.vertex], kSeen), opposite});
             }
             static_cast<void>(build_tour(order, 0));
         }
@@ -491,7 +544,7 @@ class EulerTourTree
 
 public:
     explicit EulerTourTree(int n, std::span<const T> initial = {})
-        : vertices_(n), nodes_(capacity(n, initial.size())), lazy_(nodes_.size()),
+        : vertices_(n), nodes_(capacity(n, initial.size())), lazy_(static_cast<std::size_t>(n) + 1),
           darts_(static_cast<std::size_t>(n)), next_dart_(static_cast<std::size_t>(n) + 1)
     {
         reserve_work();
@@ -539,7 +592,6 @@ public:
         lazy_.swap(other.lazy_);
         darts_.swap(other.darts_);
         available_.swap(other.available_);
-        ancestors_.swap(other.ancestors_);
     }
 
     int size() const noexcept
@@ -579,7 +631,7 @@ public:
             available_.pop_back();
         }
 
-        if (nodes_[v + 1].child[0] != 0 && nodes_[u + 1].count < nodes_[v + 1].count)
+        if (nodes_[v + 1].child[0] != 0 && (nodes_[u + 1].count & kCountMask) < (nodes_[v + 1].count & kCountMask))
         {
             std::swap(u, v);
         }
@@ -610,6 +662,10 @@ public:
     {
         check_vertex(u);
         check_vertex(v);
+        if (darts_.size() == 0)
+        {
+            return false;
+        }
         const auto outgoing = darts_.erase(u, v);
         if (outgoing == 0)
         {
@@ -630,11 +686,6 @@ public:
         concatenate(left, right);
         nodes_[outgoing] = Node{};
         nodes_[incoming] = Node{};
-        if (used_lazy_)
-        {
-            lazy_[outgoing] = Lazy{};
-            lazy_[incoming] = Lazy{};
-        }
         available_.push_back(outgoing);
         return true;
     }
@@ -642,7 +693,10 @@ public:
     T get(int v)
     {
         check_vertex(v);
-        splay(v + 1);
+        if (used_lazy_)
+        {
+            splay(v + 1);
+        }
         return nodes_[v + 1].value;
     }
 
@@ -657,7 +711,10 @@ public:
     T component_sum(int v)
     {
         check_vertex(v);
-        splay(v + 1);
+        if (nodes_[v + 1].parent != 0)
+        {
+            splay(v + 1);
+        }
         return nodes_[v + 1].sum;
     }
 
@@ -673,11 +730,26 @@ public:
     {
         check_vertex(v);
         check_vertex(parent);
-        const auto part = subtree_nodes(v, parent);
-        if (part.entry == 0)
+        const auto base = darts_.find(v, parent);
+        if (base == 0)
         {
             return std::nullopt;
         }
+        if (darts_.leaf(v))
+        {
+            return get(v);
+        }
+        if (darts_.leaf(parent))
+        {
+            // 葉の印を根へ移せば、その葉以外の頂点は左右の部分木に分かれる。
+            const int root = parent + 1;
+            splay(root);
+            const auto &node = nodes_[root];
+            T result = nodes_[node.child[0]].sum;
+            result += nodes_[node.child[1]].sum;
+            return result;
+        }
+        const auto part = subtree_nodes(v, parent, base);
         T result = nodes_[part.first].sum;
         result += nodes_[part.second].sum;
         return result;
@@ -687,11 +759,28 @@ public:
     {
         check_vertex(v);
         check_vertex(parent);
-        const auto part = subtree_nodes(v, parent);
-        if (part.entry == 0)
+        const auto base = darts_.find(v, parent);
+        if (base == 0)
         {
             return false;
         }
+        if (darts_.leaf(v))
+        {
+            add(v, delta);
+            return true;
+        }
+        if (darts_.leaf(parent))
+        {
+            const int root = parent + 1;
+            splay(root);
+            const auto &node = nodes_[root];
+            used_lazy_ = true;
+            apply(node.child[0], delta);
+            apply(node.child[1], delta);
+            pull(root);
+            return true;
+        }
+        const auto part = subtree_nodes(v, parent, base);
         used_lazy_ = true;
         apply(part.first, delta);
         apply(part.second, delta);

@@ -79,6 +79,19 @@ class SelectionTests(unittest.TestCase):
         self.entries[1]["libraries"] = ["Math/Polynomial.cpp"]
         self.assertEqual(self.choose("Math/NTT.cpp")["selected_ids"], ["alpha", "beta"])
 
+    def test_graph_bundles_select_embedded_consumers(self):
+        self.entries[0]["libraries"] = ["Graph/Dynamic_Steiner_Subtree.cpp"]
+        self.entries[1]["libraries"] = ["Graph/Dynamic_Tree_Distances.cpp"]
+        self.entries[2]["libraries"] = ["Graph/Tree_Mo.cpp"]
+        self.write("Algorithm/Mo.cpp", "")
+        self.entries.append(dict(self.entries[0], id="sources", libraries=[
+            "DataStructure/Hierarchical_Bitset.cpp", "DataStructure/Fenwick_Tree.cpp", "Graph/LCA.cpp",
+        ]))
+        self.assertEqual(self.choose("DataStructure/Hierarchical_Bitset.cpp")["selected_ids"], ["alpha", "sources"])
+        self.assertEqual(self.choose("DataStructure/Fenwick_Tree.cpp")["selected_ids"], ["alpha", "beta", "sources"])
+        self.assertEqual(self.choose("Graph/LCA.cpp")["selected_ids"], ["alpha", "beta", "gamma", "sources"])
+        self.assertEqual(self.choose("Algorithm/Mo/components/body.inc")["selected_ids"], ["gamma"])
+
     def test_shared_renderer_profile_and_vendor_select_all(self):
         for path in ("Scripts/prepare_verify.py", "Scripts/ci_compile_profiles.py",
                      "Verify/current/vendor/atcoder/modint.hpp"):
