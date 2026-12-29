@@ -245,6 +245,8 @@
 | [dynamic\_union\_find](submissions/dynamic_union_find.cpp) | [Library Checker](https://judge.yosupo.jp/problem/unionfind) | 現行AC | [AC](https://judge.yosupo.jp/submission/421073) | 25 ms |
 | [dynamic\_wavelet\_matrix\_frequency](submissions/dynamic_wavelet_matrix_frequency.cpp) | [Library Checker](https://judge.yosupo.jp/problem/point_set_range_frequency) | 現行AC | [AC](https://judge.yosupo.jp/submission/422773) | 804 ms |
 | [dynamic\_wavelet\_matrix\_order\_statistics](submissions/dynamic_wavelet_matrix_order_statistics.cpp) | [AtCoder](https://atcoder.jp/contests/abc241/tasks/abc241_d) | 現行AC | [AC](https://atcoder.jp/contests/abc241/submissions/81385635) | 299 ms |
+| [dynamic\_weighted\_tree\_diameter](submissions/dynamic_weighted_tree_diameter.cpp) | [AtCoder](https://atcoder.jp/contests/abc460/tasks/abc460_f) | 現行AC | [AC](https://atcoder.jp/contests/abc460/submissions/81741293) | 166 ms |
+| [dynamic\_weighted\_tree\_diameter\_local](submissions/dynamic_weighted_tree_diameter_local.cpp) | ローカル | ローカル補足 | — | — |
 | [edge\_removal\_distances](submissions/edge_removal_distances.cpp) | [AtCoder](https://atcoder.jp/contests/abc218/tasks/abc218_f) | 現行AC | [AC](https://atcoder.jp/contests/abc218/submissions/81192176) | 14 ms |
 | [edit\_alignment\_sequence\_matching](submissions/edit_alignment_sequence_matching.cpp) | [AtCoder](https://atcoder.jp/contests/abc185/tasks/abc185_e) | 現行AC | [AC](https://atcoder.jp/contests/abc185/submissions/81636833) | 10 ms |
 | [edit\_distance](submissions/edit_distance.cpp) | [AOJ](https://onlinejudge.u-aizu.ac.jp/problems/DPL_1_E) | 現行AC | [AC](https://onlinejudge.u-aizu.ac.jp/solutions/problem/DPL_1_E/review/11870195/reinsirk/C%2B%2B23) | 0 ms |

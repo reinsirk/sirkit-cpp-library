@@ -73,6 +73,7 @@
 - [木上の Mo 法](tree_mo.md)
 - [部分木の集計（DSU on tree）](dsu_on_tree.md)
 - [木の根からのパスが覆う辺の重み](tree_path_coverage.md)
+- [辺の重みを更新できる木の直径](dynamic_weighted_tree_diameter.md)
 
 ## データ構造
 

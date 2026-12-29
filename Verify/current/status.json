@@ -6002,6 +6002,49 @@
       }
     },
     {
+      "id": "dynamic_weighted_tree_diameter",
+      "title": "ABC460 F - Farthest Pair Query",
+      "status": "current_ac",
+      "judge": "atcoder.jp",
+      "problem_url": "https://atcoder.jp/contests/abc460/tasks/abc460_f",
+      "libraries": [
+        "Graph/Dynamic_Weighted_Tree_Diameter.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Dynamic_Weighted_Tree_Diameter.cpp": "54d67b08da252dcfddc07a1a322c1cd02ca19c827a9d6836c58da871e60989df"
+      },
+      "submission": "Verify/current/submissions/dynamic_weighted_tree_diameter.cpp",
+      "submission_sha256": "eb3b49604361541b68f9d03efaaa4edefc2026aac1d7a1c39583d9b4c53f6f0a",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true,
+      "judgement": {
+        "status": "AC",
+        "url": "https://atcoder.jp/contests/abc460/submissions/81741293",
+        "submission_sha256": "eb3b49604361541b68f9d03efaaa4edefc2026aac1d7a1c39583d9b4c53f6f0a",
+        "source_match": "atcoder_user_confirmed",
+        "time_ms": 166
+      }
+    },
+    {
+      "id": "dynamic_weighted_tree_diameter_local",
+      "title": "CEOI 2019 Day 1 - Dynamic Diameter",
+      "status": "local_only",
+      "judge": "local",
+      "problem_url": null,
+      "libraries": [
+        "Graph/Dynamic_Weighted_Tree_Diameter.cpp"
+      ],
+      "source_hashes": {
+        "Graph/Dynamic_Weighted_Tree_Diameter.cpp": "54d67b08da252dcfddc07a1a322c1cd02ca19c827a9d6836c58da871e60989df"
+      },
+      "submission": "Verify/current/submissions/dynamic_weighted_tree_diameter_local.cpp",
+      "submission_sha256": "7cd76330dc80cbaf7a8e5ab3d52170318ebd949ff6c3b975ae9885e4bc7666c0",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true
+    },
+    {
       "id": "edge_removal_distances",
       "title": "Blocked Roads",
       "status": "current_ac",
@@ -23305,12 +23348,12 @@
     }
   ],
   "counts": {
-    "current_ac": 837,
+    "current_ac": 838,
     "source_changed": 17,
     "tests_changed": 0,
     "unsubmitted": 0,
     "non_ac": 0,
-    "local_only": 72
+    "local_only": 73
   },
   "orphan_judgement_ids": []
 }
