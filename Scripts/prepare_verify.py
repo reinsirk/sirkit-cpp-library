@@ -225,12 +225,20 @@ def collect(judged_ids: Collection[str] | None = None) -> list[dict]:
     return entries
 
 
+def exceeds_aoj_budget(entry: dict, data: bytes) -> bool:
+    # 提出フォームでの改行変換も見込み、AOJ向けには3万バイト以内を目安にする。
+    return (urlsplit(entry.get("problem_url") or "").hostname in {"onlinejudge.u-aizu.ac.jp", "judge.u-aizu.ac.jp"}
+            and len(data) + data.count(b"\n") > 30_000)
+
+
 def exceeds_yukicoder_limit(entry: dict, data: bytes) -> bool:
     return (urlsplit(entry.get("problem_url") or "").hostname == "yukicoder.me"
             and len(data) + data.count(b"\n") > 128 * 1024)
 
 
 def check_submission_size(entry: dict, data: bytes, *, online: bool = True) -> None:
+    if online and exceeds_aoj_budget(entry, data):
+        raise ValueError("AOJ提出コードがCRLF換算で30,000バイトを超えています: " + entry["id"])
     if online and exceeds_yukicoder_limit(entry, data):
         raise ValueError("yukicoder提出コードがCRLF換算で128 KiBを超えています: " + entry["id"])
     if len(data) > 512 * 1024:
@@ -288,7 +296,7 @@ def render(entry: dict, *, skip_runtime_checks: bool | None = None,
         return data
 
     data = encode(text)
-    if skip_runtime_checks and exceeds_yukicoder_limit(entry, data):
+    if skip_runtime_checks and (exceeds_yukicoder_limit(entry, data) or exceeds_aoj_budget(entry, data)):
         data = encode(compact_submission(text))
     check_submission_size(entry, data, online=skip_runtime_checks)
     return data, hashes

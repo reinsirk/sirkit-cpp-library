@@ -75,6 +75,24 @@ class CompileSettingsTests(unittest.TestCase):
         self.entry["problem_url"] = "https://atcoder.jp/contests/example"
         self.assertIn(b"padding", self.render())
 
+    def test_aoj_compacts_online_source_only_and_checks_crlf(self):
+        for host in ("onlinejudge.u-aizu.ac.jp", "judge.u-aizu.ac.jp"):
+            self.entry.update(problem_url=f"https://{host}/problems/GRL_1_C", stamp_submission="line")
+            verify.check_submission_size(self.entry, b"x\n" * 10000)
+            with self.assertRaisesRegex(ValueError, "AOJ"):
+                verify.check_submission_size(self.entry, b"x\n" * 10000 + b"x")
+            name = self.entry["libraries"][0]
+            self.write(name, "// padding\n")
+            self.assertIn(b"padding", self.render())
+            self.write(name, "// padding\n" * 3000)
+            self.assertIn(b"padding", self.render(skip_runtime_checks=False))
+            data = self.render()
+            self.assertNotIn(b"padding", data)
+            self.assertLessEqual(len(data) + data.count(b"\n"), 30000)
+            self.write(name, 'auto s = "' + "a" * 30000 + '";\n')
+            with self.assertRaisesRegex(ValueError, "AOJ"):
+                self.render()
+
     def test_yukicoder_rejects_oversized_literal(self):
         self.entry["problem_url"] = "https://yukicoder.me/problems/no/2583"
         self.write(self.entry["libraries"][0], 'auto s = "' + "a" * 131072 + '";\n')
