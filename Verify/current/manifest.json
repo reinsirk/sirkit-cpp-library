@@ -184806,96 +184806,134 @@
       "submission_urls": [
         "https://atcoder.jp/contests/abc434/submissions/81193575",
         "https://atcoder.jp/contests/abc434/submissions/81385806",
-        "https://atcoder.jp/contests/abc434/submissions/81728763"
+        "https://atcoder.jp/contests/abc434/submissions/81728763",
+        "https://atcoder.jp/contests/abc434/submissions/81752546"
       ],
       "stamp_submission": "line",
       "group": "lexicographic_concatenation_20261128",
       "judge_record": {
         "id": "lexicographic_concatenation_second",
         "status": "AC",
-        "url": "https://atcoder.jp/contests/abc434/submissions/81728763",
+        "url": "https://atcoder.jp/contests/abc434/submissions/81752546",
         "url_kind": "submission",
         "problem_url": "https://atcoder.jp/contests/abc434/tasks/abc434_f",
-        "checked_at_utc": "2026-12-27T18:09:59.386756+00:00",
+        "checked_at_utc": "2026-12-29T14:44:50.774071+00:00",
         "matched_current_generation": true,
         "needs_resubmission": false,
         "source_hashes": {
-          "String/Lexicographic_Concatenation.cpp": "4fe845f2459ad3844fbf6896263e516248093160112ccc18380d92f0df3ba141"
+          "String/Lexicographic_Concatenation.cpp": "5971e4bac137ae21ab03ad395c8fa91b1e83635e2699d63028fc682d7981a446"
         },
         "driver_sha256": "0c3d4a77888c4176a2d8eba6a712ea73baa0fb7180ec3b3f6011cf420f73254f",
         "support_source_hashes": {
           "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
         },
-        "submission_sha256": "e50f0cd8c9ecc83f3ef1a8da1870570fa911af8c010195b4cb311aef37a67ffa",
-        "submitted_stamp_sha256": "02bc4c4da5ad9f2e73345a2db01e8a919120575ff15fef3dbe11c723836f68d8",
+        "submission_sha256": "dfb4b496bd4b24c79897dfd42e50b8b250c10f21272c76df1e5e0c2b2983e106",
+        "submitted_stamp_sha256": "e2f2967c13c24cee95565d9ddb7c27abcfafc2d176f025dcbe879eaa976c2c0c",
         "user": "reinsirk",
         "submission_url_evidence": "user_annotation_in_local_submission_file",
-        "submitted_file_lf_sha256": "6bb29076cd65d3fd437d2c76a9beb86cac31e89e3945e470bae96beedc6691ee",
-        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc434/submissions/81385806",
-        "submission_time": "2026-12-28T03:04:18+09:00",
+        "submitted_file_lf_sha256": "8fc8a3583c89dbb18cf3fcac8df6623f6a3abf19acb60202900798de10064035",
+        "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc434/submissions/81728763",
+        "submission_time": "2026-12-29T23:34:02+09:00",
         "language": "C++23 (GCC 15.2.0)",
         "score": 575,
-        "time_ms": 346,
-        "memory_kib": 51652,
-        "code_bytes": 54397,
+        "time_ms": 41,
+        "memory_kib": 25484,
+        "code_bytes": 24200,
         "evidence_kind": "atcoder_user_confirmed",
         "code_length_matches_local_crlf": true,
         "submitted_source_downloaded": false,
-        "evidence_image_sha256": "25aa1d5034ab5903a14877e97ade8e3a25cd7a5809039fcecce3169ac1346ed2",
+        "evidence_image_sha256": "0f85d57f30f6933432878a262379fd55ff28a3f871cf33400b5fee856322bceb",
+        "source_match_method": "user_confirmed_stamp_and_code_length",
+        "source_match": "利用者が提示したAC画面の問題、Verify-SHA256、コード長を提出時の生成コードと照合。提出全文は未取得。",
         "history": [
           {
             "id": "lexicographic_concatenation_second",
             "status": "AC",
-            "url": "https://atcoder.jp/contests/abc434/submissions/81385806",
+            "url": "https://atcoder.jp/contests/abc434/submissions/81728763",
             "url_kind": "submission",
             "problem_url": "https://atcoder.jp/contests/abc434/tasks/abc434_f",
-            "submission_time": "2026-12-10T15:05:57+09:00",
+            "checked_at_utc": "2026-12-27T18:09:59.386756+00:00",
+            "matched_current_generation": true,
+            "needs_resubmission": false,
+            "source_hashes": {
+              "String/Lexicographic_Concatenation.cpp": "4fe845f2459ad3844fbf6896263e516248093160112ccc18380d92f0df3ba141"
+            },
+            "driver_sha256": "0c3d4a77888c4176a2d8eba6a712ea73baa0fb7180ec3b3f6011cf420f73254f",
+            "support_source_hashes": {
+              "Verify/current/common/fast_io.hpp": "87641ba841cb2c15df2886c1289b45df20c6925cb6cf78506d505fa7a70f2aab"
+            },
+            "submission_sha256": "e50f0cd8c9ecc83f3ef1a8da1870570fa911af8c010195b4cb311aef37a67ffa",
+            "submitted_stamp_sha256": "02bc4c4da5ad9f2e73345a2db01e8a919120575ff15fef3dbe11c723836f68d8",
+            "user": "reinsirk",
+            "submission_url_evidence": "user_annotation_in_local_submission_file",
+            "submitted_file_lf_sha256": "6bb29076cd65d3fd437d2c76a9beb86cac31e89e3945e470bae96beedc6691ee",
+            "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc434/submissions/81385806",
+            "submission_time": "2026-12-28T03:04:18+09:00",
             "language": "C++23 (GCC 15.2.0)",
             "score": 575,
-            "time_ms": 384,
-            "memory_kib": 51516,
-            "code_bytes": 44192,
+            "time_ms": 346,
+            "memory_kib": 51652,
+            "code_bytes": 54397,
             "evidence_kind": "atcoder_user_confirmed",
-            "evidence_image_sha256": "50b5b501fb0998abd085af80893c415f95f4114f6a3c6ed8e9a7506243c79c4f",
-            "submission_url_evidence": "user_annotation_in_local_submission_file",
-            "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc434/submissions/81193575",
-            "submitted_stamp_sha256": "6ac9b4a6d2a2d386ed1e97c330da3ae880083479b1bfdee0669a8ce8306d99e5",
             "code_length_matches_local_crlf": true,
             "submitted_source_downloaded": false,
-            "submission_sha256": "a87b9fb4d1cc7964644c65e0fe3ba548e0f4bd99b125c1ec63cb096b91f8a938",
-            "source_hashes": {
-              "String/Lexicographic_Concatenation.cpp": "03851209d26124e9d882e24dfc811d431c1c65bdd129294754f52aa62d990fcb"
-            },
-            "reconstructed_submission_sha256": "6a4b63d76f8b8dfbe3af840f106bbad99101997466fc289f0a36b43bfdb54658",
+            "evidence_image_sha256": "25aa1d5034ab5903a14877e97ade8e3a25cd7a5809039fcecce3169ac1346ed2",
             "history": [
               {
                 "id": "lexicographic_concatenation_second",
                 "status": "AC",
-                "url": "https://atcoder.jp/contests/abc434/submissions/81193575",
+                "url": "https://atcoder.jp/contests/abc434/submissions/81385806",
                 "url_kind": "submission",
-                "submission_time": "2026-11-30T04:40:18+09:00",
+                "problem_url": "https://atcoder.jp/contests/abc434/tasks/abc434_f",
+                "submission_time": "2026-12-10T15:05:57+09:00",
                 "language": "C++23 (GCC 15.2.0)",
                 "score": 575,
-                "code_bytes": 43988,
-                "submission_sha256": "4058393168355e546453a9faa9e4f2e5440108a448a830d2a604185f0e635bf0",
-                "submitted_stamp_sha256": "901fc400bd6f296e426313a3cd842271e0fbc86ddc3656b69f32e34f0dbf5e69",
+                "time_ms": 384,
+                "memory_kib": 51516,
+                "code_bytes": 44192,
                 "evidence_kind": "atcoder_user_confirmed",
-                "evidence_image_sha256": "643cf30280a5551a2056d966c4a2a356f1bece0ec6dd7ca7ae59eb4dcb7bf4f9",
-                "submission_url_evidence": "local_submission_annotation",
+                "evidence_image_sha256": "50b5b501fb0998abd085af80893c415f95f4114f6a3c6ed8e9a7506243c79c4f",
+                "submission_url_evidence": "user_annotation_in_local_submission_file",
+                "embedded_submission_url_at_upload": "https://atcoder.jp/contests/abc434/submissions/81193575",
+                "submitted_stamp_sha256": "6ac9b4a6d2a2d386ed1e97c330da3ae880083479b1bfdee0669a8ce8306d99e5",
                 "code_length_matches_local_crlf": true,
-                "time_ms": 374,
-                "memory_kib": 51716
+                "submitted_source_downloaded": false,
+                "submission_sha256": "a87b9fb4d1cc7964644c65e0fe3ba548e0f4bd99b125c1ec63cb096b91f8a938",
+                "source_hashes": {
+                  "String/Lexicographic_Concatenation.cpp": "03851209d26124e9d882e24dfc811d431c1c65bdd129294754f52aa62d990fcb"
+                },
+                "reconstructed_submission_sha256": "6a4b63d76f8b8dfbe3af840f106bbad99101997466fc289f0a36b43bfdb54658",
+                "history": [
+                  {
+                    "id": "lexicographic_concatenation_second",
+                    "status": "AC",
+                    "url": "https://atcoder.jp/contests/abc434/submissions/81193575",
+                    "url_kind": "submission",
+                    "submission_time": "2026-11-30T04:40:18+09:00",
+                    "language": "C++23 (GCC 15.2.0)",
+                    "score": 575,
+                    "code_bytes": 43988,
+                    "submission_sha256": "4058393168355e546453a9faa9e4f2e5440108a448a830d2a604185f0e635bf0",
+                    "submitted_stamp_sha256": "901fc400bd6f296e426313a3cd842271e0fbc86ddc3656b69f32e34f0dbf5e69",
+                    "evidence_kind": "atcoder_user_confirmed",
+                    "evidence_image_sha256": "643cf30280a5551a2056d966c4a2a356f1bece0ec6dd7ca7ae59eb4dcb7bf4f9",
+                    "submission_url_evidence": "local_submission_annotation",
+                    "code_length_matches_local_crlf": true,
+                    "time_ms": 374,
+                    "memory_kib": 51716
+                  }
+                ]
               }
             ]
           }
         ]
       },
       "source_hashes": {
-        "String/Lexicographic_Concatenation.cpp": "4fe845f2459ad3844fbf6896263e516248093160112ccc18380d92f0df3ba141"
+        "String/Lexicographic_Concatenation.cpp": "5971e4bac137ae21ab03ad395c8fa91b1e83635e2699d63028fc682d7981a446"
       },
-      "submission_sha256": "e50f0cd8c9ecc83f3ef1a8da1870570fa911af8c010195b4cb311aef37a67ffa",
+      "submission_sha256": "dfb4b496bd4b24c79897dfd42e50b8b250c10f21272c76df1e5e0c2b2983e106",
       "submission": "Verify/current/submissions/lexicographic_concatenation_second.cpp",
-      "bytes": 52880,
+      "bytes": 23534,
       "judge_status": "AC",
       "acl_external_dependency": false,
       "skip_runtime_checks": true,

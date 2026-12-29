@@ -440,7 +440,7 @@
 | [lcm\_spanning\_tree\_yuki3827](submissions/lcm_spanning_tree_yuki3827.cpp) | [Yukicoder](https://yukicoder.me/problems/no/3827) | 現行AC | [AC](https://yukicoder.me/submissions/1203730) | 109 ms |
 | [lcs\_automaton](submissions/lcs_automaton.cpp) | [AtCoder](https://atcoder.jp/contests/abc391/tasks/abc391_g) | 現行AC | [AC](https://atcoder.jp/contests/abc391/submissions/81728759) | 2 ms |
 | [lcs\_sequence](submissions/lcs_sequence.cpp) | [AtCoder](https://atcoder.jp/contests/dp/tasks/dp_f) | 現行AC | [AC](https://atcoder.jp/contests/dp/submissions/81105320) | 33 ms |
-| [lexicographic\_concatenation\_second](submissions/lexicographic_concatenation_second.cpp) | [AtCoder](https://atcoder.jp/contests/abc434/tasks/abc434_f) | 現行AC | [AC](https://atcoder.jp/contests/abc434/submissions/81728763) | 346 ms |
+| [lexicographic\_concatenation\_second](submissions/lexicographic_concatenation_second.cpp) | [AtCoder](https://atcoder.jp/contests/abc434/tasks/abc434_f) | 現行AC | [AC](https://atcoder.jp/contests/abc434/submissions/81752546) | 41 ms |
 | [lexicographic\_shortest\_path](submissions/lexicographic_shortest_path.cpp) | [Yukicoder](https://yukicoder.me/problems/no/160) | 現行AC | [AC](https://yukicoder.me/submissions/1203206) | 3 ms |
 | [lexicographic\_string\_shuffle](submissions/lexicographic_string_shuffle.cpp) | [Yukicoder](https://yukicoder.me/problems/no/205) | 現行AC | [AC](https://yukicoder.me/submissions/1208744) | 1 ms |
 | [lexicographic\_subsequence](submissions/lexicographic_subsequence.cpp) | [AtCoder](https://atcoder.jp/contests/typical90/tasks/typical90_f) | 現行AC | [AC](https://atcoder.jp/contests/typical90/submissions/81193577) | 2 ms |

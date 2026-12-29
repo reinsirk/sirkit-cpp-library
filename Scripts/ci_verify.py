@@ -94,7 +94,6 @@ EMBEDDED_DEPENDENTS = {
     "String/Suffix_Array.cpp": {"String/Substring_Index.cpp", "String/Multi_String_Longest_Common_Substring.cpp",
                                 "String/Suffix_Tree.cpp", "String/Substring_Comparison.cpp", "String/Cyclic_Rotation_Order.cpp",
                                 "String/Lexicographic_String_Shuffle.cpp"},
-    "String/Substring_Comparison.cpp": {"String/Lexicographic_Concatenation.cpp"},
     "DataStructure/Static_Range_Minimum.cpp": {"String/Substring_Comparison.cpp"},
     "String/Aho_Corasick.cpp": {"String/Dictionary_Segmenter.cpp", "String/Pattern_Avoidance.cpp"},
     "Math/Linear_Recurrence.cpp": {"String/Pattern_Avoidance.cpp"},

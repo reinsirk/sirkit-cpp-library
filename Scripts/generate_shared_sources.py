@@ -144,9 +144,7 @@ COMPOSITE_BUNDLES = {
     "Math/Ferrers_Rook.cpp": (
         ("Math/Newton_Basis.cpp", "Newton基底変換"),
     ),
-    "String/Lexicographic_Concatenation.cpp": (
-        ("String/Substring_Comparison.cpp", "部分文字列比較"),
-    ),
+    "String/Lexicographic_Concatenation.cpp": (),
     "Math/Xor_Convolution_Without_Division.cpp": (
         ("Math/Zeta/Bitwise_Convolution.cpp", "集合の畳み込み"),
     ),
