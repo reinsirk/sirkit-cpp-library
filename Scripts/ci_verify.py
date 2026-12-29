@@ -44,7 +44,7 @@ EMBEDDED_DEPENDENTS = {
     "Algorithm/Monge_Optimization.cpp": {"Geometry/All_Furthest_Neighbors.cpp", "Algorithm/Concave_Min_Plus_Convolution.cpp"},
     "Algorithm/Nonadjacent_Selection.cpp": {"Algorithm/Disjoint_Subarray_Max_Sum.cpp"},
     "DataStructure/Link_Cut_Tree.cpp": {"Graph/Incremental_Minimum_Spanning_Forest.cpp"},
-    "DataStructure/Fenwick_Tree.cpp": {"Algorithm/Josephus.cpp", "Algorithm/Inversion_Limited_Partitions.cpp", "Algorithm/Subarray_Sum_Counts.cpp", "Geometry/Chord_Crossing_Queries.cpp", "Algorithm/Dominance_Counts.cpp", "Algorithm/Cyclic_Inversion_Statistics.cpp", "DataStructure/Range_Fenwick_Tree.cpp", "Algorithm/Permutation_Order.cpp",
+    "DataStructure/Fenwick_Tree.cpp": {"Algorithm/Josephus.cpp", "Algorithm/Inversion_Limited_Partitions.cpp", "Algorithm/Subarray_Sum_Counts.cpp", "Geometry/Chord_Crossing_Queries.cpp", "Algorithm/Dominance_Counts.cpp", "DataStructure/Range_Fenwick_Tree.cpp", "Algorithm/Permutation_Order.cpp",
                                       "Geometry/Orthogonal_Polygon_Coverage.cpp", "String/Offline_Prefix_Lcp_Sum.cpp",
                                       "Algorithm/Adjacent_Swap_Parity.cpp",
                                       "DataStructure/Range_Add_Range_Gcd.cpp", "Algorithm/Multiset_Permutation.cpp",

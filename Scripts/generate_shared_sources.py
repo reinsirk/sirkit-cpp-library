@@ -33,7 +33,6 @@ BUNDLES = {
     "Algorithm/Adjacent_Swap_Distance.cpp": ("Algorithm/Range_Inversions.cpp", "転倒数"),
     "Algorithm/Disjoint_Subarray_Max_Sum.cpp": ("Algorithm/Nonadjacent_Selection.cpp", "非隣接選択"),
     "Algorithm/Bounded_Zigzag_Subsequence.cpp": ("DataStructure/Segment_Tree.cpp", "Segment Tree"),
-    "Algorithm/Cyclic_Inversion_Statistics.cpp": ("DataStructure/Fenwick_Tree.cpp", "Fenwick木"),
     "Algorithm/Interval_Cover_Subsets.cpp": ("DataStructure/Lazy_Segment_Tree.cpp", "遅延セグメント木"),
     "Algorithm/Rectangle_LIS.cpp": ("Algorithm/Static_Range_LIS.cpp", "静的区間の最長増加部分列"),
     "Algorithm/Dynamic_LIS.cpp": ("Algorithm/Static_Range_LIS.cpp", "静的区間の最長増加部分列"),
