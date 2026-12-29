@@ -4,13 +4,14 @@
 // ドキュメント: https://github.com/reinsirk/sirkit-cpp-library/blob/main/Document/dynamic_steiner_subtree.md
 //
 // API一覧
-// DynamicSteinerSubtree(n,edges,root=0): 頂点0..n-1の単純無向木。辺を1回ずつ指定し、最初はすべて未マーク。
-// B=ceil(n/32)としてO(n+B log(B+1))時間・領域。
-// set_marked(v,marked=true): マークの有無を設定。toggle(v): 反転して新しい状態を返す。各O(log(n+1))。
-// steiner_vertices(): 全マーク済み頂点を含む最小連結部分木の頂点数。マークなしなら0。O(1)。
-// steiner_vertices(v,root): rootを根としたvの部分木内のマーク済み頂点に限定。O(log(n+1))。
-// marked(v)/size(): マークの有無/木全体の頂点数。各O(1)。
-// コピーした木のマークは独立。コピーはO(n)、ムーブ構築はO(1)。
+// DynamicSteinerSubtree(n,edges,root=0): 頂点番号が0始まりの無向木。各辺は1回ずつ指定する。
+// B=ceil(n/32) とすると、構築時間・領域は O(1+n+B log(B+1))。最初は全頂点が未マーク。
+// set_marked(v,marked=true): マークの有無を設定。toggle(v): 反転して新しい状態を返す。各 O(log(n+1))。
+// steiner_vertices(): マークした全頂点を結ぶ最小の部分木の頂点数。マークがなければ0。O(1)。
+// steiner_vertices(v,root): rootを根としたvの部分木で、マークした頂点だけを対象にする。O(log(n+1))。
+// marked(v)/size(): マークの有無と木全体の頂点数をそれぞれ O(1) で返す。
+// コピー後のマークは独立。コピーは O(n+1)、ムーブ構築は O(1)。移動元は空。
+// 同梱のLCA、HierarchicalBitset、FenwickTreeは各原本のAPI一覧を参照。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
@@ -19,8 +20,11 @@
 #include <cstdint>
 #include <limits>
 #include <memory>
-#include <stdexcept>
+#include <optional>
 #include <span>
+#include <stdexcept>
+#include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -583,6 +587,487 @@ public:
 
 #endif
 
+#ifndef SIRKIT_HIERARCHICAL_BITSET_DEFINED
+#define SIRKIT_HIERARCHICAL_BITSET_DEFINED
+
+class HierarchicalBitset
+{
+public:
+    explicit HierarchicalBitset(std::size_t n = 0) : length_(n)
+    {
+        for (auto bits = length_; bits != 0;)
+        {
+            const auto words = ((bits - 1) >> 6) + 1;
+            levels_.emplace_back(words, 0);
+            if (words == 1)
+            {
+                break;
+            }
+            bits = words;
+        }
+    }
+
+    explicit HierarchicalBitset(std::string_view bits) : HierarchicalBitset(bits.size())
+    {
+        for (std::size_t i = 0; i < length_; ++i)
+        {
+            const char digit = bits[i];
+#ifndef SKIP_RUNTIME_CHECKS
+            if (digit != '0' && digit != '1')
+            {
+                throw std::invalid_argument("HierarchicalBitset: invalid digit");
+            }
+#endif
+            if (digit == '1')
+            {
+                SetBit(levels_[0], i);
+                ++count_;
+            }
+        }
+        for (std::size_t level = 1; level < levels_.size(); ++level)
+        {
+            const auto &lower = levels_[level - 1];
+            auto &current = levels_[level];
+            for (std::size_t word = 0; word < lower.size(); ++word)
+            {
+                if (lower[word] != 0)
+                {
+                    SetBit(current, word);
+                }
+            }
+        }
+    }
+
+    HierarchicalBitset(const HierarchicalBitset &) = default;
+
+    HierarchicalBitset(HierarchicalBitset &&other) noexcept
+        : levels_(std::move(other.levels_)), length_(std::exchange(other.length_, 0)),
+          count_(std::exchange(other.count_, 0))
+    {
+        other.levels_.clear();
+    }
+
+    HierarchicalBitset &operator=(HierarchicalBitset other) noexcept
+    {
+        levels_.swap(other.levels_);
+        std::swap(length_, other.length_);
+        std::swap(count_, other.count_);
+        return *this;
+    }
+
+    [[nodiscard]] std::size_t size() const noexcept
+    {
+        return length_;
+    }
+
+    [[nodiscard]] std::size_t count() const noexcept
+    {
+        return count_;
+    }
+
+    [[nodiscard]] bool empty() const noexcept
+    {
+        return count_ == 0;
+    }
+
+    [[nodiscard]] bool contains(std::size_t position) const
+    {
+        CheckPosition(position);
+        return (levels_[0][position >> 6] & Mask(position)) != 0;
+    }
+
+    bool insert(std::size_t position)
+    {
+        return Change<true>(position);
+    }
+
+    bool erase(std::size_t position)
+    {
+        return Change<false>(position);
+    }
+
+    [[nodiscard]] std::optional<std::size_t> next(std::size_t from) const noexcept
+    {
+        if (from >= length_)
+        {
+            return std::nullopt;
+        }
+        return Find<true>(from);
+    }
+
+    [[nodiscard]] std::optional<std::size_t> prev(std::size_t from) const noexcept
+    {
+        if (length_ == 0)
+        {
+            return std::nullopt;
+        }
+        return Find<false>(std::min(from, length_ - 1));
+    }
+
+private:
+    using Word = std::uint64_t;
+    static constexpr Word kAll = ~Word{0};
+    std::vector<std::vector<Word>> levels_;
+    std::size_t length_, count_ = 0;
+
+    void CheckPosition([[maybe_unused]] std::size_t position) const
+    {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (position >= length_)
+        {
+            throw std::out_of_range("HierarchicalBitset: invalid position");
+        }
+#endif
+    }
+
+    static Word Mask(std::size_t position) noexcept
+    {
+        return Word{1} << (position & 63);
+    }
+
+    static void SetBit(std::vector<Word> &words, std::size_t position) noexcept
+    {
+        words[position >> 6] |= Mask(position);
+    }
+
+    template <bool Present>
+    bool Change(std::size_t position)
+    {
+        if (contains(position) == Present)
+        {
+            return false;
+        }
+        if constexpr (Present)
+        {
+            ++count_;
+        }
+        else
+        {
+            --count_;
+        }
+        for (auto &level : levels_)
+        {
+            auto &word = level[position >> 6];
+            if constexpr (Present)
+            {
+                const auto before = word;
+                word |= Mask(position);
+                if (before != 0)
+                {
+                    break;
+                }
+            }
+            else
+            {
+                word &= ~Mask(position);
+                if (word != 0)
+                {
+                    break;
+                }
+            }
+            position >>= 6;
+        }
+        return true;
+    }
+
+    template <bool Forward>
+    static unsigned SelectBit(Word word) noexcept
+    {
+        if constexpr (Forward)
+        {
+            return static_cast<unsigned>(std::countr_zero(word));
+        }
+        else
+        {
+            return static_cast<unsigned>(std::bit_width(word) - 1);
+        }
+    }
+
+    template <bool Forward>
+    std::size_t Descend(std::size_t level, std::size_t position) const noexcept
+    {
+        while (level > 0)
+        {
+            const auto word = levels_[--level][position];
+            position = (position << 6) | SelectBit<Forward>(word);
+        }
+        return position;
+    }
+
+    template <bool Forward>
+    std::optional<std::size_t> Find(std::size_t position) const noexcept
+    {
+        for (std::size_t level = 0; level < levels_.size(); ++level)
+        {
+            const auto block = position >> 6;
+            const auto &words = levels_[level];
+            if constexpr (Forward)
+            {
+                // 上位層で最後の語の直後を参照する場合がある。
+                if (block >= words.size())
+                {
+                    return std::nullopt;
+                }
+            }
+            const auto bit = position & 63;
+            const auto mask = Forward ? kAll << bit : kAll >> (63 - bit);
+            const auto available = words[block] & mask;
+            if (available != 0)
+            {
+                const auto found = (block << 6) | SelectBit<Forward>(available);
+                return Descend<Forward>(level, found);
+            }
+            if constexpr (Forward)
+            {
+                position = block + 1;
+            }
+            else
+            {
+                if (block == 0)
+                {
+                    return std::nullopt;
+                }
+                position = block - 1;
+            }
+        }
+        return std::nullopt;
+    }
+};
+
+#endif
+
+#ifndef SIRKIT_HLD_FENWICK_ACCESS_FORWARD_DEFINED
+#define SIRKIT_HLD_FENWICK_ACCESS_FORWARD_DEFINED
+namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_REWRITE_END_V1*/ { template<class Range> struct HldFenwickAccess; }
+#endif
+
+#ifndef SIRKIT_FENWICK_STORAGE_TYPE_DEFINED
+#define SIRKIT_FENWICK_STORAGE_TYPE_DEFINED
+namespace /*SIRKIT_NS_REWRITE_V1:D:cmVpbnNpcms6OmRldGFpbA==*/detail/*SIRKIT_NS_REWRITE_END_V1*/ {
+template<class T, bool = std::is_integral_v<T> && !std::is_same_v<T, bool>>
+struct FenwickStorage { using type = T; };
+template<class T>
+struct FenwickStorage<T, true> { using type = std::make_unsigned_t<T>; };
+}
+#endif
+
+#ifndef SIRKIT_FENWICK_TREE_DEFINED
+#define SIRKIT_FENWICK_TREE_DEFINED
+namespace detail {
+inline std::size_t CheckedFenwickStorageSize(std::size_t n, std::size_t limit) {
+    if (n > static_cast<std::size_t>(std::numeric_limits<int>::max()) || n >= limit)
+        throw std::length_error("FenwickTree: size");
+    return n == 0 ? 0 : n + 1;
+}
+}
+
+template<class T>
+class FenwickTree {
+    // HLD所有時の読取り専用接続。通常のFenwick操作には使わない。
+    using HldFenwickTag = void;
+    template<class> friend struct /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::HldFenwickAccess;
+    using Storage = typename /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::FenwickStorage<T>::type;
+    std::vector<Storage> tree_;
+    static constexpr bool can_pad = sizeof(Storage) == 8 && std::is_integral_v<T>;
+    struct SizeFromStorage {};
+    using StoredSize = std::conditional_t<can_pad, int, SizeFromStorage>;
+    [[no_unique_address]] StoredSize size_{};
+    static constexpr StoredSize stored_size(int n) noexcept {
+        if constexpr (can_pad) return n;
+        else return {};
+    }
+    // 大きな64ビット整数木では、512要素ごとに1要素空ける。
+    static constexpr bool uses_padding(std::size_t n) noexcept {
+        return can_pad && n >= (std::size_t{1} << 20);
+    }
+    template<bool Padded>
+    static constexpr std::size_t offset(std::size_t index) noexcept {
+        if constexpr (Padded) return index + (index >> 9);
+        else return index;
+    }
+    static decltype(auto) to_storage(const T& value) {
+        if constexpr (std::is_same_v<T, Storage>) return (value);
+        else return static_cast<Storage>(value);
+    }
+    static decltype(auto) from_storage(Storage& value) {
+        if constexpr (std::is_same_v<T, Storage>) return (value);
+        else return static_cast<T>(value);
+    }
+    static std::size_t checked_size(int n) {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (n < 0) throw std::invalid_argument("FenwickTree: negative size");
+#endif
+        return static_cast<std::size_t>(n);
+    }
+    static std::size_t storage_size(std::size_t n) {
+        const auto limit = std::vector<Storage>{}.max_size();
+        const auto ordinary = detail::CheckedFenwickStorageSize(n, limit);
+        if (!uses_padding(n)) return ordinary;
+        const auto extent = offset<true>(n);
+        if (extent >= limit)
+            throw std::length_error("FenwickTree: size");
+        return extent + 1;
+    }
+    static std::size_t lowbit(std::size_t x) noexcept { return x & (~x + 1); }
+    void check_index(int i) const {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (i < 0 || i >= size()) throw std::out_of_range("FenwickTree: index");
+#else
+        (void)i;
+#endif
+    }
+    void check_range(int l, int r) const {
+#ifndef SKIP_RUNTIME_CHECKS
+        if (l < 0 || l > r || r > size()) throw std::out_of_range("FenwickTree: range");
+#else
+        (void)l; (void)r;
+#endif
+    }
+    template<bool Padded>
+    Storage prefix(std::size_t r) const {
+        Storage result{};
+        for (; r; r -= lowbit(r)) result += tree_[offset<Padded>(r)];
+        return result;
+    }
+    Storage prefix_unchecked(std::size_t r) const {
+        if (uses_padding(static_cast<std::size_t>(size()))) return prefix<true>(r);
+        return prefix<false>(r);
+    }
+    template<bool Padded>
+    Storage get_node(std::size_t i) const {
+        auto node = i + 1;
+        Storage result = tree_[offset<Padded>(node)];
+        const auto begin = node - lowbit(node);
+        for (--node; node > begin; node -= lowbit(node)) result -= tree_[offset<Padded>(node)];
+        return result;
+    }
+    Storage get_unchecked(std::size_t i) const {
+        if (uses_padding(static_cast<std::size_t>(size()))) return get_node<true>(i);
+        return get_node<false>(i);
+    }
+    template<bool Padded>
+    void add_node(std::size_t i, std::size_t n, const Storage& delta) {
+        for (++i;;) {
+            tree_[offset<Padded>(i)] += delta;
+            const auto step = lowbit(i);
+            if (step > n - i) break;
+            i += step;
+        }
+    }
+    void add_unchecked(std::size_t i, const Storage& delta) {
+        const auto n = static_cast<std::size_t>(size());
+        if (uses_padding(n)) add_node<true>(i, n, delta);
+        else add_node<false>(i, n, delta);
+    }
+    template<bool Padded>
+    void build(const std::vector<T>& values) {
+        const auto n = values.size();
+        for (std::size_t i = 1; i <= n; ++i) {
+            tree_[offset<Padded>(i)] += to_storage(values[i - 1]);
+            const auto step = lowbit(i);
+            if (step <= n - i) tree_[offset<Padded>(i + step)] += tree_[offset<Padded>(i)];
+        }
+    }
+    template<bool Padded, class Skip>
+    int find_boundary(std::size_t n, Skip skip) const {
+        std::size_t index = 0;
+        Storage current{};
+        for (auto jump = std::bit_floor(n); jump; jump >>= 1) {
+            if (jump <= n - index) {
+                const auto next = index + jump;
+                Storage candidate = current + tree_[offset<Padded>(next)];
+                if (skip(candidate)) { current = std::move(candidate); index = next; }
+            }
+        }
+        return static_cast<int>(index);
+    }
+    std::vector<T> copy_nodes(std::size_t n) const {
+        if constexpr (can_pad) {
+            if (uses_padding(n)) {
+                std::vector<T> result;
+                result.reserve(n);
+                for (std::size_t i = 1; i <= n; ++i)
+                    result.push_back(static_cast<T>(tree_[offset<true>(i)]));
+                return result;
+            }
+        }
+        return std::vector<T>(tree_.begin() + 1, tree_.end());
+    }
+public:
+    FenwickTree() = default;
+    explicit FenwickTree(int n) : tree_(storage_size(checked_size(n)), Storage{}), size_(stored_size(n)) {}
+    template<class Values> requires std::is_same_v<Values, std::vector<T>>
+    explicit FenwickTree(const Values& values) : tree_(storage_size(values.size()), Storage{}), size_(stored_size(static_cast<int>(values.size()))) {
+        if (uses_padding(values.size())) build<true>(values);
+        else build<false>(values);
+    }
+    FenwickTree(const FenwickTree&) = default;
+    FenwickTree& operator=(const FenwickTree&) = default;
+    FenwickTree(FenwickTree&& other) noexcept : tree_(std::move(other.tree_)), size_(std::exchange(other.size_, StoredSize{})) { other.tree_.clear(); }
+    FenwickTree& operator=(FenwickTree&& other) noexcept {
+        if (this != &other) { tree_ = std::move(other.tree_); size_ = std::exchange(other.size_, StoredSize{}); other.tree_.clear(); }
+        return *this;
+    }
+    int size() const noexcept {
+        if constexpr (can_pad) return size_;
+        else return tree_.empty() ? 0 : static_cast<int>(tree_.size() - 1);
+    }
+    bool empty() const noexcept { return size() == 0; }
+    void add(int i, T delta) {
+        check_index(i);
+        add_unchecked(static_cast<std::size_t>(i), to_storage(delta));
+    }
+    T get(int i) const { check_index(i); return static_cast<T>(get_unchecked(static_cast<std::size_t>(i))); }
+    void set(int i, T value) {
+        check_index(i);
+        const Storage delta = to_storage(value) - get_unchecked(static_cast<std::size_t>(i));
+        add_unchecked(static_cast<std::size_t>(i), delta);
+    }
+    T sum(int l, int r) {
+        check_range(l, r);
+        return static_cast<T>(prefix_unchecked(static_cast<std::size_t>(r)) - prefix_unchecked(static_cast<std::size_t>(l)));
+    }
+    int lower_bound(const T& target) const {
+        if (!(T{} < target)) return 0;
+        const auto n = static_cast<std::size_t>(size());
+        auto skip = [&](Storage& candidate) { return from_storage(candidate) < target; };
+        if (uses_padding(n)) return find_boundary<true>(n, skip);
+        return find_boundary<false>(n, skip);
+    }
+    int upper_bound(const T& target) const {
+        if (target < T{}) return 0;
+        const auto n = static_cast<std::size_t>(size());
+        auto skip = [&](Storage& candidate) { return !(target < from_storage(candidate)); };
+        if (uses_padding(n)) return find_boundary<true>(n, skip);
+        return find_boundary<false>(n, skip);
+    }
+    std::vector<T> values() const {
+        if (tree_.empty()) return {};
+        const auto n = static_cast<std::size_t>(size());
+        auto result = copy_nodes(n);
+        for (auto i = n; i; --i) {
+            const auto step = lowbit(i);
+            if (step <= n - i) {
+                if constexpr (std::is_same_v<T, Storage>) result[i + step - 1] -= result[i - 1];
+                else {
+                    const Storage difference = static_cast<Storage>(result[i + step - 1]) - static_cast<Storage>(result[i - 1]);
+                    result[i + step - 1] = static_cast<T>(difference);
+                }
+            }
+        }
+        return result;
+    }
+    void reset(int n) {
+        std::vector<Storage> replacement(storage_size(checked_size(n)), Storage{});
+        tree_.swap(replacement);
+        size_ = stored_size(n);
+    }
+    void reset() { std::fill(tree_.begin(), tree_.end(), Storage{}); }
+    void clear() noexcept { tree_.clear(); size_ = StoredSize{}; }
+    void swap(FenwickTree& other) noexcept { tree_.swap(other.tree_); std::swap(size_, other.size_); }
+};
+#endif
+
 #ifndef SIRKIT_DYNAMIC_STEINER_SUBTREE_DEFINED
 #define SIRKIT_DYNAMIC_STEINER_SUBTREE_DEFINED
 
@@ -590,7 +1075,7 @@ class DynamicSteinerSubtree
 {
 public:
     DynamicSteinerSubtree(int n, std::span<const std::pair<int, int>> edges, int root = 0)
-        : layout_(n, edges, root), base_(std::bit_ceil(std::max(std::size_t{1}, layout_.size()))), tree_(2 * base_)
+        : layout_(n, edges, root), marks_(n > kWordBits ? n : 0), vertices_(marks_.size()), incoming_(layout_.size(), -1), gaps_(static_cast<int>(marks_.size()))
     {
 #ifndef SKIP_RUNTIME_CHECKS
         if (layout_.component_count() > 1)
@@ -598,6 +1083,10 @@ public:
             throw std::invalid_argument("DynamicSteinerSubtree: expected a connected tree");
         }
 #endif
+        if (n > 0 && n <= kWordBits)
+        {
+            build_paths(n);
+        }
     }
 
     DynamicSteinerSubtree(const DynamicSteinerSubtree &) = default;
@@ -614,119 +1103,246 @@ public:
         return layout_.size();
     }
 
+    // order_index は範囲の検査に使う。マークの有無は元の頂点番号で参照する。
     [[nodiscard]] bool marked(int v) const
     {
-        return tree_[base_ + layout_.order_index(v)].first != -1;
+        static_cast<void>(layout_.order_index(v));
+        return incoming_[v] != -1;
     }
 
     void set_marked(int v, bool marked = true)
     {
-        const auto leaf = base_ + layout_.order_index(v);
-        if ((tree_[leaf].first != -1) != marked)
+        const int i = layout_.order_index(v);
+        if ((incoming_[v] != -1) != marked)
         {
-            write_mark(leaf, marked ? v : -1);
+            update_mark(i, v, marked);
         }
     }
 
     bool toggle(int v)
     {
-        const auto leaf = base_ + layout_.order_index(v);
-        const bool activated = tree_[leaf].first == -1;
-        write_mark(leaf, activated ? v : -1);
-        return activated;
+        const int i = layout_.order_index(v);
+        const bool activate = incoming_[v] == -1;
+        update_mark(i, v, activate);
+        return activate;
     }
 
     [[nodiscard]] int steiner_vertices() const
     {
-        return layout_.empty() ? 0 : count(tree_[1]);
+        return layout_.empty() ? 0 : total_;
     }
 
     [[nodiscard]] int steiner_vertices(int v, int root) const
     {
         const auto [left, right] = layout_.subtree_range(v);
         const int root_index = layout_.order_index(root);
-        if (v == root)
+        if (v == root || total_ == 0)
         {
-            return steiner_vertices();
+            return total_;
         }
         if (root_index < left || right <= root_index)
         {
-            return count(query(left, right));
+            if (right - left == 1)
+            {
+                return incoming_[v] != -1;
+            }
+            if (!paths_.empty())
+            {
+                return small_count(active_ & range(left, right));
+            }
+            const auto first = marks_.next(left);
+            if (!first || *first >= static_cast<std::size_t>(right))
+            {
+                return 0;
+            }
+            return count(static_cast<int>(*first), static_cast<int>(*marks_.prev(right - 1)));
         }
         const int distance = layout_.depth_of(root) - layout_.depth_of(v);
         const int excluded = layout_.kth_ancestor(root, static_cast<std::uint64_t>(distance - 1));
-        const auto [removed_left, removed_right] = layout_.subtree_range(excluded);
-        return count(join(query(0, removed_left), query(removed_right, size())));
+        const auto [a, b] = layout_.subtree_range(excluded);
+        if (!paths_.empty())
+        {
+            return small_count(active_ & ~range(a, b));
+        }
+        const int first = next(b);
+        if (a <= first && first < b)
+        {
+            return 0;
+        }
+        return count(first, prev(a - 1));
     }
 
 private:
-    struct Summary
+    using Mask = std::uint64_t;
+    static constexpr int kWordBits = std::numeric_limits<Mask>::digits;
+
+    static Mask range(int left, int right)
     {
-        int first = -1;
-        int last = -1;
-        std::int64_t length = 0;
-    };
+        return (~Mask{0} << left) & (~Mask{0} >> (kWordBits - right));
+    }
+
+    void build_paths(int n)
+    {
+        // 位置 j の頂点とその祖先に対応するビットを立てる。根のビットも含む。
+        paths_.resize(n);
+        for (int v = 0; v < n; ++v)
+        {
+            const auto [l, r] = layout_.subtree_range(v);
+            for (int j = l; j < r; ++j)
+            {
+                paths_[j] |= Mask{1} << l;
+            }
+        }
+    }
+
+    int small_count(Mask mask) const
+    {
+        if ((mask & (mask - 1)) == 0)
+        {
+            return mask != 0;
+        }
+        // 連続してマークした各区間の先頭から根までの道を加える。
+        // 最初と最後の道が重なる部分は全点に共通なので除く。
+        const Mask common = paths_[std::countr_zero(mask)] & paths_[std::bit_width(mask) - 1];
+        Mask joined = mask;
+        for (Mask starts = mask & ~(mask << 1); starts != 0; starts &= starts - 1)
+        {
+            joined |= paths_[std::countr_zero(starts)];
+        }
+        return 1 + std::popcount(joined ^ common);
+    }
 
     void swap_members(DynamicSteinerSubtree &other) noexcept
     {
         layout_.swap(other.layout_);
-        std::swap(base_, other.base_);
-        tree_.swap(other.tree_);
+        std::swap(marks_, other.marks_);
+        vertices_.swap(other.vertices_);
+        incoming_.swap(other.incoming_);
+        gaps_.swap(other.gaps_);
+        std::swap(total_, other.total_);
+        paths_.swap(other.paths_);
+        std::swap(active_, other.active_);
     }
 
-    Summary join(Summary a, Summary b) const
+    // ここからはマークが 1 個以上あるときの巡回順。位置 i も探索に含める。
+    int prev(int i) const
     {
-        if (a.first == -1)
+        auto p = marks_.prev(i);
+        if (!p)
         {
-            return b;
+            p = marks_.prev(size());
         }
-        if (b.first == -1)
-        {
-            return a;
-        }
-        return {a.first, b.last, a.length + b.length + layout_.get_distance(a.last, b.first)};
+        return static_cast<int>(*p);
     }
 
-    int count(Summary summary) const
+    int next(int i) const
     {
-        if (summary.first == -1)
+        auto p = marks_.next(i);
+        if (!p)
         {
-            return 0;
+            p = marks_.next(0);
         }
-        // DFS順の頂点を巡って出発点へ戻ると、部分木の各辺を2回通る。
-        return static_cast<int>((summary.length + layout_.get_distance(summary.last, summary.first)) / 2 + 1);
+        return static_cast<int>(*p);
     }
 
-    void write_mark(std::size_t node, int v)
+    // u から v へ向かう道で親から子へ下る辺の本数。
+    int gap(int u, int v) const
     {
-        tree_[node] = {v, v, 0};
-        while (node > 1)
+        return layout_.depth_of(v) - layout_.depth_of(layout_.get(u, v));
+    }
+
+    void assign(int i, int v, int value)
+    {
+        const int delta = value - incoming_[v];
+        if (delta != 0)
         {
-            node /= 2;
-            tree_[node] = join(tree_[2 * node], tree_[2 * node + 1]);
+            incoming_[v] = value;
+            gaps_.add(i, delta);
+            total_ += delta;
         }
     }
 
-    Summary query(std::size_t left, std::size_t right) const
+    int count(int first, int last) const
     {
-        Summary prefix, suffix;
-        for (left += base_, right += base_; left < right; left /= 2, right /= 2)
+        if (first == last)
         {
-            if (left & 1)
+            return 1;
+        }
+        // 先頭に入る辺数は使わず、末尾から先頭までの道で巡回を閉じる。
+        const int length = first < last ? gaps_.sum(first + 1, last + 1) : total_ - 1 - gaps_.sum(last + 1, first + 1);
+        return length + gap(vertices_[last], vertices_[first]) + 1;
+    }
+
+    void update_mark(int i, int v, bool activate)
+    {
+        if (!paths_.empty())
+        {
+            incoming_[v] = activate ? 0 : -1;
+            active_ ^= Mask{1} << i;
+            total_ = small_count(active_);
+        }
+        else
+        {
+            update_cycle(i, v, activate);
+        }
+    }
+
+    void update_cycle(int i, int v, bool activate)
+    {
+        // 追加前または削除後の集合から、v の直前の u と直後の w を探す。
+        if (activate)
+        {
+            incoming_[v] = 0;
+            vertices_[i] = v;
+        }
+        else
+        {
+            marks_.erase(i);
+        }
+        if (marks_.empty())
+        {
+            total_ = activate ? 1 : 0;
+        }
+        else
+        {
+            const int u = vertices_[prev(i)];
+            const int j = next(i);
+            const int w = vertices_[j];
+            // 追加時は w の値を先に置き換え、削除時は v の値を先に消す。
+            // この順なら更新中も部分木の頂点数は n を超えない。
+            if (activate)
             {
-                prefix = join(prefix, tree_[left++]);
+                assign(j, w, gap(v, w));
+                assign(i, v, gap(u, v));
             }
-            if (right & 1)
+            else
             {
-                suffix = join(tree_[--right], suffix);
+                assign(i, v, 0);
+                assign(j, w, gap(u, w));
             }
         }
-        return join(prefix, suffix);
+        if (activate)
+        {
+            marks_.insert(i);
+        }
+        else
+        {
+            incoming_[v] = -1;
+        }
     }
 
     LCA layout_;
-    std::size_t base_;
-    std::vector<Summary> tree_;
+    HierarchicalBitset marks_;
+    // マークのある位置から頂点番号を引く。未マークの位置は参照しない。
+    std::vector<int> vertices_;
+    // 頂点ごとに直前のマークから下る辺数を持つ。未マークは -1。
+    // 1 ワードに収まる木ではマークの有無だけを 0 と -1 で区別する。
+    std::vector<int> incoming_;
+    // sum は非 const のメンバーだが、ここでは値を読み出すだけ。
+    mutable FenwickTree<int> gaps_;
+    int total_ = 0; // 木全体の答え
+    std::vector<Mask> paths_;
+    Mask active_ = 0;
 };
 
 #endif

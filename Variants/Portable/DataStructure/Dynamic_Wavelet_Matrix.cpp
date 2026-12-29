@@ -11,8 +11,10 @@
 // kth_smallest(l,r,k): [l,r)で小さい方からk番目の値。添字と順位は0始まり。
 // count(l,r,x)/count_less(l,r,x): [l,r)のうちxに等しい・x未満の要素数。
 // 値は下位Bitsビットに収める。検索値には型Tの全域を指定できる。
-// 各更新・検索は償却O(Bits * log(n+2))。nは列の長さ。領域O(Bits * (1 + 最大長/64))ワード。
-
+// 長さnなら更新は償却O(Bits * log(n+2))、検索はO(Bits * log(n+2))。
+// 領域O(Bits * (1 + 最大長/64))ワード。挿入で長さがsize_tを超えればlength_error。
+// 対応CPUではAVX2とPOPCNTを使う。
+// SIRKIT_DISABLE_SIMDを定義すると専用処理を除いてビルドできる。
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
 #include <algorithm>
@@ -27,10 +29,9 @@
 #include <utility>
 #include <vector>
 
-#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__)
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__) && SIZE_MAX == UINT64_MAX
 #include <immintrin.h>
 #endif
-
 
 // SIRKIT_NAMESPACE_OPEN_V1
 namespace sirkit {
@@ -61,24 +62,21 @@ class WaveletDynamicBits
         Words words;
         std::array<std::uint16_t, kWords + 1> prefix{};
 
-        Payload(const Words &data, int width) noexcept : words(data)
+        Payload(const Words &data, int width) noexcept
+            : words(data)
         {
-            ResetPrefix(0, width);
-        }
-
-        void ResetPrefix(int first_word, int width) noexcept
-        {
-            for (int i = first_word; i < width / 64; ++i)
+            for (int i = 0; i < width / 64; ++i)
             {
                 prefix[i + 1] = static_cast<std::uint16_t>(prefix[i] + CountBits(words[i]));
             }
         }
 
-        [[nodiscard]] int Rank(int length) const noexcept
+        [[nodiscard, gnu::always_inline]] int Rank(int length) const noexcept
         {
-            const int word = length / 64;
+            const auto word = static_cast<unsigned>(length) / 64;
             const int offset = length % 64;
-            return prefix[word] + (offset == 0 ? 0 : CountBits(words[word] & Mask(offset)));
+            // 長さが4096のときはマスクが0なので、配列の末尾を越えずに先頭語を使う。
+            return prefix[word] + CountBits(words[word % kWords] & ((std::uint64_t{1} << offset) - 1));
         }
     };
 
@@ -91,18 +89,18 @@ class WaveletDynamicBits
         return (std::uint64_t{1} << width) - 1;
     }
 
-    static int CountBits(std::uint64_t bits)
+    [[gnu::always_inline]] static inline int CountBits(std::uint64_t bits)
     {
-        // The arithmetic form can be inlined when the target has no popcount instruction.
+        // ビット数を数える専用命令がない環境でもインライン展開できる。
         bits -= (bits >> 1) & UINT64_C(0x5555555555555555);
         bits = (bits & UINT64_C(0x3333333333333333)) + ((bits >> 2) & UINT64_C(0x3333333333333333));
         bits = (bits + (bits >> 4)) & UINT64_C(0x0f0f0f0f0f0f0f0f);
         return static_cast<int>((bits * UINT64_C(0x0101010101010101)) >> 56);
     }
 
-    static bool GetBit(const Words & words, int offset) noexcept
+    static bool GetBit(const Words &words, int offset) noexcept
     {
-        return (words[offset / 64] >> (offset % 64)) & 1U;
+        return (words[static_cast<unsigned>(offset) / 64] >> (offset % 64)) & 1U;
     }
 
     static void SetBit(Words &words, int offset, bool value) noexcept
@@ -112,31 +110,109 @@ class WaveletDynamicBits
         word = (word & ~mask) | (std::uint64_t{value} << (offset % 64));
     }
 
-    static void InsertBit(Words &words, int offset, int before_width, bool value)
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__) && SIZE_MAX == UINT64_MAX
+    // 各語の最上位ビットを取り出し、4個の16ビット整数に詰める。
+    [[gnu::target("avx2")]]
+    static __m128i Carries(__m256i signs)
+    {
+        const auto counts = _mm256_srli_epi64(signs, 63);
+        const auto pairs = _mm256_permutevar8x32_epi32(counts, _mm256_setr_epi32(0, 2, 4, 6, 0, 0, 0, 0));
+        const auto packed = _mm256_castsi256_si128(pairs);
+        return _mm_packs_epi32(packed, packed);
+    }
+
+    template <bool Inserting>
+    [[gnu::target("avx2")]]
+    static void ShiftWords(Words &words, std::uint16_t *prefix, bool value, int first, int last)
+    {
+        const auto change = _mm_set1_epi16(static_cast<std::int16_t>(value));
+        // 右へずらす場合は先頭から、左へずらす場合は末尾から書き換える。
+        for (int done = 0; done + 4 <= last - first; done += 4)
+        {
+            int i;
+            if constexpr (Inserting)
+            {
+                i = last - 3 - done;
+            }
+            else
+            {
+                i = first + done;
+            }
+            auto *dest = reinterpret_cast<__m256i *>(words.data() + i);
+            const auto here = _mm256_loadu_si256(dest);
+            if constexpr (Inserting)
+            {
+                const auto next = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(words.data() + i - 1));
+                auto *edge = prefix + i;
+                const auto counts = _mm_loadu_si64(edge);
+                const auto result = _mm256_or_si256(_mm256_slli_epi64(here, 1), _mm256_srli_epi64(next, 63));
+                _mm256_storeu_si256(dest, result);
+                _mm_storeu_si64(edge, _mm_sub_epi16(_mm_add_epi16(counts, change), Carries(next)));
+            }
+            else
+            {
+                const auto next = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(words.data() + i + 1));
+                auto *edge = prefix + i + 1;
+                const auto counts = _mm_loadu_si64(edge);
+                const auto moved = _mm256_slli_epi64(next, 63);
+                _mm256_storeu_si256(dest, _mm256_or_si256(_mm256_srli_epi64(here, 1), moved));
+                _mm_storeu_si64(edge, _mm_add_epi16(_mm_sub_epi16(counts, change), Carries(moved)));
+            }
+        }
+    }
+#endif
+
+    // 挿入点より後の各境界では、追加したビットを足し、境界を越えて出るビットを引く。
+    // 葉を分割するときだけは最後に累積個数を作り直すため、prefixを渡さない。
+    static void InsertBit(Words &words, int offset, int before_width, bool value, std::uint16_t *prefix = nullptr)
     {
         const int from = offset / 64;
         const int last = before_width / 64;
-        for (int i = last; i > from; --i)
+        int i = last;
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__) && SIZE_MAX == UINT64_MAX
+        if (prefix && last - from >= 4 && __builtin_cpu_supports("avx2"))
         {
-            words[i] = (words[i] << 1) | (words[i - 1] >> 63);
+            ShiftWords<true>(words, prefix, value, from, last);
+            i = from + (last - from) % 4;
+        }
+#endif
+        for (; i > from; --i)
+        {
+            const auto carry = words[i - 1] >> 63;
+            words[i] = (words[i] << 1) | carry;
+            if (prefix)
+            {
+                prefix[i] = static_cast<std::uint16_t>(prefix[i] + static_cast<int>(value) - static_cast<int>(carry));
+            }
         }
         const auto lower = Mask(offset % 64);
         auto &word = words[from];
         word = (word & lower) | (std::uint64_t{value} << (offset % 64)) | ((word & ~lower) << 1);
     }
 
-    static void EraseBit(Words &words, int offset, int before_width) noexcept
+    // 削除では境界の直後から入るビットを足し、削除したビットを引く。
+    // 先頭のワードもまとめてずらし、削除位置より下のビットを最後に戻す。
+    static void EraseBit(Words &words, int offset, int before_width, std::uint16_t *prefix, bool value) noexcept
     {
         const int first = offset / 64;
         const int last = (before_width - 1) / 64;
         const auto mask = Mask(offset % 64);
-        auto &word = words[first];
-        word = (word & mask) | ((word >> 1) & ~mask);
-        for (int i = first; i < last; ++i)
+        const auto low = words[first] & mask;
+        int i = first;
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__) && SIZE_MAX == UINT64_MAX
+        if (last - first >= 4 && __builtin_cpu_supports("avx2"))
         {
-            words[i] |= words[i + 1] << 63;
-            words[i + 1] >>= 1;
+            ShiftWords<false>(words, prefix, value, first, last);
+            i = last - (last - first) % 4;
         }
+#endif
+        for (; i < last; ++i)
+        {
+            prefix[i + 1] = static_cast<std::uint16_t>(prefix[i + 1] + static_cast<int>(words[i + 1] & 1) - static_cast<int>(value));
+            words[i] = (words[i] >> 1) | (words[i + 1] << 63);
+        }
+        words[last] >>= 1;
+        words[first] = (words[first] & ~mask) | low;
     }
 
     static std::uint64_t ReadWord(const Words &words, int offset) noexcept
@@ -173,6 +249,13 @@ class WaveletDynamicBits
     static constexpr int kFanout = 12;
     static constexpr int kChildMin = kFanout / 2;
 
+    // ビットを置換するとき、各段で訪れた子を記録する。書き込んだ height_ 個だけを読み戻す。
+    struct Step
+    {
+        Index node;
+        int slot;
+    };
+
     struct Leaf
     {
         Payload payload;
@@ -182,45 +265,24 @@ class WaveletDynamicBits
     // 子の順序を保ち、子の境界ごとの全長と1の個数を保存する。
     struct Branch
     {
-        std::array<Index, kFanout + 1> child{};
-        std::array<Index, kFanout + 2> end{}, prefix{};
         int count = 0;
-
-#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__)
-        [[gnu::target("avx2")]]
-        int slot_avx2(Index position) const
-        {
-            // 累積長と位置を符号なしで比較する。最初に位置を超えた子を選ぶ。
-            const auto sign = _mm256_set1_epi64x(std::numeric_limits<std::int64_t>::min());
-            const auto key = _mm256_xor_si256(sign, _mm256_set1_epi64x(static_cast<std::int64_t>(position)));
-            unsigned above = 0;
-            for (int i = 0; i < kFanout; i += 4)
-            {
-                const auto data = _mm256_loadu_si256(reinterpret_cast<const __m256i *>(end.data() + i + 1));
-                const auto cmp = _mm256_cmpgt_epi64(_mm256_xor_si256(data, sign), key);
-                above |= static_cast<unsigned>(_mm256_movemask_pd(_mm256_castsi256_pd(cmp))) << i;
-            }
-            return std::min(static_cast<int>(std::countr_zero(above)), count - 1);
-        }
-
-#endif
+        std::array<Index, kFanout + 2> end{};
+        std::array<Index, kFanout + 1> child{};
+        std::array<Index, kFanout + 2> prefix{};
 
         int slot(Index position) const
         {
-#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__)
-            if (__builtin_cpu_supports("avx2"))
+            if (count == 2)
             {
-                return slot_avx2(position);
+                return position >= end[1];
             }
-#endif
-            int before = 0;
-            for (int i = 1; i <= kFanout; ++i)
-            {
-                before += position >= end[i];
-            }
-            return std::min(before, count - 1);
+            // 未使用の境界は最大値で埋めてある。最終境界は挿入位置のときだけ等しくなる。
+            static_assert(kFanout == 12);
+            const int a = (position >= end[1]) + (position >= end[2]) + (position >= end[3]) + (position >= end[4]);
+            const int b = (position >= end[5]) + (position >= end[6]) + (position >= end[7]) + (position >= end[8]);
+            const int c = (position >= end[9]) + (position >= end[10]) + (position >= end[11]);
+            return std::min(a + b + c, count - 1);
         }
-
     };
 
     std::vector<Leaf> leaves_;
@@ -229,6 +291,8 @@ class WaveletDynamicBits
     // 解放した葉の先頭語と、枝の先頭の子番号を空きリストに使う。
     Index open_leaves_ = 0, open_branches_ = 0;
     unsigned height_ = 0;
+    // 検索の各段で根を読み直さず、全ビットが同じ段もここで判別する。
+    Index zeroes_ = 0;
 
     template <class U>
     static void reserve_room(std::vector<U> &pool, Index extra)
@@ -311,8 +375,38 @@ class WaveletDynamicBits
         std::fill(node.end.begin() + node.count + 1, node.end.end(), std::numeric_limits<Index>::max());
     }
 
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__) && SIZE_MAX == UINT64_MAX
+    // slotから右の子に続く境界を更新する。末尾の未使用部分は変えない。
+    [[gnu::target("avx2")]]
+    static void AddSuffixAvx2(Branch &node, int slot, Index length_delta, Index bit_delta)
+    {
+        const auto lo = _mm256_set1_epi64x(slot);
+        const auto hi = _mm256_set1_epi64x(node.count + 1);
+        const auto len = _mm256_set1_epi64x(static_cast<std::int64_t>(length_delta));
+        const auto bit = _mm256_set1_epi64x(static_cast<std::int64_t>(bit_delta));
+        for (int i = 1; i <= kFanout; i += 4)
+        {
+            const auto index = _mm256_set_epi64x(i + 3, i + 2, i + 1, i);
+            const auto changed = _mm256_and_si256(_mm256_cmpgt_epi64(index, lo), _mm256_cmpgt_epi64(hi, index));
+            auto *a = reinterpret_cast<__m256i *>(node.end.data() + i);
+            auto *b = reinterpret_cast<__m256i *>(node.prefix.data() + i);
+            _mm256_storeu_si256(a, _mm256_add_epi64(_mm256_loadu_si256(a), _mm256_and_si256(len, changed)));
+            _mm256_storeu_si256(b, _mm256_add_epi64(_mm256_loadu_si256(b), _mm256_and_si256(bit, changed)));
+        }
+    }
+#endif
+
     static void add_suffix(Branch &node, int slot, Index length_delta, Index bit_delta)
     {
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__) && SIZE_MAX == UINT64_MAX
+        // ビットの置換では累積長が変わらず、子が2個なら処理する境界は高々2個。
+        // この場合は配列全体を読み書きせず、変わる境界だけを更新する。
+        if (length_delta != 0 && node.count > 2 && __builtin_cpu_supports("avx2"))
+        {
+            AddSuffixAvx2(node, slot, length_delta, bit_delta);
+            return;
+        }
+#endif
         for (int i = slot + 1; i <= node.count; ++i)
         {
             node.end[i] += length_delta;
@@ -346,10 +440,13 @@ class WaveletDynamicBits
                 leaf.ones = leaf.payload.Rank(leaf.width);
                 return make_leaf(upper, kWidth / 2 + !first);
             }
-            InsertBit(leaf.payload.words, offset, leaf.width, value);
+            InsertBit(leaf.payload.words, offset, leaf.width, value, leaf.payload.prefix.data());
             ++leaf.width;
-            leaf.payload.ResetPrefix(offset / 64, leaf.width);
             leaf.ones += value;
+            if (leaf.width % 64 == 0)
+            {
+                leaf.payload.prefix[leaf.width / 64] = static_cast<std::uint16_t>(leaf.ones);
+            }
             return 0;
         }
         auto &node = branches_[id - 1];
@@ -442,9 +539,8 @@ class WaveletDynamicBits
             const auto offset = static_cast<int>(position);
             rank += leaf.payload.Rank(offset);
             value = GetBit(leaf.payload.words, offset);
-            EraseBit(leaf.payload.words, offset, leaf.width);
+            EraseBit(leaf.payload.words, offset, leaf.width, leaf.payload.prefix.data(), value);
             --leaf.width;
-            leaf.payload.ResetPrefix(offset / 64, leaf.width);
             leaf.ones -= value;
             return leaf.width < kLeafMin;
         }
@@ -462,7 +558,7 @@ class WaveletDynamicBits
         return node.count < kChildMin;
     }
 
-    Index rank_from(Index id, unsigned depth, Index position, Index value) const
+    [[gnu::always_inline]] inline Index rank_from(Index id, unsigned depth, Index position, Index value) const
     {
         for (; depth; --depth)
         {
@@ -476,13 +572,24 @@ class WaveletDynamicBits
     }
 
 public:
+    // ビット列の各要素は1ビットなので、添字型の最大値に達する場合がある。
+    static Index NextSize(Index current)
+    {
+        if (current == std::numeric_limits<Index>::max())
+        {
+            throw std::length_error("DynamicWaveletMatrix: size");
+        }
+        return current + 1;
+    }
+
     struct Location
     {
         Index rank;
         bool bit;
     };
 
-    Location Locate(Index position) const
+private:
+    [[gnu::always_inline]] inline Location LocateInternal(Index position) const
     {
         auto id = root_;
         Index rank = 0;
@@ -500,7 +607,7 @@ public:
     }
 
     // 両端が同じ子へ進む間は、子の探索と累積個数の加算を共有する。
-    std::pair<Index, Index> RankPair(Index first, Index last) const
+    [[gnu::always_inline]] inline std::pair<Index, Index> PairInternal(Index first, Index last) const
     {
         auto id = root_;
         auto depth = height_;
@@ -509,7 +616,7 @@ public:
         {
             const Branch &branch = branches_[id - 1];
             const int slot = branch.slot(first);
-            if (last >= branch.end[slot + 1])
+            if (last > branch.end[slot + 1])
             {
                 return {rank_from(branch.child[slot], depth - 1, first - branch.end[slot], rank + branch.prefix[slot]),
                         rank_from(id, depth, last, rank)};
@@ -523,6 +630,98 @@ public:
         return {rank + bits.Rank(static_cast<int>(first)), rank + bits.Rank(static_cast<int>(last))};
     }
 
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__) && SIZE_MAX == UINT64_MAX
+    // 木を下りる前に、葉で1の個数を数える命令を選ぶ。
+    static bool UseFastQueries()
+    {
+        return __builtin_cpu_supports("popcnt");
+    }
+
+    [[gnu::target("popcnt")]]
+    Location FastLocate(Index position) const
+    {
+        return LocateInternal(position);
+    }
+
+    [[gnu::target("popcnt")]]
+    std::pair<Index, Index> FastPair(Index first, Index last) const
+    {
+        return PairInternal(first, last);
+    }
+#endif
+public:
+    // 64ビット以内なら木は葉1個で、最初のワードに列全体が収まる。
+    Location LocateShort(Index position) const
+    {
+        const auto word = leaves_[root_ - 1].payload.words[0];
+        return {static_cast<Index>(CountBits(word & Mask(static_cast<int>(position)))), static_cast<bool>((word >> position) & 1)};
+    }
+
+    // 最下段では次の位置を求めないので、累積個数を読まずにビットだけを返す。
+    bool BitAt(Index position) const
+    {
+        auto id = root_;
+        for (auto depth = height_; depth; --depth)
+        {
+            const auto &node = branches_[id - 1];
+            const int slot = node.slot(position);
+            position -= node.end[slot];
+            id = node.child[slot];
+        }
+        return GetBit(leaves_[id - 1].payload.words, static_cast<int>(position));
+    }
+
+    [[gnu::always_inline]] Location Read(Index position, Index length) const
+    {
+        if (length <= 64)
+        {
+            return LocateShort(position);
+        }
+        if (!SingleLeaf())
+        {
+            return Locate(position);
+        }
+        const auto &bits = leaves_[root_ - 1].payload;
+        const auto offset = static_cast<int>(position);
+        return {static_cast<Index>(bits.Rank(offset)), GetBit(bits.words, offset)};
+    }
+
+    Location Locate(Index position) const
+    {
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__) && SIZE_MAX == UINT64_MAX
+        if (UseFastQueries())
+        {
+            return FastLocate(position);
+        }
+#endif
+        return LocateInternal(position);
+    }
+
+    std::pair<Index, Index> Ranks(Index first, Index last, Index length) const
+    {
+        if (last - first == length)
+        {
+            return {0, length - zeroes_};
+        }
+        if (length > 64)
+        {
+            return RankPair(first, last);
+        }
+        const auto word = leaves_[root_ - 1].payload.words[0];
+        return {CountBits(word & Mask(static_cast<int>(first))), CountBits(word & Mask(static_cast<int>(last)))};
+    }
+
+    std::pair<Index, Index> RankPair(Index first, Index last) const
+    {
+#if !defined(SIRKIT_DISABLE_SIMD) && (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__) && SIZE_MAX == UINT64_MAX
+        if (UseFastQueries())
+        {
+            return FastPair(first, last);
+        }
+#endif
+        return PairInternal(first, last);
+    }
+
     Index size() const
     {
         return root_ == 0 ? 0 : totals(root_, height_).first;
@@ -530,12 +729,7 @@ public:
 
     Index zeroes() const
     {
-        if (root_ == 0)
-        {
-            return 0;
-        }
-        const auto [length, ones] = totals(root_, height_);
-        return length - ones;
+        return zeroes_;
     }
 
     void Build(Index length, auto bit_at)
@@ -552,9 +746,14 @@ public:
         {
             const int width = static_cast<int>(std::min<Index>(length - first, build_width));
             Words bits{};
-            for (int i = 0; i < width; ++i)
+            for (int i = 0; i < width; i += 64)
             {
-                bits[i / 64] |= std::uint64_t{bit_at(first + i) != 0} << (i % 64);
+                std::uint64_t word = 0;
+                for (int j = 0; j < std::min(width - i, 64); ++j)
+                {
+                    word |= std::uint64_t{bit_at(first + i + j) != 0} << j;
+                }
+                bits[i / 64] = word;
             }
             children.push_back(make_leaf(bits, width));
             first += width;
@@ -573,12 +772,22 @@ public:
             children.resize(groups);
         }
         root_ = children.front();
+        zeroes_ = length - totals(root_, height_).second;
+    }
+
+    bool SingleLeaf() const
+    {
+        return height_ == 0;
     }
 
     void PrepareInsert()
     {
+        if (root_ != 0 && height_ == 0 && leaves_[root_ - 1].width < kWidth)
+        {
+            return;
+        }
         reserve_room(leaves_, 1 - std::min<Index>(1, open_leaves_));
-        if (height_ != 0 || (root_ != 0 && leaves_[root_ - 1].width == kWidth))
+        if (root_ != 0)
         {
             const Index slots = height_ + 1;
             reserve_room(branches_, slots - std::min(slots, open_branches_));
@@ -587,6 +796,7 @@ public:
 
     Index insert(Index position, bool value)
     {
+        zeroes_ += !value;
         if (root_ == 0)
         {
             Words words{};
@@ -609,6 +819,7 @@ public:
         Index rank = 0;
         bool value = false;
         erase_from(root_, height_, position, rank, value);
+        zeroes_ -= !value;
         if (height_ && branches_[root_ - 1].count == 1)
         {
             const auto old_root = root_;
@@ -619,10 +830,12 @@ public:
         return {rank, value};
     }
 
+    // 変更したワードより後の累積個数だけを補正する。未使用分は新たな境界が
+    // できた時点で、葉全体の1の個数から書き直す。
     std::pair<Index, bool> replace_bit(Index position, bool value)
     {
         Index id = root_, rank = 0;
-        std::array<std::pair<Index, int>, std::numeric_limits<Index>::digits> path;
+        std::array<Step, std::numeric_limits<Index>::digits> path;
         for (auto depth = height_; depth; --depth)
         {
             const Branch &branch = branches_[id - 1];
@@ -640,11 +853,17 @@ public:
         if (diff != 0)
         {
             SetBit(leaf.payload.words, offset, value);
-            for (int i = offset / 64 + 1; i <= leaf.width / 64; ++i)
+            if (offset / 64 < leaf.width / 64)
             {
-                leaf.payload.prefix[i] = static_cast<std::uint16_t>(leaf.payload.prefix[i] + diff);
+                const auto word = static_cast<std::int16_t>(offset / 64);
+                const auto delta = static_cast<std::int16_t>(diff);
+                for (std::int16_t i = 1; i <= kWords; ++i)
+                {
+                    leaf.payload.prefix[i] = static_cast<std::uint16_t>(leaf.payload.prefix[i] + (i > word ? delta : 0));
+                }
             }
             leaf.ones += diff;
+            zeroes_ -= static_cast<Index>(diff);
             for (auto i = 0u; i < height_; ++i)
             {
                 auto [node, slot] = path[i];
@@ -653,7 +872,6 @@ public:
         }
         return {rank, old};
     }
-
 };
 
 }
@@ -663,6 +881,7 @@ template <std::unsigned_integral T = std::uint32_t, int Bits = std::numeric_limi
 class DynamicWaveletMatrix
 {
     using Index = std::size_t;
+    using Row = /*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::WaveletDynamicBits;
 
 public:
     explicit DynamicWaveletMatrix(
@@ -673,10 +892,10 @@ public:
         {
             CheckValue(value);
         }
-        if (values.size() <= kSmallSize)
+        size_ = values.size();
+        if (size_ <= kSmallSize)
         {
             std::copy(values.begin(), values.end(), small_values_.begin());
-            small_size_ = values.size();
         }
         else
         {
@@ -698,7 +917,7 @@ public:
 
     [[nodiscard]] Index size() const
     {
-        return uses_rows_ ? rows_.back().size() : small_size_;
+        return size_;
     }
 
     [[nodiscard]] bool empty() const
@@ -708,23 +927,14 @@ public:
 
     [[nodiscard]] T access(Index position) const
     {
-        CheckPosition(position);
+        // 保存形式を先に分け、短い列を繰り返し読むときに形式の判定をループの外に出せるようにする。
         if (!uses_rows_)
         {
+            CheckPosition(position);
             return small_values_[position];
         }
-        T value = 0;
-        for (int level = Bits - 1; level >= 0; --level)
-        {
-            const auto &row = rows_[level];
-            const auto info = row.Locate(position);
-            if (info.bit)
-            {
-                value |= T{1} << level;
-            }
-            position = Map(position, info.rank, row.zeroes(), info.bit);
-        }
-        return value;
+        CheckPosition(position);
+        return Suffix(position, Bits - 1);
     }
 
     void insert(Index position, T value)
@@ -738,12 +948,12 @@ public:
         CheckValue(value);
         if (!uses_rows_)
         {
-            if (small_size_ < kSmallSize)
+            if (size_ < kSmallSize)
             {
-                std::move_backward(small_values_.begin() + position, small_values_.begin() + small_size_,
-                                   small_values_.begin() + small_size_ + 1);
+                std::move_backward(small_values_.begin() + position, small_values_.begin() + size_,
+                                   small_values_.begin() + size_ + 1);
                 small_values_[position] = value;
-                ++small_size_;
+                ++size_;
             }
             else
             {
@@ -757,8 +967,10 @@ public:
             }
             return;
         }
+        const Index length = Row::NextSize(size_);
         PrepareInsert();
         InsertValue(position, value);
+        size_ = length;
     }
 
     T erase(Index position)
@@ -767,11 +979,12 @@ public:
         if (!uses_rows_)
         {
             const auto old = small_values_[position];
-            std::move(small_values_.begin() + position + 1, small_values_.begin() + small_size_,
+            std::move(small_values_.begin() + position + 1, small_values_.begin() + size_,
                       small_values_.begin() + position);
-            --small_size_;
+            --size_;
             return old;
         }
+        --size_;
         return EraseValue(position);
     }
 
@@ -784,26 +997,7 @@ public:
             small_values_[position] = value;
             return;
         }
-        PrepareInsert();
-        Index destination = position;
-        for (int level = Bits - 1; level >= 0; --level)
-        {
-            auto &row = rows_[level];
-            const bool bit = (value >> level) & T{1};
-            const Index zeroes = row.zeroes();
-            if (position == destination)
-            {
-                const auto [rank, old] = row.replace_bit(position, bit);
-                position = Map(position, rank, zeroes, old);
-                destination = Map(destination, rank, zeroes - !old, bit);
-            }
-            else
-            {
-                const auto [rank, old] = row.erase(position);
-                position = Map(position, rank, zeroes, old);
-                destination = Map(destination, row.insert(destination, bit), zeroes - !old, bit);
-            }
-        }
+        SetRows(position, value);
     }
 
     [[nodiscard]] T kth_smallest(Index first, Index last, Index k) const
@@ -817,27 +1011,50 @@ public:
 #endif
         if (!uses_rows_)
         {
+            if (last - first == 1)
+            {
+                return small_values_[first];
+            }
             std::array<T, kSmallSize> work;
-            auto finish = std::copy(small_values_.begin() + first, small_values_.begin() + last, work.begin());
-            auto selected = work.begin() + k;
-            std::nth_element(work.begin(), selected, finish);
-            return *selected;
+            unsigned n = 0;
+            for (auto i = first; i < last; ++i)
+            {
+                unsigned j = n++;
+                const T x = small_values_[i];
+                while (j > 0 && x < work[j - 1])
+                {
+                    work[j] = work[j - 1];
+                    --j;
+                }
+                work[j] = x;
+            }
+            return work[k];
         }
         T value = 0;
+        const auto length = size();
         for (int level = Bits - 1; level >= 0; --level)
         {
+            if (last - first == 1)
+            {
+                return value | Suffix(first, level);
+            }
             const auto &row = rows_[level];
-            const auto [first_rank, last_rank] = row.RankPair(first, last);
+            if (row.zeroes() == length)
+            {
+                continue;
+            }
+            if (row.zeroes() == 0)
+            {
+                value |= T{1} << level;
+                continue;
+            }
+            const auto [first_rank, last_rank] = row.Ranks(first, last, length);
             const Index zero_count = (last - last_rank) - (first - first_rank);
             const bool bit = k >= zero_count;
-            if (bit)
-            {
-                k -= zero_count;
-                value |= T{1} << level;
-            }
-            const auto zeroes = row.zeroes();
-            first = Map(first, first_rank, zeroes, bit);
-            last = Map(last, last_rank, zeroes, bit);
+            k -= zero_count & (Index{0} - static_cast<Index>(bit));
+            value |= static_cast<T>(bit) << level;
+            first = Map(first, first_rank, row.zeroes(), bit);
+            last = Map(last, last_rank, row.zeroes(), bit);
         }
         return value;
     }
@@ -851,22 +1068,15 @@ public:
         }
         if (!uses_rows_)
         {
-            return static_cast<Index>(
-                std::count(small_values_.begin() + first, small_values_.begin() + last, value));
+            return CountSmall(first, last, [&](T x)
+                              {
+                                  return x == value;
+                              });
         }
-        for (int level = Bits - 1; level >= 0 && first != last; --level)
-        {
-            const auto &row = rows_[level];
-            const bool bit = (value >> level) & T{1};
-            const auto [first_rank, last_rank] = row.RankPair(first, last);
-            const auto zeroes = row.zeroes();
-            first = Map(first, first_rank, zeroes, bit);
-            last = Map(last, last_rank, zeroes, bit);
-        }
-        return last - first;
+        return CountRows<false>(first, last, value);
     }
 
-    [[nodiscard]] Index count_less(Index first, Index last, T bound) const
+    [[nodiscard, gnu::always_inline]] Index count_less(Index first, Index last, T bound) const
     {
         CheckRange(first, last);
         if (!Fits(bound))
@@ -875,32 +1085,90 @@ public:
         }
         if (!uses_rows_)
         {
-            return static_cast<Index>(std::count_if(small_values_.begin() + first, small_values_.begin() + last,
-                                                    [&](T value) { return value < bound; }));
+            return CountSmall(first, last, [&](T x)
+                              {
+                                  return x < bound;
+                              });
         }
+        return CountRows<true>(first, last, bound);
+    }
+
+private:
+    template <bool Less>
+    Index CountRows(Index first, Index last, T bound) const
+    {
         Index count = 0;
+        const auto length = size();
         for (int level = Bits - 1; level >= 0 && first != last; --level)
         {
             const auto &row = rows_[level];
             const bool bit = (bound >> level) & T{1};
-            const auto [first_rank, last_rank] = row.RankPair(first, last);
-            if (bit)
-            {
-                count += (last - last_rank) - (first - first_rank);
-            }
             const auto zeroes = row.zeroes();
-            first = Map(first, first_rank, zeroes, bit);
-            last = Map(last, last_rank, zeroes, bit);
+            if (zeroes == length || zeroes == 0)
+            {
+                if (bit == (zeroes == 0))
+                {
+                    continue;
+                }
+                return Less ? count + (bit ? last - first : 0) : 0;
+            }
+            const auto [first_rank, last_rank] = row.Ranks(first, last, length);
+            if constexpr (Less)
+            {
+                count += ((last - last_rank) - (first - first_rank)) & (Index{0} - static_cast<Index>(bit));
+            }
+            first = Map(first, first_rank, row.zeroes(), bit);
+            last = Map(last, last_rank, row.zeroes(), bit);
         }
-        return count;
+        return Less ? count : last - first;
     }
 
-private:
+    // 各段が1ワードに収まるときは、同じ手順ですべての段を読む。
+    T SuffixShort(Index position, int level) const
+    {
+        T value = 0;
+        for (; level > 0; --level)
+        {
+            const auto &row = rows_[level];
+            const auto [rank, bit] = row.LocateShort(position);
+            value |= static_cast<T>(bit) << level;
+            position = Map(position, rank, row.zeroes(), bit);
+        }
+        return value | static_cast<T>(rows_.front().BitAt(position));
+    }
+    T Suffix(Index position, int level) const
+    {
+        T value = 0;
+        const auto length = size();
+        if (length <= 64)
+        {
+            return SuffixShort(position, level);
+        }
+        for (; level > 0; --level)
+        {
+            const auto &row = rows_[level];
+            const auto zeroes = row.zeroes();
+            if (zeroes == length)
+            {
+                continue;
+            }
+            if (zeroes == 0)
+            {
+                value |= T{1} << level;
+                continue;
+            }
+            const auto info = row.Read(position, length);
+            value |= static_cast<T>(info.bit) << level;
+            position = info.bit ? info.rank + zeroes : position - info.rank;
+        }
+        return value | static_cast<T>(rows_.front().BitAt(position));
+    }
+
     void Swap(DynamicWaveletMatrix &other) noexcept
     {
         rows_.swap(other.rows_);
         small_values_.swap(other.small_values_);
-        std::swap(small_size_, other.small_size_);
+        std::swap(size_, other.size_);
         std::swap(uses_rows_, other.uses_rows_);
     }
 
@@ -915,14 +1183,16 @@ private:
                       {
                           return (current[index] >> level) & T{1};
                       });
-            if (level != 0)
+            if (level != 0 && row.zeroes() != 0 && row.zeroes() != current.size())
             {
                 Index zero = 0;
                 Index one = row.zeroes();
                 for (T value : current)
                 {
-                    auto &position = ((value >> level) & T{1}) ? one : zero;
-                    next[position++] = value;
+                    const Index bit = (value >> level) & T{1};
+                    next[bit ? one : zero] = value;
+                    one += bit;
+                    zero += 1 - bit;
                 }
                 current.swap(next);
             }
@@ -931,7 +1201,8 @@ private:
 
     static Index Map(Index position, Index rank, Index zeroes, bool bit)
     {
-        return bit ? zeroes + rank : position - rank;
+        const Index mask = Index{0} - static_cast<Index>(bit);
+        return ((zeroes + rank) & mask) | ((position - rank) & ~mask);
     }
 
     static bool Fits(T value)
@@ -969,11 +1240,103 @@ private:
 #endif
     }
 
+    // 短い列の保存用配列は末尾まで初期化してあり、範囲外の結果は捨てる。
+    [[gnu::always_inline]] Index CountSmall(Index first, Index last, auto matches) const
+    {
+        if (size_ <= 1)
+        {
+            return static_cast<unsigned>(first != last) & static_cast<unsigned>(matches(small_values_[0]));
+        }
+        if (size_ == 2)
+        {
+            // 各ビットが対応する添字を表し、[first, last) の部分だけが1になる。
+            const unsigned mask = (1U << last) - (1U << first);
+            return (mask & static_cast<unsigned>(matches(small_values_[0]))) + ((mask >> 1) & static_cast<unsigned>(matches(small_values_[1])));
+        }
+        unsigned result = 0;
+        for (unsigned i = 0; i < kSmallSize; ++i)
+        {
+            // 差を符号なしで取ると、first未満の添字も範囲から外れる。
+            const auto inside = i - static_cast<unsigned>(first) < static_cast<unsigned>(last - first);
+            result += static_cast<unsigned>(inside) & static_cast<unsigned>(matches(small_values_[i]));
+        }
+        return result;
+    }
+
     void PrepareInsert()
     {
         for (auto &row : rows_)
         {
             row.PrepareInsert();
+        }
+    }
+
+    void SetRows(Index position, T value)
+    {
+        // 最初にビットが変わる段までは元の位置をたどるだけでよい。
+        const auto length = size();
+        int level = Bits - 1;
+        for (; level > 0; --level)
+        {
+            const auto &row = rows_[level];
+            const auto zeroes = row.zeroes();
+            const bool bit = (value >> level) & T{1};
+            if (zeroes == length || zeroes == 0)
+            {
+                if (bit != (zeroes == 0))
+                {
+                    break;
+                }
+            }
+            else
+            {
+                const auto [rank, old] = row.Read(position, length);
+                if (old != bit)
+                {
+                    break;
+                }
+                position = Map(position, rank, zeroes, bit);
+            }
+        }
+        // 最初の変更は置換で済む。下の段でも、葉が1個なら削除直後の挿入で
+        // 元の幅に戻り、全ビットが同じなら置換だけで済む。
+        for (int lower = 0; lower < level; ++lower)
+        {
+            auto &row = rows_[lower];
+            if (!row.SingleLeaf() && row.zeroes() != 0 && row.zeroes() != length)
+            {
+                row.PrepareInsert();
+            }
+        }
+        Index destination = position;
+        for (; level >= 0; --level)
+        {
+            auto &row = rows_[level];
+            const bool bit = (value >> level) & T{1};
+            const Index zeroes = row.zeroes();
+            // 全ビットが同じなら分割は恒等写像。新しいビットだけが違うときは、
+            // 移動先の1か所を書き換え、次の段では新しい組の唯一の位置に進む。
+            if (zeroes == length || zeroes == 0)
+            {
+                if (bit != (zeroes == 0))
+                {
+                    row.replace_bit(destination, bit);
+                    destination = bit ? length - 1 : 0;
+                }
+                continue;
+            }
+            if (position == destination)
+            {
+                const auto [rank, old] = row.replace_bit(position, bit);
+                position = Map(position, rank, zeroes, old);
+                destination = Map(destination, rank, zeroes - !old, bit);
+            }
+            else
+            {
+                const auto [rank, old] = row.erase(position);
+                position = Map(position, rank, zeroes, old);
+                destination = Map(destination, row.insert(destination, bit), zeroes - !old, bit);
+            }
         }
     }
 
@@ -1008,9 +1371,9 @@ private:
     // 少数要素は直に保存する。行へ移した後は、削除で短くなっても行を使う。
     static constexpr Index kSmallSize = 8;
     std::array<T, kSmallSize> small_values_{};
-    Index small_size_ = 0;
+    Index size_ = 0;
     bool uses_rows_ = false;
-    std::array</*SIRKIT_NS_REWRITE_V1:R:cmVpbnNpcms6OmRldGFpbA==*/::sirkit::detail/*SIRKIT_NS_REWRITE_END_V1*/::WaveletDynamicBits, Bits> rows_;
+    std::array<Row, Bits> rows_;
 };
 
 template <std::unsigned_integral T, class Allocator>

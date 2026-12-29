@@ -9,6 +9,7 @@
 #include <functional>
 #include <numeric>
 #include <random>
+#include <ranges>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -43,6 +44,8 @@ int main()
     check(empty, std::array<int, 0>{}, std::less<>{});
     check(sirkit::CyclicInversionStatistics(std::array<int, 0>{}), std::array<int, 0>{}, std::less<>{});
     check(sirkit::CyclicInversionStatistics(std::array{7}), std::array{7}, std::less<>{});
+    const std::vector<int> descending{4, 3, 2, 1};
+    check(sirkit::CyclicInversionStatistics(descending), descending, std::less<>{});
     const std::array ordered{10, 0, -6, -6, 4};
     sirkit::CyclicInversionStatistics reverse(ordered, std::greater<>{});
     check(reverse, ordered, std::greater<>{});
@@ -74,6 +77,51 @@ int main()
         }
     }
 
+    // 短い区間の延長、奇数本の併合、同値を挟んだ降順を調べる。
+    for (const int n : {23, 24, 25, 47, 48, 49, 71, 72, 73, 95, 96, 97})
+    {
+        std::vector<int> values(n);
+        for (auto &v : values)
+        {
+            v = static_cast<int>(gen() % 19);
+        }
+        check(sirkit::CyclicInversionStatistics(values), values, std::less<>{});
+        check(sirkit::CyclicInversionStatistics(values, std::greater<>{}), values, std::greater<>{});
+    }
+    // 同値の判定は比較関数に従う。最後の要素で代表数の上限を超える場合も含める。
+    for (const int n : {255, 256, 384})
+    {
+        std::vector<int> values(n);
+        for (auto &v : values)
+        {
+            v = static_cast<int>(gen() % (3 * (n / 128)));
+        }
+        check(sirkit::CyclicInversionStatistics(values, bucket_less), values, bucket_less);
+        values.back() = 15;
+        check(sirkit::CyclicInversionStatistics(values, bucket_less), values, bucket_less);
+    }
+    std::vector<int> groups(256);
+    for (int i = 0; i < 256; ++i)
+    {
+        groups[i] = i % 2;
+    }
+    groups.back() = 2;
+    check(sirkit::CyclicInversionStatistics(groups), groups, std::less<>{});
+    std::vector<int> repeated(512 * 128);
+    for (int i = 0; i < 512 * 128; ++i)
+    {
+        repeated[i] = 511 - i % 512;
+    }
+    const auto within = 512LL * 511 / 2;
+    assert(sirkit::CyclicInversionStatistics(repeated).inversion_count() == within * 128 * 129 / 2);
+
+    std::vector<int> halves(200'000);
+    std::iota(halves.begin(), halves.end(), 0);
+    std::rotate(halves.begin(), halves.begin() + 100'000, halves.end());
+    const sirkit::CyclicInversionStatistics shifted(halves);
+    assert(shifted.inversion_count() == 10'000'000'000LL);
+    assert(shifted.left_rotation_counts()[100'000] == 0);
+
     auto copied = reverse;
     auto changed = ordered;
     std::swap(changed[0], changed[1]);
@@ -89,7 +137,8 @@ int main()
     bool limit_rejected = false;
     try
     {
-        sirkit::detail::check_cyclic_inversion_length(2'642'247);
+        const auto huge = std::views::iota(0LL, 4'294'967'297LL);
+        (void)sirkit::CyclicInversionStatistics(huge);
     }
     catch (const std::length_error &)
     {

@@ -29,6 +29,18 @@ namespace sirkit {
 #ifndef SIRKIT_NEAR_TREE_DISTANCES_DEFINED
 #define SIRKIT_NEAR_TREE_DISTANCES_DEFINED
 
+namespace detail
+{
+inline std::size_t near_tree_table_size(std::size_t rows, std::size_t columns)
+{
+    if (rows != 0 && columns > std::vector<int>().max_size() / rows)
+    {
+        throw std::length_error("NearTreeDistances: distance table too large");
+    }
+    return rows * columns;
+}
+} // namespace detail
+
 class NearTreeDistances
 {
     static constexpr int kJunctionLimit = 32;
@@ -44,8 +56,8 @@ class NearTreeDistances
         unsigned levels = 0;
     };
 
-    // base indexes the first matrix row. A negative first marks a hub table,
-    // whose length is the number of hubs. A negative base marks a cycle.
+    // base indexes the first junction row or a complete hub matrix.
+    // A negative first marks a hub table of width length. A negative base marks a cycle.
     struct Path
     {
         int base;
@@ -63,7 +75,12 @@ public:
         std::vector<int> order;
         order.reserve(n);
         peel(nodes, order);
-        prepare_components(graph, nodes, order);
+        // Removing a leaf consumes one edge. If none remain, the whole
+        // graph is a forest and we already have the order needed for LCA.
+        if (order.size() != graph.offsets.back() / 2)
+        {
+            prepare_components(graph, nodes, order);
+        }
         label_trees(nodes, order);
     }
 
@@ -276,12 +293,21 @@ private:
                     }
                 }
             }
-            // For a larger table also require at most one cell per remaining vertex.
             const std::uint64_t r = junctions.size();
             if (r > kJunctionLimit && r * r > component.size())
             {
-                prepare_hubs(graph, nodes, component, pending, order);
-                continue;
+                // A hub can cover at most its degree in non-tree edges.
+                // For bounded degree, permit a larger junction table.
+                const auto limit = std::uint64_t{96} * component.size() / (r * r);
+                if (limit < 3 || std::any_of(junctions.begin(), junctions.end(),
+                                             [&](int v)
+                                             {
+                                                 return static_cast<unsigned>(nodes[v].degree) > limit;
+                                             }))
+                {
+                    prepare_hubs(graph, nodes, component, pending, order);
+                    continue;
+                }
             }
             for (const int v : component)
             {
@@ -353,21 +379,35 @@ private:
                 rows_[base + j][i] = rows_[base + i][j] = std::min(rows_[base + i][j], length);
             }
         }
+        // Distances are symmetric. Keep only the lower triangle current,
+        // restoring the pivot row before using it. Pivot distances cannot
+        // improve by going through the pivot itself.
         for (int k = 0; k < count; ++k)
         {
+            auto &via = rows_[base + k];
+            for (int j = k + 1; j < count; ++j)
+            {
+                via[j] = rows_[base + j][k];
+            }
             for (int i = 0; i < count; ++i)
             {
                 auto &row = rows_[base + i];
-                const auto &via = rows_[base + k];
-                const auto d = static_cast<unsigned>(row[k]);
+                const auto d = static_cast<unsigned>(via[i]);
                 if (d == static_cast<unsigned>(std::numeric_limits<int>::max()))
                 {
                     continue;
                 }
-                for (int j = 0; j < count; ++j)
+                for (int j = 0; j < i; ++j)
                 {
                     row[j] = static_cast<int>(std::min(static_cast<unsigned>(row[j]), d + via[j]));
                 }
+            }
+        }
+        for (int i = 0; i < count; ++i)
+        {
+            for (int j = i + 1; j < count; ++j)
+            {
+                rows_[base + i][j] = rows_[base + j][i];
             }
         }
     }
@@ -440,7 +480,92 @@ private:
         return hubs;
     }
 
-    // BFS writes columns, while queries read rows. Transpose four columns
+    struct HubBfs
+    {
+        using Word = std::uint64_t;
+        std::span<const std::span<const int>> links;
+        std::vector<int> &pending;
+        std::vector<Word> adjacency, unseen;
+
+        HubBfs(std::span<const std::span<const int>> neighbors, std::vector<int> &queue)
+            : links(neighbors), pending(queue)
+        {
+            // Every vertex in the core is reachable and is enqueued once.
+            pending.resize(links.size());
+            // Scan 64 destinations at once if the matrix costs no more than
+            // the corresponding adjacency lists. Thus c * words <= e.
+            const auto words = (links.size() + 63) / 64;
+            std::size_t degree_sum = 0;
+            for (const auto row : links)
+            {
+                degree_sum += row.size();
+            }
+            if (words <= degree_sum / 2 / links.size())
+            {
+                adjacency.resize(words * links.size());
+                unseen.resize(words);
+                for (int i = 0; i < static_cast<int>(links.size()); ++i)
+                {
+                    auto *bits = adjacency.data() + i * words;
+                    for (const int v : links[i])
+                    {
+                        bits[v / 64] |= Word{1} << (v % 64);
+                    }
+                }
+            }
+        }
+
+        void run(int hub, std::vector<int> &distance)
+        {
+            const int count = static_cast<int>(links.size());
+            pending[0] = hub;
+            int next_slot = 1;
+            if (!adjacency.empty())
+            {
+                const std::size_t words = unseen.size();
+                std::fill(unseen.begin(), unseen.end(), ~Word{0});
+                unseen[hub / 64] ^= Word{1} << (hub % 64);
+                distance[hub] = 0;
+                for (int i = 0; next_slot < count; ++i)
+                {
+                    const int a = pending[i];
+                    const int next = distance[a] + 1;
+                    const auto *neighbors = adjacency.data() + a * words;
+                    for (std::size_t w = 0; w < words; ++w)
+                    {
+                        Word found = unseen[w] & neighbors[w];
+                        unseen[w] ^= found;
+                        while (found != 0)
+                        {
+                            const int b = static_cast<int>(w * 64) + std::countr_zero(found);
+                            found &= found - 1;
+                            distance[b] = next;
+                            pending[next_slot++] = b;
+                        }
+                    }
+                }
+                return;
+            }
+            std::fill(distance.begin(), distance.end(), -1);
+            distance[hub] = 0;
+            // Reaching the last vertex fixes every distance.
+            for (int i = 0; next_slot < count; ++i)
+            {
+                const int a = pending[i];
+                const int next = distance[a] + 1;
+                for (const int b : links[a])
+                {
+                    if (distance[b] < 0)
+                    {
+                        distance[b] = next;
+                        pending[next_slot++] = b;
+                    }
+                }
+            }
+        }
+    };
+
+    // BFS writes columns, while queries read rows. Transpose several columns
     // together, subtracting the core depth to offset the spanning tree depth.
     void prepare_hubs(Adjacency &graph, std::vector<Node> &nodes, const std::vector<int> &component, std::vector<int> &pending, std::vector<int> &order)
     {
@@ -448,12 +573,12 @@ private:
         const int count = static_cast<int>(component.size());
         std::vector<std::span<const int>> links(count);
         const auto hubs = choose_hubs(graph, nodes, component, links);
-        for (int i = 0; i < count; ++i)
-        {
-            rows_.emplace_back(hubs.size());
-        }
+        // A component with many junctions uses a single row-major matrix.
+        // Its number of rows is positive and the number of hubs is at most count.
+        auto &table = rows_.emplace_back(detail::near_tree_table_size(component.size(), hubs.size()));
 
-        const std::size_t width = std::min<std::size_t>(hubs.size(), 4);
+        HubBfs search(links, pending);
+        const std::size_t width = std::min<std::size_t>(hubs.size(), 16);
         std::vector<std::vector<int>> block(width);
         for (auto &row : block)
         {
@@ -464,29 +589,11 @@ private:
             const auto active = std::min(width, hubs.size() - first);
             for (std::size_t j = 0; j < active; ++j)
             {
-                auto &distance = block[j];
-                std::fill(distance.begin(), distance.end(), -1);
-                const int hub = hubs[first + j];
-                pending.clear();
-                pending.push_back(hub);
-                distance[hub] = 0;
-                for (std::size_t i = 0; i < pending.size(); ++i)
-                {
-                    const int a = pending[i];
-                    const int next = distance[a] + 1;
-                    for (const int b : links[a])
-                    {
-                        if (distance[b] < 0)
-                        {
-                            distance[b] = next;
-                            pending.push_back(b);
-                        }
-                    }
-                }
+                search.run(hubs[first + j], block[j]);
             }
             for (int i = 0; i < count; ++i)
             {
-                auto &row = rows_[base + i];
+                auto *row = table.data() + i * hubs.size();
                 const int depth = vertices_[component[i]].depth;
                 for (std::size_t j = 0; j < active; ++j)
                 {
@@ -505,8 +612,9 @@ private:
 
     [[nodiscard]] int distance_via_hubs(const Location &a, const Location &b, const Path &p) const
     {
-        const auto &x = rows_[p.base + a.offset];
-        const auto &y = rows_[p.base + b.offset];
+        const auto *table = rows_[p.base].data();
+        const auto *x = table + static_cast<std::size_t>(a.offset) * p.length;
+        const auto *y = table + static_cast<std::size_t>(b.offset) * p.length;
         // Each adjusted distance plus the endpoint depth is in [0,n-1].
         // Their sum fits unsigned even when a row entry is negative.
         const auto depth = static_cast<unsigned>(a.depth) + b.depth;
@@ -516,6 +624,12 @@ private:
             best = std::min(best, depth + x[i] + y[i]);
         }
         return static_cast<int>(best);
+    }
+
+    // All callers supply a positive value.
+    static unsigned leading_bit(unsigned value)
+    {
+        return 1U << (std::numeric_limits<unsigned>::digits - 1 - std::countl_zero(value));
     }
 
     static unsigned lowbit(unsigned value)
@@ -532,9 +646,11 @@ private:
             auto &node = nodes[u];
             node.work = start;
             const unsigned end = static_cast<unsigned>(start) + node.total - 1;
-            const unsigned high = std::bit_floor((start ^ end) | 1U);
+            const unsigned high = leading_bit((static_cast<unsigned>(start) - 1) ^ end);
             x.label = end & (0U - high);
-            x.levels = lowbit(x.label);
+            // At the highest differing bit, end has a one. After
+            // clearing all lower bits this is exactly lowbit(x.label).
+            x.levels = high;
         };
         int next_tree = -1 - static_cast<int>(paths_.size());
         int cursor = 0;
@@ -542,8 +658,13 @@ private:
         {
             if (nodes[u].parent < 0)
             {
-                label(u, cursor + 1);
-                cursor += nodes[u].total;
+                // A singleton tree is only compared with itself. Its
+                // default label already makes that distance zero.
+                if (nodes[u].total > 1)
+                {
+                    label(u, cursor + 1);
+                    cursor += nodes[u].total;
+                }
                 vertices_[u].depth = 0;
                 if (!nodes[u].degree)
                 {
@@ -588,7 +709,7 @@ private:
         {
             return a.depth + b.depth;
         }
-        const unsigned fork = std::bit_floor(a.label ^ b.label);
+        const unsigned fork = leading_bit(a.label ^ b.label);
         const unsigned h = lowbit(a.levels & b.levels & (0U - fork));
         const auto entry = [&](const Location &x)
         {
@@ -597,7 +718,7 @@ private:
             {
                 return x.depth;
             }
-            const unsigned w = std::bit_floor(lower);
+            const unsigned w = leading_bit(lower);
             return head_depth_[((x.label & (0U - w)) | w) - 1];
         };
         const int depth = std::min(entry(a), entry(b));

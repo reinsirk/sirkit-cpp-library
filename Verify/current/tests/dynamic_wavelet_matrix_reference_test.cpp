@@ -191,7 +191,18 @@ void CheckBranchEdits()
         empty.PrepareInsert();
         assert(empty.insert(i, true) == i);
     }
-    assert(empty.zeroes() == 0);
+    assert(empty.size() == 4097 && empty.zeroes() == 0);
+    using BitRow = sirkit::detail::WaveletDynamicBits;
+    constexpr auto max_size = std::numeric_limits<std::size_t>::max();
+    assert(BitRow::NextSize(max_size - 1) == max_size);
+    try
+    {
+        static_cast<void>(BitRow::NextSize(max_size));
+        assert(false);
+    }
+    catch (const std::length_error &)
+    {
+    }
     using sirkit::detail::NextWaveletBitTreeCapacity;
     assert(NextWaveletBitTreeCapacity(50, 5, 64) == 64);
     try
@@ -363,6 +374,12 @@ void CheckFixedWidths()
                  {
                      (void)small.access(4);
                  }));
+    const std::array<std::uint8_t, 9> zeros{};
+    const decltype(small) rows(zeros);
+    assert(fails([&]
+                 {
+                     (void)rows.access(zeros.size());
+                 }));
     assert(fails([&]
                  {
                      (void)small.erase(4);
@@ -388,8 +405,162 @@ void CheckFixedWidths()
 #endif
 }
 
+void CheckSmallRanges()
+{
+    // 削除で末尾の外に古い値が残っていても、区間内だけを数える。
+    std::vector<std::uint64_t> a{UINT64_MAX, 3, 0, 3, UINT64_MAX, 4, 8, 0};
+    sirkit::DynamicWaveletMatrix<std::uint64_t> m(a);
+    for (;;)
+    {
+        for (std::size_t l = 0; l <= a.size(); ++l)
+        {
+            for (std::size_t r = l; r <= a.size(); ++r)
+            {
+                std::vector<std::uint64_t> sorted(a.begin() + l, a.begin() + r);
+                std::sort(sorted.begin(), sorted.end());
+                for (std::uint64_t x : {UINT64_C(0), UINT64_C(3), UINT64_C(5), UINT64_MAX})
+                {
+                    const auto first = std::lower_bound(sorted.begin(), sorted.end(), x);
+                    const auto last = std::upper_bound(first, sorted.end(), x);
+                    assert(m.count_less(l, r, x) == static_cast<std::size_t>(first - sorted.begin()));
+                    assert(m.count(l, r, x) == static_cast<std::size_t>(last - first));
+                }
+                for (std::size_t k = 0; k < sorted.size(); ++k)
+                {
+                    assert(m.kth_smallest(l, r, k) == sorted[k]);
+                }
+            }
+        }
+        if (a.empty())
+        {
+            break;
+        }
+        assert(m.erase(0) == a.front());
+        a.erase(a.begin());
+    }
+}
+
+void CheckUniformLevels()
+{
+    // 上位ビットの置換で、同じビットしかない下の段に異なる位置から入り、さらに次の段で合流する。
+    for (std::size_t n : {9, 63, 64, 65, 255, 256, 257, 3072, 3073, 36865})
+    {
+        std::vector<std::uint8_t> a(n);
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            a[i] = static_cast<std::uint8_t>(0x44U | ((i * 139U) & 0x99U));
+        }
+        sirkit::DynamicWaveletMatrix<std::uint8_t> m(a);
+        auto check = [&]()
+        {
+            auto sorted = a;
+            std::sort(sorted.begin(), sorted.end());
+            for (std::size_t i = 0; i < a.size(); ++i)
+            {
+                assert(m.access(i) == a[i]);
+                if (i % 64 == 0 || i + 1 == a.size())
+                {
+                    assert(m.kth_smallest(0, a.size(), i) == sorted[i]);
+                }
+            }
+            for (unsigned x = 0; x < 256; ++x)
+            {
+                const auto [p, q] = std::equal_range(sorted.begin(), sorted.end(), x);
+                assert(m.count(0, a.size(), x) == static_cast<std::size_t>(q - p));
+                assert(m.count_less(0, a.size(), x) == static_cast<std::size_t>(p - sorted.begin()));
+            }
+        };
+        check();
+        for (const std::size_t i : {n - 1, n / 2, std::size_t{0}})
+        {
+            const auto old = a[i];
+            a[i] ^= 0xffU;
+            m.set(i, a[i]);
+            check();
+            a[i] = old;
+            m.set(i, old);
+        }
+        check();
+    }
+}
+
+void CheckPrefixGrowth()
+{
+    // 未使用の累積個数を補正した後、挿入でその境界を越える。シフト長の端数も変える。
+    std::vector<unsigned> a(127, 1);
+    sirkit::DynamicWaveletMatrix<unsigned, 1> m(a);
+    for (unsigned word = 2; word <= 64; ++word)
+    {
+        m.set(0, 0);
+        a.front() = 0;
+        while (a.size() < word * 64)
+        {
+            const unsigned bit = (a.size() / 7) % 2;
+            const auto i = a.size() % 65;
+            m.insert(i, bit);
+            a.insert(a.begin() + i, bit);
+        }
+        for (std::size_t i = 0; i < a.size(); i += 64)
+        {
+            const auto ones = std::count(a.begin() + i, a.begin() + i + 64, 1U);
+            assert(m.count(i, i + 64, 1) == static_cast<std::size_t>(ones));
+        }
+        m.set(0, 1);
+        a.front() = 1;
+    }
+    while (a.size() > 1)
+    {
+        const auto i = a.size() % 2;
+        assert(m.erase(i) == a[i]);
+        a.erase(a.begin() + i);
+        if (a.size() % 64 == 0)
+        {
+            const auto ones = std::count(a.begin(), a.end(), 1U);
+            assert(m.count(0, a.size(), 1) == static_cast<std::size_t>(ones));
+        }
+    }
+}
+
+void CheckSingleWord()
+{
+    // 一度木を作り、削除で1ワード以下に戻った後も、両端が正しい位置を指すことを確かめる。
+    std::vector<std::uint8_t> a(65);
+    for (std::size_t i = 0; i < a.size(); ++i)
+    {
+        a[i] = static_cast<std::uint8_t>(i * 37);
+    }
+    sirkit::DynamicWaveletMatrix<std::uint8_t> matrix(a);
+    for (; !a.empty(); a.pop_back())
+    {
+        assert(matrix.size() == a.size());
+        for (std::size_t i = 0; i < a.size(); ++i)
+        {
+            const auto first = a.begin() + i;
+            const auto x = a.back();
+            assert(matrix.kth_smallest(i, a.size(), 0) == *std::min_element(first, a.end()));
+            assert(matrix.count(i, a.size(), x) == 1);
+            const auto less = std::count_if(first, a.end(), [x](auto v)
+                                            {
+                                                return v < x;
+                                            });
+            assert(matrix.count_less(i, a.size(), x) == static_cast<std::size_t>(less));
+        }
+        assert(matrix.erase(a.size() - 1) == a.back());
+    }
+    assert(matrix.empty());
+    matrix.insert(0, 255);
+    assert(matrix.size() == 1 && matrix.access(0) == 255);
+    assert(matrix.count(1, 1, 255) == 0 && matrix.count_less(0, 0, 1) == 0);
+    matrix.set(0, 0);
+    assert(matrix.count(0, 1, 0) == 1 && matrix.count_less(0, 1, 1) == 1);
+}
+
 int main()
 {
+    CheckSingleWord();
+    CheckSmallRanges();
+    CheckUniformLevels();
+    CheckPrefixGrowth();
     CheckBlocks();
     CheckWordBoundaries();
     CheckBitTreeEdits();

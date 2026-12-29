@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "../../../DataStructure/Euler_Tour_Tree.cpp"
 
+#include <algorithm>
 #include <array>
 #include <cassert>
 #include <cstdint>
@@ -177,11 +178,167 @@ void simulate(int n, std::mt19937 &random)
     }
 }
 
+void CheckDeferredAdditions()
+{
+    constexpr int hubs = 8;
+    constexpr int n = hubs * 3;
+    Forest work(n);
+    Reference simple{std::vector<std::vector<bool>>(n, std::vector<bool>(n)), std::vector<Value>(n)};
+    std::vector<std::pair<int, int>> edges;
+    // 先に各中心の二つの欄を埋めてから、中心同士を結ぶ。
+    for (int i = 0; i < hubs; ++i)
+    {
+        edges.emplace_back(i, i + hubs);
+        edges.emplace_back(i, i + 2 * hubs);
+    }
+    for (int i = 1; i < hubs; ++i)
+    {
+        edges.emplace_back(i - 1, i);
+    }
+    for (auto [a, b] : edges)
+    {
+        assert(work.link(a, b) && simple.link(a, b));
+    }
+    assert(!work.cut(0, hubs - 1));
+    std::mt19937 random(72405);
+    for (int step = 0; step < 160; ++step)
+    {
+        work.component_add(0, 3);
+        simple.add(0, -1, 3);
+        assert(work.component_sum(0) == simple.sum(0, -1));
+        for (int i = 0; i < 12; ++i)
+        {
+            auto [a, b] = edges[random() % edges.size()];
+            if (i % 2)
+            {
+                std::swap(a, b);
+            }
+            assert(work.subtree_add(a, b, i - 6));
+            simple.add(a, b, i - 6);
+        }
+
+        // 加算の直後に辺を外し、別の端点間でつなぎ直す。
+        auto &[a, b] = step == 0 ? edges.back() : edges[random() % edges.size()];
+        assert(work.cut(b, a) && simple.cut(a, b));
+        assert(!work.subtree_sum(a, b));
+        work.component_add(b, -4);
+        simple.add(b, -1, -4);
+        const auto left = simple.side(a, -1), right = simple.side(b, -1);
+        a = left[random() % left.size()];
+        b = right[random() % right.size()];
+        assert(work.link(b, a) && simple.link(a, b));
+        if (step % 8 == 7)
+        {
+            for (auto [u, v] : edges)
+            {
+                assert(work.subtree_sum(u, v) == simple.sum(u, v));
+                assert(work.subtree_sum(v, u) == simple.sum(v, u));
+            }
+            for (int v = 0; v < n; ++v)
+            {
+                assert(work.get(v) == simple.values[v]);
+            }
+        }
+    }
+}
+
+// 非負の値の最大値を取る。-1 が単位元で、集約から一つの値を引くことはできない。
+struct Maximum
+{
+    int value = -1;
+
+    explicit Maximum() = default;
+    Maximum(const Maximum &) = default;
+    Maximum &operator=(const Maximum &) = default;
+    Maximum &operator=(Maximum &&) = delete;
+
+    explicit Maximum(int v) noexcept
+        : value(v)
+    {
+    }
+
+    Maximum &operator+=(const Maximum &other) noexcept
+    {
+        value = std::max(value, other.value);
+        return *this;
+    }
+
+    friend Maximum operator*(Maximum a, Maximum count) noexcept
+    {
+        return count.value ? a : Maximum{};
+    }
+};
+
+void CheckLeaf()
+{
+    std::vector<std::pair<int, int>> edges{{1, 0}, {0, 2}, {3, 0}, {4, 0}};
+    sirkit::EulerTourTree<Maximum> work(5, {}, edges);
+    assert(work.subtree_sum(0, 1)->value == -1);
+    assert(work.subtree_add(1, 0, Maximum(80)));
+    assert(work.subtree_sum(1, 0)->value == 80);
+    assert(work.subtree_sum(0, 1)->value == -1);
+    work.component_add(2, Maximum(7));
+    assert(work.subtree_add(0, 1, Maximum(30)));
+    assert(work.subtree_sum(0, 1)->value == 30);
+    assert(work.cut(0, 3) && work.link(3, 1));
+    assert(work.subtree_sum(0, 1)->value == 30);
+    assert(work.subtree_add(1, 0, Maximum(60)));
+    assert(work.get(3).value == 60 && work.get(1).value == 80);
+    assert(work.cut(1, 0) && work.link(3, 4));
+    assert(work.subtree_sum(3, 1)->value == 60);
+    assert(work.subtree_sum(4, 3)->value == 30);
+}
+
+void CheckInitialForests()
+{
+    std::mt19937 random(8251);
+    for (int n = 1; n <= 42; ++n)
+    {
+        std::vector<Value> values(n);
+        std::iota(values.begin(), values.end(), -17);
+        Reference simple{std::vector<std::vector<bool>>(n, std::vector<bool>(n)), values};
+        std::vector<std::pair<int, int>> edges;
+        for (int v = 1; v < n; ++v)
+        {
+            if (random() % 6 == 0)
+            {
+                continue;
+            }
+            const int p = static_cast<int>(random() % v);
+            assert(simple.link(p, v));
+            auto &edge = edges.emplace_back(p, v);
+            if (random() % 2)
+            {
+                std::swap(edge.first, edge.second);
+            }
+        }
+        std::shuffle(edges.begin(), edges.end(), random);
+        Forest work(n, values, edges);
+        assert(work.component_count() == n - static_cast<int>(edges.size()));
+        for (int v = 0; v < n; ++v)
+        {
+            assert(work.component_sum(v) == simple.sum(v, -1));
+        }
+        for (auto [a, b] : edges)
+        {
+            assert(work.subtree_sum(b, a) == simple.sum(b, a));
+            assert(work.cut(b, a));
+            assert(work.component_sum(a) == simple.sum(a, b));
+            assert(work.link(a, b));
+        }
+    }
+}
+
 void CheckBulkBuild()
 {
     const Forest empty(0, {}, {});
     assert(empty.size() == 0 && empty.component_count() == 0);
     const std::vector<Value> values{10, 20, 30, 40, 50, 60, 70, 80};
+    // 巡回列の中央が往路で、復路はその直下にない。同じ辺を続けて照会する。
+    const std::vector<std::pair<int, int>> path{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}, {5, 6}, {6, 7}};
+    Forest chain(8, values, path);
+    assert(chain.subtree_sum(6, 5) == 150);
+    assert(chain.subtree_sum(6, 5) == 150);
     const std::vector<std::pair<int, int>> edges{{0, 3}, {1, 4}, {1, 0}, {0, 2}, {5, 6}};
     sirkit::EulerTourTree forest(8, values, edges);
     assert(forest.component_count() == 3);
@@ -208,6 +365,9 @@ void CheckBulkBuild()
 int main()
 {
     CheckBulkBuild();
+    CheckInitialForests();
+    CheckLeaf();
+    CheckDeferredAdditions();
     Forest empty(0);
     assert(empty.size() == 0 && empty.component_count() == 0);
     Forest work(1);

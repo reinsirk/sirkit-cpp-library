@@ -164,6 +164,7 @@ LIBRARIES = {
     "graph_isomorphism_example.cpp": "Graph/Graph_Isomorphism.cpp",
     "dynamic_two_machine_interval_scheduling_example.cpp": "DataStructure/Dynamic_Two_Machine_Interval_Scheduling.cpp",
     "dynamic_interval_scheduling_example.cpp": "DataStructure/Dynamic_Interval_Scheduling.cpp",
+    "capped_range_lis_example.cpp": "Algorithm/Capped_Range_LIS.cpp",
     "dynamic_lis_example.cpp": "Algorithm/Dynamic_LIS.cpp",
     "subset_sum_table_example.cpp": "Algorithm/Subset_Sum_Table.cpp",
     "double_ended_priority_queue_example.cpp": "DataStructure/Double_Ended_Priority_Queue.cpp",
@@ -630,6 +631,7 @@ LIBRARIES = {
     "dynamic_interval_extremum_example.cpp": "DataStructure/Dynamic_Interval_Extremum.cpp",
     "ordered_label_cut_example.cpp": "Graph/Ordered_Label_Cut.cpp",
     "tree_path_coverage_example.cpp": "Graph/Tree_Path_Coverage.cpp",
+    "dynamic_weighted_tree_diameter_example.cpp": "Graph/Dynamic_Weighted_Tree_Diameter.cpp",
     "steiner_tree_extension_example.cpp": "Graph/Steiner_Tree_Extension.cpp",
 }
 

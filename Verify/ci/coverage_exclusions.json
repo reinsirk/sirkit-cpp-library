@@ -1,6 +1,15 @@
 {
   "format": 1,
   "files": {
+    "Algorithm/Capped_Range_LIS.cpp": {
+      "sha256": "cdd478492ed03e3b42b3977e76c6c5a0c37a4d2b4267dacb0cf8d2fc21a5208d",
+      "regions": [
+        {"line": 360, "reason": "行全体が説明コメントで、実行される文はない。"},
+        {"line": 394, "reason": "行全体が説明コメントで、実行される文はない。"},
+        {"line": 406, "reason": "行全体が説明コメントで、実行される文はない。"},
+        {"line": 413, "reason": "#else は前処理指令だけの行。直後の標準 C++ の処理は SIMD を無効にしたテストで通る。"}
+      ]
+    },
     "Graph/Functional_Graph.cpp": {
       "sha256": "19fe600849ddb1521a2b457b4ee53c90dcafb572ac3f5a542489dc0f939585a0",
       "regions": [
@@ -174,7 +183,7 @@
       ]
     },
     "Math/Tridiagonal_Matrix_Power.cpp": {
-      "sha256": "ce627df9567ca1217c86843a4a954ec8cd9f55b2d8f9d3a2d2a8e8e93aaaaf9f",
+      "sha256": "b4bb51560fdb433470f0bf30ebf2fefe468fee5afde69f3591239a026914b272",
       "regions": [
         {"line": 962, "reason": "同梱した連続線形漸化式の空行。実行時の文を持たないが、Clang 18が一部の翻訳単位で0回の行として報告する。"}
       ]
@@ -242,13 +251,14 @@
       ]
     },
     "Algorithm/Mo.cpp": {
-      "sha256": "1dd92c37f1fd1692623fc49e211a19f236d4747b3cbaf4d1d5522e76043af053",
+      "sha256": "4759f99d433a598d28b9adf5ef1a22dcd9b7241bff4d4b7c173f1463ecff7f12",
       "regions": [
         {"line": 147, "reason": "空行のため実行時の文はない。"},
         {"line": 158, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
-        {"line": 222, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
-        {"line": 309, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
-        {"line": 445, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"}
+        {"line": 225, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
+        {"line": 253, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
+        {"line": 490, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
+        {"line": 672, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"}
       ]
     },
     "Algorithm/next_combination.cpp": {
@@ -668,6 +678,15 @@
         {"line": 257, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"}
       ]
     },
+    "Graph/Range_Edge_Graph.cpp": {
+      "sha256": "4437874fc990d441b8eb0ac54db202e881df4eaff8bf618f6f54a3e039cf87de",
+      "regions": [
+        {"line": 202, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
+        {"line": 203, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
+        {"line": 211, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
+        {"line": 222, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"}
+      ]
+    },
     "Graph/SCC.cpp": {
       "sha256": "65ee4a721965be57a8bd0ed3f11cb96eb127ea1ecb6b92fa2f74661b7c3183fe",
       "regions": [
@@ -923,6 +942,14 @@
         {"line": 145, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
         {"line": 231, "reason": "Clangの生トークンでコメントだけの行と確認済み。この行には実行時の文がない。"},
         {"line": 238, "reason": "Clangの生トークンで行頭の条件付き前処理指令と確認済み。実行前に評価され、この行には実行時の文がない。"}
+      ]
+    },
+    "Math/Modular_Shift_Mex.cpp": {
+      "sha256": "6abb6bf2be60afb233cae2e475944f3977d8ced09cc7d951ae5f278340451a35",
+      "regions": [
+        {"line": 432, "reason": "if constexpr の条件だけの行。Capacity はテンプレート引数で、実行時の分岐は内側の size == 0 で測る。"},
+        {"line": 439, "reason": "Clang のトークンでコメントだけの行と確認した。実行する文はない。"},
+        {"line": 576, "reason": "Clang のトークンでコメントだけの行と確認した。実行する文はない。"}
       ]
     },
     "Math/NTT.cpp": {

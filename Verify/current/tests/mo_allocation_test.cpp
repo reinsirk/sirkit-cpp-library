@@ -13,13 +13,13 @@ static void allocation_check() {
     if (allocation_countdown == 0) throw std::bad_alloc();
     if (allocation_countdown > 0) --allocation_countdown;
 }
-void* operator new(std::size_t size) {
+[[gnu::noinline]] void* operator new(std::size_t size) {
     allocation_check();
     if (void* p = std::malloc(size == 0 ? 1 : size)) { ++live_allocations; return p; }
     throw std::bad_alloc();
 }
 void* operator new[](std::size_t size) { return ::operator new(size); }
-void operator delete(void* p) noexcept { if (p) { --live_allocations; std::free(p); } }
+[[gnu::noinline]] void operator delete(void* p) noexcept { if (p) { --live_allocations; std::free(p); } }
 void operator delete[](void* p) noexcept { ::operator delete(p); }
 void operator delete(void* p, std::size_t) noexcept { ::operator delete(p); }
 void operator delete[](void* p, std::size_t) noexcept { ::operator delete(p); }
@@ -36,6 +36,23 @@ void operator delete[](void* p, std::align_val_t) noexcept { ::operator delete(p
 void operator delete(void* p, std::size_t, std::align_val_t) noexcept { ::operator delete(p); }
 void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { ::operator delete(p); }
 
+// inplace_merge が要求する一時領域も同じカウンターで追跡する。
+[[gnu::noinline]] void *operator new(std::size_t size, const std::nothrow_t &) noexcept
+{
+    try
+    {
+        return ::operator new(size);
+    }
+    catch (const std::bad_alloc &)
+    {
+        return nullptr;
+    }
+}
+void operator delete(void *p, const std::nothrow_t &) noexcept
+{
+    ::operator delete(p);
+}
+
 #ifndef SIRKIT_MO_SOURCE
 #define SIRKIT_MO_SOURCE "../../../Algorithm/Mo.cpp"
 #endif
@@ -43,7 +60,87 @@ void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { ::oper
 #include <iostream>
 template<class T>std::vector<T>saved(std::span<const T>a){return{a.begin(),a.end()};}
 struct CallbackFailure {};
+// 鍵、基数ソートの作業領域、実行順に並べ直した照会のどこで確保が失敗しても、
+// 登録済みの記録とビューを保ち、コールバックを呼び始めていないことを確認する。
+void check_ordering_allocations()
+{
+    for (std::int32_t n : {100000, INT32_MAX})
+    {
+        for (bool split : {false, true})
+        {
+            Mo m(n);
+            MoWithUpdates timed(n);
+            for (int i = 0; i < 127; ++i)
+            {
+                timed.add_update(i % 11);
+            }
+            for (int i = 0; i < 1024; ++i)
+            {
+                const auto l = split ? 0 : i * 31 % 701;
+                const auto r = split ? (i + 512) % 1024 : 700 + i * 17 % 397;
+                m.add_query(l, r);
+                timed.add_query(l, r, static_cast<std::size_t>(i % 128));
+            }
+            const auto mq = saved(m.queries());
+            const auto tq = saved(timed.queries());
+            const auto tu = saved(timed.updates());
+            const auto p = m.queries().data();
+            const auto r = timed.queries().data();
+            const auto u = timed.updates().data();
+            for (int op = 0; op < 5; ++op)
+            {
+                bool done = false;
+                for (std::ptrdiff_t budget = 0; budget < 16 && !done; ++budget)
+                {
+                    const auto before = live_allocations.load();
+                    int calls = 0;
+                    const auto tick = [&](auto...)
+                    {
+                        ++calls;
+                    };
+                    allocation_countdown = budget;
+                    try
+                    {
+                        if (op == 0)
+                        {
+                            m.order(1);
+                        }
+                        if (op == 1)
+                        {
+                            m.run(tick, tick, tick, 1);
+                        }
+                        if (op == 2)
+                        {
+                            m.run_rollback(tick, tick, tick, tick, tick, 1);
+                        }
+                        if (op == 3)
+                        {
+                            timed.order(1);
+                        }
+                        if (op == 4)
+                        {
+                            timed.run(tick, tick, tick, tick, tick, 1);
+                        }
+                        done = true;
+                    }
+                    catch (const std::bad_alloc &)
+                    {
+                        assert(calls == 0);
+                    }
+                    allocation_countdown = -1;
+                    assert(m.queries().data() == p && mq == saved(m.queries()));
+                    assert(timed.queries().data() == r && tq == saved(timed.queries()));
+                    assert(timed.updates().data() == u && tu == saved(timed.updates()));
+                    assert(live_allocations.load() == before);
+                }
+                assert(done);
+            }
+        }
+    }
+}
+
 void run_checks(){
+ check_ordering_allocations();
  std::size_t failures=0,callback_failures=0;
  for(int operation=0;operation<7;++operation){bool success=false;for(std::ptrdiff_t budget=0;budget<20;++budget){
   Mo target(6),source(10);target.reserve_queries(8);for(int i=0;i<8;++i)target.add_query(i%3,i%3+2);source.add_query(2,8);const auto old=saved(target.queries());const auto* ptr=target.queries().data();const auto before=live_allocations.load();int callbacks=0;allocation_countdown=budget;bool failed=false;

@@ -73,6 +73,7 @@
 - [木上の Mo 法](tree_mo.md)
 - [部分木の集計（DSU on tree）](dsu_on_tree.md)
 - [木の根からのパスが覆う辺の重み](tree_path_coverage.md)
+- [辺の重みを更新できる木の直径](dynamic_weighted_tree_diameter.md)
 
 ## データ構造
 
@@ -251,6 +252,7 @@
 - [最長増加部分列（LIS）の長さ・復元・個数・位置別の候補](lis.md)
 - [二次元の点の最小鎖分解と最大反鎖](dominance_chain_cover.md)
 - [挿入・削除・置換ができる最長増加部分列](dynamic_lis.md)
+- [点更新付き区間LIS（長さに上限を指定）](capped_range_lis.md)
   - [固定した列の区間LIS](static_range_lis.md)・[一点更新と区間の広義LIS](range_nondecreasing_subsequence.md)
 - [1 要素を置き換えた後の最長増加部分列](lis_point_replacements.md)
   - [添字と値の範囲を指定する区間LIS](rectangle_lis.md)

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: CC0-1.0
 #include "DataStructure/Rollback_Lazy_Segment_Tree.cpp"
 
+#include <algorithm>
 #include <array>
+#include <concepts>
+#include <cstdint>
 #include <cstdlib>
 #include <limits>
 #include <numeric>
@@ -502,6 +505,35 @@ void NonDefaultTypes()
     Expect(t.get(5).data == 3 && copied.get(5).data == 0);
 }
 
+const NoDefault &Maximum(const NoDefault &a, const NoDefault &b)
+{
+    return b.data > a.data ? b : a;
+}
+
+const NoDefault &RaiseByReference(const NoDefault &f, const NoDefault &s, std::size_t)
+{
+    return Maximum(f, s);
+}
+
+void ReferenceOperations()
+{
+    // The result may refer to one of the inputs. NoDefault has no copy assignment.
+    using Raised = sirkit::RollbackLazySegmentTree<NoDefault, NoDefault, Maximum, Nothing, RaiseByReference, Maximum>;
+    Raised t(11);
+    t.set(4, NoDefault(8));
+    t.clear_history();
+    Expect(t.prod(1, 9).data == 8);
+    t.apply(0, 6, NoDefault(5));
+    t.apply(0, t.size(), NoDefault(2));
+    Expect(t.get(1).data == 5);
+    Expect(t.prod(1, 4).data == 5);
+    Expect(t.prod(2, 10).data == 8);
+    Expect(t.prod(6, 11).data == 2);
+    t.rollback(0);
+    Expect(t.prod(1, 3).data == 0);
+    Expect(t.get(4).data == 8);
+}
+
 void InvalidSavedPosition()
 {
     Tree tree(12);
@@ -656,6 +688,292 @@ bool SkipIncrement(const Number &f, const Number &, std::size_t)
 using Guarded = sirkit::RollbackLazySegmentTree<Number, Number, AddNumbers, NoNumber, IncrementNumber,
                                                 AddNumbers, SkipIncrement>;
 
+struct Minimum
+{
+    int value;
+    std::size_t count;
+};
+
+Minimum JoinMinimum(Minimum a, Minimum b)
+{
+    return {std::min(a.value, b.value), a.count + b.count};
+}
+
+Minimum NoMinimum()
+{
+    return {std::numeric_limits<int>::max(), 0};
+}
+
+int Raise(int a, int b)
+{
+    return std::max(a, b);
+}
+
+Minimum RaiseMinimum(int floor, Minimum block, std::size_t length)
+{
+    Expect(block.count == length);
+    return {Raise(floor, block.value), block.count};
+}
+
+bool SkipInternal(int floor, Minimum block, std::size_t length)
+{
+    Expect(block.count == length);
+    // 葉ではあえて省略しない。祖先の判定を飛ばすと、値が同じでも履歴が増える。
+    return length > 1 && floor <= block.value;
+}
+
+void SkipOnAncestors()
+{
+    using Chmax = sirkit::RollbackLazySegmentTree<Minimum, int, JoinMinimum, NoMinimum,
+                                                 RaiseMinimum, Raise, SkipInternal>;
+    for (std::size_t n = 4; n <= 129; ++n)
+    {
+        std::vector<Minimum> initial(n, {20, 1});
+        initial[0].value = 3;
+        Chmax t(initial);
+        t.apply(0, 2);
+        t.apply(n - 1, 17);
+        t.apply(n - 2, n, 17);
+        if (n == 16)
+        {
+            // 根や経路の途中では省略できなくても、左右に分かれた先で両方とも省略できる。
+            t.apply(6, 10, 17);
+            t.apply(3, 5, 17);
+        }
+        Expect(t.snapshot() == 0);
+        t.apply(n - 1, 29);
+        const auto mark = t.snapshot();
+        t.apply(n - 1, 20);
+        t.apply(1, 3);
+        Expect(t.snapshot() == mark);
+        t.apply(0, n, 30);
+        const auto pending = t.snapshot();
+        t.apply(n - 1, 24);
+        Expect(t.snapshot() == pending);
+        t.rollback(mark);
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            t.apply(i, i + 1, 31);
+            Expect(t.get(i).value == 31);
+        }
+        Expect(t.all_prod().value == 31 && t.all_prod().count == n);
+        t.rollback(mark);
+        Expect(t.get(0).value == 3 && t.get(n - 1).value == 29);
+    }
+}
+
+void PointPaths()
+{
+    using Letters = sirkit::RollbackLazySegmentTree<std::string, int, Concat, Empty, Shift, Sum>;
+    for (std::size_t n : {1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 31, 32, 33, 127})
+    {
+        std::vector<std::string> initial(n);
+        std::string expected;
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            initial[i] = static_cast<char>('a' + i % 26);
+            expected += initial[i];
+        }
+        Letters t(initial);
+        const auto original = expected;
+        auto change = [&](std::size_t i, int delta)
+        {
+            expected[i] = static_cast<char>('a' + (expected[i] - 'a' + delta) % 26);
+        };
+        for (std::size_t j = 0; j < n; ++j)
+        {
+            // 両端から交互に更新し、浅い葉と深い葉をまたいで兄弟の順序を確かめる。
+            const auto i = j % 2 ? n - 1 - j / 2 : j / 2;
+            t.apply(i, 3);
+            change(i, 3);
+            Expect(t.all_prod() == expected);
+            const auto mark = t.snapshot();
+            t.apply(i, i + 1, 5);
+            auto branch = expected;
+            branch[i] = static_cast<char>('a' + (branch[i] - 'a' + 5) % 26);
+            Expect(t.all_prod() == branch);
+            t.rollback(mark);
+            Expect(t.all_prod() == expected);
+            t.set(i, "X");
+            branch[i] = 'X';
+            Expect(t.all_prod() == branch);
+            t.rollback(mark);
+            Expect(t.all_prod() == expected);
+        }
+        const auto points = t.snapshot();
+        const auto saved = expected;
+        const auto left = n / 2;
+        t.apply(left, n, 7);
+        for (auto i = left; i < n; ++i)
+        {
+            change(i, 7);
+        }
+        const auto tagged = t.snapshot();
+        t.set(n - 1, "!");
+        auto replaced = expected;
+        replaced[n - 1] = '!';
+        Expect(t.all_prod() == replaced);
+        t.rollback(tagged);
+        t.apply(n - 1, 2);
+        change(n - 1, 2);
+        Expect(t.all_prod() == expected);
+        t.rollback(points);
+        Expect(t.all_prod() == saved);
+        t.rollback(0);
+        Expect(t.all_prod() == original);
+
+        t.apply(0, n, 11);
+        t.clear_history();
+        t.apply(n - 1, 3);
+        t.rollback(0);
+        Expect(t.all_prod() == Shift(11, original, n));
+    }
+}
+
+void RangePaths()
+{
+    // 端点が同じ子に入る場合と左右に分かれる場合を、保留した作用の前後で比べる。
+    for (std::size_t n : {3, 5, 8, 9, 13, 16, 17, 31, 32, 33})
+    {
+        std::vector<long long> initial(n);
+        std::iota(initial.begin(), initial.end(), 1);
+        Tree t(initial);
+        for (int round = 0; round < 2; ++round)
+        {
+            if (round == 1)
+            {
+                t.apply(1, n, {0, 7});
+                std::fill(initial.begin() + 1, initial.end(), 7);
+            }
+            const auto mark = t.snapshot();
+            for (std::size_t l = 0; l < n; ++l)
+            {
+                for (std::size_t r = l + 1; r <= n; ++r)
+                {
+                    auto expected = initial;
+                    for (auto i = l; i < r; ++i)
+                    {
+                        expected[i] = 3 - expected[i];
+                    }
+                    t.apply(l, r, {-1, 3});
+                    Check(t, expected);
+                    t.rollback(mark);
+                }
+            }
+            Check(t, initial);
+        }
+    }
+}
+
+void WideAggregates()
+{
+    using Block = std::array<long long, 8>;
+    constexpr auto join = [](Block a, const Block &b)
+    {
+        for (std::size_t i = 0; i < a.size(); ++i)
+        {
+            a[i] += b[i];
+        }
+        return a;
+    };
+    constexpr auto zero = []() { return Block{}; };
+    constexpr auto add = [](int x, Block a, std::size_t length)
+    {
+        for (auto &entry : a)
+        {
+            entry += x * static_cast<long long>(length);
+        }
+        return a;
+    };
+    using Sums = sirkit::RollbackLazySegmentTree<Block, int, join, zero, add, Sum>;
+    // 最下段が埋まっていない木でも、端の葉とその兄弟を安全に扱えることを確かめる。
+    for (std::size_t n : {1, 2, 3, 7, 8, 9, 16, 17, 30, 31, 32, 33, 65})
+    {
+        Sums t(n);
+        const Block one{1, 2, 3, 4, 5, 6, 7, 8};
+        t.set(n - 1, one);
+        t.apply(0, n, 1);
+        const auto start = t.snapshot();
+        if (n >= 4)
+        {
+            t.apply(1, n - 1, 11);
+            Expect(t.all_prod() == add(11, add(1, one, n), n - 2));
+            Expect(t.get(n - 1) == add(1, one, 1));
+            Expect(t.get(n - 2) == add(12, zero(), 1));
+            t.rollback(start);
+        }
+        for (std::size_t i = 0; i < n; ++i)
+        {
+            t.apply(i, 4);
+            t.apply(0, i + 1, 2);
+            t.apply(i, n, 3);
+            if (i > 2)
+            {
+                t.apply(1, i, 5);
+            }
+            auto expected = add(1, one, n);
+            expected = add(4, expected, 1);
+            expected = add(2, expected, i + 1);
+            expected = add(3, expected, n - i);
+            if (i > 2)
+            {
+                expected = add(5, expected, i - 1);
+            }
+            Expect(t.all_prod() == expected);
+            Expect(t.get(i) == add(10, i + 1 == n ? one : zero(), 1));
+            t.rollback(start);
+            Expect(t.all_prod() == add(1, one, n));
+        }
+    }
+}
+
+void PointFailure()
+{
+    Guarded t(13);
+    t.apply(1, Number(4));
+    t.apply(10, Number(9));
+    const auto mark = t.snapshot();
+    // 途中の結合が例外を投げた場合も、既存の記録と左右両方の値を保つ。
+    for (int pos = 0;; ++pos)
+    {
+        remaining = pos;
+        try
+        {
+            t.apply(4, Number(7));
+            remaining = -1;
+            Expect(t.all_prod().x == 20 && t.get(4).x == 7);
+            break;
+        }
+        catch (const Failure &)
+        {
+            remaining = -1;
+            Expect(t.snapshot() == mark && t.all_prod().x == 13);
+            Expect(t.get(1).x == 4 && t.get(4).x == 0 && t.get(10).x == 9);
+        }
+    }
+    t.rollback(mark);
+    Expect(t.all_prod().x == 13);
+    for (int pos = 0;; ++pos)
+    {
+        remaining = pos;
+        try
+        {
+            t.set(10, Number(11));
+            remaining = -1;
+            Expect(t.all_prod().x == 15 && t.get(10).x == 11);
+            break;
+        }
+        catch (const Failure &)
+        {
+            remaining = -1;
+            Expect(t.snapshot() == mark && t.all_prod().x == 13);
+            Expect(t.get(1).x == 4 && t.get(10).x == 9);
+        }
+    }
+    t.rollback(0);
+    Expect(t.all_prod().x == 0);
+}
+
 void ExceptionRollback()
 {
     Guarded t(15);
@@ -733,16 +1051,45 @@ void ExceptionRollback()
     Expect(t.snapshot() == start && t.all_prod().x == 218);
 }
 
+void ConvertibleOperations()
+{
+    // 作用は各値を f の最下位ビットに置き換える。結果はどれも 0 か 1。
+    // 演算を呼ばない枝で元の整数を double に丸めてはならない。
+    using I = std::int64_t;
+    using Tree = sirkit::RollbackLazySegmentTree<
+        I, I, [](I a, I b) { return std::max(a, b); }, [] { return 0.0; },
+        [](I f, I, std::same_as<std::size_t> auto) { return static_cast<double>(f & 1); },
+        [](I f, I) { return static_cast<double>(f & 1); }>;
+    constexpr I large = (I{1} << 53) + 1;
+    Tree tree(2);
+    tree.set(0, large);
+    Expect(tree.all_prod() == large && tree.get(0) == large);
+    const auto initial = tree.snapshot();
+    tree.apply(0, 2, large);
+    Expect(tree.all_prod() == 1 && tree.get(0) == 1 && tree.prod(1, 2) == 1);
+    tree.apply(0, 2, 2);
+    Expect(tree.prod(0, 1) == 0);
+    tree.rollback(initial);
+    Expect(tree.get(0) == large && tree.prod(0, 1) == large);
+}
+
 }
 
 int main()
 {
+    ConvertibleOperations();
+    SkipOnAncestors();
+    WideAggregates();
+    PointPaths();
+    RangePaths();
+    PointFailure();
     Random();
     Noncommutative();
     Limits();
     PrefixSuffixSums();
     OrderedBoundaries();
     NonDefaultTypes();
+    ReferenceOperations();
     ExceptionRollback();
     InvalidSavedPosition();
     SkipOnChildren();

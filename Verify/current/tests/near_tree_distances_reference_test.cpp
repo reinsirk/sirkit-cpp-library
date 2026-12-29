@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <cassert>
+#include <cstddef>
 #include <random>
 #include <stdexcept>
 #include <string_view>
@@ -220,6 +221,90 @@ void check_core()
     }
 }
 
+void check_hub_layers()
+{
+    // Just below, at and above c*ceil(c/64) edges in the core.
+    for (const int count : {65, 127, 128, 129, 255, 256, 257})
+    {
+        std::vector<Edge> edges;
+        const int width = (count + 63) / 64;
+        for (int k = 1; k <= width; ++k)
+        {
+            for (int i = 0; i < count; ++i)
+            {
+                edges.emplace_back(i, (i + k) % count);
+            }
+        }
+        check_bfs(count, edges);
+        edges.pop_back();
+        check_bfs(count, edges);
+        edges.emplace_back(count - 1, width - 1);
+        edges.emplace_back(0, width + 1);
+        check_bfs(count, edges);
+    }
+    // Almost all vertices are adjacent; the remaining vertex is reached last.
+    for (const int count : {63, 64, 65, 97, 128, 129})
+    {
+        std::vector<Edge> edges;
+        for (int i = 0; i < count; ++i)
+        {
+            for (int j = 0; j < i; ++j)
+            {
+                edges.emplace_back(j, i);
+            }
+        }
+        check_bfs(count, edges);
+        edges.emplace_back(1, count);
+        edges.emplace_back(count, count + 1);
+        edges.emplace_back(count + 1, 2);
+        edges.emplace_back(1, count);
+        edges.emplace_back(count + 1, count + 1);
+        check_bfs(count + 2, std::move(edges));
+    }
+}
+
+void check_tables()
+{
+    using sirkit::detail::near_tree_table_size;
+    const auto maximum = std::vector<int>().max_size();
+    assert(near_tree_table_size(0, maximum) == 0);
+    assert(near_tree_table_size(2, maximum / 2) == 2 * (maximum / 2));
+    must_throw<std::length_error>([&]
+                                  {
+                                      static_cast<void>(near_tree_table_size(2, maximum / 2 + 1));
+                                  });
+    // Degree 3 and degree 9 give a different matrix budget. Exercise
+    // both sides of the switch, including the exact boundary.
+    for (int degree : {3, 9})
+    {
+        const int r = degree == 3 ? 48 : 40;
+        const int groups = r / (degree - 1);
+        const int boundary = r * r * degree / 96;
+        std::vector<Edge> all;
+        int start = 0;
+        for (int delta : {-1, 0, 1})
+        {
+            const int n = boundary + delta;
+            for (int i = 0; i < n; ++i)
+            {
+                all.emplace_back(start + i, start + (i + 1) % n);
+            }
+            for (int i = groups; i < r; ++i)
+            {
+                all.emplace_back(start + i, start + i % groups);
+            }
+            start += n;
+        }
+        // Add separate singleton, path and cycle components to exercise
+        // labels for roots with and without attached vertices.
+        all.emplace_back(start, start + 1);
+        all.emplace_back(start + 2, start + 3);
+        all.emplace_back(start + 3, start + 4);
+        all.emplace_back(start + 4, start + 2);
+        check_bfs(start + 6, std::move(all));
+    }
+}
+
 void check_trees()
 {
     // All increasing rooted trees of size 8, including paths and stars.
@@ -321,6 +406,8 @@ int main(int argc, char **argv)
     }
     check_boundaries();
     check_core();
+    check_hub_layers();
+    check_tables();
     check_trees();
     check_large();
     check_random();

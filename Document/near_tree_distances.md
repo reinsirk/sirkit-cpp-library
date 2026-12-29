@@ -10,7 +10,7 @@ NearTreeDistances(int n, std::span<const std::pair<int, int>> edges);
 
 頂点数 `n` と、各辺の両端を並べた `edges` を渡します。頂点番号は $0$ 以上 $n$ 未満です。非連結グラフ、自己ループ、多重辺も扱えます。構築後は入力の辺列を変更したり破棄したりできます。
 
-$n<0$ なら `std::length_error` を送出します。通常版で辺の端点か `distance` の引数が範囲外の場合は `std::out_of_range` です。`SKIP_RUNTIME_CHECKS` を定義すると頂点番号の検査を省きます。
+$n<0$ の場合や、構築に必要な距離表の要素数が配列の上限を超える場合は `std::length_error` を送出します。通常版で辺の端点か `distance` の引数が範囲外の場合は `std::out_of_range` です。`SKIP_RUNTIME_CHECKS` を定義すると頂点番号の検査を省きます。
 
 連結成分 $i$ の頂点数を $n_i$、辺数を $m_i$、全域木に入らない辺の本数を $k_i=m_i-n_i+1$ とします。グラフ全体の辺数を $m$ とすると、構築には $O(\sum_i(k_i+1)(n_i+m_i))$ 時間と $O(m+\sum_i(k_i+1)n_i)$ 領域を使います。
 

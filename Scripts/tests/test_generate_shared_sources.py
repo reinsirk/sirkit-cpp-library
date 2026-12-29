@@ -76,6 +76,15 @@ class MergeIncludesTest(unittest.TestCase):
                 self.assertIn(f"#define SIRKIT_{base}_DEFINED", code)
                 self.assertNotIn(f"#define SIRKIT_{extra}_DEFINED", code)
 
+    def test_lexicographic_concatenation_is_standalone(self):
+        root = Path(__file__).resolve().parents[2]
+        target = "String/Lexicographic_Concatenation.cpp"
+        generated = render(root)[root / target]
+        self.assertEqual(generated, (root / target).read_bytes())
+        self.assertNotIn(b"SIRKIT_SUBSTRING_COMPARISON_DEFINED", generated)
+        self.assertNotIn(target, affected_paths(["String/Substring_Comparison.cpp"])[0])
+        self.assertIn(target, affected_paths(["String/Lexicographic_Concatenation/components/body.inc"])[0])
+
     def test_verify_follows_all_shared_sources(self):
         for target, dependencies in {**MERGED_BUNDLES, **COMPOSITE_BUNDLES}.items():
             for source, _ in dependencies:

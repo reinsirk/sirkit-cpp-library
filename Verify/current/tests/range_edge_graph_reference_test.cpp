@@ -321,6 +321,164 @@ void check_transfer_relaxations()
     assert(updates[9] == 1);
 }
 
+void check_shortest_distances()
+{
+    using Distances = std::vector<Weight>;
+    constexpr auto kMax = std::numeric_limits<Weight>::max();
+#ifndef SKIP_RUNTIME_CHECKS
+    must_throw<std::out_of_range>([] { static_cast<void>(sirkit::RangeEdgeGraph(0).shortest_distances(0)); });
+    must_throw<std::out_of_range>([] { static_cast<void>(sirkit::RangeEdgeGraph(2).shortest_distances(-1)); });
+    must_throw<std::out_of_range>([] { static_cast<void>(sirkit::RangeEdgeGraph(2).shortest_distances(2)); });
+#endif
+    sirkit::RangeEdgeGraph single(1);
+    assert(single.shortest_distances(0) == Distances{0});
+    single.add_edge(0, 0, kMax);
+    assert(single.shortest_distances(0) == Distances{0});
+
+    // An unreachable negative edge still disqualifies Dijkstra's algorithm.
+    sirkit::RangeEdgeGraph negative(4);
+    negative.add_edge(1, 2, -1);
+    must_throw<std::domain_error>([&] { static_cast<void>(negative.shortest_distances(0)); });
+    assert(negative.graph()[1].back().w == -1);
+    sirkit::RangeEdgeGraph negative_range(4);
+    negative_range.add_range_edge(1, 3, 0, 4, -1);
+    must_throw<std::domain_error>([&] { static_cast<void>(negative_range.shortest_distances(1)); });
+
+    // Store a destination in the low two bits. Exercise both representations
+    // at the largest weight that fits, and propagate a capped distance.
+    for (Weight gap : {0, 1})
+    {
+        const Weight w = (kMax >> 1) + gap;
+        sirkit::RangeEdgeGraph path(4);
+        path.add_edge(0, 1, w);
+        path.add_edge(1, 2, w);
+        path.add_edge(2, 3, w);
+        must_throw<std::overflow_error>([&] { static_cast<void>(path.shortest_distances(0)); });
+        path.add_edge(0, 2, 0);
+        assert(path.shortest_distances(0) == Distances({0, w, 0, w}));
+    }
+    sirkit::RangeEdgeGraph path(5);
+    path.add_edge(0, 1, kMax);
+    path.add_edge(1, 2, 1);
+    path.add_edge(2, 3, kMax);
+    path.add_edge(3, 4, kMax);
+    must_throw<std::overflow_error>([&] { static_cast<void>(path.shortest_distances(0)); });
+    path.add_edge(0, 2, 0);
+    path.add_edge(0, 4, 2);
+    assert(path.shortest_distances(0) == Distances({0, kMax, 0, kMax, 2}));
+    assert(path.shortest_distances(3) == Distances({-1, -1, -1, 0, kMax}));
+
+    // Overflow solely at an auxiliary vertex is not an error. Force the
+    // Dijkstra queue to discard a stale longer path in the wide format too.
+    sirkit::RangeEdgeGraph aux(4);
+    const auto layer = aux.add_layer(Distances{0, kMax, 0, 0}, Distances(4));
+    aux.add_edge(0, 1, kMax);
+    aux.add_edge(0, 2, 1);
+    aux.add_edge(0, 2, 3);
+    aux.add_range_edge(1, 3, 3, 4, 1, layer);
+    assert(aux.shortest_distances(0) == Distances({0, kMax, 1, 2}));
+    aux.add_range_edge(0, 1, 0, 3, 0);
+    assert(aux.shortest_distances(0) == Distances({0, 0, 0, 1}));
+
+    // A direct singleton transfer precedes a new layer. Only the contiguous
+    // prefix of unused trees may be removed. Later queries can activate it.
+    sirkit::RangeEdgeGraph mixed(4);
+    const auto first = mixed.add_layer(Distances(4, -2), Distances(4, 5));
+    mixed.add_range_edge(0, 1, 2, 3, -2, first);
+    const auto second = mixed.add_layer(Distances(4, 2), Distances(4, -1));
+    assert(mixed.shortest_distances(0) == Distances({0, -1, 1, -1}));
+    mixed.add_range_edge(1, 3, 3, 4, 2, second);
+    mixed.add_range_edge(0, 4, 1, 1, -5);
+    assert(mixed.shortest_distances(0) == Distances({0, -1, 1, 4}));
+    mixed.add_range_edge(2, 4, 1, 3, 1, first);
+    assert(mixed.shortest_distances(0) == Distances({0, 5, 1, 4}));
+}
+
+void check_copy_and_move()
+{
+    sirkit::RangeEdgeGraph first(5);
+    first.add_range_edge(0, 2, 2, 5, 40);
+    auto second = first;
+    second.add_range_edge(0, 2, 2, 5, 10);
+    assert(first.shortest_distances(1)[3] == 40);
+    assert(second.shortest_distances(1)[3] == 10);
+
+    auto third = std::move(second);
+    second = std::move(first);
+    third.add_range_edge(0, 2, 2, 5, 5);
+    assert(third.shortest_distances(1)[3] == 5);
+    assert(second.shortest_distances(1)[3] == 40);
+}
+
+void check_distance_buckets()
+{
+    // In each round one destination improves inside its bucket, while another
+    // moves to a lower bucket. Keep a live entry among the stale ones.
+    sirkit::RangeEdgeGraph g(54);
+    for (int i = 1; i <= 48; ++i)
+    {
+        g.add_edge(0, i, i);
+        g.add_edge(i, 49, (Weight{1} << 57) - 2 * i);
+        g.add_edge(i, 50, (Weight{1} << (58 - i)) - i);
+    }
+    g.add_edge(0, 51, Weight{1} << 31);
+    g.add_edge(49, 52, 5);
+    g.add_edge(50, 52, 0);
+    g.add_edge(51, 53, 0);
+    g.add_edge(52, 53, 5);
+    const auto distance = g.shortest_distances(0);
+    assert(distance[49] == (Weight{1} << 57) - 48);
+    assert(distance[50] == 1024 && distance[51] == (Weight{1} << 31));
+    assert(distance[52] == 1024 && distance[53] == 1029);
+}
+
+void check_parallel_distances()
+{
+    using Distances = std::vector<Weight>;
+    constexpr auto kMax = std::numeric_limits<Weight>::max();
+    for (int delta : {-1, 0, 1})
+    {
+        // The three cases straddle the matrix threshold. Fill the remaining
+        // row with increasingly expensive parallel edges, including loops.
+        sirkit::RangeEdgeGraph g(4);
+        g.add_edge(0, 1, 2);
+        g.add_edge(1, 2, 3);
+        g.add_edge(1, 3, 1);
+        g.add_edge(3, 2, 0);
+        g.add_edge(2, 0, 20);
+        for (int j = 5; j < 8 * 4 * 4 + delta; ++j)
+        {
+            g.add_edge(1, j % 4, j);
+        }
+        for (int k = 0; k < 3; ++k)
+        {
+            assert(g.shortest_distances(0) == Distances({0, 2, 3, 3}));
+            assert(g.shortest_distances(3) == Distances({20, 22, 0, 0}));
+        }
+        g.add_edge(1, 2, -2);
+        must_throw<std::domain_error>([&] { static_cast<void>(g.shortest_distances(0)); });
+    }
+    // A non-source row must be represented with its full cost. Zero and the largest signed
+    // 64-bit value can appear as internal edges of a nonnegative path.
+    for (const int loops : {0, 200})
+    {
+        sirkit::RangeEdgeGraph g(5);
+        for (int j = 0; j < loops; ++j)
+        {
+            g.add_edge(j % 5, j % 5, j);
+        }
+        g.add_edge(0, 1, 0);
+        g.add_edge(1, 2, kMax);
+        g.add_edge(1, 3, 2);
+        g.add_edge(3, 2, 1);
+        g.add_edge(2, 4, kMax);
+        must_throw<std::overflow_error>([&] { static_cast<void>(g.shortest_distances(0)); });
+        g.add_edge(0, 4, kMax);
+        assert(g.shortest_distances(0) == Distances({0, 0, 3, 2, kMax}));
+        must_throw<std::overflow_error>([&] { static_cast<void>(g.shortest_distances(3)); });
+    }
+}
+
 void compare_directed_graphs()
 {
     std::mt19937 random(20261128);
@@ -386,6 +544,12 @@ void compare_directed_graphs()
             }
             for (int start = 0; start < n; ++start)
             {
+                const auto shortest = compressed.shortest_distances(start);
+                assert(static_cast<int>(shortest.size()) == n);
+                for (int i = 0; i < n; ++i)
+                {
+                    assert(shortest[i] == (plain[start][i] == kInfinity ? -1 : plain[start][i]));
+                }
                 assert(std::equal(plain[start].begin(), plain[start].end(), distances(topology, start).begin()));
             }
         }
@@ -396,6 +560,10 @@ void compare_directed_graphs()
 int main()
 {
     check_exceptions();
+    check_shortest_distances();
+    check_copy_and_move();
+    check_distance_buckets();
+    check_parallel_distances();
     check_transfer_relaxations();
     check_weight_limits();
     check_shared_endpoints();

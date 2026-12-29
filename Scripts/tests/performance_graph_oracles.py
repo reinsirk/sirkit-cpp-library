@@ -755,6 +755,7 @@ def independent(plan, data):
         "tree_nearest_marked": _nearest_marked,
         "tree_distance_layers": _tree_distance_layers,
         "static_top_tree": _static_top_tree,
+        "dynamic_weighted_tree_diameter": _tree_marked_diameter,
         "tree_marked_diameter": _tree_marked_diameter,
         "tree_mo": _tree_mo,
         "tree_path_bitwise_counts_and": _tree_path_bitwise_counts_and,

@@ -219,7 +219,7 @@ _UNREVERIFIED_LIMITS = {
     "preferred_project_selection_yuki", "coverage_geometry_coin_overlap_split",
 }
 _LOCAL_DRIVERS = {
-    "dynamic_lis_edits", "diameter_two_three_coloring_local", "minimum_cost_spanning_tree_packing_local",
+    "capped_range_lis", "dynamic_lis_edits", "diameter_two_three_coloring_local", "minimum_cost_spanning_tree_packing_local",
     "dynamic_bipartiteness_operations", "global_min_cut_operations", "palindromic_factorization_local",
     "permutation_order_roundtrip", "tournament_path_reference",
     "delaunay_triangulation_reference", "dfa_minimization_reference", "todd_coxeter_reference",

@@ -100,6 +100,7 @@ LIBRARY_VERIFY_IDS = {
     "Graph/Tree_Backedge_Absorption.cpp": "tree_backedge_absorption",
     "Graph/Tree_Distance_Sums.cpp": "tree_distance_sums",
     "Graph/Static_Top_Tree.cpp": "static_top_tree",
+    "Graph/Dynamic_Weighted_Tree_Diameter.cpp": "dynamic_weighted_tree_diameter",
     "Graph/Tree_Marked_Diameter.cpp": "tree_marked_diameter",
     "Graph/Tree_Walk_Orientation.cpp": "tree_walk_orientation",
     "Graph/Tree_Heap_Orderings.cpp": "tree_heap_orderings",
@@ -820,6 +821,11 @@ VALIDITY = {
     "shortest_weighted_cycle": "3<=N<=2000, M=N; no loops or shared unordered pairs, positive edge weights through 10^9.",
     "dynamic_steiner_subtree": "1<=N<=200000, 1<=Q<=200000; endpoints in 1..N, initial colors are 0 or 1.",
 }
+
+
+# Both drivers solve ABC460 F; compare them on the same paths and stars.
+PROFILES["dynamic_weighted_tree_diameter"] = PROFILES["tree_marked_diameter"]
+VALIDITY["dynamic_weighted_tree_diameter"] = VALIDITY["tree_marked_diameter"]
 
 
 def _tree(inp, n: int, star: bool) -> None:
@@ -3118,7 +3124,7 @@ def generate(plan: dict, inp, out) -> None:
         _dynamic_color_component_sum(inp, out, n, dimensions["q"], scenario == "star_center_and_leaf_flips")
     elif identifier == "static_top_tree":
         _static_top_tree(inp, out, n, dimensions["q"], scenario == "star_hash_updates")
-    elif identifier == "tree_marked_diameter":
+    elif identifier in ("tree_marked_diameter", "dynamic_weighted_tree_diameter"):
         _tree_marked_diameter(inp, out, n, dimensions["q"], scenario == "star_leaf_changes")
     elif identifier == "tree_nearest_marked":
         _nearest_marked(inp, out, n, dimensions["q"], scenario == "star_leaf_toggles")

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: CC0-1.0
 """Deterministic workloads for structures and numeric order queries without LC cases."""
 
+from bisect import bisect_left
 from collections import Counter
 from functools import cache
 from itertools import combinations
@@ -11,6 +12,7 @@ LIBRARY_VERIFY_IDS = {
     "DataStructure/Range_Assign_Divide_Sum.cpp": "range_assign_divide_sum",
     "DataStructure/Dynamic_Deadline_Scheduling.cpp": "dynamic_deadline_scheduling",
     "DataStructure/Dynamic_Interval_Extremum.cpp": "dynamic_interval_extremum",
+    "Algorithm/Capped_Range_LIS.cpp": "capped_range_lis",
     "Algorithm/Dynamic_LIS.cpp": "dynamic_lis_edits",
     "Algorithm/Subset_Sum_Table.cpp": "subset_sum_table_count",
     "DataStructure/Dynamic_Two_Machine_Interval_Scheduling.cpp": "dynamic_two_machine_interval_scheduling_utpc2012_h",
@@ -79,6 +81,11 @@ PROFILES = {
          "Later intervals are narrower and heavier. The maximum covering index follows from the two boundary distances."),
         ("crossing", {"n": 200000, "q": 200000}, {"n": 24, "q": 48},
          "Crossing intervals have nondecreasing values. Probe inside the last surviving one after each update.")),
+    "capped_range_lis": (
+        ("crossing_threshold", {"n": 65536, "q": 4096, "cap": 64}, {"n": 47, "q": 52, "cap": 11},
+         "Replace one position of a sorted sequence with the minimum value, then restore it. A noninitial minimum costs one element."),
+        ("repeated_keys", {"n": 16384, "q": 4096, "cap": 16}, {"n": 59, "q": 48, "cap": 5},
+         "Use eight possible values. Recompute the strictly increasing subsequence length on each requested slice with patience sorting.")),
     "dynamic_lis_edits": (
         ("insert_and_erase", {"n": 32768, "q": 2048}, {"n": 16, "q": 36},
          "Inserting an odd value between consecutive even values keeps the sequence increasing."),
@@ -317,6 +324,7 @@ VALIDITY = {
     "dynamic_interval_extremum": (
         "ABC342 G. 1<=N,Q<=200000, values in [1,10^9], valid 1-based inclusive intervals and point queries. "
         "Cancel each update at most once."),
+    "capped_range_lis": "Positive length cap, signed 64-bit keys, zero-based assignments and half-open subranges.",
     "dynamic_lis_edits": "Signed 64-bit values. Zero-based edits stay within capacity and use valid positions.",
     "subset_sum_table_count": "TDPC A. At most 100 scores from 1 through 100.",
     "dynamic_two_machine_interval_scheduling_utpc2012_h": (
@@ -438,6 +446,40 @@ def interval_extremum_cases(scenario, dims, inp, out):
         x = left + 10007 * i % (right - left + 1)
         inp.line(3, x)
         out.line(max(initial[x - 1], value))
+
+
+def capped_lis_cases(scenario, dims, inp, out):
+    n, q, cap = dims["n"], dims["q"], dims["cap"]
+    inp.line(n, q, cap)
+    if scenario == "crossing_threshold":
+        inp.line(*range(n))
+        for i in range(q // 4):
+            left = 8191 * i % (n - cap)
+            pos = left + 1 + 17 * i % (cap - 2)
+            length = cap + (i % 3) - 1
+            inp.line(0, pos, -(1 << 63))
+            inp.line(1, left, left + length)
+            out.line(min(cap, length - 1))
+            inp.line(0, pos, pos)
+            inp.line(1, left, left + length)
+            out.line(min(cap, length))
+        return
+    a = [(19 * i ^ (i >> 4)) % 8 for i in range(n)]
+    inp.line(*a)
+    for i in range(q // 2):
+        pos = 7919 * i % n
+        a[pos] = (a[pos] + i % 7 + 1) % 8
+        inp.line(0, pos, a[pos])
+        left, right = pos // 2, (n + pos + 1) // 2
+        inp.line(1, left, right)
+        tails = []
+        for value in a[left:right]:
+            index = bisect_left(tails, value)
+            if index == len(tails):
+                tails.append(value)
+            else:
+                tails[index] = value
+        out.line(min(len(tails), cap))
 
 
 def dynamic_lis_cases(scenario, dims, inp, out):
@@ -1502,6 +1544,7 @@ _GENERATORS = {
     "range_assign_divide_sum": _range_assign_divide_sum,
     "dynamic_deadline_scheduling": deadline_cases,
     "dynamic_interval_extremum": interval_extremum_cases,
+    "capped_range_lis": capped_lis_cases,
     "dynamic_lis_edits": dynamic_lis_cases,
     "subset_sum_table_count": subset_sum_cases,
     "dynamic_two_machine_interval_scheduling_utpc2012_h": two_machine_cases,

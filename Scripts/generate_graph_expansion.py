@@ -72,7 +72,13 @@ BUNDLES = {
     ),
     "DSU_On_Tree": (Component("Graph/Subtree_Intervals.cpp", "SUBTREE_INTERVALS"),),
     "Dynamic_Color_Component_Sum": (Component("DataStructure/Hierarchical_Bitset.cpp", "HIERARCHICAL_BITSET"),),
-    "Dynamic_Steiner_Subtree": LCA_COMPONENTS,
+    "Dynamic_Steiner_Subtree": (
+        *LCA_COMPONENTS,
+        Component("DataStructure/Hierarchical_Bitset.cpp", "HIERARCHICAL_BITSET"),
+        Component("DataStructure/Fenwick_Tree.cpp", "HLD_FENWICK_ACCESS_FORWARD"),
+        Component("DataStructure/Fenwick_Tree.cpp", "FENWICK_STORAGE_TYPE"),
+        Component("DataStructure/Fenwick_Tree.cpp", "FENWICK_TREE"),
+    ),
     "Dynamic_Tree_Distances": (
         *LCA_COMPONENTS,
         Component("DataStructure/Fenwick_Tree.cpp", "HLD_FENWICK_ACCESS_FORWARD"),

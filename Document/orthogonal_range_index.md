@@ -25,17 +25,17 @@ auto d = index.kth_linf_distance({0, 0}, 2); // 2
 - `count(box)` は長方形内の点数を `std::size_t` で返します。
 - `kth_x(box, k)` は長方形内の点を $x$ の小さい順に並べたとき、0始まりで `k` 番目の点の入力番号を `std::optional<int>` で返します。同じ $x$ の点は入力順です。`k >= count(box)` なら `std::nullopt` を返します。
 
-例の長方形には、左から順に点2、点4、点0が入ります。点1は上の境界を越えています。
+例の長方形に入る点の番号は左から順に2、4、0です。点1は上の境界を越えています。
 
 ## kth_linf_distance
 
-`kth_linf_distance(center, k)` は全点を対象に、`center` との座標差の絶対値のうち大きいほうを距離として使います。距離を小さい順に並べたときの0始まりで `k` 番目を `std::optional<std::uint64_t>` で返します。`k >= size()` なら `std::nullopt` です。2つの順位引数はいずれも `std::size_t` です。
+`kth_linf_distance(center, k)` は全点を対象に、`center` との座標差の絶対値のうち大きいほうを距離として使います。距離を小さい順に並べたときの0始まりで `k` 番目を `std::optional<std::uint64_t>` で返します。`k >= size()` なら `std::nullopt` です。`kth_x` と `kth_linf_distance` はどちらも `k` を `std::size_t` で受け取ります。
 
 例で原点からの距離を並べると1、1、2、3、5です。マンハッタン距離を求めたい場合は、全点と中心を $(x+y,x-y)$ に変換してから使えます。和と差が符号付き64ビット整数に収まることを確認してください。
 
 ## 計算量
 
-$n$ 点の構築は $O(1+n\log(n+1))$ 時間、領域は $O(n+1)$ ワードです。コピーも同じ上限に収まります。`size` と `empty` は $O(1)$、それ以外の照会は $O(\log(n+2))$ 時間です。距離の照会では長方形内の点数を最大64回調べます。
+$n$ 点の構築は $O(1+n\log(n+1))$ 時間、領域は $O(n+1)$ ワードです。コピーも同じ上限に収まります。`size` と `empty` は $O(1)$、それ以外の照会は $O(\log(n+2))$ 時間です。距離の照会では中心を固定した正方形内の点数を最大64回調べます。
 
 [使用例](../Examples/orthogonal_range_index_example.cpp) ／ [列の分割](../Verify/current/submissions/orthogonal_range_index.cpp) ／ [マンハッタン距離](../Verify/current/submissions/orthogonal_range_index_manhattan.cpp) ／ [Wavelet Matrix](wavelet_matrix.md)
 

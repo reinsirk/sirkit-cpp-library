@@ -146,6 +146,24 @@ int main()
         check(n, edges, unique);
     }
 
+    // Join equal-sized components from alternating ends. The two paths
+    // change in opposite directions while stitching them together.
+    std::vector<Edge> balanced;
+    for (int gap = 1; gap <= 64; gap *= 2)
+    {
+        for (int x = 0; x < 128; x += gap * 2)
+        {
+            balanced.push_back({x + gap - 1, x + gap, -gap});
+        }
+    }
+    for (int i = 0; i < 128; ++i)
+    {
+        balanced.push_back({i, (i + 73) % 128, -100 - i / 3});
+        balanced.push_back({(i + 73) % 128, i, -100 - i / 3});
+        balanced.push_back({i, (i + 73) % 128, -101 - i / 3});
+    }
+    check(128, balanced, false);
+
     // Sequential insertions can leave a deep transformed tree. Break the
     // endpoint order and check both a long path and a short path with deep ancestors.
     std::vector<Edge> chain;
@@ -156,6 +174,10 @@ int main()
     auto join_components = chain;
     join_components.push_back({0, 128, -10});
     check(129, join_components, true);
+    auto join_trees = chain;
+    join_trees.push_back({128, 129, 2});
+    join_trees.push_back({0, 128, -10});
+    check(130, join_trees, true);
     auto long_path = chain;
     long_path.push_back({10, 100, 999});
     long_path.push_back({0, 117, -1});

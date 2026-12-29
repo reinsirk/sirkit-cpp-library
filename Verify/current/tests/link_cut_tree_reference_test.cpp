@@ -7,11 +7,13 @@ using namespace sirkit;
 #include LINK_CUT_SOURCE
 #include LINK_CUT_SOURCE
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <iostream>
 #include <limits>
 #include <queue>
 #include <random>
+#include <span>
 #include <string>
 
 struct Forest {
@@ -202,7 +204,108 @@ void split_path_tests() {
     assert(letters.path_prod(4, 5) == "ecxxf");
     assert(letters.path_prod(0, 6) == "axxg");
 }
+// 非可換な文字列の連結と、適用順で結果が変わる文字の置換を組み合わせる。
+// 元の木には遅延作用を残し、各回の検査はコピーした木で行う。
+void pending_action_tests() {
+    using Rule = std::array<char, 3>;
+    struct Replace {
+        std::string operator()(const Rule& f, std::string text, std::size_t size) const {
+            assert(text.size() == size);
+            for (char& c : text) c = f[c - 'a'];
+            return text;
+        }
+    };
+    struct Compose {
+        Rule operator()(const Rule& f, Rule g) const {
+            for (char& c : g) c = f[c - 'a'];
+            return g;
+        }
+    };
+    using Letters = LinkCutTree<std::string, Concat, Rule, Replace, Compose>;
+    const Rule rules[]{{'b', 'a', 'c'}, {'a', 'c', 'b'}, {'b', 'c', 'a'}};
+    constexpr int n = 31;
+    std::vector<std::string> values;
+    std::vector<int> parents(n, -1);
+    Forest graph(n);
+    for (int i = 0; i < n; ++i) {
+        values.emplace_back(1, char('a' + i % 3));
+        if (i != 0) {
+            parents[i] = i < 16 ? i - 1 : i - 15;
+            assert(graph.link(i, parents[i]));
+        }
+    }
+    auto tree = Letters::from_parents(values, parents);
+    for (int step = 0; step < 96; ++step) {
+        const int first = step % 4 == 0 ? 0 : 16 + (step * 7) % 15;
+        const int last = step % 4 == 0 ? 30 : 16 + (step * 13 + 1) % 15;
+        const auto path = graph.path(first, last);
+        for (int round = 0; round < 2; ++round) {
+            const auto rule = rules[(step + round) % 3];
+            assert(tree.apply(first, last, rule));
+            for (int v : path) values[v][0] = rule[values[v][0] - 'a'];
+        }
+        if (step % 3 == 0) tree.make_root(last);
+        if (step % 5 == 0) {
+            assert(tree.cut(7, 8));
+            assert(!tree.apply(0, 30, rules[0]));
+            assert(!tree.kth_on_path(0, 30, 1));
+            assert(tree.link(8, 7));
+        }
+
+        auto check = tree;
+        const int root = (step * 11) % n;
+        check.make_root(root);
+        assert(check.find_root(first) == root);
+        assert(check.kth_on_path(first, first, 0) == first);
+        assert(!check.kth_on_path(first, first, 1));
+        assert(!check.kth_on_path(first, last, n));
+        assert(!check.kth_on_path(first, last, path.size()));
+        std::string expected;
+        for (std::size_t i = 0; i < path.size(); ++i) {
+            expected += values[path[i]];
+            assert(check.kth_on_path(first, last, i) == path[i]);
+            assert(check.kth_on_path(last, first, path.size() - 1 - i) == path[i]);
+        }
+        assert(check.path_prod(first, last) == expected);
+        std::reverse(expected.begin(), expected.end());
+        assert(check.path_prod(last, first) == expected);
+        for (int v = 0; v < n; ++v) assert(check.get(v) == values[v]);
+    }
+}
+// T と互いに暗黙変換できる型を演算が返しても、各積は T で保存する。
+struct SumValue {
+    int value;
+    SumValue(int x) : value(x) {}
+    operator int() const { return value; }
+};
+struct ConvertibleSum {
+    SumValue operator()(int a, int b) const { return a + b; }
+};
+struct ConvertedValue {
+    int value;
+    ConvertedValue(int v) : value(v) {}
+    ConvertedValue& operator=(int) = delete;
+};
+struct ConvertedAdd {
+    int operator()(const ConvertedValue& a, const ConvertedValue& b) const { return a.value + b.value; }
+};
+struct ConvertedMap {
+    int operator()(int d, const ConvertedValue& v, std::size_t n) const { return v.value + d * static_cast<int>(n); }
+};
 void boundaries(){
+    std::array<I, 2> start{7, 9};
+    LinkCutTree<I> direct(start, 0), view(std::span<I>{start}, 0);
+    assert(direct.link(0, 1) && direct.path_prod(1, 0) == 16);
+    assert(view.get(1) == 9);
+    LinkCutTree<ConvertedValue, ConvertedAdd, int, ConvertedMap, std::plus<int>> mapped(
+        std::array<ConvertedValue, 3>{2, 3, 5}, 0);
+    assert(mapped.link(0, 1) && mapped.link(1, 2));
+    mapped.apply(1, 4);
+    assert(mapped.apply(0, 2, -1));
+    assert(mapped.path_prod(2, 0)->value == 11 && mapped.get(1).value == 6);
+    LinkCutTree<int, ConvertibleSum> sums(std::vector{1, 2, 4});
+    assert(sums.link(0, 1) && sums.link(1, 2));
+    assert(sums.path_prod(0, 2) == 7 && sums.path_prod(2, 1) == 6);
     const ::sirkit::detail::NoLinkCutAction idle;
     const auto propagated = ::sirkit::detail::NoLinkCutComposition{}(idle, idle);
     (void)propagated;
@@ -248,4 +351,4 @@ void boundaries(){
     assert(single.usable()&&single.get(0)==42);
 #endif
 }
-int main(){split_path_tests();boundaries();configuration_ownership();sum_tests();noncommutative_tests();composite_tests();std::cout<<"link cut independent dynamic forest/sum/affine-action/noncommutative/composite OK\n";}
+int main(){pending_action_tests();split_path_tests();boundaries();configuration_ownership();sum_tests();noncommutative_tests();composite_tests();std::cout<<"link cut independent dynamic forest/sum/affine-action/noncommutative/composite OK\n";}

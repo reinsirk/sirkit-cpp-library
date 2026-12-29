@@ -11,6 +11,7 @@
 - 固定した整数列の区間ごとに狭義のLIS長を求めるなら [Static_Range_LIS.cpp](Static_Range_LIS.cpp) を使います。
 - 添字の区間に加えて値の下限・上限も指定するなら [Rectangle_LIS.cpp](Rectangle_LIS.cpp) に問いをまとめて渡します。[二次元区間LISの使い方](../Document/rectangle_lis.md)
 - 列の途中で挿入・削除・置換を繰り返すなら、[Dynamic_LIS.cpp](Dynamic_LIS.cpp) が各時点の列全体の狭義LIS長を保ちます。[編集と照会の例](../Document/dynamic_lis.md)
+- 値を1つずつ変更しながら区間ごとに長さを調べるには [Capped_Range_LIS.cpp](Capped_Range_LIS.cpp) を使います。知りたい長さの上限を指定し、狭義増加と非減少を選べます。[上限の決め方](../Document/capped_range_lis.md)
 - 各位置の値を整数の閉区間から選ぶなら [Interval_LIS.cpp](Interval_LIS.cpp) です。
 - 取りうる値が少なく、1点を更新しながら区間ごとの広義のLIS長を求めるなら [Range_Nondecreasing_Subsequence.cpp](../DataStructure/Range_Nondecreasing_Subsequence.cpp) を使います。
 - 末尾への追加・削除や指定した長さへの巻き戻しには [Rollback_LIS.cpp](Rollback_LIS.cpp) を使います。
@@ -65,6 +66,7 @@
 | [LIS_Point_Replacements.cpp](LIS_Point_Replacements.cpp) | [ABC360 G - Suitable Edit for LIS](../Verify/current/submissions/lis_point_replacements.cpp) |
 | [Rectangle_LIS.cpp](Rectangle_LIS.cpp) | [Static Range LIS Query](../Verify/current/submissions/rectangle_lis_static.cpp)・[F - Prefix LIS Query](../Verify/current/submissions/rectangle_lis_abc393_f.cpp) |
 | [Dynamic_LIS.cpp](Dynamic_LIS.cpp) | [挿入・削除・置換後のLIS長（ローカル検証）](../Verify/current/submissions/dynamic_lis_edits.cpp) |
+| [Capped_Range_LIS.cpp](Capped_Range_LIS.cpp) | [点更新後の上限付き区間LIS（ローカル検証）](../Verify/current/submissions/capped_range_lis.cpp) |
 | [Concave_Min_Plus_Convolution.cpp](Concave_Min_Plus_Convolution.cpp) | [Min Plus Convolution (Concave and Arbitrary)](../Verify/current/submissions/min_plus_convolution_concave_arbitrary.cpp) |
 | [Common_Interval_Decomposition.cpp](Common_Interval_Decomposition.cpp) | [Common Interval Decomposition Tree](../Verify/current/submissions/common_interval_decomposition_tree.cpp) |
 | [Interval_Scheduling.cpp](Interval_Scheduling.cpp) | [Meeting Room Reservation](../Verify/current/submissions/interval_schedule_max_weight.cpp)<br>[Interval Scheduling Problem](../Verify/current/submissions/interval_schedule_max_count.cpp)<br>[UTPC 2012 H - 区間スケジューリングクエリ](../Verify/current/submissions/interval_schedule_queries.cpp) |
