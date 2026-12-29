@@ -11,6 +11,7 @@
 #include <numeric>
 #include <optional>
 #include <random>
+#include <span>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -220,6 +221,16 @@ void check_limits()
     assert(empty.costs() == std::vector<Answer>(5, 0));
     assert((empty.pair_costs(safe) == std::vector<Answer>{1, {}, {}}));
     expect_error<std::overflow_error>([&] { (void)empty.pair_costs(std::array<Pair, 1>{{{0, 3}}}); });
+    // 左端が共通。要求していない組 (0,3) の上限超過は、ほかの組に影響しない。
+    std::vector<Pair> repeated(20, {0, 2});
+    std::vector<Answer> expected(20, kMax);
+    repeated[2] = {0, 4};
+    expected[2].reset();
+    repeated[6] = {0, 0};
+    expected[6] = 0;
+    assert(empty.pair_costs(repeated) == expected);
+    repeated.front() = {0, 3};
+    expect_error<std::overflow_error>([&] { (void)empty.pair_costs(repeated); });
 
     expect_error<std::length_error>([] { (void)Extension(-1, {}, {}); });
     constexpr int kBits = std::numeric_limits<std::size_t>::digits;
@@ -237,6 +248,9 @@ void check_limits()
         expect_error<std::out_of_range>([&] { (void)extension.cost(invalid); });
         expect_error<std::out_of_range>([&] { (void)extension.pair_costs(std::array<Pair, 1>{{{invalid, 0}}}); });
         expect_error<std::out_of_range>([&] { (void)extension.pair_costs(std::array<Pair, 1>{{{0, invalid}}}); });
+        const std::array<Pair, 2> bad{{{0, 3}, {0, invalid}}};
+        expect_error<std::out_of_range>([&] { (void)extension.pair_costs(bad); });
+        expect_error<std::out_of_range>([&] { (void)empty.pair_costs(bad); });
     }
     expect_error<std::invalid_argument>([] { (void)Extension(1, std::array{Edge{0, 0, -1}}, {}); });
     // 既存の関数は結ぶ頂点が1個だけなら辺を調べずに返す。
@@ -266,7 +280,7 @@ void check_storage()
 
 void check_paths()
 {
-    // 固定する両端点をパスの端に寄せる。頂点番号順では一周で緩和が終わらない。
+    // 始点と照会先の経路が重なる場合を、頂点番号を並べ替えた木で確認する。
     constexpr int n = 401;
     std::mt19937 random(20261227);
     std::vector<int> order(n);
@@ -288,10 +302,231 @@ void check_paths()
         expected.emplace_back(std::max(i, 64));
     }
     assert(path.pair_costs(requests) == expected);
+
+    // 固定端点間の道、追加の2頂点が共有する枝、上限超過、別の成分を同時に含む森。
+    const std::vector<Edge> forest{
+        {2, 1, 5}, {1, 0, 2}, {1, 3, 7}, {3, 4, 1}, {3, 5, 2}, {1, 6, kMax - 7}, {7, 8, 3}};
+    check(9, forest, {2, 0, 2}, enumerate(9, forest));
+}
+
+void check_tree_labels()
+{
+    // 固定端点の成分では自己辺と多重辺を除くと木になる。別の成分には閉路を残す。
+    std::mt19937 random(1229364395);
+    for (int n : {31, 32, 33, 127, 128, 129, 257})
+    {
+        std::vector<int> label(n), parent(n), weight(n);
+        std::iota(label.begin(), label.end(), 0);
+        std::shuffle(label.begin(), label.end(), random);
+        std::vector<Edge> edges{{n, n + 1, 2}, {n + 1, n + 2, 3}, {n + 2, n, 4}};
+        for (int i = 1; i < n; ++i)
+        {
+            parent[i] = static_cast<int>(random() % i);
+            weight[i] = static_cast<int>(random() % 11);
+            edges.push_back({label[i], label[parent[i]], weight[i]});
+            edges.push_back({label[parent[i]], label[i], kMax});
+            edges.push_back({label[i], label[i], 0});
+        }
+        std::shuffle(edges.begin(), edges.end(), random);
+        const Extension tree(n + 3, edges, std::array{label[0], label[n / 2], label[n - 1]});
+
+        // 根まで親をたどり、どの辺も1回だけ加える。全頂点対を入力順に照合する。
+        std::vector<Pair> queries;
+        std::vector<Answer> expected;
+        std::vector<int> used(n, -1);
+        for (int u = 0; u < n; ++u)
+        {
+            for (int v = 0; v < n; ++v)
+            {
+                int sum = 0;
+                for (int x : {u, v, n / 2, n - 1})
+                {
+                    while (x != 0 && used[x] != n * u + v)
+                    {
+                        used[x] = n * u + v;
+                        sum += weight[x];
+                        x = parent[x];
+                    }
+                }
+                queries.emplace_back(label[u], label[v]);
+                expected.emplace_back(sum);
+            }
+        }
+        queries.emplace_back(label[0], n);
+        expected.emplace_back(std::nullopt);
+        assert(tree.pair_costs(queries) == expected);
+        assert(!tree.cost(n + 1));
+    }
+}
+
+void check_sparse_orders()
+{
+    // 端点間に高価な辺を足す。最短路は元のパスだが、グラフは木ではない。
+    // 折り返す番号順では、再検査が残ってダイクストラ法に移る場合がある。
+    for (int n : {63, 64, 65, 95, 96, 97, 129})
+    {
+        for (bool zigzag : {false, true})
+        {
+            std::vector<int> path(n - 2);
+            for (int i = 0; i < n - 2; ++i)
+            {
+                path[i] = !zigzag ? i : (i % 2 == 0 ? i / 2 : n - 3 - i / 2);
+            }
+            std::vector<Edge> edges{{path.front(), path.back(), n}, {path.back(), n - 2, kMax}};
+            for (int i = 1; i < n - 2; ++i)
+            {
+                edges.push_back({path[i - 1], path[i], 1});
+            }
+            for (int k : {2, 4, 5})
+            {
+                const Extension graph(n, edges, std::span(path).first(k));
+                std::vector<Pair> pairs;
+                std::vector<Answer> expected;
+                for (int i = 0; i < n - 2; ++i)
+                {
+                    assert(graph.cost(path[i]) == std::max(k - 1, i));
+                    pairs.emplace_back(path[i], path[n / 2]);
+                    expected.emplace_back(std::max(n / 2, i));
+                }
+                pairs.emplace_back(n - 2, n - 1);
+                expected.emplace_back(std::nullopt);
+                assert(graph.pair_costs(pairs) == expected);
+                pairs.resize(3 * n, {path.front(), path.back()});
+                expected.resize(3 * n, n - 3);
+                pairs.emplace_back(path[1], path[n / 2]);
+                expected.emplace_back(n / 2);
+                assert(graph.pair_costs(pairs) == expected);
+                assert(!graph.cost(n - 1));
+                expect_error<std::overflow_error>([&] { (void)graph.cost(n - 2); });
+            }
+        }
+    }
+}
+
+void check_pair_groups()
+{
+    // 直線上の距離を辺の重みにする。固定端点0から遠い方の頂点番号が答え。
+    std::vector<Edge> edges;
+    for (int v = 1; v < 24; ++v)
+    {
+        for (int u = 0; u < v; ++u)
+        {
+            edges.push_back({u, v, v - u});
+        }
+    }
+    const Extension graph(24, edges, std::array{0});
+    const auto inspect = [&](const std::vector<Pair> &pairs)
+    {
+        const auto answers = graph.pair_costs(pairs);
+        assert(answers.size() == pairs.size());
+        for (std::size_t i = 0; i < pairs.size(); ++i)
+        {
+            assert(answers[i] == std::max(pairs[i].first, pairs[i].second));
+        }
+    };
+
+    // 片側だけを見ると始点が多くなるが、左右を合わせるとすべて23にまとめられる。
+    std::vector<Pair> requests;
+    for (int i = 1; i < 23; ++i)
+    {
+        requests.emplace_back(i, 23);
+    }
+    for (int i = 1; i < 23; ++i)
+    {
+        requests.emplace_back(23, i);
+    }
+    inspect(requests);
+
+    // そのまま答えられる組が多く、出現回数を優先すると始点が5個から10個に増える。
+    requests.assign(30, {0, 0});
+    for (int i = 0; i < 5; ++i)
+    {
+        const int u = i + 1, v = 6 + 2 * i;
+        requests.insert(requests.end(), {{u, v}, {u, v + 1}, {v, v}, {v + 1, v + 1}, {0, i + 16}});
+    }
+    inspect(requests);
+    requests.resize(1000, {1, 2});
+    inspect(requests);
+
+    // 始点の候補が2個。最後の2行を残すために必要な48要素の前後を調べる。
+    requests.clear();
+    for (int i = 0; i < 49; ++i)
+    {
+        requests.emplace_back(i % 2 + 1, i % 21 + 3);
+        if (i >= 46)
+        {
+            inspect(requests);
+        }
+    }
+
+    // 片端が共通で重複する組が多い。固定端点や両端が等しい組も混ぜ、左右を入れ替えて調べる。
+    for (const int root : {0, 7})
+    {
+        for (const int q : {95, 96, 97})
+        {
+            requests.clear();
+            for (int i = 0; i < q; ++i)
+            {
+                requests.emplace_back(root, i % 13);
+            }
+            inspect(requests);
+            for (auto &[u, v] : requests)
+            {
+                std::swap(u, v);
+            }
+            inspect(requests);
+        }
+    }
 }
 
 void check_density()
 {
+    // 2辺以上使う経路の費用は最軽辺の重みの2倍以上。直通辺と2辺の経路を比べる。
+    for (int direct : {19, 20, 21})
+    {
+        const std::vector<Edge> edges{
+            {0, 1, 10}, {0, 2, 20}, {0, 3, direct}, {1, 2, 20}, {1, 3, 10}, {2, 3, 20}};
+        const Extension graph(4, edges, std::array{0, 3});
+        assert(graph.cost(0) == std::min(20, direct));
+    }
+    // 直通辺がなく、2辺分の費用が上限を超える場合にも打ち切れる。
+    for (const auto weight : {kMax / 2, kMax / 2 + 1})
+    {
+        const std::vector<Edge> edges{{0, 1, weight}, {0, 2, weight}, {1, 3, weight}, {2, 3, weight}};
+        const Extension graph(4, edges, std::array{0, 3});
+        if (weight == kMax / 2)
+        {
+            assert(graph.cost(0) == kMax - 1);
+        }
+        else
+        {
+            expect_error<std::overflow_error>([&] { (void)graph.cost(0); });
+        }
+    }
+
+    // AVX2では20頂点・固定3点で150辺から全点間距離を使う。96頂点・固定2点では384辺まで並べる。
+    for (const auto &[n, k, threshold] :
+         std::array<std::array<int, 3>, 4>{{{19, 3, 135}, {20, 3, 150}, {21, 3, 165}, {96, 2, 384}}})
+    {
+        std::vector<Edge> edges;
+        for (int v = 1; v < n; ++v)
+        {
+            edges.push_back({v - 1, v, 1});
+        }
+        edges.resize(threshold - 1, {0, n - 1, n});
+        const std::array terminals{0, 1, 2};
+        for (int delta : {-1, 0, 1})
+        {
+            assert(static_cast<int>(edges.size()) == threshold + delta);
+            const Extension graph(n, edges, std::span(terminals).first(k));
+            for (int v = 0; v < n; ++v)
+            {
+                assert(graph.cost(v) == std::max(v, k - 1));
+            }
+            edges.push_back({0, n - 1, n});
+        }
+    }
+
     std::mt19937 random(364395);
     for (const int n : {15, 16, 17, 31, 32, 33})
     {
@@ -342,7 +577,7 @@ void check_density()
     assert((extension.pair_costs(pairs) == std::vector<Answer>{kMax, {}}));
     expect_error<std::overflow_error>([&] { (void)extension.pair_costs(std::array<Pair, 1>{{{6, 7}}}); });
 
-    // 2^2行では17頂点分に届かない。始点が4個と5個の照会で同じ費用を得る。
+    // 17頂点の完全グラフで、距離表を作らない1始点と、表を共有する複数始点を比べる。
     std::vector<Edge> complete;
     for (int v = 1; v < 17; ++v)
     {
@@ -354,7 +589,7 @@ void check_density()
     const Extension batch(17, complete, std::array{0, 1});
     const std::array<Pair, 5> groups{{{2, 8}, {3, 9}, {4, 10}, {5, 11}, {6, 12}}};
     const auto all = batch.pair_costs(groups);
-    const auto first = batch.pair_costs(std::span(groups).first(4));
+    const auto first = batch.pair_costs(std::span(groups).first(1));
     assert(std::equal(first.begin(), first.end(), all.begin()));
     for (std::size_t i = 0; i < groups.size(); ++i)
     {
@@ -372,5 +607,8 @@ int main()
     check_limits();
     check_storage();
     check_paths();
+    check_tree_labels();
+    check_sparse_orders();
+    check_pair_groups();
     check_density();
 }

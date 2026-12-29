@@ -88,6 +88,56 @@ public:
         connect(l, r, left, right, w, layer);
     }
 
+    [[nodiscard]] std::vector<std::int64_t> shortest_distances(int start) const
+    {
+#ifndef SKIP_RUNTIME_CHECKS
+        require_vertex(start);
+#endif
+        // 区間をつなぐ前の木には、元の頂点から別の元の頂点へ抜ける道がない。
+        // 点と点を直接結んだ辺は木の外に残る。木が連続している先頭部分だけを飛ばす。
+        std::size_t skip = 0;
+        int vertices = vertex_count_;
+        if (n_ > 1)
+        {
+            const auto block = 4 * static_cast<std::size_t>(n_ - 1);
+            for (const auto &layer : layers_)
+            {
+                if (layer.source.l != layer.source.r || std::get<1>(edges_[skip]) != layer.base)
+                {
+                    break;
+                }
+                skip += block;
+            }
+            if (skip == layers_.size() * block)
+            {
+                vertices = n_;
+            }
+        }
+        const auto active = std::span(edges_).subspan(skip);
+        const auto count = static_cast<std::size_t>(vertices);
+        std::vector<Cost> distance(count, kUnreachable);
+        distance[start] = 0;
+        // 平行辺が多ければ、同じ始点と終点を持つ辺を最小の重みにまとめる。
+        if (active.size() / count / 8 >= count)
+        {
+            dense_distances(active, distance);
+        }
+        else
+        {
+            sparse_distances(start, active, distance);
+        }
+        std::vector<std::int64_t> result(n_);
+        for (int i = 0; i < n_; ++i)
+        {
+            if (distance[i] == kOverflow)
+            {
+                throw std::overflow_error("RangeEdgeGraph: shortest distance exceeds int64");
+            }
+            result[i] = distance[i] == kUnreachable ? -1 : static_cast<std::int64_t>(distance[i]);
+        }
+        return result;
+    }
+
     [[nodiscard]] WGraph graph() const
     {
         if (n_ == 0)
@@ -144,6 +194,233 @@ public:
     }
 
 private:
+    using Cost = std::uint64_t;
+    // 上限を超えても到達可能なら、未到達とは別の値で先へ伝える。
+    // 2^63 に最大の辺重みを足しても符号なし64ビットに収まる。
+    static constexpr Cost kOverflow = Cost{1} << 63;
+    static constexpr Cost kUnreachable = std::numeric_limits<Cost>::max();
+
+    static Cost nonnegative(std::int64_t weight)
+    {
+        if (weight < 0)
+        {
+            throw std::domain_error("RangeEdgeGraph: negative edge weight");
+        }
+        return static_cast<Cost>(weight);
+    }
+
+    static void dense_distances(std::span<const WeightedEdge> edges, std::vector<Cost> &distance)
+    {
+        const auto n = distance.size();
+        std::vector<Cost> matrix(n * n, kUnreachable);
+        for (const auto &[u, v, w] : edges)
+        {
+            auto &best = matrix[n * u + v];
+            best = std::min(best, nonnegative(w));
+        }
+        std::vector<unsigned char> fixed(n);
+        for (;;)
+        {
+            std::size_t u = 0;
+            Cost d = kUnreachable;
+            for (std::size_t v = 0; v < n; ++v)
+            {
+                if (!fixed[v] && distance[v] < d)
+                {
+                    u = v;
+                    d = distance[v];
+                }
+            }
+            if (d == kUnreachable)
+            {
+                return;
+            }
+            fixed[u] = 1;
+            for (std::size_t v = 0; v < n; ++v)
+            {
+                const auto weight = matrix[u * n + v];
+                if (weight != kUnreachable)
+                {
+                    distance[v] = std::min({distance[v], kOverflow, d + weight});
+                }
+            }
+        }
+    }
+
+    static void sparse_distances(int start, std::span<const WeightedEdge> edges, std::vector<Cost> &distance)
+    {
+        const int vertices = static_cast<int>(distance.size());
+        std::vector<std::size_t> offsets(distance.size() + 1);
+        Cost largest = 0;
+        for (const auto &[u, v, w] : edges)
+        {
+            const auto weight = nonnegative(w);
+            // 始点の距離は確定済みなので出辺を先に処理する。
+            if (u == start)
+            {
+                if (weight < distance[v])
+                {
+                    distance[v] = weight;
+                }
+                continue;
+            }
+            largest = std::max(largest, weight);
+            ++offsets[u];
+        }
+        // 各行の終端を求め、後ろから書き込むと先頭の位置が残る。
+        for (int u = 0; u < vertices; ++u)
+        {
+            offsets[u + 1] += offsets[u];
+        }
+        if (offsets.back() == 0)
+        {
+            return;
+        }
+        const int bits = std::bit_width(static_cast<unsigned>(vertices - 1));
+        if (largest <= (std::numeric_limits<Cost>::max() >> bits))
+        {
+            shortest_paths<true>(start, distance, edges, offsets, bits);
+        }
+        else
+        {
+            shortest_paths<false>(start, distance, edges, offsets, bits);
+        }
+    }
+
+    // 距離は頂点ごとに1か所で管理し、各バケットには頂点番号だけを入れる。
+    class DistanceBuckets
+    {
+        std::array<std::vector<int>, 65> buckets_;
+        Cost base_ = 0;
+        Cost occupied_ = 0;
+        void push(int v, int level)
+        {
+            buckets_[level].push_back(v);
+            if (level != 0)
+            {
+                occupied_ |= Cost{1} << (level - 1);
+            }
+        }
+
+    public:
+        void decrease(int v, Cost next, Cost previous)
+        {
+            const auto level = std::bit_width(next ^ base_);
+            if (previous == kUnreachable || std::bit_width(previous ^ base_) != level)
+            {
+                push(v, level);
+            }
+        }
+
+        [[nodiscard]] int pop(const std::vector<Cost> &distance)
+        {
+            while (buckets_[0].empty())
+            {
+                if (occupied_ == 0)
+                {
+                    return -1;
+                }
+                auto &source = buckets_[std::countr_zero(occupied_) + 1];
+                occupied_ &= occupied_ - 1;
+                // 下のバケットは処理済み。距離が下限以下なら既に確定した頂点の古い記録。
+                Cost lowest = kUnreachable;
+                for (int v : source)
+                {
+                    if (distance[v] > base_)
+                    {
+                        lowest = std::min(lowest, distance[v]);
+                    }
+                }
+                if (lowest != kUnreachable)
+                {
+                    for (int v : source)
+                    {
+                        if (distance[v] > base_)
+                        {
+                            push(v, std::bit_width(distance[v] ^ lowest));
+                        }
+                    }
+                    base_ = lowest;
+                }
+                source.clear();
+            }
+            const int u = buckets_[0].back();
+            buckets_[0].pop_back();
+            return u;
+        }
+    };
+
+    template <bool Packed>
+    static void shortest_paths(int start, std::vector<Cost> &distance, std::span<const WeightedEdge> edges,
+                               std::vector<std::size_t> &offsets, int bits)
+    {
+        struct WideArc
+        {
+            int to;
+            Cost weight;
+        };
+        // 終点と重みの合計が64ビット以内なら、1辺を1語に収める。
+        using Arc = std::conditional_t<Packed, Cost, WideArc>;
+        const Cost mask = (Cost{1} << bits) - 1;
+        auto arcs = std::make_unique_for_overwrite<Arc[]>(offsets.back());
+        for (const auto &[u, v, w] : edges)
+        {
+            if (u == start)
+            {
+                continue;
+            }
+            auto &arc = arcs[--offsets[u]];
+            if constexpr (Packed)
+            {
+                arc = (static_cast<Cost>(w) << bits) | static_cast<Cost>(v);
+            }
+            else
+            {
+                arc = {v, static_cast<Cost>(w)};
+            }
+        }
+        DistanceBuckets queue;
+        // 後続の辺がない頂点は、距離を更新するだけでよい。
+        const auto vertices = static_cast<int>(distance.size());
+        for (int v = 0; v < vertices; ++v)
+        {
+            if (distance[v] != kUnreachable && offsets[v] != offsets[v + 1])
+            {
+                queue.decrease(v, distance[v], kUnreachable);
+            }
+        }
+        for (int u = queue.pop(distance); u >= 0; u = queue.pop(distance))
+        {
+            const auto d = distance[u];
+            // 同じ始点から出る辺は追加順に調べる。
+            for (auto i = offsets[u + 1]; i > offsets[u];)
+            {
+                const auto &arc = arcs[--i];
+                int v;
+                Cost weight;
+                if constexpr (Packed)
+                {
+                    v = static_cast<int>(arc & mask);
+                    weight = arc >> bits;
+                }
+                else
+                {
+                    v = arc.to;
+                    weight = arc.weight;
+                }
+                const auto next = std::min(kOverflow, d + weight);
+                if (next < distance[v])
+                {
+                    if (offsets[v] != offsets[v + 1])
+                    {
+                        queue.decrease(v, next, distance[v]);
+                    }
+                    distance[v] = next;
+                }
+            }
+        }
+    }
+
     // 区間の分解で各高さから選ぶ頂点は高々2個。
     static constexpr std::size_t kCoverCapacity = std::numeric_limits<unsigned int>::digits * 2;
     using Cover = std::array<int, kCoverCapacity>;
