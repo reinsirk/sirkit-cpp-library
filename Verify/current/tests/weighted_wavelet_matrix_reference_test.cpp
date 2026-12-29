@@ -365,6 +365,16 @@ void check_narrow_prefixes()
     const std::array<I, 2> pair{0, 1};
     const sirkit::WeightedWaveletMatrix<> two(pair, pair);
     assert((two.count_sum_less_equal(0, 2, 1) == std::pair<std::size_t, I>{2, 1}));
+    // 同じキーが続いた後、末尾から2番目で初めて別の値が現れる。
+    // 最後の値が3種類目なら通常の順位付けに戻る。
+    for (const I second : {-1, 1})
+    {
+        std::vector<I> keys(257, 0);
+        keys[keys.size() - 2] = second;
+        check_value_weights(keys);
+        keys.back() = -second;
+        check_value_weights(keys);
+    }
     check_value_weights<I>({high, low, high, low, high});
     check_value_weights<std::int8_t, I>({
         -128, 127, 0, 8, -7, -64, 3, -1, -128, 41, 0, 50, -127, 127, -128, 8, -8, 16, 32, 0, 1, -1,

@@ -1,7 +1,7 @@
 #define SKIP_RUNTIME_CHECKS
-// Verify-SHA256: 5b063e7a1a99a86758c4f82f64046e5b4bcdaa70260bce083ca102671a356199
+// Verify-SHA256: 3a995493378070c71d2755f1aed64e158c425f0ee2609cd029032aea9def3a21
 // Verify: https://atcoder.jp/contests/joiopen2025/tasks/joiopen2025_b
-// Submission: https://atcoder.jp/contests/joiopen2025/submissions/81647507
+// Submission: https://atcoder.jp/contests/joiopen2025/submissions/81753388
 
 // Library: DataStructure/Weighted_Wavelet_Matrix.cpp
 // SPDX-License-Identifier: CC0-1.0
@@ -677,23 +677,29 @@ private:
             BuildOrdered<true>(keys);
             return {};
         }
+        // 先頭と異なる最初のキーを探す。定数列は BuildRanks で処理済み。
+        const auto second = std::find_if(keys.begin() + 1, keys.end(), [&](Key key)
+        {
+            return key != keys.front();
+        });
+        const auto a = keys.front(), b = *second;
+        if (std::all_of(second + 1, keys.end(), [a, b](Key key) { return key == a || key == b; }))
+        {
+            const Key high = std::max(a, b);
+            alphabet_ = {std::min(a, b), high};
+            std::vector<Index> ranks(keys.size());
+            for (Index i = 0; i < keys.size(); ++i)
+            {
+                ranks[i] = keys[i] == high;
+            }
+            return ranks;
+        }
         const auto minimum = *std::min_element(keys.begin(), keys.end());
         const auto maximum = *std::max_element(keys.begin(), keys.end());
         const auto span = KeyDistance(minimum, maximum);
         if (span < std::min<std::size_t>(keys.size(), 1U << 20))
         {
             return BuildDenseRanks(keys, minimum, static_cast<std::size_t>(span));
-        }
-
-        if (std::all_of(keys.begin(), keys.end(), [minimum, maximum](Key key) { return key == minimum || key == maximum; }))
-        {
-            alphabet_ = {minimum, maximum};
-            std::vector<Index> ranks(keys.size());
-            for (Index i = 0; i < keys.size(); ++i)
-            {
-                ranks[i] = keys[i] == maximum;
-            }
-            return ranks;
         }
 
         // 先頭のキーが大半を占める場合は、そのキーの代表1個と例外だけを並べる。

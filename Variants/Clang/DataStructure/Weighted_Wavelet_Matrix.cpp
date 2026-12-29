@@ -673,23 +673,29 @@ private:
             BuildOrdered<true>(keys);
             return {};
         }
+        // 先頭と異なる最初のキーを探す。定数列は BuildRanks で処理済み。
+        const auto second = std::find_if(keys.begin() + 1, keys.end(), [&](Key key)
+        {
+            return key != keys.front();
+        });
+        const auto a = keys.front(), b = *second;
+        if (std::all_of(second + 1, keys.end(), [a, b](Key key) { return key == a || key == b; }))
+        {
+            const Key high = std::max(a, b);
+            alphabet_ = {std::min(a, b), high};
+            std::vector<Index> ranks(keys.size());
+            for (Index i = 0; i < keys.size(); ++i)
+            {
+                ranks[i] = keys[i] == high;
+            }
+            return ranks;
+        }
         const auto minimum = *std::min_element(keys.begin(), keys.end());
         const auto maximum = *std::max_element(keys.begin(), keys.end());
         const auto span = KeyDistance(minimum, maximum);
         if (span < std::min<std::size_t>(keys.size(), 1U << 20))
         {
             return BuildDenseRanks(keys, minimum, static_cast<std::size_t>(span));
-        }
-
-        if (std::all_of(keys.begin(), keys.end(), [minimum, maximum](Key key) { return key == minimum || key == maximum; }))
-        {
-            alphabet_ = {minimum, maximum};
-            std::vector<Index> ranks(keys.size());
-            for (Index i = 0; i < keys.size(); ++i)
-            {
-                ranks[i] = keys[i] == maximum;
-            }
-            return ranks;
         }
 
         // 先頭のキーが大半を占める場合は、そのキーの代表1個と例外だけを並べる。
