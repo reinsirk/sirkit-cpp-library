@@ -1,6 +1,15 @@
 {
   "format": 1,
   "files": {
+    "Algorithm/Capped_Range_LIS.cpp": {
+      "sha256": "cdd478492ed03e3b42b3977e76c6c5a0c37a4d2b4267dacb0cf8d2fc21a5208d",
+      "regions": [
+        {"line": 360, "reason": "行全体が説明コメントで、実行される文はない。"},
+        {"line": 394, "reason": "行全体が説明コメントで、実行される文はない。"},
+        {"line": 406, "reason": "行全体が説明コメントで、実行される文はない。"},
+        {"line": 413, "reason": "#else は前処理指令だけの行。直後の標準 C++ の処理は SIMD を無効にしたテストで通る。"}
+      ]
+    },
     "Graph/Functional_Graph.cpp": {
       "sha256": "19fe600849ddb1521a2b457b4ee53c90dcafb572ac3f5a542489dc0f939585a0",
       "regions": [

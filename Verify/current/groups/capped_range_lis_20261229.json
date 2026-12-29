@@ -1,0 +1,37 @@
+{
+  "entries": [
+    {
+      "id": "capped_range_lis",
+      "libraries": [
+        "Algorithm/Capped_Range_LIS.cpp"
+      ],
+      "driver": "Verify/current/drivers/capped_range_lis_main.cpp",
+      "title": "点更新後に指定した区間の最長増加部分列の長さを上限付きで求める",
+      "verification_kind": "local_regression",
+      "selection_reason": "点代入と任意区間の照会を繰り返し、同値の扱いと、長さが上限をまたぐ場合を検査する。",
+      "coverage": [
+        "狭義増加と重複",
+        "同じ位置の再更新と半開区間",
+        "長さの上限、空列、64ビット整数の両端"
+      ],
+      "samples": [
+        {
+          "input": "5 8 3\n1 2 2 3 5\n1 0 5\n1 1 4\n0 2 1\n1 0 3\n0 1 1\n1 0 3\n1 0 5\n1 4 4\n",
+          "output": "3\n2\n2\n1\n3\n0\n",
+          "origin": "先頭3要素をすべて1に変え、部分列を列挙して上限と比較した。"
+        },
+        {
+          "input": "4 7 6\n9223372036854775807 0 0 -9223372036854775808\n1 0 4\n0 0 -9223372036854775808\n1 0 4\n0 3 9223372036854775807\n1 0 4\n0 3 -9223372036854775808\n1 1 4\n",
+          "output": "1\n2\n3\n1\n",
+          "origin": "両端の値を入れ替えた後、末尾を元に戻す。中央の0は1個しか選べない。"
+        },
+        {
+          "input": "0 1 1\n\n1 0 0\n",
+          "output": "0\n",
+          "origin": "空列には空の部分列しかない。"
+        }
+      ],
+      "acl_required": false
+    }
+  ]
+}

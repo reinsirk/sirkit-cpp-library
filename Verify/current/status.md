@@ -72,6 +72,7 @@
 | [bracket\_sequence\_balanced](submissions/bracket_sequence_balanced.cpp) | [AtCoder](https://atcoder.jp/contests/abc223/tasks/abc223_f) | 現行AC | [AC](https://atcoder.jp/contests/abc223/submissions/81380813) | 28 ms |
 | [bracket\_sequence\_range](submissions/bracket_sequence_range.cpp) | [Yukicoder](https://yukicoder.me/problems/no/3652) | 現行AC | [AC](https://yukicoder.me/submissions/1205207) | 40 ms |
 | [bridge\_block\_orientation](submissions/bridge_block_orientation.cpp) | [AtCoder](https://atcoder.jp/contests/arc111/tasks/arc111_d) | 現行AC | [AC](https://atcoder.jp/contests/arc111/submissions/81117187) | 1 ms |
+| [capped\_range\_lis](submissions/capped_range_lis.cpp) | ローカル | ローカル補足 | — | — |
 | [cartesian\_tree](submissions/cartesian_tree.cpp) | [Library Checker](https://judge.yosupo.jp/problem/cartesian_tree) | 現行AC | [AC](https://judge.yosupo.jp/submission/425013) | 40 ms |
 | [centroid\_decomposition](submissions/centroid_decomposition.cpp) | [AtCoder](https://atcoder.jp/contests/abc291/tasks/abc291_h) | 現行AC | [AC](https://atcoder.jp/contests/abc291/submissions/81117410) | 111 ms |
 | [characteristic\_polynomial](submissions/characteristic_polynomial.cpp) | [Library Checker](https://judge.yosupo.jp/problem/characteristic_polynomial) | 現行AC | [AC](https://judge.yosupo.jp/submission/419819) | 253 ms |

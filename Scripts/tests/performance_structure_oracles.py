@@ -95,6 +95,25 @@ def interval_extremum(lines):
     return result
 
 
+def capped_range_lis(lines):
+    n, q, cap = map(int, lines[0].split())
+    a = list(map(int, lines[1].split()))
+    assert len(a) == n and len(lines) == q + 2 and cap > 0
+    result = []
+    for line in lines[2:]:
+        op, first, last = map(int, line.split())
+        if op == 0:
+            assert 0 <= first < n and -(1 << 63) <= last < (1 << 63)
+            a[first] = last
+        else:
+            assert op == 1 and 0 <= first <= last <= n
+            ending = []
+            for i in range(first, last):
+                ending.append(1 + max((ending[j - first] for j in range(first, i) if a[j] < a[i]), default=0))
+            result.append(min(max(ending, default=0), cap))
+    return result
+
+
 def dynamic_lis(lines):
     n, q, capacity = map(int, lines[0].split())
     a = list(map(int, lines[1].split()))
@@ -853,6 +872,7 @@ _MODELS = {
     "range_assign_divide_sum": range_assign_divide_sum,
     "dynamic_deadline_scheduling": deadline_schedule,
     "dynamic_interval_extremum": interval_extremum,
+    "capped_range_lis": capped_range_lis,
     "dynamic_lis_edits": dynamic_lis,
     "subset_sum_table_count": distinct_scores,
     "dynamic_two_machine_interval_scheduling_utpc2012_h": two_machine_schedule,

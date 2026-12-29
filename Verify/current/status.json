@@ -1622,6 +1622,24 @@
       }
     },
     {
+      "id": "capped_range_lis",
+      "title": "点更新後に指定した区間の最長増加部分列の長さを上限付きで求める",
+      "status": "local_only",
+      "judge": "local",
+      "problem_url": null,
+      "libraries": [
+        "Algorithm/Capped_Range_LIS.cpp"
+      ],
+      "source_hashes": {
+        "Algorithm/Capped_Range_LIS.cpp": "cdd478492ed03e3b42b3977e76c6c5a0c37a4d2b4267dacb0cf8d2fc21a5208d"
+      },
+      "submission": "Verify/current/submissions/capped_range_lis.cpp",
+      "submission_sha256": "7585d3f766940f45706550a8257f8a6dc2bad86009018dc2528d6fd6626ca1ff",
+      "submission_required": false,
+      "submission_exists": true,
+      "submission_in_sync": true
+    },
+    {
       "id": "cartesian_tree",
       "title": "Cartesian Tree",
       "status": "current_ac",
@@ -23353,7 +23371,7 @@
     "tests_changed": 0,
     "unsubmitted": 0,
     "non_ac": 0,
-    "local_only": 73
+    "local_only": 74
   },
   "orphan_judgement_ids": []
 }

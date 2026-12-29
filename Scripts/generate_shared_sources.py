@@ -36,6 +36,7 @@ BUNDLES = {
     "Algorithm/Interval_Cover_Subsets.cpp": ("DataStructure/Lazy_Segment_Tree.cpp", "遅延セグメント木"),
     "Algorithm/Rectangle_LIS.cpp": ("Algorithm/Static_Range_LIS.cpp", "静的区間の最長増加部分列"),
     "Algorithm/Dynamic_LIS.cpp": ("Algorithm/Static_Range_LIS.cpp", "静的区間の最長増加部分列"),
+    "Algorithm/Capped_Range_LIS.cpp": ("Algorithm/Static_Range_LIS.cpp", "静的区間の最長増加部分列"),
     "Algorithm/Interval_LIS.cpp": ("DataStructure/implicit_treap.cpp", "遅延伝播付き暗黙Treap"),
     "Algorithm/Optimal_Adjacent_Merge.cpp": ("DataStructure/implicit_treap.cpp", "遅延伝播付き暗黙Treap"),
     "Algorithm/Longest_Bitonic_Subsequence.cpp": ("Algorithm/LIS.cpp", "最長増加部分列"),
