@@ -2,6 +2,8 @@
 #include "DataStructure/Persistent_Affine_Sequence.cpp"
 
 #include <algorithm>
+#include <array>
+#include <cstdint>
 #include <cstdlib>
 #include <numeric>
 #include <random>
@@ -177,6 +179,10 @@ void Boundaries()
     std::reverse(changed.begin(), changed.begin() + 129);
     std::copy(changed.begin() + 1, changed.begin() + 64, repeated.begin() + 1);
     Check(pair.copy_from(1, 64, odd.reverse(0, 129).concat(odd)), repeated);
+    // 右側だけで分割位置が合わない場合も、途中の結果を使わずに置換し直す。
+    std::copy_n(values.begin(), 129, repeated.begin());
+    std::copy(changed.begin() + 1, changed.begin() + 64, repeated.begin() + 130);
+    Check(pair.copy_from(130, 193, odd.concat(odd.reverse(0, 129))), repeated);
 
     std::mt19937 rng(302591);
     for (int n : {63, 64, 65, 127, 128, 129, 513})
@@ -236,6 +242,116 @@ void Boundaries()
         zero = zero.affine(0, 1, 2, 0);
     }
     Check(zero, {0});
+}
+
+void ReplacementHeights()
+{
+    // 64 要素の葉を 2 枚つなぎ、反転後にそれぞれの端を読む。
+    std::vector<long long> a(64), b(64);
+    std::iota(a.begin(), a.end(), -51);
+    std::iota(b.begin(), b.end(), 13);
+    const auto joined = Rope(a).concat(Rope(b));
+    auto v = a;
+    v.insert(v.end(), b.begin(), b.end());
+    Check(joined, v);
+    const auto rev = joined.reverse(0, 128).affine(0, 128, -1, 3);
+    Check(rev.slice(0, 2).slice(0, 1), {-73});
+    Check(rev.slice(0, 2).affine(0, 1, 2, -1), {-147, -72});
+    Check(rev.slice(127, 128), {54});
+
+    // 反転・変換が残った列で、片方の子、分割点、両方の子にまたがる範囲を置換する。
+    std::vector<long long> original(1025);
+    std::iota(original.begin(), original.end(), -508);
+    const auto seq = Rope(original).affine(0, original.size(), 2, 7).reverse(0, original.size());
+    std::reverse(original.begin(), original.end());
+    for (auto &x : original)
+    {
+        x = 2 * x + 7;
+    }
+    for (auto [l, rgt] : std::vector<std::pair<std::size_t, std::size_t>>{{0, 6}, {66, 68}, {512, 513}, {513, 513}, {485, 553}, {970, 975}, {1013, 1025}, {0, 1025}})
+    {
+        for (const auto &ins : std::vector<std::vector<long long>>{{}, {4}, v, original})
+        {
+            auto expected = original;
+            expected.erase(expected.begin() + l, expected.begin() + rgt);
+            expected.insert(expected.begin() + l, ins.begin(), ins.end());
+            Check(seq.replace(l, rgt, Rope(ins)), expected);
+        }
+    }
+    Check(seq, original);
+
+    // 同じ分割位置の木で、左または右の枝だけを更新する場合と、両方を更新する場合。
+    std::vector<long long> v2(2048);
+    std::iota(v2.begin(), v2.end(), -512);
+    const Rope even(v2);
+    const auto source = even.affine(0, v2.size(), -2, 7);
+    const auto [prefix, suffix] = even.split(1024);
+    Check(suffix.concat(prefix).reverse(0, 1024), [&]
+          {
+              auto result = v2;
+              std::rotate(result.begin(), result.begin() + 1024, result.end());
+              std::reverse(result.begin(), result.begin() + 1024);
+              return result;
+          }());
+    for (auto [first, last] : std::array<std::pair<std::size_t, std::size_t>, 6>{{{0, 1024}, {1024, 2048}, {1040, 1100}, {800, 1600}, {1007, 1024}, {0, 1025}}})
+    {
+        auto target = v2;
+        for (auto i = first; i < last; ++i)
+        {
+            target[i] = -2 * target[i] + 7;
+        }
+        Check(even.copy_from(first, last, source), target);
+    }
+    // 反転と分割・結合で AVL 木の高さが左右どちらにも偏るようにする。
+    auto history = even;
+    for (int it = 0; it < 36; ++it)
+    {
+        auto cut = (137u * it + 100) % v2.size();
+        auto [l, r] = history.split(cut);
+        history = r.concat(l).reverse(19, 1979);
+        std::rotate(v2.begin(), v2.begin() + cut, v2.end());
+        std::reverse(v2.begin() + 19, v2.begin() + 1979);
+        Check(history, v2);
+    }
+}
+
+struct Overloaded
+{
+    int value;
+
+    explicit Overloaded(int x) : value(x)
+    {
+    }
+
+    explicit Overloaded(std::int64_t x) : value(static_cast<int>(x))
+    {
+    }
+
+    friend Overloaded operator+(Overloaded x, Overloaded y)
+    {
+        return Overloaded(x.value + y.value);
+    }
+
+    friend Overloaded operator*(Overloaded x, Overloaded y)
+    {
+        return Overloaded(x.value * y.value);
+    }
+};
+
+void IntegerConversions()
+{
+    // 16 ビット整数の和と積では、int に昇格した値を元の型に戻す。
+    const sirkit::PersistentAffineSequence s(std::vector<std::int16_t>(129, 2));
+    const auto t = s.affine(0, 129, 2, 1).affine(0, 129, -3, 4);
+    Expect(t.total() == -1419 && t.sum(3, 125) == -1342);
+    Expect(t.reverse(20, 100).replace(64, 65, s.slice(0, 1)).total() == -1406);
+    Expect(s.total() == 258);
+
+    // 自作の数値型に符号付き 32 ビットと 64 ビットのコンストラクタがある場合。
+    const sirkit::PersistentAffineSequence u(std::vector<Overloaded>(65, Overloaded(3)));
+    const auto v = u.affine(0, 65, Overloaded(2), Overloaded(-1));
+    Expect(v.sum(2, 48).value == 230 && v.total().value == 325);
+    Expect(u.total().value == 195);
 }
 
 struct Fixed
@@ -303,6 +419,12 @@ void Ownership()
         const auto active = Tracked::live;
         auto alias = base;
         Expect(active == Tracked::live);
+        Tracked::budget = 0;
+        ExpectThrow<std::runtime_error>([&]
+                                        {
+                                            alias = base.affine(0, 257, Tracked(3), Tracked(2));
+                                        });
+        Expect(Tracked::live == active);
         Tracked::budget = 50;
         ExpectThrow<std::runtime_error>([&]
                                         {
@@ -361,6 +483,12 @@ void LimitsAndCopies()
                                        (void)shared.replace(0, 0, shared);
                                    });
     Expect(shared.total() == 0 && shared.size() == length);
+    // 短い列の内部に、はるかに高い共有木を挿入する。逆に巨大な木のほぼ全体を削除する。
+    const auto extended = seq.replace(3, 4, shared);
+    Expect(extended.size() == length + 7 && extended.sum(3, 3 + length) == 0);
+    Check(extended.replace(3, 3 + length, Rope{}), {1, 2, 3, 5, 6, 7, 8});
+    const auto clipped = extended.replace(1, extended.size() - 1, seq);
+    Check(clipped, {1, 1, 2, 3, 4, 5, 6, 7, 8, 8});
 #ifndef SKIP_RUNTIME_CHECKS
     ExpectThrow<std::out_of_range>([&]
                                    {
@@ -381,7 +509,9 @@ void LimitsAndCopies()
 int main()
 {
     Boundaries();
+    ReplacementHeights();
     Ownership();
+    IntegerConversions();
     RandomHistory();
     LimitsAndCopies();
 }

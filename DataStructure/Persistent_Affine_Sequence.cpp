@@ -12,7 +12,7 @@
 // copy_from(l,r,other): 別の列の同じ添字の範囲で[l,r)を置き換える。
 // 更新・切り出しは元の列を保存し、新しい列を返す。時間・新規ノード数O(log(n+m+1))。mは連結・置換する列の長さ。
 // コピーはノードを共有しO(1)。最後の参照を失ったノードは解放。移動元は空。
-// 0始まりの半開区間。要素数はINT_MAX以下。T{0}, T{1}, 加算、乗算が使え、Tで要素数と演算の中間値を表現できること。
+// 0始まりの半開区間。要素数はINT_MAX以下。T{0}, T{1}, 加算、乗算が使え、要素数、合成した係数、演算の中間値をTで表せること。
 
 
 // SIRKIT_NAMESPACE_V1: 公開APIはsirkit、既存のgeoはsirkit::geo、内部部品はsirkit::detail。
@@ -42,7 +42,7 @@ class PersistentAffineSequence
 
         T Sum(const T &value, std::size_t count) const
         {
-            return multiplier * value + increment * T(count);
+            return multiplier * value + increment * T(static_cast<int>(count));
         }
     };
 
@@ -98,16 +98,6 @@ class PersistentAffineSequence
         {
             return static_cast<const BranchNode &>(*node);
         }
-
-        T At(unsigned i) const
-        {
-            if (length == 1)
-            {
-                return sum;
-            }
-            const T &value = Value(offset + (reverse ? length - 1 - i : i));
-            return has_affine ? affine.multiplier * value + affine.increment : value;
-        }
     };
 
     struct BranchNode : Node
@@ -156,6 +146,14 @@ public:
         {
             return *this;
         }
+        if (left == 0 && right == size())
+        {
+            PersistentAffineSequence result;
+            auto root = std::make_shared<Tree>(*root_);
+            Apply(*root, {a, b});
+            result.root_ = std::move(root);
+            return result;
+        }
         return PersistentAffineSequence(TransformRange(*root_, left, right, {a, b}));
     }
 
@@ -165,6 +163,14 @@ public:
         if (right - left <= 1)
         {
             return *this;
+        }
+        if (left == 0 && right == size())
+        {
+            PersistentAffineSequence result;
+            auto root = std::make_shared<Tree>(*root_);
+            root->reverse = !root->reverse;
+            result.root_ = std::move(root);
+            return result;
         }
         return PersistentAffineSequence(ReverseRange(*root_, left, right));
     }
@@ -182,21 +188,41 @@ public:
     [[nodiscard]] std::pair<PersistentAffineSequence, PersistentAffineSequence> split(std::size_t position) const
     {
         CheckRange(0, position);
-        auto [prefix, suffix] = Split(Root(), position);
+        if (!root_)
+        {
+            return {};
+        }
+        auto [prefix, suffix] = Split(*root_, position);
         return {PersistentAffineSequence(std::move(prefix)), PersistentAffineSequence(std::move(suffix))};
     }
 
     [[nodiscard]] PersistentAffineSequence concat(const PersistentAffineSequence &other) const
     {
         CheckSize(size() + other.size());
-        return PersistentAffineSequence(Join(Root(), other.Root()));
+        if (!root_)
+        {
+            return other;
+        }
+        if (!other.root_)
+        {
+            return *this;
+        }
+        return PersistentAffineSequence(Join(*root_, *other.root_));
     }
 
     [[nodiscard]] PersistentAffineSequence replace(std::size_t left, std::size_t right, const PersistentAffineSequence &other) const
     {
         CheckRange(left, right);
         CheckSize(size() - (right - left) + other.size());
-        return PersistentAffineSequence(Replace(Root(), left, right, other.Root()));
+        if (left == 0 && right == size())
+        {
+            return other;
+        }
+        if (other.root_)
+        {
+            return PersistentAffineSequence(Replace(*root_, left, right, *other.root_));
+        }
+        return PersistentAffineSequence(Replace(*root_, left, right, Tree{}));
     }
 
     [[nodiscard]] PersistentAffineSequence copy_from(std::size_t left, std::size_t right, const PersistentAffineSequence &other) const
@@ -226,12 +252,8 @@ public:
 private:
     std::shared_ptr<const Tree> root_;
 
-    Tree Root() const
-    {
-        return root_ ? *root_ : Tree{};
-    }
-
-    explicit PersistentAffineSequence(Tree root) : root_(root ? std::make_shared<const Tree>(std::move(root)) : nullptr)
+    explicit PersistentAffineSequence(Tree root)
+        : root_(root ? std::make_shared<const Tree>(std::move(root)) : nullptr)
     {
     }
 
@@ -258,7 +280,16 @@ private:
         if constexpr (std::is_move_assignable_v<T>)
         {
             T sum = node.Value(start);
-            for (unsigned i = 1; i < count; ++i)
+            unsigned i = 1;
+            // 加算の順序は変えず、4 要素ごとに反復する。
+            for (; i + 3 < count; i += 4)
+            {
+                sum = sum + node.Value(start + i);
+                sum = sum + node.Value(start + i + 1);
+                sum = sum + node.Value(start + i + 2);
+                sum = sum + node.Value(start + i + 3);
+            }
+            for (; i < count; ++i)
             {
                 sum = sum + node.Value(start + i);
             }
@@ -276,20 +307,14 @@ private:
         }
     }
 
+    // 配列と共有の管理情報をまとめて確保する。書き込みを終えてから合計を求める。
     template <class F>
-    static Tree MakeLeaf(unsigned count, F value)
+    static Tree Assemble(unsigned count, F f)
     {
-        if (count == 1)
-        {
-            return {nullptr, value(0), {}, 1, 1};
-        }
-        // 配列と共有の管理情報をまとめて確保する。node は先頭要素の基底を指し、配列全体を所有する。
         auto values = std::make_shared<Element[]>(count);
-        for (unsigned i = 0; i < count; ++i)
-        {
-            values[i].value = value(i);
-        }
-        Tree leaf{std::shared_ptr<const Node>(values, values.get()), T(0), {}, count, 1};
+        auto *data = values.get();
+        f(data);
+        Tree leaf{std::shared_ptr<const Node>(std::move(values), data), T(0), {}, count, 1};
         leaf.sum = SumValues(leaf, 0, count);
         return leaf;
     }
@@ -311,7 +336,7 @@ private:
 
     static Tree Branch(const Tree &left, const Tree &right)
     {
-        return {std::make_shared<const BranchNode>(left, right), left.sum + right.sum, {},
+        return {std::make_shared<const BranchNode>(left, right), T(left.sum + right.sum), {},
                 left.length + right.length, static_cast<unsigned char>(1 + std::max(left.height, right.height))};
     }
 
@@ -325,9 +350,16 @@ private:
         const auto count = static_cast<unsigned>(values.size());
         if constexpr (std::is_move_assignable_v<T>)
         {
-            return MakeLeaf(count, [&](unsigned i)
+            if (count == 1)
+            {
+                return {nullptr, T(values[0]), {}, 1, 1};
+            }
+            return Assemble(count, [&](Element *out)
                             {
-                                return T(values[i]);
+                                for (unsigned i = 0; i < count; ++i)
+                                {
+                                    out[i].value = T(values[i]);
+                                }
                             });
         }
         else
@@ -344,17 +376,23 @@ private:
         return values.empty() ? Tree{} : Build(values);
     }
 
-    static Tree Transform(Tree node, const Affine &f)
+    static void Apply(Tree &node, const Affine &f)
     {
         node.sum = f.Sum(node.sum, node.length);
         // 1要素には変換を蓄積しない。値が0でも倍率だけが増え続けるのを避ける。
         if (node.length == 1)
         {
-            return {nullptr, node.sum, {}, 1, 1};
+            node = Tree{nullptr, node.sum, {}, 1, 1};
+            return;
         }
-        node.affine = {f.multiplier * node.affine.multiplier,
-                       f.multiplier * node.affine.increment + f.increment};
+        node.affine = {T(f.multiplier * node.affine.multiplier),
+                       T(f.multiplier * node.affine.increment + f.increment)};
         node.has_affine = true;
+    }
+
+    static Tree Transform(Tree node, const Affine &f)
+    {
+        Apply(node, f);
         return node;
     }
 
@@ -367,14 +405,19 @@ private:
     static std::pair<Tree, Tree> Children(const Tree &node)
     {
         const auto &parts = node.BranchData();
-        auto left = node.reverse ? Reverse(parts.right) : parts.left;
-        auto right = node.reverse ? Reverse(parts.left) : parts.right;
+        std::pair<Tree, Tree> result{node.reverse ? parts.right : parts.left, node.reverse ? parts.left : parts.right};
+        auto &[left, right] = result;
+        if (node.reverse)
+        {
+            left.reverse = !left.reverse;
+            right.reverse = !right.reverse;
+        }
         if (node.has_affine)
         {
-            left = Transform(std::move(left), node.affine);
-            right = Transform(std::move(right), node.affine);
+            Apply(left, node.affine);
+            Apply(right, node.affine);
         }
-        return {std::move(left), std::move(right)};
+        return result;
     }
 
     static Tree Balance(const Tree &left, const Tree &right)
@@ -402,6 +445,57 @@ private:
         return Branch(left, right);
     }
 
+    // 葉から半開区間を連続領域へ書き出す。反転とアフィン変換の有無は区間ごとに判定する。
+    static void Write(Element *out, const Tree &node, unsigned left, unsigned right, bool reverse = false)
+    {
+        if (left == right)
+        {
+            return;
+        }
+        if (node.length == 1)
+        {
+            out->value = T(node.sum);
+            return;
+        }
+        const auto at = node.offset + (node.reverse ? node.length - right : left);
+        const auto *src = static_cast<const Element *>(node.node.get()) + at;
+        const auto n = right - left;
+        if (node.reverse == reverse)
+        {
+            if (node.has_affine)
+            {
+                for (unsigned i = 0; i < n; ++i)
+                {
+                    out[i].value = node.affine.multiplier * src[i].value + node.affine.increment;
+                }
+            }
+            else
+            {
+                for (unsigned i = 0; i < n; ++i)
+                {
+                    out[i].value = T(src[i].value);
+                }
+            }
+        }
+        else
+        {
+            if (node.has_affine)
+            {
+                for (unsigned i = 0; i < n; ++i)
+                {
+                    out[i].value = node.affine.multiplier * src[n - 1 - i].value + node.affine.increment;
+                }
+            }
+            else
+            {
+                for (unsigned i = 0; i < n; ++i)
+                {
+                    out[i].value = T(src[n - 1 - i].value);
+                }
+            }
+        }
+    }
+
     // 低い側と高さがそろうまで降り、戻りながら高さの差を1以内に保つ。
     static Tree Join(const Tree &left, const Tree &right)
     {
@@ -426,9 +520,10 @@ private:
         // 小さい葉が隣り合うときは、1枚に収まる範囲でまとめる。
         if (left.height == 1 && right.height == 1 && left.length + right.length <= kBlock)
         {
-            return MakeLeaf(left.length + right.length, [&](unsigned i)
+            return Assemble(left.length + right.length, [&](Element *out)
                             {
-                                return i < left.length ? left.At(i) : right.At(i - left.length);
+                                Write(out, left, 0, left.length);
+                                Write(out + left.length, right, 0, right.length);
                             });
         }
         return Branch(left, right);
@@ -471,9 +566,11 @@ private:
         }
         if (node.height == 1)
         {
-            return MakeLeaf(node.length, [&](unsigned i)
+            return Assemble(node.length, [&](Element *out)
                             {
-                                return node.At(left <= i && i < right ? left + right - 1 - i : i);
+                                Write(out, node, 0, left);
+                                Write(out + left, node, left, right, true);
+                                Write(out + right, node, right, node.length);
                             });
         }
         auto [a, b] = Children(node);
@@ -521,6 +618,37 @@ private:
 
     static Tree Replace(const Tree &node, std::size_t left, std::size_t right, const Tree &other)
     {
+        if (node.height == 1 && other.height <= 1 && node.length + other.length - (right - left) <= kBlock)
+        {
+            if (left == 0 && right == node.length)
+            {
+                return other;
+            }
+            return Assemble(node.length + other.length - (right - left), [&](Element *out)
+                            {
+                                Write(out, node, 0, left);
+                                Write(out + left, other, 0, other.length);
+                                Write(out + left + other.length, node, right, node.length);
+                            });
+        }
+        // 置換範囲が片方の子に収まれば、その子だけをたどる。
+        // 両端の切り出しをまとめて行うのは、置換先の木が十分に高い場合だけにする。
+        // それ以外はこの段でつなぎ、復路で挿入した木の深いところまで何度もたどらずに済ませる。
+        constexpr unsigned cutoff = 4;
+        if (node.height > cutoff && node.height >= other.height + cutoff)
+        {
+            auto [a, b] = Children(node);
+            const auto mid = a.length;
+            if (right <= mid)
+            {
+                return Join(Replace(a, left, right, other), b);
+            }
+            if (left >= mid)
+            {
+                return Join(a, Replace(b, left - mid, right - mid, other));
+            }
+            return Join(Join(Slice(a, 0, left), other), Slice(b, right - mid, b.length));
+        }
         return Join(Join(Slice(node, 0, left), other), Slice(node, right, node.length));
     }
 
@@ -532,10 +660,13 @@ private:
         }
         if (node.height == 1)
         {
-            return MakeLeaf(node.length, [&](unsigned i) -> T
+            return Assemble(node.length, [&](Element *out)
                             {
-                                const T x = node.At(i);
-                                return left <= i && i < right ? f.multiplier * x + f.increment : x;
+                                Write(out, node, 0, node.length);
+                                for (unsigned i = left; i < right; ++i)
+                                {
+                                    out[i].value = f.multiplier * out[i].value + f.increment;
+                                }
                             });
         }
         auto [a, b] = Children(node);
@@ -567,9 +698,11 @@ private:
         }
         if (target.height == 1)
         {
-            return MakeLeaf(target.length, [&](unsigned i)
+            return Assemble(target.length, [&](Element *out)
                             {
-                                return (left <= i && i < right ? source : target).At(i);
+                                Write(out, target, 0, left);
+                                Write(out + left, source, left, right);
+                                Write(out + right, target, right, target.length);
                             });
         }
         const auto mid = (target.reverse ? target.BranchData().right : target.BranchData().left).length;

@@ -34,7 +34,7 @@ EMBEDDED_DEPENDENTS = {
     "DataStructure/Offline_Point_Add_Rectangle_Sum.cpp": {"Geometry/Static_Cuboid_Sum.cpp"},
     "DataStructure/Hierarchical_Bitset.cpp": {"DataStructure/Point_Set_Mex.cpp", "Graph/Dynamic_Color_Component_Sum.cpp"},
     "DataStructure/Persistent_Array.cpp": {"DataStructure/Persistent_Weighted_Union_Find.cpp"},
-    "DataStructure/Lazy_Segment_Tree.cpp": {"Algorithm/Weighted_Interval_Stabbing.cpp", "DataStructure/Binary_Range_Statistics.cpp", "DataStructure/Range_Add_Weighted_Minimum.cpp",
+    "DataStructure/Lazy_Segment_Tree.cpp": {"Algorithm/Weighted_Interval_Stabbing.cpp", "DataStructure/Binary_Range_Statistics.cpp",
                                            "Geometry/Maximum_Weight_Window.cpp"},
     "Graph/Dijkstra.cpp": {"Graph/Range_Edge_Graph.cpp"},
     "Graph/Cycle_Detection.cpp": {"Graph/Shortest_Weighted_Cycle.cpp", "Graph/Bipartite_Coloring.cpp"},

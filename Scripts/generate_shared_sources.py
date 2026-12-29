@@ -23,7 +23,6 @@ BUNDLES = {
     "Graph/Hub_Sparse_Distances.cpp": ("DataStructure/union_find.cpp", "UnionFind"),
     "DataStructure/Binary_Range_Statistics.cpp": ("DataStructure/Lazy_Segment_Tree.cpp", "遅延セグメント木"),
     "Algorithm/Weighted_Interval_Stabbing.cpp": ("DataStructure/Lazy_Segment_Tree.cpp", "遅延セグメント木"),
-    "DataStructure/Range_Add_Weighted_Minimum.cpp": ("DataStructure/Lazy_Segment_Tree.cpp", "遅延セグメント木"),
     "DataStructure/Successor_Set.cpp": ("DataStructure/union_find.cpp", "UnionFind"),
     "String/Three_Symbol_Frequency_Counts.cpp": ("DataStructure/Hash_map.cpp", "HashMap"),
     "Algorithm/Subarray_Frequency_Windows.cpp": ("DataStructure/Hash_map.cpp", "HashMap"),
