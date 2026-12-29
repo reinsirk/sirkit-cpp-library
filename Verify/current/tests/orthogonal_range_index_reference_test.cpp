@@ -111,11 +111,107 @@ void boundary()
     {
     }
 }
+void coordinate_widths()
+{
+    // 度数表にできる上限の前後。末尾の点で初めて幅が決まる。
+    for (I width : {127, 128, 129})
+    {
+        Points points{{low, high}};
+        for (I i = 1; i < 63; ++i)
+        {
+            points.emplace_back(low + (19 * i) % width, high - (37 * i) % width);
+        }
+        points.emplace_back(low + width, high - width);
+        const Index index(points);
+        const Box box{low + 1, low + width - 1, high - width, high - 1};
+        check(index, points, box, {low + width / 2, high - width / 2}, true);
+        check(index, points, {}, {high, low}, true);
+    }
+    // 座標幅の広い軸で、最初の区画だけを検索する。
+    for (int distinct : {15, 16, 17})
+    {
+        Points points(64, {1LL << 30, 1LL << 30});
+        for (int i = 0; i < distinct; ++i)
+        {
+            points[i] = {i * 64, i * 32};
+        }
+        check(Index(points), points, {1, 900, 20, 1000}, {700, 114}, true);
+    }
+}
+void monotone()
+{
+    Index index;
+    for (int sign : {1, -1})
+    {
+        Points points;
+        for (int i = 0; i < 65; ++i)
+        {
+            points.emplace_back(i / 3, sign * (i / 5));
+        }
+        for (int step = 0; step < 2; ++step)
+        {
+            index = Index(points);
+            check(index, points, {2, 12, -6, 6}, {9, 5}, true);
+            check(index, points, {0, 2, 8, 12}, {0, 0}, true);
+            check(index, points, {low, high, -6, 6}, {low, high}, true);
+            // 最後の点だけで y の単調性を崩す。
+            points.back().second = 0;
+        }
+    }
+}
+void repeated_coordinates()
+{
+    // 空行・空列を加えると6列8行。表の要素数と点数が等しい場合も調べる。
+    Index copy;
+    for (int n : {47, 48, 49})
+    {
+        Points points;
+        for (int i = 0; i < n; ++i)
+        {
+            points.emplace_back(high - i % 5, low + i % 7);
+        }
+        const Index source(points);
+        copy = source;
+        Index index(std::move(copy));
+        check(copy, {}, {}, {0, 0}, true);
+        check(index, points, {high - 3, high, low + 1, low + 4}, {high - 2, low + 3}, true);
+        check(index, points, {high, high - 1, low, low}, {low, high}, true);
+        check(index, points, {high - 4, high, 0, high}, {high, low}, true);
+        check(source, points, {}, {0, 0}, true);
+    }
+}
+void projected_distances()
+{
+    for (I step : {I{1}, I{1} << 48})
+    {
+        Points points;
+        for (I i = -128; i <= 128; ++i)
+        {
+            points.emplace_back(i * step, (i * i) % 5);
+        }
+        for (int axis = 0; axis < 2; ++axis)
+        {
+            const Index index(points);
+            for (P center : Points{{0, 0}, {19, 0}, {-19, 0}, {0, 19}, {0, -19}, {low, 1}, {high, 1}, {1, low}, {1, high}})
+            {
+                check(index, points, {-52, 50, -61, 56}, center, true);
+            }
+            for (auto &[x, y] : points)
+            {
+                std::swap(x, y);
+            }
+        }
+    }
+}
 }
 int main()
 {
     small();
     boundary();
+    coordinate_widths();
+    monotone();
+    repeated_coordinates();
+    projected_distances();
     std::mt19937_64 rng(324233);
     for (int i = 0; i < 180; ++i)
     {

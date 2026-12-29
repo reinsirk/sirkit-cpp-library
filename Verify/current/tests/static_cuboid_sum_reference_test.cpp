@@ -96,4 +96,100 @@ int main()
         }
         check(points, queries);
     }
+    // 全点が総和に寄与する場合、範囲外か重み 0 の点しかない場合。
+    const Query all{{kLo, kLo, kLo}, {kHi, kHi, kHi}};
+    check(std::vector<Point>(64, {1, 1, 1, 0}), std::vector<Query>(33, all));
+    check(std::vector<Point>(64, {1, 1, 1, kLo}), std::vector<Query>(33, all));
+
+    // x の下端が全点の手前にあるときは、上端の照会だけで済む。
+    // 同じ境界を繰り返して、等しい座標の点が一緒に含まれることも確かめる。
+    {
+        std::vector<Point> points;
+        std::vector<Query> boxes;
+        for (int i = 0; i < 129; ++i)
+        {
+            points.push_back({i / 2, i / 3, i, (i % 3 ? 1 : -2)});
+            boxes.push_back({{0, 0, 0}, {i / 2, i / 3, i}});
+        }
+        check(points, boxes);
+        for (auto &p : points)
+        {
+            p.y = 128 - p.y;
+        }
+        check(points, boxes);
+        // 参照する y がごく小さい場合にも、次の集計の前に更新した箇所を消す。
+        for (auto &p : points)
+        {
+            p.y = p.z;
+        }
+        for (int i = 0; i < 129; ++i)
+        {
+            boxes[i] = {{i % 7, 0, i % 11}, {41 + i % 9, 1 + i % 3, 120}};
+        }
+        boxes.push_back(all);
+        check(points, boxes);
+    }
+
+    {
+        // 同じ点を重複させ、重みの和が途中で符号付き 64 ビットを超えるようにする。
+        std::vector<Point> points;
+        for (int i = 0; i < 180; ++i)
+        {
+            points.push_back({kLo + i, i - 90, kLo + i, i % 2 ? kHi : kLo});
+            points.push_back({kHi - 1 - i, i - 90, kHi - 1 - i, 2});
+        }
+        points.insert(points.end(), {{kLo, -90, kLo, 10}, {kHi, 0, 0, 1}, {0, kHi, 0, 1}, {0, 0, kHi, 1}, {0, 0, 0, 0}});
+        std::vector<Query> boxes{all, {{kLo, kLo, kLo}, {kHi, kHi, kLo + 1}}, {{-1, -2, -3}, {1, 2, 3}}, {{0, -120, kLo}, {kHi, 120, kHi}}, {{kLo, 100, kLo}, {kHi, 101, kHi}}, {{kLo, -300, kLo}, {kHi, -101, kHi}}, {{kLo, -2, -3}, {kHi, 2, 3}}, {{kLo, 42, kLo}, {kHi, 100, kHi}}};
+        for (int i = 0; i < 128; ++i)
+        {
+            boxes.push_back({{kLo + i, -i, kLo + i}, {kHi - i, i, kHi - i}});
+            boxes.push_back({{kLo, -i, kHi - 128}, {kLo + 128, i, kHi}});
+        }
+        check(points, boxes);
+        std::vector<Query> clipped(40, {{-8, -9, -10}, {8, 9, 10}});
+        points.insert(points.end(), {{-9, 0, 0, 5}, {0, -10, 0, 6}, {0, 0, -11, 7}, {0, 0, 0, 1}});
+        check(points, clipped);
+    }
+    // 比較ソートと上位桁での振り分けの境界、64 ビット全体にまたがる負の座標。
+    std::mt19937_64 bits(10609);
+    const auto wide = [&]
+    {
+        return static_cast<std::int64_t>(bits());
+    };
+    for (int n : {4095, 4096, 4097})
+    {
+        std::vector<Point> points(n);
+        for (auto &p : points)
+        {
+            p = {wide(), wide(), wide(), wide()};
+        }
+        std::vector<Query> boxes{all};
+        for (int i = 0; i < 64; ++i)
+        {
+            Query box{};
+            for (int j = 0; j < 3; ++j)
+            {
+                const auto a = wide(), b = wide();
+                box.lower[j] = std::min(a, b);
+                box.upper[j] = std::max(a, b);
+            }
+            boxes.push_back(box);
+        }
+        check(points, boxes);
+    }
+    {
+        std::vector<Point> points;
+        for (int i = -32; i < 32; ++i)
+        {
+            points.push_back({i, i, i, i == 0 ? 3 : -1});
+        }
+        std::vector<Query> boxes;
+        for (int i = 0; i < 4100; ++i)
+        {
+            const auto y = static_cast<std::int64_t>(bits() % 40) - 20;
+            boxes.push_back({{-27, y - 5, -25}, {25, y + 5, 25}});
+        }
+        boxes.push_back(all);
+        check(points, boxes);
+    }
 }

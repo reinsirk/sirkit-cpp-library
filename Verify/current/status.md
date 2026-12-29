@@ -490,8 +490,8 @@
 | [maximum\_allowed\_pair](submissions/maximum_allowed_pair.cpp) | [AtCoder](https://atcoder.jp/contests/abc331/tasks/abc331_e) | 現行AC | [AC](https://atcoder.jp/contests/abc331/submissions/81193670) | 21 ms |
 | [maximum\_independent\_set](submissions/maximum_independent_set.cpp) | [Library Checker](https://judge.yosupo.jp/problem/maximum_independent_set) | 現行AC | [AC](https://judge.yosupo.jp/submission/419863) | 13 ms |
 | [maximum\_submatrix\_awc0097\_d](submissions/maximum_submatrix_awc0097_d.cpp) | [AtCoder](https://atcoder.jp/contests/awc0097/tasks/awc0097_d) | 現行AC | [AC](https://atcoder.jp/contests/awc0097/submissions/81193672) | 108 ms |
-| [maximum\_weight\_window](submissions/maximum_weight_window.cpp) | [Yukicoder](https://yukicoder.me/problems/no/3214) | 現行AC | [AC](https://yukicoder.me/submissions/1205245) | 173 ms |
-| [maximum\_weight\_window\_apples](submissions/maximum_weight_window_apples.cpp) | [AtCoder](https://atcoder.jp/contests/abc327/tasks/abc327_f) | 現行AC | [AC](https://atcoder.jp/contests/abc327/submissions/81385861) | 354 ms |
+| [maximum\_weight\_window](submissions/maximum_weight_window.cpp) | [Yukicoder](https://yukicoder.me/problems/no/3214) | 現行AC | [AC](https://yukicoder.me/submissions/1208841) | 30 ms |
+| [maximum\_weight\_window\_apples](submissions/maximum_weight_window_apples.cpp) | [AtCoder](https://atcoder.jp/contests/abc327/tasks/abc327_f) | 現行AC | [AC](https://atcoder.jp/contests/abc327/submissions/81752555) | 48 ms |
 | [meldable\_heap\_tree\_game](submissions/meldable_heap_tree_game.cpp) | [AtCoder](https://atcoder.jp/contests/abc246/tasks/abc246_g) | 現行AC | [AC](https://atcoder.jp/contests/abc246/submissions/81193695) | 72 ms |
 | [min\_cost\_b\_flow](submissions/min_cost_b_flow.cpp) | [Library Checker](https://judge.yosupo.jp/problem/min_cost_b_flow) | 現行AC | [AC](https://judge.yosupo.jp/submission/422800) | 16 ms |
 | [min\_cost\_flow\_grid](submissions/min_cost_flow_grid.cpp) | [AtCoder](https://atcoder.jp/contests/practice2/tasks/practice2_e) | 現行AC | [AC](https://atcoder.jp/contests/practice2/submissions/81725378) | 15 ms |
@@ -564,8 +564,8 @@
 | [ordered\_multiset\_extrema](submissions/ordered_multiset_extrema.cpp) | [AtCoder](https://atcoder.jp/contests/abc253/tasks/abc253_c) | 現行AC | [AC](https://atcoder.jp/contests/abc253/submissions/81193839) | 48 ms |
 | [ordered\_multiset\_ranks](submissions/ordered_multiset_ranks.cpp) | [AtCoder](https://atcoder.jp/contests/abc241/tasks/abc241_d) | 現行AC | [AC](https://atcoder.jp/contests/abc241/submissions/81193842) | 92 ms |
 | [orthogonal\_polygon\_coverage](submissions/orthogonal_polygon_coverage.cpp) | [AtCoder](https://atcoder.jp/contests/abc211/tasks/abc211_f) | 現行AC | [AC](https://atcoder.jp/contests/abc211/submissions/81385933) | 122 ms |
-| [orthogonal\_range\_index](submissions/orthogonal_range_index.cpp) | [AtCoder](https://atcoder.jp/contests/abc324/tasks/abc324_g) | 現行AC | [AC](https://atcoder.jp/contests/abc324/submissions/81728790) | 112 ms |
-| [orthogonal\_range\_index\_manhattan](submissions/orthogonal_range_index_manhattan.cpp) | [AtCoder](https://atcoder.jp/contests/abc233/tasks/abc233_h) | 現行AC | [AC](https://atcoder.jp/contests/abc233/submissions/81728787) | 367 ms |
+| [orthogonal\_range\_index](submissions/orthogonal_range_index.cpp) | [AtCoder](https://atcoder.jp/contests/abc324/tasks/abc324_g) | 現行AC | [AC](https://atcoder.jp/contests/abc324/submissions/81752578) | 137 ms |
+| [orthogonal\_range\_index\_manhattan](submissions/orthogonal_range_index_manhattan.cpp) | [AtCoder](https://atcoder.jp/contests/abc233/tasks/abc233_h) | 現行AC | [AC](https://atcoder.jp/contests/abc233/submissions/81752572) | 231 ms |
 | [pair\_product\_order](submissions/pair_product_order.cpp) | [AtCoder](https://atcoder.jp/contests/abc155/tasks/abc155_d) | 現行AC | [AC](https://atcoder.jp/contests/abc155/submissions/81618134) | 17 ms |
 | [pair\_product\_order\_cartesian](submissions/pair_product_order_cartesian.cpp) | [AtCoder](https://atcoder.jp/contests/arc037/tasks/arc037_c) | 現行AC | [AC](https://atcoder.jp/contests/arc037/submissions/81618128) | 4 ms |
 | [pair\_sum\_order\_count](submissions/pair_sum_order_count.cpp) | [Yukicoder](https://yukicoder.me/problems/no/723) | 現行AC | [AC](https://yukicoder.me/submissions/1208250) | 5 ms |
@@ -754,13 +754,13 @@
 | [sparse\_matrix\_det](submissions/sparse_matrix_det.cpp) | [Library Checker](https://judge.yosupo.jp/problem/sparse_matrix_det) | 現行AC | [AC](https://judge.yosupo.jp/submission/421126) | 196 ms |
 | [sparse\_obstacle\_grid\_paths](submissions/sparse_obstacle_grid_paths.cpp) | [AtCoder](https://atcoder.jp/contests/dp/tasks/dp_y) | 現行AC | [AC](https://atcoder.jp/contests/dp/submissions/81617440) | 19 ms |
 | [sparse\_table](submissions/sparse_table.cpp) | [Library Checker](https://judge.yosupo.jp/problem/staticrmq) | 現行AC | [AC](https://judge.yosupo.jp/submission/417260) | 58 ms |
-| [sparse\_table\_2d\_stamps](submissions/sparse_table_2d_stamps.cpp) | [AtCoder](https://atcoder.jp/contests/abc228/tasks/abc228_f) | 現行AC | [AC](https://atcoder.jp/contests/abc228/submissions/81218608) | 350 ms |
+| [sparse\_table\_2d\_stamps](submissions/sparse_table_2d_stamps.cpp) | [AtCoder](https://atcoder.jp/contests/abc228/tasks/abc228_f) | 現行AC | [AC](https://atcoder.jp/contests/abc228/submissions/81752617) | 229 ms |
 | [spfa](submissions/spfa.cpp) | [AtCoder](https://atcoder.jp/contests/abc137/tasks/abc137_e) | 現行AC | [AC](https://atcoder.jp/contests/abc137/submissions/81224243) | 3 ms |
 | [sqrt\_of\_formal\_power\_series\_sparse](submissions/sqrt_of_formal_power_series_sparse.cpp) | [Library Checker](https://judge.yosupo.jp/problem/sqrt_of_formal_power_series_sparse) | 現行AC | [AC](https://judge.yosupo.jp/submission/419931) | 37 ms |
 | [sqrt\_tree\_static\_rmq](submissions/sqrt_tree_static_rmq.cpp) | [Library Checker](https://judge.yosupo.jp/problem/staticrmq) | 現行AC | [AC](https://judge.yosupo.jp/submission/420894) | 57 ms |
 | [st\_numbering](submissions/st_numbering.cpp) | [Library Checker](https://judge.yosupo.jp/problem/st_numbering) | 現行AC | [AC](https://judge.yosupo.jp/submission/419932) | 42 ms |
 | [state\_cycle\_sequence\_sum](submissions/state_cycle_sequence_sum.cpp) | [AtCoder](https://atcoder.jp/contests/abc179/tasks/abc179_e) | 現行AC | [AC](https://atcoder.jp/contests/abc179/submissions/81218621) | 2 ms |
-| [static\_cuboid\_sum\_box\_in\_box](submissions/static_cuboid_sum_box_in_box.cpp) | [AtCoder](https://atcoder.jp/contests/abc309/tasks/abc309_f) | 現行AC | [AC](https://atcoder.jp/contests/abc309/submissions/81218887) | 358 ms |
+| [static\_cuboid\_sum\_box\_in\_box](submissions/static_cuboid_sum_box_in_box.cpp) | [AtCoder](https://atcoder.jp/contests/abc309/tasks/abc309_f) | 現行AC | [AC](https://atcoder.jp/contests/abc309/submissions/81752621) | 163 ms |
 | [static\_range\_inversions\_query](submissions/static_range_inversions_query.cpp) | [Library Checker](https://judge.yosupo.jp/problem/static_range_inversions_query) | 現行AC | [AC](https://judge.yosupo.jp/submission/422840) | 42 ms |
 | [static\_range\_lis\_query](submissions/static_range_lis_query.cpp) | [Library Checker](https://judge.yosupo.jp/problem/static_range_lis_query) | 現行AC | [AC](https://judge.yosupo.jp/submission/424985) | 76 ms |
 | [static\_range\_minimum\_linear](submissions/static_range_minimum_linear.cpp) | [Library Checker](https://judge.yosupo.jp/problem/staticrmq) | 現行AC | [AC](https://judge.yosupo.jp/submission/420896) | 48 ms |
@@ -817,7 +817,7 @@
 | [sum\_of\_multiplicative\_function\_large](submissions/sum_of_multiplicative_function_large.cpp) | [Library Checker](https://judge.yosupo.jp/problem/sum_of_multiplicative_function_large) | 現行AC | [AC](https://judge.yosupo.jp/submission/426913) | 1355 ms |
 | [sum\_of\_totient\_function](submissions/sum_of_totient_function.cpp) | [Library Checker](https://judge.yosupo.jp/problem/sum_of_totient_function) | 現行AC | [AC](https://judge.yosupo.jp/submission/425296) | 42 ms |
 | [superincreasing\_path\_queries](submissions/superincreasing_path_queries.cpp) | [Yukicoder](https://yukicoder.me/problems/no/1600) | 現行AC | [AC](https://yukicoder.me/submissions/1206515) | 195 ms |
-| [target\_sum\_subrectangles](submissions/target_sum_subrectangles.cpp) | [AtCoder](https://atcoder.jp/contests/abc410/tasks/abc410_f) | 現行AC | [AC](https://atcoder.jp/contests/abc410/submissions/81667065) | 435 ms |
+| [target\_sum\_subrectangles](submissions/target_sum_subrectangles.cpp) | [AtCoder](https://atcoder.jp/contests/abc410/tasks/abc410_f) | 現行AC | [AC](https://atcoder.jp/contests/abc410/submissions/81752633) | 123 ms |
 | [terminal\_subtree\_counts](submissions/terminal_subtree_counts.cpp) | [AtCoder](https://atcoder.jp/contests/abc340/tasks/abc340_g) | 現行AC | [AC](https://atcoder.jp/contests/abc340/submissions/81729038) | 35 ms |
 | [tetration\_mod](submissions/tetration_mod.cpp) | [Library Checker](https://judge.yosupo.jp/problem/tetration_mod) | 現行AC | [AC](https://judge.yosupo.jp/submission/419944) | 32 ms |
 | [three\_edge\_connected\_components](submissions/three_edge_connected_components.cpp) | [Library Checker](https://judge.yosupo.jp/problem/three_edge_connected_components) | 現行AC | [AC](https://judge.yosupo.jp/submission/425091) | 46 ms |
